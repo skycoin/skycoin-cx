@@ -1,7 +1,7 @@
-//go:build !unix && !windows
+//go:build !unix && !windows && !js
 
 package networkbatch
 
-// js/wasm and wasip1 have no error numbers to read, and errors.Is never
+// wasip1 has no error numbers to read, and errors.Is never
 // matches a nil target.
 var netErrnoRefused, netErrnoReset, netErrnoBrokenPipe, netErrnoAddressInUse error

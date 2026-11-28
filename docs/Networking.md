@@ -269,8 +269,15 @@ the net programs. It cannot write a record.
 
 ## js/wasm
 
-The library compiles for js/wasm. Go's `net` package there is an in process
-fake that exists for tests (`net_fake.go`), so a program reaches only
-sockets it opened itself in the same page. A browser has no TCP or UDP. A
-real peer needs a relay the page reaches over a WebSocket, which is not
-built.
+The library compiles for js/wasm. A page that provides `globalThis.vnet`,
+the virtual loopback of [bottle](https://github.com/0magnet/bottle)
+(`vnet.js`), shares one loopback between every wasm instance on the page.
+There TCP on a loopback address, `127.0.0.1`, `localhost` or `::1`, listens
+and dials on vnet (`socket_open_js.go`), so a CX server in one process is
+dialed by another CX process or by the page, such as the browser window of
+the playground workstation. A listen on port 0 takes a free port from 49152
+up. Every other address, UDP, and a page without vnet use Go's `net`
+package, which on js/wasm is an in process fake that exists for tests
+(`net_fake.go`), so a program reaches only sockets it opened itself. A
+browser has no TCP or UDP of its own. A real peer needs a relay the page
+reaches over a WebSocket, which is not built.

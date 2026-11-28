@@ -28,7 +28,7 @@ func NetTCPListen(address []byte) int32 {
 	if netState.netMode == NetModeReplay {
 		return handle
 	}
-	listener, err := net.Listen("tcp", unsafe.String(unsafe.SliceData(address), len(address)))
+	listener, err := netTCPListenerOpen(unsafe.String(unsafe.SliceData(address), len(address)))
 	if err != nil {
 		netLocalPost(netArrival{arrivalSocket: socket, arrivalTrigger: NetTriggerError, arrivalDetail: int32(netErrorOf(err))})
 		return handle
@@ -168,8 +168,7 @@ func netErrorOf(err error) NetError {
 // the connected entry is posted, so it runs when the program can write.
 // VIOLATION STRHOT-347: B, net.Dialer.Dial takes the address as a string, a view of the socket's address bytes, in the dial goroutine, #508.
 func netTCPDialRun(socket *netSocket) {
-	dialer := net.Dialer{Timeout: netDialTimeout}
-	stream, err := dialer.Dial("tcp", unsafe.String(&socket.socketAddress[0], socket.socketAddressLength))
+	stream, err := netTCPStreamOpen(unsafe.String(&socket.socketAddress[0], socket.socketAddressLength))
 	if err != nil {
 		netArrivalSend(socket, netArrival{arrivalSocket: socket, arrivalTrigger: NetTriggerError, arrivalDetail: int32(netErrorOf(err))})
 		return

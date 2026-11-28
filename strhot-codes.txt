@@ -373,3 +373,5 @@ STRHOT-356 B removed t3-cx-core-ast/serialize.go deserializeOutputMode a failure
 STRHOT-357 B boundary t1-cx-runtime-sandbox/path.go fileLogPrint the file log to stdout, only while os.LogFile has turned it on, D139 #620
 STRHOT-358 B boundary t1-cx-runtime-sandbox/file_error.go *FileError.FileErrorTextOf builds the failure text for the file log and the callers that print it, D139 #620
 STRHOT-359 B boundary t5-cx-library-fileopcodes/op_profile.go osProfileFailurePrint Go gives the CPU profile failure only as error text, printed to stderr, D139 #620
+STRHOT-360 B boundary t1-cx-library-networkbatch/socket_open.go netTCPListenerOpen net.Listen takes the address as a string, the view NetTCPListen passes, D139
+STRHOT-361 B boundary t1-cx-library-networkbatch/socket_open.go netTCPStreamOpen net.Dialer.Dial takes the address as a string, the view netTCPDialRun passes, D139
