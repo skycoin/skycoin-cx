@@ -23,12 +23,22 @@ func testBytesOfLength(length int) []byte {
 	return out
 }
 
+// testBytesOfHex decodes text, failing t when it is not hex.
+func testBytesOfHex(t *testing.T, text string) []byte {
+	t.Helper()
+	out, err := hex.DecodeString(text)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
 // The ChaCha20-Poly1305 seal of RFC 8439 section 2.8.2, its tag, and a
 // changed ciphertext that does not open.
 func TestCipherChaCha20Poly1305Rfc8439(t *testing.T) {
-	key, _ := hex.DecodeString("808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f")
-	nonce, _ := hex.DecodeString("070000004041424344454647")
-	associatedBytes, _ := hex.DecodeString("50515253c0c1c2c3c4c5c6c7")
+	key := testBytesOfHex(t, "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f")
+	nonce := testBytesOfHex(t, "070000004041424344454647")
+	associatedBytes := testBytesOfHex(t, "50515253c0c1c2c3c4c5c6c7")
 	plaintext := []byte("Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it.")
 	sealed, ok := ChaCha20Poly1305Seal(key, nonce, associatedBytes, plaintext)
 	if !ok {
