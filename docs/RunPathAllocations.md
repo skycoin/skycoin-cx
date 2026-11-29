@@ -87,7 +87,8 @@ allocates only when it fails, and is marked by its STRHOT E code instead
 | VMALLOC-021 | fixed but nesting | `Callback` runs its nested loop on operand buffers `RunBuffersPrepare` sizes. A callback made inside a callback sizes a set for its depth once |
 | VMALLOC-022 | open, once | a print longer than `ProgramFormatBufferSize` grows the format buffer once |
 | VMALLOC-023 | open, boundary | the serialize opcodes run the serializer |
-| VMALLOC-024 | open, boundary | `cipher.SignatureVerify`, `SignatureRecoverPubKey`, `SignatureSign` and `KeyPairGenerate`, whose `secp256k1-go2` of Skycoin computes with `math/big`. The hash functions of the library allocate nothing, see [CipherLibrary.md](CipherLibrary.md) |
+| VMALLOC-024 | open, boundary | `cipher.SignatureVerify`, `SignatureRecoverPubKey`, `SignatureSign`, `KeyPairGenerate`, `PubKeyOfSecKey` and `EcdhSharedSecret`, whose `secp256k1-go2` of Skycoin computes with `math/big`. The hash functions of the library allocate nothing, see [CipherLibrary.md](CipherLibrary.md) |
+| VMALLOC-025 | open, boundary | `cipher.HmacSha256OfBytes`, `ChaCha20Poly1305Seal`, `ChaCha20Poly1305Open` and the `MlKem768` functions, whose Go packages allocate their hashes, AEAD and keys. `cipher.Sha256OfBytes` allocates nothing |
 
 ## Import depth
 

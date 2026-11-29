@@ -108,6 +108,7 @@ func runCipherPrograms(tb testing.TB) []runBenchProgram {
 		{"LoopWithoutCalls", strings.Replace(runCipherHashSource(64), "digest = cipher.HashOfBytes(data)", "digest = data", 1), 0},
 		{"HashOfBytes-64", runCipherHashSource(64), 0},
 		{"HashOfBytes-1024", runCipherHashSource(1024), 0},
+		{"Sha256OfBytes-64", strings.Replace(runCipherHashSource(64), "cipher.HashOfBytes(data)", "cipher.Sha256OfBytes(data)", 1), 0},
 		{"HashStateWrite-1024", runCipherHashStateSource(1024), 0},
 		{"SignatureVerify", runCipherVerifySource(tb), 0},
 	}

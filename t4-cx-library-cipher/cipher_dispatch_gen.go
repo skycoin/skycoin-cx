@@ -30,6 +30,28 @@ func CipherOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, 
 		OpCipherSignatureSign(prgrm, inputs, outputs)
 	case 804:
 		OpCipherKeyPairGenerate(prgrm, inputs, outputs)
+	case 984:
+		OpCipherSha256OfBytes(prgrm, inputs, outputs)
+	case 985:
+		OpCipherHmacSha256OfBytes(prgrm, inputs, outputs)
+	case 986:
+		OpCipherChaCha20Poly1305Seal(prgrm, inputs, outputs)
+	case 987:
+		OpCipherChaCha20Poly1305Open(prgrm, inputs, outputs)
+	case 988:
+		OpCipherPubKeyOfSecKey(prgrm, inputs, outputs)
+	case 989:
+		OpCipherEcdhSharedSecret(prgrm, inputs, outputs)
+	case 990:
+		OpCipherMlKem768KeyPairGenerate(prgrm, inputs, outputs)
+	case 991:
+		OpCipherMlKem768EncapsulationKeyOfSeed(prgrm, inputs, outputs)
+	case 992:
+		OpCipherMlKem768Encapsulate(prgrm, inputs, outputs)
+	case 993:
+		OpCipherMlKem768EncapsulateDerandomized(prgrm, inputs, outputs)
+	case 994:
+		OpCipherMlKem768Decapsulate(prgrm, inputs, outputs)
 	default:
 		return false
 	}

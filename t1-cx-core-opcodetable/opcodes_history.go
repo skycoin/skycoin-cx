@@ -308,6 +308,17 @@ package opcodetable
 // 2611290003  renamed       981 os.RunKill osproc.RunKill
 // 2611290003  renamed       982 os.RunWait osproc.RunWait
 // 2611290003  renamed       983 os.EnvironmentVariableRead osproc.EnvironmentVariableRead
+// 2611290004  assigned      984 cipher.Sha256OfBytes
+// 2611290004  assigned      985 cipher.HmacSha256OfBytes
+// 2611290004  assigned      986 cipher.ChaCha20Poly1305Seal
+// 2611290004  assigned      987 cipher.ChaCha20Poly1305Open
+// 2611290004  assigned      988 cipher.PubKeyOfSecKey
+// 2611290004  assigned      989 cipher.EcdhSharedSecret
+// 2611290004  assigned      990 cipher.MlKem768KeyPairGenerate
+// 2611290004  assigned      991 cipher.MlKem768EncapsulationKeyOfSeed
+// 2611290004  assigned      992 cipher.MlKem768Encapsulate
+// 2611290004  assigned      993 cipher.MlKem768EncapsulateDerandomized
+// 2611290004  assigned      994 cipher.MlKem768Decapsulate
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt

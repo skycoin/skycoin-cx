@@ -1,6 +1,7 @@
 # The cipher library
 
-`sys/cipher` gives CX programs a hash and secp256k1 signatures. It is the
+`sys/cipher` gives CX programs a hash, secp256k1 signatures and the
+primitives of a Noise handshake. It is the
 system library `cipher`, number 4, so a program imports it and the run
 enables it.
 
@@ -14,11 +15,12 @@ and rule 16 of [Conventions.md](Conventions.md).
 
 ## Functions
 
-Every function is its own opcode, numbers 796 to 804, in
+Every function is its own opcode, numbers 796 to 804 and 984 to 994, in
 `constants.OpcodeDefinitionTable` and the group `OpcodeGroupCipher`
 (decision D119). The numbers are fixed for life in
 `constants.OpcodeLifecycleTable`, and the Go names of the opcodes are
-`constants.OpcodeCipherHashOfBytes` to `constants.OpcodeCipherKeyPairGenerate`.
+`constants.OpcodeCipherHashOfBytes` to `constants.OpcodeCipherKeyPairGenerate`
+and `constants.OpcodeCipherSha256OfBytes` to `constants.OpcodeCipherMlKem768Decapsulate`.
 A program that uses one of them while the run does not enable `cipher` is
 refused before it runs, with `CX_RUNTIME_LIBRARY_DISABLED` (12).
 
@@ -33,6 +35,17 @@ refused before it runs, with `CX_RUNTIME_LIBRARY_DISABLED` (12).
 | 802 | `cipher.SignatureRecoverPubKey(hash []ui8, signature []ui8) (pubKey []ui8, recovered bool)` | the public key that made `signature` |
 | 803 | `cipher.SignatureSign(hash []ui8, secKey []ui8) (signature []ui8, signed bool)` | the signature of `hash` by `secKey` |
 | 804 | `cipher.KeyPairGenerate() (pubKey []ui8, secKey []ui8)` | a new random key pair |
+| 984 | `cipher.Sha256OfBytes(data []ui8) (digest []ui8)` | the 32 byte SHA-256 digest of `data` |
+| 985 | `cipher.HmacSha256OfBytes(key []ui8, message []ui8) (mac []ui8)` | the 32 byte HMAC-SHA256 of `message` under `key` |
+| 986 | `cipher.ChaCha20Poly1305Seal(key []ui8, nonce []ui8, associatedBytes []ui8, plaintext []ui8) (ciphertext []ui8, sealed bool)` | `plaintext` sealed with its 16 byte tag appended |
+| 987 | `cipher.ChaCha20Poly1305Open(key []ui8, nonce []ui8, associatedBytes []ui8, ciphertext []ui8) (plaintext []ui8, opened bool)` | the plaintext, or false when the tag does not verify |
+| 988 | `cipher.PubKeyOfSecKey(secKey []ui8) (pubKey []ui8, derived bool)` | the compressed public key of `secKey` |
+| 989 | `cipher.EcdhSharedSecret(pubKey []ui8, secKey []ui8) (secret []ui8, derived bool)` | the SHA-256 of the compressed point `secKey` times `pubKey` |
+| 990 | `cipher.MlKem768KeyPairGenerate() (encapsulationKey []ui8, seed []ui8)` | a new random ML-KEM-768 key, its 1184 byte encapsulation key and the 64 byte seed of its decapsulation key |
+| 991 | `cipher.MlKem768EncapsulationKeyOfSeed(seed []ui8) (encapsulationKey []ui8, derived bool)` | the encapsulation key of the decapsulation key `seed` |
+| 992 | `cipher.MlKem768Encapsulate(encapsulationKey []ui8) (sharedKey []ui8, ciphertext []ui8, encapsulated bool)` | a random 32 byte shared key and its 1088 byte ciphertext |
+| 993 | `cipher.MlKem768EncapsulateDerandomized(encapsulationKey []ui8, random []ui8) (sharedKey []ui8, ciphertext []ui8, encapsulated bool)` | the same from the 32 bytes `random`, for known answer tests only |
+| 994 | `cipher.MlKem768Decapsulate(seed []ui8, ciphertext []ui8) (sharedKey []ui8, decapsulated bool)` | the shared key of `ciphertext` |
 
 A hash is 32 bytes, a public key 33 (compressed), a secret key 32 and a
 signature 65, 64 bytes of signature and the recovery byte, as Skycoin
@@ -88,6 +101,36 @@ checks the signature. `SignatureRecoverPubKey` is `cipher.PubKeyFromSig`,
 `SignatureSign` is `cipher.SignHash`, which picks a random nonce, and
 `KeyPairGenerate` is `cipher.GenerateKeyPair`. The hash a program signs is
 the 32 bytes it passes, whatever hash made them.
+
+## Noise handshake primitives
+
+Opcodes 984 to 994 are the primitives of the Noise handshake that dmsg runs,
+`Noise_XK_Secp256k1_ChaChaPoly_SHA256` with an ML-KEM-768 hybrid
+([skycoin-cx#643](https://github.com/skycoin/skycoin-cx/pull/643)). A CX
+program runs the handshake state machine and calls these for the
+cryptography, so no cipher is written in CX.
+
+- `Sha256OfBytes` is `crypto/sha256` and `HmacSha256OfBytes` is
+  `crypto/hmac` over SHA-256 (RFC 2104). HKDF is two HMAC calls and is left
+  to the program.
+- `ChaCha20Poly1305Seal` and `ChaCha20Poly1305Open` are
+  `golang.org/x/crypto/chacha20poly1305` (RFC 8439). The key is 32 bytes and
+  the nonce 12. Another length, or a tag that does not verify, returns false
+  and the nil slice.
+- `PubKeyOfSecKey` is `cipher.PubKeyFromSecKey` of Skycoin, and
+  `EcdhSharedSecret` is `cipher.ECDH` of Skycoin, the SHA-256 of the
+  compressed shared point, the value dmsg's noise DH hashes.
+- The ML-KEM-768 functions are `crypto/mlkem` (FIPS 203). A decapsulation
+  key is its 64 byte seed, as `DecapsulationKey768.Bytes` gives it.
+  `MlKem768EncapsulateDerandomized` is `crypto/mlkem/mlkemtest.Encapsulate768`,
+  which takes the 32 random bytes of the encapsulation. It exists so a
+  program can be checked against fixed vectors, and a real handshake uses
+  `MlKem768Encapsulate`.
+
+The values are checked by `tests/test-cipher-noise-primitives.cx` and
+`op_cipher_noise_test.go`, against FIPS 180-2, RFC 4231 test case 2 and
+RFC 8439 section 2.8.2, and against Skycoin and `crypto/mlkem` called
+directly.
 
 ## Allocations
 

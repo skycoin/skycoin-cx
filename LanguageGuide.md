@@ -1236,6 +1236,8 @@ print as `instant` does, in every mode.
 ### [The cipher library](#table-of-contents)
 
 `sys/cipher` hashes bytes and makes and checks secp256k1 signatures. It
+also has the primitives of a Noise handshake: SHA-256, HMAC-SHA256,
+ChaCha20-Poly1305, secp256k1 ECDH and ML-KEM-768. It
 is the system library `cipher`, so a run enables it with
 `--enable=cipher`. Bytes, digests, keys and signatures are `[]ui8`.
 
@@ -1250,6 +1252,17 @@ is the system library `cipher`, so a run enables it with
 | `cipher.SignatureRecoverPubKey(hash, signature []ui8)` | the public key that signed, and a `bool` |
 | `cipher.SignatureSign(hash, secKey []ui8)` | the signature, and a `bool` |
 | `cipher.KeyPairGenerate()` | a new public key and secret key |
+| `cipher.Sha256OfBytes(data []ui8)` | the 32 byte SHA-256 digest of `data` |
+| `cipher.HmacSha256OfBytes(key, message []ui8)` | the 32 byte HMAC-SHA256 of `message` |
+| `cipher.ChaCha20Poly1305Seal(key, nonce, associatedBytes, plaintext []ui8)` | the sealed text with its 16 byte tag, and a `bool` |
+| `cipher.ChaCha20Poly1305Open(key, nonce, associatedBytes, ciphertext []ui8)` | the plaintext, and a `bool` that is false when the tag does not verify |
+| `cipher.PubKeyOfSecKey(secKey []ui8)` | the public key of a secret key, and a `bool` |
+| `cipher.EcdhSharedSecret(pubKey, secKey []ui8)` | the 32 byte ECDH secret of Skycoin, and a `bool` |
+| `cipher.MlKem768KeyPairGenerate()` | a new ML-KEM-768 encapsulation key and the 64 byte seed of its decapsulation key |
+| `cipher.MlKem768EncapsulationKeyOfSeed(seed []ui8)` | the encapsulation key of a seed, and a `bool` |
+| `cipher.MlKem768Encapsulate(encapsulationKey []ui8)` | a shared key, its ciphertext, and a `bool` |
+| `cipher.MlKem768EncapsulateDerandomized(encapsulationKey, random []ui8)` | the same from 32 given random bytes, for known answer tests |
+| `cipher.MlKem768Decapsulate(seed, ciphertext []ui8)` | the shared key, and a `bool` |
 
 The hash is BLAKE3 with a 256 bit output (decision D23), see
 [docs/CipherLibrary.md](docs/CipherLibrary.md). Signatures are those of the `cipher` package of Skycoin (decision

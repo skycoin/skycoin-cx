@@ -263,6 +263,15 @@ func runTestCases(t *testrunner.TestRunner) {
 			"recover true 02f382589c67fbac7065b5eff66f35c30bc73e385ffeab46326ec1a930b10d1c53\nrecover from a short signature false 0\n"+
 			"sign true 65\nverify signed true\nverify signed with the other hash false\nsign with a public key false 0\n")
 	t.RunWant("--enable=cipher test-cipher-keypair.cx", valuetypes.CXSuccess, "a generated key pair signs and verifies (skycoin-cx#510)", "33 32 true 65 true\ntrue true\n")
+	t.RunWant("--enable=cipher test-cipher-noise-primitives.cx", valuetypes.CXSuccess, "SHA-256, HMAC-SHA256, ChaCha20-Poly1305, secp256k1 ECDH and ML-KEM-768 give the published and Go values (skycoin-cx#643)",
+		"sha256 ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\nhmac 5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843\n"+
+			"seal true d31a8d34648e60db7b86afbc53ef7ec2a4aded51296e08fea9e2b5a736ee62d63dbea45e8ca9671282fafb69da92728b1a71de0a9e060b2905d6a5b67ecd3b3692ddbd7f2d778b8c9803aee328091b58fab324e4fad675945585808b4831d7bc3ff4def08e4b7a9de576d26586cec64b61161ae10b594f09e26a7e902ecbd0600691\n"+
+			"open true Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it.\nopen changed false 0\nseal short nonce false 0\n"+
+			"pubkey a true 02ca3c69e9570861b85d5f295bbfd5d11a187bcccefe92fa738f2bb281a8ac55b0\necdh true ec54b968f84973c7afa39c56311b0fd105151b054737c45acb3b0234522e4cf9\necdh same true\necdh bad key false 0\n"+
+			"mlkem key true 1184 0b7934c83125c788995e2ba6bd761e33046b3e40571be53e023309a29f398cc9\n"+
+			"mlkem encapsulate true 1088 39826fe40dc54a3fef68b7c228ed8fb22931012b6fa3bd3e7f204d54db0ac1e1 42f558b0bc5d700a911b0fc67f62376f7aee4667f1969e03f18bdfdf3c59fbdc\n"+
+			"mlkem decapsulate true true\nmlkem random true true 1184 64\nmlkem long random false 0\n")
+	t.RunWant("test-cipher-noise-primitives.cx", valuetypes.CXRuntimeLibraryDisabled, "the Noise primitives are the cipher library (skycoin-cx#643)", "library cipher is not enabled, enable it with --enable=cipher")
 	t.RunWant("--enable=cipher --executor=vm test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "cipher functions with i32 operands run on vm (skycoin-cx#510)", "0 1 0\n")
 	t.RunWant("--enable=cipher --executor=old test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "cipher hash states on the old loop (skycoin-cx#510)", "0 1 0\n")
 	t.RunWant("test-cipher-library.cx", valuetypes.CXRuntimeLibraryDisabled, "sys/cipher is the cipher library (skycoin-cx#510)", "library cipher is not enabled, enable it with --enable=cipher")

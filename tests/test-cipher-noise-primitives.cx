@@ -1,0 +1,111 @@
+package main
+
+import "sys/cipher"
+import "sys/string"
+
+// The Noise handshake primitives of the cipher library (skycoin-cx#643).
+// SHA-256 and HMAC-SHA256 print the vectors of FIPS 180-2 ("abc") and RFC 4231
+// test case 2. ChaCha20-Poly1305 prints the sealed text of RFC 8439 section
+// 2.8.2. The secp256k1 and ML-KEM-768 values come from Go's crypto/mlkem and
+// cipher.ECDH of Skycoin, see TestCipherNoisePrimitivesProgram.
+
+func hexDigit(value ui8) (digit ui8) {
+	if value < 10UB {
+		digit = value + 48UB
+	} else {
+		digit = value + 87UB
+	}
+}
+
+func hexOfBytes(data []ui8) (text str) {
+	var out []ui8
+	for i := 0; i < len(data); i++ {
+		out = append(out, hexDigit(data[i]/16UB))
+		out = append(out, hexDigit(data[i]%16UB))
+	}
+	text = string.StringOfBytes(out)
+}
+
+func hexValue(digit ui8) (value ui8) {
+	if digit >= 97UB {
+		value = digit - 87UB
+	} else {
+		value = digit - 48UB
+	}
+}
+
+func bytesOfHex(text str) (data []ui8) {
+	var digits []ui8 = string.BytesOfString(text)
+	for i := 0; i+1 < len(digits); i = i + 2 {
+		data = append(data, hexValue(digits[i])*16UB+hexValue(digits[i+1]))
+	}
+}
+
+// bytesOfLength returns length bytes of the sequence 0, 1, ..., 250.
+func bytesOfLength(length i32) (data []ui8) {
+	for i := 0; i < length; i++ {
+		data = append(data, i32.ui8(i%251))
+	}
+}
+
+func main() {
+	printf("sha256 %s\n", hexOfBytes(cipher.Sha256OfBytes(string.BytesOfString("abc"))))
+	printf("hmac %s\n", hexOfBytes(cipher.HmacSha256OfBytes(string.BytesOfString("Jefe"), string.BytesOfString("what do ya want for nothing?"))))
+
+	var key []ui8 = bytesOfHex("808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f")
+	var nonce []ui8 = bytesOfHex("070000004041424344454647")
+	var associatedBytes []ui8 = bytesOfHex("50515253c0c1c2c3c4c5c6c7")
+	var plaintext []ui8 = string.BytesOfString("Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it.")
+	var ciphertext []ui8
+	var sealed bool
+	ciphertext, sealed = cipher.ChaCha20Poly1305Seal(key, nonce, associatedBytes, plaintext)
+	printf("seal %v %s\n", sealed, hexOfBytes(ciphertext))
+	var opened bool
+	var reopened []ui8
+	reopened, opened = cipher.ChaCha20Poly1305Open(key, nonce, associatedBytes, ciphertext)
+	printf("open %v %s\n", opened, string.StringOfBytes(reopened))
+	ciphertext[0] = ciphertext[0] + 1UB
+	reopened, opened = cipher.ChaCha20Poly1305Open(key, nonce, associatedBytes, ciphertext)
+	printf("open changed %v %d\n", opened, len(reopened))
+	ciphertext, sealed = cipher.ChaCha20Poly1305Seal(key, bytesOfLength(8), associatedBytes, plaintext)
+	printf("seal short nonce %v %d\n", sealed, len(ciphertext))
+
+	var secKeyA []ui8 = cipher.Sha256OfBytes(string.BytesOfString("skycoin-cx#643 a"))
+	var secKeyB []ui8 = cipher.Sha256OfBytes(string.BytesOfString("skycoin-cx#643 b"))
+	var pubKeyA []ui8
+	var pubKeyB []ui8
+	var derived bool
+	pubKeyA, derived = cipher.PubKeyOfSecKey(secKeyA)
+	printf("pubkey a %v %s\n", derived, hexOfBytes(pubKeyA))
+	pubKeyB, derived = cipher.PubKeyOfSecKey(secKeyB)
+	var secretAB []ui8
+	var secretBA []ui8
+	secretAB, derived = cipher.EcdhSharedSecret(pubKeyB, secKeyA)
+	printf("ecdh %v %s\n", derived, hexOfBytes(secretAB))
+	secretBA, derived = cipher.EcdhSharedSecret(pubKeyA, secKeyB)
+	printf("ecdh same %v\n", string.EqualityByByteValue(hexOfBytes(secretAB), hexOfBytes(secretBA)))
+	secretAB, derived = cipher.EcdhSharedSecret(secKeyA, secKeyB)
+	printf("ecdh bad key %v %d\n", derived, len(secretAB))
+
+	var seed []ui8 = bytesOfLength(64)
+	var encapsulationKey []ui8
+	encapsulationKey, derived = cipher.MlKem768EncapsulationKeyOfSeed(seed)
+	printf("mlkem key %v %d %s\n", derived, len(encapsulationKey), hexOfBytes(cipher.Sha256OfBytes(encapsulationKey)))
+	var sharedKey []ui8
+	var mlkemCiphertext []ui8
+	var encapsulated bool
+	sharedKey, mlkemCiphertext, encapsulated = cipher.MlKem768EncapsulateDerandomized(encapsulationKey, bytesOfLength(32))
+	printf("mlkem encapsulate %v %d %s %s\n", encapsulated, len(mlkemCiphertext), hexOfBytes(cipher.Sha256OfBytes(mlkemCiphertext)), hexOfBytes(sharedKey))
+	var decapsulatedKey []ui8
+	var decapsulated bool
+	decapsulatedKey, decapsulated = cipher.MlKem768Decapsulate(seed, mlkemCiphertext)
+	printf("mlkem decapsulate %v %v\n", decapsulated, string.EqualityByByteValue(hexOfBytes(decapsulatedKey), hexOfBytes(sharedKey)))
+
+	var randomSeed []ui8
+	encapsulationKey, randomSeed = cipher.MlKem768KeyPairGenerate()
+	sharedKey, mlkemCiphertext, encapsulated = cipher.MlKem768Encapsulate(encapsulationKey)
+	decapsulatedKey, decapsulated = cipher.MlKem768Decapsulate(randomSeed, mlkemCiphertext)
+	printf("mlkem random %v %v %d %d\n", encapsulated, string.EqualityByByteValue(hexOfBytes(decapsulatedKey), hexOfBytes(sharedKey)), len(encapsulationKey), len(randomSeed))
+	sharedKey, mlkemCiphertext, encapsulated = cipher.MlKem768EncapsulateDerandomized(encapsulationKey, seed)
+	printf("mlkem long random %v %d\n", encapsulated, len(sharedKey))
+}

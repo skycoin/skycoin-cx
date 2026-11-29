@@ -931,6 +931,17 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{981, "osproc.RunKill", 2611290002, 0, 0},
 	{982, "osproc.RunWait", 2611290002, 0, 0},
 	{983, "osproc.EnvironmentVariableRead", 2611290002, 0, 0},
+	{984, "cipher.Sha256OfBytes", 2611290004, 0, 0},
+	{985, "cipher.HmacSha256OfBytes", 2611290004, 0, 0},
+	{986, "cipher.ChaCha20Poly1305Seal", 2611290004, 0, 0},
+	{987, "cipher.ChaCha20Poly1305Open", 2611290004, 0, 0},
+	{988, "cipher.PubKeyOfSecKey", 2611290004, 0, 0},
+	{989, "cipher.EcdhSharedSecret", 2611290004, 0, 0},
+	{990, "cipher.MlKem768KeyPairGenerate", 2611290004, 0, 0},
+	{991, "cipher.MlKem768EncapsulationKeyOfSeed", 2611290004, 0, 0},
+	{992, "cipher.MlKem768Encapsulate", 2611290004, 0, 0},
+	{993, "cipher.MlKem768EncapsulateDerandomized", 2611290004, 0, 0},
+	{994, "cipher.MlKem768Decapsulate", 2611290004, 0, 0},
 }
 
 // OpcodeLifecycle is one row of OpcodeLifecycleTable.
@@ -1110,6 +1121,19 @@ const (
 	OpcodeCipherSignatureRecoverPubKey = 802
 	OpcodeCipherSignatureSign          = 803
 	OpcodeCipherKeyPairGenerate        = 804
+
+	// The Noise handshake primitives of the cipher library, skycoin-cx#643.
+	OpcodeCipherSha256OfBytes                   = 984
+	OpcodeCipherHmacSha256OfBytes               = 985
+	OpcodeCipherChaCha20Poly1305Seal            = 986
+	OpcodeCipherChaCha20Poly1305Open            = 987
+	OpcodeCipherPubKeyOfSecKey                  = 988
+	OpcodeCipherEcdhSharedSecret                = 989
+	OpcodeCipherMlKem768KeyPairGenerate         = 990
+	OpcodeCipherMlKem768EncapsulationKeyOfSeed  = 991
+	OpcodeCipherMlKem768Encapsulate             = 992
+	OpcodeCipherMlKem768EncapsulateDerandomized = 993
+	OpcodeCipherMlKem768Decapsulate             = 994
 
 	// The net library, decision D119.
 	OpcodeNetUpdate         = 805

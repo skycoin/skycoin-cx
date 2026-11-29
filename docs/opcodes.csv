@@ -892,3 +892,14 @@ number,name,version_assigned,version_deprecated,version_reassignment_allowed,for
 981,osproc.RunKill,2611290002,0,0,os.RunKill@2611290003
 982,osproc.RunWait,2611290002,0,0,os.RunWait@2611290003
 983,osproc.EnvironmentVariableRead,2611290002,0,0,os.EnvironmentVariableRead@2611290003
+984,cipher.Sha256OfBytes,2611290004,0,0,
+985,cipher.HmacSha256OfBytes,2611290004,0,0,
+986,cipher.ChaCha20Poly1305Seal,2611290004,0,0,
+987,cipher.ChaCha20Poly1305Open,2611290004,0,0,
+988,cipher.PubKeyOfSecKey,2611290004,0,0,
+989,cipher.EcdhSharedSecret,2611290004,0,0,
+990,cipher.MlKem768KeyPairGenerate,2611290004,0,0,
+991,cipher.MlKem768EncapsulationKeyOfSeed,2611290004,0,0,
+992,cipher.MlKem768Encapsulate,2611290004,0,0,
+993,cipher.MlKem768EncapsulateDerandomized,2611290004,0,0,
+994,cipher.MlKem768Decapsulate,2611290004,0,0,

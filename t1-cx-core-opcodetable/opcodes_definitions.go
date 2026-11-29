@@ -833,6 +833,17 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{981, "osproc.RunKill", "fileopcodes.OpOsprocRunKill", "i64", "i32", ""},
 	{982, "osproc.RunWait", "fileopcodes.OpOsprocRunWait", "i64 i32", "i32 i32 str str", ""},
 	{983, "osproc.EnvironmentVariableRead", "fileopcodes.OpOsprocEnvironmentVariableRead", "str", "str bool", ""},
+	{984, "cipher.Sha256OfBytes", "cipher.OpCipherSha256OfBytes", "[]ui8", "[]ui8", ""},
+	{985, "cipher.HmacSha256OfBytes", "cipher.OpCipherHmacSha256OfBytes", "[]ui8 []ui8", "[]ui8", ""},
+	{986, "cipher.ChaCha20Poly1305Seal", "cipher.OpCipherChaCha20Poly1305Seal", "[]ui8 []ui8 []ui8 []ui8", "[]ui8 bool", ""},
+	{987, "cipher.ChaCha20Poly1305Open", "cipher.OpCipherChaCha20Poly1305Open", "[]ui8 []ui8 []ui8 []ui8", "[]ui8 bool", ""},
+	{988, "cipher.PubKeyOfSecKey", "cipher.OpCipherPubKeyOfSecKey", "[]ui8", "[]ui8 bool", ""},
+	{989, "cipher.EcdhSharedSecret", "cipher.OpCipherEcdhSharedSecret", "[]ui8 []ui8", "[]ui8 bool", ""},
+	{990, "cipher.MlKem768KeyPairGenerate", "cipher.OpCipherMlKem768KeyPairGenerate", "", "[]ui8 []ui8", ""},
+	{991, "cipher.MlKem768EncapsulationKeyOfSeed", "cipher.OpCipherMlKem768EncapsulationKeyOfSeed", "[]ui8", "[]ui8 bool", ""},
+	{992, "cipher.MlKem768Encapsulate", "cipher.OpCipherMlKem768Encapsulate", "[]ui8", "[]ui8 []ui8 bool", ""},
+	{993, "cipher.MlKem768EncapsulateDerandomized", "cipher.OpCipherMlKem768EncapsulateDerandomized", "[]ui8 []ui8", "[]ui8 []ui8 bool", ""},
+	{994, "cipher.MlKem768Decapsulate", "cipher.OpCipherMlKem768Decapsulate", "[]ui8 []ui8", "[]ui8 bool", ""},
 }
 
 // OpcodeDefinition is one row of OpcodeDefinitionTable.
