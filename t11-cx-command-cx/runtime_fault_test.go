@@ -123,8 +123,9 @@ func read(index i32) { global counter, values
 	counter = values[index]
 }
 
-func recurse(depth i32) {
-	recurse(depth + 1)
+func overflow(index i32) {
+	var frame [300000]i32
+	frame[index] = index
 }
 
 func grow(count i32) { global values
@@ -145,6 +146,8 @@ func main() {
 // the same good call without the failed one.
 func TestRuntimeFaultChainCallRefused(t *testing.T) {
 	spec := chainSpecDefault()
+	// bc.grow fills the heap in about 80 million steps, past the default limit.
+	spec.SpecStepLimit = 1_000_000_000
 	initProgram()
 	chain.SpecMemoryApply(spec)
 	astbuild.TemporaryVariableCounter = 0
@@ -157,7 +160,7 @@ func TestRuntimeFaultChainCallRefused(t *testing.T) {
 	}
 	state := append([]byte(nil), genesis.StepState...)
 	good, _ := chainTestApply(t, spec, genesis.StepState, "bc.add 5")
-	for _, text := range []string{"bc.divide 0", "bc.read 3", "bc.read -1", "bc.recurse 0", "bc.grow 100000000"} {
+	for _, text := range []string{"bc.divide 0", "bc.read 3", "bc.read -1", "bc.overflow 0", "bc.grow 100000000"} {
 		t.Run(text, func(t *testing.T) {
 			call, problem := chain.CallParse(text)
 			if problem != nil {

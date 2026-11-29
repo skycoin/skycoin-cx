@@ -321,6 +321,13 @@ func (call *CXCall) Call(prgrm *CXProgram, fn *CXFunction, globalInputs *[]CXVal
 	if operationCountEnabled {
 		OperationCount++
 	}
+	if prgrm.ProgramStepLimit != 0 {
+		prgrm.ProgramStepCount++
+		if prgrm.ProgramStepCount > prgrm.ProgramStepLimit {
+			RuntimeFaultRaise(prgrm, RuntimeStepLimit{RuntimeStepLimitSteps: prgrm.ProgramStepLimit})
+			return nil
+		}
+	}
 
 	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
 	// Now an arena getter, site S0116.

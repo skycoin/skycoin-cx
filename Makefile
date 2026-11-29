@@ -142,12 +142,14 @@ test-ptr64: ## Run the stable CX program tests with a ptr64 build
 	go build -o ./bin/cxtest ./t1-cx-tools-programtest
 	./bin/cxtest --cxpath=$(CURDIR)/bin/cx64$(EXE) --wdir=./tests --log=fail,stderr --disable-tests=gui,issue
 
-test-386: ## Run the stable CX program tests with a GOARCH=386 build, where the Go int is 32 bits as on TinyGo js/wasm and microcontrollers. Runs on linux/amd64 only, which runs 386 binaries natively
+test-386: ## Run the stable CX program tests with a GOARCH=386 build, where the Go int is 32 bits as on TinyGo js/wasm and microcontrollers, and check that it publishes the chain examples with the step counts and hashes of the native cx (check-chain-386.sh). Runs on linux/amd64 only, which runs 386 binaries natively
 	@case "$$(go env GOHOSTOS)/$$(go env GOHOSTARCH)" in linux/amd64) ;; *) echo "test-386: skipped on $$(go env GOHOSTOS)/$$(go env GOHOSTARCH)"; exit 0;; esac; \
 	set -e; \
 	GOARCH=386 go build -tags="$(TAGS)" -o ./bin/cx386$(EXE) ./t11-cx-command-cx; \
 	go build -o ./bin/cxtest ./t1-cx-tools-programtest; \
-	./bin/cxtest --cxpath=$(CURDIR)/bin/cx386$(EXE) --wdir=./tests --log=fail,stderr --disable-tests=gui,issue
+	./bin/cxtest --cxpath=$(CURDIR)/bin/cx386$(EXE) --wdir=./tests --log=fail,stderr --disable-tests=gui,issue; \
+	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) ./t11-cx-command-cx; \
+	./check-chain-386.sh ./bin/$(CXEXE) ./bin/cx386$(EXE)
 
 test-go: ## Run the Go unit tests
 	go test ./...

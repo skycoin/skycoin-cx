@@ -89,6 +89,12 @@ type CXProgram struct {
 	// takes the global source of math/rand.
 	ProgramRandomSource *rand.ChaCha8
 
+	// ProgramStepLimit is the most steps a run may take, 0 for no limit, and
+	// ProgramStepCount the steps taken. A step is one expression of the old
+	// loop that is not a line marker, see docs/Chain.md.
+	ProgramStepLimit uint64
+	ProgramStepCount uint64
+
 	// Used by the REPL and cxgo
 	CurrentPackage CXPackageIndex // Represents the currently active package in the REPL or when parsing a CX file.
 	ProgramError   error

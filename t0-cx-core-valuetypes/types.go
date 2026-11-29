@@ -19,6 +19,7 @@ const (
 	CXRuntimeNotImplemented
 	CXRuntimeInvalidCast
 	CXRuntimeLibraryDisabled
+	CXRuntimeStepLimit
 )
 
 const (

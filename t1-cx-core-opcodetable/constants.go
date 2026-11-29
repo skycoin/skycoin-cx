@@ -125,6 +125,7 @@ var ErrorStrings map[int]string = map[int]string{
 	valuetypes.CXRuntimeNotImplemented:       "CX_RUNTIME_NOT_IMPLEMENTED",
 	valuetypes.CXRuntimeInvalidCast:          "CX_RUNTIME_INVALID_CAST",
 	valuetypes.CXRuntimeLibraryDisabled:      "CX_RUNTIME_LIBRARY_DISABLED",
+	valuetypes.CXRuntimeStepLimit:            "CX_RUNTIME_STEP_LIMIT",
 }
 
 const (

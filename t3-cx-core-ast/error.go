@@ -93,6 +93,8 @@ func errorCode(r interface{}) int {
 		return valuetypes.CXRuntimeLibraryDisabled
 	case RuntimeOpcodeUnlinked:
 		return valuetypes.CXRuntimeNotImplemented
+	case RuntimeStepLimit:
+		return valuetypes.CXRuntimeStepLimit
 	default:
 		return valuetypes.CXRuntimeError
 	}
@@ -188,4 +190,14 @@ type RuntimeStackOverflow struct{}
 
 func (RuntimeStackOverflow) Error() string {
 	return opcodetable.StackOverflowError
+}
+
+// RuntimeStepLimit is the value of a run that reached its step limit, the
+// step_limit of a chain spec, see docs/Chain.md.
+type RuntimeStepLimit struct {
+	RuntimeStepLimitSteps uint64
+}
+
+func (stepLimit RuntimeStepLimit) Error() string {
+	return "step limit of " + strconv.FormatUint(stepLimit.RuntimeStepLimitSteps, 10) + " steps reached"
 }
