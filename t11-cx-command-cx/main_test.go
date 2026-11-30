@@ -16,6 +16,7 @@ import (
 func TestMain(m *testing.M) {
 	compileropcodes.LibraryCompilerSet(compilerLibrary{})
 	if os.Getenv("CX_TEST_RUN_MAIN") == "1" {
+		chainTestNodeMainAdjust()
 		os.Args = append([]string{"cx"}, os.Args[1:]...)
 		main()
 		os.Exit(0)
