@@ -1,6 +1,6 @@
 module github.com/skycoin/skycoin-cx
 
-go 1.27.3
+go 1.27.4
 
 require (
 	github.com/go-gl/gl v0.0.0-20260331235117-4566fea9a276

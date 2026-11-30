@@ -17,7 +17,7 @@ changes in [CHANGELOG.md](CHANGELOG.md). The rules of this repository are in
 
 ## Install
 
-CX needs Go 1.27.3 or newer, as go.mod requires, and `make`. On Windows use
+CX needs Go 1.27.4 or newer, as go.mod requires, and `make`. On Windows use
 Git Bash or MSYS2, so `make` and the check scripts have a shell.
 
 ```
