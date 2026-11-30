@@ -2,9 +2,13 @@ package vm
 
 import (
 	"bytes"
+	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-cipherstate"
+	"github.com/skycoin/skycoin-cx/t1-cx-library-networkbatch"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
@@ -328,5 +332,23 @@ func TestRunPrintValueText(t *testing.T) {
 	}
 	if allocs != 0 {
 		t.Errorf("%.0f allocations per run, want 0", allocs)
+	}
+}
+
+// TestStopMessagesLibraryFaults checks that each library fault stop prints
+// the text of the runtime error the old loop raises for it.
+func TestStopMessagesLibraryFaults(t *testing.T) {
+	for stop, text := range map[Stop]string{
+		StopCipherHashStateInvalid:   cipherstate.HashStateInvalid{}.Error(),
+		StopCipherHashStateTableFull: cipherstate.HashStateTableFull{}.Error(),
+		StopNetReplayRecordMismatch:  networkbatch.NetReplayRecordMismatch{}.Error(),
+	} {
+		if StopMessages[stop] != text || StopExitCodes[stop] != valuetypes.CXRuntimeError || Resumable(stop) {
+			t.Errorf("stop %d prints %q with exit code %d, want %q and CXRuntimeError", stop, StopMessages[stop], StopExitCodes[stop], text)
+		}
+	}
+	text := cipherstate.HashStateTableFull{}.Error()
+	if !strings.HasSuffix(text, " "+strconv.Itoa(cipherstate.HashStateCountMax)) {
+		t.Errorf("%q does not end with the table size %d", text, cipherstate.HashStateCountMax)
 	}
 }

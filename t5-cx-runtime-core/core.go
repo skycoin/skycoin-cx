@@ -7,8 +7,8 @@ package core
 
 import (
 	"sort"
+	"strconv"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. core builds the program and
@@ -97,10 +97,13 @@ func OpcodesMissing(prgrm *ast.CXProgram) []string {
 }
 
 // OpcodeName returns the name of opcode number code in
-// constants.OpcodeLifecycleTable.
+// constants.OpcodeLifecycleTable, or "opcode" and the number for a number
+// without a live row, which only a damaged program holds.
 func OpcodeName(code int) string {
 	row, found := opcodetable.OpcodeLifecycleLiveByNumber(code)
-	assert.PreconditionTrue(found, "opcode number without a live row")
+	if !found {
+		return "opcode " + strconv.Itoa(code)
+	}
 	return row.Name
 }
 

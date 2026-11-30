@@ -4,27 +4,29 @@
 package terminalopcodes
 
 import (
-	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-terminal"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// terminalBufferView returns the bytes of the ui8 array value, in place in
-// program memory.
-func terminalBufferView(prgrm *ast.CXProgram, value *ast.CXValue) []byte {
-	signature := value.TypeSignature
-	if signature.Type != ast.TypeArrayAtomic || signature.TypeGet(prgrm) != valuetypes.UI8 {
-		terminalBufferAssertFailure()
-	}
-	return prgrm.Memory[value.Offset : value.Offset+signature.ArraySizeGet(prgrm)]
+// terminalBufferTypeInvalid is the runtime error of a buffer that is not a
+// ui8 array.
+type terminalBufferTypeInvalid struct{}
+
+func (terminalBufferTypeInvalid) Error() string {
+	return "a terminal buffer must be a ui8 array, such as var buffer [256]ui8"
 }
 
-// terminalBufferAssertFailure ends a program that passes a buffer that is
-// not a ui8 array.
-// STRHOT REPORTER: holds the assert text of a buffer that is not a ui8 array, #412.
-func terminalBufferAssertFailure() {
-	assert.PreconditionTrue(false, "a terminal buffer must be a ui8 array, such as var buffer [256]ui8")
+// terminalBufferView returns the bytes of the ui8 array value, in place in
+// program memory, or false after it raised the runtime error of a buffer
+// that is not a ui8 array.
+func terminalBufferView(prgrm *ast.CXProgram, value *ast.CXValue) ([]byte, bool) {
+	signature := value.TypeSignature
+	if signature.Type != ast.TypeArrayAtomic || signature.TypeGet(prgrm) != valuetypes.UI8 {
+		ast.RuntimeFaultRaise(prgrm, terminalBufferTypeInvalid{})
+		return nil, false
+	}
+	return prgrm.Memory[value.Offset : value.Offset+signature.ArraySizeGet(prgrm)], true
 }
 
 func OpOsArgCount(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -32,9 +34,13 @@ func OpOsArgCount(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVa
 }
 
 func OpOsArgRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, terminal.ArgRead(inputs[0].I32Get(prgrm), terminalBufferView(prgrm, &inputs[1])))
+	if buffer, valid := terminalBufferView(prgrm, &inputs[1]); valid {
+		outputs[0].I32Set(prgrm, terminal.ArgRead(inputs[0].I32Get(prgrm), buffer))
+	}
 }
 
 func OpOsInputLineRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, terminal.InputLineRead(terminalBufferView(prgrm, &inputs[0])))
+	if buffer, valid := terminalBufferView(prgrm, &inputs[0]); valid {
+		outputs[0].I32Set(prgrm, terminal.InputLineRead(buffer))
+	}
 }

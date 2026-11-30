@@ -6,7 +6,7 @@ import (
 	"strconv"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t1-cx-library-cipherstate"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-cipherstate"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
@@ -780,11 +780,19 @@ func (machine *Machine) slow() Stop {
 	case ir.OpcodeOutputFlush:
 		return StopOutputFlush
 	case ir.OpcodeCipherHashStateNew:
-		wI32(mem, machine.MachineStackPointer, cipherstate.HashStateNew())
+		hashState, free := cipherstate.HashStateNew()
+		if !free {
+			return machine.slowStop(StopCipherHashStateTableFull)
+		}
+		wI32(mem, machine.MachineStackPointer, hashState)
 	case ir.OpcodeCipherHashStateRelease:
-		cipherstate.HashStateRelease(rI32(mem, machine.MachineStackPointer))
+		if !cipherstate.HashStateRelease(rI32(mem, machine.MachineStackPointer)) {
+			return machine.slowStop(StopCipherHashStateInvalid)
+		}
 	case ir.OpcodeNetUpdate, ir.OpcodeNetReadyCount, ir.OpcodeNetReadyNext, ir.OpcodeNetClock, ir.OpcodeNetRead, ir.OpcodeNetWrite, ir.OpcodeNetClose, ir.OpcodeNetTimeoutSet, ir.OpcodeNetTCPListen, ir.OpcodeNetTCPDial, ir.OpcodeNetUDPListen, ir.OpcodeNetUDPDial, ir.OpcodeNetUDPReadFrom, ir.OpcodeNetUDPWriteTo, ir.OpcodeNetUDPPeerResolve:
-		netOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer)
+		if !netOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer) {
+			return machine.slowStop(StopNetReplayRecordMismatch)
+		}
 	case ir.OpcodeFileClose, ir.OpcodeFileSeek, ir.OpcodeFileSync:
 		fileOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer)
 	case ir.OpcodeTerminalInputLineRead:

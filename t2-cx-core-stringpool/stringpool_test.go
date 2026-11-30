@@ -161,3 +161,25 @@ func TestStringPoolAssert(t *testing.T) {
 		})
 	}
 }
+
+// TestStringPoolInternBounded fills a pool to StringPoolSlotCountMax. A new
+// string then reports no room and leaves the pool as it was, and a string
+// the pool holds still interns.
+func TestStringPoolInternBounded(t *testing.T) {
+	var pool StringPool
+	pool.StringPoolInit(4, 64)
+	pool.StringPoolSlotCountMax = 2
+	first, room := pool.StringPoolInternBounded([]byte("first"))
+	if !room {
+		t.Fatal("no room for the first string")
+	}
+	if _, room = pool.StringPoolInternBounded([]byte("second")); !room {
+		t.Fatal("no room for the second string")
+	}
+	if _, room = pool.StringPoolInternBounded([]byte("third")); room || pool.StringPoolLen() != 2 || len(pool.StringPoolArena) != len("firstsecond") {
+		t.Fatalf("third string: room %v, %d strings, arena %q", room, pool.StringPoolLen(), pool.StringPoolArena)
+	}
+	if gid, room := pool.StringPoolInternBounded([]byte("first")); !room || gid != first {
+		t.Fatalf("first string again: %#x %v, want %#x", gid, room, first)
+	}
+}

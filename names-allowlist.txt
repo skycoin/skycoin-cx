@@ -15,10 +15,8 @@ t0-cx-library-filetable/cxfiles.go|parameter|FileHandleClose|handle
 t0-cx-library-filetable/cxfiles.go|parameter|FileHandleOf|handle
 t0-cx-library-filetable/cxfiles.go|parameter|FileHandleSeek|handle
 t0-cx-library-filetable/cxfiles.go|parameter|FileHandleSync|handle
-t1-cx-library-cipherstate/cipherstate.go|loop_variable|HashStateNew|handle
-t1-cx-library-cipherstate/cipherstate.go|parameter|hashStateAssertFailure|handle
-t1-cx-library-cipherstate/cipherstate.go|parameter|HashStateRelease|handle
-t1-cx-library-cipherstate/cipherstate.go|parameter|HashStateTakenCheck|handle
+t0-cx-library-cipherstate/cipherstate.go|loop_variable|HashStateNew|handle
+t0-cx-library-cipherstate/cipherstate.go|parameter|HashStateRelease|handle
 t1-cx-library-networkbatch/netbatch.go|field|NetEntry|EntryHandle
 t1-cx-library-networkbatch/netbatch.go|field|netSocket|socketHandle
 t1-cx-library-networkbatch/netbatch.go|function||netHandleTake

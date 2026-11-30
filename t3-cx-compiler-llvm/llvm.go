@@ -46,6 +46,9 @@ const (
 	StopIndexNegative
 	StopAddressInvalid
 	StopIndexOutOfRange
+	StopCipherHashStateInvalid
+	StopCipherHashStateTableFull
+	StopNetReplayRecordMismatch
 	StopCount
 )
 
@@ -923,7 +926,7 @@ func (e *emitter) pointerTo32(v string) string {
 func (e *emitter) instr(pc uint32, in *ir.Instr) error {
 	if ir.OpcodeLibrary(in.InstrOpcode) {
 		e.stats.StatsRuntime++
-		return e.instrLibrary(in)
+		return e.instrLibrary(pc, in)
 	}
 	switch in.InstrOpcode {
 	case ir.OpcodeReturn:

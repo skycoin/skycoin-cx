@@ -36,6 +36,7 @@ const (
 	serializeFailureHeaderPointerSize
 	serializeFailureHeaderLanguageVersion
 	serializeFailureReference
+	serializeFailureStringPoolFull
 )
 
 var serializeFailureFormats = [...]string{
@@ -67,6 +68,7 @@ var serializeFailureFormats = [...]string{
 	serializeFailureHeaderPointerSize:     "serialized program was compiled with %d byte pointers, this cx uses %d byte pointers, load it with a cx built to match (the ptr64 build tag gives 8)",
 	serializeFailureHeaderLanguageVersion: "serialized program is language version %d, this CX implements version %d, recompile it from source",
 	serializeFailureReference:             "%s %d is not in the program, which has %d",
+	serializeFailureStringPoolFull:        "string slot %d does not fit the string pool",
 }
 
 // serializeName names a section, a manager or a value in the text of a

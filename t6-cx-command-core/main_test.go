@@ -20,7 +20,7 @@ var coreImportsAllowed = map[string]bool{
 	"t0-cx-library-filetable":        true,
 	"t0-cx-library-terminal":         true,
 	"t0-cx-runtime-output":           true,
-	"t1-cx-library-cipherstate":      true,
+	"t0-cx-library-cipherstate":      true,
 	"t1-cx-core-opcodetable":         true,
 	"t1-cx-core-objmodel":            true,
 	"t1-cx-runtime-sandbox":          true,

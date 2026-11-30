@@ -1,47 +1,30 @@
 package netopcodes
 
 import (
-	"fmt"
-
-	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-library-networkbatch"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// netUpdate is net.Update. A replay that runs out of updates ends the
-// program, since the program then differs from the recorded one.
-func netUpdate(waitMilliseconds int32) int32 {
-	count := networkbatch.NetUpdate(waitMilliseconds)
-	if count < 0 {
-		netReplayEndAssertFailure()
-	}
-	return count
-}
+// netBufferTypeInvalid is the runtime error of a buffer that is not a ui8
+// array.
+type netBufferTypeInvalid struct{}
 
-// netReplayEndAssertFailure ends a program that asks for an update the
-// replay record does not hold.
-// STRHOT REPORTER: builds the assert text of a replay past its record, #412.
-func netReplayEndAssertFailure() {
-	assert.PreconditionTrue(false, fmt.Sprintf("the net replay record has no update %d, or one of its entries names a socket the program did not open", networkbatch.NetUpdateNumber()))
+func (netBufferTypeInvalid) Error() string {
+	return "a net buffer must be a ui8 array, such as var buffer [1024]ui8"
 }
 
 // netBufferView returns the bytes of the ui8 array value, in place in
-// program memory.
-func netBufferView(prgrm *ast.CXProgram, value *ast.CXValue) []byte {
+// program memory, or nil after it raised the runtime error of a buffer that
+// is not a ui8 array.
+func netBufferView(prgrm *ast.CXProgram, value *ast.CXValue) ([]byte, bool) {
 	signature := value.TypeSignature
 	if signature.Type != ast.TypeArrayAtomic || signature.TypeGet(prgrm) != valuetypes.UI8 {
-		netBufferAssertFailure()
+		ast.RuntimeFaultRaise(prgrm, netBufferTypeInvalid{})
+		return nil, false
 	}
-	return prgrm.Memory[value.Offset : value.Offset+signature.ArraySizeGet(prgrm)]
-}
-
-// netBufferAssertFailure ends a program that passes a buffer that is not a
-// ui8 array.
-// STRHOT REPORTER: holds the assert text of a buffer that is not a ui8 array, #412.
-func netBufferAssertFailure() {
-	assert.PreconditionTrue(false, "a net buffer must be a ui8 array, such as var buffer [1024]ui8")
+	return prgrm.Memory[value.Offset : value.Offset+signature.ArraySizeGet(prgrm)], true
 }
 
 // netBufferLength clamps a length the program passes to the buffer.
@@ -49,8 +32,16 @@ func netBufferLength(buffer []byte, length int32) []byte {
 	return buffer[:max(0, min(int(length), len(buffer)))]
 }
 
+// OpNetUpdate is net.Update. A replay that runs out of updates ends the
+// program with a runtime error, since the program then differs from the
+// recorded one.
 func OpNetUpdate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, netUpdate(inputs[0].I32Get(prgrm)))
+	count := networkbatch.NetUpdate(inputs[0].I32Get(prgrm))
+	if count < 0 {
+		ast.RuntimeFaultRaise(prgrm, networkbatch.NetReplayRecordMismatch{})
+		return
+	}
+	outputs[0].I32Set(prgrm, count)
 }
 
 func OpNetReadyCount(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -70,12 +61,19 @@ func OpNetClock(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 }
 
 func OpNetRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	buffer := netBufferView(prgrm, &inputs[2])
+	buffer, valid := netBufferView(prgrm, &inputs[2])
+	if !valid {
+		return
+	}
 	outputs[0].I32Set(prgrm, networkbatch.NetRead(inputs[0].I32Get(prgrm), inputs[1].I32Get(prgrm), buffer, inputs[3].I32Get(prgrm)))
 }
 
 func OpNetWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	buffer := netBufferLength(netBufferView(prgrm, &inputs[1]), inputs[2].I32Get(prgrm))
+	buffer, valid := netBufferView(prgrm, &inputs[1])
+	if !valid {
+		return
+	}
+	buffer = netBufferLength(buffer, inputs[2].I32Get(prgrm))
 	outputs[0].I32Set(prgrm, networkbatch.NetWrite(inputs[0].I32Get(prgrm), buffer))
 }
 
@@ -104,14 +102,21 @@ func OpNetUDPDial(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVa
 }
 
 func OpNetUDPReadFrom(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	buffer := netBufferView(prgrm, &inputs[2])
+	buffer, valid := netBufferView(prgrm, &inputs[2])
+	if !valid {
+		return
+	}
 	length, peer := networkbatch.NetUDPReadFrom(inputs[0].I32Get(prgrm), inputs[1].I32Get(prgrm), buffer, inputs[3].I32Get(prgrm))
 	outputs[0].I32Set(prgrm, length)
 	outputs[1].I32Set(prgrm, peer)
 }
 
 func OpNetUDPWriteTo(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	buffer := netBufferLength(netBufferView(prgrm, &inputs[2]), inputs[3].I32Get(prgrm))
+	buffer, valid := netBufferView(prgrm, &inputs[2])
+	if !valid {
+		return
+	}
+	buffer = netBufferLength(buffer, inputs[3].I32Get(prgrm))
 	outputs[0].I32Set(prgrm, networkbatch.NetUDPWriteTo(inputs[0].I32Get(prgrm), inputs[1].I32Get(prgrm), buffer))
 }
 

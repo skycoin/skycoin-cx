@@ -33,11 +33,14 @@ const (
 // buildLlvmStops maps each stop of the emitted code to the vm stop it
 // copies.
 var buildLlvmStops = [llvm.StopCount]vm.Stop{
-	llvm.StopDivideByZero:    vm.StopDivideByZero,
-	llvm.StopStackOverflow:   vm.StopStackOverflow,
-	llvm.StopIndexNegative:   vm.StopIndexNegative,
-	llvm.StopAddressInvalid:  vm.StopAddressInvalid,
-	llvm.StopIndexOutOfRange: vm.StopIndexOutOfRange,
+	llvm.StopDivideByZero:             vm.StopDivideByZero,
+	llvm.StopStackOverflow:            vm.StopStackOverflow,
+	llvm.StopIndexNegative:            vm.StopIndexNegative,
+	llvm.StopAddressInvalid:           vm.StopAddressInvalid,
+	llvm.StopIndexOutOfRange:          vm.StopIndexOutOfRange,
+	llvm.StopCipherHashStateInvalid:   vm.StopCipherHashStateInvalid,
+	llvm.StopCipherHashStateTableFull: vm.StopCipherHashStateTableFull,
+	llvm.StopNetReplayRecordMismatch:  vm.StopNetReplayRecordMismatch,
 }
 
 // buildLlvmOptions gives the emitted code the exit codes and messages of vm.

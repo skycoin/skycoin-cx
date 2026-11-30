@@ -25,6 +25,14 @@ type LibraryState struct {
 // Library is the state of the regexp library.
 var Library LibraryState
 
+// regexpPoolFull is the runtime error of a new expression when LibraryPool
+// has no room for it.
+type regexpPoolFull struct{}
+
+func (regexpPoolFull) Error() string {
+	return "the regexp expression pool is full"
+}
+
 // CompiledMng holds the compiled expressions in a backing array, by the slot
 // of the Gid of their expression plus one, and the empty expression at 0. A
 // slot is nil for an expression that did not compile.
@@ -78,7 +86,11 @@ func regexpCompile(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 	// parts of a program shares one compiled instance.
 	ast.StrBytesAllocateAt(prgrm, expOffset(outputs[0]), exp, nil)
 
-	expression := Library.LibraryPool.StringPoolIntern(exp)
+	expression, room := Library.LibraryPool.StringPoolInternBounded(exp)
+	if !room {
+		ast.RuntimeFaultRaise(prgrm, regexpPoolFull{})
+		return nil
+	}
 	if Library.LibraryCompiledMng.CompiledGet(expression) != nil {
 		return nil
 	}
@@ -113,6 +125,9 @@ func regexpMustCompileFailureReport(prgrm *ast.CXProgram, err error) {
 // VIOLATION STRHOT-143: B, Go gives the regexp error only as text, copied into the str, #412.
 func OpRegexpCompile(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	err := regexpCompile(prgrm, inputs, outputs)
+	if prgrm.RuntimeFaultRaised() {
+		return
+	}
 
 	var errText []byte
 	if err != nil {

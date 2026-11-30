@@ -54,8 +54,8 @@ A function that opens a socket returns its handle at once, or 0 when the
 handle table is full. Its result is an entry of a later update: listening,
 connected or error. A function given a handle that is not open returns 0 or
 false. A buffer is a `ui8` array of any length, a global or a local, read or
-filled in place. Any other buffer is an assert on the old loop and does not
-lower on vm.
+filled in place. Any other buffer is a runtime error on the old loop and does
+not lower on vm.
 
 ## Entries
 
@@ -219,8 +219,8 @@ e 3 1 2 - "hi"
 
 A replay checks nothing the program sends, which is not output. A program
 that asks for an update past the end of the record, or whose record names a
-socket it did not open, ends with an assert, since it is not the program
-that was recorded. The execution records replay the record beside a program,
+socket it did not open, ends with a runtime error, since it is not the
+program that was recorded. The execution records replay the record beside a program,
 see [ExecutionRecords.md](ExecutionRecords.md).
 
 ## Timeouts

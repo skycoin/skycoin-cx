@@ -1,28 +1,23 @@
-t0-cx-core-objmodelgen/templates.go:6 objmodel: the template of the generated manager checks
-t1-cx-core-objmodel/gid.go:10 objmodel: slot and generation checks of a manager, a stale Gid is a cx bug, and Deserialize checks the references of a state (#650)
-t1-cx-library-cipherstate/cipherstate.go:2 runtime: a cipher hash state handle that is not taken, or a full table, still ends the process
-t2-cx-core-stringpool/stringpool.go:2 compiler: an intern on a frozen pool is a cx bug, a full pool still ends the process
+t0-cx-core-objmodelgen/templates.go:6 objmodel: the template of the generated manager checks, see the _mng.go entries
+t1-cx-core-objmodel/gid.go:10 objmodel: Gid compose, Get and Init checks. A Gid the old loop reads comes from the IR of the compiler or of a state Deserialize checked (#650), never from program memory, and an Init capacity is a constant of cx or one Deserialize checked
+t2-cx-core-stringpool/stringpool.go:2 compiler: an intern on a frozen pool is a cx bug, only the program pool freezes and no run path interns into it. A full pool through StringPoolIntern needs 4G names or 4 GB of name text from compiled source, the run time pools of regexp and Deserialize use StringPoolInternBounded, and a per call library pool holds the text of one call, which the 1 GB heap cap bounds
 t3-cx-compiler-llvm/llvm.go:1 tools: llvm backend template check, not on a run or chain path
-t3-cx-core-ast/cxargument_mng.go:6 objmodel: slot and generation checks of a manager, a stale Gid is a cx bug, and Deserialize checks the references of a state (#650)
-t3-cx-core-ast/cxargumentdebug_mng.go:6 objmodel: slot and generation checks of a manager, a stale Gid is a cx bug, and Deserialize checks the references of a state (#650)
-t3-cx-core-ast/cxatomicoperator_mng.go:6 objmodel: slot and generation checks of a manager, a stale Gid is a cx bug, and Deserialize checks the references of a state (#650)
-t3-cx-core-ast/cxcall_mng.go:6 objmodel: slot and generation checks of a manager, a stale Gid is a cx bug, and Deserialize checks the references of a state (#650)
-t3-cx-core-ast/cxexpression_mng.go:6 objmodel: slot and generation checks of a manager, a stale Gid is a cx bug, and Deserialize checks the references of a state (#650)
-t3-cx-core-ast/cxfunction_mng.go:6 objmodel: slot and generation checks of a manager, a stale Gid is a cx bug, and Deserialize checks the references of a state (#650)
-t3-cx-core-ast/cxline_mng.go:6 objmodel: slot and generation checks of a manager, a stale Gid is a cx bug, and Deserialize checks the references of a state (#650)
-t3-cx-core-ast/cxnativefunction_mng.go:6 objmodel: slot and generation checks of a manager, a stale Gid is a cx bug, and Deserialize checks the references of a state (#650)
-t3-cx-core-ast/cxpackage_mng.go:6 objmodel: slot and generation checks of a manager, a stale Gid is a cx bug, and Deserialize checks the references of a state (#650)
-t3-cx-core-ast/cxprogram_lookup_error.go:1 unreachable: a lookup error code outside the table
-t3-cx-core-ast/cxprogram_mng.go:6 objmodel: slot and generation checks of a manager, a stale Gid is a cx bug, and Deserialize checks the references of a state (#650)
-t3-cx-core-ast/cxstruct_mng.go:6 objmodel: slot and generation checks of a manager, a stale Gid is a cx bug, and Deserialize checks the references of a state (#650)
-t3-cx-core-ast/cxtypesignature_mng.go:6 objmodel: slot and generation checks of a manager, a stale Gid is a cx bug, and Deserialize checks the references of a state (#650)
-t3-cx-core-ast/cxtypesignaturearray_mng.go:6 objmodel: slot and generation checks of a manager, a stale Gid is a cx bug, and Deserialize checks the references of a state (#650)
-t3-cx-core-ast/cxtypesignaturestruct_mng.go:6 objmodel: slot and generation checks of a manager, a stale Gid is a cx bug, and Deserialize checks the references of a state (#650)
-t3-cx-core-ast/sourcefilemng.go:1 compiler: more source files than a Gid can index
-t3-cx-runtime-vm/vm_net.go:1 runtime: a net replay record that does not match the program still ends the process
-t4-cx-compiler-lower/lower.go:8 compiler: lowering checks of a program the compiler accepted, a cx bug
+t3-cx-core-ast/cxargument_mng.go:6 objmodel: Get and Release of a stale Gid, which Deserialize rules out (#650) and program memory never holds, Init and Len invariants, cx bugs, and Alloc on a full manager, which a large source reaches, also through sys/compiler at run time (#660)
+t3-cx-core-ast/cxargumentdebug_mng.go:6 objmodel: Get and Release of a stale Gid, which Deserialize rules out (#650) and program memory never holds, Init and Len invariants, cx bugs, and Alloc on a full manager, which a large source reaches, also through sys/compiler at run time (#660)
+t3-cx-core-ast/cxatomicoperator_mng.go:6 objmodel: Get and Release of a stale Gid, which Deserialize rules out (#650) and program memory never holds, Init and Len invariants, cx bugs, and Alloc on a full manager, which a large source reaches, also through sys/compiler at run time (#660)
+t3-cx-core-ast/cxcall_mng.go:6 objmodel: Get and Release of a stale Gid, which Deserialize rules out (#650) and program memory never holds, Init and Len invariants, cx bugs, and Alloc on a full manager, which a large source reaches, also through sys/compiler at run time (#660)
+t3-cx-core-ast/cxexpression_mng.go:6 objmodel: Get and Release of a stale Gid, which Deserialize rules out (#650) and program memory never holds, Init and Len invariants, cx bugs, and Alloc on a full manager, which a large source reaches, also through sys/compiler at run time (#660)
+t3-cx-core-ast/cxfunction_mng.go:6 objmodel: Get and Release of a stale Gid, which Deserialize rules out (#650) and program memory never holds, Init and Len invariants, cx bugs, and Alloc on a full manager, which a large source reaches, also through sys/compiler at run time (#660)
+t3-cx-core-ast/cxline_mng.go:6 objmodel: Get and Release of a stale Gid, which Deserialize rules out (#650) and program memory never holds, Init and Len invariants, cx bugs, and Alloc on a full manager, which a large source reaches, also through sys/compiler at run time (#660)
+t3-cx-core-ast/cxnativefunction_mng.go:6 objmodel: Get and Release of a stale Gid, which Deserialize rules out (#650) and program memory never holds, Init and Len invariants, cx bugs, and Alloc on a full manager, which a large source reaches, also through sys/compiler at run time (#660)
+t3-cx-core-ast/cxpackage_mng.go:6 objmodel: Get and Release of a stale Gid, which Deserialize rules out (#650) and program memory never holds, Init and Len invariants, cx bugs, and Alloc on a full manager, which a large source reaches, also through sys/compiler at run time (#660)
+t3-cx-core-ast/cxprogram_lookup_error.go:1 unreachable: a lookup error code outside the table, only the constructors in t3-cx-core-ast set the code
+t3-cx-core-ast/cxprogram_mng.go:6 objmodel: Get and Release of a stale Gid, which Deserialize rules out (#650) and program memory never holds, Init and Len invariants, cx bugs, and Alloc on a full manager, which a large source reaches, also through sys/compiler at run time (#660)
+t3-cx-core-ast/cxstruct_mng.go:6 objmodel: Get and Release of a stale Gid, which Deserialize rules out (#650) and program memory never holds, Init and Len invariants, cx bugs, and Alloc on a full manager, which a large source reaches, also through sys/compiler at run time (#660)
+t3-cx-core-ast/cxtypesignature_mng.go:6 objmodel: Get and Release of a stale Gid, which Deserialize rules out (#650) and program memory never holds, Init and Len invariants, cx bugs, and Alloc on a full manager, which a large source reaches, also through sys/compiler at run time (#660)
+t3-cx-core-ast/cxtypesignaturearray_mng.go:6 objmodel: Get and Release of a stale Gid, which Deserialize rules out (#650) and program memory never holds, Init and Len invariants, cx bugs, and Alloc on a full manager, which a large source reaches, also through sys/compiler at run time (#660)
+t3-cx-core-ast/cxtypesignaturestruct_mng.go:6 objmodel: Get and Release of a stale Gid, which Deserialize rules out (#650) and program memory never holds, Init and Len invariants, cx bugs, and Alloc on a full manager, which a large source reaches, also through sys/compiler at run time (#660)
+t3-cx-core-ast/sourcefilemng.go:1 compiler: more source files than a Gid can index, 4G files, each a distinct interned path
+t4-cx-compiler-lower/lower.go:8 compiler: lowering checks of a program the compiler accepted, or of the program a core binary appends, which a CRC-32 checks (t5-cx-runtime-core/trailer.go). Chains run only the old loop, so a chain state is never lowered
 t4-cx-compiler-lower/lower_table.go:2 compiler: the opcode table of the lowering, checked at setup
-t4-cx-library-netopcodes/op_net.go:2 runtime: a net replay record that does not match, or a net buffer that is not a ui8 array, still ends the process
-t4-cx-library-terminalopcodes/op_terminal.go:1 runtime: a terminal buffer that is not a ui8 array still ends the process
-t5-cx-runtime-core/core.go:1 unreachable: an opcode number without a live row
 t6-cx-library-graphics/state.go:2 graphics: handle table failures of the cxfx build, never in a chain

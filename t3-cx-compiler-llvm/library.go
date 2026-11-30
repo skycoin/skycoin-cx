@@ -80,11 +80,20 @@ var libraryRuntimeFunctions = map[ir.Opcode]string{
 	ir.OpcodeMetaCxStringPoolTextAppend:                "cx_rt_meta_string_pool_text_append",
 }
 
+// libraryRuntimeStops is the stop of each runtime function that can fail.
+// It returns an i32 that is not 0 when it failed, and the run stops as the
+// vm stops for that opcode.
+var libraryRuntimeStops = map[ir.Opcode]Stop{
+	ir.OpcodeCipherHashStateNew:     StopCipherHashStateTableFull,
+	ir.OpcodeCipherHashStateRelease: StopCipherHashStateInvalid,
+	ir.OpcodeNetUpdate:              StopNetReplayRecordMismatch,
+}
+
 // instrLibrary emits a system library opcode: the arguments of the pending
 // call go to the block at sp in cx_mem, zeroed first as the vm frame is,
 // and the runtime function runs on the block. instrLibraryResult reads the
 // outputs back.
-func (e *emitter) instrLibrary(in *ir.Instr) error {
+func (e *emitter) instrLibrary(pc uint32, in *ir.Instr) error {
 	function, found := libraryRuntimeFunctions[in.InstrOpcode]
 	if !found {
 		return fmt.Errorf("library opcode %d has no runtime function", in.InstrOpcode)
@@ -110,6 +119,12 @@ func (e *emitter) instrLibrary(in *ir.Instr) error {
 		// table and the type number of CxTypeOfValueGet (decision D150).
 		e.declare(function, fmt.Sprintf("declare void @%s(ptr, i64, i32, ptr, i32, i32) nounwind", function))
 		e.line("call void @%s(ptr @cx_mem, i64 %d, i32 %d, ptr %s, i32 %d, i32 %d)", function, memorySize, pointerSize, block, in.InstrAux, in.InstrN)
+	} else if stop, fallible := libraryRuntimeStops[in.InstrOpcode]; fallible {
+		e.declare(function, fmt.Sprintf("declare i32 @%s(ptr, i64, i32, ptr) nounwind", function))
+		failed, bad := e.localNew(), e.localNew()
+		e.line("%s = call i32 @%s(ptr @cx_mem, i64 %d, i32 %d, ptr %s)", failed, function, memorySize, pointerSize, block)
+		e.line("%s = icmp ne i32 %s, 0", bad, failed)
+		e.check(bad, stop, pc)
 	} else {
 		e.declare(function, fmt.Sprintf("declare void @%s(ptr, i64, i32, ptr) nounwind", function))
 		e.line("call void @%s(ptr @cx_mem, i64 %d, i32 %d, ptr %s)", function, memorySize, pointerSize, block)

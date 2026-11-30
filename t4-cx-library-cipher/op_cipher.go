@@ -7,12 +7,12 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-digest"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t1-cx-library-cipherstate"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-cipherstate"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin/src/cipher"
 )
 
-// HashTable holds the hash of each handle of t1-cx-library-cipherstate. Each hash
+// HashTable holds the hash of each handle of t0-cx-library-cipherstate. Each hash
 // is made once and reset when its handle is taken, so a run allocates
 // nothing for it.
 type HashTable struct {
@@ -34,9 +34,13 @@ func cipherHashTablePrepare() {
 	}
 }
 
-// cipherHashTaken returns the hash of a taken handle.
-func cipherHashTaken(handle int32) hash.Hash {
-	cipherstate.HashStateTakenCheck(handle)
+// cipherHashTaken returns the hash of a taken handle, or nil after it
+// raised the runtime error of a handle that names no taken state.
+func cipherHashTaken(prgrm *ast.CXProgram, handle int32) hash.Hash {
+	if !cipherstate.HashStateTaken(handle) {
+		ast.RuntimeFaultRaise(prgrm, cipherstate.HashStateInvalid{})
+		return nil
+	}
 	return cipherHashTable.HashTableHashes[handle]
 }
 
@@ -90,7 +94,11 @@ func OpCipherHashOfBytes(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 
 // OpCipherHashStateNew is cipher.HashStateNew, a new incremental hash.
 func OpCipherHashStateNew(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	handle := cipherstate.HashStateNew()
+	handle, free := cipherstate.HashStateNew()
+	if !free {
+		ast.RuntimeFaultRaise(prgrm, cipherstate.HashStateTableFull{})
+		return
+	}
 	cipherHashTable.HashTableHashes[handle].Reset()
 	outputs[0].I32Set(prgrm, handle)
 }
@@ -98,19 +106,27 @@ func OpCipherHashStateNew(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 // OpCipherHashStateWrite is cipher.HashStateWrite, which adds a []ui8 to a
 // state.
 func OpCipherHashStateWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	cipherHashTaken(inputs[0].I32Get(prgrm)).Write(cipherBytesView(prgrm, &inputs[1]))
+	if state := cipherHashTaken(prgrm, inputs[0].I32Get(prgrm)); state != nil {
+		state.Write(cipherBytesView(prgrm, &inputs[1]))
+	}
 }
 
 // OpCipherHashStateSum is cipher.HashStateSum, the digest of what was written
 // to a state. The state stays as it is and takes more writes.
 func OpCipherHashStateSum(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	digest := cipherHashTaken(inputs[0].I32Get(prgrm)).Sum(cipherHashTable.HashTableDigestScratch[:0])
+	state := cipherHashTaken(prgrm, inputs[0].I32Get(prgrm))
+	if state == nil {
+		return
+	}
+	digest := state.Sum(cipherHashTable.HashTableDigestScratch[:0])
 	cipherBytesOutput(prgrm, &outputs[0], digest)
 }
 
 // OpCipherHashStateRelease is cipher.HashStateRelease, which frees a state.
 func OpCipherHashStateRelease(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	cipherstate.HashStateRelease(inputs[0].I32Get(prgrm))
+	if !cipherstate.HashStateRelease(inputs[0].I32Get(prgrm)) {
+		ast.RuntimeFaultRaise(prgrm, cipherstate.HashStateInvalid{})
+	}
 }
 
 // OpCipherSignatureVerify is cipher.SignatureVerify(hash, signature, pubKey).

@@ -109,7 +109,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | `t0-plbolt` | `t0-cx-tools-packagestore` | `packagestore` | the bolt store of the package loader |
 | `t0-textsections` | `t0-cx-core-textsections` | `textsections` | the CX text form of stored files |
 | `t0-types` | `t0-cx-core-valuetypes` | `valuetypes` | the CX value types, their sizes and memory form |
-| `t1-cipherstate` | `t1-cx-library-cipherstate` | `cipherstate` | the hash states of the cipher library |
+| `t1-cipherstate` | `t0-cx-library-cipherstate` | `cipherstate` | the hash states of the cipher library |
 | `t1-constants` | `t1-cx-core-opcodetable` | `opcodetable` | the opcode and library tables and their constants |
 | `t1-cxtest` | `t1-cx-tools-programtest` | `main` | the command that runs the CX program tests |
 | `t1-netbatch` | `t1-cx-library-networkbatch` | `networkbatch` | the batched runtime of the net library |

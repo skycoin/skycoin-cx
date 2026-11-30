@@ -33,6 +33,9 @@ type StringPool struct {
 	StringPoolLengths []uint32
 	StringPoolBuckets []uint32
 	StringPoolFrozen  bool
+	// StringPoolSlotCountMax is the most strings the pool holds, 0 for
+	// objmodel.GidCapMax. A test sets it to fill a pool.
+	StringPoolSlotCountMax uint32
 }
 
 // stringPoolBucketsMinimum is the smallest hash table, in buckets.
@@ -53,24 +56,39 @@ func (pool *StringPool) StringPoolInit(slotCap int, arenaCap int) {
 }
 
 // StringPoolIntern returns the Gid of bytes, interning them on first use.
-// The empty string is StringGidNil. It asserts on a frozen pool.
+// The empty string is StringGidNil. It asserts on a frozen or full pool, so
+// a pool that a running program fills uses StringPoolInternBounded.
 func (pool *StringPool) StringPoolIntern(bytes []byte) StringGid {
+	gid, room := pool.StringPoolInternBounded(bytes)
+	if !room {
+		stringPoolFullReport(len(pool.StringPoolOffsets), len(pool.StringPoolArena))
+	}
+	return gid
+}
+
+// StringPoolInternBounded is StringPoolIntern, but reports false and leaves
+// the pool as it was when the pool has no room for bytes.
+func (pool *StringPool) StringPoolInternBounded(bytes []byte) (StringGid, bool) {
 	if pool.StringPoolFrozen {
 		stringPoolInternFrozenReport(bytes)
 	}
 	if len(bytes) == 0 {
-		return StringGidNil
+		return StringGidNil, true
 	}
 	if len(pool.StringPoolBuckets) == 0 {
 		pool.StringPoolBuckets = make([]uint32, stringPoolBucketsMinimum)
 	}
 	bucket, found := pool.stringPoolBucketFind(bytes)
 	if found {
-		return stringPoolGidOf(pool.StringPoolBuckets[bucket] - 1)
+		return stringPoolGidOf(pool.StringPoolBuckets[bucket] - 1), true
 	}
 	slot := len(pool.StringPoolOffsets)
-	if uint64(slot) >= objmodel.GidCapMax || uint64(len(pool.StringPoolArena))+uint64(len(bytes)) > uint64(^uint32(0)) {
-		stringPoolFullReport(slot, len(pool.StringPoolArena))
+	slotCountMax := objmodel.GidCapMax
+	if pool.StringPoolSlotCountMax != 0 {
+		slotCountMax = uint64(pool.StringPoolSlotCountMax)
+	}
+	if uint64(slot) >= slotCountMax || uint64(len(pool.StringPoolArena))+uint64(len(bytes)) > uint64(^uint32(0)) {
+		return StringGidNil, false
 	}
 	pool.StringPoolOffsets = append(pool.StringPoolOffsets, uint32(len(pool.StringPoolArena)))
 	pool.StringPoolLengths = append(pool.StringPoolLengths, uint32(len(bytes)))
@@ -79,7 +97,7 @@ func (pool *StringPool) StringPoolIntern(bytes []byte) StringGid {
 	if 2*(slot+1) > len(pool.StringPoolBuckets) {
 		pool.stringPoolBucketsGrow()
 	}
-	return stringPoolGidOf(uint32(slot))
+	return stringPoolGidOf(uint32(slot)), true
 }
 
 // StringPoolFind returns the Gid of text without interning it, and false

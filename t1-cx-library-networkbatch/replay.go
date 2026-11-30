@@ -245,3 +245,13 @@ func NetReplayUpdatesLeft() int {
 }
 
 var netHexDigits = [16]byte{'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'}
+
+// NetReplayRecordMismatch is the runtime error of an update the replay
+// record does not hold, or one that names a socket the program did not
+// open. The program then differs from the recorded one. vm.StopMessages
+// holds the same text.
+type NetReplayRecordMismatch struct{}
+
+func (NetReplayRecordMismatch) Error() string {
+	return "the net replay record has no such update, or one of its entries names a socket the program did not open"
+}

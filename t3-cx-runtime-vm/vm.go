@@ -9,6 +9,7 @@ import (
 	"strconv"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-cipherstate"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
@@ -43,6 +44,15 @@ const (
 	// StopIndexOutOfRange is an array index at or past the length of the
 	// array, the error the old loop gives for a slice index.
 	StopIndexOutOfRange
+	// StopCipherHashStateInvalid is a cipher hash state handle that names
+	// no taken state.
+	StopCipherHashStateInvalid
+	// StopCipherHashStateTableFull is a new cipher hash state when every
+	// state is taken.
+	StopCipherHashStateTableFull
+	// StopNetReplayRecordMismatch is a net update the replay record does not
+	// hold, or one that names a socket the program did not open.
+	StopNetReplayRecordMismatch
 	// StopCount is one past the last Stop.
 	StopCount
 )
@@ -54,27 +64,33 @@ const stopSlow = StopCount
 // StopExitCodes is the process exit code of each Stop, the code the old loop
 // exits with for the same failure. Read only.
 var StopExitCodes = [StopCount]int32{
-	StopReturn:          valuetypes.CXSuccess,
-	StopOutputFull:      valuetypes.CXSuccess,
-	StopTestFailed:      valuetypes.CXSuccess,
-	StopDivideByZero:    valuetypes.CXRuntimeError,
-	StopStackOverflow:   valuetypes.CXRuntimeStackOverflowError,
-	StopOpcodeInvalid:   valuetypes.CXRuntimeNotImplemented,
-	StopIndexNegative:   valuetypes.CXRuntimeInvalidCast,
-	StopIndexOutOfRange: valuetypes.CXRuntimeSliceIndexOutOfRange,
-	StopAddressInvalid:  valuetypes.CXRuntimeError,
-	StopOutputFlush:     valuetypes.CXSuccess,
+	StopReturn:                   valuetypes.CXSuccess,
+	StopOutputFull:               valuetypes.CXSuccess,
+	StopTestFailed:               valuetypes.CXSuccess,
+	StopDivideByZero:             valuetypes.CXRuntimeError,
+	StopStackOverflow:            valuetypes.CXRuntimeStackOverflowError,
+	StopOpcodeInvalid:            valuetypes.CXRuntimeNotImplemented,
+	StopIndexNegative:            valuetypes.CXRuntimeInvalidCast,
+	StopIndexOutOfRange:          valuetypes.CXRuntimeSliceIndexOutOfRange,
+	StopAddressInvalid:           valuetypes.CXRuntimeError,
+	StopOutputFlush:              valuetypes.CXSuccess,
+	StopCipherHashStateInvalid:   valuetypes.CXRuntimeError,
+	StopCipherHashStateTableFull: valuetypes.CXRuntimeError,
+	StopNetReplayRecordMismatch:  valuetypes.CXRuntimeError,
 }
 
 // StopMessages is what vm prints after the error string for each error
 // stop, the value the panic of the old loop carried. Read only.
 var StopMessages = [StopCount]string{
-	StopDivideByZero:    "runtime error: integer divide by zero",
-	StopStackOverflow:   opcodetable.StackOverflowError,
-	StopOpcodeInvalid:   "invalid image opcode",
-	StopIndexNegative:   strconv.Itoa(valuetypes.CXRuntimeInvalidCast),
-	StopIndexOutOfRange: strconv.Itoa(valuetypes.CXRuntimeSliceIndexOutOfRange),
-	StopAddressInvalid:  "address outside the stack and data segment",
+	StopDivideByZero:             "runtime error: integer divide by zero",
+	StopStackOverflow:            opcodetable.StackOverflowError,
+	StopOpcodeInvalid:            "invalid image opcode",
+	StopIndexNegative:            strconv.Itoa(valuetypes.CXRuntimeInvalidCast),
+	StopIndexOutOfRange:          strconv.Itoa(valuetypes.CXRuntimeSliceIndexOutOfRange),
+	StopAddressInvalid:           "address outside the stack and data segment",
+	StopCipherHashStateInvalid:   cipherstate.HashStateInvalid{}.Error(),
+	StopCipherHashStateTableFull: cipherstate.HashStateTableFull{}.Error(),
+	StopNetReplayRecordMismatch:  "the net replay record has no such update, or one of its entries names a socket the program did not open",
 }
 
 // Resumable reports whether the caller may Resume after stop.

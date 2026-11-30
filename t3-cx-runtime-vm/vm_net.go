@@ -3,9 +3,6 @@
 package vm
 
 import (
-	"fmt"
-
-	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-library-networkbatch"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
@@ -63,22 +60,16 @@ func netBufferLength(buffer []byte, length int32) []byte {
 	return buffer[:max(0, min(int(length), len(buffer)))]
 }
 
-// netReplayEndAssertFailure ends a program that asks for an update the
-// replay record does not hold.
-// STRHOT REPORTER: builds the assert text from the update number, #412.
-func netReplayEndAssertFailure() {
-	assert.PreconditionTrue(false, fmt.Sprintf("the net replay record has no update %d, or one of its entries names a socket the program did not open", networkbatch.NetUpdateNumber()))
-}
-
-// netOpcodeRun runs the net opcode op on the block at offset.
+// netOpcodeRun runs the net opcode op on the block at offset. It reports
+// false for an update the net replay record does not hold.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func netOpcodeRun(op ir.Opcode, memory []byte, offset uint32) {
+func netOpcodeRun(op ir.Opcode, memory []byte, offset uint32) bool {
 	block := netBlock{memory, offset}
 	switch op {
 	case ir.OpcodeNetUpdate:
 		count := networkbatch.NetUpdate(block.blockI32())
 		if count < 0 {
-			netReplayEndAssertFailure()
+			return false
 		}
 		block.blockI32Write(count)
 	case ir.OpcodeNetReadyCount:
@@ -123,4 +114,5 @@ func netOpcodeRun(op ir.Opcode, memory []byte, offset uint32) {
 	case ir.OpcodeNetUDPPeerResolve:
 		block.blockI32Write(networkbatch.NetUDPPeerResolve(block.blockAddress()))
 	}
+	return true
 }

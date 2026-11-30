@@ -575,7 +575,10 @@ func deserializeStrings(prgrm *CXProgram, decoder *serializeDecoder) {
 			decoder.serializeDecoderFailWith(serializeFailureStringRepeat, slot)
 			return
 		}
-		state.StringPool.StringPoolIntern(text)
+		if _, room := state.StringPool.StringPoolInternBounded(text); !room {
+			decoder.serializeDecoderFailWith(serializeFailureStringPoolFull, slot)
+			return
+		}
 	}
 	frozen := decoder.serializeDecoderBool()
 	names := []*stringpool.StringGid{&state.CxIrStateNameMain, &state.CxIrStateNameSysInit, &state.CxIrStateNameOsArgs, &state.CxIrStateNameOs}
