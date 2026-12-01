@@ -1,0 +1,24 @@
+package main
+
+import "sys/os"
+
+// The screen functions of the terminal library. Standard output is no
+// terminal here, so the size is 0 by 0, raw mode fails and no key arrives,
+// and the control sequences still reach standard output.
+
+func main() {
+	var columns i32
+	var rows i32
+	columns, rows = os.TerminalSizeGet()
+	printf("size %d %d\n", columns, rows)
+	os.TerminalClear()
+	os.TerminalCursorMove(4, 2)
+	os.TerminalCursorVisibleSet(false)
+	os.TerminalStyleSet(1, -1, 1 + 32)
+	printf("styled")
+	os.TerminalStyleSet(-1, -1, 0)
+	os.TerminalCursorVisibleSet(true)
+	printf("\nraw %v\n", os.TerminalRawSet(true))
+	printf("key %d\n", os.TerminalKeyRead())
+	printf("cooked %v\n", os.TerminalRawSet(false))
+}

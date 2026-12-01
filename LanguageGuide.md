@@ -1023,7 +1023,7 @@ cx --enable=file,net program.cx
 | `net` | every function of `sys/net`, see [The net library](#the-net-library) |
 | `osproc` | every function of `sys/osproc`, `osproc.Run`, `osproc.RunOutputSplit`, `osproc.RunStart`, `osproc.RunPoll`, `osproc.RunKill`, `osproc.RunWait` and `osproc.EnvironmentVariableRead`, see [The osproc library](#the-osproc-library) |
 | `cipher` | every function of `sys/cipher`, see [The cipher library](#the-cipher-library) |
-| `terminal` | `os.ArgCount`, `os.ArgRead` and `os.InputLineRead`, see [The terminal library](#the-terminal-library). Enabled by default |
+| `terminal` | `os.ArgCount`, `os.ArgRead`, `os.InputLineRead` and the screen functions `os.TerminalSizeGet` to `os.TerminalKeyRead`, see [The terminal library](#the-terminal-library). Enabled by default |
 | `reflect` | every function of `sys/reflect`, see [The reflect library](#the-reflect-library) |
 | `serialize` | every function of `sys/serialize`, see [The serialize library](#the-serialize-library) |
 | `meta` | every function of `sys/meta`, see [The meta library](#the-meta-library) |
@@ -1199,6 +1199,53 @@ func main() {
 		size = size*10 + ui8.i32(buffer[index]) - 48
 	}
 	printf("size %d\n", size)
+}
+```
+
+#### The screen of a text interface
+
+The screen functions draw a text interface and read its keys. They are part
+of `sys/os` and the `terminal` library and run on the old loop. A program
+that calls them does not lower, so `--executor=auto` runs it on the old loop
+and vm, an image and a native executable refuse it. cx draws on the terminal
+of the process, `terminalos.ScreenNew` of `t0-cx-library-terminalos`. Without
+it the control sequences go to standard output and there is no size, raw
+mode or key. A host that embeds CX, such as a wasm page, or a test gives
+its own terminal to `terminal.ScreenSet` of `t0-cx-library-terminal`.
+
+| function | does |
+|---|---|
+| `os.TerminalSizeGet() (columns i32, rows i32)` | the size of the terminal, 0 and 0 when standard output is no terminal |
+| `os.TerminalClear()` | clears the terminal and moves the cursor to the top left |
+| `os.TerminalCursorMove(column i32, row i32)` | moves the cursor, counted from 0 at the top left |
+| `os.TerminalCursorVisibleSet(visible bool)` | shows or hides the cursor |
+| `os.TerminalStyleSet(foreground i32, background i32, attributes i32)` | the colours, 0 to 255 or -1 for the default, and the attributes of the text printed after it: the sum of bold 1, dim 2, italic 4, underline 8, blink 16 and reverse 32 |
+| `os.TerminalRawSet(raw bool) (done bool)` | turns raw key input on or off, false when the terminal cannot |
+| `os.TerminalKeyRead() (key i32)` | the next key without waiting, or -1 when none came |
+
+A key is its byte, such as 113 for `q`, 13 for enter and 27 for escape.
+The escape sequence of a special key is one key: up 256, down 257, right
+258, left 259, home 260, end 261, insert 262, delete 263, page up 264, page
+down 265 and F1 to F12 266 to 277. cx turns raw mode off when the program
+ends. Read the keys either with `os.TerminalKeyRead` in raw mode or with
+`os.InputLineRead`, not both, as both read standard input. The control
+sequences and the prints reach standard output in program order.
+
+```cx
+package main
+
+import "sys/os"
+
+func main() {
+	var columns i32
+	var rows i32
+	columns, rows = os.TerminalSizeGet()
+	os.TerminalClear()
+	os.TerminalCursorMove(columns / 2, rows / 2)
+	os.TerminalStyleSet(2, -1, 1)
+	printf("hello")
+	os.TerminalStyleSet(-1, -1, 0)
+	printf("\n")
 }
 ```
 

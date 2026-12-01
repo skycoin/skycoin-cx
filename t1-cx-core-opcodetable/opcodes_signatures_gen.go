@@ -7,7 +7,7 @@ import (
 )
 
 // OpcodeSignatureTableSize is one past the highest live opcode number.
-const OpcodeSignatureTableSize = 1007
+const OpcodeSignatureTableSize = 1014
 
 // OpcodeParameterTable holds the parameters of every opcode signature. Read only.
 var OpcodeParameterTable = [...]OpcodeParameter{
@@ -2196,6 +2196,17 @@ var OpcodeParameterTable = [...]OpcodeParameter{
 	{OpcodeParameterFormAtomic, valuetypes.UI32, 0},
 	{OpcodeParameterFormAtomic, valuetypes.UI32, 0},
 	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
+	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
 }
 
 // OpcodeParameterStructTable holds the struct types of struct parameters. Read only.
@@ -3041,6 +3052,13 @@ var OpcodeSignatureTable = [OpcodeSignatureTableSize]OpcodeSignature{
 	1004: {OpcodeGroupCore, true, 2179, 1, 1},
 	1005: {OpcodeGroupCore, true, 2181, 1, 1},
 	1006: {OpcodeGroupCore, true, 2183, 1, 1},
+	1007: {OpcodeGroupTerminal, true, 2185, 0, 2},
+	1008: {OpcodeGroupTerminal, true, 2187, 0, 0},
+	1009: {OpcodeGroupTerminal, true, 2187, 2, 0},
+	1010: {OpcodeGroupTerminal, true, 2189, 1, 0},
+	1011: {OpcodeGroupTerminal, true, 2190, 3, 0},
+	1012: {OpcodeGroupTerminal, true, 2193, 1, 1},
+	1013: {OpcodeGroupTerminal, true, 2195, 0, 1},
 }
 
 // OpcodeOperatorTable is the typed form of each untyped operator by operand
@@ -4088,6 +4106,13 @@ var OpcodeNameRowTable = [OpcodeSignatureTableSize]uint16{
 	1004: 915,
 	1005: 916,
 	1006: 917,
+	1007: 918,
+	1008: 919,
+	1009: 920,
+	1010: 921,
+	1011: 922,
+	1012: 923,
+	1013: 924,
 }
 
 // NativeNameTable is every name a program calls a built-in by, the opcodes of
@@ -4702,6 +4727,13 @@ var NativeNameTable = [...]NativeName{
 	{"os.Remove", 875},
 	{"os.Seek", 825},
 	{"os.Sync", 874},
+	{"os.TerminalClear", 1008},
+	{"os.TerminalCursorMove", 1009},
+	{"os.TerminalCursorVisibleSet", 1010},
+	{"os.TerminalKeyRead", 1013},
+	{"os.TerminalRawSet", 1012},
+	{"os.TerminalSizeGet", 1007},
+	{"os.TerminalStyleSet", 1011},
 	{"os.WriteBOOL", 860},
 	{"os.WriteF32", 851},
 	{"os.WriteF32Slice", 862},

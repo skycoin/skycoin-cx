@@ -1,6 +1,7 @@
-// Package terminal holds the input side of the terminal library, the
-// program arguments and the lines of standard input, which the old loop and
-// the vm both read (decision D142). It uses only the standard library.
+// Package terminal holds the terminal library: the program arguments and
+// the lines of standard input, which the old loop and the vm both read
+// (decision D142), and the screen of a text interface, its size, cursor,
+// colours and raw keys, through the backing Screen.
 package terminal
 
 import (

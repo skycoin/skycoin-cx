@@ -8,6 +8,7 @@ import (
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-terminal"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-terminalos"
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-output"
 	sandbox "github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
@@ -73,6 +74,7 @@ func runProgram(options cxCmdFlags, cxArgs []string, sourceCode []*os.File) {
 	astbuild.AST.ProgramFileSystem = fileSystem
 	astbuild.AST.ProgramStdinInit(os.Stdin)
 	terminal.ArgsSet(cxArgs)
+	terminal.ScreenSet(terminalos.ScreenNew())
 
 	profiling.ProfileStart("run")
 
@@ -88,7 +90,10 @@ func runProgram(options cxCmdFlags, cxArgs []string, sourceCode []*os.File) {
 		return
 	}
 
-	if code := core.ExecutorRun(astbuild.AST, options.executor, cxArgs); code != valuetypes.CXSuccess {
+	code := core.ExecutorRun(astbuild.AST, options.executor, cxArgs)
+	// A program that ends in raw mode leaves the terminal as it found it.
+	terminal.ScreenRawSet(false)
+	if code != valuetypes.CXSuccess {
 		os.Exit(int(code))
 	}
 }

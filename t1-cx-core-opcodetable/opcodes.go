@@ -957,6 +957,13 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{1004, "f64.OfBits", 2611300003, 0, 0},
 	{1005, "f32.Bits", 2611300003, 0, 0},
 	{1006, "f32.OfBits", 2611300003, 0, 0},
+	{1007, "os.TerminalSizeGet", 2612010001, 0, 0},
+	{1008, "os.TerminalClear", 2612010001, 0, 0},
+	{1009, "os.TerminalCursorMove", 2612010001, 0, 0},
+	{1010, "os.TerminalCursorVisibleSet", 2612010001, 0, 0},
+	{1011, "os.TerminalStyleSet", 2612010001, 0, 0},
+	{1012, "os.TerminalRawSet", 2612010001, 0, 0},
+	{1013, "os.TerminalKeyRead", 2612010001, 0, 0},
 }
 
 // OpcodeLifecycle is one row of OpcodeLifecycleTable.
@@ -1239,9 +1246,16 @@ const (
 	OpcodeOsprocEnvironmentVariableRead = 983
 
 	// The terminal library, decision D142.
-	OpcodeTerminalArgCount      = 876
-	OpcodeTerminalArgRead       = 877
-	OpcodeTerminalInputLineRead = 878
+	OpcodeTerminalArgCount         = 876
+	OpcodeTerminalArgRead          = 877
+	OpcodeTerminalInputLineRead    = 878
+	OpcodeTerminalSizeGet          = 1007
+	OpcodeTerminalClear            = 1008
+	OpcodeTerminalCursorMove       = 1009
+	OpcodeTerminalCursorVisibleSet = 1010
+	OpcodeTerminalStyleSet         = 1011
+	OpcodeTerminalRawSet           = 1012
+	OpcodeTerminalKeyRead          = 1013
 
 	// The flush of the output modes, decision D142.
 	OpcodeOutputFlush = 879

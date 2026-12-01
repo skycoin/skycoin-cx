@@ -831,7 +831,7 @@ func CoreOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 		return coreOpcodeDispatchOsCore(prgrm, code, inputs, outputs)
 	case 203, 204, 205:
 		return coreOpcodeDispatchRegexp(prgrm, code, inputs, outputs)
-	case 876, 877, 878:
+	case 876, 877, 878, 1007, 1008, 1009, 1010, 1011, 1012, 1013:
 		return coreOpcodeDispatchTerminal(prgrm, code, inputs, outputs)
 	default:
 		return false

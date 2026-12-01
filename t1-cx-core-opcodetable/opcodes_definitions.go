@@ -857,6 +857,13 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{1004, "f64.OfBits", "opcodes.OpF64OfBits", "ui64", "f64", ""},
 	{1005, "f32.Bits", "opcodes.OpF32Bits", "f32", "ui32", ""},
 	{1006, "f32.OfBits", "opcodes.OpF32OfBits", "ui32", "f32", ""},
+	{1007, "os.TerminalSizeGet", "terminalopcodes.OpOsTerminalSizeGet", "", "i32 i32", ""},
+	{1008, "os.TerminalClear", "terminalopcodes.OpOsTerminalClear", "", "", ""},
+	{1009, "os.TerminalCursorMove", "terminalopcodes.OpOsTerminalCursorMove", "i32 i32", "", ""},
+	{1010, "os.TerminalCursorVisibleSet", "terminalopcodes.OpOsTerminalCursorVisibleSet", "bool", "", ""},
+	{1011, "os.TerminalStyleSet", "terminalopcodes.OpOsTerminalStyleSet", "i32 i32 i32", "", ""},
+	{1012, "os.TerminalRawSet", "terminalopcodes.OpOsTerminalRawSet", "bool", "bool", ""},
+	{1013, "os.TerminalKeyRead", "terminalopcodes.OpOsTerminalKeyRead", "", "i32", ""},
 }
 
 // OpcodeDefinition is one row of OpcodeDefinitionTable.

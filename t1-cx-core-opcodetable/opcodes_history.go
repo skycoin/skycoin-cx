@@ -332,6 +332,13 @@ package opcodetable
 // 2611300003  assigned     1004 f64.OfBits
 // 2611300003  assigned     1005 f32.Bits
 // 2611300003  assigned     1006 f32.OfBits
+// 2612010001  assigned     1007 os.TerminalSizeGet
+// 2612010001  assigned     1008 os.TerminalClear
+// 2612010001  assigned     1009 os.TerminalCursorMove
+// 2612010001  assigned     1010 os.TerminalCursorVisibleSet
+// 2612010001  assigned     1011 os.TerminalStyleSet
+// 2612010001  assigned     1012 os.TerminalRawSet
+// 2612010001  assigned     1013 os.TerminalKeyRead
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt
