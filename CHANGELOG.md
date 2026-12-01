@@ -212,6 +212,7 @@
 
 #### Fixed
 
+- `cx chain genesis`, `publish` and `replay` compiled each source under the path given, so the same file in another directory gave another state. They now use the base name, as `cx chain node` did (#671)
 - A source file with many functions or many struct typed arguments filled an object model manager inside one compile pass and ended cx with an assert, exit code 3. A full growable manager now adds an overflow page, so nothing allocated moves, and the next grow boundary merges the pages into one array. A full fixed manager still asserts (#660)
 - An index converted from another integer type inside the brackets of a struct field, `set.words[ui64.i32(x / 64UL)]`, was the compile error "type is not cx argument deprecate". The index of a field now takes the output of a native call as the index of a variable did
 - A slice literal of a struct of an imported package, `[]noise.HandshakeState{}`, was the syntax error "unexpected ., expected {". Both grammars take the package name, and elided elements of such a literal are struct literals of that package
