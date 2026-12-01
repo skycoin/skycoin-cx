@@ -213,6 +213,7 @@
 
 #### Fixed
 
+- A string literal fooled the first passes of the compiler, which find packages, types, globals and imports line by line. `" type Ghost is a word"` declared an empty struct `Ghost`, `"the package other is here"` sent the types and globals after it in the file to a package `other`, and a brace in a string hid the globals after it. Those passes now read each source with the text of its string literals blanked.
 - A compound assignment to an element with a computed index, `a[i + 1] += 4` or `a[ui64.i32(x / 64UL)] |= 3UL`, did not compile (#665). The index is computed once, before the operator reads and writes the element. `make test-wasm` runs the new test on the old loop and on cx.wasm through `check-wasm-tests.sh`, with the list `WASM_TESTS` of the Makefile.
 - `cx chain genesis`, `publish` and `replay` compiled each source under the path given, so the same file in another directory gave another state. They now use the base name, as `cx chain node` did (#671)
 - A source file with many functions or many struct typed arguments filled an object model manager inside one compile pass and ended cx with an assert, exit code 3. A full growable manager now adds an overflow page, so nothing allocated moves, and the next grow boundary merges the pages into one array. A full fixed manager still asserts (#660)
@@ -386,6 +387,7 @@ section is skycoin/cx history.
 
 #### Fixed
 
+- A string literal fooled the first passes of the compiler, which find packages, types, globals and imports line by line. `" type Ghost is a word"` declared an empty struct `Ghost`, `"the package other is here"` sent the types and globals after it in the file to a package `other`, and a brace in a string hid the globals after it. Those passes now read each source with the text of its string literals blanked.
 - `cx` with no arguments starts the REPL instead of exiting silently (#168)
 - `cx` matches subcommands exactly, so `cx conversions.cx` runs the program instead of printing the version (#4)
 - `cx` no longer panics at startup under js/wasm (#3)

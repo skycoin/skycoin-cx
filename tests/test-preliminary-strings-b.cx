@@ -1,0 +1,7 @@
+package main
+
+var total i32 = 4
+
+type Point struct {
+	x i32
+}

@@ -160,6 +160,9 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.Run("test-function.cx", valuetypes.CXSuccess, "function")
 	t.Run("test-control-flow.cx", valuetypes.CXSuccess, "control floow")
 	t.Run("test-utils.cx test-struct.cx", valuetypes.CXSuccess, "struct")
+	t.RunWant("test-preliminary-strings-a.cx test-preliminary-strings-b.cx", valuetypes.CXSuccess, "no package, type, global, import or brace of a string literal reaches the first passes",
+		"the package other is here, { var hidden i32\n type Ghost is a word }\nimport \"nothere\" // not a comment\na raw\ntype Phantom struct {\nvar phantom i32\n9\n")
+	t.RunWant("test-preliminary-strings-type.cx", valuetypes.CXCompilationError, "a type named only in a string literal is not declared", "struct 'Ghost' not found in package 'main'")
 	t.Run("test-str.cx", valuetypes.CXSuccess, "str")
 	t.Run("test-str-compare.cx", valuetypes.CXSuccess, "str ordering with string.OrderingByByteValue (skycoin-cx#87, #183)")
 	t.Run("test-str-functions.cx", valuetypes.CXSuccess, "str comparison functions (skycoin-cx#183)")

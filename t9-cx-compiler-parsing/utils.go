@@ -60,7 +60,7 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 		srcName := srcNames[srcI]
 		profiling.ProfileStart(srcName)
 
-		reader := strings.NewReader(srcStr)
+		reader := strings.NewReader(preliminarySourceStringsBlank(srcStr))
 		scanner := bufio.NewScanner(reader)
 		var commentedCode bool
 		var lineno = 0
@@ -156,7 +156,8 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 		var commentedCode bool
 
 		var lineno int
-		scanner := bufio.NewScanner(strings.NewReader(source))
+		scanner := bufio.NewScanner(strings.NewReader(preliminarySourceStringsBlank(source)))
+		sourceLines := strings.Split(source, "\n")
 		for scanner.Scan() {
 			line := scanner.Bytes()
 			lineno++
@@ -190,8 +191,10 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 					continue
 				}
 
-				if match := preliminaryImportName.FindSubmatchIndex(line); match != nil {
-					pkgName := string(line[match[len(match)-2]:match[len(match)-1]])
+				// The path is a string, so it is read from the line before the blanking.
+				sourceLine := []byte(sourceLines[lineno-1])
+				if match := preliminaryImportName.FindSubmatchIndex(sourceLine); match != nil && bytes.HasPrefix(line[match[3]:], []byte("import")) {
+					pkgName := string(sourceLine[match[len(match)-2]:match[len(match)-1]])
 					// Checking if `pkgName` already exists and if it's not a standard library package.
 					if _, err := partialparsing.Program.PackageGet(preliminaryImportIdent(partialparsing.Program, pkgName)); err != nil && !syspackages.ImportBuiltin(pkgName) && !partialparsing.Program.CXProgramImportFailed(preliminaryImportIdent(partialparsing.Program, pkgName)) {
 						dir := filepath.Join(environment.SRCPATH, pkgName)
@@ -433,4 +436,41 @@ func preliminaryImportReason(dir string, err error) string {
 		return shown + ": source file or library not found"
 	}
 	return strings.ReplaceAll(err.Error(), dir, shown)
+}
+
+// preliminarySourceStringsBlank is source with the text inside its string
+// literals replaced by spaces, so the line patterns of Preliminarystage find
+// no package, type, var, import or brace in a string. Lines keep their
+// lengths and comments are kept.
+func preliminarySourceStringsBlank(source string) string {
+	text := []byte(source)
+	for index := 0; index < len(text); index++ {
+		switch {
+		case text[index] == '/' && index+1 < len(text) && text[index+1] == '/':
+			for index < len(text) && text[index] != '\n' {
+				index++
+			}
+		case text[index] == '/' && index+1 < len(text) && text[index+1] == '*':
+			end := strings.Index(source[index+2:], "*/")
+			if end < 0 {
+				return string(text)
+			}
+			index += end + 3
+		case text[index] == '"':
+			for index++; index < len(text) && text[index] != '"' && text[index] != '\n'; index++ {
+				if text[index] == '\\' && index+1 < len(text) && text[index+1] != '\n' {
+					text[index] = ' '
+					index++
+				}
+				text[index] = ' '
+			}
+		case text[index] == '`':
+			for index++; index < len(text) && text[index] != '`'; index++ {
+				if text[index] != '\n' {
+					text[index] = ' '
+				}
+			}
+		}
+	}
+	return string(text)
 }

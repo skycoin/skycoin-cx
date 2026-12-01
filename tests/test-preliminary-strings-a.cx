@@ -1,0 +1,30 @@
+package main
+
+import "sys/string"
+
+// The first passes of the compiler find packages, types, globals, imports
+// and braces line by line. None of them may come from a string literal.
+
+var banner str = "the package other is here, { var hidden i32"
+
+type Pair struct {
+	left i32
+}
+
+var count i32 = 2
+
+func main() {
+	global banner, total, count
+	string.PrintLine(banner)
+	string.PrintLine(" type Ghost is a word }")
+	string.PrintLine("import \"nothere\" // not a comment")
+	string.PrintLine(`a raw
+type Phantom struct {
+var phantom i32`)
+	var p Point
+	p.x = 3
+	var pair Pair
+	pair.left = count
+	total = total + p.x + pair.left
+	i32.print(total)
+}

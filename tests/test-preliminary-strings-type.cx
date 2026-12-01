@@ -1,0 +1,10 @@
+package main
+
+import "sys/string"
+
+// A type named only in a string literal is not declared.
+
+func main() {
+	string.PrintLine(" type Ghost is a word")
+	var g Ghost
+}

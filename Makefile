@@ -24,7 +24,7 @@ GOVULNCHECK_VERSION := v1.10.0
 
 # WASM_TESTS are the programs in tests that check-wasm-tests.sh runs on the
 # native old loop and on cx.wasm under Node.
-WASM_TESTS := issue-665.cx
+WASM_TESTS := issue-665.cx "test-preliminary-strings-a.cx test-preliminary-strings-b.cx" test-preliminary-strings-type.cx
 
 # names-csv output file and extra repository paths to scan.
 NAMES_CSV ?= bin/names.csv
