@@ -66,7 +66,7 @@ func ScreenSet(backing Screen) {
 type ScreenStdout struct{}
 
 func (ScreenStdout) ScreenSizeGet() (int32, int32) { return 0, 0 }
-func (ScreenStdout) ScreenWrite(sequence []byte)   { os.Stdout.Write(sequence) }
+func (ScreenStdout) ScreenWrite(sequence []byte)   { ScreenStdoutWrite(sequence) }
 func (ScreenStdout) ScreenRawSet(raw bool) bool    { return !raw }
 func (ScreenStdout) ScreenInputRead([]byte) int    { return 0 }
 
@@ -97,8 +97,8 @@ func ScreenCursorVisibleSet(visible bool) {
 	screen.ScreenWrite([]byte("\x1b[?25l"))
 }
 
-// ScreenStyleSet sets the colours and attributes of the text printed after
-// it. A colour is one of the 256 of the terminal, and -1 is the default.
+// ScreenStyleSet sets the colors and attributes of the text printed after
+// it. A color is one of the 256 of the terminal, and -1 is the default.
 // attributes adds the Style constants, 0 for none.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func ScreenStyleSet(foreground int32, background int32, attributes int32) {
@@ -219,4 +219,12 @@ func screenKeyTilde(number int) (int32, bool) {
 		return KeyFunction1 + 10 + int32(number-23), true
 	}
 	return 0, false
+}
+
+// ScreenStdoutWrite writes sequence to standard output. A failed write is
+// ignored, as a failed print is.
+func ScreenStdoutWrite(sequence []byte) {
+	if _, err := os.Stdout.Write(sequence); err != nil {
+		return
+	}
 }

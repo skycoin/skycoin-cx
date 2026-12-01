@@ -4,8 +4,8 @@ import (
 	"testing"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-library-terminal"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-terminalos"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
+	"github.com/skycoin/skycoin-cx/t1-cx-library-terminalos"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core"
 )

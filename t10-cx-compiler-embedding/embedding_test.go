@@ -34,7 +34,11 @@ func embeddingOldLoopRun(t *testing.T, prgrm *ast.CXProgram) (int32, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer file.Close()
+	defer func() {
+		if err := file.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
 	stdout := os.Stdout
 	os.Stdout = file
 	code := core.ExecutorRun(prgrm, core.ExecutorOld, nil)
@@ -135,7 +139,7 @@ func TestProgramCompileCompilerLibrary(t *testing.T) {
 		}
 		prgrm.ProgramStdinInit(strings.NewReader("package main\n\nfunc main() {\n\ti32.print(6 * 7)\n}\n"))
 		code, printed := embeddingOldLoopRun(t, prgrm)
-		if code != 0 || !strings.HasPrefix(string(printed), "file 0, image true, errors 0\n") || !strings.HasSuffix(string(printed), "42\nrun 0\n") {
+		if code != 0 || !strings.HasPrefix(printed, "file 0, image true, errors 0\n") || !strings.HasSuffix(printed, "42\nrun 0\n") {
 			t.Fatalf("round %d: code %d, printed %q", round, code, printed)
 		}
 	}

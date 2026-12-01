@@ -7,6 +7,8 @@ import (
 	"os"
 
 	"golang.org/x/term"
+
+	"github.com/skycoin/skycoin-cx/t0-cx-library-terminal"
 )
 
 // Screen is the terminal of the process, standard output and standard
@@ -35,7 +37,7 @@ func (backing *Screen) ScreenSizeGet() (int32, int32) {
 // ScreenWrite writes sequence to standard output, where the old loop
 // writes its prints.
 func (backing *Screen) ScreenWrite(sequence []byte) {
-	os.Stdout.Write(sequence)
+	terminal.ScreenStdoutWrite(sequence)
 }
 
 // ScreenRawSet puts standard input in raw mode, or back as it was. The first

@@ -1208,7 +1208,7 @@ The screen functions draw a text interface and read its keys. They are part
 of `sys/os` and the `terminal` library and run on the old loop. A program
 that calls them does not lower, so `--executor=auto` runs it on the old loop
 and vm, an image and a native executable refuse it. cx draws on the terminal
-of the process, `terminalos.ScreenNew` of `t0-cx-library-terminalos`. Without
+of the process, `terminalos.ScreenNew` of `t1-cx-library-terminalos`. Without
 it the control sequences go to standard output and there is no size, raw
 mode or key. A host that embeds CX, such as a wasm page, or a test gives
 its own terminal to `terminal.ScreenSet` of `t0-cx-library-terminal`.
