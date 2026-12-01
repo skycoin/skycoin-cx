@@ -14,15 +14,13 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t1-cx-runtime-profiling"
+	"github.com/skycoin/skycoin-cx/t10-cx-compiler-embedding"
 	"github.com/skycoin/skycoin-cx/t10-cx-tools-repl"      // thin: only Repl, TargetFunction; only user of cxrepl, could merge it here, max tier 11 to 10
 	"github.com/skycoin/skycoin-cx/t2-cx-core-environment" // thin: only DebugGolangStackTrace; no depth gain
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
-	"github.com/skycoin/skycoin-cx/t4-cx-library-netopcodes"  // thin: only ConstantsInit; no depth gain
-	"github.com/skycoin/skycoin-cx/t5-cx-library-fileopcodes" // thin: only ConstantsInit; no depth gain
-	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core"   // thin: only ExecutorRun, ExecutorMemoryLimitsClamp and the executor names; no depth gain
-	"github.com/skycoin/skycoin-cx/t6-cx-library-graphics"    // thin: only ConstantsInit; no depth gain
-	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries"   // thin: only MakeProgram, RegisterPackages; no depth gain
+	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core" // thin: only ExecutorRun, ExecutorMemoryLimitsClamp and the executor names; no depth gain
+	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries" // thin: only MakeProgram, RegisterPackages; no depth gain
 )
 
 func main() {
@@ -31,7 +29,7 @@ func main() {
 
 func Run(args []string) {
 	defer operationCountPrint()
-	compileropcodes.LibraryCompilerSet(compilerLibrary{})
+	compileropcodes.LibraryCompilerSet(embedding.Compiler{})
 	if len(args) > 0 && args[0] == buildCommand {
 		os.Exit(buildRun(args[1:]))
 	}
@@ -242,13 +240,8 @@ func runStart(args []string) (options cxCmdFlags, cxArgs []string, sourceCode []
 
 	// Init 4-9 run here, after the flags, so the heap flags size the program.
 	// Init 1-3 are package vars (see the VIOLATION comments).
-	// Init 4: cx.* constants in actions.ConstCodes
-	astbuild.ConstantsInit()
-	// Init 5: os.* constants (empty with nocxos)
-	fileopcodes.ConstantsInit(astbuild.ConstI32Add)
-	netopcodes.ConstantsInit(astbuild.ConstI32Add)
-	// Init 6: gl, glfw and al constants (empty without cxfx)
-	graphics.ConstantsInit()
+	// Init 4-6: the constants of cx, os, net, gl, glfw and al, and the compiler of sys/compiler.
+	embedding.LibrariesPrepare()
 	// Init 7: actions.AST, the program state
 	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0062 S0063.

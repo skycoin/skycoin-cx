@@ -193,20 +193,7 @@ func ExecutorRun(prgrm *ast.CXProgram, executor string, cxArgs []string) int32 {
 		}
 	}
 
-	reflectopcodes.LibraryPrepare(prgrm)
-	serializeopcodes.LibraryPrepare(reflectopcodes.Library.LibraryTypeTable)
-	metaopcodes.LibraryPrepare(reflectopcodes.Library.LibraryTypeTable)
-	if LibrariesActive(prgrm)[opcodetable.LibraryNumberCxir] || compilerActive {
-		// The old loop reads the image vm would run, lowered once here (D153).
-		var current *ir.Image
-		if image, _, outside := ExecutorLower(prgrm); outside == "" {
-			current = &image
-		}
-		cxiropcodes.LibraryPrepare(current, &prgrm.ProgramOperationsEnabled)
-	}
-	if compilerActive {
-		compileropcodes.LibraryPrepare(&prgrm.ProgramOperationsEnabled, prgrm.ProgramOutputMode, reflectopcodes.Library.LibraryTypeTable.ReflectTableBytes, cxiropcodes.Library.LibraryImageStore)
-	}
+	LibrariesPrepare(prgrm)
 	interpreter.RunPrepare(prgrm)
 	if err := interpreter.RunCompiled(prgrm, 0, cxArgs); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
@@ -243,4 +230,25 @@ func ExecutorImageBuild(prgrm *ast.CXProgram) (image ir.Image, problem string, c
 		return image, "cannot run on vm: " + outside, valuetypes.CXRuntimeNotImplemented
 	}
 	return image, "", valuetypes.CXSuccess
+}
+
+// LibrariesPrepare gives the reflect, serialize, meta, cxir and compiler
+// libraries the tables of prgrm, which the old loop reads. A host that runs
+// prgrm on the old loop without ExecutorRun calls it before the run.
+func LibrariesPrepare(prgrm *ast.CXProgram) {
+	compilerActive := LibrariesActive(prgrm)[opcodetable.LibraryNumberCompiler]
+	reflectopcodes.LibraryPrepare(prgrm)
+	serializeopcodes.LibraryPrepare(reflectopcodes.Library.LibraryTypeTable)
+	metaopcodes.LibraryPrepare(reflectopcodes.Library.LibraryTypeTable)
+	if LibrariesActive(prgrm)[opcodetable.LibraryNumberCxir] || compilerActive {
+		// The old loop reads the image vm would run, lowered once here (D153).
+		var current *ir.Image
+		if image, _, outside := ExecutorLower(prgrm); outside == "" {
+			current = &image
+		}
+		cxiropcodes.LibraryPrepare(current, &prgrm.ProgramOperationsEnabled)
+	}
+	if compilerActive {
+		compileropcodes.LibraryPrepare(&prgrm.ProgramOperationsEnabled, prgrm.ProgramOutputMode, reflectopcodes.Library.LibraryTypeTable.ReflectTableBytes, cxiropcodes.Library.LibraryImageStore)
+	}
 }

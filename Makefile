@@ -26,6 +26,10 @@ GOVULNCHECK_VERSION := v1.10.0
 # native old loop and on cx.wasm under Node.
 WASM_TESTS := issue-665.cx "test-preliminary-strings-a.cx test-preliminary-strings-b.cx" test-preliminary-strings-type.cx
 
+# WASM_GO_TESTS are the Go packages whose tests make test-wasm runs as js/wasm
+# under Node.
+WASM_GO_TESTS := ./t10-cx-compiler-embedding
+
 # names-csv output file and extra repository paths to scan.
 NAMES_CSV ?= bin/names.csv
 REPOS ?=
@@ -95,6 +99,7 @@ test-wasm: ## Build cx for js/wasm, run the hello world example under Node, chec
 	diff "$$sandbox.os" "$$sandbox.wasm" && rm -f "$$sandbox.os" "$$sandbox.wasm"
 	./check-chain-wasm.sh ./bin/$(CXEXE) ./bin/cx.wasm
 	./check-wasm-tests.sh $(CURDIR)/bin/$(CXEXE) $(CURDIR)/bin/cx.wasm $(WASM_TESTS)
+	GOOS=js GOARCH=wasm go test -tags="$(TAGS)" -exec="$$(go env GOROOT)/lib/wasm/go_js_wasm_exec" $(WASM_GO_TESTS)
 
 # The TinyGo targets are opt in, the Go builds stay the default, see
 # docs/Microcontrollers.md.

@@ -43,9 +43,9 @@ S0054,CXProgram,ctor-call,t11-cx-command-cx/compile_bench_test.go,56,BenchmarkCo
 S0055,CXProgram,drop,t11-cx-command-cx/compile_bench_test.go,56,BenchmarkCompile,actions.AST = cxinit.MakeProgram(),state.CXProgramMng.CXProgramRelease(gid),4-alloc,371,CXProgram phase 2-mng
 S0056,CXProgram,ctor-call,t11-cx-command-cx/helpers.go,54,parseProgram,cxinit.MakeProgram(),state.CXProgramMng.CXProgramAlloc(),4-alloc,371,CXProgram phase 2-mng
 S0057,CXProgram,drop,t11-cx-command-cx/helpers.go,54,parseProgram,actions.AST = cxinit.MakeProgram(),state.CXProgramMng.CXProgramRelease(gid),4-alloc,371,CXProgram phase 2-mng
-S0058,CXPackage,ctor-call,t11-cx-command-cx/helpers.go,88,initMainPkg,ast.MakePackage(constants.MAIN_PKG),state.CXPackageMng.CXPackageAlloc(),4-alloc,361,CXPackage phase 2-mng
-S0059,CXPackage,arena-add,t11-cx-command-cx/helpers.go,91,initMainPkg,prgrm.AddPackage(mod),state.CXPackageMng.CXPackageAlloc(),4-alloc,361,CXPackage phase 2-mng
-S0060,CXPackage,get-call,t11-cx-command-cx/helpers.go,94,initMainPkg,prgrm.GetPackageFromArray(modIdx),state.CXPackageMng.CXPackageGet(gid),5-gid,362,CXPackage phase 4-alloc
+S0058,CXPackage,ctor-call,t10-cx-compiler-embedding/embedding.go,92,MainPackageAdd,ast.MakePackage(constants.MAIN_PKG),state.CXPackageMng.CXPackageAlloc(),4-alloc,361,CXPackage phase 2-mng
+S0059,CXPackage,arena-add,t10-cx-compiler-embedding/embedding.go,95,MainPackageAdd,prgrm.AddPackage(mod),state.CXPackageMng.CXPackageAlloc(),4-alloc,361,CXPackage phase 2-mng
+S0060,CXPackage,get-call,t10-cx-compiler-embedding/embedding.go,98,MainPackageAdd,prgrm.GetPackageFromArray(modIdx),state.CXPackageMng.CXPackageGet(gid),5-gid,362,CXPackage phase 4-alloc
 S0062,CXProgram,ctor-call,t11-cx-command-cx/main.go,180,Run,cxinit.MakeProgram(),state.CXProgramMng.CXProgramAlloc(),4-alloc,371,CXProgram phase 2-mng
 S0063,CXProgram,drop,t11-cx-command-cx/main.go,180,Run,actions.AST = cxinit.MakeProgram(),state.CXProgramMng.CXProgramRelease(gid),4-alloc,371,CXProgram phase 2-mng
 S0064,CXProgram,ctor-call,t11-cx-command-cx/main_test.go,44,initProgram,cxinit.MakeProgram(),state.CXProgramMng.CXProgramAlloc(),4-alloc,371,CXProgram phase 2-mng

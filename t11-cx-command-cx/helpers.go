@@ -15,9 +15,9 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t1-cx-runtime-profiling"
+	"github.com/skycoin/skycoin-cx/t10-cx-compiler-embedding"
 	"github.com/skycoin/skycoin-cx/t10-cx-tools-repl" // thin: only Repl, TargetFunction; only user of cxrepl, could merge it here, max tier 11 to 10
 	"github.com/skycoin/skycoin-cx/t2-cx-core-environment"
-	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	printer "github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"
 	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries"    // thin: only MakeProgram, RegisterPackages; no depth gain
@@ -83,13 +83,14 @@ func parseProgram(options cxCmdFlags, fileNames []string, sourceCode []*os.File)
 // compileSourceStrings compiles sources, named by fileNames, into actions.AST
 // with its *init. The cx command and the tests compile through it (#516).
 func compileSourceStrings(fileNames []string, sources []string) error {
+	embedding.CompilerStateReset(astbuild.AST)
 	if err := parsing.SourceStringsParse(sources, fileNames); err != nil {
 		return err
 	}
 
 	// Checking if a main package exists. If not, create and add it to `AST`.
 	if _, err := astbuild.AST.FunctionGet(astbuild.AST.CxIrState.CxIrStateNameMain, astbuild.AST.CxIrState.CxIrStateNameMain); err != nil {
-		initMainPkg(astbuild.AST)
+		embedding.MainPackageAdd(astbuild.AST)
 	}
 
 	// Adding *init function that initializes all the global variables.
@@ -104,22 +105,6 @@ func compileSourceStrings(fileNames []string, sources []string) error {
 		return parsing.ErrCompilation
 	}
 	return nil
-}
-
-// initMainPkg adds a `main` package with an empty `main` function to `prgrm`.
-func initMainPkg(prgrm *ast.CXProgram) {
-	// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
-	// Now a constructor call, site S0058.
-	mod := ast.PackageMake(prgrm.CxIrState.CxIrStateNameMain)
-	// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
-	// Now an arena insert, site S0059.
-	modIdx := prgrm.PackageAdd(mod)
-	// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
-	// Now an arena getter, site S0060.
-	// PackageAdd returns the index of the package in the arena.
-	modPkg := &prgrm.CXPackages[modIdx]
-	_, fn := ast.FunctionMake(prgrm, prgrm.CxIrState.CxIrStateNameMain, astbuild.CurrentFile, astbuild.LineNo)
-	modPkg.FunctionAdd(prgrm, fn)
 }
 
 // optionTokenize checks if the user wants to use CX to generate the lexer tokens

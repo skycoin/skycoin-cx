@@ -1,4 +1,4 @@
-package main
+package embedding
 
 import (
 	"sort"
@@ -14,14 +14,13 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
 	printer "github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"
 	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core"
-	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries"
 	"github.com/skycoin/skycoin-cx/t9-cx-compiler-parsing"
 )
 
-// compilerLibrary is the Go compiler cx gives sys/compiler (decision D152).
-// It compiles a program as cx does, into a fresh program of its own, and
-// keeps the compiler state of the program that runs.
-type compilerLibrary struct{}
+// Compiler is the Go compiler of sys/compiler (decision D152), which
+// LibrariesPrepare installs. It compiles a program as cx does, into a fresh
+// program of its own, and keeps the compiler state of the program that runs.
+type Compiler struct{}
 
 // compilerState is the package state the Go compiler reads and writes,
 // saved around a compile of the compiler library.
@@ -49,18 +48,14 @@ func (state compilerState) compilerStateRestore() {
 // CompilerSourcesParse compiles sources named by names as cx compiles the
 // files of its command line, with the operations and output mode of the
 // program that runs.
-func (compilerLibrary) CompilerSourcesParse(names [][]byte, sources [][]byte, operations *opcodetable.OpcodeSet, mode output.Mode) compileropcodes.CompilerParse {
+func (Compiler) CompilerSourcesParse(names [][]byte, sources [][]byte, operations *opcodetable.OpcodeSet, mode output.Mode) compileropcodes.CompilerParse {
 	saved := compilerStateSave()
 	defer saved.compilerStateRestore()
-	prgrm := libraries.ProgramMake()
-	libraries.PackagesRegister(prgrm)
+	prgrm := ProgramNew()
 	builtinPackages := len(prgrm.CXPackages)
 	prgrm.ProgramOperationsEnabled = *operations
 	prgrm.ProgramOutputMode = mode
-	astbuild.AST = prgrm
-	environment.FoundCompileErrors = false
-	environment.HeapOffset = 0
-	astbuild.TemporaryVariableCounter = 0
+	CompilerStateReset(prgrm)
 	fileNames := make([]string, len(names))
 	texts := make([]string, len(sources))
 	for i := range names {
@@ -75,7 +70,7 @@ func (compilerLibrary) CompilerSourcesParse(names [][]byte, sources [][]byte, op
 	var parse compileropcodes.CompilerParse
 	if !syntax {
 		if _, missing := prgrm.FunctionGet(prgrm.CxIrState.CxIrStateNameMain, prgrm.CxIrState.CxIrStateNameMain); missing != nil {
-			initMainPkg(prgrm)
+			MainPackageAdd(prgrm)
 		}
 		if err := parsing.SysInitFunctionAdd(prgrm); err != nil {
 			parse.CompilerParseErrors = append(parse.CompilerParseErrors, compileropcodes.CompilerError{CompilerErrorText: []byte("error: initializing *init: " + err.Error())})
@@ -163,7 +158,7 @@ func compilerPackagesRead(prgrm *ast.CXProgram, builtinPackages int, parse *comp
 
 // CompilerProgramLower lowers prgrm to the image cx build --target=image
 // writes, byte for byte.
-func (compilerLibrary) CompilerProgramLower(prgrm *ast.CXProgram) ([]byte, []byte) {
+func (Compiler) CompilerProgramLower(prgrm *ast.CXProgram) ([]byte, []byte) {
 	saved := compilerStateSave()
 	defer saved.compilerStateRestore()
 	image, problem, _ := core.ExecutorImageBuild(prgrm)

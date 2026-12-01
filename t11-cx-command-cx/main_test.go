@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/skycoin/skycoin-cx/t10-cx-compiler-embedding"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-netopcodes"
@@ -14,7 +15,7 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	compileropcodes.LibraryCompilerSet(compilerLibrary{})
+	compileropcodes.LibraryCompilerSet(embedding.Compiler{})
 	if os.Getenv("CX_TEST_RUN_MAIN") == "1" {
 		chainTestNodeMainAdjust()
 		os.Args = append([]string{"cx"}, os.Args[1:]...)
