@@ -267,7 +267,7 @@ func ShortAssignment(prgrm *ast.CXProgram, expr *ast.CXExpression, exprCXLine *a
 	}
 	expressionIdx := expr.Index
 
-	toExpression, err := prgrm.CXAtomicOpFromExpressionsGet(toExprs, 0)
+	toExpression, err := prgrm.CXAtomicOpFromExpressionsGet(toExprs, len(toExprs)-1)
 	if err != nil {
 		CompileErrorStatementAdd(prgrm, err.Error())
 		return nil
@@ -328,14 +328,15 @@ func ShortAssignment(prgrm *ast.CXProgram, expr *ast.CXExpression, exprCXLine *a
 		prgrm.CXAtomicOps[expressionIdx].InputAdd(prgrm, typeSigIdx)
 	}
 
+	// The expressions before the target compute its index and run first, #665.
+	indexExprs := toExprs[: len(toExprs)-1 : len(toExprs)-1]
 	// A variable read is an input, and the expressions before it still run.
 	if fromExpressionOperator == nil && len(prgrm.CXAtomicOps[fromExpressionIdx].OutputsGet(prgrm)) > 0 && len(prgrm.CXAtomicOps[fromExpressionIdx].InputsGet(prgrm)) == 0 {
 		// OBJMODEL: state.CXExpressionMng (manager storage) or []CXExpressionGid, phase 4 #346.
 		// Now a slice of objects, site S0543.
-		return append(fromExprs[:len(fromExprs)-1], *exprCXLine, *expr)
-	} else {
-		return append(fromExprs, *exprCXLine, *expr)
+		return append(append(indexExprs, fromExprs[:len(fromExprs)-1]...), *exprCXLine, *expr)
 	}
+	return append(append(indexExprs, fromExprs...), *exprCXLine, *expr)
 }
 
 // getOutputType tries to determine the expr's type that should be

@@ -1281,6 +1281,7 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.Run("issue-131.cx", valuetypes.CXSuccess, "Panic when using arithmetic operations.")
 	t.Run("test-ar-1.cx", valuetypes.CXSuccess, "Panic when using string to pointer array.")
 	t.Run("issue-650.cx", valuetypes.CXSuccess, "test should not fail")
+	t.Run("--executor=old issue-665.cx", valuetypes.CXSuccess, "a compound assignment to an element with a computed index, on the old loop (skycoin-cx#665)")
 
 	t.RunWant("test-serialize.cx", valuetypes.CXSuccess, "serialize returns a []ui8 that deserialize accepts", "true\n7")
 	t.RunWant("test-serialize-invalid.cx", valuetypes.CXRuntimeInvalidArgument, "deserialize of bytes that are not a program is a runtime error",

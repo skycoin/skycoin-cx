@@ -22,6 +22,10 @@ CORE_LIBRARY_SETS := none file net osproc file,net file,osproc net,osproc file,n
 GOLANGCI_LINT_VERSION := v2.15.0
 GOVULNCHECK_VERSION := v1.10.0
 
+# WASM_TESTS are the programs in tests that check-wasm-tests.sh runs on the
+# native old loop and on cx.wasm under Node.
+WASM_TESTS := issue-665.cx
+
 # names-csv output file and extra repository paths to scan.
 NAMES_CSV ?= bin/names.csv
 REPOS ?=
@@ -90,6 +94,7 @@ test-wasm: ## Build cx for js/wasm, run the hello world example under Node, chec
 	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=file tests/test-file-system-backing.cx > "$$sandbox.wasm" && \
 	diff "$$sandbox.os" "$$sandbox.wasm" && rm -f "$$sandbox.os" "$$sandbox.wasm"
 	./check-chain-wasm.sh ./bin/$(CXEXE) ./bin/cx.wasm
+	./check-wasm-tests.sh $(CURDIR)/bin/$(CXEXE) $(CURDIR)/bin/cx.wasm $(WASM_TESTS)
 
 # The TinyGo targets are opt in, the Go builds stay the default, see
 # docs/Microcontrollers.md.
