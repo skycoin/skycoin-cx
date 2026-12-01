@@ -9,3 +9,7 @@ tests/execution-records/*.out -text
 
 # A replay record is part of the input hash of a record, see docs/Networking.md.
 *.netreplay -text
+
+# A log is replayed line by line and its entries are signed, so keep LF on Windows too.
+*.cxlog text eol=lf
+*.calls text eol=lf
