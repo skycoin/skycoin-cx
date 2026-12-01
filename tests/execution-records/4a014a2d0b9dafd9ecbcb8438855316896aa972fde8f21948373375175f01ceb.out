@@ -1,0 +1,7 @@
+the package other is here, { var hidden i32
+ type Ghost is a word }
+import "nothere" // not a comment
+a raw
+type Phantom struct {
+var phantom i32
+9
