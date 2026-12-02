@@ -12,6 +12,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-library-reflectopcodes"   // thin: only PackageRegister, ReflectOpcodeDispatch; registration list and opcode switch, keep
 	"github.com/skycoin/skycoin-cx/t4-cx-library-serializeopcodes" // thin: only PackageRegister, SerializeOpcodeDispatch; registration list and opcode switch, keep
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"          // thin: only CompileErrorsRegister; registration list, keep
+	"github.com/skycoin/skycoin-cx/t5-cx-library-cxshellopcodes"   // thin: only PackageRegister; registration list, keep
 	"github.com/skycoin/skycoin-cx/t5-cx-library-fileopcodes"      // thin: only PackageRegister, FileOpcodeDispatch, OsprocOpcodeDispatch; registration list and opcode switch, keep
 	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core"        // thin: only CoreOpcodeDispatch; the opcode switch, keep
 	"github.com/skycoin/skycoin-cx/t6-cx-library-graphics"         // thin: only CxfxOpcodeDispatch; the opcode switch, keep
@@ -27,6 +28,7 @@ func PackagesRegister(prgrm *ast.CXProgram) {
 	ast.OpcodeDispatch = OpcodeDispatch
 	cipher.PackageRegister(prgrm)
 	fileopcodes.PackageRegister(prgrm)
+	cxshellopcodes.PackageRegister(prgrm)
 	printer.CompileErrorsRegister(prgrm)
 	// http.PackageRegister()
 	regexp.PackageRegister(prgrm)

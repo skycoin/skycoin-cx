@@ -30,7 +30,8 @@ const (
 	LibraryNumberMeta      = 8
 	LibraryNumberCxir      = 9
 	LibraryNumberCompiler  = 10
-	LibraryCount           = 11
+	LibraryNumberCxshell   = 11
+	LibraryCount           = 12
 )
 
 // LibraryPolicyEnabledWhenImported is the default policy for a library that
@@ -64,6 +65,7 @@ var LibraryTable = [...]Library{
 	{LibraryNumberMeta, "meta", 2611280003, false, true},
 	{LibraryNumberCxir, "cxir", 2611280004, false, true},
 	{LibraryNumberCompiler, "compiler", 2611280005, false, false},
+	{LibraryNumberCxshell, "cxshell", 2612010002, false, false},
 }
 
 // LibraryByName returns the library named name.
@@ -200,6 +202,7 @@ var LibraryFunctionLifecycleTable = [...]LibraryFunctionLifecycle{
 	{LibraryNumberCipher, 7, "cipher.SignatureRecoverPubKey", 2611240003, 2611250003, 2711250001},
 	{LibraryNumberCipher, 8, "cipher.SignatureSign", 2611240003, 2611250003, 2711250001},
 	{LibraryNumberCipher, 9, "cipher.KeyPairGenerate", 2611240003, 2611250003, 2711250001},
+	{LibraryNumberCxshell, 1, "cxshell.Run", 2612010002, 0, 0},
 }
 
 // LibraryFunctionLiveByName returns the live function named name of library.

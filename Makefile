@@ -28,7 +28,7 @@ WASM_TESTS := issue-665.cx "test-preliminary-strings-a.cx test-preliminary-strin
 
 # WASM_GO_TESTS are the Go packages whose tests make test-wasm runs as js/wasm
 # under Node.
-WASM_GO_TESTS := ./t0-cx-library-terminal ./t10-cx-compiler-embedding
+WASM_GO_TESTS := ./t0-cx-library-terminal ./t10-cx-compiler-embedding ./t2-cx-library-cxshell
 
 # names-csv output file and extra repository paths to scan.
 NAMES_CSV ?= bin/names.csv
@@ -89,13 +89,17 @@ build-debug: ## Build cx without optimizations
 build-wasm: ## Compile check cx for js/wasm with the default tags, as the playground builds it
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o /dev/null ./t11-cx-command-cx
 
-test-wasm: ## Build cx for js/wasm, run the hello world example under Node, check that the wasm ram disk gives the file results of the native OS backing, and replay chain logs of the native cx under Node (check-chain-wasm.sh)
+test-wasm: ## Build cx for js/wasm, run the hello world example under Node, check that the wasm ram disk gives the file and cx shell results of the native OS backing, and replay chain logs of the native cx under Node (check-chain-wasm.sh)
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o ./bin/cx.wasm ./t11-cx-command-cx
 	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm tests/examples/hello-world.cx | grep -qx "Hello World!"
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) ./t11-cx-command-cx
 	@sandbox=$$(mktemp -d); trap 'rm -rf "$$sandbox"' EXIT; \
 	./bin/$(CXEXE) --enable=file --file-system=os --sandbox "$$sandbox" tests/test-file-system-backing.cx > "$$sandbox.os" && \
 	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=file tests/test-file-system-backing.cx > "$$sandbox.wasm" && \
+	diff "$$sandbox.os" "$$sandbox.wasm" && rm -f "$$sandbox.os" "$$sandbox.wasm"
+	@sandbox=$$(mktemp -d); trap 'rm -rf "$$sandbox"' EXIT; \
+	./bin/$(CXEXE) shell --file-system=os --sandbox "$$sandbox" tests/cxshell-determinism.sh > "$$sandbox.os" && \
+	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm shell tests/cxshell-determinism.sh > "$$sandbox.wasm" && \
 	diff "$$sandbox.os" "$$sandbox.wasm" && rm -f "$$sandbox.os" "$$sandbox.wasm"
 	./check-chain-wasm.sh ./bin/$(CXEXE) ./bin/cx.wasm
 	./check-wasm-tests.sh $(CURDIR)/bin/$(CXEXE) $(CURDIR)/bin/cx.wasm $(WASM_TESTS)

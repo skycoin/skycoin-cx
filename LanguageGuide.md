@@ -21,6 +21,7 @@
     * [Imports into scope](#imports-into-scope)
     * [System libraries](#system-libraries)
     * [The osproc library](#the-osproc-library)
+    * [The cxshell library](#the-cxshell-library)
     * [The terminal library](#the-terminal-library)
     * [Output modes](#output-modes)
     * [The cipher library](#the-cipher-library)
@@ -1022,6 +1023,7 @@ cx --enable=file,net program.cx
 | `file` | the file functions of `sys/os` (`os.Open`, `os.Create`, `os.OpenReadWrite`, `os.Close`, `os.Seek`, `os.Sync`, `os.Remove`, `os.Read*`, `os.Write*`, `os.ReadAllText`, `os.GetWorkingDirectory`, `os.LogFile`), `StartCPUProfile` and `StopCPUProfile` |
 | `net` | every function of `sys/net`, see [The net library](#the-net-library) |
 | `osproc` | every function of `sys/osproc`, `osproc.Run`, `osproc.RunOutputSplit`, `osproc.RunStart`, `osproc.RunPoll`, `osproc.RunKill`, `osproc.RunWait` and `osproc.EnvironmentVariableRead`, see [The osproc library](#the-osproc-library) |
+| `cxshell` | `cxshell.Run`, see [The cxshell library](#the-cxshell-library) |
 | `cipher` | every function of `sys/cipher`, see [The cipher library](#the-cipher-library) |
 | `terminal` | `os.ArgCount`, `os.ArgRead`, `os.InputLineRead` and the screen functions `os.TerminalSizeGet` to `os.TerminalKeyRead`, see [The terminal library](#the-terminal-library). Enabled by default |
 | `reflect` | every function of `sys/reflect`, see [The reflect library](#the-reflect-library) |
@@ -1165,6 +1167,52 @@ func main() {
 	bool.print(found)
 }
 ```
+
+### [The cxshell library](#table-of-contents)
+
+The system library `cxshell`, `sys/cxshell`, runs a shell script inside the
+executor (decision D172). It is library 11, off unless `--enable=cxshell`
+names it. The shell is [websh](https://github.com/0magnet/websh): the
+0magnet/sh fork of mvdan.cc/sh runs the script, so pipes, redirections,
+`&&` and `||`, variables, `if`, `for`, `while`, `case` and functions work as
+in bash, and the commands are the in-process applets of websh. Every file
+they reach goes through the file backing of the run, the one
+`--file-system` picks, with `/` as its root, by websh's `backingfs`. No
+command starts a process, opens a socket or reads a host path, the
+environment of cx or the clock.
+
+| function | does |
+|---|---|
+| `cxshell.Run(script str) (exitCode i32, stdout str, stderr str)` | runs `script` from `/` with no environment and the clock at 0 |
+
+`cx shell --builtins` lists the applets: `awk` (goawk), `jq` (gojq), a
+POSIX `sed` with the GNU extensions, `ls`, `cat`, `cp`, `mv`, `rm`, `mkdir`,
+`touch`, `head`, `tail`, `wc`, `grep`, `find`, `cut`, `tr`, `sort`, `uniq`,
+`xargs`, `tee`, `sh` and more, beside `echo`, `printf`, `cd`, `pwd`, `test`
+and the other interpreter builtins. `date` prints the clock of the run,
+`sleep` moves that clock on without waiting, and `hostname` and `uname` print
+`cxshell`. The applets that need a terminal or a browser, `edit`, `less`,
+`more`, `imgcat`, `a11y`, `clear`, `reset-fs` and `help`, are left out. Any
+other command fails with exit code 127 and `not available in cxshell`. A
+script that uses `&`, `coproc`, `time`, process substitution, `$$`,
+`$PPID`, `$RANDOM`, `$SRANDOM`, `${!name}` or `declare -n` is refused with
+exit code 2, as are `jobs`, `kill`, `wait`, `exec`, `type`, `command` and
+`hash`. A run stops with exit code 124 after a million commands or 16 MB of
+output.
+
+The same script gives the same output and the same file tree on every
+backing and host, checked by `TestDeterministicBackings` on the OS backing
+and the ram disk, under Node by `make test-wasm`, and against fixed hashes
+on every CI host. `cx shell` runs a script outside a program:
+
+```
+cx shell -c 'mkdir -p src; echo hi > src/a; ls -R'
+cx shell --file-system=memory script.sh arg1 arg2
+cx shell --builtins
+```
+
+Chain mode refuses `cxshell` as it refuses every system library, and
+`cx build` refuses a program that calls it, as no core links the shell.
 
 ### [The terminal library](#table-of-contents)
 

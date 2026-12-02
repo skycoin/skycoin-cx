@@ -18,6 +18,10 @@ var LibraryParameterTable = [...]OpcodeParameter{
 	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
 	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
 	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
 }
 
 // LibraryFunctionSignatureTable is the signature of each library function by
@@ -25,5 +29,8 @@ var LibraryParameterTable = [...]OpcodeParameter{
 var LibraryFunctionSignatureTable = [LibraryCount][LibraryFunctionTableSize]LibraryFunctionSignature{
 	LibraryNumberOsproc: {
 		1: {true, 0, 4, 3},
+	},
+	LibraryNumberCxshell: {
+		1: {true, 7, 1, 3},
 	},
 }

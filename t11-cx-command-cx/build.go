@@ -74,6 +74,9 @@ func buildRun(args []string) int {
 	if !parseProgram(compileOptions, fileNames, sourceCode) {
 		return valuetypes.CXCompilationError
 	}
+	if astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryNumberCxshell] {
+		return buildFail(buildCxshellRefusal)
+	}
 	if options.buildOptionsTarget == buildTargetImage {
 		return buildImage(options)
 	}
@@ -360,3 +363,7 @@ opcodes.
 // that calls sys/compiler: it runs the Go compiler of cx, which no core
 // links (decision D152).
 const buildCoreCompilerRefusal = "the program uses the compiler library, which no cx build core links, run it with cx"
+
+// buildCxshellRefusal is why cx build makes no executable, image or native
+// program that calls sys/cxshell: no core links the shell (decision D172).
+const buildCxshellRefusal = "the program uses the cxshell library, which no cx build core links, run it with cx"

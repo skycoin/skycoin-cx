@@ -4235,6 +4235,7 @@ var NativeNameTable = [...]NativeName{
 	{"cxir.CxSourceLineAtProgramCounterRead", 951},
 	{"cxir.CxStringPoolTextAppend", 955},
 	{"cxir.CxStringPoolTextRead", 956},
+	{"cxshell.Run", -720897},
 	{"debug", 16},
 	{"deserialize", 18},
 	{"div", 80},

@@ -383,3 +383,9 @@ STRHOT-366 B boundary t1-cx-runtime-sandbox/path.go DirectoryRemove os.Root.Remo
 STRHOT-367 B boundary t1-cx-runtime-sandbox/path.go DirectoryList os.Root.Open takes a string and Go gives the entry names as strings, sorted and copied into the caller's bytes, D139
 STRHOT-368 B boundary t5-cx-library-fileopcodes/op_osproc_command_run.go commandRunMake exec.Command takes the command words and the directory as Go strings, copied so a started process outlives the call pool, D139
 STRHOT-369 B boundary t5-cx-library-fileopcodes/op_osproc_command_run.go OpOsprocEnvironmentVariableRead os.LookupEnv takes the name as a view of program bytes and gives the value as a Go string, D139
+STRHOT-370 B boundary t5-cx-library-cxshellopcodes/op_cxshell_run.go OpCxshellRun websh takes the script and gives the output as Go strings, copied into the program strs, D139
+STRHOT-371 B boundary t2-cx-library-cxshell/shell.go Run cxshell runs the script with websh and 0magnet/sh, which take and give Go strings, D172
+STRHOT-372 B boundary t2-cx-library-cxshell/shell.go RunText cxshell runs the script with websh and 0magnet/sh, which take and give Go strings, D172
+STRHOT-373 B boundary t2-cx-library-cxshell/shell.go refusalOf cxshell checks the parsed script, whose names are Go strings, D172
+STRHOT-374 B boundary t2-cx-library-cxshell/shell.go refusalArithmetic cxshell checks the parsed script, whose names are Go strings, D172
+STRHOT-375 B boundary t2-cx-library-cxshell/shell.go diagnosticWrite cxshell writes its failures with fmt to the standard error of the script, D172
