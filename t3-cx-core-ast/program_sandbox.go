@@ -1,6 +1,7 @@
 package ast
 
 import (
+	"github.com/skycoin/skycoin-cx/t0-cx-library-filetable"
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
 	sandbox "github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
@@ -33,4 +34,16 @@ func (prgrm *CXProgram) ProgramHostProviderOf() hostcommand.Provider {
 	}
 	prgrm.programFileProvider.FileSystemProviderFileSystem = prgrm.ProgramFileSystem
 	return &prgrm.programFileProvider
+}
+
+// ProgramSandboxFileOpen opens the program path in value for reading inside
+// the program's sandbox root, cleaning the path into pool. Only the texture
+// and sound loads of the graphics library use it, outside the host command
+// layer until T55k (docs/Sandbox.md).
+func ProgramSandboxFileOpen(prgrm *CXProgram, value *CXValue, pool *stringpool.StringPool) (filetable.File, *sandbox.FileError) {
+	programPath, _, fileError := ProgramFileSystemPathRead(prgrm, value, pool)
+	if fileError != nil {
+		return nil, fileError
+	}
+	return sandbox.FileOpen(prgrm.ProgramFileSystem, programPath)
 }
