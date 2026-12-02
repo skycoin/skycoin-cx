@@ -50,10 +50,14 @@ jobs:
           "$cxdir/bin/cx" tests/examples/hello-world.cx | grep -qx "Hello World!"
           "$cxdir/bin/cx" build -o bin/smoke/hello tests/examples/hello-world.cx
           bin/smoke/hello | grep -qx "Hello World!"
+      - name: run cx.wasm under Node
+        run: |
+          node bin/release/wasm_exec_node.js bin/release/cx.wasm --version | grep -F "${VERSION#v}"
+          node bin/release/wasm_exec_node.js bin/release/cx.wasm tests/examples/hello-world.cx | grep -qx "Hello World!"
       - name: write the release notes
         run: make release-notes VERSION="$VERSION" > bin/release-notes.md
       - name: publish the release
         run: |
           prerelease=
           case "$VERSION" in *-*) prerelease=--prerelease ;; esac
-          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$VERSION" --notes-file bin/release-notes.md $prerelease bin/release/*.tar.gz bin/release/*.zip bin/release/SHA256SUMS
+          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$VERSION" --notes-file bin/release-notes.md $prerelease bin/release/*.tar.gz bin/release/*.zip bin/release/*.wasm bin/release/*.js bin/release/SHA256SUMS

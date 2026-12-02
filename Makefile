@@ -62,7 +62,7 @@ build: ## Build cx and the cx build cores, cx-core and one per system library se
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) ./t11-cx-command-cx
 	@coredir=./bin; exe=$(EXE); goflags=; $(CORE_BUILD)
 
-release-archives: ## Build the archives of release VERSION (a v tag) for RELEASE_PLATFORMS with cgo off, and SHA256SUMS, into RELEASE_DIR
+release-archives: ## Build the archives of release VERSION (a v tag) for RELEASE_PLATFORMS with cgo off, cx.wasm, cx-core.wasm, cx-core-image.wasm and the wasm_exec files of Go, and SHA256SUMS, into RELEASE_DIR
 	@case "$(VERSION)" in v[0-9]*) ;; *) echo "give the tag, as in make release-archives VERSION=v0.9.0"; exit 1 ;; esac
 	rm -rf $(RELEASE_DIR)
 	@set -e; for platform in $(RELEASE_PLATFORMS); do \
@@ -78,7 +78,13 @@ release-archives: ## Build the archives of release VERSION (a v tag) for RELEASE
 		else tar -C $(RELEASE_DIR) -czf $(RELEASE_DIR)/$$name.tar.gz $$name; fi; \
 		rm -r $(RELEASE_DIR)/$$name; \
 	done
-	cd $(RELEASE_DIR) && sha256sum cx-* > SHA256SUMS && cat SHA256SUMS
+	@set -e; export GOOS=js GOARCH=wasm CGO_ENABLED=0 GOTOOLCHAIN=$(GO_RELEASE_TOOLCHAIN); \
+		echo go build -trimpath -ldflags=\"-s -X main.VERSION=$(VERSION:v%=%)\" -tags=\"$(TAGS)\" -o $(RELEASE_DIR)/cx.wasm ./t11-cx-command-cx; \
+		go build -trimpath -ldflags="-s -X main.VERSION=$(VERSION:v%=%)" -tags="$(TAGS)" -o $(RELEASE_DIR)/cx.wasm ./t11-cx-command-cx; \
+		go build -trimpath -ldflags=-s -tags="$(TAGS) cxcore" -o $(RELEASE_DIR)/cx-core.wasm ./t6-cx-command-core; \
+		go build -trimpath -ldflags=-s -tags="$(TAGS)" -o $(RELEASE_DIR)/cx-core-image.wasm ./t4-cx-command-image; \
+		cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" $(RELEASE_DIR)/
+	cd $(RELEASE_DIR) && sha256sum cx-* cx.wasm wasm_exec.js wasm_exec_node.js > SHA256SUMS && cat SHA256SUMS
 
 check-reproducible: ## Build cx and cx-core for RELEASE_PLATFORMS twice with the release flags and GO_RELEASE_TOOLCHAIN, the second time with an empty build cache, and fail when a binary differs
 	GOTOOLCHAIN=$(GO_RELEASE_TOOLCHAIN) TAGS="$(TAGS)" ./check-reproducible.sh $(RELEASE_PLATFORMS)
