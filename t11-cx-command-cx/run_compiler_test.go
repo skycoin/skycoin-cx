@@ -96,7 +96,8 @@ func TestRunCompilerImagesMatchBuild(t *testing.T) {
 			lock.Lock()
 			compared++
 			lock.Unlock()
-			if run.timedOut || run.exitCode != valuetypes.CXSuccess {
+			if run.timedOut || run.exitCode != valuetypes.CXSuccess || lowerCompareClock.Match(source) {
+				// A program that reads the clock prints a different time on each run.
 				return
 			}
 			got := bytes.TrimPrefix(compile.stdout, []byte(want))
