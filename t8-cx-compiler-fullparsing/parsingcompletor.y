@@ -115,7 +115,7 @@ build-parser: ## Generate lexer and parser for CX grammar
                         GE_OP LE_OP EQ_OP NE_OP AND_OP OR_OP
                         ADD_ASSIGN AND_ASSIGN LEFT_ASSIGN MOD_ASSIGN
                         MUL_ASSIGN DIV_ASSIGN OR_ASSIGN RIGHT_ASSIGN
-                        SUB_ASSIGN XOR_ASSIGN
+                        SUB_ASSIGN XOR_ASSIGN ANDNOT_ASSIGN
                         BOOL F32 F64
                         I8 I16 I32 I64
                         STR
@@ -1286,6 +1286,7 @@ assignment_operator:
 	|       RIGHT_ASSIGN
 	|       AND_ASSIGN
 	|       XOR_ASSIGN
+	|       ANDNOT_ASSIGN
 	|       OR_ASSIGN
                 ;
 expression:     assignment_expression

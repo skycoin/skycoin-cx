@@ -1,0 +1,56 @@
+package main
+
+// The and-not assignment &^= and the operator &^, skycoin-cx#683.
+
+type Flags struct {
+	bits ui32
+	set [2]ui64
+}
+
+func main() {
+	var x i32
+	x = 13
+	x &^= 4
+	test(x, 9, "i32 &^=")
+	test(13 &^ 4, 9, "i32 &^")
+	test(-1 &^ 255, -256, "negative &^")
+
+	var b i8
+	b = 127B
+	b &^= 15B
+	test(b, 112B, "i8 &^=")
+
+	var u ui64
+	u = 255UL
+	u &^= 15UL
+	test(u, 240UL, "ui64 &^=")
+	test(u &^ 16UL, 224UL, "ui64 &^")
+
+	var a [4]ui8
+	var i i32
+	i = 1
+	a[i] = 255UB
+	a[i + 1] = 7UB
+	a[i] &^= 240UB
+	a[i + 1] &^= a[i]
+	test(a[1], 15UB, "a[i] &^=")
+	test(a[2], 0UB, "a[i + 1] &^= a[i]")
+
+	var f Flags
+	f.bits = 4294967295U
+	f.bits &^= 65535U
+	f.set[i] = 9UL
+	f.set[i] &^= 1UL
+	test(f.bits, 4294901760U, "struct field &^=")
+	test(f.set[1], 8UL, "struct field array &^=")
+
+	var p *Flags
+	p = &f
+	p.bits &^= 4278190080U
+	test(f.bits, 16711680U, "pointer field &^=")
+
+	var h i16
+	h = 1000H
+	h &^= 8H + 32H
+	test(h, 960H, "&^= of an expression")
+}

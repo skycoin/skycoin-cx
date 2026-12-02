@@ -1,0 +1,10 @@
+package main
+
+// &^= takes integer operands of one type, skycoin-cx#683.
+
+func main() {
+	var x i32
+	x &^= 4L
+	var f f64
+	f &^= 1.0D
+}

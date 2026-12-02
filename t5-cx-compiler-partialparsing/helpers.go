@@ -190,6 +190,7 @@ var tokenNames = map[int]string{
 	RIGHT_ASSIGN: "RIGHT_ASSIGN",
 	SUB_ASSIGN:   "SUB_ASSIGN",
 	XOR_ASSIGN:   "XOR_ASSIGN",
+	ANDNOT_ASSIGN: "ANDNOT_ASSIGN",
 	BOOL:         "BOOL",
 	F32:          "F32",
 	F64:          "F64",

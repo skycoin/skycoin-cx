@@ -64,6 +64,7 @@ var compileErrorSyntaxTokens = map[string]string{
 	"AND_ASSIGN":             "&=",
 	"OR_ASSIGN":              "|=",
 	"XOR_ASSIGN":             "^=",
+	"ANDNOT_ASSIGN":          "&^=",
 	"LEFT_ASSIGN":            "<<=",
 	"RIGHT_ASSIGN":           ">>=",
 }

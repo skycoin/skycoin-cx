@@ -1293,6 +1293,9 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.Run("--executor=vm issue-683-call.cx", valuetypes.CXSuccess, "a compound assignment whose value is a call, on vm (skycoin-cx#683)")
 	t.Run("issue-683-len.cx", valuetypes.CXSuccess, "a compound assignment of len of a str and a slice (skycoin-cx#683)")
 	t.RunWant("issue-683-call-errors.cx", valuetypes.CXCompilationError, "a compound assignment of a call of another type or with no result is refused (skycoin-cx#683)", "operands are not of the same type: i8 != i32", "trying to use an outputless operator in an assignment")
+	t.Run("--executor=old issue-683-andnot.cx", valuetypes.CXSuccess, "the and-not assignment &^= and the operator &^, on the old loop (skycoin-cx#683)")
+	t.Run("--executor=vm issue-683-andnot.cx", valuetypes.CXSuccess, "the and-not assignment &^= and the operator &^, on vm (skycoin-cx#683)")
+	t.RunWant("issue-683-andnot-errors.cx", valuetypes.CXCompilationError, "&^= of mixed types or of a float is refused (skycoin-cx#683)", "operands are not of the same type: i64 != i32", "invalid argument types for 'bitclear' operator")
 
 	t.RunWant("test-serialize.cx", valuetypes.CXSuccess, "serialize returns a []ui8 that deserialize accepts", "true\n7")
 	t.RunWant("test-serialize-invalid.cx", valuetypes.CXRuntimeInvalidArgument, "deserialize of bytes that are not a program is a runtime error",

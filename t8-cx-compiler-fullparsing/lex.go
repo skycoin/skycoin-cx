@@ -338,6 +338,11 @@ redonext:
 		if s.ch == '^' {
 			s.nextch()
 			s.tok.yys = BITCLEAR_OP
+			if s.ch == '=' {
+				s.nextch()
+				s.tok.yys = ANDNOT_ASSIGN
+				s.tok.tok = "&^="
+			}
 			break
 		} else if s.ch == '=' {
 			s.nextch()

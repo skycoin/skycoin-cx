@@ -250,7 +250,7 @@ func ArrayLiteralAssignment(prgrm *ast.CXProgram, toExprs []ast.CXExpression, fr
 }
 
 // ShortAssignment handles short assignments for ">>=","<<=",
-// "+=","-=","*=","/=","%=","&=","^=", and "|=" operators.
+// "+=","-=","*=","/=","%=","&=","^=","|=" and "&^=" operators.
 //
 // Input arguments description:
 //
@@ -1030,6 +1030,9 @@ func Assignment(prgrm *ast.CXProgram, toExprs []ast.CXExpression, assignOp strin
 		// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 		// Now a constructor call, site S0603.
 		expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpBitor))
+		return ShortAssignment(prgrm, expr, exprCXLine, toExprs, fromExprs, pkg)
+	case "&^=":
+		expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpBitclear))
 		return ShortAssignment(prgrm, expr, exprCXLine, toExprs, fromExprs, pkg)
 	}
 

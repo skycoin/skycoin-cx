@@ -85,7 +85,7 @@ func TokenValue(token int, sym *yySymType) interface{} {
 	case AFF, BOOL, F32, F64, I8, I16, I32, I64,
 		UI8, UI16, UI32, UI64, REF_OP, ADD_OP, SUB_OP, MUL_OP, DIV_OP, MOD_OP,
 		GT_OP, LT_OP, GTEQ_OP, LTEQ_OP, RIGHT_ASSIGN, LEFT_ASSIGN, ADD_ASSIGN,
-		SUB_ASSIGN, MUL_ASSIGN, DIV_ASSIGN, MOD_ASSIGN, AND_ASSIGN, XOR_ASSIGN,
+		SUB_ASSIGN, MUL_ASSIGN, DIV_ASSIGN, MOD_ASSIGN, AND_ASSIGN, XOR_ASSIGN, ANDNOT_ASSIGN,
 		OR_ASSIGN, NEG_OP, ASSIGN, CASSIGN, STRING_LITERAL, IDENTIFIER:
 		return sym.tok
 	}
@@ -108,6 +108,8 @@ func TokenName(token int) string {
 		return "ANDSET"
 	case AND_OP:
 		return " ANDOP"
+	case ANDNOT_ASSIGN:
+		return "BCLSET"
 	case ASSIGN:
 		return "  ASGN"
 	case BASICTYPE:

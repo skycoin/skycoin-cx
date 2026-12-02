@@ -2120,6 +2120,21 @@ integer or floating point type, a struct field, an element or `*p`. As
 in Go they are statements, so `f(i++)` and `x = i++` are syntax errors,
 and there is no prefix `++i`.
 
+The compound assignments `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`,
+`&^=`, `<<=` and `>>=` apply their operator to the target and the value,
+as in Go. `x &^= m` clears in `x` the bits set in `m`.
+
+```cx
+package main
+
+func main () {
+	var x i32
+	x = 13
+	x &^= 4
+	i32.print(x) // prints 9
+}
+```
+
 `=` and `:=` take several targets and as many values, or several
 targets and one call with as many results. As in Go, every value is
 computed before any target is assigned, so `a, b = b, a` swaps.
