@@ -189,6 +189,32 @@ global_declaration:
                 VAR global_var_spec SEMICOLON
         |       VAR LPAREN global_var_specs RPAREN SEMICOLON
         |       VAR LPAREN RPAREN SEMICOLON
+        |       CONST const_spec SEMICOLON
+        |       CONST LPAREN const_specs RPAREN SEMICOLON
+        |       CONST LPAREN RPAREN SEMICOLON
+                ;
+
+const_specs:
+                const_spec
+        |       const_specs SEMICOLON const_spec
+        |       const_specs SEMICOLON
+                ;
+
+// A const declaration declares globals that no statement assigns, as in Go
+// (https://go.dev/ref/spec#Constant_declarations).
+const_spec:
+                var_names declaration_specifiers
+                {
+			astbuild.ConstantsDeclarePassOne(Program, $1, $2, nil)
+                }
+        |       var_names declaration_specifiers ASSIGN var_values
+                {
+			astbuild.ConstantsDeclarePassOne(Program, $1, $2, varValues(yylex, $4))
+                }
+        |       var_names ASSIGN var_values
+                {
+			astbuild.ConstantsDeclarePassOne(Program, $1, nil, varValues(yylex, $3))
+                }
                 ;
 
 global_var_specs:

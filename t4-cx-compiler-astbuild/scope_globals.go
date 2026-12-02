@@ -127,6 +127,7 @@ func scopeGlobalsCheckBegin(fnIdx ast.CXFunctionGid) {
 
 // scopeGlobalsUse records that the function uses the global ident of symPkg
 // at details. A global the function did not declare is a compile error once.
+// A const needs no declaration (skycoin-cx#683).
 func scopeGlobalsUse(prgrm *ast.CXProgram, symPkg *ast.CXPackage, ident stringpool.StringGid, details ast.CXArgumentDebugGid) {
 	if !scopeGlobals.checking {
 		return
@@ -134,6 +135,9 @@ func scopeGlobalsUse(prgrm *ast.CXProgram, symPkg *ast.CXPackage, ident stringpo
 	key := SymbolTableKey{SymbolTableKeyPackage: symPkg.Name, SymbolTableKeyName: ident}
 	if declaration := scopeGlobalsDeclared(key); declaration != nil {
 		declaration.used = true
+		return
+	}
+	if prgrm.CXProgramGlobalConstant(ast.CXPackageIndex(symPkg.Index), ident) {
 		return
 	}
 	if scopeGlobals.reported[key] {

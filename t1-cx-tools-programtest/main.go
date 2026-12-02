@@ -1296,6 +1296,24 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.Run("--executor=old issue-683-andnot.cx", valuetypes.CXSuccess, "the and-not assignment &^= and the operator &^, on the old loop (skycoin-cx#683)")
 	t.Run("--executor=vm issue-683-andnot.cx", valuetypes.CXSuccess, "the and-not assignment &^= and the operator &^, on vm (skycoin-cx#683)")
 	t.RunWant("issue-683-andnot-errors.cx", valuetypes.CXCompilationError, "&^= of mixed types or of a float is refused (skycoin-cx#683)", "operands are not of the same type: i64 != i32", "invalid argument types for 'bitclear' operator")
+	t.Run("--executor=old test-const.cx", valuetypes.CXSuccess, "const declarations with iota, on the old loop (skycoin-cx#683)")
+	t.Run("--executor=vm test-const.cx", valuetypes.CXSuccess, "const declarations with iota, on vm (skycoin-cx#683)")
+	t.Run("test-const-str.cx", valuetypes.CXSuccess, "str consts (skycoin-cx#683)")
+	t.Run("--executor=vm test-const-library.cx test-const-import.cx", valuetypes.CXSuccess, "consts of an imported package, on vm (skycoin-cx#683)")
+	t.Run("test-const-library.cx test-const-import.cx", valuetypes.CXSuccess, "consts of an imported package (skycoin-cx#683)")
+	t.RunWant("test-const-errors.cx", valuetypes.CXCompilationError, "a const is not assigned, has no address and has a constant value (skycoin-cx#683)",
+		"test-const-errors.cx:14:7 the value of const R is not constant: it reads counter",
+		"test-const-errors.cx:15:7 the value of const C is not constant: it calls one",
+		"test-const-errors.cx:16:7 missing init expr for const declaration",
+		"test-const-errors.cx:19:2 cannot assign to const N",
+		"test-const-errors.cx:20:2 cannot assign to const N",
+		"test-const-errors.cx:21:2 cannot assign to const N",
+		"test-const-errors.cx:23:7 cannot take the address of const N",
+		"test-const-errors.cx:25:5 cannot assign to const N")
+	t.RunWant("test-const-type-errors.cx", valuetypes.CXCompilationError, "a const value of another type is refused (skycoin-cx#683)",
+		"test-const-type-errors.cx:5:15 cannot assign value of type 'i32' to identifier 'S' of type 'str'",
+		"test-const-type-errors.cx:6:14 cannot assign value of type 'str' to identifier 'W' of type 'i8'")
+	t.RunWant("test-const-no-value.cx", valuetypes.CXCompilationError, "the first spec of a const group needs a value (skycoin-cx#683)", "test-const-no-value.cx:6:3 syntax error: unexpected newline")
 
 	t.RunWant("test-serialize.cx", valuetypes.CXSuccess, "serialize returns a []ui8 that deserialize accepts", "true\n7")
 	t.RunWant("test-serialize-invalid.cx", valuetypes.CXRuntimeInvalidArgument, "deserialize of bytes that are not a program is a runtime error",

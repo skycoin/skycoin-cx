@@ -51,6 +51,9 @@ type CxIrState struct {
 	// CxIrStateNativeNames caches the built-ins CXProgramNativeFind found by
 	// name Gids. It is a compile cache and is not serialized.
 	CxIrStateNativeNames map[NativeNameKey]NativeNameFound
+	// CxIrStateGlobalConstants holds the globals a const declares, which no
+	// statement assigns. It is a compile table and is not serialized.
+	CxIrStateGlobalConstants map[GlobalConstantKey]bool
 }
 
 // CxIrStateManagerLen is the type tag of one manager's objects and its Len,

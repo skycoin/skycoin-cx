@@ -1,0 +1,11 @@
+package main
+
+// The first spec of a const group needs a value, skycoin-cx#683.
+
+const (
+	A
+	B
+)
+
+func main() {
+}
