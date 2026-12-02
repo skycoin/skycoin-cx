@@ -12,7 +12,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/skycoin/skycoin-cx/t2-cx-core-environment"    // thin: only FoundCompileErrors; no depth gain
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"            // thin: only InREPL, ProgramMemoryRelease, SourceFileGidNil; no depth gain
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-interpreter" // thin: only RunCompiled; no depth gain
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"     // thin: only CompileErrorsPrint, RuntimeErrorPrint; no depth gain
@@ -36,6 +35,8 @@ var TargetStruct string = ""
 var TargetModule string = ""
 
 func unsafeEval(code string) (out string) {
+	// Each fresh program keeps the --debug-go-stack setting of the one before.
+	debugGoStack := astbuild.AST.ProgramDebugGoStack
 	var lexer *fullparsing.Lexer
 
 	// storing strings sent to standard output
@@ -79,13 +80,13 @@ func unsafeEval(code string) (out string) {
 	// Eval code has no file, and a file Gid of an earlier program is stale.
 	astbuild.CurrentFile = ast.SourceFileGidNil
 	partialparsing.CurrentFile = ast.SourceFileGidNil
-	environment.FoundCompileErrors = false
 
 	// VIOLATION: init chaining. Init 7-8 again, a fresh program on REPL reset.
 	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0001 S0002.
 	astbuild.AST = libraries.ProgramMake()
 	libraries.PackagesRegister(astbuild.AST)
+	astbuild.AST.ProgramDebugGoStack = debugGoStack
 	partialparsing.Program = astbuild.AST
 
 	parseErrors := partialparsing.Parse(code)
@@ -95,12 +96,13 @@ func unsafeEval(code string) (out string) {
 	lexer = fullparsing.LexerNew(bytes.NewBufferString(code))
 	parseErrors += fullparsing.Parse(lexer)
 	printer.CompileErrorsPrint(astbuild.AST)
-	if parseErrors > 0 || environment.FoundCompileErrors {
+	if parseErrors > 0 || astbuild.AST.CxIrState.CompileErrorList.CompileErrorListFailed {
 		restore()
 		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 		// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0003 S0004.
 		astbuild.AST = libraries.ProgramMake()
 		libraries.PackagesRegister(astbuild.AST)
+		astbuild.AST.ProgramDebugGoStack = debugGoStack
 		return parsing.ErrCompilation.Error()
 	}
 	err = parsing.SysInitFunctionAdd(astbuild.AST)
@@ -109,11 +111,12 @@ func unsafeEval(code string) (out string) {
 		return fmt.Sprintf("%s", err)
 	}
 	// SysInitFunctionAdd records initialization cycles and global type errors (#519).
-	if environment.FoundCompileErrors {
+	if astbuild.AST.CxIrState.CompileErrorList.CompileErrorListFailed {
 		printer.CompileErrorsPrint(astbuild.AST)
 		restore()
 		astbuild.AST = libraries.ProgramMake()
 		libraries.PackagesRegister(astbuild.AST)
+		astbuild.AST.ProgramDebugGoStack = debugGoStack
 		return parsing.ErrCompilation.Error()
 	}
 
@@ -132,6 +135,7 @@ func unsafeEval(code string) (out string) {
 		ast.ProgramMemoryRelease(astbuild.AST)
 		astbuild.AST = libraries.ProgramMake()
 		libraries.PackagesRegister(astbuild.AST)
+		astbuild.AST.ProgramDebugGoStack = debugGoStack
 		return fmt.Sprintf("%s", err)
 	}
 	//Tod: If error equals nill?
@@ -144,12 +148,14 @@ func unsafeEval(code string) (out string) {
 	ast.ProgramMemoryRelease(astbuild.AST)
 	astbuild.AST = libraries.ProgramMake()
 	libraries.PackagesRegister(astbuild.AST)
+	astbuild.AST.ProgramDebugGoStack = debugGoStack
 	return out
 }
 
 // Eval runs code as a CX program and returns its output. The caller must
 // first run the init in t11-cx-command-cx Run: ConstantsInit, ProgramMake, PackagesRegister.
 func Eval(code string) string {
+	debugGoStack := astbuild.AST.ProgramDebugGoStack
 	runtime.GOMAXPROCS(2)
 	ch := make(chan string, 1)
 
@@ -172,6 +178,7 @@ func Eval(code string) string {
 		// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0009 S0010.
 		astbuild.AST = libraries.ProgramMake()
 		libraries.PackagesRegister(astbuild.AST)
+		astbuild.AST.ProgramDebugGoStack = debugGoStack
 		return "Timed out."
 	}
 }

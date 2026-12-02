@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t2-cx-core-environment"
 	"github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
@@ -23,8 +22,6 @@ func affordanceSource(body string) string {
 func affordanceCompile(t *testing.T, source string) []string {
 	t.Helper()
 	initProgram()
-	environment.FoundCompileErrors = false
-	defer func() { environment.FoundCompileErrors = false }()
 	parsing.SourceStringsParse([]string{source}, []string{"aff.cx"})
 	var errors []string
 	for _, record := range astbuild.AST.CxIrState.CompileErrorList.CompileErrorListRecords {

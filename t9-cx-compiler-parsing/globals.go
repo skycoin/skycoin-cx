@@ -7,7 +7,6 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	"github.com/skycoin/skycoin-cx/t2-cx-core-environment" // thin: only FoundCompileErrors; no depth gain
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
@@ -225,7 +224,7 @@ func globalDeferredType(prgrm *ast.CXProgram, pkg *ast.CXPackage, deferred *ast.
 
 	errorList := &prgrm.CxIrState.CompileErrorList
 	records := len(errorList.CompileErrorListRecords)
-	foundCompileErrors := environment.FoundCompileErrors
+	compileFailed := errorList.CompileErrorListFailed
 	functionsLive := prgrm.CXProgramFunctionLiveSlots()
 	atomicOps := len(prgrm.CXAtomicOps)
 	currentFile, lineNo, lineStr := astbuild.CurrentFile, astbuild.LineNo, astbuild.LineStr
@@ -248,7 +247,7 @@ func globalDeferredType(prgrm *ast.CXProgram, pkg *ast.CXPackage, deferred *ast.
 
 	delete(pkg.Functions, functionName)
 	if !reported {
-		environment.FoundCompileErrors = foundCompileErrors
+		errorList.CompileErrorListFailed = compileFailed
 	}
 	prgrm.CXProgramFunctionReleaseNew(functionsLive)
 	prgrm.CXAtomicOps = prgrm.CXAtomicOps[:atomicOps]

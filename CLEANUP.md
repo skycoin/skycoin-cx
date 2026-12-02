@@ -33,7 +33,7 @@ Counts are files, not rows.
 | cx | `cx/assert/` | 1 | removed (#107) | `t4-assert` | Nothing imports it |
 | cx | `cx/ast/` | 32 | keep | `t3-cx-core-ast` | AST, memory model, serializer and GC |
 | cx | `cx/constants/` | 2 | keep | `t1-cx-core-opcodetable` | Opcode, type and exit code constants |
-| cx | `cx/globals/` | 3 | keep | `t2-cx-core-environment` | Compiler wide flags and counters, a source of the shared process state |
+| cx | `cx/globals/` | 3 | removed | `CXProgram`, `CompileErrorList` | Its state moved into the program, and the cx command resolves CXPATH |
 | cx | `cx/init/` | 1 | keep | `t7-cx-runtime-libraries` | Builds an empty program and registers the stdlib |
 | cx | `cx/types/` | 5 | keep | `t0-cx-core-valuetypes` | Leaf type codes and pointer size, imported by everything |
 | cx | `cx/util/` | 1 | keep | `t1-cx-runtime-sandbox`, `t0-cx-compiler-sourceargs`, `t0-cx-runtime-filelog` | Split by subject |

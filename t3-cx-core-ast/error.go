@@ -6,7 +6,6 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	"github.com/skycoin/skycoin-cx/t2-cx-core-environment" // thin: only DebugGolangStackTrace, HeapOffset; core globals, keep
 )
 
 // RuntimeErrorRecord is a runtime error of the old loop as data. The loop
@@ -118,7 +117,7 @@ func runtimeErrorRecordSet(prgrm *CXProgram, r interface{}, stackPrint bool, def
 	record.RuntimeErrorRecordStackPrint = stackPrint
 
 	// The Go stack of the panic exists only here, so it is printed here.
-	if environment.DebugGolangStackTrace {
+	if prgrm.ProgramDebugGoStack {
 		debug.PrintStack()
 	}
 }

@@ -4,7 +4,6 @@ import (
 	"os"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t2-cx-core-environment" // thin: only FoundCompileErrors; core globals, keep
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 )
 
@@ -194,6 +193,9 @@ type CompileErrorList struct {
 	// CompileErrorListImportsFailed names the packages whose import failed,
 	// whose members report no error of their own.
 	CompileErrorListImportsFailed []stringpool.StringGid
+	// CompileErrorListFailed records that an error which is not a warning was
+	// added, so the compile fails.
+	CompileErrorListFailed bool
 }
 
 // CompileErrorListInit sets up an empty list with room for capacity records.
@@ -236,7 +238,7 @@ func (prgrm *CXProgram) CXProgramCompileErrorAdd(code CompileErrorCode, file Sou
 // column, and records that the program has a compile error.
 func (prgrm *CXProgram) CXProgramCompileErrorAddPosition(code CompileErrorCode, file SourceFileGid, line int, column int, operands CompileErrorOperands) {
 	if !CompileErrorCodeWarning(code) {
-		environment.FoundCompileErrors = true
+		prgrm.CxIrState.CompileErrorList.CompileErrorListFailed = true
 	}
 	list := &prgrm.CxIrState.CompileErrorList
 	for index := range list.CompileErrorListRecords[:list.CompileErrorListPreliminary] {

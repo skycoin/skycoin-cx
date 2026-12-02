@@ -4,10 +4,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-output"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	"github.com/skycoin/skycoin-cx/t2-cx-core-environment"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
@@ -29,19 +27,15 @@ type compilerState struct {
 	compilerStateFile        ast.SourceFileGid
 	compilerStateLine        int
 	compilerStateLineText    string
-	compilerStateErrorsSeen  bool
-	compilerStateHeapOffset  valuetypes.Pointer
 	compilerStateTemporaries int
 }
 
 func compilerStateSave() compilerState {
-	return compilerState{astbuild.AST, astbuild.CurrentFile, astbuild.LineNo, astbuild.LineStr, environment.FoundCompileErrors, environment.HeapOffset, astbuild.TemporaryVariableCounter}
+	return compilerState{astbuild.AST, astbuild.CurrentFile, astbuild.LineNo, astbuild.LineStr, astbuild.TemporaryVariableCounter}
 }
 
 func (state compilerState) compilerStateRestore() {
 	astbuild.AST, astbuild.CurrentFile, astbuild.LineNo, astbuild.LineStr = state.compilerStateProgram, state.compilerStateFile, state.compilerStateLine, state.compilerStateLineText
-	environment.FoundCompileErrors = state.compilerStateErrorsSeen
-	environment.HeapOffset = state.compilerStateHeapOffset
 	astbuild.TemporaryVariableCounter = state.compilerStateTemporaries
 }
 
@@ -52,6 +46,10 @@ func (Compiler) CompilerSourcesParse(names [][]byte, sources [][]byte, operation
 	saved := compilerStateSave()
 	defer saved.compilerStateRestore()
 	prgrm := ProgramNew()
+	if saved.compilerStateProgram != nil {
+		prgrm.ProgramSourcePath = saved.compilerStateProgram.ProgramSourcePath
+		prgrm.ProgramDebugGoStack = saved.compilerStateProgram.ProgramDebugGoStack
+	}
 	builtinPackages := len(prgrm.CXPackages)
 	prgrm.ProgramOperationsEnabled = *operations
 	prgrm.ProgramOutputMode = mode
@@ -87,7 +85,7 @@ func (Compiler) CompilerSourcesParse(names [][]byte, sources [][]byte, operation
 		}
 		return parse
 	}
-	if environment.FoundCompileErrors && len(parse.CompilerParseErrors) == 0 {
+	if prgrm.CxIrState.CompileErrorList.CompileErrorListFailed && len(parse.CompilerParseErrors) == 0 {
 		parse.CompilerParseErrors = append(parse.CompilerParseErrors, compileropcodes.CompilerError{CompilerErrorText: []byte("error: " + parsing.ErrCompilation.Error())})
 	}
 	parse.CompilerParseProgram = prgrm

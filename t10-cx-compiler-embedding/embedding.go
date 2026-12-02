@@ -6,7 +6,6 @@ import (
 	"errors"
 
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	"github.com/skycoin/skycoin-cx/t2-cx-core-environment"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
@@ -56,8 +55,8 @@ func CompilerStateReset(prgrm *ast.CXProgram) {
 	astbuild.LineNo = 0
 	astbuild.LineStr = ""
 	astbuild.TemporaryVariableCounter = 0
-	environment.FoundCompileErrors = false
-	environment.HeapOffset = 0
+	prgrm.CxIrState.CompileErrorList.CompileErrorListFailed = false
+	prgrm.Heap.GlobalsOffset = 0
 }
 
 // ProgramCompile compiles sources, named by fileNames, into prgrm with its
@@ -75,7 +74,7 @@ func ProgramCompile(prgrm *ast.CXProgram, fileNames []string, sources []string) 
 		}
 		astbuild.LineNo = 0
 	}
-	if environment.FoundCompileErrors && err == nil {
+	if prgrm.CxIrState.CompileErrorList.CompileErrorListFailed && err == nil {
 		err = parsing.ErrCompilation
 	}
 	_, texts := printer.CompileErrorsCollect(prgrm)

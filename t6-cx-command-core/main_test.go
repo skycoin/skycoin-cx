@@ -28,7 +28,6 @@ var coreImportsAllowed = map[string]bool{
 	"t2-cx-core-stringpool":          true,
 	"t2-cx-runtime-gc":               true,
 	"t2-cx-runtime-ir":               true,
-	"t2-cx-core-environment":         true,
 	"t3-cx-core-ast":                 true,
 	"t3-cx-runtime-vm":               true,
 	"t4-cx-compiler-lower":           true,

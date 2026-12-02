@@ -17,7 +17,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t1-cx-runtime-profiling"
 	"github.com/skycoin/skycoin-cx/t10-cx-compiler-embedding"
 	"github.com/skycoin/skycoin-cx/t10-cx-tools-repl" // thin: only Repl, TargetFunction; only user of cxrepl, could merge it here, max tier 11 to 10
-	"github.com/skycoin/skycoin-cx/t2-cx-core-environment"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	printer "github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"
 	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries"    // thin: only MakeProgram, RegisterPackages; no depth gain
@@ -100,7 +99,7 @@ func compileSourceStrings(fileNames []string, sources []string) error {
 
 	astbuild.LineNo = 0
 
-	if environment.FoundCompileErrors {
+	if astbuild.AST.CxIrState.CompileErrorList.CompileErrorListFailed {
 		printer.CompileErrorsPrint(astbuild.AST)
 		return parsing.ErrCompilation
 	}
@@ -215,29 +214,26 @@ type SourceCode struct {
 	Code string //Unused?
 }
 
-// CXPathSet sets the bin, pkg and src paths of globals from --cxpath, else
-// CXPATH, else cx/ in the home directory. It returns an error when none is
-// known, as on js/wasm without HOME, and then leaves the paths unset.
-func CXPathSet(options cxCmdFlags) error {
+// CXPathSourceDirectory is the src directory of the workspace that imports
+// resolve under, from --cxpath, else CXPATH, else cx/ in the home directory.
+// It returns an error when none is known, as on js/wasm without HOME.
+func CXPathSourceDirectory(options cxCmdFlags) (string, error) {
 	cxPath := os.Getenv("CXPATH")
 	if options.cxpath != "" {
 		absolute, err := filepath.Abs(options.cxpath)
 		if err != nil {
-			return fmt.Errorf("--cxpath %s: %w", options.cxpath, err)
+			return "", fmt.Errorf("--cxpath %s: %w", options.cxpath, err)
 		}
 		cxPath = absolute
 	}
 	if cxPath == "" {
 		home, err := cxPathHomeDirectory()
 		if err != nil {
-			return fmt.Errorf("CXPATH is not set and there is no home directory: %w", err)
+			return "", fmt.Errorf("CXPATH is not set and there is no home directory: %w", err)
 		}
 		cxPath = filepath.Join(home, "cx")
 	}
-	environment.BINPATH = filepath.Join(cxPath, "bin/")
-	environment.PKGPATH = filepath.Join(cxPath, "pkg/")
-	environment.SRCPATH = filepath.Join(cxPath, "src/")
-	return nil
+	return filepath.Join(cxPath, "src/"), nil
 }
 
 // cxPathHomeDirectory is the home directory of the user, from os/user and

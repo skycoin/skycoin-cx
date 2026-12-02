@@ -7,7 +7,6 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	"github.com/skycoin/skycoin-cx/t2-cx-core-environment" // thin: only FoundCompileErrors, SRCPATH; no depth gain
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 
 	"github.com/skycoin/skycoin-cx/t1-cx-runtime-profiling" // thin: only CleanupAndExit, StartProfile, StopProfile; no depth gain
@@ -137,7 +136,7 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []string) error {
 	astbuild.AffordanceLiteralsResolve(astbuild.AST)
 	astbuild.AST.CxIrState.CxIrStateManagerGrowBoundary()
 
-	if environment.FoundCompileErrors || parseErrors > 0 {
+	if astbuild.AST.CxIrState.CompileErrorList.CompileErrorListFailed || parseErrors > 0 {
 		return ErrCompilation
 	}
 	return nil

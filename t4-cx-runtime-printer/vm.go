@@ -5,7 +5,6 @@ import (
 	"runtime/debug"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t2-cx-core-environment"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	vm "github.com/skycoin/skycoin-cx/t3-cx-runtime-vm"
@@ -62,7 +61,7 @@ func VmErrorPrint(prgrm *ast.CXProgram, machine *vm.Machine, stop vm.Stop) {
 	prgrm.Stack.Pointer = valuetypes.Pointer(machine.MachineStackPointer)
 	StackPrint(prgrm)
 
-	if environment.DebugGolangStackTrace {
+	if prgrm.ProgramDebugGoStack {
 		debug.PrintStack()
 	}
 }

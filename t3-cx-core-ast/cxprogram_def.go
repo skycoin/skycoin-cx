@@ -95,6 +95,14 @@ type CXProgram struct {
 	ProgramStepLimit uint64
 	ProgramStepCount uint64
 
+	// ProgramDebugGoStack prints the Go stack of a runtime error, set by cx
+	// --debug-go-stack. Never serialized.
+	ProgramDebugGoStack bool
+
+	// ProgramSourcePath is the directory imports resolve under, $CXPATH/src.
+	// The cx command sets it. Compiler only, never serialized.
+	ProgramSourcePath string
+
 	// Used by the REPL and cxgo
 	CurrentPackage CXPackageIndex // Represents the currently active package in the REPL or when parsing a CX file.
 	ProgramError   error

@@ -11,7 +11,6 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	"github.com/skycoin/skycoin-cx/t2-cx-core-environment"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	vm "github.com/skycoin/skycoin-cx/t3-cx-runtime-vm"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
@@ -158,8 +157,6 @@ func compileRunSources(tb testing.TB, names []string, sources []string) {
 	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1780 S1781.
 	astbuild.AST = libraries.ProgramMake()
 	libraries.PackagesRegister(astbuild.AST)
-	environment.FoundCompileErrors = false
-	environment.HeapOffset = 0
 	if err := compileSourceStrings(names, sources); err != nil {
 		tb.Fatalf("%s: %v", names, err)
 	}

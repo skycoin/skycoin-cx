@@ -5,7 +5,6 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	"github.com/skycoin/skycoin-cx/t2-cx-core-environment" // thin: only DebugGolangStackTrace, FoundCompileErrors, HeapOffset; core globals, keep
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 )
 
@@ -297,8 +296,8 @@ func FieldMake(prgrm *CXProgram, name stringpool.StringGid, typeCode valuetypes.
 func GlobalMake(prgrm *CXProgram, name stringpool.StringGid, typeCode valuetypes.Code, fileName SourceFileGid, fileLine int) (CXArgumentGid, *CXArgument) {
 	gid, global := FieldMake(prgrm, name, typeCode, fileName, fileLine)
 	global.Size = typeCode.Size()
-	global.Offset = environment.HeapOffset
-	environment.HeapOffset += global.Size
+	global.Offset = prgrm.Heap.GlobalsOffset
+	prgrm.Heap.GlobalsOffset += global.Size
 	return gid, global
 }
 

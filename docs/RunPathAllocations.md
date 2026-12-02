@@ -101,9 +101,8 @@ t3-cx-runtime-vm -> t2-cx-runtime-ir -> t1-cx-core-opcodetable -> t0-cx-core-val
 ```
 
 The old loop is five levels deep and the vm four. t3-cx-core-ast is tier 3
-because of three tier 2 packages, the string pool, the collector and
-t2-cx-core-environment, so dropping t2-cx-core-environment alone no longer lowers it, as it would
-have when #411 was written. Each package name carries its tier, so any
+because of two tier 2 packages, the string pool and the collector.
+t2-cx-core-environment, which #411 meant to drop, is removed. Each package name carries its tier, so any
 flattening renames packages. It is left to #408, which separates the IR
 definitions from the builders. Tiers cost nothing at run time, call depth
 per instruction does.

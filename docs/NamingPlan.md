@@ -115,7 +115,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | `t1-netbatch` | `t1-cx-library-networkbatch` | `networkbatch` | the batched runtime of the net library |
 | `t1-plloader` | `t1-cx-tools-packageloader` | `packageloader` | the package loader |
 | `t1-profiling` | `t1-cx-runtime-profiling` | `profiling` | the CPU and memory profiles |
-| `t2-globals` | `t2-cx-core-environment` | `environment` | CXPATH, the debug switches and the error exit |
+| `t2-globals` | removed | | CXPATH, the debug switches and the error exit, now in the program and the cx command |
 | `t2-plencoder` | `t2-cx-tools-packageencoder` | `packageencoder` | writes stored packages to disk |
 | `t2-plgraph` | `t2-cx-tools-packagegraph` | `packagegraph` | the import graph of stored packages |
 | `t2-pltree` | `t2-cx-tools-packagetree` | `packagetree` | the import tree of stored packages |

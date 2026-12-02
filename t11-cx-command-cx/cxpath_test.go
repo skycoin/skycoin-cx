@@ -4,32 +4,37 @@ import (
 	"errors"
 	"path/filepath"
 	"testing"
-
-	"github.com/skycoin/skycoin-cx/t2-cx-core-environment"
 )
 
-// CXPathSet fell back to os/user only and panicked where user.Current
-// fails, as on js/wasm.
-func TestCXPathSetWithoutUser(t *testing.T) {
-	saved, savedBin := cxPathHomeDirectory, environment.BINPATH
-	defer func() { cxPathHomeDirectory, environment.BINPATH = saved, savedBin }()
+// CXPathSourceDirectory fell back to os/user only and panicked where
+// user.Current fails, as on js/wasm.
+func TestCXPathSourceDirectoryWithoutUser(t *testing.T) {
+	saved := cxPathHomeDirectory
+	defer func() { cxPathHomeDirectory = saved }()
 	t.Setenv("CXPATH", "")
 
 	cxPathHomeDirectory = func() (string, error) { return "/home/tester", nil }
-	if err := CXPathSet(cxCmdFlags{}); err != nil {
-		t.Fatal(err)
-	}
-	if want := filepath.Join("/home/tester", "cx", "bin"); environment.BINPATH != want {
-		t.Errorf("BINPATH = %q, want %q", environment.BINPATH, want)
+	if source, err := CXPathSourceDirectory(cxCmdFlags{}); err != nil || source != filepath.Join("/home/tester", "cx", "src") {
+		t.Errorf("from the home directory: %v, source %q", err, source)
 	}
 
 	cxPathHomeDirectory = func() (string, error) { return "", errors.New("no home") }
-	if err := CXPathSet(cxCmdFlags{}); err == nil {
-		t.Error("CXPathSet without CXPATH and home returned no error")
+	if _, err := CXPathSourceDirectory(cxCmdFlags{}); err == nil {
+		t.Error("CXPathSourceDirectory without CXPATH and home returned no error")
 	}
 
 	t.Setenv("CXPATH", "/opt/cx")
-	if err := CXPathSet(cxCmdFlags{}); err != nil || environment.BINPATH != filepath.Join("/opt/cx", "bin") {
-		t.Errorf("with CXPATH: %v, BINPATH %q", err, environment.BINPATH)
+	if source, err := CXPathSourceDirectory(cxCmdFlags{}); err != nil || source != filepath.Join("/opt/cx", "src") {
+		t.Errorf("with CXPATH: %v, source %q", err, source)
+	}
+}
+
+// --cxpath comes before CXPATH.
+func TestCXPathSourceDirectoryFlagFirst(t *testing.T) {
+	t.Setenv("CXPATH", "/opt/cx")
+	workspace := t.TempDir()
+	source, err := CXPathSourceDirectory(cxCmdFlags{cxpath: workspace})
+	if err != nil || source != filepath.Join(workspace, "src") {
+		t.Errorf("with --cxpath: %v, source %q", err, source)
 	}
 }

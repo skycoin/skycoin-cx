@@ -16,8 +16,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t1-cx-runtime-profiling"
 	"github.com/skycoin/skycoin-cx/t10-cx-compiler-embedding"
-	"github.com/skycoin/skycoin-cx/t10-cx-tools-repl"      // thin: only Repl, TargetFunction; only user of cxrepl, could merge it here, max tier 11 to 10
-	"github.com/skycoin/skycoin-cx/t2-cx-core-environment" // thin: only DebugGolangStackTrace; no depth gain
+	"github.com/skycoin/skycoin-cx/t10-cx-tools-repl" // thin: only Repl, TargetFunction; only user of cxrepl, could merge it here, max tier 11 to 10
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
 	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core" // thin: only ExecutorRun, ExecutorMemoryLimitsClamp and the executor names; no depth gain
@@ -116,8 +115,9 @@ func runStart(args []string) (options cxCmdFlags, cxArgs []string, sourceCode []
 		Checking if CXPATH is set, either by setting an environment variable
 		 or by setting the `--cxpath` flag.
 	*/
-	if err := CXPathSet(options); err != nil {
-		fmt.Fprintln(os.Stderr, "cx:", err)
+	sourceDirectory, cxPathError := CXPathSourceDirectory(options)
+	if cxPathError != nil {
+		fmt.Fprintln(os.Stderr, "cx:", cxPathError)
 	}
 
 	/*
@@ -187,7 +187,6 @@ func runStart(args []string) (options cxCmdFlags, cxArgs []string, sourceCode []
 		$cx --debug-file-access
 		$cx -Df
 	*/
-	environment.DebugGolangStackTrace = options.debugGoStack
 	if options.debugFileAccess {
 		filelog.Enable(true)
 	}
@@ -256,6 +255,8 @@ func runStart(args []string) (options cxCmdFlags, cxArgs []string, sourceCode []
 	astbuild.AST = libraries.ProgramMake()
 	// Init 8: native packages in the program and the global opcode tables
 	libraries.PackagesRegister(astbuild.AST)
+	astbuild.AST.ProgramSourcePath = sourceDirectory
+	astbuild.AST.ProgramDebugGoStack = options.debugGoStack
 	// Init 9: built-in opcode and operator tables
 
 	enabled, operations, problem := librariesEnabledParse(options.enable)

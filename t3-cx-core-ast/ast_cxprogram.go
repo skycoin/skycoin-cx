@@ -37,6 +37,9 @@ type HeapSegmentStruct struct {
 	// PressureLimit is the free heap after the last collection. The next
 	// GarbageCollectorCheck past it asks for a collection.
 	PressureLimit valuetypes.Pointer
+	// GlobalsOffset is the heap offset GlobalMake gives the next global.
+	// Compiler only, never serialized.
+	GlobalsOffset valuetypes.Pointer
 	// Types holds the GCTypes of the roots, built before the run by
 	// GarbageCollectorPrepare.
 	Types *GCTypeCache

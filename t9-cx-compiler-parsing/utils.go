@@ -16,7 +16,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages" // thin: only IsBuiltinImport; no depth gain
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-runtime-profiling" // thin: only CleanupAndExit, StartProfile, StopProfile; no depth gain
-	"github.com/skycoin/skycoin-cx/t2-cx-core-environment"  // thin: only FoundCompileErrors, SRCPATH; no depth gain
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
@@ -197,11 +196,11 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 					pkgName := string(sourceLine[match[len(match)-2]:match[len(match)-1]])
 					// Checking if `pkgName` already exists and if it's not a standard library package.
 					if _, err := partialparsing.Program.PackageGet(preliminaryImportIdent(partialparsing.Program, pkgName)); err != nil && !syspackages.ImportBuiltin(pkgName) && !partialparsing.Program.CXProgramImportFailed(preliminaryImportIdent(partialparsing.Program, pkgName)) {
-						dir := filepath.Join(environment.SRCPATH, pkgName)
+						dir := filepath.Join(preliminarySourcePath(partialparsing.Program), pkgName)
 						_, sourceCode, fileNames, err := sourceargs.Parse([]string{dir}, false)
 						if err != nil {
 							// The column is the opening quote of the path.
-							preliminaryImportFailed(partialparsing.Program, pkgName, srcNames[i], lineno, match[len(match)-2], preliminaryImportReason(dir, err))
+							preliminaryImportFailed(partialparsing.Program, pkgName, srcNames[i], lineno, match[len(match)-2], preliminaryImportReason(partialparsing.Program, dir, err))
 							continue
 						}
 						preliminaryImport(partialparsing.Program, pkgName, sourceCode, fileNames)
@@ -390,7 +389,7 @@ func preliminaryImport(prgrm *ast.CXProgram, path string, sourceCode []*os.File,
 		sources[index] = string(text)
 	}
 	for index := range fileNames {
-		fileNames[index] = preliminaryImportPath(fileNames[index])
+		fileNames[index] = preliminaryImportPath(prgrm, fileNames[index])
 	}
 	records := prgrm.CXProgramCompileErrorCount()
 	// The error return also counts the errors recorded before the import.
@@ -408,10 +407,22 @@ func preliminaryImport(prgrm *ast.CXProgram, path string, sourceCode []*os.File,
 	}
 }
 
+// preliminarySourcePathDefault is the import directory of a program whose
+// host set no ProgramSourcePath, the $CXPATH/src/ of an unset CXPATH.
+const preliminarySourcePathDefault = "/src/"
+
+// preliminarySourcePath is the directory the imports of prgrm resolve under.
+func preliminarySourcePath(prgrm *ast.CXProgram) string {
+	if prgrm.ProgramSourcePath == "" {
+		return preliminarySourcePathDefault
+	}
+	return prgrm.ProgramSourcePath
+}
+
 // preliminaryImportPath is path relative to the working directory, or to
-// the parent of SRCPATH as $CXPATH/..., so the errors do not depend on where
+// the parent of the source path of prgrm as $CXPATH/..., so the errors do not depend on where
 // the program is.
-func preliminaryImportPath(path string) string {
+func preliminaryImportPath(prgrm *ast.CXProgram, path string) string {
 	if abs, err := filepath.Abs(path); err == nil {
 		path = abs
 	}
@@ -420,7 +431,7 @@ func preliminaryImportPath(path string) string {
 			return filepath.ToSlash(rel)
 		}
 	}
-	if root, err := filepath.Abs(filepath.Dir(environment.SRCPATH)); err == nil {
+	if root, err := filepath.Abs(filepath.Dir(preliminarySourcePath(prgrm))); err == nil {
 		if rel, err := filepath.Rel(root, path); err == nil && filepath.IsLocal(rel) {
 			return "$CXPATH/" + filepath.ToSlash(rel)
 		}
@@ -430,8 +441,8 @@ func preliminaryImportPath(path string) string {
 
 // preliminaryImportReason is the text of err, which loading dir returned,
 // with dir as preliminaryImportPath prints it.
-func preliminaryImportReason(dir string, err error) string {
-	shown := preliminaryImportPath(dir)
+func preliminaryImportReason(prgrm *ast.CXProgram, dir string, err error) string {
+	shown := preliminaryImportPath(prgrm, dir)
 	if errors.Is(err, fs.ErrNotExist) {
 		return shown + ": source file or library not found"
 	}
