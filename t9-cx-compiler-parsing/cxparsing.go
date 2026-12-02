@@ -40,6 +40,11 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []string) error {
 	partialparsing.Program = astbuild.AST
 	astbuild.AST.CxIrState.CxIrStateManagerGrowBoundary()
 	sourceCodeStrings, fileNames = sourcesWithPackageClause(astbuild.AST, sourceCodeStrings, fileNames)
+	// A compile-time #if keeps one branch before anything reads the source.
+	sourceCodeStrings, resolved := compileTimeIfExpand(astbuild.AST, sourceCodeStrings, fileNames)
+	if !resolved {
+		return ErrCompilation
+	}
 	// The const declarations are read in the form the grammar takes, #683.
 	expanded := make([]string, len(sourceCodeStrings))
 	for i, source := range sourceCodeStrings {

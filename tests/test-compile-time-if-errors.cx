@@ -1,0 +1,24 @@
+package main
+
+// The errors of the compile-time #if.
+
+var counter i32 = 3
+
+func one() (out i32) {
+	out = 1
+}
+
+func main() {
+	#if counter > 1 {
+	}
+	#if one() == 1 {
+	}
+	#if 1 + 2 {
+	}
+	#if cx.LibraryEnabled("nothing") {
+	}
+	#if true {
+	}
+	#else {
+	}
+}

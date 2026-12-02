@@ -1314,6 +1314,16 @@ func runTestCases(t *testrunner.TestRunner) {
 		"test-const-type-errors.cx:5:15 cannot assign value of type 'i32' to identifier 'S' of type 'str'",
 		"test-const-type-errors.cx:6:14 cannot assign value of type 'str' to identifier 'W' of type 'i8'")
 	t.RunWant("test-const-no-value.cx", valuetypes.CXCompilationError, "the first spec of a const group needs a value (skycoin-cx#683)", "test-const-no-value.cx:6:3 syntax error: unexpected newline")
+	t.Run("--executor=old test-compile-time-if.cx", valuetypes.CXSuccess, "the compile-time #if keeps one branch, on the old loop")
+	t.Run("--executor=vm test-compile-time-if.cx", valuetypes.CXSuccess, "the compile-time #if keeps one branch, on vm")
+	t.RunWant("test-compile-time-if-errors.cx", valuetypes.CXCompilationError, "a condition of #if that is not constant is refused",
+		"test-compile-time-if-errors.cx:12:6 the condition of #if is not constant: counter is not a const declared outside #if",
+		"test-compile-time-if-errors.cx:14:6 the condition of #if is not constant: it calls one",
+		"test-compile-time-if-errors.cx:16:6 the condition of #if is not constant: it is integer, not bool",
+		"test-compile-time-if-errors.cx:18:6 the condition of #if is not constant: cx.LibraryEnabled(\"nothing\") names no library",
+		"test-compile-time-if-errors.cx:22:2 #else must be on the line of the } before it")
+	t.RunWant("test-compile-time-if-taken-error.cx", valuetypes.CXCompilationError, "a type error in the taken branch of #if is reported and none in the other",
+		"test-compile-time-if-taken-error.cx:7:15 cannot assign value of type 'str' to identifier 'x' of type 'i32'")
 
 	t.RunWant("test-serialize.cx", valuetypes.CXSuccess, "serialize returns a []ui8 that deserialize accepts", "true\n7")
 	t.RunWant("test-serialize-invalid.cx", valuetypes.CXRuntimeInvalidArgument, "deserialize of bytes that are not a program is a runtime error",

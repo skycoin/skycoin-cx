@@ -1,0 +1,13 @@
+package main
+
+// A type error in the taken branch is reported, and none in the others.
+
+func main() {
+	#if true {
+		var x i32 = "taken"
+		i32.print(x)
+	} #else {
+		var y i32 = "not taken"
+		undefinedCall()
+	}
+}

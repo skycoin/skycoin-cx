@@ -1,0 +1,71 @@
+package main
+
+import "sys/string"
+
+// The compile-time #if keeps one branch and compiles nothing of the others,
+// which may call what does not exist or a library that is not enabled.
+
+const Level i32 = 2
+const Name = "cx"
+
+const (
+	ModeSmall = iota
+	ModeLarge
+)
+
+const Mode = ModeLarge
+
+#if cx.LibraryEnabled("net") {
+import "sys/net"
+
+func transport() (name str) {
+	name = net.NotCompiledWithoutNet()
+}
+} #else {
+func transport() (name str) {
+	name = "none"
+}
+}
+
+#if Mode == ModeSmall {
+var buffer [4]i32
+} #else {
+var buffer [16]i32
+}
+
+func main() {
+	global buffer
+	#if Level >= 2 && Name == "cx" {
+		string.PrintLine("level 2")
+	} #else if Level == 1 {
+		missingFunction()
+	} #else {
+		var wrong i32 = "never compiled"
+	}
+
+	buffer[15] = 16
+	i32.print(buffer[15])
+	string.PrintLine(transport())
+
+	#if !cx.ChainMode && cx.Version >= 2612020001 {
+		string.PrintLine("version")
+	}
+
+	// Every host takes its own branch and prints the same line.
+	#if cx.OS == "windows" {
+		string.PrintLine("host")
+	} #else if cx.OS == "js" && cx.ARCH == "wasm" {
+		string.PrintLine("host")
+	} #else {
+		string.PrintLine("host")
+	}
+
+	var n i32 = 3
+	// The runtime if is unchanged.
+	if n > 2 {
+		#if Level > 1 {
+			n = n * Level
+		}
+	}
+	i32.print(n)
+}

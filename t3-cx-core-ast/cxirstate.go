@@ -54,6 +54,9 @@ type CxIrState struct {
 	// CxIrStateGlobalConstants holds the globals a const declares, which no
 	// statement assigns. It is a compile table and is not serialized.
 	CxIrStateGlobalConstants map[GlobalConstantKey]bool
+	// CxIrStateCompileTarget holds the facts a compile-time #if reads. It is
+	// compile state and is not serialized.
+	CxIrStateCompileTarget CompileTarget
 }
 
 // CxIrStateManagerLen is the type tag of one manager's objects and its Len,

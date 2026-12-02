@@ -27,7 +27,7 @@ GOVULNCHECK_VERSION := v1.10.0
 
 # WASM_TESTS are the programs in tests that check-wasm-tests.sh runs on the
 # native old loop and on cx.wasm under Node.
-WASM_TESTS := issue-665.cx "test-preliminary-strings-a.cx test-preliminary-strings-b.cx" test-preliminary-strings-type.cx test-terminal-screen.cx issue-683-call.cx issue-683-len.cx issue-683-andnot.cx test-const.cx test-const-str.cx "test-const-library.cx test-const-import.cx"
+WASM_TESTS := issue-665.cx "test-preliminary-strings-a.cx test-preliminary-strings-b.cx" test-preliminary-strings-type.cx test-terminal-screen.cx issue-683-call.cx issue-683-len.cx issue-683-andnot.cx test-const.cx test-const-str.cx "test-const-library.cx test-const-import.cx" test-compile-time-if.cx
 
 # WASM_GO_TESTS are the Go packages whose tests make test-wasm runs as js/wasm
 # under Node.

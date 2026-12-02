@@ -260,6 +260,7 @@ func runStart(args []string) (options cxCmdFlags, cxArgs []string, sourceCode []
 	libraries.PackagesRegister(astbuild.AST)
 	astbuild.AST.ProgramSourcePath = sourceDirectory
 	astbuild.AST.ProgramDebugGoStack = options.debugGoStack
+	astbuild.AST.CxIrState.CxIrStateCompileTarget.CompileTargetExecutor = options.executor
 	// Init 9: built-in opcode and operator tables
 
 	enabled, operations, problem := librariesEnabledParse(options.enable)

@@ -1,4 +1,4 @@
-`os.Remove`, `os.DirectoryCreate`, `os.DirectoryList`, `os.DirectoryRemove`, `os.Read*`, `os.Write*`, `os.ReadAllText`, `os.GetWorkingDirectory`, `os.LogFile`), `StartCPUProfile` and `StopCPUProfile` |# Table of Contents
+# Table of Contents
 
 * [Syntax](#syntax)
   * [Comments](#comments)
@@ -35,6 +35,7 @@
   * [Statements](#statements)
     * [If and if/else](#if-and-ifelse)
     * [Else if](#else-if)
+    * [Compile-time if](#compile-time-if)
     * [For loop](#for-loop)
     * [Goto](#goto)
   * [Expressions](#expressions)
@@ -2014,6 +2015,84 @@ func main () {
    }
 }
 ```
+
+### [Compile-time if](#table-of-contents)
+
+`#if` chooses at compile time which code exists. It is a separate construct
+from the runtime `if`, which is unchanged. Its condition is a constant
+expression, and only the branch it selects is type checked and compiled.
+
+```cx
+package main
+
+import "sys/string"
+
+const Verbose = true
+
+#if cx.LibraryEnabled("net") {
+import "sys/net"
+
+func transport() (name str) {
+	name = "net"
+}
+} #else {
+func transport() (name str) {
+	name = "none"
+}
+}
+
+func main() {
+	#if Verbose && cx.Version >= 2612020001 {
+		string.PrintLine(transport())
+	} #else if cx.OS == "js" {
+		string.PrintLine("browser")
+	} #else {
+		string.PrintLine("quiet")
+	}
+}
+```
+
+`#if` works at package level, where it chooses which imports and
+declarations exist, and inside a function body, where it chooses which
+statements are compiled. `#else if` and `#else` follow the `}` of the branch
+before them on the same line. The first branch whose condition holds is kept.
+
+The condition is built from literals, consts declared at package level
+outside any `#if`, the comparison and logic operators, the arithmetic and
+bit operators on integers, `+` on strs, and these built-in constants.
+
+| constant | value |
+|---|---|
+| `cx.OS` | the GOOS of the cx that compiles, such as `linux`, `windows` or `js` for cx.wasm |
+| `cx.ARCH` | the GOARCH of the cx that compiles, such as `amd64` or `wasm` |
+| `cx.Executor` | `auto`, `old` or `vm` as `--executor` gives, and `llvm` for `cx build --target=llvm` |
+| `cx.ChainMode` | true when `cx chain` compiles the program |
+| `cx.LibraryEnabled("name")` | whether `--enable` turns on the library, by the name `--enable` takes: `file`, `net`, `osproc`, `cipher`, `terminal`, `reflect`, `serialize`, `meta`, `cxir`, `compiler` or `cxshell` |
+| `cx.Version` | the language version, an integer |
+
+The `cx.` built-ins of a condition need no import and exist only in `#if`.
+The runtime constants of `sys/cx` are a different thing. The library names
+are those of the `--enable` column of [docs/Libraries.md](docs/Libraries.md).
+
+A condition that reads a global, calls a function, holds a float or is not
+a bool is a compile error. The branches not taken must hold whole tokens and
+balanced brackets, and nothing else of them is checked. They may name
+functions that do not exist or a library that is not enabled, so one source
+can hold a host path and a fallback. A type error in the taken branch is
+reported as anywhere else.
+
+The directives and the branches not taken are read as spaces, so the lines
+and columns of the rest stay where they were. A program compiles to the same
+serialized program as the program with its taken branches written plainly.
+
+A chain program must compile the same on every node, so in chain mode
+`cx.OS`, `cx.ARCH` and `cx.Executor` are refused in every condition, also in
+a branch not taken. `cx.ChainMode`, `cx.Version`, consts and literals are
+allowed, and `cx.LibraryEnabled` is false for every library, since chain mode
+enables none.
+
+The alternatives considered were `comptime if` as in Zig and `if const`.
+`#if` was chosen because it leaves the runtime `if` and its grammar alone.
 
 ### [For loop](#table-of-contents)
 

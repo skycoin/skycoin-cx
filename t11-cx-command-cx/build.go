@@ -71,6 +71,9 @@ func buildRun(args []string) int {
 		}
 		options.buildOptionsOutput = output
 	}
+	if options.buildOptionsTarget == buildTargetLlvm {
+		astbuild.AST.CxIrState.CxIrStateCompileTarget.CompileTargetExecutor = "llvm"
+	}
 	if !parseProgram(compileOptions, fileNames, sourceCode) {
 		return valuetypes.CXCompilationError
 	}
