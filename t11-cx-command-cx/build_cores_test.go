@@ -1,0 +1,266 @@
+package cx
+
+import (
+	"archive/tar"
+	"bytes"
+	"compress/gzip"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t1-cx-tools-corearchive"
+)
+
+// coresTestArchive writes stand-in cores for this platform, each its own
+// name, and returns the archive of them for goos/goarch.
+func coresTestArchive(t *testing.T, goos string, goarch string) []byte {
+	t.Helper()
+	directory := t.TempDir()
+	for _, libraries := range corearchive.LibrarySets {
+		name := corearchive.FileName(libraries, goos)
+		if err := os.WriteFile(filepath.Join(directory, name), []byte("archived "+name), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var archive bytes.Buffer
+	if err := corearchive.Write(&archive, directory, goos, goarch); err != nil {
+		t.Fatal(err)
+	}
+	return archive.Bytes()
+}
+
+// coresTestRead returns the content of the core at path, or the problem.
+func coresTestRead(t *testing.T, path string, problem string) string {
+	t.Helper()
+	if problem != "" {
+		t.Fatalf("no core: %s", problem)
+	}
+	content, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(content)
+}
+
+// coresTestFound returns the content of the core buildCoreFind finds.
+func coresTestFound(t *testing.T, sources coresSources, libraries []string) string {
+	t.Helper()
+	path, problem := buildCoreFind(sources, libraries)
+	return coresTestRead(t, path, problem)
+}
+
+func TestBuildCoreFindOrder(t *testing.T) {
+	libraries := []string{"file", "net"}
+	name := buildCoreFileName(libraries)
+	executableDirectory := t.TempDir()
+	cache := t.TempDir()
+	archive := coresTestArchive(t, runtime.GOOS, runtime.GOARCH)
+	sources := coresSources{
+		coresSourcesExecutableDirectory: executableDirectory,
+		coresSourcesArchive:             archive,
+		coresSourcesCacheDirectory:      cache,
+		coresSourcesVersion:             "v0.9.1",
+	}
+
+	// cx cores filled the cache of v0.9.1.
+	built := filepath.Join(cache, coresCacheKey("v0.9.1", ""))
+	if err := os.MkdirAll(built, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cores := map[string][]byte{name: []byte("built " + name)}
+	if err := os.WriteFile(filepath.Join(built, name), cores[name], 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(built, corearchive.SumsFileName), corearchive.SumsFormat(cores), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	// A core next to cx comes first.
+	if err := os.WriteFile(filepath.Join(executableDirectory, name), []byte("next to cx"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if got := coresTestFound(t, sources, libraries); got != "next to cx" {
+		t.Fatalf("with a core next to cx, got %q", got)
+	}
+
+	// Then the archive cx carries, unpacked into the cache.
+	sources.coresSourcesExecutableDirectory = t.TempDir()
+	path, problem := buildCoreFind(sources, libraries)
+	if got := coresTestRead(t, path, problem); got != "archived "+name {
+		t.Fatalf("with an archive, got %q", got)
+	}
+	if !strings.HasPrefix(path, cache) || !strings.Contains(filepath.Base(filepath.Dir(path)), "v0.9.1-"+runtime.GOOS+"-"+runtime.GOARCH+"-") {
+		t.Fatalf("unpacked to %s, want a directory of v0.9.1 and the archive hash in %s", path, cache)
+	}
+	if pathStat, err := os.Stat(path); err != nil || runtime.GOOS != "windows" && pathStat.Mode().Perm()&0o100 == 0 {
+		t.Fatalf("unpacked core %s is not executable: %v", path, err)
+	}
+	// A damaged unpacked core is unpacked again.
+	if err := os.WriteFile(path, []byte("damaged"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if got := coresTestFound(t, sources, libraries); got != "archived "+name {
+		t.Fatalf("after damage, got %q", got)
+	}
+
+	// Then the cache of cx cores, checked against its sums.
+	sources.coresSourcesArchive = nil
+	if got := coresTestFound(t, sources, libraries); got != "built "+name {
+		t.Fatalf("with the cache of cx cores, got %q", got)
+	}
+	if err := os.WriteFile(filepath.Join(built, name), []byte("damaged"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, problem := buildCoreFind(sources, libraries); !strings.Contains(problem, "run cx cores") {
+		t.Fatalf("with a damaged cached core, problem %q does not name cx cores", problem)
+	}
+
+	// A cx from a checkout has no cache of cx cores.
+	sources.coresSourcesVersion = "(devel)"
+	if _, problem := buildCoreFind(sources, libraries); !strings.Contains(problem, "run cx cores") || !strings.Contains(problem, "make build") {
+		t.Fatalf("problem %q does not name cx cores and make build", problem)
+	}
+}
+
+func TestBuildCoreFindArchiveOtherPlatform(t *testing.T) {
+	goarch := "arm64"
+	if runtime.GOARCH == goarch {
+		goarch = "amd64"
+	}
+	sources := coresSources{
+		coresSourcesArchive:        coresTestArchive(t, runtime.GOOS, goarch),
+		coresSourcesCacheDirectory: t.TempDir(),
+		coresSourcesVersion:        "v0.9.1",
+	}
+	if _, problem := buildCoreFind(sources, nil); !strings.Contains(problem, runtime.GOOS+"/"+goarch) {
+		t.Fatalf("an archive of %s/%s gave problem %q", runtime.GOOS, goarch, problem)
+	}
+}
+
+func TestBuildCoreGiven(t *testing.T) {
+	directory := t.TempDir()
+	name := buildCoreFileName([]string{"net"})
+	if path, problem := buildCoreGiven(directory, []string{"net"}); problem == "" {
+		t.Fatalf("an empty --core directory gave %s", path)
+	}
+	if err := os.WriteFile(filepath.Join(directory, name), nil, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if path, problem := buildCoreGiven(directory, []string{"net"}); path != filepath.Join(directory, name) || problem != "" {
+		t.Fatalf("--core directory gave %q, %q", path, problem)
+	}
+	if path, _ := buildCoreGiven("some/core", nil); path != "some/core" {
+		t.Fatalf("--core file gave %q", path)
+	}
+}
+
+func TestModuleVersionDevel(t *testing.T) {
+	for version, want := range map[string]bool{
+		"": true, "(devel)": true, "v0.9.0-alpha2.0.20261202172759-4a4c118ae81c+dirty": true,
+		"v0.9.1": false, "v0.9.0-alpha2.0.20261202172759-4a4c118ae81c": false,
+	} {
+		if got := moduleVersionDevel(version); got != want {
+			t.Errorf("moduleVersionDevel(%q) = %v, want %v", version, got, want)
+		}
+	}
+	if key := coresCacheKey("(devel)", "ab"); key != "_devel_-"+runtime.GOOS+"-"+runtime.GOARCH+"-ab" {
+		t.Errorf("coresCacheKey gave %q", key)
+	}
+}
+
+// TestCoresRunCheckout checks that cx cores in a test binary, which is built
+// from a checkout, refuses and names make build.
+func TestCoresRunCheckout(t *testing.T) {
+	if len(buildCoresArchive) > 0 {
+		t.Skip("this cx carries its cores")
+	}
+	if version := moduleVersion(); !moduleVersionDevel(version) {
+		t.Skipf("the test binary has the version %s", version)
+	}
+	if code := coresRun(nil); code != valuetypes.CXCompilationError {
+		t.Fatalf("cx cores from a checkout gave %d", code)
+	}
+}
+
+// TestReleaseArchiveSingleBinary runs make release-archives for this
+// platform and checks that its archive holds one binary, cx, which builds
+// and runs hello world from the cores it carries. It takes minutes, so it
+// runs only with CX_RELEASE_ARCHIVE_TEST=1.
+func TestReleaseArchiveSingleBinary(t *testing.T) {
+	if os.Getenv("CX_RELEASE_ARCHIVE_TEST") != "1" || runtime.GOOS == "windows" {
+		t.Skip("set CX_RELEASE_ARCHIVE_TEST=1 to run make release-archives")
+	}
+	release := t.TempDir()
+	platform := runtime.GOOS + "/" + runtime.GOARCH
+	archives := exec.Command("make", "release-archives", "VERSION=v0.0.0-test", "RELEASE_PLATFORMS="+platform, "RELEASE_DIR="+release)
+	archives.Dir = ".."
+	if out, err := archives.CombinedOutput(); err != nil {
+		t.Fatalf("make release-archives: %v\n%s", err, out)
+	}
+	if _, err := os.Stat(filepath.Join("..", "t11-cx-command-cx", "build_cores.tar.zst")); err == nil {
+		t.Error("make release-archives left the core archive behind")
+	}
+	name := "cx-v0.0.0-test-" + runtime.GOOS + "-" + runtime.GOARCH
+	compressed, err := os.Open(filepath.Join(release, name+".tar.gz"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := compressed.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
+	decompressed, err := gzip.NewReader(compressed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cx := filepath.Join(t.TempDir(), "cx")
+	var files []string
+	entries := tar.NewReader(decompressed)
+	for {
+		header, err := entries.Next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		if header.Typeflag != tar.TypeReg {
+			continue
+		}
+		files = append(files, header.Name)
+		if header.Name != name+"/bin/cx" {
+			continue
+		}
+		content, err := io.ReadAll(entries)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(cx, content, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sort.Strings(files)
+	want := []string{name + "/CHANGELOG.md", name + "/LICENSE", name + "/README.md", name + "/bin/cx"}
+	if strings.Join(files, " ") != strings.Join(want, " ") {
+		t.Fatalf("the archive holds %v, want %v", files, want)
+	}
+
+	hello := filepath.Join(t.TempDir(), "hello")
+	environment := append(os.Environ(), "XDG_CACHE_HOME="+t.TempDir(), "HOME="+t.TempDir(), "PATH=")
+	build := exec.Command(cx, "build", "-o", hello, filepath.Join("..", "tests", "examples", "hello-world.cx"))
+	build.Env = environment
+	if out, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("cx build without Go on PATH: %v\n%s", err, out)
+	}
+	out, err := exec.Command(hello).CombinedOutput()
+	if err != nil || !strings.HasSuffix(string(out), "Hello World!\n") {
+		t.Fatalf("the built hello world gave %q, %v", out, err)
+	}
+}

@@ -17,7 +17,7 @@ for round in 1 2; do
 		GOCACHE="$cache" GOOS=${platform%/*} GOARCH=${platform#*/} CGO_ENABLED=0 \
 			go build -trimpath -ldflags="-s -X main.VERSION=0.0.0-reproducible" -tags="$TAGS" -o "$out/cx" .
 		GOCACHE="$cache" GOOS=${platform%/*} GOARCH=${platform#*/} CGO_ENABLED=0 \
-			go build -trimpath -ldflags=-s -tags="$TAGS cxcore" -o "$out/cx-core" ./t6-cx-command-core
+			go build -trimpath -buildvcs=false -mod=readonly -ldflags=-s -tags="$TAGS cxcore" -o "$out/cx-core" ./t6-cx-command-core
 	done
 done
 (cd "$dir/1" && find . -type f | sort | xargs sha256sum) >"$dir/1.sums"

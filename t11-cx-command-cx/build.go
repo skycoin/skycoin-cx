@@ -11,6 +11,7 @@ import (
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	sandbox "github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
+	"github.com/skycoin/skycoin-cx/t1-cx-tools-corearchive"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core"
@@ -22,7 +23,7 @@ const buildCommand = "build"
 
 // buildCoreName starts the file name of every core binary, see
 // buildCoreFileName.
-const buildCoreName = "cx-core"
+const buildCoreName = corearchive.CoreName
 
 // buildOptions holds the flags of cx build. buildOptionsCompile are the
 // arguments left for the compiler, the source files and the cx flags.
@@ -288,34 +289,7 @@ func buildOutputDefault(sources []string) (string, string) {
 // libraries, in number order: cx-core, then -<library> for each, so
 // cx-core-file-net links file and net. make build builds every one.
 func buildCoreFileName(libraries []string) string {
-	name := strings.Join(append([]string{buildCoreName}, libraries...), "-")
-	if runtime.GOOS == "windows" {
-		name += ".exe"
-	}
-	return name
-}
-
-// buildCorePath returns the core binary to use for a program that enables
-// libraries. A path that names a file is the core. A directory, or the
-// directory of the running cx when path is empty, holds the cores by
-// buildCoreFileName.
-func buildCorePath(path string, libraries []string) (string, string) {
-	if pathStat, err := os.Stat(path); path != "" && (err != nil || !pathStat.IsDir()) {
-		return path, ""
-	}
-	directory := path
-	if directory == "" {
-		executable, err := os.Executable()
-		if err != nil {
-			return "", fmt.Sprintf("cannot find the cx executable to look for %s next to it, give the core with --core: %s", buildCoreFileName(libraries), err)
-		}
-		directory = filepath.Dir(executable)
-	}
-	corePath := filepath.Join(directory, buildCoreFileName(libraries))
-	if _, err := os.Stat(corePath); err != nil {
-		return "", fmt.Sprintf("no core %s, which links the enabled libraries the program calls, build the cores with make build or give one with --core", corePath)
-	}
-	return corePath, ""
+	return corearchive.FileName(libraries, runtime.GOOS)
 }
 
 func buildFail(message string) int {
@@ -340,9 +314,12 @@ and passes its own command line arguments to it as os.Args.
                     directory, with .exe on Windows: cx build fib.cx
                     writes fib.
 --core path         The core binary, or a directory of cores. By default the
-                    core next to cx that links the libraries the program
-                    calls and --enable enables, %s for none,
-                    %s-file-net for file and net.
+                    core that links the libraries the program calls and
+                    --enable enables, %s for none, %s-file-net
+                    for file and net, from next to cx, then from the cores
+                    a release cx carries, then from the user cache that
+                    cx cores fills. A cx from go install needs cx cores
+                    once, see cx cores --help.
 --target name       core, the default, appends the program to a core. llvm
                     compiles the program to LLVM IR, output.ll, and with
                     clang (or CX_CLANG) to a native executable, output.

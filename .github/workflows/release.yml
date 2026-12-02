@@ -46,9 +46,10 @@ jobs:
           mkdir -p bin/smoke
           tar -xzf "bin/release/cx-$VERSION-linux-amd64.tar.gz" -C bin/smoke
           cxdir="bin/smoke/cx-$VERSION-linux-amd64"
+          test "$(ls "$cxdir/bin")" = cx
           "$cxdir/bin/cx" --version | grep -F "${VERSION#v}"
           "$cxdir/bin/cx" tests/examples/hello-world.cx | grep -qx "Hello World!"
-          "$cxdir/bin/cx" build -o bin/smoke/hello tests/examples/hello-world.cx
+          XDG_CACHE_HOME="$PWD/bin/smoke/cache" "$cxdir/bin/cx" build -o bin/smoke/hello tests/examples/hello-world.cx
           bin/smoke/hello | grep -qx "Hello World!"
       - name: run cx.wasm under Node
         run: |

@@ -28,3 +28,4 @@ github.com/mattn/go-runewidth the column widths of websh output
 github.com/clipperhouse/uax29/v2 the grapheme segmentation of go-runewidth
 github.com/dustin/go-humanize the human sizes of the u-root ls
 golang.org/x/text the Unicode normalisation of afero
+github.com/klauspost/compress the zstd coder of the core archive that a release cx carries (D233), in t1-cx-tools-corearchive; no core links it

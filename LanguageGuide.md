@@ -5012,11 +5012,40 @@ cx build hello.cx -o hello
 Several files and the compile flags of cx are given as they are to cx,
 `cx build --cxpath ws main.cx util.cx -o app`. `-o` names the output, on
 Windows with `.exe`, and `--core path` the core binary or a directory of
-cores, by default the directory of cx, where `make build` builds them.
+cores.
 Without `-o` the output is named as `go build` names it, after the first
 source file without `.cx`, or after the source directory, in the working
 directory, so `cx build hello.cx` writes `hello` (`hello.exe` on Windows).
 Sources that give no single name, such as two directories, need `-o`.
+
+Without `--core`, `cx build` takes the core from the first of these that
+has it (decision D233).
+
+1. The directory of cx, where `make build` puts the cores.
+2. The cores cx carries. A release cx, and the cx of `make build`, carry
+   the cores of their platform as one compressed archive, and `cx build`
+   unpacks the core it needs into the user cache, `cx/cores` under the
+   cache directory of Go's `os.UserCacheDir`, checked against the hashes
+   the archive holds.
+3. The cores `cx cores` built into the same cache for this version of cx.
+
+A cx from `go install github.com/skycoin/skycoin-cx@latest` carries no
+cores, so run `cx cores` once per version before the first `cx build`.
+Go names that binary `skycoin-cx`, so the commands are:
+
+```
+go install github.com/skycoin/skycoin-cx@latest
+skycoin-cx cores
+skycoin-cx build hello.cx
+```
+
+`cx cores` reads the version of cx from its build information, runs
+`go mod download` for that version and builds each core in the module cache
+with the flags of a release, `-trimpath -buildvcs=false -mod=readonly
+-ldflags=-s`, so with the same Go they are the cores a release cx carries,
+byte for byte. It needs Go on `PATH`. A cx built in a checkout with local
+changes has no version Go can download, and there `make build` builds the
+cores instead.
 
 The output is the core binary with the serialized program and a trailer
 appended. The core is a minimum interpreter with no parser. At start up it

@@ -7,6 +7,7 @@ require (
 	github.com/0magnet/websh v0.0.1-0.20261202024119-f8fc17fd0d93
 	github.com/go-gl/gl v0.0.0-20260331235117-4566fea9a276
 	github.com/go-gl/glfw/v3.3/glfw v0.0.0-20260823155953-d41da22a9587
+	github.com/klauspost/compress v1.20.5
 	github.com/madelynnblue/go-dsp v1.0.0
 	github.com/pierrec/lz4/v4 v4.1.34
 	github.com/skycoin/gltext v0.0.0-20200425002731-afdd8ff94e14

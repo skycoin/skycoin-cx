@@ -59,6 +59,7 @@ jobs:
         with:
           go-version-file: go.mod
       - run: make check-reproducible
+      - run: CX_RELEASE_ARCHIVE_TEST=1 go test -count=1 -run TestReleaseArchiveSingleBinary ./t11-cx-command-cx
 
   vet-gui:
     runs-on: ubuntu-latest

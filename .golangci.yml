@@ -79,13 +79,13 @@ linters:
       - linters:
           - gosec
         text: "G(301|304|306|703):"
-      # cx build --target=llvm runs clang, and the CX osproc.Run function runs the
+      # cx build --target=llvm runs clang, cx cores runs go, and the CX osproc.Run function runs the
       # command its program gives, as do osproc.RunOutputSplit and osproc.RunStart. Tests run the cx binaries they build, and
       # the image-core form the runner CX_EXECUTION_RECORDS_IMAGE_CORE names.
       - linters:
           - gosec
         text: "G(204|702):"
-        path: (_test\.go|t11-cx-command-cx/build_llvm\.go|t11-cx-command-cx/build_llvm_tinygo\.go|t5-cx-library-fileopcodes/op_osproc_run\.go|t5-cx-library-fileopcodes/op_osproc_command_run\.go)
+        path: (_test\.go|t11-cx-command-cx/build_cores\.go|t11-cx-command-cx/build_llvm\.go|t11-cx-command-cx/build_llvm_tinygo\.go|t5-cx-library-fileopcodes/op_osproc_run\.go|t5-cx-library-fileopcodes/op_osproc_command_run\.go)
       # Tests run the binaries they build on the files they write, in their
       # own temporary directories.
       - linters:

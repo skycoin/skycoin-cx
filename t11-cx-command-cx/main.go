@@ -34,6 +34,9 @@ func Run(args []string) {
 	if len(args) > 0 && args[0] == buildCommand {
 		os.Exit(buildRun(args[1:]))
 	}
+	if len(args) > 0 && args[0] == coresCommand {
+		os.Exit(coresRun(args[1:]))
+	}
 	if len(args) > 0 && args[0] == chainCommand {
 		os.Exit(chainRun(args[1:]))
 	}
