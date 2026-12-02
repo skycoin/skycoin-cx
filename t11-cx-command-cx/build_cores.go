@@ -2,7 +2,6 @@ package cx
 
 import (
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -284,12 +283,19 @@ func coresBuild(goTool string, version string, cache string) (directory string, 
 	environment := append(os.Environ(), "GOWORK=off", "GOFLAGS=", "CGO_ENABLED=0", "GOOS="+runtime.GOOS, "GOARCH="+runtime.GOARCH)
 
 	fmt.Fprintf(os.Stderr, "cx cores: go mod download %s@%s\n", coresModulePath, version)
-	download := exec.Command(goTool, "mod", "download", "-json", coresModulePath+"@"+version)
-	download.Dir, download.Env, download.Stderr = scratch, environment, os.Stderr
-	downloaded, err := download.Output()
-	var module struct{ Dir, Error string }
-	if jsonErr := json.Unmarshal(downloaded, &module); jsonErr != nil || module.Error != "" || module.Dir == "" {
-		return "", fmt.Errorf("go mod download %s@%s: %v %s", coresModulePath, version, err, module.Error)
+	download := exec.Command(goTool, "mod", "download", coresModulePath+"@"+version)
+	download.Dir, download.Env, download.Stdout, download.Stderr = scratch, environment, os.Stderr, os.Stderr
+	if err := download.Run(); err != nil {
+		return "", fmt.Errorf("go mod download %s@%s: %v", coresModulePath, version, err)
+	}
+	// encoding/json is not used outside the t0 tools (skycoin-cx#509), so the
+	// module directory comes from go list instead of go mod download -json.
+	list := exec.Command(goTool, "list", "-m", "-f", "{{.Dir}}", coresModulePath+"@"+version)
+	list.Dir, list.Env, list.Stderr = scratch, environment, os.Stderr
+	listed, err := list.Output()
+	moduleDirectory := strings.TrimSpace(string(listed))
+	if err != nil || moduleDirectory == "" {
+		return "", fmt.Errorf("go list -m %s@%s gave no module directory: %v", coresModulePath, version, err)
 	}
 
 	cores := map[string][]byte{}
@@ -302,7 +308,7 @@ func coresBuild(goTool string, version string, cache string) (directory string, 
 		arguments := append(append([]string{"build"}, coresBuildFlags...), "-tags="+strings.Join(tags, " "), "-o", filepath.Join(scratch, name), "./t6-cx-command-core")
 		fmt.Fprintf(os.Stderr, "cx cores: go %s\n", strings.Join(arguments, " "))
 		build := exec.Command(goTool, arguments...)
-		build.Dir, build.Env, build.Stdout, build.Stderr = module.Dir, environment, os.Stderr, os.Stderr
+		build.Dir, build.Env, build.Stdout, build.Stderr = moduleDirectory, environment, os.Stderr, os.Stderr
 		if err := build.Run(); err != nil {
 			return "", fmt.Errorf("building the core %s: %v", name, err)
 		}
