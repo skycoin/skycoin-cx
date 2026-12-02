@@ -1,0 +1,18 @@
+package main
+
+// A compound assignment of a call of the wrong type or with no result is a
+// compile error, skycoin-cx#683.
+
+func small(n i32) (out i8) {
+	out = i32.i8(n)
+}
+
+func none(n i32) {
+}
+
+func main() {
+	var a [2]i32
+	var i i32
+	a[i] += small(1)
+	a[i] += none(1)
+}

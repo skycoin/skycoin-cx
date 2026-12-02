@@ -279,8 +279,9 @@ func ShortAssignment(prgrm *ast.CXProgram, expr *ast.CXExpression, exprCXLine *a
 
 	// A side without a value, such as an identifier that does not exist.
 	fromValues := prgrm.CXAtomicOps[fromExpressionIdx].OutputsGet(prgrm)
+	// A call gives its declared results, #683.
 	if fromExpressionOperator != nil {
-		fromValues = prgrm.CXAtomicOps[fromExpressionIdx].InputsGet(prgrm)
+		fromValues = fromExpressionOperator.OutputsGet(prgrm)
 	}
 	if len(toExpression.OutputsGet(prgrm)) == 0 || len(fromValues) == 0 {
 		CompileErrorStatementAdd(prgrm, "a side of the assignment has no value")
@@ -298,24 +299,28 @@ func ShortAssignment(prgrm *ast.CXProgram, expr *ast.CXExpression, exprCXLine *a
 		typeSig := prgrm.CXAtomicOps[fromExpressionIdx].OutputsGet(prgrm)[0]
 		prgrm.CXAtomicOps[expressionIdx].InputAdd(prgrm, typeSig)
 	} else {
-		var fromExpressionInputArg *ast.CXArgument
+		// The result type of the call, i32 for len(s), or the operand type of
+		// an operator such as add, #683.
 		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 		// Now an arena getter, site S0536.
-		fromExpressionInputTypeSig := prgrm.CXTypeSignatureFromArrayGet(prgrm.CXAtomicOps[fromExpressionIdx].InputsGet(prgrm)[0])
+		fromResultTypeSig := getOutputType(prgrm, &fromExprs[len(fromExprs)-1])
+		if fromResultTypeSig == nil {
+			return nil
+		}
 		var typeSigIdx ast.CXTypeSignatureIndex
-		if fromExpressionInputTypeSig.Type == ast.TypeCXArgumentDeprecate {
+		if fromResultTypeSig.Type == ast.TypeCXArgumentDeprecate {
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S0537.
-			fromExpressionInputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(fromExpressionInputTypeSig.Meta))
+			fromResultArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(fromResultTypeSig.Meta))
 
 			_, sym := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), CurrentFile, LineNo)
-			sym.TypeSet(fromExpressionInputArg.Type)
+			sym.TypeSet(fromResultArg.Type)
 			sym.Package = ast.CXPackageIndex(pkg.Index)
 			sym.PreviouslyDeclared = true
 
 			typeSigIdx = ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, sym)
-		} else if fromExpressionInputTypeSig.Type == ast.TypeAtomic || fromExpressionInputTypeSig.Type == ast.TypePointerAtomic {
-			_, newTypeSig := prgrm.CXTypeSignatureCopyAlloc(fromExpressionInputTypeSig)
+		} else if fromResultTypeSig.Type == ast.TypeAtomic || fromResultTypeSig.Type == ast.TypePointerAtomic {
+			_, newTypeSig := prgrm.CXTypeSignatureCopyAlloc(fromResultTypeSig)
 			newTypeSig.Name = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
 			newTypeSig.Package = ast.CXPackageIndex(pkg.Index)
 			typeSigIdx = newTypeSig.Index

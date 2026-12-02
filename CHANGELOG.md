@@ -216,6 +216,7 @@
 
 #### Fixed
 
+- A compound assignment whose value is a call, `a[i] += len(s)` or `x += f(y)`, did not compile when the result type of the call was not the type of its first argument (#683). The value now takes the result type of the call.
 - A string literal fooled the first passes of the compiler, which find packages, types, globals and imports line by line. `" type Ghost is a word"` declared an empty struct `Ghost`, `"the package other is here"` sent the types and globals after it in the file to a package `other`, and a brace in a string hid the globals after it. Those passes now read each source with the text of its string literals blanked.
 - A compound assignment to an element with a computed index, `a[i + 1] += 4` or `a[ui64.i32(x / 64UL)] |= 3UL`, did not compile (#665). The index is computed once, before the operator reads and writes the element. `make test-wasm` runs the new test on the old loop and on cx.wasm through `check-wasm-tests.sh`, with the list `WASM_TESTS` of the Makefile.
 - `cx chain genesis`, `publish` and `replay` compiled each source under the path given, so the same file in another directory gave another state. They now use the base name, as `cx chain node` did (#671)

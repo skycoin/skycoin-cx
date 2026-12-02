@@ -1,0 +1,25 @@
+package main
+
+// A compound assignment of a length, skycoin-cx#683.
+
+func main() {
+	var a [3]i32
+	var s str
+	s = "abcd"
+	var i i32
+	i = 1
+	a[i] += len(s)
+	a[i + 1] += len(s) - 1
+	a[0] -= len("xy")
+	test(a[1], 4, "a[i] += len(s)")
+	test(a[2], 3, "a[i + 1] += len(s) - 1")
+	test(a[0], -2, "a[0] -= len(literal)")
+
+	var v []i32
+	v = append(v, 1)
+	v = append(v, 2)
+	v = append(v, 3)
+	a[i] += len(v)
+	a[i] *= len(v)
+	test(a[1], 21, "len of a slice")
+}

@@ -1,0 +1,52 @@
+package main
+
+// A compound assignment whose value is a call, skycoin-cx#683.
+
+var calls i32
+
+func twice(n i32) (out i32) {
+	global calls
+	calls = calls + 1
+	out = n * 2
+}
+
+func small(n i32) (out i8) {
+	out = i32.i8(n)
+}
+
+func half(x f64) (out f64) {
+	out = x / 2.0D
+}
+
+func main() {
+	global calls
+	var a [4]i32
+	var i i32
+	i = 1
+	a[i] += twice(5)
+	a[i + 1] -= twice(i)
+	a[twice(1) + 1] |= twice(3)
+	test(a[1], 10, "a[i] += twice(5)")
+	test(a[2], -2, "a[i + 1] -= twice(i)")
+	test(a[3], 6, "call on both sides")
+	test(calls, 4, "each call runs once")
+
+	var b [2]i8
+	b[i] += small(7)
+	b[i] <<= small(2)
+	test(b[1], 28B, "i8 result")
+
+
+	var x i64
+	x += i32.i64(twice(4))
+	x &= i32.i64(twice(6))
+	test(x, 8L, "conversion of a call")
+
+	var f [2]f64
+	f[i] += half(3.0D)
+	test(f[1], 1.5D, "f64 result")
+
+	var n i32
+	n += twice(twice(1))
+	test(n, 4, "nested call")
+}
