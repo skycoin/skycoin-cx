@@ -10,7 +10,7 @@ or pull request is named.
 1. **Compile-time if is separate from runtime if.** (2026-12-02) A
    compile-time conditional is its own construct. Its condition is a
    constant expression, and the branch not taken is not compiled. The runtime
-   `if` is unchanged. Built as `#if` in skycoin-cx#PRNUM, see
+   `if` is unchanged. Built as `#if` in skycoin-cx#701, see
    [Compile-time if](../LanguageGuide.md#compile-time-if).
 2. **No floating point in chain programs.** (2026-12-01, D194) Chain mode
    refuses every f32 and f64 type and operation at compile time, under chain
