@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"            // thin: only InREPL, ProgramMemoryRelease, SourceFileGidNil; no depth gain
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-interpreter" // thin: only RunCompiled; no depth gain
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"     // thin: only CompileErrorsPrint, RuntimeErrorPrint; no depth gain
@@ -22,8 +23,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t8-cx-compiler-fullparsing"    // thin: only Lexer, NewLexer, Parse; no depth gain
 	"github.com/skycoin/skycoin-cx/t9-cx-compiler-parsing"        // thin: only AddInitFunction, ErrCompilation; could move AddInitFunction to t4-cx-compiler-astbuild
 )
-
-const VERSION = "0.8.0"
 
 // VIOLATION: state outside State. Owner: t10-cx-tools-repl; moves to ReplMng in phase 2.
 var TargetFunction string = ""
@@ -184,7 +183,7 @@ func Eval(code string) string {
 }
 
 func Repl() {
-	fmt.Println("CX", VERSION)
+	fmt.Println("CX", buildversion.Version())
 	fmt.Println("More information about CX is available at https://github.com/skycoin/skycoin-cx")
 
 	ast.InREPL = true

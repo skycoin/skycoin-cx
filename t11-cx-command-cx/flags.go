@@ -9,6 +9,7 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t1-cx-library-networkbatch"
 	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core" // thin: only ExecutorAuto; no depth gain
@@ -147,7 +148,7 @@ func flagsDefine(commandLine *flag.FlagSet, options *cxCmdFlags) {
 }
 
 func printVersion() {
-	fmt.Printf("CX version %v %v/%v\n", VERSION, runtime.GOOS, runtime.GOARCH)
+	fmt.Printf("CX version %v %v/%v\n", buildversion.Version(), runtime.GOOS, runtime.GOARCH)
 }
 
 func checkHelp(args []string) bool {
@@ -193,7 +194,7 @@ func printEnv() {
 	fmt.Println("GOBIN: ", os.Getenv("GOBIN"))
 	fmt.Println("GO version: ", runtime.Version())
 	fmt.Println("Operating system: ", runtime.GOOS)
-	fmt.Println("CX version: ", VERSION)
+	fmt.Println("CX version: ", buildversion.Version())
 	fmt.Println("CX binary location: ", filepath.Dir(ex))
 }
 

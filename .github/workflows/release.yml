@@ -47,13 +47,13 @@ jobs:
           tar -xzf "bin/release/cx-$VERSION-linux-amd64.tar.gz" -C bin/smoke
           cxdir="bin/smoke/cx-$VERSION-linux-amd64"
           test "$(ls "$cxdir/bin")" = cx
-          "$cxdir/bin/cx" --version | grep -F "${VERSION#v}"
+          "$cxdir/bin/cx" --version | grep -Fx "CX version $VERSION linux/amd64"
           "$cxdir/bin/cx" tests/examples/hello-world.cx | grep -qx "Hello World!"
           XDG_CACHE_HOME="$PWD/bin/smoke/cache" "$cxdir/bin/cx" build -o bin/smoke/hello tests/examples/hello-world.cx
           bin/smoke/hello | grep -qx "Hello World!"
       - name: run cx.wasm under Node
         run: |
-          node bin/release/wasm_exec_node.js bin/release/cx.wasm --version | grep -F "${VERSION#v}"
+          node bin/release/wasm_exec_node.js bin/release/cx.wasm --version | grep -Fx "CX version $VERSION js/wasm"
           node bin/release/wasm_exec_node.js bin/release/cx.wasm tests/examples/hello-world.cx | grep -qx "Hello World!"
       - name: write the release notes
         run: |

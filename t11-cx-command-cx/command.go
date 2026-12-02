@@ -4,7 +4,6 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"runtime/debug"
 	"strings"
 
 	cc "github.com/0magnet/coloredcobra"
@@ -12,13 +11,10 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
 	"github.com/skycoin/skycoin-cx/t10-cx-compiler-embedding"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
 )
-
-// commandModulePath is the module whose version the help banner shows, also
-// when another program, such as skywire, links the cx command tree.
-const commandModulePath = "github.com/skycoin/skycoin-cx"
 
 // RootCommand returns the cx command tree, for another program to add under
 // its own root. The commands parse their own arguments, so every flag
@@ -214,34 +210,14 @@ func commandFlagsFromGo(goFlags *flag.FlagSet, aliases map[string]string) *pflag
 	return helpFlags
 }
 
-// commandVersionLine returns the version of cx, the Go version and the build
+// commandVersionLine returns the version of cx, the Go version and the commit
 // time, from runtime/debug.BuildInfo, as the skywire and skycoin help shows.
 func commandVersionLine() string {
-	version, goVersion, date := "", "", ""
-	if buildRecord, found := debug.ReadBuildInfo(); found {
-		goVersion = buildRecord.GoVersion
-		if buildRecord.Main.Path == commandModulePath {
-			version = buildRecord.Main.Version
-			for _, setting := range buildRecord.Settings {
-				if setting.Key == "vcs.time" {
-					date = setting.Value
-				}
-			}
-		}
-		for _, dependency := range buildRecord.Deps {
-			if dependency.Path == commandModulePath {
-				version = dependency.Version
-			}
-		}
-	}
-	if version == "" || version == "(devel)" {
-		version = "v" + strings.TrimPrefix(VERSION, "v")
-	}
-	line := version
-	if goVersion != "" {
+	line := buildversion.Version()
+	if goVersion := buildversion.GoVersion(); goVersion != "" {
 		line += " built with " + goVersion
-		if date != "" {
-			line += " on " + date
+		if commitTime := buildversion.CommitTime(); commitTime != "" {
+			line += " on " + commitTime
 		}
 	}
 	return line

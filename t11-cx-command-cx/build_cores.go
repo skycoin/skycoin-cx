@@ -9,23 +9,19 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"runtime/debug"
 	"strings"
 
 	"github.com/spf13/cobra"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-digest"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-corearchive"
 )
 
 // coresCommand is the first argument of cx that builds the cx build cores
 // into the user cache, see "cx cores" in README.md (decision D233).
 const coresCommand = "cores"
-
-// coresModulePath is the module of cx and of the cores, which cx cores
-// downloads at the version cx was built from.
-const coresModulePath = "github.com/skycoin/skycoin-cx"
 
 // coresCacheName is the directory of the cores under the user cache
 // directory of cx.
@@ -46,29 +42,6 @@ type coresSources struct {
 	coresSourcesArchive             []byte
 	coresSourcesCacheDirectory      string
 	coresSourcesVersion             string
-}
-
-// moduleVersion returns the version of the cx module this binary was built
-// from: the main module for cx itself, or the dependency when another
-// program links cx. It is "" when the build has no module information.
-func moduleVersion() string {
-	build, found := debug.ReadBuildInfo()
-	if !found {
-		return ""
-	}
-	if build.Main.Path == coresModulePath {
-		return build.Main.Version
-	}
-	for _, dependency := range build.Deps {
-		if dependency.Path != coresModulePath {
-			continue
-		}
-		if dependency.Replace != nil {
-			return dependency.Replace.Version
-		}
-		return dependency.Version
-	}
-	return ""
 }
 
 // moduleVersionDevel reports whether version names no source that go can
@@ -110,7 +83,7 @@ func buildCorePath(path string, libraries []string) (string, string) {
 	if path != "" {
 		return buildCoreGiven(path, libraries)
 	}
-	sources := coresSources{coresSourcesArchive: buildCoresArchive, coresSourcesVersion: moduleVersion()}
+	sources := coresSources{coresSourcesArchive: buildCoresArchive, coresSourcesVersion: buildversion.ModuleVersion()}
 	if executable, err := os.Executable(); err == nil {
 		sources.coresSourcesExecutableDirectory = filepath.Dir(executable)
 	}
@@ -251,7 +224,7 @@ func coresRun(cores *cobra.Command, args []string) int {
 		fmt.Println("cx cores: this cx carries its cores, cx build unpacks them, nothing to do")
 		return valuetypes.CXSuccess
 	}
-	version := moduleVersion()
+	version := buildversion.ModuleVersion()
 	if moduleVersionDevel(version) {
 		return coresFail(fmt.Sprintf("this cx was built from a checkout (version %q), which go cannot download, run make build in the checkout, which puts the cores next to cx", version))
 	}
@@ -267,7 +240,7 @@ func coresRun(cores *cobra.Command, args []string) int {
 	if err != nil {
 		return coresFail(err.Error())
 	}
-	fmt.Printf("cx cores: %d cores of %s %s in %s\n", len(corearchive.LibrarySets), coresModulePath, version, directory)
+	fmt.Printf("cx cores: %d cores of %s %s in %s\n", len(corearchive.LibrarySets), buildversion.ModulePath, version, directory)
 	return valuetypes.CXSuccess
 }
 
@@ -285,20 +258,20 @@ func coresBuild(goTool string, version string, cache string) (directory string, 
 	defer func() { err = errors.Join(err, os.RemoveAll(scratch)) }()
 	environment := append(os.Environ(), "GOWORK=off", "GOFLAGS=", "CGO_ENABLED=0", "GOOS="+runtime.GOOS, "GOARCH="+runtime.GOARCH)
 
-	fmt.Fprintf(os.Stderr, "cx cores: go mod download %s@%s\n", coresModulePath, version)
-	download := exec.Command(goTool, "mod", "download", coresModulePath+"@"+version)
+	fmt.Fprintf(os.Stderr, "cx cores: go mod download %s@%s\n", buildversion.ModulePath, version)
+	download := exec.Command(goTool, "mod", "download", buildversion.ModulePath+"@"+version)
 	download.Dir, download.Env, download.Stdout, download.Stderr = scratch, environment, os.Stderr, os.Stderr
 	if err := download.Run(); err != nil {
-		return "", fmt.Errorf("go mod download %s@%s: %v", coresModulePath, version, err)
+		return "", fmt.Errorf("go mod download %s@%s: %v", buildversion.ModulePath, version, err)
 	}
 	// encoding/json is not used outside the t0 tools (skycoin-cx#509), so the
 	// module directory comes from go list instead of go mod download -json.
-	list := exec.Command(goTool, "list", "-m", "-f", "{{.Dir}}", coresModulePath+"@"+version)
+	list := exec.Command(goTool, "list", "-m", "-f", "{{.Dir}}", buildversion.ModulePath+"@"+version)
 	list.Dir, list.Env, list.Stderr = scratch, environment, os.Stderr
 	listed, err := list.Output()
 	moduleDirectory := strings.TrimSpace(string(listed))
 	if err != nil || moduleDirectory == "" {
-		return "", fmt.Errorf("go list -m %s@%s gave no module directory: %v", coresModulePath, version, err)
+		return "", fmt.Errorf("go list -m %s@%s gave no module directory: %v", buildversion.ModulePath, version, err)
 	}
 
 	cores := map[string][]byte{}

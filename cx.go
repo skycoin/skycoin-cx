@@ -7,12 +7,6 @@ package main
 
 import cx "github.com/skycoin/skycoin-cx/t11-cx-command-cx"
 
-// VERSION is set at release with -ldflags "-X main.VERSION=...".
-var VERSION string
-
 func main() {
-	if VERSION != "" {
-		cx.VERSION = VERSION
-	}
 	cx.Main()
 }

@@ -113,3 +113,8 @@ jobs:
       - run: make run-mcu MCU_TARGET=cortex-m-qemu
       - run: make build-mcu MCU_TARGET=pico
       - run: make build-tinygo build-wasm-tinygo
+      - name: run the TinyGo cx, its version comes from the build info TinyGo stamps
+        run: |
+          ./bin/cx-tinygo --version
+          ./bin/cx-tinygo --help
+          ./bin/cx-tinygo tests/examples/hello-world.cx | grep -qx "Hello World!"
