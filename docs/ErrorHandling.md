@@ -122,7 +122,7 @@ Only a binary's `main` turns a class A error into an exit code.
 
 ## Error records today
 
-Four error records exist.
+Five error records exist.
 
 - `FileError` in `t1-cx-runtime-sandbox/file_error.go` is the class A struct for file
   calls. Its failure codes are `FileErrorCodeNotFound` (1001) to
@@ -223,6 +223,14 @@ Four error records exist.
   failed lookup in a table of the program, a `CXProgramLookupErrorCode` from
   8001 and the index. The program getters return it or panic with it, and its
   `Error` method builds the text only when it is printed (#412).
+- `Refusal` in `t5-cx-runtime-chain/refusal.go` is a chain spec, state, call
+  or log entry that a node refuses, a `RefusalCode` and a message. A peer
+  can send any of them, so they are returned and never panic. The codes
+  are `RefusalCodeSpec` (2001) to `RefusalCodeRecursion` (2008), and 2009
+  `RefusalCodeCallNotListed` is a call to a function that the `[calls]`
+  section of the chain spec does not list. They sit in the block planned
+  for paths, which moves when `PathError` is added. The table of every
+  code is in docs/Chain.md.
 
 The two records are described in [CX programs](#cx-programs) below.
 
