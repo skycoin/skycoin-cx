@@ -27,6 +27,11 @@ var opcodeLibraryOperations = [...]int{
 	OpcodeFileClose - OpcodeLibraryFirst:              opcodetable.OpcodeFileClose,
 	OpcodeFileSeek - OpcodeLibraryFirst:               opcodetable.OpcodeFileSeek,
 	OpcodeFileSync - OpcodeLibraryFirst:               opcodetable.OpcodeFileSync,
+	OpcodeFileCreate - OpcodeLibraryFirst:             opcodetable.OpcodeFileCreate,
+	OpcodeFileReadAllText - OpcodeLibraryFirst:        opcodetable.OpcodeFileReadAllText,
+	OpcodeFileWriteStr - OpcodeLibraryFirst:           opcodetable.OpcodeFileWriteStr,
+	OpcodeFileWriteUI8Slice - OpcodeLibraryFirst:      opcodetable.OpcodeFileWriteUI8Slice,
+	OpcodeFileRemove - OpcodeLibraryFirst:             opcodetable.OpcodeFileRemove,
 	OpcodeTerminalArgCount - OpcodeLibraryFirst:       opcodetable.OpcodeTerminalArgCount,
 	OpcodeTerminalArgRead - OpcodeLibraryFirst:        opcodetable.OpcodeTerminalArgRead,
 	OpcodeTerminalInputLineRead - OpcodeLibraryFirst:  opcodetable.OpcodeTerminalInputLineRead,
@@ -96,4 +101,10 @@ func ImageCompilerEnabled(image *Image) bool {
 		}
 	}
 	return false
+}
+
+// OpcodeLibraryAllocates reports whether the library opcode op writes a new
+// str to the heap, so its image needs a heap and OpcodeHeapCollect follows.
+func OpcodeLibraryAllocates(op Opcode) bool {
+	return op == OpcodeFileReadAllText || op == OpcodeOsprocRun
 }

@@ -169,43 +169,65 @@ func (machine *Machine) sliceCapacityGrow(capacity valuetypes.Pointer, length va
 // new object of twice the capacity, which gets the old elements.
 func (machine *Machine) sliceAppend(in *ir.Instr, a uint32, b uint32, c uint32) Stop {
 	mem := machine.MachineMemory
+	output, stop := machine.sliceAppendBytes(rPointer(mem, a), in.InstrN, in.InstrM, mem[b:b+in.InstrM*in.InstrN])
+	if stop != stopSlow {
+		return stop
+	}
+	wPointer(mem, c, output)
+	return stopSlow
+}
+
+// sliceAppendBytes appends count elements of elementSize bytes to the slice
+// object input and returns the object of the result, as
+// sliceAppend does.
+func (machine *Machine) sliceAppendBytes(input uint64, elementSize uint32, count uint32, elements []byte) (uint32, Stop) {
+	mem := machine.MachineMemory
 	const header = uint32(valuetypes.ObjectHeaderSize)
-	elementSize := valuetypes.Pointer(in.InstrN)
-	input := rPointer(mem, a)
 	inputLength, valid := machine.sliceLength(input)
 	if !valid {
-		return machine.slowStop(StopAddressInvalid)
+		return 0, machine.slowStop(StopAddressInvalid)
 	}
 	var capacity valuetypes.Pointer
 	if input != 0 && input != uint64(valuetypes.InvalidPointer) {
 		capacity = valuetypes.Pointer(rPointer(mem, uint32(input)+header))
 	}
-	length := valuetypes.Pointer(inputLength) + valuetypes.Pointer(in.InstrM)
+	length := valuetypes.Pointer(inputLength) + valuetypes.Pointer(count)
 	output := uint32(input)
 	if length > capacity {
-		grown, fits := machine.sliceCapacityGrow(capacity, length, elementSize)
+		grown, fits := machine.sliceCapacityGrow(capacity, length, valuetypes.Pointer(elementSize))
 		if !fits {
-			return machine.slowStop(StopHeapExhausted)
+			return 0, machine.slowStop(StopHeapExhausted)
 		}
-		size := valuetypes.ObjectHeaderSize + opcodetable.SliceHeaderSize + grown*elementSize
+		size := valuetypes.ObjectHeaderSize + opcodetable.SliceHeaderSize + grown*valuetypes.Pointer(elementSize)
 		object, allocated := machine.heapAllocate(size, 0)
 		if !allocated {
-			return machine.slowStop(StopHeapExhausted)
+			return 0, machine.slowStop(StopHeapExhausted)
 		}
 		valuetypes.ObjectSizeWrite(mem, valuetypes.Pointer(object), size)
 		wPointer(mem, object+header, uint32(grown))
 		output = object
 	}
 	wPointer(mem, output+header+machinePointerSize, uint32(length))
-	elements := output + header + uint32(opcodetable.SliceHeaderSize)
+	at := output + header + uint32(opcodetable.SliceHeaderSize)
 	if uint64(output) != input && inputLength > 0 {
 		from := uint32(input) + header + uint32(opcodetable.SliceHeaderSize)
-		copy(mem[elements:elements+uint32(inputLength)*in.InstrN], mem[from:])
+		copy(mem[at:at+uint32(inputLength)*elementSize], mem[from:])
 	}
-	at := elements + uint32(inputLength)*in.InstrN
-	copy(mem[at:at+in.InstrM*in.InstrN], mem[b:b+in.InstrM*in.InstrN])
-	wPointer(mem, c, output)
-	return stopSlow
+	at += uint32(inputLength) * elementSize
+	copy(mem[at:at+uint32(len(elements))], elements)
+	return output, stopSlow
+}
+
+// strAllocate writes a new str object holding text, as StrAllocate.
+func (machine *Machine) strAllocate(text []byte) (uint32, Stop) {
+	size := valuetypes.ObjectHeaderSize + valuetypes.IntToPtrCast(len(text))
+	object, allocated := machine.heapAllocate(size, 0)
+	if !allocated {
+		return 0, machine.slowStop(StopHeapExhausted)
+	}
+	valuetypes.ObjectSizeWrite(machine.MachineMemory, valuetypes.Pointer(object), size)
+	copy(machine.MachineMemory[object+uint32(valuetypes.ObjectHeaderSize):object+uint32(size)], text)
+	return object, stopSlow
 }
 
 // escapedAllocate runs OpcodeHeapEscapedAllocate as EscapedAllocate: a new

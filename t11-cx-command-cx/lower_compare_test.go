@@ -273,6 +273,10 @@ func lowerComparePrograms(t *testing.T) []string {
 			if err != nil {
 				return err
 			}
+			if source, err := os.ReadFile(path); err == nil && lowerCompareClock.Match(source) {
+				// The memory holds a different time on each loop.
+				return nil
+			}
 			programs = append(programs, filepath.ToSlash(name))
 		}
 		return nil
@@ -298,6 +302,10 @@ func lowerComparePrograms(t *testing.T) []string {
 	}
 	return programs
 }
+
+// lowerCompareClock finds a program that reads the clock, as the clock
+// pattern of executionRecordSourcePatterns does.
+var lowerCompareClock = regexp.MustCompile(`\btime\.(Unix|Now)`)
 
 // lowerCompareTop formats the n largest counts.
 func lowerCompareTop(counts map[string]int, n int) string {

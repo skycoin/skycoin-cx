@@ -1,0 +1,50 @@
+// The host calls of the agents on vm: os.Args, the clock, os.Create,
+// os.WriteStr, os.WriteUI8Slice, os.ReadAllText, osproc.Run and os.Exit.
+
+package main
+
+import "sys/os"
+import "sys/osproc"
+import "sys/string"
+import "sys/time"
+
+func main() { global os.Args
+	i32.print(len(os.Args))
+	var start i64 = time.UnixNano()
+	test(start > 0L, true, "the clock reads a time")
+	test(time.UnixMilli() >= start / 1000000L, true, "milliseconds follow nanoseconds")
+
+	var handle i32 = os.Create("test-vm-host.tmp")
+	test(handle >= 0, true, "create a file")
+	test(os.WriteStr(handle, "abc"), true, "write a str")
+	test(os.WriteUI8Slice(handle, string.BytesOfString("xyz")), true, "write bytes")
+	var none []ui8
+	test(os.WriteUI8Slice(handle, none), false, "an empty slice writes nothing")
+	test(os.Close(handle), true, "close the file")
+
+	var text str
+	var ok bool
+	text, ok = os.ReadAllText("test-vm-host.tmp")
+	test(ok, true, "read the file back")
+	test(string.ByteLength(text), 14, "a length of 8 bytes, the str and the bytes")
+	test(string.SubstringByByteRange(text, 8, 14), "abcxyz", "the bytes after the length")
+	text, ok = os.ReadAllText("test-vm-host-missing.tmp")
+	test(ok, false, "a missing file")
+	test(string.ByteLength(text), 14, "a failed read leaves the str as it was")
+	text, ok = os.ReadAllText("../README.md")
+	test(ok, false, "a path outside the sandbox")
+	test(os.Remove("test-vm-host.tmp"), true, "remove the file")
+
+	var runError i32
+	var exitCode i32
+	var output str
+	runError, exitCode, output = osproc.Run("", 1024, 2000, "")
+	test(runError, 1, "an empty command")
+	test(string.ByteLength(output), 0, "an empty command has no output")
+	runError, exitCode, output = osproc.Run("'unterminated", 1024, 2000, "")
+	test(runError, 3, "an unterminated quote does not start")
+
+	string.PrintLine("before exit")
+	os.Exit(3)
+	string.PrintLine("after exit")
+}

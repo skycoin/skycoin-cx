@@ -991,6 +991,8 @@ func (harness executionRecordHarness) native(dir string, index int, name string,
 		return executionRecordFormOutcome{note: "uses the compiler library, which has no native form"}
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmHeapRefusal)):
 		return executionRecordFormOutcome{note: "uses the heap or a str operation, which have no native form yet"}
+	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmHostRefusal)):
+		return executionRecordFormOutcome{note: "reads the clock or calls os.Exit, which have no native form yet"}
 	case build.exitCode != valuetypes.CXSuccess:
 		return executionRecordFormOutcome{run: build, applicable: true, note: "cx build --target=llvm failed"}
 	}

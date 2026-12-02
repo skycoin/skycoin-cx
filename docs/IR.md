@@ -1043,6 +1043,31 @@ executor tells the str operations apart by image opcode, never by a name.
   `--target=llvm` refuse it, and `--target=llvm` refuses the other str
   opcodes, which have no native form yet.
 
+### Host calls
+
+The calls the micro agents make to the host run on vm on the slow path.
+Each is its own image opcode, and the fast loop does not change.
+
+* `time.UnixNano` and `time.UnixMilli` are `OpcodeTimeUnixNano` and
+  `OpcodeTimeUnixMilli`, which read the host clock as the old loop does.
+  `os.Exit` is `OpcodeOsExit`, which stops with `StopProgramExit`. The host
+  writes the output and ends the run with its code, also from `*init`.
+  These three are the host opcodes, `ir.OpcodeHost`, and
+  `cx build --target=llvm` refuses them.
+* `os.Create`, `os.ReadAllText`, `os.WriteStr`, `os.WriteUI8Slice` and
+  `os.Remove` are library opcodes on the block at sp. They clean the path
+  as the old loop does and run a host command on `MachineHostProvider`.
+  `OpcodeFileReadAllText` writes its str to the heap. A failed read leaves
+  the str output as it was, because the lowering copies the value of the
+  variable into the block before the call.
+* `osproc.Run`, called through `LibraryCall`, is `OpcodeOsprocRun`.
+  `MachineProgramRun` runs it, which the host sets from
+  `CXProgram.ProgramOsprocRun`, the function the old loop runs. It has no
+  language opcode of its own, so an image file or a cxir run refuses it.
+* `os.Args` is filled by `Machine.ArgumentsWrite` after `*init` and before
+  `main`, as `osArgsWrite` fills it, when the image has a heap. An image
+  without one never reads it.
+
 ### Constant size
 
 Every record the vm reads while it runs has a size fixed before the run

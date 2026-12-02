@@ -74,8 +74,16 @@ func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.Failure) string
 // prgrm, writing to os.Stdout. It returns the exit code: CXSuccess,
 // CXAssert after a failed test, or the code of a runtime error, which it
 // prints like printer.RuntimeErrorPrint.
-func ExecutorVmRun(prgrm *ast.CXProgram, image *ir.Image) int32 {
+// cxArgs become os.Args before main, as on the old loop.
+func ExecutorVmRun(prgrm *ast.CXProgram, image *ir.Image, cxArgs []string) int32 {
 	machine := vm.MachineNew(image, ExecutorOutputSize)
+	if image.ImageHeapSize != 0 {
+		// os.Args lives on the heap, so only an image with one reads it.
+		machine.MachineArgumentsAddress = lower.OsArgsAddress(prgrm)
+		for _, argument := range cxArgs {
+			machine.MachineArguments = append(machine.MachineArguments, []byte(argument))
+		}
+	}
 	if ir.ImageCompilerEnabled(image) {
 		machine.MachineCompiler = compileropcodes.VmOpcodeRun
 	}
@@ -88,6 +96,9 @@ func ExecutorVmRunMachine(prgrm *ast.CXProgram, machine *vm.Machine) int32 {
 	image := machine.MachineImage
 	machine.Reset()
 	machine.MachineHostProvider = prgrm.ProgramHostProviderOf()
+	if machine.MachineProgramRun == nil {
+		machine.MachineProgramRun = prgrm.ProgramOsprocRun
+	}
 	if image.ImageHeapSize != 0 && machine.MachineHeapCollector == nil {
 		heapStart := ir.ImageDataEnd(image)
 		ast.GarbageCollectorRootsPrepare(prgrm, valuetypes.Pointer(image.ImageHeapSize), valuetypes.Pointer(heapStart+image.ImageHeapSize))
@@ -96,12 +107,16 @@ func ExecutorVmRunMachine(prgrm *ast.CXProgram, machine *vm.Machine) int32 {
 	writer := executorWriter(image.ImageOutputMode)
 	framePointer := uint32(0)
 	if image.ImageEntryInit != ir.ImageFuncNone {
-		if code := executorVmRunEntry(prgrm, machine, writer, image.ImageEntryInit, 0); code != valuetypes.CXSuccess {
+		if code, ended := executorVmRunEntry(prgrm, machine, writer, image.ImageEntryInit, 0); ended || code != valuetypes.CXSuccess {
 			return code
 		}
 		framePointer = image.ImageFuncs[image.ImageEntryInit].FuncFrameSize
 	}
-	if code := executorVmRunEntry(prgrm, machine, writer, image.ImageEntryMain, framePointer); code != valuetypes.CXSuccess {
+	if stop := machine.ArgumentsWrite(); stop != vm.StopReturn {
+		printer.VmErrorPrint(prgrm, machine, stop)
+		return vm.StopExitCodes[stop]
+	}
+	if code, ended := executorVmRunEntry(prgrm, machine, writer, image.ImageEntryMain, framePointer); ended || code != valuetypes.CXSuccess {
 		return code
 	}
 	if machine.MachineTestFailures > 0 {
@@ -132,8 +147,9 @@ func executorHeapCollector(prgrm *ast.CXProgram) vm.HeapCollector {
 
 // executorVmRunEntry runs one entry function, serving the resumable stops.
 // A full output is handed to writer, and every other stop waits until the
-// output is written, so an error or a failed test prints after it.
-func executorVmRunEntry(prgrm *ast.CXProgram, machine *vm.Machine, writer *output.Writer, entry uint32, framePointer uint32) int32 {
+// output is written, so an error or a failed test prints after it. ended is
+// an os.Exit, which ends the run with its code.
+func executorVmRunEntry(prgrm *ast.CXProgram, machine *vm.Machine, writer *output.Writer, entry uint32, framePointer uint32) (code int32, ended bool) {
 	stop, _ := machine.Run(entry, framePointer)
 	for {
 		if stop == vm.StopOutputFull {
@@ -144,12 +160,14 @@ func executorVmRunEntry(prgrm *ast.CXProgram, machine *vm.Machine, writer *outpu
 		machine.MachineOutput = machine.MachineOutput[:0]
 		switch {
 		case stop == vm.StopReturn:
-			return valuetypes.CXSuccess
+			return valuetypes.CXSuccess, false
+		case stop == vm.StopProgramExit:
+			return machine.MachineExitCode, true
 		case stop == vm.StopTestFailed:
 			printer.VmTestFailurePrint(machine)
 		case !vm.Resumable(stop):
 			printer.VmErrorPrint(prgrm, machine, stop)
-			return vm.StopExitCodes[stop]
+			return vm.StopExitCodes[stop], false
 		}
 		stop, _ = machine.Resume()
 	}
@@ -212,7 +230,7 @@ func ExecutorRun(prgrm *ast.CXProgram, executor string, cxArgs []string) int32 {
 		image, _, outside := ExecutorLower(prgrm)
 		switch {
 		case outside == "":
-			return ExecutorVmRun(prgrm, &image)
+			return ExecutorVmRun(prgrm, &image, cxArgs)
 		case executor == ExecutorVm:
 			fmt.Fprintf(os.Stderr, "cannot run on vm: %s\n", outside)
 			return valuetypes.CXRuntimeNotImplemented

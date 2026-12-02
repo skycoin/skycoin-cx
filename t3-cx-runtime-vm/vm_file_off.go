@@ -15,4 +15,6 @@ func machineHostProviderDefault() hostcommand.Provider {
 
 // fileOpcodeRun does nothing in a build without the file library, which
 // refuses a program that uses it before it runs (decision D119).
-func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32) {}
+func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32) Stop {
+	return stopSlow
+}

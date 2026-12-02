@@ -63,6 +63,9 @@ const (
 	// string.ParseDecimalI64 or string.ParseFloatF64 cannot parse, the
 	// runtime error the old loop raises with the code CXRuntimeError.
 	StopStrParseInvalid
+	// StopProgramExit is os.Exit. MachineExitCode holds its code, which the host
+	// exits with once the output is written.
+	StopProgramExit
 	// StopCount is one past the last Stop.
 	StopCount
 )
@@ -89,6 +92,7 @@ var StopExitCodes = [StopCount]int32{
 	StopNetReplayRecordMismatch:  valuetypes.CXRuntimeError,
 	StopHeapExhausted:            valuetypes.CXRuntimeHeapExhaustedError,
 	StopStrParseInvalid:          valuetypes.CXRuntimeError,
+	StopProgramExit:              valuetypes.CXSuccess,
 }
 
 // StopMessages is what vm prints after the error string for each error
@@ -177,7 +181,26 @@ type Machine struct {
 	MachineHeapPressureLimit valuetypes.Pointer
 	MachineHeapRequest       uint64
 	MachineHeapCollector     HeapCollector
+	// MachineExitCode is the code of the os.Exit that stopped the run with
+	// StopProgramExit.
+	MachineExitCode int32
+	// MachineArguments are the program arguments os.Args gets before main, at
+	// MachineArgumentsAddress, 0 for a program without os.Args. See
+	// ArgumentsWrite.
+	MachineArguments        [][]byte
+	MachineArgumentsAddress uint32
+	// MachineProgramRun runs osproc.Run for OpcodeOsprocRun, set by the host,
+	// nil where the osproc library is not linked.
+	MachineProgramRun ProgramRunner
+	// machinePath holds the cleaned path of a file opcode.
+	machinePath []byte
+	// machineWriteLength holds the length os.WriteStr writes before the bytes.
+	machineWriteLength [8]byte
 }
+
+// ProgramRunner runs command in directory as osproc.Run does and returns its
+// run error, exit code and output, valid until the next call.
+type ProgramRunner func(command []byte, maxSize int32, timeoutMs int32, directory []byte) (runError int32, exitCode int32, output []byte)
 
 // CompilerOpcodeRunner runs the sys/compiler opcode op on the block at
 // offset of memory, decision D152. table is the address of the type table

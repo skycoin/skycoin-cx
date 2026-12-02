@@ -58,7 +58,7 @@ func TestHeapStartsAtDataEndWithoutData(t *testing.T) {
 		t.Fatalf("the program stays on the old loop: %s", outside)
 	}
 	var code int32
-	out = lowerCompareCaptureStdout(t, func() { code = core.ExecutorVmRun(prgrm, &image) })
+	out = lowerCompareCaptureStdout(t, func() { code = core.ExecutorVmRun(prgrm, &image, nil) })
 	if code != valuetypes.CXSuccess || string(out) != heapStartsAtNoDataOutput {
 		t.Errorf("vm exited %d and printed %q, want %q", code, out, heapStartsAtNoDataOutput)
 	}

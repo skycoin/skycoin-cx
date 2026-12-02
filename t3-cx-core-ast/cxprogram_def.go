@@ -72,6 +72,9 @@ type CXProgram struct {
 	// before the run, such as a recorder, see docs/Sandbox.md. Nil runs the
 	// file commands on ProgramFileSystem, see ProgramHostProviderOf.
 	ProgramHostProvider hostcommand.Provider
+	// ProgramOsprocRun runs osproc.Run for vm, set by the osproc library when it
+	// links, see fileopcodes.OsprocRunBytes. Nil in a build without it.
+	ProgramOsprocRun func(command []byte, maxSize int32, timeoutMs int32, directory []byte) (runError int32, exitCode int32, output []byte)
 	// programFileProvider is the provider ProgramHostProviderOf gives when
 	// ProgramHostProvider is nil.
 	programFileProvider fileprovider.FileSystemProvider

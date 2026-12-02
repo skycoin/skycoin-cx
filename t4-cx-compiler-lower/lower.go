@@ -70,9 +70,6 @@ const (
 	// ReasonOperationRefused is a program that uses a library opcode its run
 	// does not enable, FailureOpcode names it. Nothing is lowered (D119).
 	ReasonOperationRefused
-	// ReasonOperandOsArgs is a read of os.Args, which the old loop fills from the
-	// arguments of the run before main and vm does not.
-	ReasonOperandOsArgs
 	// ReasonCount is one past the last reason.
 	ReasonCount
 )
@@ -95,7 +92,6 @@ var ReasonNames = [ReasonCount]string{
 	ReasonOperandOutsideFrame:          "operand outside frame",
 	ReasonLibraryFunctionOutsideSubset: "library function outside subset",
 	ReasonOperationRefused:             "operation not enabled",
-	ReasonOperandOsArgs:                "operand os.Args",
 }
 
 // Failure is one function that did not lower. FailureExpression indexes its
@@ -153,6 +149,7 @@ type state struct {
 	stateSliceOfStr       int
 	stateI32Str           int
 	stateI64Str           int
+	stateOsprocRun        int
 	stateHandOff          bool
 	stateImage            ir.Image
 	stateFiles            map[ast.SourceFileGid]uint32
@@ -168,8 +165,6 @@ type state struct {
 	// uses the heap. stateHeapUsed is set when one does.
 	stateHeapSize uint32
 	stateHeapUsed bool
-	// stateOsArgs is the address of the global os.Args, 0 without one.
-	stateOsArgs uint32
 }
 
 // jumpFixup is a jump target still in expression indexes.
@@ -224,7 +219,9 @@ func programLower(prgrm *ast.CXProgram, heapSize uint32) (ir.Image, []Failure, i
 	s.stateSliceOfStr = opcodeNumber("string.BytesOfString")
 	s.stateI32Str = opcodeNumber("i32.str")
 	s.stateI64Str = opcodeNumber("i64.str")
-	s.stateOsArgs = osArgsAddress(prgrm)
+	if row, found := opcodetable.LibraryFunctionLiveByName(opcodetable.LibraryNumberOsproc, "osproc.Run"); found {
+		s.stateOsprocRun = row.Number
+	}
 
 	image := &s.stateImage
 	image.ImageStackSize = s.stateStackSize
@@ -520,9 +517,13 @@ func (s *state) builtIn(code []ir.Instr, line int, cxAtomicOp *ast.CXAtomicOpera
 		code, reason := s.sliceAppend(code, inputs, outputs)
 		return code, noFixup, false, reason, 0
 	case opcodetable.OpLibraryCall:
-		// osproc.Run of the osproc library, the one function still called
-		// through LibraryCall, takes and returns a str and never lowers.
-		return code, noFixup, false, ReasonLibraryFunctionOutsideSubset, 0
+		// osproc.Run, the one function still called through LibraryCall, runs
+		// on the host through MachineProgramRun.
+		if operator.LibraryNumber != opcodetable.LibraryNumberOsproc || operator.LibraryFunctionNumber != s.stateOsprocRun || !s.stateProgram.ProgramLibrariesEnabled[opcodetable.LibraryNumberOsproc] {
+			return code, noFixup, false, ReasonLibraryFunctionOutsideSubset, 0
+		}
+		code, reason := s.libraryCall(code, cxAtomicOp, operator, ir.Instr{InstrOpcode: ir.OpcodeOsprocRun})
+		return code, noFixup, false, reason, 0
 	}
 	if libraryOpcode := libraryOpcodeOf(opcode); libraryOpcode != ir.OpcodeInvalid {
 		call, reason := s.reflectCall(ir.Instr{InstrOpcode: libraryOpcode}, inputs)
@@ -1034,9 +1035,6 @@ func (s *state) placeBase(code []ir.Instr, offset valuetypes.Pointer, size uint3
 		return code, p, reason
 	}
 	base := pointerToUint32(offset)
-	if base == s.stateOsArgs && base != 0 {
-		return code, place{}, ReasonOperandOsArgs
-	}
 	return code, place{placeOffset: base, placeFrame: base < s.stateStackSize, placeSize: size}, ReasonNone
 }
 
@@ -1381,8 +1379,22 @@ func (s *state) libraryCall(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator, c
 		operandSet(&in, 0, value)
 		code = append(code, in)
 	}
+	if call.InstrOpcode == ir.OpcodeFileReadAllText && len(outputs) > 0 {
+		// A failed read leaves the str output as it was, so it goes in first.
+		var value operand
+		if code, value, reason = s.read(code, outputs[0]); reason != ReasonNone {
+			return code, reason
+		}
+		in := ir.Instr{InstrOpcode: ir.OpcodeCallArg, InstrC: outputSlots[0].SlotOffset, InstrN: value.operandSize}
+		operandSet(&in, 0, value)
+		code = append(code, in)
+	}
 	code = append(code, call)
-	return s.callResults(code, outputs, outputSlots[:len(outputs)])
+	if code, reason = s.callResults(code, outputs, outputSlots[:len(outputs)]); reason != ReasonNone || !ir.OpcodeLibraryAllocates(call.InstrOpcode) {
+		return code, reason
+	}
+	s.stateHeapUsed = true
+	return append(code, ir.Instr{InstrOpcode: ir.OpcodeHeapCollect}), ReasonNone
 }
 
 // opcodePrints reports whether the built-in opcode prints, printf,
@@ -1403,9 +1415,10 @@ func (s *state) opcodePrints(opcode int) bool {
 	return false
 }
 
-// osArgsAddress returns the address of the global os.Args, which osArgsWrite
-// fills before main runs on the old loop, or 0 when os is not imported.
-func osArgsAddress(prgrm *ast.CXProgram) uint32 {
+// OsArgsAddress returns the address of the global os.Args, which osArgsWrite
+// fills before main runs on the old loop and vm.ArgumentsWrite on vm, or 0
+// when os is not imported.
+func OsArgsAddress(prgrm *ast.CXProgram) uint32 {
 	packageIndex, imported := prgrm.Packages[prgrm.CxIrState.CxIrStateNameOs]
 	if !imported {
 		return 0

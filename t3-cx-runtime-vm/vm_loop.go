@@ -837,6 +837,11 @@ func (machine *Machine) slow() Stop {
 		wI32(mem, c, int32(bytes.Index(str, substr)))
 	case ir.OpcodeStrParseI32, ir.OpcodeStrParseI64, ir.OpcodeStrParseF64:
 		return machine.strParse(in.InstrOpcode, a, c)
+	case ir.OpcodeTimeUnixNano, ir.OpcodeTimeUnixMilli:
+		machine.timeRead(in.InstrOpcode, c)
+	case ir.OpcodeOsExit:
+		machine.MachineExitCode = rI32(mem, a)
+		return machine.slowStop(StopProgramExit)
 	case ir.OpcodeStrConcatenation:
 		return machine.strConcatenate(a, b, c)
 	case ir.OpcodeSliceOfStr:
@@ -896,8 +901,10 @@ func (machine *Machine) slow() Stop {
 		if !netOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer) {
 			return machine.slowStop(StopNetReplayRecordMismatch)
 		}
-	case ir.OpcodeFileClose, ir.OpcodeFileSeek, ir.OpcodeFileSync:
-		machine.fileOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer)
+	case ir.OpcodeFileClose, ir.OpcodeFileSeek, ir.OpcodeFileSync, ir.OpcodeFileCreate, ir.OpcodeFileReadAllText, ir.OpcodeFileWriteStr, ir.OpcodeFileWriteUI8Slice, ir.OpcodeFileRemove:
+		return machine.fileOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer)
+	case ir.OpcodeOsprocRun:
+		return machine.osprocRun(machine.MachineStackPointer)
 	case ir.OpcodeTerminalInputLineRead:
 		// A prompt printed before the read reaches the terminal first.
 		if len(machine.MachineOutput) > 0 {

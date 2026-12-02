@@ -63,12 +63,12 @@ func coreImageMachineRun(machine *vm.Machine, writer *output.Writer) int32 {
 	image := machine.MachineImage
 	framePointer := uint32(0)
 	if image.ImageEntryInit != ir.ImageFuncNone {
-		if code := coreImageEntryRun(machine, writer, image.ImageEntryInit, 0); code != valuetypes.CXSuccess {
+		if code, ended := coreImageEntryRun(machine, writer, image.ImageEntryInit, 0); ended || code != valuetypes.CXSuccess {
 			return code
 		}
 		framePointer = image.ImageFuncs[image.ImageEntryInit].FuncFrameSize
 	}
-	if code := coreImageEntryRun(machine, writer, image.ImageEntryMain, framePointer); code != valuetypes.CXSuccess {
+	if code, ended := coreImageEntryRun(machine, writer, image.ImageEntryMain, framePointer); ended || code != valuetypes.CXSuccess {
 		return code
 	}
 	if machine.MachineTestFailures > 0 {
@@ -80,8 +80,8 @@ func coreImageMachineRun(machine *vm.Machine, writer *output.Writer) int32 {
 // coreImageEntryRun runs one entry, passing the output to writer at every
 // stop, and waiting until it is written at every stop but a full output.
 // An error prints the line a native program prints, with no call stack,
-// as the image holds no variable values to print.
-func coreImageEntryRun(machine *vm.Machine, writer *output.Writer, entry uint32, framePointer uint32) int32 {
+// as the image holds no variable values to print. ended is an os.Exit.
+func coreImageEntryRun(machine *vm.Machine, writer *output.Writer, entry uint32, framePointer uint32) (code int32, ended bool) {
 	stop, _ := machine.Run(entry, framePointer)
 	for {
 		if stop == vm.StopOutputFull {
@@ -92,12 +92,14 @@ func coreImageEntryRun(machine *vm.Machine, writer *output.Writer, entry uint32,
 		machine.MachineOutput = machine.MachineOutput[:0]
 		switch {
 		case stop == vm.StopReturn:
-			return valuetypes.CXSuccess
+			return valuetypes.CXSuccess, false
+		case stop == vm.StopProgramExit:
+			return machine.MachineExitCode, true
 		case stop == vm.StopTestFailed:
 			coreImageTestFailurePrint(machine)
 		case !vm.Resumable(stop):
 			coreImageErrorPrint(machine, stop)
-			return vm.StopExitCodes[stop]
+			return vm.StopExitCodes[stop], false
 		}
 		stop, _ = machine.Resume()
 	}

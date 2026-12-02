@@ -307,6 +307,16 @@ const (
 	OpcodeStrParseI32
 	OpcodeStrParseI64
 	OpcodeStrParseF64
+	// The host opcodes read the clock of the host or end the run, see docs/IR.md
+	// "Host calls". cx build --target=llvm refuses them.
+	//
+	// OpcodeTimeUnixNano and OpcodeTimeUnixMilli write at C the i64 time of the
+	// host clock, as time.UnixNano and time.UnixMilli.
+	OpcodeTimeUnixNano
+	OpcodeTimeUnixMilli
+	// OpcodeOsExit ends the run with the i32 exit code at A, as os.Exit, once
+	// the output before it is written. It is StopProgramExit.
+	OpcodeOsExit
 
 	// The slice and heap opcodes, see docs/IR.md "Heap". The heap starts at
 	// the end of the data segment, as Heap.StartsAt of the old loop, and an
@@ -406,6 +416,19 @@ const (
 	OpcodeFileClose
 	OpcodeFileSeek
 	OpcodeFileSync
+	// OpcodeFileCreate, OpcodeFileReadAllText, OpcodeFileWriteStr,
+	// OpcodeFileWriteUI8Slice and OpcodeFileRemove are os.Create, os.ReadAllText,
+	// os.WriteStr, os.WriteUI8Slice and os.Remove, host commands on MachineHostProvider after the path
+	// check of the old loop. OpcodeFileReadAllText writes its str to the heap.
+	OpcodeFileCreate
+	OpcodeFileReadAllText
+	OpcodeFileWriteStr
+	OpcodeFileWriteUI8Slice
+	OpcodeFileRemove
+	// OpcodeOsprocRun is osproc.Run, which MachineProgramRun of the host runs.
+	// Its output str goes to the heap. It has no language opcode of its own,
+	// so an image file or a cxir run refuses it.
+	OpcodeOsprocRun
 	// OpcodeTerminalArgCount, OpcodeTerminalArgRead and
 	// OpcodeTerminalInputLineRead read the program arguments and standard
 	// input, decision D142.
@@ -943,6 +966,18 @@ const (
 // OpcodeStr reports whether op is a str opcode that allocates nothing.
 func OpcodeStr(op Opcode) bool {
 	return op >= OpcodeStrFirst && op <= OpcodeStrLast
+}
+
+// OpcodeHostFirst and OpcodeHostLast bound the host opcodes, which have no
+// native form.
+const (
+	OpcodeHostFirst = OpcodeTimeUnixNano
+	OpcodeHostLast  = OpcodeOsExit
+)
+
+// OpcodeHost reports whether op reads the clock of the host or ends the run.
+func OpcodeHost(op Opcode) bool {
+	return op >= OpcodeHostFirst && op <= OpcodeHostLast
 }
 
 // OpcodeHeapFirst and OpcodeHeapLast bound the slice and heap opcodes, which
