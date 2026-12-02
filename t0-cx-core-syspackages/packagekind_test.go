@@ -1,7 +1,6 @@
 package syspackages
 
 import (
-	"bufio"
 	"go/parser"
 	"go/token"
 	"os"
@@ -77,7 +76,10 @@ func packageKindImports(t *testing.T, dir string) []string {
 			t.Fatal(err)
 		}
 		for _, spec := range parsed.Imports {
-			path, _ := strconv.Unquote(spec.Path.Value)
+			path, err := strconv.Unquote(spec.Path.Value)
+			if err != nil {
+				t.Fatal(err)
+			}
 			imports = append(imports, path)
 		}
 	}
@@ -88,20 +90,18 @@ func packageKindImports(t *testing.T, dir string) []string {
 // packageKindAllowlist reads the "directory import reason" lines of
 // packagekind-allowlist.txt.
 func packageKindAllowlist(t *testing.T) map[string]bool {
-	file, err := os.Open("../packagekind-allowlist.txt")
+	allowlist, err := os.ReadFile("../packagekind-allowlist.txt")
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer file.Close()
 	allowed := map[string]bool{}
-	scanner := bufio.NewScanner(file)
-	for scanner.Scan() {
-		fields := strings.Fields(scanner.Text())
+	for _, line := range strings.Split(string(allowlist), "\n") {
+		fields := strings.Fields(line)
 		if len(fields) == 0 || strings.HasPrefix(fields[0], "#") {
 			continue
 		}
 		if len(fields) < 3 {
-			t.Errorf("packagekind-allowlist.txt entry without a reason: %q", scanner.Text())
+			t.Errorf("packagekind-allowlist.txt entry without a reason: %q", line)
 			continue
 		}
 		allowed[fields[0]+" "+fields[1]] = true
