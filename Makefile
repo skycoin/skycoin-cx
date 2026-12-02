@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives release-notes lint vulncheck build-gui build-debug build-wasm test-wasm build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-strhot check-strhot-gui test-gui generate-objmodel generate-gidtags check-gidtags names-csv check build-parser bench-compare clean help
+.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-strhot check-strhot-gui test-gui generate-objmodel generate-gidtags check-gidtags names-csv check build-parser bench-compare clean help
 
 CXEXE := cx
 EXE :=
@@ -43,6 +43,12 @@ VERSION ?=
 RELEASE_DIR ?= bin/release
 RELEASE_PLATFORMS := linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64
 
+# GO_RELEASE_TOOLCHAIN is exactly the Go of the go line of go.mod. The release
+# builds and check-reproducible run with it as GOTOOLCHAIN, so every builder
+# links the same binaries. A toolchain line equal to the go line is what go mod
+# tidy removes, and it would only set the lowest Go anyway.
+GO_RELEASE_TOOLCHAIN := go$(shell awk '/^go / { print $$2 }' go.mod)
+
 # CORE_BUILD is recipe shell that builds every cx build core into $$coredir,
 # with the file suffix $$exe and the go build flags $$goflags.
 CORE_BUILD = for set in $(CORE_LIBRARY_SETS); do \
@@ -60,7 +66,7 @@ release-archives: ## Build the archives of release VERSION (a v tag) for RELEASE
 	@case "$(VERSION)" in v[0-9]*) ;; *) echo "give the tag, as in make release-archives VERSION=v0.9.0"; exit 1 ;; esac
 	rm -rf $(RELEASE_DIR)
 	@set -e; for platform in $(RELEASE_PLATFORMS); do \
-		export GOOS=$${platform%/*} GOARCH=$${platform#*/} CGO_ENABLED=0; \
+		export GOOS=$${platform%/*} GOARCH=$${platform#*/} CGO_ENABLED=0 GOTOOLCHAIN=$(GO_RELEASE_TOOLCHAIN); \
 		exe=; if test $$GOOS = windows; then exe=.exe; fi; \
 		name=cx-$(VERSION)-$$GOOS-$$GOARCH; coredir=$(RELEASE_DIR)/$$name/bin; goflags="-trimpath -ldflags=-s"; \
 		mkdir -p $$coredir; \
@@ -73,6 +79,9 @@ release-archives: ## Build the archives of release VERSION (a v tag) for RELEASE
 		rm -r $(RELEASE_DIR)/$$name; \
 	done
 	cd $(RELEASE_DIR) && sha256sum cx-* > SHA256SUMS && cat SHA256SUMS
+
+check-reproducible: ## Build cx and cx-core for RELEASE_PLATFORMS twice with the release flags and GO_RELEASE_TOOLCHAIN, the second time with an empty build cache, and fail when a binary differs
+	GOTOOLCHAIN=$(GO_RELEASE_TOOLCHAIN) TAGS="$(TAGS)" ./check-reproducible.sh $(RELEASE_PLATFORMS)
 
 release-notes: ## Print the release notes of VERSION, its CHANGELOG.md section or else the Unreleased section
 	@echo "The GUI build of cx (the cxfx tag with sys/gl, sys/glfw and sys/gltext) is not included, since it needs cgo. Build it from source with make build-gui. \`cx build --target=llvm\` needs clang on your machine, see docs/LlvmTarget.md."
