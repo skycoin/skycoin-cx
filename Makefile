@@ -206,7 +206,7 @@ llvm-clang: ## Print the clang that cx build --target=llvm and the native form o
 dependencies: ## Write docs/dependencies.md, one line per module outside the standard library that cx or a tool imports
 	./check-dependencies.sh -w
 
-check-dependencies: ## Check that docs/dependencies.md is up to date and that cx with the netgo tag links no cgo package
+check-dependencies: ## Check the modules, importers, paths and cgo of docs/dependencies.md and that cx links no cgo package
 	./check-dependencies.sh
 
 check-tiers: ## Check that packages only import lower tiers and sit at <dir>/<file>.go

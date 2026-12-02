@@ -1,8 +1,8 @@
 #!/bin/sh
 # Writes docs/dependencies.md, one line per module outside the standard
 # library that cx or a tool of this module imports, and checks that cx builds
-# without cgo. With -w it writes the file, without it fails when the file
-# differs from what it would write. The reason of each module is in
+# without cgo. With -w it writes the file, without it fails when a module,
+# its importers, path, cgo or assembly differ from what it would write. The reason of each module is in
 # dependencies-reasons.txt, and a module without one fails.
 set -e
 export GOWORK=off GOOS=linux GOARCH=amd64 LC_ALL=C
@@ -118,7 +118,15 @@ if [ "$1" = "-w" ]; then
 	cp "$out.doc" "$doc"
 	exit 0
 fi
-if ! diff -u "$doc" "$out.doc"; then
-	echo "$doc is out of date, run make dependencies"
+# The check compares the stable facts of each module: its importers, path, cgo
+# and assembly and reason. Versions, package lists and line counts change with
+# every bump of a dependency and are refreshed by make dependencies.
+stable() {
+	awk -F' \\| ' '/^\| / && NF == 8 { print $1 " | " $4 " | " $5 " | " $6 " | " $8; next } /^- / { sub(/ [^ ]*:/, ":"); print; next } { print }' "$1"
+}
+stable "$doc" >"$out.stable.doc"
+stable "$out.doc" >"$out.stable.new"
+if ! diff -u "$out.stable.doc" "$out.stable.new"; then
+	echo "$doc is out of date in a module, importer, path, cgo or reason, run make dependencies"
 	exit 1
 fi
