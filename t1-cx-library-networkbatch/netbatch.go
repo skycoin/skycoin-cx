@@ -355,10 +355,25 @@ func netLocalPost(arrival netArrival) {
 }
 
 // netArrivalSend posts arrival and reports false when the program closed the
-// socket first.
+// socket first. The closed check and the post happen under netMutex, which
+// netSocketClose takes to mark the socket, so a closed socket posts nothing.
+// Only a full channel makes the post wait, and then the quit channel decides.
 func netArrivalSend(socket *netSocket, arrival netArrival) bool {
+	s := &netState
+	s.netMutex.Lock()
+	if socket.socketClosedByProgram {
+		s.netMutex.Unlock()
+		return false
+	}
 	select {
-	case netState.netArrivals <- arrival:
+	case s.netArrivals <- arrival:
+		s.netMutex.Unlock()
+		return true
+	default:
+	}
+	s.netMutex.Unlock()
+	select {
+	case s.netArrivals <- arrival:
 		return true
 	case <-socket.socketQuit:
 		return false

@@ -565,3 +565,20 @@ func TestNetAddressAppend(t *testing.T) {
 		}
 	}
 }
+
+// A socket the program closed leaves nothing in the arrival channel, so the
+// count of waiting arrivals is the count of live ones.
+func TestNetCloseLeavesNoArrival(t *testing.T) {
+	testRunStart(t, NetModeLive, "")
+	peers := testPairs(t, 64)
+	for handle := range peers {
+		NetClose(handle)
+	}
+	time.Sleep(100 * time.Millisecond)
+	if left := len(netState.netArrivals); left != 0 {
+		t.Fatalf("%d arrivals of closed sockets in the channel", left)
+	}
+	for _, peer := range peers {
+		peer.Close()
+	}
+}
