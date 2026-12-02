@@ -149,7 +149,7 @@ STRHOT-132 O removed t5-cx-library-fileopcodes/op_os.go OpOsOpen not on the run 
 STRHOT-133 O removed t5-cx-library-fileopcodes/op_os.go OpOsCreate not on the run path at dfcc46ab
 STRHOT-134 B removed t5-cx-library-fileopcodes/op_os.go OpOsReadStr writes the read bytes to the str, D139 #620
 STRHOT-135 B removed t5-cx-library-fileopcodes/op_os.go OpOsWriteStr writes the str bytes, D139 #620
-STRHOT-136 B boundary t5-cx-library-fileopcodes/op_os.go OpOsGetWorkingDirectory os.Getwd returns only a Go string, viewed for the copy into program memory, D139 #620
+STRHOT-136 B removed t5-cx-library-fileopcodes/op_os.go OpOsGetWorkingDirectory the view moved into the file provider with the WorkingDirectoryRead command, STRHOT-376, D201
 STRHOT-137 B boundary t5-cx-library-fileopcodes/op_osproc_run.go OpOsprocRun exec.Command takes strings, the command words and directory are views of the osproc call pool, D139 #620
 STRHOT-138 B removed t5-cx-library-fileopcodes/op_os.go splitCommand osCommandSplit splits the bytes into the osproc call pool, D139 #620
 STRHOT-139 B removed t5-cx-library-fileopcodes/op_profile.go OpStartProfile the path is a Gid in the os pool, failures print through osProfileFailurePrint, D139 #620
@@ -389,3 +389,4 @@ STRHOT-372 B boundary t2-cx-library-cxshell/shell.go RunText cxshell runs the sc
 STRHOT-373 B boundary t2-cx-library-cxshell/shell.go refusalOf cxshell checks the parsed script, whose names are Go strings, D172
 STRHOT-374 B boundary t2-cx-library-cxshell/shell.go refusalArithmetic cxshell checks the parsed script, whose names are Go strings, D172
 STRHOT-375 B boundary t2-cx-library-cxshell/shell.go diagnosticWrite cxshell writes its failures with fmt to the standard error of the script, D172
+STRHOT-376 B boundary t2-cx-runtime-fileprovider/provider.go fileSystemProviderWorkingDirectoryRead FileSystemWorkingDirectoryRead returns only a Go string, viewed for the copy into program memory, D139 #620

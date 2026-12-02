@@ -48,10 +48,6 @@ t4-cx-library-cipher/op_cipher.go|local_variable|OpCipherHashStateNew|handle
 t4-cx-library-cipher/op_cipher.go|loop_variable|cipherHashTablePrepare|handle
 t4-cx-library-cipher/op_cipher.go|parameter|cipherHashTaken|handle
 t4-cx-library-netopcodes/op_net.go|local_variable|OpNetReadyNext|handle
-t5-cx-library-fileopcodes/op_os.go|local_variable|OpOsCreate|handle
-t5-cx-library-fileopcodes/op_os.go|local_variable|OpOsOpen|handle
-t5-cx-library-fileopcodes/op_os.go|local_variable|OpOsOpenReadWrite|handle
-t5-cx-library-fileopcodes/op_os.go|parameter|ValidFile|handle
 t6-cx-library-graphics/op_gltext.go|local_variable|loadTrueType|handle
 t6-cx-library-graphics/op_opengl.go|local_variable|OpGlFreeGIF|handle
 t6-cx-library-graphics/op_opengl.go|local_variable|uploadTexture|pixelsHandle

@@ -806,7 +806,7 @@ func (machine *Machine) slow() Stop {
 			return machine.slowStop(StopNetReplayRecordMismatch)
 		}
 	case ir.OpcodeFileClose, ir.OpcodeFileSeek, ir.OpcodeFileSync:
-		fileOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer)
+		machine.fileOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer)
 	case ir.OpcodeTerminalInputLineRead:
 		// A prompt printed before the read reaches the terminal first.
 		if len(machine.MachineOutput) > 0 {

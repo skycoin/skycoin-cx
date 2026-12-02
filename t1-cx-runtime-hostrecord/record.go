@@ -1,4 +1,9 @@
-package hostcommand
+// Package hostrecord is the hash chained record of a run of host commands,
+// docs/Sandbox.md section 4: the record writer, the reader, the head
+// signature and the text form cx record print writes. It is apart from
+// hostcommand so that the opcodes and the vm, which import hostcommand, do
+// not link the secp256k1 code the head signature needs.
+package hostrecord
 
 import (
 	"encoding/binary"
@@ -7,6 +12,7 @@ import (
 	"github.com/skycoin/skycoin/src/cipher"
 
 	digest "github.com/skycoin/skycoin-cx/t0-cx-core-digest"
+	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
 )
 
 // RecordMagic starts every record file.
@@ -46,9 +52,9 @@ type RecordHeader struct {
 type RecordEntry struct {
 	RecordEntrySequence   uint64
 	RecordEntryStepCount  uint64
-	RecordEntryClass      CommandClass
-	RecordEntryCommand    Command
-	RecordEntryResult     CommandResult
+	RecordEntryClass      hostcommand.CommandClass
+	RecordEntryCommand    hostcommand.Command
+	RecordEntryResult     hostcommand.CommandResult
 	RecordEntryResultHash RecordHash
 	RecordEntryChainHash  RecordHash
 }
@@ -84,10 +90,10 @@ func recordHeaderAppend(buffer []byte, header *RecordHeader) []byte {
 	buffer = append(buffer, RecordFormatVersion)
 	buffer = append(buffer, header.RecordHeaderProgramHash[:]...)
 	buffer = append(buffer, header.RecordHeaderPolicyHash[:]...)
-	buffer = commandBytesAppend(buffer, []byte(header.RecordHeaderProfile))
+	buffer = hostcommand.CommandBytesAppend(buffer, []byte(header.RecordHeaderProfile))
 	buffer = binary.AppendUvarint(buffer, uint64(len(header.RecordHeaderProviderNames)))
 	for _, name := range header.RecordHeaderProviderNames {
-		buffer = commandBytesAppend(buffer, []byte(name))
+		buffer = hostcommand.CommandBytesAppend(buffer, []byte(name))
 	}
 	return append(buffer, header.RecordHeaderRandomSeed[:]...)
 }
@@ -100,8 +106,8 @@ func recordEntryAppend(buffer []byte, entry *RecordEntry, resultEncoding []byte)
 	buffer = binary.AppendUvarint(buffer, entry.RecordEntrySequence)
 	buffer = binary.AppendUvarint(buffer, entry.RecordEntryStepCount)
 	buffer = append(buffer, byte(entry.RecordEntryClass))
-	buffer = CommandAppend(buffer, &entry.RecordEntryCommand)
-	if CommandClassRecorded(entry.RecordEntryClass) {
+	buffer = hostcommand.CommandAppend(buffer, &entry.RecordEntryCommand)
+	if hostcommand.CommandClassRecorded(entry.RecordEntryClass) {
 		return append(buffer, resultEncoding...)
 	}
 	return append(buffer, entry.RecordEntryResultHash[:]...)
@@ -144,18 +150,18 @@ func RecordWriterNew(output io.Writer, header RecordHeader) (*RecordWriter, *Rec
 
 // EntryWrite appends the entry of command, issued at stepCount, with class
 // and result, and returns its chain hash.
-func (writer *RecordWriter) EntryWrite(stepCount uint64, class CommandClass, command *Command, result *CommandResult) (RecordHash, *RecordError) {
+func (writer *RecordWriter) EntryWrite(stepCount uint64, class hostcommand.CommandClass, command *hostcommand.Command, result *hostcommand.CommandResult) (RecordHash, *RecordError) {
 	if writer.recordWriterEnded {
-		return RecordHash{}, recordErrorNew(RecordErrorCodeWriterEnded, 0, "")
+		return RecordHash{}, recordErrorNew(hostcommand.RecordErrorCodeWriterEnded, 0, "")
 	}
-	if !CommandClassValid(class) {
-		return RecordHash{}, recordErrorNew(RecordErrorCodeClass, 0, "class %d", class)
+	if !hostcommand.CommandClassValid(class) {
+		return RecordHash{}, recordErrorNew(hostcommand.RecordErrorCodeClass, 0, "class %d", class)
 	}
-	if _, found := CommandKindRowOf(command.CommandKind); !found {
-		return RecordHash{}, recordErrorNew(RecordErrorCodeKindUnknown, 0, "kind %d", command.CommandKind)
+	if _, found := hostcommand.CommandKindRowOf(command.CommandKind); !found {
+		return RecordHash{}, recordErrorNew(hostcommand.RecordErrorCodeKindUnknown, 0, "kind %d", command.CommandKind)
 	}
 	entry := RecordEntry{RecordEntrySequence: writer.recordWriterSequence, RecordEntryStepCount: stepCount, RecordEntryClass: class, RecordEntryCommand: *command}
-	writer.recordWriterResult = CommandResultAppend(writer.recordWriterResult[:0], result)
+	writer.recordWriterResult = hostcommand.CommandResultAppend(writer.recordWriterResult[:0], result)
 	entry.RecordEntryResultHash = digest.CxHashOfBytes(writer.recordWriterResult)
 	buffer := append(writer.recordWriterBuffer[:0], writer.recordWriterChainHash[:]...)
 	buffer = recordEntryAppend(buffer, &entry, writer.recordWriterResult)
@@ -179,7 +185,7 @@ func (writer *RecordWriter) End() (RecordHash, *RecordError) {
 func (writer *RecordWriter) EndSigned(secretKey cipher.SecKey) (RecordHash, *RecordError) {
 	signature, err := cipher.SignHash(RecordHeadSignedHash(writer.recordWriterChainHash), secretKey)
 	if err != nil {
-		return RecordHash{}, recordErrorNew(RecordErrorCodeSignature, 0, "the head does not sign: %v", err)
+		return RecordHash{}, recordErrorNew(hostcommand.RecordErrorCodeSignature, 0, "the head does not sign: %v", err)
 	}
 	return writer.recordWriterEnd(true, signature)
 }
@@ -187,7 +193,7 @@ func (writer *RecordWriter) EndSigned(secretKey cipher.SecKey) (RecordHash, *Rec
 // recordWriterEnd writes the end of the record once.
 func (writer *RecordWriter) recordWriterEnd(signed bool, signature cipher.Sig) (RecordHash, *RecordError) {
 	if writer.recordWriterEnded {
-		return RecordHash{}, recordErrorNew(RecordErrorCodeWriterEnded, 0, "")
+		return RecordHash{}, recordErrorNew(hostcommand.RecordErrorCodeWriterEnded, 0, "")
 	}
 	writer.recordWriterEnded = true
 	writer.recordWriterBuffer = recordEndAppend(writer.recordWriterBuffer[:0], writer.recordWriterSequence, signed, &signature)
@@ -200,7 +206,7 @@ func (writer *RecordWriter) recordWriterEnd(signed bool, signature cipher.Sig) (
 // recordWriterFlush writes content to the output.
 func (writer *RecordWriter) recordWriterFlush(content []byte) *RecordError {
 	if _, err := writer.recordWriterOutput.Write(content); err != nil {
-		return recordErrorNew(RecordErrorCodeOutput, 0, "%v", err)
+		return recordErrorNew(hostcommand.RecordErrorCodeOutput, 0, "%v", err)
 	}
 	return nil
 }
@@ -223,14 +229,14 @@ func RecordRead(content []byte) (*Record, *RecordError) {
 	position += digest.CxHashSize
 	for {
 		if position >= len(content) {
-			return nil, recordErrorNew(RecordErrorCodeTruncated, position, "no end part")
+			return nil, recordErrorNew(hostcommand.RecordErrorCodeTruncated, position, "no end part")
 		}
 		switch content[position] {
 		case recordMarkerEntry:
 		case recordMarkerEnd:
 			return recordEndDecode(content, position, record)
 		default:
-			return nil, recordErrorNew(RecordErrorCodeMarker, position, "marker %d", content[position])
+			return nil, recordErrorNew(hostcommand.RecordErrorCodeMarker, position, "marker %d", content[position])
 		}
 		var entry RecordEntry
 		entryEnd, problem := recordEntryDecode(content, position, &entry, uint64(len(record.RecordEntries)))
@@ -250,10 +256,10 @@ func RecordRead(content []byte) (*Record, *RecordError) {
 // recordHashCheck refuses content whose hash at position is not want.
 func recordHashCheck(content []byte, position int, want RecordHash) *RecordError {
 	if len(content)-position < digest.CxHashSize {
-		return recordErrorNew(RecordErrorCodeTruncated, position, "a chain hash")
+		return recordErrorNew(hostcommand.RecordErrorCodeTruncated, position, "a chain hash")
 	}
 	if RecordHash(content[position:position+digest.CxHashSize]) != want {
-		return recordErrorNew(RecordErrorCodeChainHash, position, "the record says %x, its content gives %x", content[position:position+digest.CxHashSize], want)
+		return recordErrorNew(hostcommand.RecordErrorCodeChainHash, position, "the record says %x, its content gives %x", content[position:position+digest.CxHashSize], want)
 	}
 	return nil
 }
@@ -261,43 +267,43 @@ func recordHashCheck(content []byte, position int, want RecordHash) *RecordError
 // recordHeaderDecode reads what recordHeaderAppend wrote.
 func recordHeaderDecode(content []byte, header *RecordHeader) (int, *RecordError) {
 	if len(content) < len(RecordMagic)+1 || string(content[:len(RecordMagic)]) != RecordMagic {
-		return 0, recordErrorNew(RecordErrorCodeMagic, 0, "")
+		return 0, recordErrorNew(hostcommand.RecordErrorCodeMagic, 0, "")
 	}
 	position := len(RecordMagic)
 	if content[position] != RecordFormatVersion {
-		return 0, recordErrorNew(RecordErrorCodeVersion, position, "version %d, this cx reads %d", content[position], RecordFormatVersion)
+		return 0, recordErrorNew(hostcommand.RecordErrorCodeVersion, position, "version %d, this cx reads %d", content[position], RecordFormatVersion)
 	}
 	position++
 	for _, hash := range []*RecordHash{&header.RecordHeaderProgramHash, &header.RecordHeaderPolicyHash} {
 		if len(content)-position < len(hash) {
-			return 0, recordErrorNew(RecordErrorCodeTruncated, position, "the header")
+			return 0, recordErrorNew(hostcommand.RecordErrorCodeTruncated, position, "the header")
 		}
 		position += copy(hash[:], content[position:])
 	}
-	profile, used, code := commandBytesDecode(content[position:])
-	if code != RecordErrorCodeNone {
+	profile, used, code := hostcommand.CommandBytesDecode(content[position:])
+	if code != hostcommand.RecordErrorCodeNone {
 		return 0, recordErrorNew(code, position, "the profile")
 	}
 	header.RecordHeaderProfile = string(profile)
 	position += used
-	count, used, code := commandUvarintDecode(content[position:])
-	if code != RecordErrorCodeNone {
+	count, used, code := hostcommand.CommandUvarintDecode(content[position:])
+	if code != hostcommand.RecordErrorCodeNone {
 		return 0, recordErrorNew(code, position, "the provider count")
 	}
 	position += used
 	if count > uint64(len(content)-position) {
-		return 0, recordErrorNew(RecordErrorCodeTruncated, position, "%d provider names", count)
+		return 0, recordErrorNew(hostcommand.RecordErrorCodeTruncated, position, "%d provider names", count)
 	}
 	for index := uint64(0); index < count; index++ {
-		name, used, code := commandBytesDecode(content[position:])
-		if code != RecordErrorCodeNone {
+		name, used, code := hostcommand.CommandBytesDecode(content[position:])
+		if code != hostcommand.RecordErrorCodeNone {
 			return 0, recordErrorNew(code, position, "provider name %d", index)
 		}
 		header.RecordHeaderProviderNames = append(header.RecordHeaderProviderNames, string(name))
 		position += used
 	}
 	if len(content)-position < len(header.RecordHeaderRandomSeed) {
-		return 0, recordErrorNew(RecordErrorCodeTruncated, position, "the random seed")
+		return 0, recordErrorNew(hostcommand.RecordErrorCodeTruncated, position, "the random seed")
 	}
 	position += copy(header.RecordHeaderRandomSeed[:], content[position:])
 	return position, nil
@@ -308,43 +314,43 @@ func recordHeaderDecode(content []byte, header *RecordHeader) (int, *RecordError
 func recordEntryDecode(content []byte, start int, entry *RecordEntry, sequence uint64) (int, *RecordError) {
 	position := start + 1
 	var used int
-	var code RecordErrorCode
-	entry.RecordEntrySequence, used, code = commandUvarintDecode(content[position:])
-	if code != RecordErrorCodeNone {
+	var code hostcommand.RecordErrorCode
+	entry.RecordEntrySequence, used, code = hostcommand.CommandUvarintDecode(content[position:])
+	if code != hostcommand.RecordErrorCodeNone {
 		return 0, recordErrorNew(code, position, "the sequence")
 	}
 	if entry.RecordEntrySequence != sequence {
-		return 0, recordErrorNew(RecordErrorCodeSequence, position, "entry %d says %d", sequence, entry.RecordEntrySequence)
+		return 0, recordErrorNew(hostcommand.RecordErrorCodeSequence, position, "entry %d says %d", sequence, entry.RecordEntrySequence)
 	}
 	position += used
-	entry.RecordEntryStepCount, used, code = commandUvarintDecode(content[position:])
-	if code != RecordErrorCodeNone {
+	entry.RecordEntryStepCount, used, code = hostcommand.CommandUvarintDecode(content[position:])
+	if code != hostcommand.RecordErrorCodeNone {
 		return 0, recordErrorNew(code, position, "the step count")
 	}
 	position += used
 	if position >= len(content) {
-		return 0, recordErrorNew(RecordErrorCodeTruncated, position, "the class")
+		return 0, recordErrorNew(hostcommand.RecordErrorCodeTruncated, position, "the class")
 	}
-	entry.RecordEntryClass = CommandClass(content[position])
-	if !CommandClassValid(entry.RecordEntryClass) {
-		return 0, recordErrorNew(RecordErrorCodeClass, position, "class %d", content[position])
+	entry.RecordEntryClass = hostcommand.CommandClass(content[position])
+	if !hostcommand.CommandClassValid(entry.RecordEntryClass) {
+		return 0, recordErrorNew(hostcommand.RecordErrorCodeClass, position, "class %d", content[position])
 	}
 	position++
-	used, code = CommandDecode(content[position:], &entry.RecordEntryCommand)
-	if code != RecordErrorCodeNone {
+	used, code = hostcommand.CommandDecode(content[position:], &entry.RecordEntryCommand)
+	if code != hostcommand.RecordErrorCodeNone {
 		return 0, recordErrorNew(code, position, "the command")
 	}
 	position += used
-	if CommandClassRecorded(entry.RecordEntryClass) {
-		used, code = CommandResultDecode(content[position:], &entry.RecordEntryResult)
-		if code != RecordErrorCodeNone {
+	if hostcommand.CommandClassRecorded(entry.RecordEntryClass) {
+		used, code = hostcommand.CommandResultDecode(content[position:], &entry.RecordEntryResult)
+		if code != hostcommand.RecordErrorCodeNone {
 			return 0, recordErrorNew(code, position, "the result")
 		}
 		entry.RecordEntryResultHash = digest.CxHashOfBytes(content[position : position+used])
 		return position + used, nil
 	}
 	if len(content)-position < digest.CxHashSize {
-		return 0, recordErrorNew(RecordErrorCodeTruncated, position, "the result hash")
+		return 0, recordErrorNew(hostcommand.RecordErrorCodeTruncated, position, "the result hash")
 	}
 	position += copy(entry.RecordEntryResultHash[:], content[position:])
 	return position, nil
@@ -354,16 +360,16 @@ func recordEntryDecode(content []byte, start int, entry *RecordEntry, sequence u
 // anything after it.
 func recordEndDecode(content []byte, position int, record *Record) (*Record, *RecordError) {
 	position++
-	count, used, code := commandUvarintDecode(content[position:])
-	if code != RecordErrorCodeNone {
+	count, used, code := hostcommand.CommandUvarintDecode(content[position:])
+	if code != hostcommand.RecordErrorCodeNone {
 		return nil, recordErrorNew(code, position, "the entry count")
 	}
 	if count != uint64(len(record.RecordEntries)) {
-		return nil, recordErrorNew(RecordErrorCodeEnd, position, "it counts %d entries, the record holds %d", count, len(record.RecordEntries))
+		return nil, recordErrorNew(hostcommand.RecordErrorCodeEnd, position, "it counts %d entries, the record holds %d", count, len(record.RecordEntries))
 	}
 	position += used
 	if position >= len(content) {
-		return nil, recordErrorNew(RecordErrorCodeTruncated, position, "the signature flag")
+		return nil, recordErrorNew(hostcommand.RecordErrorCodeTruncated, position, "the signature flag")
 	}
 	switch content[position] {
 	case 0:
@@ -371,15 +377,15 @@ func recordEndDecode(content []byte, position int, record *Record) (*Record, *Re
 	case 1:
 		position++
 		if len(content)-position < len(record.RecordSignature) {
-			return nil, recordErrorNew(RecordErrorCodeTruncated, position, "the signature")
+			return nil, recordErrorNew(hostcommand.RecordErrorCodeTruncated, position, "the signature")
 		}
 		record.RecordSigned = true
 		position += copy(record.RecordSignature[:], content[position:])
 	default:
-		return nil, recordErrorNew(RecordErrorCodeEnd, position, "signature flag %d", content[position])
+		return nil, recordErrorNew(hostcommand.RecordErrorCodeEnd, position, "signature flag %d", content[position])
 	}
 	if position != len(content) {
-		return nil, recordErrorNew(RecordErrorCodeTrailingBytes, position, "%d bytes", len(content)-position)
+		return nil, recordErrorNew(hostcommand.RecordErrorCodeTrailingBytes, position, "%d bytes", len(content)-position)
 	}
 	return record, nil
 }
@@ -393,7 +399,7 @@ func RecordBytes(record *Record) ([]byte, RecordHash) {
 	var result []byte
 	for index := range record.RecordEntries {
 		entry := &record.RecordEntries[index]
-		result = CommandResultAppend(result[:0], &entry.RecordEntryResult)
+		result = hostcommand.CommandResultAppend(result[:0], &entry.RecordEntryResult)
 		start := len(buffer) - digest.CxHashSize
 		buffer = recordEntryAppend(buffer, entry, result)
 		chainHash = digest.CxHashOfBytes(buffer[start:])
@@ -412,44 +418,44 @@ func RecordVerify(record *Record, publicKey cipher.PubKey) *RecordError {
 	var result []byte
 	buffer := recordHeaderAppend(nil, &record.RecordHeader)
 	if chainHash := digest.CxHashOfBytes(buffer); chainHash != record.RecordHeaderHash {
-		return recordErrorNew(RecordErrorCodeChainHash, 0, "the header hash is %x, the header gives %x", record.RecordHeaderHash, chainHash)
+		return recordErrorNew(hostcommand.RecordErrorCodeChainHash, 0, "the header hash is %x, the header gives %x", record.RecordHeaderHash, chainHash)
 	}
 	chainHash := record.RecordHeaderHash
 	for index := range record.RecordEntries {
 		entry := &record.RecordEntries[index]
 		if entry.RecordEntrySequence != uint64(index) {
-			return recordErrorNew(RecordErrorCodeSequence, 0, "entry %d says %d", index, entry.RecordEntrySequence)
+			return recordErrorNew(hostcommand.RecordErrorCodeSequence, 0, "entry %d says %d", index, entry.RecordEntrySequence)
 		}
-		if !CommandClassValid(entry.RecordEntryClass) {
-			return recordErrorNew(RecordErrorCodeClass, 0, "entry %d has class %d", index, entry.RecordEntryClass)
+		if !hostcommand.CommandClassValid(entry.RecordEntryClass) {
+			return recordErrorNew(hostcommand.RecordErrorCodeClass, 0, "entry %d has class %d", index, entry.RecordEntryClass)
 		}
-		if CommandClassRecorded(entry.RecordEntryClass) {
-			result = CommandResultAppend(result[:0], &entry.RecordEntryResult)
+		if hostcommand.CommandClassRecorded(entry.RecordEntryClass) {
+			result = hostcommand.CommandResultAppend(result[:0], &entry.RecordEntryResult)
 			if digest.CxHashOfBytes(result) != entry.RecordEntryResultHash {
-				return recordErrorNew(RecordErrorCodeChainHash, 0, "entry %d: the result hash is not the hash of its result", index)
+				return recordErrorNew(hostcommand.RecordErrorCodeChainHash, 0, "entry %d: the result hash is not the hash of its result", index)
 			}
 		}
 		buffer = recordEntryAppend(append(buffer[:0], chainHash[:]...), entry, result)
 		chainHash = digest.CxHashOfBytes(buffer)
 		if chainHash != entry.RecordEntryChainHash {
-			return recordErrorNew(RecordErrorCodeChainHash, 0, "entry %d says %x, its content gives %x", index, entry.RecordEntryChainHash, chainHash)
+			return recordErrorNew(hostcommand.RecordErrorCodeChainHash, 0, "entry %d says %x, its content gives %x", index, entry.RecordEntryChainHash, chainHash)
 		}
 	}
 	if !record.RecordSigned {
 		if publicKey != (cipher.PubKey{}) {
-			return recordErrorNew(RecordErrorCodeSignature, 0, "the record is not signed")
+			return recordErrorNew(hostcommand.RecordErrorCodeSignature, 0, "the record is not signed")
 		}
 		return nil
 	}
 	signedHash := RecordHeadSignedHash(chainHash)
 	if publicKey == (cipher.PubKey{}) {
 		if _, err := cipher.PubKeyFromSig(record.RecordSignature, signedHash); err != nil {
-			return recordErrorNew(RecordErrorCodeSignature, 0, "%v", err)
+			return recordErrorNew(hostcommand.RecordErrorCodeSignature, 0, "%v", err)
 		}
 		return nil
 	}
 	if err := cipher.VerifyPubKeySignedHash(publicKey, record.RecordSignature, signedHash); err != nil {
-		return recordErrorNew(RecordErrorCodeSignature, 0, "%v", err)
+		return recordErrorNew(hostcommand.RecordErrorCodeSignature, 0, "%v", err)
 	}
 	return nil
 }
@@ -457,11 +463,11 @@ func RecordVerify(record *Record, publicKey cipher.PubKey) *RecordError {
 // RecordSigner returns the public key that signed the head of record.
 func RecordSigner(record *Record) (cipher.PubKey, *RecordError) {
 	if !record.RecordSigned {
-		return cipher.PubKey{}, recordErrorNew(RecordErrorCodeSignature, 0, "the record is not signed")
+		return cipher.PubKey{}, recordErrorNew(hostcommand.RecordErrorCodeSignature, 0, "the record is not signed")
 	}
 	publicKey, err := cipher.PubKeyFromSig(record.RecordSignature, RecordHeadSignedHash(RecordHead(record)))
 	if err != nil {
-		return cipher.PubKey{}, recordErrorNew(RecordErrorCodeSignature, 0, "%v", err)
+		return cipher.PubKey{}, recordErrorNew(hostcommand.RecordErrorCodeSignature, 0, "%v", err)
 	}
 	return publicKey, nil
 }

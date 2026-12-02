@@ -40,7 +40,7 @@ func CommandAppend(buffer []byte, command *Command) []byte {
 	buffer = binary.LittleEndian.AppendUint16(buffer, uint16(command.CommandKind))
 	buffer = binary.LittleEndian.AppendUint64(buffer, uint64(command.CommandResource))
 	buffer = commandIntegersAppend(buffer, &command.CommandIntegers)
-	return commandBytesAppend(buffer, command.CommandBytes)
+	return CommandBytesAppend(buffer, command.CommandBytes)
 }
 
 // CommandResultAppend appends the encoding of result to buffer: the code as
@@ -50,7 +50,7 @@ func CommandResultAppend(buffer []byte, result *CommandResult) []byte {
 	buffer = binary.AppendVarint(buffer, int64(result.CommandResultCode))
 	buffer = binary.LittleEndian.AppendUint64(buffer, uint64(result.CommandResultResource))
 	buffer = commandIntegersAppend(buffer, &result.CommandResultIntegers)
-	return commandBytesAppend(buffer, result.CommandResultBytes)
+	return CommandBytesAppend(buffer, result.CommandResultBytes)
 }
 
 // CommandDecode reads the command CommandAppend wrote at the start of
@@ -72,7 +72,7 @@ func CommandDecode(input []byte, command *Command) (int, RecordErrorCode) {
 		return 0, code
 	}
 	position += used
-	command.CommandBytes, used, code = commandBytesDecode(input[position:])
+	command.CommandBytes, used, code = CommandBytesDecode(input[position:])
 	if code != RecordErrorCodeNone {
 		return 0, code
 	}
@@ -101,7 +101,7 @@ func CommandResultDecode(input []byte, result *CommandResult) (int, RecordErrorC
 		return 0, code
 	}
 	position += used
-	result.CommandResultBytes, used, code = commandBytesDecode(input[position:])
+	result.CommandResultBytes, used, code = CommandBytesDecode(input[position:])
 	if code != RecordErrorCodeNone {
 		return 0, code
 	}
@@ -147,18 +147,18 @@ func commandIntegersDecode(input []byte, integers *[CommandIntegerCount]int64) (
 	return position, RecordErrorCodeNone
 }
 
-// commandBytesAppend appends the length of content as a uvarint and then
+// CommandBytesAppend appends the length of content as a uvarint and then
 // content.
-func commandBytesAppend(buffer []byte, content []byte) []byte {
+func CommandBytesAppend(buffer []byte, content []byte) []byte {
 	buffer = binary.AppendUvarint(buffer, uint64(len(content)))
 	return append(buffer, content...)
 }
 
-// commandBytesDecode reads what commandBytesAppend wrote. The content
+// CommandBytesDecode reads what CommandBytesAppend wrote. The content
 // points into input and has no room past its end, so an append to it
 // copies.
-func commandBytesDecode(input []byte) ([]byte, int, RecordErrorCode) {
-	length, position, code := commandUvarintDecode(input)
+func CommandBytesDecode(input []byte) ([]byte, int, RecordErrorCode) {
+	length, position, code := CommandUvarintDecode(input)
 	if code != RecordErrorCodeNone {
 		return nil, 0, code
 	}
@@ -172,9 +172,9 @@ func commandBytesDecode(input []byte) ([]byte, int, RecordErrorCode) {
 	return input[position:end:end], end, RecordErrorCodeNone
 }
 
-// commandUvarintDecode reads a uvarint and refuses one longer than its
+// CommandUvarintDecode reads a uvarint and refuses one longer than its
 // value needs, so every value has one encoding.
-func commandUvarintDecode(input []byte) (uint64, int, RecordErrorCode) {
+func CommandUvarintDecode(input []byte) (uint64, int, RecordErrorCode) {
 	value, used := binary.Uvarint(input)
 	if used == 0 {
 		return 0, 0, RecordErrorCodeTruncated
@@ -186,9 +186,9 @@ func commandUvarintDecode(input []byte) (uint64, int, RecordErrorCode) {
 }
 
 // commandVarintDecode reads a zigzag varint with the checks of
-// commandUvarintDecode.
+// CommandUvarintDecode.
 func commandVarintDecode(input []byte) (int64, int, RecordErrorCode) {
-	zigzag, used, code := commandUvarintDecode(input)
+	zigzag, used, code := CommandUvarintDecode(input)
 	if code != RecordErrorCodeNone {
 		return 0, 0, code
 	}

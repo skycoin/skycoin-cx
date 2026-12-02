@@ -92,7 +92,7 @@ A new area takes the next free block and is added here in the same change.
 | 6000 - 6999 | LZ4 compression | `LZ4CodecError` | `t0-cx-core-compression` | planned |
 | 7000 - 7999 | Compiler | `CompileErrorRecord`, held as a list | `t3-cx-core-ast` | exists |
 | 8000 - 8999 | Program table lookups | `CXProgramLookupError` | `t3-cx-core-ast` | exists |
-| 9000 - 9999 | Host command records | `RecordError` | `t1-cx-runtime-hostcommand` | exists |
+| 9000 - 9999 | Host command records | `RecordError` | `t1-cx-runtime-hostrecord`, codes in `t0-cx-runtime-hostcommand` | exists |
 
 A planned struct does not exist yet. Its block and name are reserved for the
 phases of #196. Until then those packages return a Go `error` or an error
@@ -127,7 +127,10 @@ Four error records exist.
 - `FileError` in `t1-cx-runtime-sandbox/file_error.go` is the class A struct for file
   calls. Its failure codes are `FileErrorCodeNotFound` (1001) to
   `FileErrorCodeContentInvalid` (1007), a file whose content is not in the
-  expected format such as a damaged `cx build` trailer, and its operation
+  expected format such as a damaged `cx build` trailer. 1008
+  `FileErrorCodeResourceNotOpen`, 1009 `FileErrorCodeCommandInvalid` and 1010
+  `FileErrorCodeEndOfFile` appear only in host command results (T55b,
+  docs/Sandbox.md). Its operation
   codes are `FileOperationOpen` (1501) to `FileOperationDirectoryList` (1511).
   `FileErrorWrap` wraps a Go error of another package at its boundary.
 - `CompileErrorRecord` in `t3-cx-core-ast/compileerror.go` holds one compile error.

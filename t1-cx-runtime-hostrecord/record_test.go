@@ -1,4 +1,4 @@
-package hostcommand
+package hostrecord
 
 import (
 	"bytes"
@@ -11,6 +11,7 @@ import (
 	"github.com/skycoin/skycoin/src/cipher"
 
 	digest "github.com/skycoin/skycoin-cx/t0-cx-core-digest"
+	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
 )
 
 var recordGoldenWrite = flag.Bool("golden-write", false, "write the golden record files of testdata instead of comparing")
@@ -33,11 +34,11 @@ func recordFixtureHeader() RecordHeader {
 // recordFixtureClass returns the class of the entry at index, the class of
 // its kind except that every third entry is pure, so all four classes
 // appear.
-func recordFixtureClass(index int) CommandClass {
+func recordFixtureClass(index int) hostcommand.CommandClass {
 	if index%3 == 2 {
-		return CommandClassPure
+		return hostcommand.CommandClassPure
 	}
-	return CommandKindTable[index].CommandKindRowClass
+	return hostcommand.CommandKindTable[index].CommandKindRowClass
 }
 
 // recordFixtureWrite writes the golden record, one entry per kind, and
@@ -48,7 +49,7 @@ func recordFixtureWrite(t testing.TB, secretKey cipher.SecKey) ([]byte, RecordHa
 	if problem != nil {
 		t.Fatal(problem.RecordErrorMessage)
 	}
-	for index := range CommandKindTable {
+	for index := range hostcommand.CommandKindTable {
 		command, result := commandFixture(index)
 		if _, problem := writer.EntryWrite(uint64(index*index*17), recordFixtureClass(index), &command, &result); problem != nil {
 			t.Fatal(problem.RecordErrorMessage)
@@ -114,8 +115,8 @@ func TestRecordReadRoundTrip(t *testing.T) {
 		if problem != nil {
 			t.Fatal(problem.RecordErrorMessage)
 		}
-		if len(record.RecordEntries) != len(CommandKindTable) || RecordHead(record) != head {
-			t.Fatalf("read %d entries with head %x, want %d and %x", len(record.RecordEntries), RecordHead(record), len(CommandKindTable), head)
+		if len(record.RecordEntries) != len(hostcommand.CommandKindTable) || RecordHead(record) != head {
+			t.Fatalf("read %d entries with head %x, want %d and %x", len(record.RecordEntries), RecordHead(record), len(hostcommand.CommandKindTable), head)
 		}
 		for index := range record.RecordEntries {
 			entry := &record.RecordEntries[index]
@@ -123,10 +124,10 @@ func TestRecordReadRoundTrip(t *testing.T) {
 			if !commandEqual(&command, &entry.RecordEntryCommand) {
 				t.Errorf("entry %d: command %+v, want %+v", index, entry.RecordEntryCommand, command)
 			}
-			if CommandClassRecorded(entry.RecordEntryClass) && !commandResultEqual(&result, &entry.RecordEntryResult) {
+			if hostcommand.CommandClassRecorded(entry.RecordEntryClass) && !commandResultEqual(&result, &entry.RecordEntryResult) {
 				t.Errorf("entry %d: result %+v, want %+v", index, entry.RecordEntryResult, result)
 			}
-			if entry.RecordEntryResultHash != digest.CxHashOfBytes(CommandResultAppend(nil, &result)) {
+			if entry.RecordEntryResultHash != digest.CxHashOfBytes(hostcommand.CommandResultAppend(nil, &result)) {
 				t.Errorf("entry %d: the result hash is not the hash of the result", index)
 			}
 		}
@@ -186,7 +187,7 @@ func TestRecordEveryChangedByteRefused(t *testing.T) {
 				t.Fatalf("the record cut to %d bytes reads", cut)
 			}
 		}
-		if _, problem := RecordRead(append(content[:len(content):len(content)], 0)); problem == nil || problem.RecordErrorCode != RecordErrorCodeTrailingBytes {
+		if _, problem := RecordRead(append(content[:len(content):len(content)], 0)); problem == nil || problem.RecordErrorCode != hostcommand.RecordErrorCodeTrailingBytes {
 			t.Errorf("a byte after the end gives %v", problem)
 		}
 	}
@@ -199,7 +200,7 @@ func TestRecordChangedEntryRefused(t *testing.T) {
 	changes := map[string]func(record *Record){
 		"command bytes":  func(record *Record) { record.RecordEntries[4].RecordEntryCommand.CommandBytes = []byte("other") },
 		"step count":     func(record *Record) { record.RecordEntries[9].RecordEntryStepCount++ },
-		"class":          func(record *Record) { record.RecordEntries[0].RecordEntryClass = CommandClassExternal },
+		"class":          func(record *Record) { record.RecordEntries[0].RecordEntryClass = hostcommand.CommandClassExternal },
 		"recorded value": func(record *Record) { record.RecordEntries[0].RecordEntryResult.CommandResultIntegers[3]++ },
 		"header":         func(record *Record) { record.RecordHeader.RecordHeaderProfile = "desktop" },
 		"swap": func(record *Record) {
@@ -234,17 +235,17 @@ func TestRecordChangedEntryRefused(t *testing.T) {
 func TestRecordWriterRefuses(t *testing.T) {
 	writer, _ := RecordWriterNew(&bytes.Buffer{}, RecordHeader{})
 	command, result := commandFixture(3)
-	if _, problem := writer.EntryWrite(0, 0, &command, &result); problem == nil || problem.RecordErrorCode != RecordErrorCodeClass {
+	if _, problem := writer.EntryWrite(0, 0, &command, &result); problem == nil || problem.RecordErrorCode != hostcommand.RecordErrorCodeClass {
 		t.Errorf("class 0 gives %v", problem)
 	}
-	unknown := Command{CommandKind: 99}
-	if _, problem := writer.EntryWrite(0, CommandClassPure, &unknown, &result); problem == nil || problem.RecordErrorCode != RecordErrorCodeKindUnknown {
+	unknown := hostcommand.Command{CommandKind: 99}
+	if _, problem := writer.EntryWrite(0, hostcommand.CommandClassPure, &unknown, &result); problem == nil || problem.RecordErrorCode != hostcommand.RecordErrorCodeKindUnknown {
 		t.Errorf("kind 99 gives %v", problem)
 	}
 	if _, problem := writer.End(); problem != nil {
 		t.Fatal(problem.RecordErrorMessage)
 	}
-	if _, problem := writer.EntryWrite(0, CommandClassPure, &command, &result); problem == nil || problem.RecordErrorCode != RecordErrorCodeWriterEnded {
+	if _, problem := writer.EntryWrite(0, hostcommand.CommandClassPure, &command, &result); problem == nil || problem.RecordErrorCode != hostcommand.RecordErrorCodeWriterEnded {
 		t.Errorf("an entry after the end gives %v", problem)
 	}
 }

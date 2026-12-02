@@ -15,4 +15,5 @@ tests/execution-records/*.out -text
 *.calls text eol=lf
 
 # The golden host command records are compared byte for byte, see docs/Sandbox.md.
-t1-cx-runtime-hostcommand/testdata/* -text
+t1-cx-runtime-hostrecord/testdata/* -text
+t2-cx-runtime-fileprovider/testdata/* -text

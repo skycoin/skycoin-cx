@@ -1,8 +1,8 @@
 // Command strhot finds the string operations reachable from the run loop of
 // the old executor and checks that each one has a STRHOT code (#412). The
-// run path is RunCxAst and every opcode handler, followed through static
-// calls into this module, except into a STRHOT REPORTER. check-strhot.sh runs
-// it, see docs/StringsHotPath.md.
+// run path is RunCxAst, every opcode handler and every ProviderCommandRun,
+// followed through static calls into this module, except into a STRHOT
+// REPORTER. check-strhot.sh runs it, see docs/StringsHotPath.md.
 package main
 
 import (
@@ -28,7 +28,8 @@ import (
 const modulePath = "github.com/skycoin/skycoin-cx"
 
 // runRoot is the run loop. Every function with the OpcodeGoFunction signature
-// is a root as well.
+// is a root as well, and every ProviderCommandRun method, which the host
+// opcodes call through the hostcommand.Provider interface.
 const runRoot = modulePath + "/t4-cx-runtime-interpreter.RunCxAst"
 
 // listedPackage is the part of `go list -json` the tool reads.
@@ -59,6 +60,9 @@ type function struct {
 	calls            []string
 	sites            []site
 	opcodeGoFunction bool
+	// providerCommandRun is a ProviderCommandRun method, which the host
+	// opcodes reach through hostcommand.Provider, so a root as well.
+	providerCommandRun bool
 	// reporter is a function whose doc comment says STRHOT REPORTER. The
 	// walk does not enter it, see docs/StringsHotPath.md.
 	reporter bool
@@ -246,7 +250,7 @@ func scanFile(fset *token.FileSet, typeFacts *types.Info, f *ast.File, rel strin
 		if !ok {
 			continue
 		}
-		fn := &function{name: obj.FullName(), opcodeGoFunction: opcodeGoFunctionSignature(obj.Type().(*types.Signature)),
+		fn := &function{name: obj.FullName(), opcodeGoFunction: opcodeGoFunctionSignature(obj.Type().(*types.Signature)), providerCommandRun: obj.Name() == "ProviderCommandRun" && obj.Type().(*types.Signature).Recv() != nil,
 			position: fmt.Sprintf("%s:%d-%d", rel, fset.Position(fd.Pos()).Line, fset.Position(fd.End()).Line)}
 		functions[fn.name] = fn
 		funcCode, funcClass := "", ""
@@ -566,7 +570,7 @@ func reachable(functions map[string]*function) []*function {
 	}
 	add(runRoot)
 	for name, fn := range functions {
-		if fn.opcodeGoFunction {
+		if fn.opcodeGoFunction || fn.providerCommandRun {
 			add(name)
 		}
 	}

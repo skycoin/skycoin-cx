@@ -87,6 +87,7 @@ func ExecutorVmRun(prgrm *ast.CXProgram, image *ir.Image) int32 {
 func ExecutorVmRunMachine(prgrm *ast.CXProgram, machine *vm.Machine) int32 {
 	image := machine.MachineImage
 	machine.Reset()
+	machine.MachineHostProvider = prgrm.ProgramHostProviderOf()
 	writer := executorWriter(image.ImageOutputMode)
 	framePointer := uint32(0)
 	if image.ImageEntryInit != ir.ImageFuncNone {

@@ -1,4 +1,4 @@
-package hostcommand
+package hostrecord
 
 import (
 	"fmt"
@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	textsections "github.com/skycoin/skycoin-cx/t0-cx-core-textsections"
+	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
 )
 
 // RecordText returns record in the text sections form that cx record print
@@ -27,8 +28,8 @@ func RecordText(record *Record) []byte {
 	for index := range record.RecordEntries {
 		entry := &record.RecordEntries[index]
 		command := &entry.RecordEntryCommand
-		line := fmt.Sprintf("%d %d %s %s resource=%d integers=%s bytes=%s", entry.RecordEntrySequence, entry.RecordEntryStepCount, CommandClassName(entry.RecordEntryClass), CommandKindName(command.CommandKind), command.CommandResource, recordTextIntegers(&command.CommandIntegers), strconv.Quote(string(command.CommandBytes)))
-		if CommandClassRecorded(entry.RecordEntryClass) {
+		line := fmt.Sprintf("%d %d %s %s resource=%d integers=%s bytes=%s", entry.RecordEntrySequence, entry.RecordEntryStepCount, hostcommand.CommandClassName(entry.RecordEntryClass), hostcommand.CommandKindName(command.CommandKind), command.CommandResource, recordTextIntegers(&command.CommandIntegers), strconv.Quote(string(command.CommandBytes)))
+		if hostcommand.CommandClassRecorded(entry.RecordEntryClass) {
 			result := &entry.RecordEntryResult
 			line += fmt.Sprintf(" -> code=%d resource=%d integers=%s bytes=%s", result.CommandResultCode, result.CommandResultResource, recordTextIntegers(&result.CommandResultIntegers), strconv.Quote(string(result.CommandResultBytes)))
 		} else {
@@ -60,7 +61,7 @@ func recordTextLines(lines ...string) []textsections.TextSectionEntry {
 }
 
 // recordTextIntegers returns integers joined by commas.
-func recordTextIntegers(integers *[CommandIntegerCount]int64) string {
+func recordTextIntegers(integers *[hostcommand.CommandIntegerCount]int64) string {
 	texts := make([]string, len(integers))
 	for index, integer := range integers {
 		texts[index] = strconv.FormatInt(integer, 10)

@@ -20,6 +20,12 @@ const (
 	FileErrorCodeSandboxRootMissing    FileErrorCode = 1005
 	FileErrorCodeFileSystemCallFailure FileErrorCode = 1006
 	FileErrorCodeContentInvalid        FileErrorCode = 1007
+	// FileErrorCodeResourceNotOpen is a file command on a resource that is not
+	// open, FileErrorCodeCommandInvalid a file command with a field out of
+	// range, and FileErrorCodeEndOfFile a read that reached the end first.
+	FileErrorCodeResourceNotOpen FileErrorCode = 1008
+	FileErrorCodeCommandInvalid  FileErrorCode = 1009
+	FileErrorCodeEndOfFile       FileErrorCode = 1010
 )
 
 const (

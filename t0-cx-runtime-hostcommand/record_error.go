@@ -1,7 +1,5 @@
 package hostcommand
 
-import "fmt"
-
 // RecordErrorCode says why a command or a record did not decode or verify,
 // 9001 to 9499, see docs/ErrorHandling.md. 0 is no failure.
 type RecordErrorCode uint32
@@ -51,23 +49,4 @@ func RecordErrorCodeText(code RecordErrorCode) string {
 		return text
 	}
 	return "no failure"
-}
-
-// RecordError is a failure to decode, write or verify a record. Records
-// come from files and peers, so failures are returned, see
-// docs/ErrorHandling.md.
-type RecordError struct {
-	RecordErrorCode    RecordErrorCode
-	RecordErrorOffset  int
-	RecordErrorMessage string
-}
-
-// recordErrorNew returns a RecordError at offset with the text of code and
-// a formatted detail.
-func recordErrorNew(code RecordErrorCode, offset int, format string, arguments ...interface{}) *RecordError {
-	message := RecordErrorCodeText(code)
-	if format != "" {
-		message += ": " + fmt.Sprintf(format, arguments...)
-	}
-	return &RecordError{RecordErrorCode: code, RecordErrorOffset: offset, RecordErrorMessage: fmt.Sprintf("byte %d: %s", offset, message)}
 }

@@ -12,9 +12,10 @@ Standard terms that are close to this, though none corresponds exactly, are
 capability-based sandboxing, system call interposition, the command pattern,
 deterministic record and replay (as in rr), and WASI host functions.
 
-This is a design. Only the command encoding and the record of section 2
-and 4 are built (T55a). Section 1 lists what exists
-today, sections 2 to 8 are the design, section 9 holds the open questions and
+This is a design. The command encoding and the record of sections 2 and 4
+are built (T55a), and so are the provider interface and the file provider,
+which every file opcode now goes through (T55b, section 2, "File commands").
+Section 1 lists what exists today, sections 2 to 8 are the design, section 9 holds the open questions and
 section 10 the implementation tasks.
 
 ## 1. What exists today
@@ -64,8 +65,10 @@ js/wasm). `sandbox.PathClean` rejects absolute paths and paths that leave the
 virtual root. `FileSystemEntry` carries no size, mode or time, so no backing
 leaks them. `TestFileSystemBackingsDeterministic` checks the same results on every
 backing. Under TinyGo there is no `os.Root`, so `root_tinygo.go` checks the
-path in Go (D130). Nothing records file results. A program on the `os`
-backing depends on what the directory holds when it starts.
+path in Go (D130). Since T55b every file opcode issues a file command to the
+provider of section 2, which runs it on this backing. Nothing records file
+results yet (T55c). A program on the `os` backing depends on what the
+directory holds when it starts.
 
 ### Networking (#508, D48 to D53, D82, D86)
 
@@ -158,8 +161,13 @@ CX program -> host opcode -> Command -> policy check -> Provider -> host
 
 ### Types
 
-The layer is a new package, `t1-cx-runtime-hostcommand`, below the opcodes
-and above `t1-cx-runtime-sandbox` and `t1-cx-library-networkbatch`.
+The layer is three packages below the opcodes. `t0-cx-runtime-hostcommand`
+holds the kinds, `Command`, `CommandResult`, their encoding and `Provider`,
+and imports nothing of the module, so the vm and every core can import it.
+`t1-cx-runtime-hostrecord` holds the record, apart because its head
+signature needs the secp256k1 code that `nocipher` builds and the cores
+leave out. `t2-cx-runtime-fileprovider` runs the file kinds on
+`t1-cx-runtime-sandbox`.
 
 ```go
 // CommandKind numbers a command. Numbers follow the rules of opcode
@@ -187,17 +195,26 @@ type CommandResult struct {
 // Provider runs commands against one host.
 type Provider interface {
 	ProviderName() string
+	// ProviderCommandClass is the class of section 4 a kind has on this
+	// provider, which a recorder needs: a file kind is host state on the
+	// os backing and pure on the ram disk.
+	ProviderCommandClass(kind CommandKind) CommandClass
+	// ProviderCommandRun sets every field of result. CommandResultBytes
+	// may point into the provider until its next command.
 	ProviderCommandRun(command *Command, result *CommandResult)
 }
 ```
 
 Each kind has a constructor that names its fields, such as
-`CommandFileOpenMake(path []byte, flag int64)`, and a row in
+`CommandFileOpenMake(path []byte, mode int64)`, and a row in
 `CommandKindTable` with its name, its class (section 4), its policy scope
 (section 3) and the library operation it belongs to. The provider is a field
 of the program, `CXProgram.ProgramHostProvider`, set by the host before the
-run like `ProgramFileSystem` today. No opcode checks a mode, so the hot path
-gains no conditional (D149). Recording is a wrapping provider chosen at
+run like `ProgramFileSystem`. When it is nil, `CXProgram.ProgramHostProviderOf`
+gives the file provider over `ProgramFileSystem`, so a host that only sets
+the file system, such as the Android playground, keeps working. That nil
+check is in the library call, not in the vm loop, so the hot path gains no
+conditional (D149). Recording is a wrapping provider chosen at
 load, as the output mode is (D142).
 
 ### Command kinds
@@ -205,7 +222,7 @@ load, as the output mode is (D142).
 The kinds are numbered by group in blocks of 100, file from 101, net from
 201, program from 301, shell 401, terminal from 501, graphics from 601,
 input 701, clock from 801, random 901 and environment 1001, in the order of
-this table. `CommandKindTable` of `t1-cx-runtime-hostcommand` holds the
+this table. `CommandKindTable` of `t0-cx-runtime-hostcommand` holds the
 numbers, which are stored in records and never change. Names go from the
 general to the specific so related kinds sort together. The process kinds
 are named `Program*`, because the naming check refuses the word process.
@@ -243,6 +260,46 @@ a zero integer is refused. The encoding is what the record
 holds, what a remote provider sends, and what the C runtime of the LLVM
 target reads, so it must stay simple enough to write in C (see
 `t3-cx-compiler-llvm/runtime.c.txt`, which already reads the net record).
+
+### File commands (T55b)
+
+The file opcodes of `t5-cx-library-fileopcodes` and the three file opcodes
+of the vm build a file command, hand it to the provider and read the result.
+What a program sees did not change: the execution records, the cxshell
+determinism hashes and `TestFileSystemBackingsDeterministic` are the same.
+The opcode cleans the program path with `sandbox.PathClean` first, so a
+refused path issues no command and the command holds the cleaned path. The
+provider checks the path again, so it never trusts the bytes it gets.
+`CommandResultCode` is 0 or a `sandbox.FileErrorCode`, with 1008
+`FileErrorCodeResourceNotOpen`, 1009 `FileErrorCodeCommandInvalid` and 1010
+`FileErrorCodeEndOfFile` added for commands.
+
+| kind | command | result |
+|---|---|---|
+| `FileOpen` | path, integer 0 the mode: 1 read, 2 create or empty, 3 read and write keeping the content | resource, the file handle |
+| `FileClose` | resource | code |
+| `FileRead` | resource and integer 0 the count, read exactly as `binary.Read` did; or the path and no resource, the whole file as `os.ReadAllText` | bytes, integer 0 the count read |
+| `FileWrite` | resource, the bytes | integer 0 the count written |
+| `FileSeek` | resource, integer 0 the offset, integer 1 the `io.Seek*` whence | integer 0 the new offset |
+| `FileSync` | resource | code |
+| `FileRemove`, `DirectoryTreeCreate`, `DirectoryTreeRemove` | path | code |
+| `DirectoryEntriesRead` | path | bytes, the sorted names one per line, a directory with `/` |
+| `WorkingDirectoryRead` | nothing | bytes, empty on the ram disk |
+
+The modes are fixed numbers because the `os.O_*` flags differ between
+hosts. A typed read or write such as `os.ReadI32` is one `FileRead` or
+`FileWrite` of its little endian bytes, and `os.ReadStr` and `os.WriteStr`
+are two, the length and then the bytes, as the two `binary` calls were.
+`fileprovider.FileSystemProvider` runs every kind on any backing. Its name
+is `host` on `os`, `memory` on the ram disk, `localstorage` under js/wasm
+and `none` without a backing, and its file kinds are pure on `memory` and
+`none` and host state otherwise. Open files stay in `filetable` by handle,
+which the old loop and the vm share (T55h moves that state into the
+program). A command allocates nothing once the provider's buffers have
+grown: a typed read or write used to allocate twice in `binary`. Three file
+operations stay outside the layer: `os.StartProfile` and `os.StopProfile`,
+whose file pprof writes, the texture loads of the graphics library (T55k),
+and cxshell, which uses the backing directly until T55j.
 
 ## 3. Capabilities and policy
 
@@ -344,6 +401,32 @@ then hands back the recorded result. Pure commands run for real on a fresh
 ram disk and their result hash is compared. Output commands are compared by
 hash. The first mismatch stops the run with a divergence error that names
 the sequence number, so a replay proves the same program took the same path.
+
+### The recorder seam (for T55c)
+
+T55c needs no change to an opcode. A recorder is a `hostcommand.Provider`
+that wraps another, and the host installs it before the run:
+
+```go
+inner := prgrm.ProgramHostProviderOf() // the file provider over ProgramFileSystem
+prgrm.ProgramHostProvider = recorder   // wraps inner
+```
+
+`ExecutorVmRunMachine` copies `ProgramHostProviderOf()` into
+`vm.Machine.MachineHostProvider`, so the old loop and the vm both reach the
+recorder. In `ProviderCommandRun` the recorder runs `inner`, asks
+`inner.ProviderCommandClass(command.CommandKind)` for the class, and calls
+`hostrecord.RecordWriter.EntryWrite(prgrm.ProgramStepCount, class, command,
+result)`, which allocates nothing once its buffers have grown. It must write
+the entry before it returns, because `CommandResultBytes` may point into
+the inner provider until the next command, and `CommandBytes` into program
+memory. `inner.ProviderName()` goes in the record header. A replay provider
+answers each command from the next entry, resource numbers included, so
+the opcodes never touch `filetable` or a backing on replay. For a pure
+entry it runs the command on a fresh `FileSystemProvider` over
+`sandbox.FileSystemMemoryMake()` and compares the result hash.
+`TestMachineFileOpcodesRunCommands` in `t3-cx-runtime-vm` shows a provider
+set this way answering for the vm.
 
 ### The net replay record and the chain log
 
@@ -537,11 +620,12 @@ Each task is one pull request with its acceptance test. The order is the
 build order. The `make check` vm comparison must stay at 0 mismatches and the
 vm at 0 allocations after every task.
 
-- T55a, done. - T55a `t1-cx-runtime-hostcommand`: `CommandKind` table, `Command`,
-  `CommandResult`, encoding, record writer and reader with the hash chain.
+- T55a, done. `t0-cx-runtime-hostcommand`: `CommandKind` table, `Command`,
+  `CommandResult`, encoding, record writer and reader with the hash chain (the record moved to
+  `t1-cx-runtime-hostrecord` in T55b).
   Accepted when encode and decode round trip for every kind, a golden record
   matches its bytes, and one changed byte fails the chain check.
-- T55b The provider interface and the `host` and `memory` providers for file
+- T55b, done. The provider interface and the `host` and `memory` providers for file
   kinds, with every file opcode going through `ProgramHostProvider` over the
   T31 backings. Accepted when the execution records and
   `TestFileSystemBackingsDeterministic` are unchanged and the vm still allocates 0.

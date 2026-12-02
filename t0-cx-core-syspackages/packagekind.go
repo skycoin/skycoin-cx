@@ -39,7 +39,7 @@ type PackageClass struct {
 
 // PackageHostCommandLayer is the package that runs host commands. No
 // utility package may import it.
-const PackageHostCommandLayer = "t1-cx-runtime-hostcommand"
+const PackageHostCommandLayer = "t0-cx-runtime-hostcommand"
 
 // PackageClassTable classifies every name of DefaultPackages, in name
 // order. Read only.
@@ -55,7 +55,7 @@ var PackageClassTable = [...]PackageClass{
 	{"gltext", PackageKindSystem, nil, []string{"t6-cx-library-graphics"}, []string{"graphics"}, false, []string{"sys/gputext"}},
 	{"meta", PackageKindUtility, []string{"meta"}, []string{"t4-cx-library-metaopcodes"}, nil, false, []string{"meta"}},
 	{"net", PackageKindSystem, []string{"net"}, []string{"t4-cx-library-netopcodes", "t1-cx-library-networkbatch"}, []string{"net"}, false, []string{"sys/net"}},
-	{"os", PackageKindSystem, []string{"file", "terminal"}, []string{"t4-cx-library-osopcodes", "t5-cx-library-fileopcodes", "t0-cx-library-filetable", "t1-cx-runtime-sandbox", "t4-cx-library-terminalopcodes", "t1-cx-library-terminalos", "t0-cx-library-terminal"}, []string{"file", "terminal"}, false, []string{"sys/fs", "sys/term", "sys/proc"}},
+	{"os", PackageKindSystem, []string{"file", "terminal"}, []string{"t4-cx-library-osopcodes", "t5-cx-library-fileopcodes", "t0-cx-library-filetable", "t1-cx-runtime-sandbox", "t2-cx-runtime-fileprovider", "t4-cx-library-terminalopcodes", "t1-cx-library-terminalos", "t0-cx-library-terminal"}, []string{"file", "terminal"}, false, []string{"sys/fs", "sys/term", "sys/proc"}},
 	{"osproc", PackageKindSystem, []string{"osproc"}, []string{"t5-cx-library-fileopcodes"}, []string{"program", "environment"}, false, []string{"sys/proc", "sys/env"}},
 	{"reflect", PackageKindUtility, []string{"reflect"}, []string{"t4-cx-library-reflectopcodes", "t2-cx-library-reflecttable"}, nil, false, []string{"reflect"}},
 	{"regexp", PackageKindUtility, nil, []string{"t4-cx-library-regexp"}, nil, true, []string{"regexp"}},

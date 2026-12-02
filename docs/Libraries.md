@@ -14,7 +14,7 @@ The classification is data in code, `syspackages.PackageClassTable` in
 `syspackages.PackageKindOf`. Its tests fail when a built-in package or a
 `LibraryTable` library has no row, and when a Go package of a utility
 imports a system package, the host command layer
-(`t1-cx-runtime-hostcommand`) or a host package of the Go standard library
+(`t0-cx-runtime-hostcommand`) or a host package of the Go standard library
 (`os`, `net`, `os/exec`, `syscall`, `time`, `crypto/rand`, `math/rand` and
 the like). The exceptions are in `packagekind-allowlist.txt`, which only
 shrinks.

@@ -1,8 +1,9 @@
 // Package vm runs an ir.Image, step 5 of skycoin/skycoin-cx#408. A Machine
 // owns the memory, a fixed frame array and an output buffer, all sized
-// before the run. A run allocates nothing and uses no string, interface or
-// fmt. It stops with a Stop code and a pc, and the caller prints errors from
-// the image's line and name tables.
+// before the run. A run allocates nothing and uses no string or fmt, and
+// an interface only for the host commands of the file opcodes. It stops
+// with a Stop code and a pc, and the caller prints errors from the image's
+// line and name tables.
 package vm
 
 import (
@@ -10,6 +11,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-cipherstate"
+	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
@@ -140,6 +142,11 @@ type Machine struct {
 	// MachineCompiler runs the opcodes of sys/compiler, nil where the Go
 	// compiler is not linked and for an image CxProgramImageRun runs.
 	MachineCompiler CompilerOpcodeRunner
+	// MachineHostProvider runs the file commands of the slow path, set by
+	// the host as CXProgram.ProgramHostProvider is, docs/Sandbox.md.
+	MachineHostProvider  hostcommand.Provider
+	machineCommand       hostcommand.Command
+	machineCommandResult hostcommand.CommandResult
 }
 
 // CompilerOpcodeRunner runs the sys/compiler opcode op on the block at
@@ -153,6 +160,7 @@ type CompilerOpcodeRunner func(op ir.Opcode, memory []byte, offset uint32, table
 func MachineNew(image *ir.Image, outputSize int) *Machine {
 	machine := &Machine{MachineImage: image}
 	machine.machineDataEnd = ir.ImageDataEnd(image)
+	machine.MachineHostProvider = machineHostProviderDefault()
 	machine.MachineMemory = make([]byte, int(machine.machineDataEnd)+int(image.ImageScratchSize)+ir.ImageCheckTailSize)
 	machine.MachineOutput = make([]byte, 0, max(outputSize, MachineOutputMin))
 	if ir.ImageCxirEnabled(image) || ir.ImageCompilerEnabled(image) {

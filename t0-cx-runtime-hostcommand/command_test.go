@@ -3,7 +3,6 @@ package hostcommand
 import (
 	"bytes"
 	"encoding/hex"
-	"io"
 	"math"
 	"testing"
 )
@@ -152,20 +151,6 @@ func TestCommandEncodingAllocatesNothing(t *testing.T) {
 	})
 	if allocations != 0 {
 		t.Errorf("encode and decode allocate %v times", allocations)
-	}
-	writer, problem := RecordWriterNew(io.Discard, RecordHeader{})
-	if problem != nil {
-		t.Fatal(problem.RecordErrorMessage)
-	}
-	for class := CommandClassPure; class <= CommandClassOutput; class++ {
-		writer.EntryWrite(1, class, &command, &result)
-	}
-	allocations = testing.AllocsPerRun(100, func() {
-		writer.EntryWrite(7, CommandClassHostState, &command, &result)
-		writer.EntryWrite(8, CommandClassPure, &command, &result)
-	})
-	if allocations != 0 {
-		t.Errorf("RecordWriter.EntryWrite allocates %v times", allocations)
 	}
 }
 

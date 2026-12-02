@@ -3,6 +3,7 @@
 package fileopcodes
 
 import (
+	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 )
 
@@ -15,9 +16,14 @@ type OsLibraryState struct {
 	OsLibraryCallPool   stringpool.StringPool
 	OsLibraryPool       stringpool.StringPool
 	OsLibraryProfileMng OsProfileMng
-	// OsLibraryDirectoryListText holds the entry names os.DirectoryList
-	// writes, reused from call to call.
-	OsLibraryDirectoryListText []byte
+	// OsLibraryCommand and OsLibraryCommandResult are the host command of
+	// the file opcode that runs and its result, kept so a call allocates no
+	// command, docs/Sandbox.md section 2.
+	OsLibraryCommand       hostcommand.Command
+	OsLibraryCommandResult hostcommand.CommandResult
+	// OsLibraryWriteBuffer holds the bytes a typed write encodes, reused
+	// from call to call.
+	OsLibraryWriteBuffer []byte
 }
 
 // OsLibrary is the state of the os library. The run loop calls the os

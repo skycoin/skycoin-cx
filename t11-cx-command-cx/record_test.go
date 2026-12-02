@@ -9,10 +9,10 @@ import (
 )
 
 // TestRecordPrint runs cx record print on the golden record of
-// t1-cx-runtime-hostcommand and on a copy with one changed byte.
+// t1-cx-runtime-hostrecord and on a copy with one changed byte.
 func TestRecordPrint(t *testing.T) {
-	golden := filepath.Join("..", "t1-cx-runtime-hostcommand", "testdata", "record-v1.cxrecord")
-	want, err := os.ReadFile(filepath.Join("..", "t1-cx-runtime-hostcommand", "testdata", "record-v1.txt"))
+	golden := filepath.Join("..", "t1-cx-runtime-hostrecord", "testdata", "record-v1.cxrecord")
+	want, err := os.ReadFile(filepath.Join("..", "t1-cx-runtime-hostrecord", "testdata", "record-v1.txt"))
 	if err != nil {
 		t.Fatal(err)
 	}

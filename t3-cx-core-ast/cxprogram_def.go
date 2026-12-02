@@ -5,10 +5,12 @@ import (
 	"math/rand/v2"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-output"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	sandbox "github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
+	fileprovider "github.com/skycoin/skycoin-cx/t2-cx-runtime-fileprovider"
 )
 
 // CXProgram is used to represent a full CX program.
@@ -64,6 +66,14 @@ type CXProgram struct {
 	// through, set by the host before the run, see sandbox.FileSystem and
 	// #433. Nil means file opcodes fail.
 	ProgramFileSystem sandbox.FileSystem
+
+	// ProgramHostProvider runs the host commands of the run, set by the host
+	// before the run, such as a recorder, see docs/Sandbox.md. Nil runs the
+	// file commands on ProgramFileSystem, see ProgramHostProviderOf.
+	ProgramHostProvider hostcommand.Provider
+	// programFileProvider is the provider ProgramHostProviderOf gives when
+	// ProgramHostProvider is nil.
+	programFileProvider fileprovider.FileSystemProvider
 
 	// ProgramInputValues and ProgramOutputValues hold the operands of the
 	// native opcode the old loop runs, sized by RunBuffersPrepare (#407).

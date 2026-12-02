@@ -7,8 +7,8 @@ import (
 
 	"github.com/skycoin/skycoin/src/cipher"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	hostcommand "github.com/skycoin/skycoin-cx/t1-cx-runtime-hostcommand"
+	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	hostrecord "github.com/skycoin/skycoin-cx/t1-cx-runtime-hostrecord"
 )
 
 // recordCommand is the first argument of cx that reads the records of the
@@ -51,20 +51,20 @@ func recordRun(args []string) int {
 		fmt.Fprintf(os.Stderr, "cx record print: %v\n", err)
 		return valuetypes.CXCompilationError
 	}
-	record, problem := hostcommand.RecordRead(content)
+	record, problem := hostrecord.RecordRead(content)
 	if problem == nil {
-		problem = hostcommand.RecordVerify(record, publicKey)
+		problem = hostrecord.RecordVerify(record, publicKey)
 	}
 	if problem != nil {
 		fmt.Fprintf(os.Stderr, "cx record print: %s: %s\n", commandLine.Arg(0), problem.RecordErrorMessage)
 		return valuetypes.CXCompilationError
 	}
-	if _, err := os.Stdout.Write(hostcommand.RecordText(record)); err != nil {
+	if _, err := os.Stdout.Write(hostrecord.RecordText(record)); err != nil {
 		fmt.Fprintf(os.Stderr, "cx record print: %v\n", err)
 		return valuetypes.CXCompilationError
 	}
 	if record.RecordSigned {
-		signer, _ := hostcommand.RecordSigner(record)
+		signer, _ := hostrecord.RecordSigner(record)
 		fmt.Printf("# signed by %s\n", signer.Hex())
 	}
 	return valuetypes.CXSuccess
