@@ -655,6 +655,8 @@ after one, so a program only loads in a build with its pointer size
 * `CxIrState.CxIrStateGlobalsDeferred` and
   `CxIrState.CxIrStateGlobalInitializers`, which only the compiler reads
   while it types globals and orders their initializers.
+* `CxIrState.CxIrStateGlobalConstants`, the globals a `const` declares,
+  which only the compiler reads to refuse assigning them.
 * `CxIrState.CxIrStateNativeNames`, the cache of built-ins found by name
   Gids, which a program rebuilds when it looks a built-in up again.
 * `CXProgram.ImportPositions`, where each package imports each other

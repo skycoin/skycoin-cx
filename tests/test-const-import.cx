@@ -1,0 +1,12 @@
+package main
+
+import "library"
+
+const Local = library.Limit + 1
+
+func main() {
+	test(library.TypeRequest, 64, "imported const")
+	test(library.TypeResponse, 65, "imported repeated const")
+	test(library.Kind(), 65, "const read in its package")
+	test(Local, 131, "const of an imported const")
+}

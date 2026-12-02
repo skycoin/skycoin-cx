@@ -41,6 +41,12 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []string) error {
 	partialparsing.Program = astbuild.AST
 	astbuild.AST.CxIrState.CxIrStateManagerGrowBoundary()
 	sourceCodeStrings, fileNames = sourcesWithPackageClause(astbuild.AST, sourceCodeStrings, fileNames)
+	// The const declarations are read in the form the grammar takes, #683.
+	expanded := make([]string, len(sourceCodeStrings))
+	for i, source := range sourceCodeStrings {
+		expanded[i] = constDeclarationsExpand(source)
+	}
+	sourceCodeStrings = expanded
 
 	/*
 		We need to traverse the elements by hierarchy first add all the

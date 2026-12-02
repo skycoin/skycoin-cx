@@ -1,0 +1,24 @@
+package main
+
+// str consts, skycoin-cx#683.
+
+const Name = "dmsg"
+const Tag str = "frame"
+
+const (
+	KindIdle = iota
+	KindBusy
+)
+
+func kindName(kind i32) (name str) {
+	name = "other"
+	if kind == KindBusy {
+		name = Name
+	}
+}
+
+func main() {
+	test(Name, "dmsg", "untyped str")
+	test(Tag, "frame", "typed str")
+	test(kindName(KindBusy), "dmsg", "str const in a function without global")
+}

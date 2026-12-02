@@ -1,0 +1,15 @@
+package library
+
+// consts of another package, skycoin-cx#683.
+
+const (
+	TypeRequest i32 = 64 + iota
+	TypeResponse
+)
+
+const Label = "frame"
+const Limit = TypeResponse * 2
+
+func Kind() (out i32) {
+	out = TypeResponse
+}

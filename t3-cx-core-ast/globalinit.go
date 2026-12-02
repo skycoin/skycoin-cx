@@ -54,3 +54,25 @@ func (prgrm *CXProgram) CXProgramGlobalInitializerAdd(pkg CXPackageIndex, name s
 		GlobalInitializerOthers:  others,
 	})
 }
+
+// GlobalConstantKey names a global that a const declares, by its package and
+// name.
+type GlobalConstantKey struct {
+	GlobalConstantKeyPackage CXPackageIndex
+	GlobalConstantKeyName    stringpool.StringGid
+}
+
+// CXProgramGlobalConstantAdd records that the global name of the package pkg
+// is a const.
+func (prgrm *CXProgram) CXProgramGlobalConstantAdd(pkg CXPackageIndex, name stringpool.StringGid) {
+	if prgrm.CxIrState.CxIrStateGlobalConstants == nil {
+		prgrm.CxIrState.CxIrStateGlobalConstants = map[GlobalConstantKey]bool{}
+	}
+	prgrm.CxIrState.CxIrStateGlobalConstants[GlobalConstantKey{GlobalConstantKeyPackage: pkg, GlobalConstantKeyName: name}] = true
+}
+
+// CXProgramGlobalConstant says whether the global name of the package pkg is
+// a const.
+func (prgrm *CXProgram) CXProgramGlobalConstant(pkg CXPackageIndex, name stringpool.StringGid) bool {
+	return prgrm.CxIrState.CxIrStateGlobalConstants[GlobalConstantKey{GlobalConstantKeyPackage: pkg, GlobalConstantKeyName: name}]
+}

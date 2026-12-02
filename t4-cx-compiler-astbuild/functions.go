@@ -1265,6 +1265,7 @@ func ExpressionArgumentsResolve(prgrm *ast.CXProgram, symbolTable *SymbolTable, 
 		}
 
 		GiveOffset(prgrm, symbolTable, typeSignatureIdx)
+		ConstantAssignmentRefusal(prgrm, fn, typeSignatureIdx, !inputArguments)
 		SliceDereferenceSet(prgrm, argIdx)
 
 		if arg != nil {

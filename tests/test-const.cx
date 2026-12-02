@@ -1,0 +1,72 @@
+package main
+
+// const declarations, skycoin-cx#683.
+
+const Answer = 42
+const Wide i64 = 1 << 40
+const On = true
+const Ratio f64 = 3
+
+const (
+	KindIdle = iota
+	KindBusy
+	KindDone
+)
+
+const (
+	FlagRead ui32 = 1 << iota
+	FlagWrite
+	FlagExec
+	FlagAll = FlagRead | FlagWrite | FlagExec
+)
+
+const (
+	Low i16 = iota * 10
+	Mid
+	Fixed = 7
+	Again
+	High i16 = iota
+)
+
+const First, Second = iota, iota + 5
+const MaxPort ui16 = 65535
+const Twice = Answer * 2
+const Neg = -Answer
+const Cleared = 13 &^ 4
+
+func main() {
+	test(Answer, 42, "untyped i32")
+	test(Wide, 1099511627776L, "typed i64 of an untyped literal")
+	test(On, true, "bool")
+	test(Ratio, 3.0D, "typed f64 of an untyped literal")
+	test(KindIdle, 0, "iota 0")
+	test(KindDone, 2, "repeated iota")
+	test(FlagExec, 4U, "typed repeated shift")
+	test(FlagAll, 7U, "const of consts")
+	test(Low, 0H, "iota times 10")
+	test(Mid, 10H, "repeated iota times 10")
+	test(Again, 7, "repeated value")
+	test(High, 4H, "iota counts every spec")
+	test(First, 0, "iota in a list")
+	test(Second, 5, "iota in a list")
+	test(MaxPort, 65535UH, "typed ui16")
+	test(Twice, 84, "const expression")
+	test(Neg, -42, "negated const")
+	test(Cleared, 9, "and-not of literals")
+	test(answerDeclared(), 42, "const named on a global line")
+
+	var a [3]i32
+	a[KindBusy] = Answer
+	a[KindDone] += Twice
+	test(a[1], 42, "const as an index")
+	test(a[2], 84, "const as a value")
+
+	var local i64
+	local = Wide + 1L
+	test(local, 1099511627777L, "const in an expression")
+}
+
+// A global line may still name a const.
+func answerDeclared() (out i32) { global Answer
+	out = Answer
+}

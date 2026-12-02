@@ -1,0 +1,9 @@
+package main
+
+// A const value of another type than the const, skycoin-cx#683.
+
+const S str = 7
+const W i8 = "x"
+
+func main() {
+}

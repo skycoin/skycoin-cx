@@ -92,6 +92,7 @@
 
 #### Added
 
+- `const` declarations at package level, single and grouped, typed and untyped, with `iota` and specs that repeat the one before, as in Go (#683). A const is a global that its initializer sets before main. Assigning it, taking its address or giving it a value that is not a constant expression is a compile error, and it needs no `global` line in a function. An integer literal without a suffix in a const with a type takes that type. A float const is refused in a chain program as every float is (D194). See Constants in LanguageGuide.md.
 - The and-not assignment `x &^= m`, as in Go. It was a syntax error (#683). The operator `&^` already compiled to `bitclear`.
 - A Go program that embeds CX compiles and runs CX programs in process, as many times as it likes, through the new package `t10-cx-compiler-embedding`. `embedding.LibrariesPrepare` adds the library constants and installs `embedding.Compiler`, the Go compiler of `sys/compiler` that the cx command used to keep to itself. `embedding.ProgramNew`, `LibrariesDefault` and `ProgramCompile` make and compile a program, and `CompilerStateReset`, which `ProgramCompile` and the cx command call before every compile, clears what the compile before left in the compiler, among it `astbuild.CurrentFile`, the error flag and the temporary counter. A second compile after a program with an error used to fail. `core.LibrariesPrepare` gives the reflect, serialize, meta, cxir and compiler libraries the tables of a program, for a host that runs the old loop without `core.ExecutorRun`.
 

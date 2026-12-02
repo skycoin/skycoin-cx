@@ -8,6 +8,7 @@
     * [Strict Type System](#strict-type-system)
     * [Primitive Types](#primitive-types)
     * [Global variables](#global-variables)
+    * [Constants](#constants)
     * [Local variables](#local-variables)
     * [Scopes and shadowing](#scopes-and-shadowing)
     * [Arrays](#arrays)
@@ -324,6 +325,62 @@ func main () {
 	global width, height, name, area, scale
 	var perimeter, corners = 2 * (width + height), 4
 	printf("%s %d %d %d %v\n", name, area, perimeter, corners, scale)
+}
+```
+
+### [Constants](#table-of-contents)
+
+A `const` declaration at package level declares names whose values never
+change, alone or in a parenthesized group, as in Go. A const is read like a
+global, without a `global` line in the function, and from another package
+as `pkg.Name`. Assigning a const, with `=`, a compound assignment or `++`,
+and taking its address are compile errors.
+
+A const has a type, written after its names or taken from its value. An
+integer literal without a suffix in a const with a type takes that type, so
+`const Max ui16 = 65535` needs no `UH`. In a group `iota` is the index of the
+spec, from 0, and a spec of names alone repeats the type and value of the
+spec before it. The value is a constant expression: literals, other consts,
+`iota` and operators. A value that reads a variable or calls a function is
+the compile error `the value of const N is not constant`, and a const
+without a value is `missing init expr for const declaration`. The value is
+computed in the type of the const, so `const B ui8 = 256` is refused as a
+literal but `250 + iota` wraps in a group of ten as `ui8` arithmetic does.
+A float const is a float, which a chain program refuses (decision D194).
+
+```cx
+package main
+
+const Answer = 42
+const Name = "dmsg"
+const Wide i64 = 1 << 40
+
+const (
+	FlagRead ui32 = 1 << iota
+	FlagWrite
+	FlagExec
+	FlagAll = FlagRead | FlagWrite | FlagExec
+)
+
+const (
+	KindIdle = iota
+	KindBusy
+)
+
+func main () {
+	var limits [2]i32
+	limits[KindBusy] = Answer
+	printf("%s %d %d %d\n", Name, Wide, FlagAll, limits[1]) // prints dmsg 1099511627776 7 42
+}
+```
+
+```cx compile-error
+package main
+
+const Answer = 42
+
+func main () {
+	Answer = 7
 }
 ```
 
