@@ -15,7 +15,7 @@ import (
 // straight into it, with no Go string in between (#412).
 
 func OpStrToI8(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0, ok := parseDecimalInt(inputs[0].StrBytesGet(prgrm), 8)
+	outV0, ok := valuetypes.DecimalParseInt(inputs[0].StrBytesGet(prgrm), 8)
 	if !ok {
 		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
 		return
@@ -24,7 +24,7 @@ func OpStrToI8(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue
 }
 
 func OpStrToI16(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0, ok := parseDecimalInt(inputs[0].StrBytesGet(prgrm), 16)
+	outV0, ok := valuetypes.DecimalParseInt(inputs[0].StrBytesGet(prgrm), 16)
 	if !ok {
 		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
 		return
@@ -33,7 +33,7 @@ func OpStrToI16(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 }
 
 func OpStrToI32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0, ok := parseDecimalInt(inputs[0].StrBytesGet(prgrm), 32)
+	outV0, ok := valuetypes.DecimalParseInt(inputs[0].StrBytesGet(prgrm), 32)
 	if !ok {
 		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
 		return
@@ -42,7 +42,7 @@ func OpStrToI32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 }
 
 func OpStrToI64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0, ok := parseDecimalInt(inputs[0].StrBytesGet(prgrm), 64)
+	outV0, ok := valuetypes.DecimalParseInt(inputs[0].StrBytesGet(prgrm), 64)
 	if !ok {
 		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
 		return
@@ -51,7 +51,7 @@ func OpStrToI64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 }
 
 func OpStrToUI8(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0, ok := parseDecimalUint(inputs[0].StrBytesGet(prgrm), 8)
+	outV0, ok := valuetypes.DecimalParseUint(inputs[0].StrBytesGet(prgrm), 8)
 	if !ok {
 		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
 		return
@@ -60,7 +60,7 @@ func OpStrToUI8(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 }
 
 func OpStrToUI16(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0, ok := parseDecimalUint(inputs[0].StrBytesGet(prgrm), 16)
+	outV0, ok := valuetypes.DecimalParseUint(inputs[0].StrBytesGet(prgrm), 16)
 	if !ok {
 		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
 		return
@@ -69,7 +69,7 @@ func OpStrToUI16(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 }
 
 func OpStrToUI32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0, ok := parseDecimalUint(inputs[0].StrBytesGet(prgrm), 32)
+	outV0, ok := valuetypes.DecimalParseUint(inputs[0].StrBytesGet(prgrm), 32)
 	if !ok {
 		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
 		return
@@ -78,7 +78,7 @@ func OpStrToUI32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 }
 
 func OpStrToUI64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0, ok := parseDecimalUint(inputs[0].StrBytesGet(prgrm), 64)
+	outV0, ok := valuetypes.DecimalParseUint(inputs[0].StrBytesGet(prgrm), 64)
 	if !ok {
 		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
 		return

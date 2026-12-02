@@ -297,6 +297,16 @@ const (
 	// OpcodeTestStrEqual is OpcodeTestEqual for the bytes of the strs at A
 	// and B, as test compares two strs.
 	OpcodeTestStrEqual
+	// OpcodeStrIndex writes at C the i32 byte index of the first str at B in
+	// the str at A, or -1, as string.ByteIndexOfFirstSubstring.
+	OpcodeStrIndex
+	// OpcodeStrParseI32, OpcodeStrParseI64 and OpcodeStrParseF64 write at C
+	// the number the str at A holds, as string.ParseDecimalI32,
+	// string.ParseDecimalI64 and string.ParseFloatF64. Text that is not one
+	// is StopStrParseInvalid.
+	OpcodeStrParseI32
+	OpcodeStrParseI64
+	OpcodeStrParseF64
 
 	// The slice and heap opcodes, see docs/IR.md "Heap". The heap starts at
 	// the end of the data segment, as Heap.StartsAt of the old loop, and an
@@ -329,6 +339,9 @@ const (
 	// OpcodeStrConcatenation writes at C a new str of the bytes of the str
 	// at A and then those of the str at B, as string.Concatenation.
 	OpcodeStrConcatenation
+	// OpcodeSliceOfStr writes at C a new []ui8 of the bytes of the str at A,
+	// or a nil slice for an empty str, as string.BytesOfString.
+	OpcodeSliceOfStr
 	// OpcodeFormatText, OpcodeFormatValue and OpcodeFormatStr are
 	// OpcodePrintText, OpcodePrintValue and OpcodePrintStr in PrintStrModeRaw
 	// writing to the format buffer of sprintf instead of the output.
@@ -337,6 +350,10 @@ const (
 	OpcodeFormatText
 	OpcodeFormatValue
 	OpcodeFormatStr
+	// OpcodeFormatSubstr writes bytes i32 B to i32 C of the str at A to the
+	// format buffer, as string.SubstringByByteRange reads them. A range outside
+	// the str is StopIndexOutOfRange.
+	OpcodeFormatSubstr
 	OpcodeStrOfFormat
 	// OpcodePrintPlan prints a whole value with the print plan of M bytes of
 	// ImageText from N, see PrintPlanKind. OpcodeFormatPlan writes it to the
@@ -920,7 +937,7 @@ func OpcodeCompiler(op Opcode) bool {
 // nothing, which have no native form yet.
 const (
 	OpcodeStrFirst = OpcodeStrLength
-	OpcodeStrLast  = OpcodeTestStrEqual
+	OpcodeStrLast  = OpcodeStrParseF64
 )
 
 // OpcodeStr reports whether op is a str opcode that allocates nothing.

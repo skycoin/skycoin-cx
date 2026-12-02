@@ -287,9 +287,9 @@ func (operands imageCheckOperands) instrValid(in *Instr) bool {
 		return operands.scalarsValid(in, scalarC)
 	case op == OpcodeAddressSliceIndexStatic, op == OpcodeAddressSliceIndex, op == OpcodeSliceAppend:
 		return operands.scalarsValid(in, scalarA|scalarB|scalarC)
-	case op == OpcodeSliceLength, op == OpcodeStrLength:
+	case op == OpcodeSliceLength, op == OpcodeStrLength, op == OpcodeStrParseI32, op == OpcodeStrParseI64, op == OpcodeStrParseF64, op == OpcodeSliceOfStr:
 		return operands.scalarsValid(in, scalarA|scalarC)
-	case op == OpcodeStrEqual, op == OpcodeStrEqualByPointer, op == OpcodeStrOrdering, op == OpcodeTestStrEqual, op == OpcodeStrConcatenation:
+	case op == OpcodeStrEqual, op == OpcodeStrEqualByPointer, op == OpcodeStrOrdering, op == OpcodeTestStrEqual, op == OpcodeStrConcatenation, op == OpcodeStrIndex, op == OpcodeFormatSubstr:
 		return operands.scalarsValid(in, scalarA|scalarB|scalarC)
 	case op == OpcodeStrOfFormat:
 		return operands.scalarsValid(in, scalarC)

@@ -1,0 +1,50 @@
+// The str library on vm: byte length, index, substring, bytes of a str,
+// number parses and i32.str and i64.str, in loops that collect the heap.
+
+package main
+
+import "sys/string"
+
+func main() {
+	var text str = "key=value;other=more"
+	test(string.ByteLength(text), 20, "byte length of a literal")
+	test(string.ByteLength(""), 0, "byte length of an empty str")
+	test(string.ByteIndexOfFirstSubstring(text, "="), 3, "index of the first match")
+	test(string.ByteIndexOfFirstSubstring(text, "missing"), -1, "index of no match")
+	test(string.ByteIndexOfFirstSubstring(text, ""), 0, "index of an empty str")
+	test(string.SubstringByByteRange(text, 4, 9), "value", "substring in the middle")
+	test(string.SubstringByByteRange(text, 0, 0), "", "empty substring")
+	test(string.SubstringByByteRange(text, 10, 20), "other=more", "substring to the end")
+
+	var bytes []ui8
+	bytes = string.BytesOfString("abc")
+	test(len(bytes), 3, "bytes of a str")
+	test(bytes[2], 99UB, "last byte")
+	bytes = append(bytes, 100UB)
+	test(len(bytes), 4, "append to the bytes of a str")
+	var none []ui8
+	none = string.BytesOfString("")
+	test(len(none), 0, "bytes of an empty str")
+
+	test(string.ParseDecimalI64("-9223372036854775808"), -9223372036854775808L, "parse the smallest i64")
+	test(string.ParseDecimalI64("+42"), 42L, "parse a signed i64")
+	test(string.ParseDecimalI32("-2147483648"), -2147483648, "parse the smallest i32")
+	test(string.ParseFloatF64("1.5e3"), 1500.0D, "parse an f64")
+	test(string.ParseFloatF64("-0.125"), -0.125D, "parse a negative f64")
+	test(i32.str(-2147483648), "-2147483648", "i32.str of the smallest i32")
+	test(i64.str(9223372036854775807L), "9223372036854775807", "i64.str of the largest i64")
+
+	var joined str
+	var total i64
+	for i := 0; i < 2000; i++ {
+		var part str = i32.str(i)
+		total = total + string.ParseDecimalI64(part)
+		joined = string.Concatenation(joined, string.SubstringByByteRange(part, 0, string.ByteLength(part)))
+		var copied []ui8 = string.BytesOfString(part)
+		test(len(copied), string.ByteLength(part), "bytes keep the length")
+	}
+	test(total, 1999000L, "sum of the parsed values")
+	test(string.ByteLength(joined), 6890, "length of the joined text")
+	test(string.ByteIndexOfFirstSubstring(joined, "1999"), 6886, "index near the end")
+	string.PrintLine(i64.str(total))
+}

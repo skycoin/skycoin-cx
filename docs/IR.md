@@ -1006,6 +1006,17 @@ executor tells the str operations apart by image opcode, never by a name.
   `OpcodeTestEqual` keeps comparing every other value by its memory.
 * `OpcodeStrConcatenation` is `string.Concatenation`. It allocates the new
   str as `StrConcatSet` does, so `OpcodeHeapCollect` follows it.
+* `string.ByteLength` is `OpcodeStrLength`, `string.ByteIndexOfFirstSubstring`
+  is `OpcodeStrIndex`, and `string.ParseDecimalI32`, `string.ParseDecimalI64`
+  and `string.ParseFloatF64` are `OpcodeStrParseI32`, `OpcodeStrParseI64`
+  and `OpcodeStrParseF64`. Text that does not parse is `StopStrParseInvalid`,
+  the code and message of the old loop.
+* `string.BytesOfString` is `OpcodeSliceOfStr`, a new `[]ui8` whose capacity
+  is its length, or a nil slice for an empty str, as `OpStrBytesOfString`.
+* `string.SubstringByByteRange` writes its range to the format buffer with
+  `OpcodeFormatSubstr`, after the range check of `OpStrSubstr`, and
+  `i32.str` and `i64.str` write the decimal text with `OpcodeFormatValue`.
+  `OpcodeStrOfFormat` then makes the str, as for `sprintf`.
 * `sprintf` lowers as `printf`, its pieces going to `OpcodeFormatText`,
   `OpcodeFormatValue`, `OpcodeFormatStr` and `OpcodeFormatPlan`, and then
   `OpcodeStrOfFormat` makes the str. The pieces are written where the

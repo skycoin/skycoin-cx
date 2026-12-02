@@ -825,8 +825,24 @@ func (machine *Machine) slow() Stop {
 		}
 	case ir.OpcodeStrEqualByPointer:
 		wBool(mem, c, rPointer(mem, a) == rPointer(mem, b))
+	case ir.OpcodeStrIndex:
+		str, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
+		if !valid {
+			return machine.slowStop(StopAddressInvalid)
+		}
+		substr, valid := memoryStrRead(mem, b, machine.machineHeapEnd)
+		if !valid {
+			return machine.slowStop(StopAddressInvalid)
+		}
+		wI32(mem, c, int32(bytes.Index(str, substr)))
+	case ir.OpcodeStrParseI32, ir.OpcodeStrParseI64, ir.OpcodeStrParseF64:
+		return machine.strParse(in.InstrOpcode, a, c)
 	case ir.OpcodeStrConcatenation:
 		return machine.strConcatenate(a, b, c)
+	case ir.OpcodeSliceOfStr:
+		return machine.sliceOfStr(a, c)
+	case ir.OpcodeFormatSubstr:
+		return machine.formatSubstr(a, b, c)
 	case ir.OpcodeFormatText:
 		machine.formatAppend(machine.MachineImage.ImageText[in.InstrN : in.InstrN+in.InstrM])
 	case ir.OpcodeFormatValue:

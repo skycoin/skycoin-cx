@@ -149,6 +149,10 @@ type state struct {
 	stateLength           int
 	stateSprintf          int
 	stateStrConcatenation int
+	stateStrSubstring     int
+	stateSliceOfStr       int
+	stateI32Str           int
+	stateI64Str           int
 	stateHandOff          bool
 	stateImage            ir.Image
 	stateFiles            map[ast.SourceFileGid]uint32
@@ -216,6 +220,10 @@ func programLower(prgrm *ast.CXProgram, heapSize uint32) (ir.Image, []Failure, i
 	s.stateLength = opcodeNumber("len")
 	s.stateSprintf = opcodeNumber("sprintf")
 	s.stateStrConcatenation = opcodeNumber("string.Concatenation")
+	s.stateStrSubstring = opcodeNumber("string.SubstringByByteRange")
+	s.stateSliceOfStr = opcodeNumber("string.BytesOfString")
+	s.stateI32Str = opcodeNumber("i32.str")
+	s.stateI64Str = opcodeNumber("i64.str")
 	s.stateOsArgs = osArgsAddress(prgrm)
 
 	image := &s.stateImage
@@ -492,6 +500,18 @@ func (s *state) builtIn(code []ir.Instr, line int, cxAtomicOp *ast.CXAtomicOpera
 		return code, noFixup, false, reason, 0
 	case s.stateStrConcatenation:
 		code, reason := s.strConcatenation(code, inputs, outputs)
+		return code, noFixup, false, reason, 0
+	case s.stateStrSubstring:
+		code, reason := s.strSubstring(code, inputs, outputs)
+		return code, noFixup, false, reason, 0
+	case s.stateSliceOfStr:
+		code, reason := s.sliceOfStr(code, inputs, outputs)
+		return code, noFixup, false, reason, 0
+	case s.stateI32Str:
+		code, reason := s.strOfInteger(code, inputs, outputs, valuetypes.I32)
+		return code, noFixup, false, reason, 0
+	case s.stateI64Str:
+		code, reason := s.strOfInteger(code, inputs, outputs, valuetypes.I64)
 		return code, noFixup, false, reason, 0
 	case s.stateLength:
 		code, reason := s.sliceLength(code, inputs, outputs)

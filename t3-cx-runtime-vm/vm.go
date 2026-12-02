@@ -59,6 +59,10 @@ const (
 	// StopHeapExhausted is an allocation past the heap cap, the out of memory
 	// error of the old loop. MachineHeapRequest holds the bytes it asked for.
 	StopHeapExhausted
+	// StopStrParseInvalid is a str that string.ParseDecimalI32,
+	// string.ParseDecimalI64 or string.ParseFloatF64 cannot parse, the
+	// runtime error the old loop raises with the code CXRuntimeError.
+	StopStrParseInvalid
 	// StopCount is one past the last Stop.
 	StopCount
 )
@@ -84,6 +88,7 @@ var StopExitCodes = [StopCount]int32{
 	StopCipherHashStateTableFull: valuetypes.CXRuntimeError,
 	StopNetReplayRecordMismatch:  valuetypes.CXRuntimeError,
 	StopHeapExhausted:            valuetypes.CXRuntimeHeapExhaustedError,
+	StopStrParseInvalid:          valuetypes.CXRuntimeError,
 }
 
 // StopMessages is what vm prints after the error string for each error
@@ -99,6 +104,7 @@ var StopMessages = [StopCount]string{
 	StopCipherHashStateTableFull: cipherstate.HashStateTableFull{}.Error(),
 	StopNetReplayRecordMismatch:  "the net replay record has no such update, or one of its entries names a socket the program did not open",
 	StopHeapExhausted:            "out of memory",
+	StopStrParseInvalid:          strconv.Itoa(valuetypes.CXRuntimeError),
 }
 
 // Resumable reports whether the caller may Resume after stop.
