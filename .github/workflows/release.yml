@@ -55,7 +55,10 @@ jobs:
           node bin/release/wasm_exec_node.js bin/release/cx.wasm --version | grep -F "${VERSION#v}"
           node bin/release/wasm_exec_node.js bin/release/cx.wasm tests/examples/hello-world.cx | grep -qx "Hello World!"
       - name: write the release notes
-        run: make release-notes VERSION="$VERSION" > bin/release-notes.md
+        run: |
+          previous=$(git describe --tags --abbrev=0 --match 'v*' "$GITHUB_SHA^" 2>/dev/null || true)
+          make release-notes VERSION="$VERSION" PREVIOUS="$previous" > bin/release-notes.md
+          wc -c bin/release-notes.md
       - name: publish the release
         run: |
           prerelease=

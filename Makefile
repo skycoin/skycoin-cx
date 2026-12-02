@@ -89,14 +89,22 @@ release-archives: ## Build the archives of release VERSION (a v tag) for RELEASE
 check-reproducible: ## Build cx and cx-core for RELEASE_PLATFORMS twice with the release flags and GO_RELEASE_TOOLCHAIN, the second time with an empty build cache, and fail when a binary differs
 	GOTOOLCHAIN=$(GO_RELEASE_TOOLCHAIN) TAGS="$(TAGS)" ./check-reproducible.sh $(RELEASE_PLATFORMS)
 
-release-notes: ## Print the release notes of VERSION, its CHANGELOG.md section or else the Unreleased section
+release-notes: ## Print the release notes of VERSION, its CHANGELOG.md section or else the Unreleased section, without the entries the CHANGELOG.md of the tag PREVIOUS already had
 	@echo "The GUI build of cx (the cxfx tag with sys/gl, sys/glfw and sys/gltext) is not included, since it needs cgo. Build it from source with make build-gui. \`cx build --target=llvm\` needs clang on your machine, see docs/LlvmTarget.md."
 	@echo
-	@awk -v version="### $(VERSION)" ' \
+	@mkdir -p bin; if test -n "$(PREVIOUS)"; then git show "$(PREVIOUS):CHANGELOG.md"; fi > bin/release-notes-previous.txt
+	@if test -n "$(PREVIOUS)"; then echo "Changes since $(PREVIOUS)."; echo; fi
+	@awk -v version="### $(VERSION)" -v previousfile=bin/release-notes-previous.txt ' \
+		BEGIN { while ((getline entry < previousfile) > 0) if (entry ~ /^- /) previous[entry] = 1 } \
 		/^### / { inversion = ($$0 == version || index($$0, version " ") == 1); inunreleased = ($$0 == "### Unreleased"); next } \
-		inversion { found = found $$0 "\n" } \
-		inunreleased { unreleased = unreleased $$0 "\n" } \
+		/^- / && ($$0 in previous) { next } \
+		/^#### / { heading = $$0 "\n\n"; next } \
+		/^- / { line = heading $$0 "\n"; heading = "" } \
+		!/^- / { line = (heading == "" ? $$0 "\n" : "") } \
+		inversion { found = found line } \
+		inunreleased { unreleased = unreleased line } \
 		END { printf "%s", (found != "" ? found : unreleased) }' CHANGELOG.md
+	@rm -f bin/release-notes-previous.txt
 
 build-gui: ## Build cx with the cxfx GL/GLFW/OpenAL package (needs cgo and X11/GL headers)
 	go build -tags="$(TAGS) $(GUI_TAGS)" -o ./bin/$(CXEXE) ./t11-cx-command-cx
