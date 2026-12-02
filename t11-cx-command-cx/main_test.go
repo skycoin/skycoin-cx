@@ -1,4 +1,4 @@
-package main
+package cx
 
 import (
 	"os"
@@ -18,7 +18,7 @@ func TestMain(m *testing.M) {
 	compileropcodes.LibraryCompilerSet(embedding.Compiler{})
 	if os.Getenv("CX_TEST_RUN_MAIN") == "1" {
 		os.Args = append([]string{"cx"}, os.Args[1:]...)
-		main()
+		Main()
 		os.Exit(0)
 	}
 	// The children of TestExecutionRecords run outside the test framework,

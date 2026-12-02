@@ -1,4 +1,4 @@
-package main
+package cx
 
 import (
 	"errors"
@@ -136,7 +136,7 @@ func grow(count i32) { global values
 	}
 }
 
-package main
+package cx
 
 func main() {
 }
@@ -274,7 +274,7 @@ func compile(count i32) { global counter
 	counter = counter + count
 }
 
-package main
+package cx
 
 func main() {
 }

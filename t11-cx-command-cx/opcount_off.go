@@ -1,5 +1,5 @@
 //go:build !cxopcount
 
-package main
+package cx
 
 func operationCountPrint() {}

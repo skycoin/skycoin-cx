@@ -1,6 +1,6 @@
 //go:build !tinygo
 
-package main
+package cx
 
 import "os"
 

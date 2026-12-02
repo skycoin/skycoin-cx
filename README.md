@@ -30,9 +30,9 @@ This puts `cx` and the `cx build` cores (`cx-core`, `cx-core-file` and the
 rest) in `bin/`. Add that directory to your `PATH` to run `cx` from anywhere.
 To update, `git pull` and `make build` again.
 
-`go install github.com/skycoin/skycoin-cx/t11-cx-command-cx@latest` also works, but it
-installs the binary as `t11-cx-command-cx` and builds no cores, so `cx build` needs the
-cores from `make build`.
+`go install github.com/skycoin/skycoin-cx@latest` also works, and `go build .` in a
+checkout builds the same binary. Go names it after the module, `skycoin-cx`, and
+builds no cores, so `cx build` needs the cores from `make build`.
 
 ## Hello world
 
@@ -281,7 +281,9 @@ that [docs/ObjectModel.md](docs/ObjectModel.md) and
 
 Every Go package, binaries included, sits one level below the root as
 `t<N>-<name>`, where N is its tier in the import graph. A tier N package
-imports only packages of lower tiers. `t11-cx-command-cx` is the cx binary,
+imports only packages of lower tiers. `t11-cx-command-cx` is the cx command,
+`t12-cx-command-main` its main package, and `cx.go` at the root a copy of that
+main, so `go install github.com/skycoin/skycoin-cx@latest` works.
 `t6-cx-command-core` the `cx build` core and `t1-cx-tools-programtest` the CX program test
 runner. `tests/` holds the CX test programs, `lib/` CX libraries and
 `t0-cx-tools-benchmarks/` the benchmarks. `CLEANUP.md` lists every file of the former
@@ -291,7 +293,7 @@ The code follows these rules, each listed in
 [docs/Conventions.md](docs/Conventions.md).
 
 - No Go `func init()` outside package main. Setup is an explicit Init
-  function that `t11-cx-command-cx` main calls in order.
+  function that the cx command calls in order.
 - No interface embeds another interface.
 - Two classes of error and no `recover`. A failure outside the program
   returns its module's error struct, and anything else is an assert that

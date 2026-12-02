@@ -1,4 +1,4 @@
-package main
+package cx
 
 import (
 	"fmt"
@@ -23,7 +23,8 @@ import (
 	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries" // thin: only MakeProgram, RegisterPackages; no depth gain
 )
 
-func main() {
+// Main runs the cx command with the arguments of the process.
+func Main() {
 	Run(os.Args[1:])
 }
 
@@ -124,7 +125,7 @@ func runStart(args []string) (options cxCmdFlags, cxArgs []string, sourceCode []
 		Checking if CXPATH is set, either by setting an environment variable
 		 or by setting the `--cxpath` flag.
 	*/
-	sourceDirectory, cxPathError := CXPathSourceDirectory(options)
+	sourceDirectory, cxPathError := WorkspaceSourceDirectory(options)
 	if cxPathError != nil {
 		fmt.Fprintln(os.Stderr, "cx:", cxPathError)
 	}

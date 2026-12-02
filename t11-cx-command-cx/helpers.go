@@ -1,4 +1,4 @@
-package main
+package cx
 
 import (
 	"fmt"
@@ -213,10 +213,10 @@ type SourceCode struct {
 	Code string //Unused?
 }
 
-// CXPathSourceDirectory is the src directory of the workspace that imports
+// WorkspaceSourceDirectory is the src directory of the workspace that imports
 // resolve under, from --cxpath, else CXPATH, else cx/ in the home directory.
 // It returns an error when none is known, as on js/wasm without HOME.
-func CXPathSourceDirectory(options cxCmdFlags) (string, error) {
+func WorkspaceSourceDirectory(options cxCmdFlags) (string, error) {
 	cxPath := os.Getenv("CXPATH")
 	if options.cxpath != "" {
 		absolute, err := filepath.Abs(options.cxpath)

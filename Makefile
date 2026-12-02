@@ -59,7 +59,7 @@ CORE_BUILD = for set in $(CORE_LIBRARY_SETS); do \
 	done
 
 build: ## Build cx and the cx build cores, cx-core and one per system library set, into ./bin
-	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) ./t11-cx-command-cx
+	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .
 	@coredir=./bin; exe=$(EXE); goflags=; $(CORE_BUILD)
 
 release-archives: ## Build the archives of release VERSION (a v tag) for RELEASE_PLATFORMS with cgo off, cx.wasm, cx-core.wasm, cx-core-image.wasm and the wasm_exec files of Go, and SHA256SUMS, into RELEASE_DIR
@@ -70,8 +70,8 @@ release-archives: ## Build the archives of release VERSION (a v tag) for RELEASE
 		exe=; if test $$GOOS = windows; then exe=.exe; fi; \
 		name=cx-$(VERSION)-$$GOOS-$$GOARCH; coredir=$(RELEASE_DIR)/$$name/bin; goflags="-trimpath -ldflags=-s"; \
 		mkdir -p $$coredir; \
-		echo go build -trimpath -ldflags=\"-s -X main.VERSION=$(VERSION:v%=%)\" -tags=\"$(TAGS)\" -o $$coredir/cx$$exe ./t11-cx-command-cx; \
-		go build -trimpath -ldflags="-s -X main.VERSION=$(VERSION:v%=%)" -tags="$(TAGS)" -o $$coredir/cx$$exe ./t11-cx-command-cx; \
+		echo go build -trimpath -ldflags=\"-s -X main.VERSION=$(VERSION:v%=%)\" -tags=\"$(TAGS)\" -o $$coredir/cx$$exe .; \
+		go build -trimpath -ldflags="-s -X main.VERSION=$(VERSION:v%=%)" -tags="$(TAGS)" -o $$coredir/cx$$exe .; \
 		$(CORE_BUILD); \
 		cp LICENSE README.md CHANGELOG.md $(RELEASE_DIR)/$$name/; \
 		if test $$GOOS = windows; then (cd $(RELEASE_DIR) && zip -qr $$name.zip $$name); \
@@ -79,8 +79,8 @@ release-archives: ## Build the archives of release VERSION (a v tag) for RELEASE
 		rm -r $(RELEASE_DIR)/$$name; \
 	done
 	@set -e; export GOOS=js GOARCH=wasm CGO_ENABLED=0 GOTOOLCHAIN=$(GO_RELEASE_TOOLCHAIN); \
-		echo go build -trimpath -ldflags=\"-s -X main.VERSION=$(VERSION:v%=%)\" -tags=\"$(TAGS)\" -o $(RELEASE_DIR)/cx.wasm ./t11-cx-command-cx; \
-		go build -trimpath -ldflags="-s -X main.VERSION=$(VERSION:v%=%)" -tags="$(TAGS)" -o $(RELEASE_DIR)/cx.wasm ./t11-cx-command-cx; \
+		echo go build -trimpath -ldflags=\"-s -X main.VERSION=$(VERSION:v%=%)\" -tags=\"$(TAGS)\" -o $(RELEASE_DIR)/cx.wasm .; \
+		go build -trimpath -ldflags="-s -X main.VERSION=$(VERSION:v%=%)" -tags="$(TAGS)" -o $(RELEASE_DIR)/cx.wasm .; \
 		go build -trimpath -ldflags=-s -tags="$(TAGS) cxcore" -o $(RELEASE_DIR)/cx-core.wasm ./t6-cx-command-core; \
 		go build -trimpath -ldflags=-s -tags="$(TAGS)" -o $(RELEASE_DIR)/cx-core-image.wasm ./t4-cx-command-image; \
 		cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" $(RELEASE_DIR)/
@@ -107,18 +107,18 @@ release-notes: ## Print the release notes of VERSION, its CHANGELOG.md section o
 	@rm -f bin/release-notes-previous.txt
 
 build-gui: ## Build cx with the cxfx GL/GLFW/OpenAL package (needs cgo and X11/GL headers)
-	go build -tags="$(TAGS) $(GUI_TAGS)" -o ./bin/$(CXEXE) ./t11-cx-command-cx
+	go build -tags="$(TAGS) $(GUI_TAGS)" -o ./bin/$(CXEXE) .
 
 build-debug: ## Build cx without optimizations
-	go build -gcflags="all=-N -l" -tags="$(TAGS)" -o ./bin/$(CXEXE) ./t11-cx-command-cx
+	go build -gcflags="all=-N -l" -tags="$(TAGS)" -o ./bin/$(CXEXE) .
 
 build-wasm: ## Compile check cx for js/wasm with the default tags, as the playground builds it
-	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o /dev/null ./t11-cx-command-cx
+	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o /dev/null .
 
 test-wasm: ## Build cx for js/wasm, run the hello world example under Node, check that the wasm ram disk gives the file and cx shell results of the native OS backing, and replay chain logs of the native cx under Node (check-chain-wasm.sh)
-	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o ./bin/cx.wasm ./t11-cx-command-cx
+	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o ./bin/cx.wasm .
 	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm tests/examples/hello-world.cx | grep -qx "Hello World!"
-	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) ./t11-cx-command-cx
+	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .
 	@sandbox=$$(mktemp -d); trap 'rm -rf "$$sandbox"' EXIT; \
 	./bin/$(CXEXE) --enable=file --file-system=os --sandbox "$$sandbox" tests/test-file-system-backing.cx > "$$sandbox.os" && \
 	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=file tests/test-file-system-backing.cx > "$$sandbox.wasm" && \
@@ -136,11 +136,11 @@ test-wasm: ## Build cx for js/wasm, run the hello world example under Node, chec
 TINYGO ?= tinygo
 
 build-tinygo: ## Build cx and cx-core with TinyGo, ./bin/cx-tinygo and ./bin/cx-core-tinygo (needs tinygo)
-	$(TINYGO) build -tags="$(TAGS)" -o ./bin/cx-tinygo$(EXE) ./t11-cx-command-cx
+	$(TINYGO) build -tags="$(TAGS)" -o ./bin/cx-tinygo$(EXE) .
 	$(TINYGO) build -tags="$(TAGS) cxcore" -o ./bin/cx-core-tinygo$(EXE) ./t6-cx-command-core
 
 build-wasm-tinygo: ## Build cx for js/wasm with TinyGo, ./bin/cx-tinygo.wasm, which runs with the wasm_exec.js of TinyGo
-	$(TINYGO) build -target=wasm -tags="$(TAGS)" -o ./bin/cx-tinygo.wasm ./t11-cx-command-cx
+	$(TINYGO) build -target=wasm -tags="$(TAGS)" -o ./bin/cx-tinygo.wasm .
 
 # MCU_TARGET is a TinyGo target, MCU_PROGRAM the program build-mcu,
 # run-mcu and flash-mcu embed, MCU_STACK the vm stack it gets and MCU_PORT
@@ -154,17 +154,17 @@ build-image-core: ## Build cx-core-image, which runs the image cx build --target
 	go build -tags=cxcore -o ./bin/cx-core-image$(EXE) ./t4-cx-command-image
 
 build-mcu: ## Build MCU_PROGRAM into cx-core-image for the TinyGo target MCU_TARGET, ./bin/cx-mcu-MCU_TARGET.elf
-	go build -o ./bin/$(CXEXE) ./t11-cx-command-cx
+	go build -o ./bin/$(CXEXE) .
 	./bin/$(CXEXE) build --target=image -stack-size=$(MCU_STACK) $(MCU_PROGRAM) -o t4-cx-command-image/program.cximage
 	$(TINYGO) build -target=$(MCU_TARGET) -tags="cxcore cximageembed" -o ./bin/cx-mcu-$(MCU_TARGET).elf ./t4-cx-command-image
 
 run-mcu: ## Run MCU_PROGRAM on vm in the emulator of MCU_TARGET: cortex-m-qemu, riscv-qemu, wasip1, esp32 or esp32c3
-	go build -o ./bin/$(CXEXE) ./t11-cx-command-cx
+	go build -o ./bin/$(CXEXE) .
 	./bin/$(CXEXE) build --target=image -stack-size=$(MCU_STACK) $(MCU_PROGRAM) -o ./bin/mcu.cximage
 	CX_MCU_TARGET=$(MCU_TARGET) TINYGO=$(TINYGO) ./t4-cx-command-image/emulator-run.sh ./bin/mcu.cximage
 
 flash-mcu: ## Flash MCU_PROGRAM in cx-core-image to a board of MCU_TARGET at MCU_PORT, such as xiao-esp32c6
-	go build -o ./bin/$(CXEXE) ./t11-cx-command-cx
+	go build -o ./bin/$(CXEXE) .
 	./bin/$(CXEXE) build --target=image -stack-size=$(MCU_STACK) $(MCU_PROGRAM) -o t4-cx-command-image/program.cximage
 	$(TINYGO) flash -target=$(MCU_TARGET) $(if $(MCU_PORT),-port=$(MCU_PORT)) -tags="cxcore cximageembed cximagemarkers" ./t4-cx-command-image
 
@@ -178,18 +178,18 @@ test-all: build-tests ## Run all non-GUI CX program tests, including any marked 
 	./bin/cxtest --cxpath=$(CURDIR)/bin/$(CXEXE) --wdir=./tests --log=fail,stderr --disable-tests=gui
 
 test-ptr64: ## Run the stable CX program tests with a ptr64 build
-	go build -tags="$(TAGS) ptr64" -o ./bin/cx64$(EXE) ./t11-cx-command-cx
+	go build -tags="$(TAGS) ptr64" -o ./bin/cx64$(EXE) .
 	go build -o ./bin/cxtest ./t1-cx-tools-programtest
 	./bin/cxtest --cxpath=$(CURDIR)/bin/cx64$(EXE) --wdir=./tests --log=fail,stderr --disable-tests=gui,issue
 
 test-386: ## Run the stable CX program tests with a GOARCH=386 build, where the Go int is 32 bits as on TinyGo js/wasm and microcontrollers, and check that it publishes the chain examples with the step counts and hashes of the native cx (check-chain-386.sh). Runs on linux/amd64 only, which runs 386 binaries natively
 	@case "$$(go env GOHOSTOS)/$$(go env GOHOSTARCH)" in linux/amd64) ;; *) echo "test-386: skipped on $$(go env GOHOSTOS)/$$(go env GOHOSTARCH)"; exit 0;; esac; \
 	set -e; \
-	GOARCH=386 go build -tags="$(TAGS)" -o ./bin/cx386$(EXE) ./t11-cx-command-cx; \
+	GOARCH=386 go build -tags="$(TAGS)" -o ./bin/cx386$(EXE) .; \
 	GOARCH=386 go test ./t0-cx-runtime-hostcommand; \
 	go build -o ./bin/cxtest ./t1-cx-tools-programtest; \
 	./bin/cxtest --cxpath=$(CURDIR)/bin/cx386$(EXE) --wdir=./tests --log=fail,stderr --disable-tests=gui,issue; \
-	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) ./t11-cx-command-cx; \
+	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .; \
 	./check-chain-386.sh ./bin/$(CXEXE) ./bin/cx386$(EXE)
 
 test-go: ## Run the Go unit tests
@@ -204,7 +204,7 @@ vet-gui: ## go vet with the cxfx tag (needs cgo and X11/GL/OpenAL headers)
 	go vet -tags cxfx ./t6-cx-library-graphics ./t7-cx-runtime-libraries ./t11-cx-command-cx
 
 test-gui: ## Build cx with cxfx and run the gui CX program tests, under xvfb-run when DISPLAY is unset (needs cgo, X11/GL/OpenAL headers and a GL driver)
-	go build -tags="$(TAGS) $(GUI_TAGS)" -o ./bin/cx-gui$(EXE) ./t11-cx-command-cx
+	go build -tags="$(TAGS) $(GUI_TAGS)" -o ./bin/cx-gui$(EXE) .
 	go build -o ./bin/cxtest ./t1-cx-tools-programtest
 	$(if $(DISPLAY),,xvfb-run -a) ./bin/cxtest --cxpath=$(CURDIR)/bin/cx-gui$(EXE) --wdir=./tests --log=fail,stderr --enable-tests=gui
 
@@ -290,8 +290,8 @@ generate-objmodel: ## Regenerate the Gid, manager and manager test files of t3-c
 check: check-tiers llvm-clang check-inits check-ifaces check-names check-parser check-json check-environment check-dependencies check-recovers check-panic check-assert check-objmodel check-gidtags check-opcodes check-gcreach check-vmloop check-vmsize check-strhot vet test-go test test-ptr64 test-386 ## tier, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop and STRHOT checks, vet, Go tests and CX program tests (default, ptr64 and 386)
 
 bench-compare: ## Time the t0-cx-tools-benchmarks/compare programs in cx and Go (needs taskset, and clang for cx native)
-	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) ./t11-cx-command-cx
-	go build -tags="$(TAGS) cxopcount" -o ./bin/cx-opcount$(EXE) ./t11-cx-command-cx
+	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .
+	go build -tags="$(TAGS) cxopcount" -o ./bin/cx-opcount$(EXE) .
 	./t0-cx-tools-benchmarks/compare/run.sh
 
 records: ## Write tests/execution-records.txt from the old loop, see docs/ExecutionRecords.md. Review the diff before committing it

@@ -1,6 +1,6 @@
 //go:build nocxos
 
-package main
+package cx
 
 import hosttrace "github.com/skycoin/skycoin-cx/t1-cx-runtime-hosttrace"
 
