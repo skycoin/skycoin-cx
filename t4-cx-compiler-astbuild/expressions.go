@@ -7,7 +7,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
-	"github.com/skycoin/skycoin/src/cipher/encoder"
 )
 
 // ReturnExpressions stores the `Size` of the return arguments represented by `Expressions`.
@@ -71,7 +70,7 @@ func IterationExpressions(prgrm *ast.CXProgram,
 	upLines := ((len(statementExprs) + len(incrementExprs) + len(loopConditionExprs) + 2) * -1) - 2
 	downLines := 0
 
-	trueArg := PrimaryWrite(prgrm, valuetypes.BOOL, encoder.Serialize(true), false)
+	trueArg := PrimaryWrite(prgrm, valuetypes.BOOL, valuetypes.LiteralBytes(true), false)
 	typeSigIdx := ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, trueArg)
 	prgrm.CXAtomicOps[upExpressionIdx].InputAdd(prgrm, typeSigIdx)
 	prgrm.CXAtomicOps[upExpressionIdx].ThenLines = upLines
@@ -215,7 +214,7 @@ func trueJmpExpressions(prgrm *ast.CXProgram, opcode int) []ast.CXExpression {
 	expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcode))
 	expressionIdx := expr.Index
 
-	trueArg := PrimaryWrite(prgrm, valuetypes.BOOL, encoder.Serialize(true), false)
+	trueArg := PrimaryWrite(prgrm, valuetypes.BOOL, valuetypes.LiteralBytes(true), false)
 	typeSigIdx := ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, trueArg)
 	prgrm.CXAtomicOps[expressionIdx].InputAdd(prgrm, typeSigIdx)
 	prgrm.CXAtomicOps[expressionIdx].Package = ast.CXPackageIndex(pkg.Index)
@@ -331,7 +330,7 @@ func SelectionExpressions(prgrm *ast.CXProgram, conditionExprs []ast.CXExpressio
 
 	skipLines := len(elseExprs)
 
-	trueArg := PrimaryWrite(prgrm, valuetypes.BOOL, encoder.Serialize(true), false)
+	trueArg := PrimaryWrite(prgrm, valuetypes.BOOL, valuetypes.LiteralBytes(true), false)
 	typeSigIdx := ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, trueArg)
 	prgrm.CXAtomicOps[skipExpressionIdx].InputAdd(prgrm, typeSigIdx)
 	prgrm.CXAtomicOps[skipExpressionIdx].ThenLines = skipLines

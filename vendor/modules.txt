@@ -3,12 +3,6 @@
 github.com/0magnet/afero
 github.com/0magnet/afero/internal/common
 github.com/0magnet/afero/mem
-# github.com/0magnet/bbolt v1.5.1-0.20261004204806-45fff0d5382d
-## explicit; go 1.26.0
-github.com/0magnet/bbolt
-github.com/0magnet/bbolt/errors
-github.com/0magnet/bbolt/internal/common
-github.com/0magnet/bbolt/internal/freelist
 # github.com/0magnet/bottle v0.0.1-0.20261128194400-933074d2002b
 ## explicit; go 1.24
 github.com/0magnet/bottle/proc
@@ -39,12 +33,6 @@ github.com/benhoyt/goawk/internal/resolver
 github.com/benhoyt/goawk/interp
 github.com/benhoyt/goawk/lexer
 github.com/benhoyt/goawk/parser
-# github.com/blang/semver v3.5.1+incompatible
-## explicit
-github.com/blang/semver
-# github.com/cenkalti/backoff v2.2.1+incompatible
-## explicit
-github.com/cenkalti/backoff
 # github.com/clipperhouse/uax29/v2 v2.7.0
 ## explicit; go 1.18
 github.com/clipperhouse/uax29/v2/graphemes
@@ -81,18 +69,9 @@ github.com/klauspost/cpuid/v2
 # github.com/madelynnblue/go-dsp v1.0.0
 ## explicit; go 1.25.5
 github.com/madelynnblue/go-dsp/wav
-# github.com/mattn/go-colorable v0.1.16
-## explicit; go 1.18
-github.com/mattn/go-colorable
-# github.com/mattn/go-isatty v0.0.24
-## explicit; go 1.20
-github.com/mattn/go-isatty
 # github.com/mattn/go-runewidth v0.0.31
 ## explicit; go 1.23
 github.com/mattn/go-runewidth
-# github.com/mgutz/ansi v0.0.0-20200706080929-d51e80ef957d
-## explicit
-github.com/mgutz/ansi
 # github.com/pierrec/lz4/v4 v4.1.34
 ## explicit; go 1.22
 github.com/pierrec/lz4/v4
@@ -100,12 +79,6 @@ github.com/pierrec/lz4/v4/internal/lz4block
 github.com/pierrec/lz4/v4/internal/lz4errors
 github.com/pierrec/lz4/v4/internal/lz4stream
 github.com/pierrec/lz4/v4/internal/xxh32
-# github.com/shopspring/decimal v1.6.0
-## explicit; go 1.10
-github.com/shopspring/decimal
-# github.com/sirupsen/logrus v1.10.3-0.20261118153946-954b418844d9
-## explicit; go 1.23
-github.com/sirupsen/logrus
 # github.com/skycoin/gltext v0.0.0-20200425002731-afdd8ff94e14
 ## explicit
 github.com/skycoin/gltext
@@ -114,47 +87,10 @@ github.com/skycoin/gltext
 github.com/skycoin/skycoin/src/cipher
 github.com/skycoin/skycoin/src/cipher/base58
 github.com/skycoin/skycoin/src/cipher/bech32
-github.com/skycoin/skycoin/src/cipher/bip32
-github.com/skycoin/skycoin/src/cipher/bip39
-github.com/skycoin/skycoin/src/cipher/bip39/wordlists
-github.com/skycoin/skycoin/src/cipher/bip44
-github.com/skycoin/skycoin/src/cipher/chacha20poly1305
-github.com/skycoin/skycoin/src/cipher/chacha20poly1305/chacha20
-github.com/skycoin/skycoin/src/cipher/crypto
 github.com/skycoin/skycoin/src/cipher/encoder
-github.com/skycoin/skycoin/src/cipher/encrypt
-github.com/skycoin/skycoin/src/cipher/pbkdf2
-github.com/skycoin/skycoin/src/cipher/poly1305
-github.com/skycoin/skycoin/src/cipher/pqsig
 github.com/skycoin/skycoin/src/cipher/ripemd160
-github.com/skycoin/skycoin/src/cipher/scrypt
 github.com/skycoin/skycoin/src/cipher/secp256k1-go
 github.com/skycoin/skycoin/src/cipher/secp256k1-go/secp256k1-go2
-github.com/skycoin/skycoin/src/coin
-github.com/skycoin/skycoin/src/daemon
-github.com/skycoin/skycoin/src/daemon/gnet
-github.com/skycoin/skycoin/src/daemon/pex
-github.com/skycoin/skycoin/src/daemon/strand
-github.com/skycoin/skycoin/src/eth
-github.com/skycoin/skycoin/src/params
-github.com/skycoin/skycoin/src/transaction
-github.com/skycoin/skycoin/src/util/droplet
-github.com/skycoin/skycoin/src/util/elapse
-github.com/skycoin/skycoin/src/util/fee
-github.com/skycoin/skycoin/src/util/file
-github.com/skycoin/skycoin/src/util/iputil
-github.com/skycoin/skycoin/src/util/logging
-github.com/skycoin/skycoin/src/util/mathutil
-github.com/skycoin/skycoin/src/util/timeutil
-github.com/skycoin/skycoin/src/util/useragent
-github.com/skycoin/skycoin/src/visor
-github.com/skycoin/skycoin/src/visor/blockdb
-github.com/skycoin/skycoin/src/visor/dbutil
-github.com/skycoin/skycoin/src/visor/historydb
-github.com/skycoin/skycoin/src/wallet
-github.com/skycoin/skycoin/src/wallet/bip44wallet
-github.com/skycoin/skycoin/src/wallet/sweep
-github.com/skycoin/skycoin/src/wallet/sweep/plan
 # github.com/urfave/cli/v3 v3.14.0
 ## explicit; go 1.22
 github.com/urfave/cli/v3
@@ -171,7 +107,6 @@ golang.org/x/crypto/chacha20
 golang.org/x/crypto/chacha20poly1305
 golang.org/x/crypto/internal/alias
 golang.org/x/crypto/internal/poly1305
-golang.org/x/crypto/sha3
 # golang.org/x/exp/shiny v0.0.0-20261121134650-e1094eeca1b5
 ## explicit; go 1.26.0
 golang.org/x/exp/shiny/driver/gldriver

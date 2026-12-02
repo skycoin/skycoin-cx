@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives release-notes lint vulncheck build-gui build-debug build-wasm test-wasm build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-inits check-ifaces check-json check-environment check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-strhot check-strhot-gui test-gui generate-objmodel generate-gidtags check-gidtags names-csv check build-parser bench-compare clean help
+.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives release-notes lint vulncheck build-gui build-debug build-wasm test-wasm build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-strhot check-strhot-gui test-gui generate-objmodel generate-gidtags check-gidtags names-csv check build-parser bench-compare clean help
 
 CXEXE := cx
 EXE :=
@@ -9,8 +9,11 @@ EXE := .exe
 endif
 
 # Default build includes cipher, cxos and regexp. Opt out with nocipher,
-# nocxos, noregexp. ptr64 switches the VM to 64 bit pointers.
+# nocxos, noregexp. ptr64 switches the VM to 64 bit pointers. netgo and
+# osusergo are always on, so net and os/user use their pure Go code and cx
+# needs no cgo.
 TAGS ?=
+override TAGS += netgo osusergo
 GUI_TAGS := cxfx
 
 # CORE_LIBRARY_SETS are the system library sets of the cx build cores, one
@@ -190,6 +193,12 @@ vulncheck: ## govulncheck of the module and the Go standard library
 llvm-clang: ## Print the clang that cx build --target=llvm and the native form of the execution records use, see docs/LlvmTarget.md
 	@command -v "$${CX_CLANG:-clang}" >/dev/null && "$${CX_CLANG:-clang}" --version | head -n 1 || echo "no clang, the native form of the execution records is not run"
 
+dependencies: ## Write docs/dependencies.md, one line per module outside the standard library that cx or a tool imports
+	./check-dependencies.sh -w
+
+check-dependencies: ## Check that docs/dependencies.md is up to date and that cx with the netgo tag links no cgo package
+	./check-dependencies.sh
+
 check-tiers: ## Check that packages only import lower tiers and sit at <dir>/<file>.go
 	./check-tiers.sh
 
@@ -251,7 +260,7 @@ check-gidtags: ## Check that t0-cx-core-gidtag/gidtag_gen.go is up to date with 
 generate-objmodel: ## Regenerate the Gid, manager and manager test files of t3-cx-core-ast and the site counts of docs/ObjectModel.md
 	go run ./t0-cx-core-objmodelgen -dir t3-cx-core-ast
 
-check: check-tiers llvm-clang check-inits check-ifaces check-names check-parser check-json check-environment check-recovers check-panic check-assert check-objmodel check-gidtags check-opcodes check-gcreach check-vmloop check-strhot vet test-go test test-ptr64 test-386 ## tier, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop and STRHOT checks, vet, Go tests and CX program tests (default, ptr64 and 386)
+check: check-tiers llvm-clang check-inits check-ifaces check-names check-parser check-json check-environment check-dependencies check-recovers check-panic check-assert check-objmodel check-gidtags check-opcodes check-gcreach check-vmloop check-strhot vet test-go test test-ptr64 test-386 ## tier, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop and STRHOT checks, vet, Go tests and CX program tests (default, ptr64 and 386)
 
 bench-compare: ## Time the t0-cx-tools-benchmarks/compare programs in cx and Go (needs taskset, and clang for cx native)
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) ./t11-cx-command-cx

@@ -1,7 +1,6 @@
 %{
 	package fullparsing
 	import (
-		"github.com/skycoin/skycoin/src/cipher/encoder"
 		"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 		"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
         "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
@@ -858,68 +857,68 @@ primary_expression:
         |       BOOLEAN_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			exprs := astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.BOOL, encoder.Serialize($1), false)
+			exprs := astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.BOOL, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
 			$$ = exprs
                 }
         |       BYTE_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.I8, encoder.Serialize($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.I8, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       SHORT_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.I16, encoder.Serialize($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.I16, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       INT_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.I32, encoder.Serialize($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.I32, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       LONG_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.I64, encoder.Serialize($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.I64, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       UNSIGNED_BYTE_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.UI8, encoder.Serialize($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.UI8, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       UNSIGNED_SHORT_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.UI16, encoder.Serialize($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.UI16, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       UNSIGNED_INT_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.UI32, encoder.Serialize($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.UI32, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       UNSIGNED_LONG_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.UI64, encoder.Serialize($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.UI64, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       FLOAT_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.F32, encoder.Serialize($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.F32, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       DOUBLE_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.F64, encoder.Serialize($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.F64, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       LPAREN expression RPAREN
@@ -1660,7 +1659,7 @@ for_clause_statement:
 for_condition_statement:
                 SEMICOLON
                 {
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.BOOL, encoder.Serialize(true), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.BOOL, valuetypes.LiteralBytes(true), false)
                 }
 	|       for_clause_assignment SEMICOLON
                 {

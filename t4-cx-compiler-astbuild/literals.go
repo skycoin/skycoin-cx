@@ -5,7 +5,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
-	"github.com/skycoin/skycoin/src/cipher/encoder"
 )
 
 // SliceLiteralExpression handles literal expressions by converting it to a series of `append` expressions.
@@ -759,7 +758,7 @@ func arrayLiteralExpressionOf(prgrm *ast.CXProgram, arraySizes []valuetypes.Poin
 			sym.Package = ast.CXPackageIndex(pkg.Index)
 			sym.PreviouslyDeclared = true
 
-			idxArg := PrimaryWrite(prgrm, valuetypes.I32, encoder.Serialize(int32(endPointsCounter)), false)
+			idxArg := PrimaryWrite(prgrm, valuetypes.I32, valuetypes.LiteralBytes(int32(endPointsCounter)), false)
 			// index is always i32
 			// hence, always an atomic type
 

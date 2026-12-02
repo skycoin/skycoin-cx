@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/user"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -236,11 +235,6 @@ func CXPathSourceDirectory(options cxCmdFlags) (string, error) {
 	return filepath.Join(cxPath, "src/"), nil
 }
 
-// cxPathHomeDirectory is the home directory of the user, from os/user and
-// else from $HOME, since user.Current fails on js/wasm.
-var cxPathHomeDirectory = func() (string, error) {
-	if current, err := user.Current(); err == nil && current.HomeDir != "" {
-		return current.HomeDir, nil
-	}
-	return os.UserHomeDir()
-}
+// cxPathHomeDirectory is the home directory of the user, $HOME on Unix and
+// %USERPROFILE% on Windows. os/user would need cgo for the same answer.
+var cxPathHomeDirectory = os.UserHomeDir

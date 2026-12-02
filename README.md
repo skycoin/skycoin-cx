@@ -315,6 +315,9 @@ and these lists only shrink.
 - [skycoin-cx-forth](https://github.com/skycoin/skycoin-cx-forth), a small
   Forth VM that runs a subset of the CX IR, for the host and for ESP32 with
   TinyGo.
+- [skycoin-cx-fiber](https://github.com/skycoin/skycoin-cx-fiber), `cx-fiber`,
+  which runs a CX chain on a Skycoin fiber chain. It was `cx chain fiber`,
+  `node`, `call`, `split` and `state`.
 
 ## History
 
@@ -338,6 +341,11 @@ still apply were filed again here with a link to the original.
   [docs/cx-resources.md](docs/cx-resources.md), older tutorials and links
 
 ## Dependency graph
+
+[docs/dependencies.md](docs/dependencies.md) lists every module outside the
+standard library that cx imports, which CX packages import it and why, and
+whether it uses cgo or assembly. `make dependencies` writes it, and `make
+check` fails when it is out of date or when the default build needs cgo.
 
 Made with [goda](https://github.com/loov/goda):
 
