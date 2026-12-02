@@ -111,4 +111,4 @@ t4-cx-command-image/program.cximage
 _cx-mcu-*/
 
 ## The core archive make build and make release-archives write (D233)
-t11-cx-command-cx/build_cores.tar.zst
+t11-cx-command-cx/build_cores/build_cores.tar.zst

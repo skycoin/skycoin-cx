@@ -64,7 +64,7 @@ CORE_BUILD = for set in $(CORE_LIBRARY_SETS); do \
 # CORE_ARCHIVE is the core archive that cx embeds with the cxcoresembedded
 # tag, written from the cores of one platform (decision D233). It is not
 # committed. CORE_ARCHIVE_WRITER writes it, built for the host.
-CORE_ARCHIVE := t11-cx-command-cx/build_cores.tar.zst
+CORE_ARCHIVE := t11-cx-command-cx/build_cores/build_cores.tar.zst
 CORE_ARCHIVE_WRITER := ./bin/corearchivewrite$(EXE)
 
 build: ## Build the cx build cores, cx-core and one per system library set, and cx, which carries them, into ./bin

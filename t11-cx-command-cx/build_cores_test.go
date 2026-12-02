@@ -178,7 +178,7 @@ func TestModuleVersionDevel(t *testing.T) {
 // TestCoresRunCheckout checks that cx cores in a test binary, which is built
 // from a checkout, refuses and names make build.
 func TestCoresRunCheckout(t *testing.T) {
-	if len(buildCoresArchive) > 0 {
+	if len(buildCoresArchive()) > 0 {
 		t.Skip("this cx carries its cores")
 	}
 	if version := buildversion.ModuleVersion(); !moduleVersionDevel(version) {
@@ -204,7 +204,7 @@ func TestReleaseArchiveSingleBinary(t *testing.T) {
 	if out, err := archives.CombinedOutput(); err != nil {
 		t.Fatalf("make release-archives: %v\n%s", err, out)
 	}
-	if _, err := os.Stat(filepath.Join("..", "t11-cx-command-cx", "build_cores.tar.zst")); err == nil {
+	if _, err := os.Stat(filepath.Join("..", "t11-cx-command-cx", "build_cores", "build_cores.tar.zst")); err == nil {
 		t.Error("make release-archives left the core archive behind")
 	}
 	name := "cx-v0.0.0-test-" + runtime.GOOS + "-" + runtime.GOARCH

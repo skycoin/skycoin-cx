@@ -83,7 +83,7 @@ func buildCorePath(path string, libraries []string) (string, string) {
 	if path != "" {
 		return buildCoreGiven(path, libraries)
 	}
-	sources := coresSources{coresSourcesArchive: buildCoresArchive, coresSourcesVersion: buildversion.ModuleVersion()}
+	sources := coresSources{coresSourcesArchive: buildCoresArchive(), coresSourcesVersion: buildversion.ModuleVersion()}
 	if executable, err := os.Executable(); err == nil {
 		sources.coresSourcesExecutableDirectory = filepath.Dir(executable)
 	}
@@ -220,7 +220,7 @@ func coresRun(cores *cobra.Command, args []string) int {
 	if len(args) > 0 {
 		return coresFail(fmt.Sprintf("cx cores takes no arguments, not %s, see cx cores --help", args[0]))
 	}
-	if len(buildCoresArchive) > 0 {
+	if len(buildCoresArchive()) > 0 {
 		fmt.Println("cx cores: this cx carries its cores, cx build unpacks them, nothing to do")
 		return valuetypes.CXSuccess
 	}
