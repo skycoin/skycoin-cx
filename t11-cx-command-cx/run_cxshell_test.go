@@ -51,7 +51,7 @@ func TestCxshellBackingsDeterministic(t *testing.T) {
 		"program":  func(flags ...string) []string { return append(append([]string{"--enable=cxshell"}, flags...), program) },
 	}
 	wants := map[string]string{
-		"cx shell": "line3\nline2\n.\n./src\n./src/f\n-rw-r--r--\t4294967295\t4294967295\t18\tJan  1 00:00\tf\n3\n",
+		"cx shell": "line3\nline2\n.\n./src\n./src/f\n-rw-r--r--\tcx\tcx\t18\tJan  1 00:00\tf\n3\n",
 		"program":  "      2 x\n      1 y\n./a/b/f\n\ncxshell: curl: not available in cxshell, it runs no host programs and has no network\n\n127\n",
 	}
 	for name, arguments := range runs {

@@ -133,19 +133,20 @@ func Run(ctx context.Context, script string, options Options) int {
 		return ExitCodeRefused
 	}
 	websh, err := shell.NewWithOptions(shell.Options{
-		FS:              backingfs.New(fileSystemBacking{fileSystem: options.OptionsFileSystem}),
-		Stdin:           stdin,
-		Stdout:          limitedStdout,
-		Stderr:          limitedStderr,
-		Environment:     append(append([]string(nil), environmentFixed...), options.OptionsEnvironment...),
-		Directory:       "/",
-		Clock:           func() time.Time { return time.Unix(cxRun.runClock.Load(), 0).UTC() },
-		Sleep:           cxRun.runSleep,
-		Hostname:        Identity,
-		Uname:           Identity,
-		AppletsLeftOut:  appletsLeftOut,
-		BinStubsSkipped: true,
-		CallFirst:       cxRun.runCall,
+		FS:               backingfs.New(fileSystemBacking{fileSystem: options.OptionsFileSystem}),
+		Stdin:            stdin,
+		Stdout:           limitedStdout,
+		Stderr:           limitedStderr,
+		Environment:      append(append([]string(nil), environmentFixed...), options.OptionsEnvironment...),
+		Directory:        "/",
+		Clock:            func() time.Time { return time.Unix(cxRun.runClock.Load(), 0).UTC() },
+		Sleep:            cxRun.runSleep,
+		Hostname:         Identity,
+		Uname:            Identity,
+		AppletsLeftOut:   appletsLeftOut,
+		BinStubsSkipped:  true,
+		LongListingOwner: "cx",
+		CallFirst:        cxRun.runCall,
 	})
 	if err != nil {
 		diagnosticWrite(stderr, "cxshell: %v\n", err)

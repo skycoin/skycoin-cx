@@ -40,7 +40,7 @@ func TestBuiltins(t *testing.T) {
 		{"cat stdin", `cat`, "in\n", "in\n", 0},
 		{"pipe", `printf 'b\na\nc\n' | sort`, "", "a\nb\nc\n", 0},
 		{"ls", `mkdir -p d/e; touch d/b d/a; ls d`, "", "a\nb\ne/\n", 0},
-		{"ls long", `printf abc > f; mkdir g; ls -l`, "", "-rw-r--r--\t4294967295\t4294967295\t3\tJan  1 00:00\tf\ndrwxr-xr-x\t4294967295\t4294967295\t0\tJan  1 00:00\tg\n", 0},
+		{"ls long", `printf abc > f; mkdir g; ls -l`, "", "-rw-r--r--\tcx\tcx\t3\tJan  1 00:00\tf\ndrwxr-xr-x\tcx\tcx\t0\tJan  1 00:00\tg\n", 0},
 		{"cp", `echo x > a; cp a b; cat b`, "", "x\n", 0},
 		{"cp r", `mkdir -p s/t; echo y > s/t/f; cp -r s u; cat u/t/f`, "", "y\n", 0},
 		{"mv", `echo x > a; mv a b; ls; cat b`, "", "b\nx\n", 0},
@@ -251,8 +251,8 @@ func TestDeterministicBackings(t *testing.T) {
 	if want := "// beta does one thing.\ntotal 4\n"; !strings.HasPrefix(firstStdout, want) {
 		t.Errorf("stdout starts %q, want %q", firstStdout, want)
 	}
-	// The hashes of linux/amd64, linux/386 and js/wasm, which every host must give.
-	if sum := sha256.Sum256([]byte(firstStdout)); hex.EncodeToString(sum[:]) != "5ebfc295c21e24a2d78039c71c9ffc2e496ff23f5cd5754c4f66bd88afd5091e" || firstHash != "d763acb8b9613e22f7799930bf0c0e809d02a09093a16ecb8a8edb4da09cef78" {
+	// The hashes every host must give, linux, darwin, windows and js/wasm.
+	if sum := sha256.Sum256([]byte(firstStdout)); hex.EncodeToString(sum[:]) != "5ebfc295c21e24a2d78039c71c9ffc2e496ff23f5cd5754c4f66bd88afd5091e" || firstHash != "020964447a311f9f2119c9fe5766f0adce140fc83457f6117ec4c7547a062d1e" {
 		t.Errorf("stdout sha256 %x and tree %s differ from the other hosts", sum, firstHash)
 	}
 }

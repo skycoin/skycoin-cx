@@ -95,8 +95,9 @@ process has every right of the user that runs cx.
 0magnet/sh interpreter and the in-process applets of websh. Every file goes
 through the run's `sandbox.FileSystem`. `date` reads a clock given in
 `Options.OptionsClock`, and `sleep` moves that clock instead of waiting. The
-host environment is never read, and `&`, jobs, `kill`, `$RANDOM`, `$$` and
-process substitution are refused. A command budget and a 16 MiB output limit
+host environment and user database are never read, so `ls -l` shows the
+owner and group `cx`. `&`, jobs, `kill`, `$RANDOM`, `$$` and process
+substitution are refused. A command budget and a 16 MiB output limit
 stop runaway scripts. CX calls it as `cxshell.Run(script)`, and `cx shell`
 runs a script from the command line.
 

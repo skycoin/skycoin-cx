@@ -6,8 +6,8 @@ github.com/0magnet/sh/v3 v3.13.2-0.20261024150911-145e01c63128 h1:ABhMGezW+gg1dk
 github.com/0magnet/sh/v3 v3.13.2-0.20261024150911-145e01c63128/go.mod h1:lkiwBghlcHik7Hli9029uD/KoJSNyBOUCCYd02IQHi4=
 github.com/0magnet/u-root v0.16.1-0.20261003214924-44e47b732754 h1:wK2MncQOnEea7yqiOHvv3oD89sc+YC1dAw4zw1o48mQ=
 github.com/0magnet/u-root v0.16.1-0.20261003214924-44e47b732754/go.mod h1:9N1kqBjNdAUT/pfrWKyty4zS5ZQgG1OvsTmhdcpAWB0=
-github.com/0magnet/websh v0.0.1-0.20261202015619-924aae13775d h1:BEO3J12OQqUfiVz5eDbsJ3JC/Z3sQLips04ZOP/ihbA=
-github.com/0magnet/websh v0.0.1-0.20261202015619-924aae13775d/go.mod h1:KoekIkof4YEX1srnajfgcL9COHzFWrwZTeBferQJChM=
+github.com/0magnet/websh v0.0.1-0.20261202024119-f8fc17fd0d93 h1:QAIzM986R1nQ1goE9Ep9eQ0k9snjFP9GliLlE0eC7Zw=
+github.com/0magnet/websh v0.0.1-0.20261202024119-f8fc17fd0d93/go.mod h1:KoekIkof4YEX1srnajfgcL9COHzFWrwZTeBferQJChM=
 github.com/0magnet/xterm-go v0.0.1-0.20261123110635-ef9c274ca8f7 h1:Sj7vKvk4Vi/z1aIhwL9R/g78pdHtMBusRYxt3fvF0mc=
 github.com/0magnet/xterm-go v0.0.1-0.20261123110635-ef9c274ca8f7/go.mod h1:W6c6ofSTsxXuQEr1rSZ3qmfOj5a3LGB3uLQBL0/TiKc=
 github.com/benhoyt/goawk v1.32.0 h1:CK/mnBxGsNqX8hdghPIctl2aGIcwfnhT6sv+9M/bY7w=

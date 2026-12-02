@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/0magnet/sh/v3 v3.13.2-0.20261024150911-145e01c63128
-	github.com/0magnet/websh v0.0.1-0.20261202015619-924aae13775d
+	github.com/0magnet/websh v0.0.1-0.20261202024119-f8fc17fd0d93
 	github.com/go-gl/gl v0.0.0-20260331235117-4566fea9a276
 	github.com/go-gl/glfw/v3.3/glfw v0.0.0-20260823155953-d41da22a9587
 	github.com/madelynnblue/go-dsp v1.0.0
