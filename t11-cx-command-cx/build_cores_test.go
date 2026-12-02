@@ -199,7 +199,7 @@ func TestReleaseArchiveSingleBinary(t *testing.T) {
 	}
 	release := t.TempDir()
 	platform := runtime.GOOS + "/" + runtime.GOARCH
-	archives := exec.Command("make", "release-archives", "VERSION=v0.0.0-test", "RELEASE_PLATFORMS="+platform, "RELEASE_DIR="+release)
+	archives := exec.Command("make", "release-archives", "VERSION=v0.0.0-test", "RELEASE_TAG_REQUIRED=0", "RELEASE_PLATFORMS="+platform, "RELEASE_DIR="+release)
 	archives.Dir = ".."
 	if out, err := archives.CombinedOutput(); err != nil {
 		t.Fatalf("make release-archives: %v\n%s", err, out)

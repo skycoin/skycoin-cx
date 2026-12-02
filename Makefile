@@ -40,6 +40,9 @@ REPOS ?=
 # release-archives writes one archive per RELEASE_PLATFORMS entry, and
 # SHA256SUMS, into RELEASE_DIR for the tag VERSION.
 VERSION ?=
+# RELEASE_TAG_REQUIRED=0 lets make release-archives build a tree that is not a
+# clean checkout of the tag VERSION, for the test of the archives.
+RELEASE_TAG_REQUIRED ?= 1
 RELEASE_DIR ?= bin/release
 RELEASE_PLATFORMS := linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64
 
@@ -72,8 +75,8 @@ build: ## Build the cx build cores, cx-core and one per system library set, and 
 
 release-archives: ## Build the archives of release VERSION (a v tag) for RELEASE_PLATFORMS with cgo off, each with one cx that carries the cores of its platform, cx.wasm, cx-core.wasm, cx-core-image.wasm and the wasm_exec files of Go, and SHA256SUMS, into RELEASE_DIR
 	@case "$(VERSION)" in v[0-9]*) ;; *) echo "give the tag, as in make release-archives VERSION=v0.9.0"; exit 1 ;; esac
-	@git tag --points-at HEAD | grep -qx "$(VERSION)" || { echo "check out the tag $(VERSION) first, cx takes its version from the tag the go command stamps"; exit 1; }
-	@test -z "$$(git status --porcelain)" || { echo "commit or remove the changes first, or the go command stamps the version +dirty"; git status --short; exit 1; }
+	@test "$(RELEASE_TAG_REQUIRED)" = 0 || git tag --points-at HEAD | grep -qx "$(VERSION)" || { echo "check out the tag $(VERSION) first, cx takes its version from the tag the go command stamps"; exit 1; }
+	@test "$(RELEASE_TAG_REQUIRED)" = 0 || test -z "$$(git status --porcelain)" || { echo "commit or remove the changes first, or the go command stamps the version +dirty"; git status --short; exit 1; }
 	rm -rf $(RELEASE_DIR)
 	GOOS= GOARCH= go build -o $(CORE_ARCHIVE_WRITER) ./t2-cx-tools-corearchivewrite
 	@set -e; for platform in $(RELEASE_PLATFORMS); do \
@@ -149,12 +152,12 @@ test-wasm: ## Build cx for js/wasm, run the hello world example under Node, chec
 # docs/Microcontrollers.md.
 TINYGO ?= tinygo
 
-build-tinygo: ## Build cx and cx-core with TinyGo, ./bin/cx-tinygo and ./bin/cx-core-tinygo (needs tinygo)
-	$(TINYGO) build -tags="$(TAGS)" -o ./bin/cx-tinygo$(EXE) .
+build-tinygo: ## Build cx and cx-core with TinyGo, ./bin/cx-tinygo and ./bin/cx-core-tinygo (needs tinygo). noasm keeps the amd64 assembly of klauspost/compress, which TinyGo does not link, out of cx
+	$(TINYGO) build -tags="$(TAGS) noasm" -o ./bin/cx-tinygo$(EXE) .
 	$(TINYGO) build -tags="$(TAGS) cxcore" -o ./bin/cx-core-tinygo$(EXE) ./t6-cx-command-core
 
 build-wasm-tinygo: ## Build cx for js/wasm with TinyGo, ./bin/cx-tinygo.wasm, which runs with the wasm_exec.js of TinyGo
-	$(TINYGO) build -target=wasm -tags="$(TAGS)" -o ./bin/cx-tinygo.wasm .
+	$(TINYGO) build -target=wasm -tags="$(TAGS) noasm" -o ./bin/cx-tinygo.wasm .
 
 # MCU_TARGET is a TinyGo target, MCU_PROGRAM the program build-mcu,
 # run-mcu and flash-mcu embed, MCU_STACK the vm stack it gets and MCU_PORT

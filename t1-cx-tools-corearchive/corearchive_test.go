@@ -111,6 +111,8 @@ func TestLibrarySetsMakefile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// A Windows checkout ends the lines with \r\n.
+	makefile = bytes.ReplaceAll(makefile, []byte("\r\n"), []byte("\n"))
 	match := regexp.MustCompile(`(?m)^CORE_LIBRARY_SETS := ((?:.*\\\n)*.*)$`).FindSubmatch(makefile)
 	if match == nil {
 		t.Fatal("no CORE_LIBRARY_SETS in the Makefile")
