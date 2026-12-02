@@ -1096,8 +1096,22 @@ func (s *state) placeDereferences(code []ir.Instr, p *place, arg *ast.CXArgument
 	derefPointer := false
 	pointerFollowed, sliceIndexed := false, false
 	var reason ReasonCode
-	for _, operation := range arg.DereferenceOperations {
+	operations := arg.DereferenceOperations
+	for i := 0; i < len(operations); i++ {
+		operation := operations[i]
 		if len(arg.Indexes) == 0 && operation != opcodetable.DerefPointer {
+			continue
+		}
+		if s.sliceFieldIndexed(arg, operations[i:], indexCount) {
+			// The slice of a field: DereferenceArrayCalculate indexes it unchecked, then
+			// calculateDereferencesCompute moves into the slice object and checks it.
+			stride := pointerToUint32(ast.DerefSizeGet(s.stateProgram, arg, indexCount, true, true))
+			if code, reason = s.placeSliceIndex(code, p, arg.Indexes[indexCount], stride); reason != ReasonNone {
+				return code, reason
+			}
+			sliceIndexed = true
+			indexCount++
+			i++
 			continue
 		}
 		switch operation {

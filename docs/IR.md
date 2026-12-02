@@ -964,6 +964,12 @@ collect after every expression that allocates.
   element, after the index check of `finalOffsetSliceIndexes`. A negative
   index is `StopIndexNegative` and an index at or past the length
   `StopIndexOutOfRange`, the codes of the old loop.
+* The compiler gives the index of a slice field, as in `t.nodes[i]`, a
+  pointer step and an array step of length 0. The old loop adds the index
+  unchecked and then moves into the slice object and checks it, which is the
+  address and the check of `OpcodeAddressSliceIndex`, so the lowering emits
+  that. A nil slice field differs: the old loop reads memory near address 0
+  with no error, and vm stops with `StopIndexOutOfRange`.
 * `OpcodeSliceLength` reads the length of a slice and `OpcodeStrLength` the
   size of a str. `len` of an array is `OpcodeI32Constant`, as its type gives
   it.

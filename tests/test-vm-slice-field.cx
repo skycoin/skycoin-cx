@@ -1,0 +1,59 @@
+// Slice fields of structs on vm: elements read and written through a struct
+// variable, a struct input, a pointer to a struct and a field of a field.
+
+package main
+
+import "sys/string"
+
+type Node struct {
+	kind i32
+	key str
+	next i32
+}
+
+type Tree struct {
+	nodes []Node
+	root i32
+}
+
+type Holder struct {
+	tree Tree
+	counts []i64
+}
+
+func keyOf(tree Tree, index i32) (key str) {
+	key = tree.nodes[index].key
+}
+
+func link(tree *Tree, from i32, to i32) {
+	tree.nodes[from].next = to
+}
+
+func main() {
+	var tree Tree
+	for i := 0; i < 50; i++ {
+		tree.nodes = append(tree.nodes, Node{kind: i, key: i32.str(i), next: -1})
+	}
+	for i := 0; i < 49; i++ {
+		link(&tree, i, i + 1)
+	}
+	var walked i32
+	var at i32 = 0
+	for at >= 0 {
+		walked = walked + tree.nodes[at].kind
+		at = tree.nodes[at].next
+	}
+	test(walked, 1225, "walk the linked nodes")
+	test(keyOf(tree, 42), "42", "key read through a struct input")
+
+	var holder Holder
+	holder.tree = tree
+	holder.counts = append(holder.counts, 7L)
+	holder.counts = append(holder.counts, 9L)
+	holder.counts[1] = holder.counts[0] + holder.counts[1]
+	test(holder.counts[1], 16L, "slice field of a struct written")
+	test(holder.tree.nodes[3].key, "3", "slice field of a field")
+	holder.tree.nodes[3].kind = 300
+	test(tree.nodes[3].kind, 300, "the copy shares the slice")
+	string.PrintLine(holder.tree.nodes[49].key)
+}

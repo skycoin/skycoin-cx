@@ -207,3 +207,12 @@ func (s *state) sliceAppend(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, 
 	code = writeEnd(append(code, in), store)
 	return append(code, ir.Instr{InstrOpcode: ir.OpcodeHeapCollect}), ReasonNone
 }
+
+// sliceFieldIndexed reports whether operations, the rest of the dereferences
+// of arg, are the pointer and then the array step the compiler gives the last
+// index of a slice field, whose length 0 marks the slice.
+func (s *state) sliceFieldIndexed(arg *ast.CXArgument, operations []int, indexCount int) bool {
+	return len(operations) == 2 && operations[0] == opcodetable.DerefPointer && operations[1] == opcodetable.DerefArray &&
+		indexCount < len(arg.Indexes) && indexCount == len(arg.Lengths)-1 && arg.Lengths[indexCount] == 0 &&
+		arg.SliceTyped() && len(arg.Fields) == 0
+}
