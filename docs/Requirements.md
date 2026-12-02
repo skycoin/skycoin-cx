@@ -50,3 +50,15 @@ or pull request is named.
 11. **Builds are reproducible.** (2026-12-02) The same commit gives the same
     release binary on any machine. `make check-reproducible` builds every
     release platform twice and compares hashes.
+
+## Programs and agents
+
+12. **JSON only on the LLM path.** (2026-12-02) JSON is isolated to the
+    request and response path of a language model. Internal state, tool
+    dispatch, storage and logs use typed records, not JSON. The agents
+    support both a JSON and a non-JSON model path. In progress (per agent
+    reports).
+13. **No strings on the hot path.** (2026-12-02) Function calls, dispatch
+    and lookups on a hot path use ids, enums or typed values, not strings.
+    String use that remains on a hot path is commented where it occurs.
+    In progress.
