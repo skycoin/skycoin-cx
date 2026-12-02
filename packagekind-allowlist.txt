@@ -1,0 +1,2 @@
+t4-cx-library-cxiropcodes os language: cxir writes text straight to os.Stdout instead of the terminal output, to move to TerminalOutputWrite
+t4-cx-library-regexp os language: a regexp that does not compile is reported on os.Stderr, to become a result code
