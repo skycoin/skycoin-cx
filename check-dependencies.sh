@@ -5,7 +5,7 @@
 # differs from what it would write. The reason of each module is in
 # dependencies-reasons.txt, and a module without one fails.
 set -e
-export GOWORK=off GOOS=linux GOARCH=amd64
+export GOWORK=off GOOS=linux GOARCH=amd64 LC_ALL=C
 M=$(go list -m)
 doc=docs/dependencies.md
 reasons=dependencies-reasons.txt
