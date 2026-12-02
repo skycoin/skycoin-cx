@@ -719,7 +719,8 @@ func runTestCases(t *testrunner.TestRunner) {
 		"metrics 152 45\n", "shader log length 0\n", "shader compiled 1\n", "program linked 1 attrib 3 uniform 0\n", "closing false error 0\n", "closing true\n")
 	t.RunWantEx("test-cxfx-events.cx", valuetypes.CXSuccess, "cxfx window callbacks get the window handle (skycoin-cx#432)", testrunner.TestGui, "pos 0 30 40\n", "size 0 matches\n", "framebuffer 0 matches\n")
 	t.RunWantEx("test-cxfx-callback-name.cx", valuetypes.CXCompilationError, "a cxfx callback takes a function name (skycoin-cx#432)", testrunner.TestGui, "test-cxfx-callback-name.cx:10 function 'glfw.SetKeyboardCallback' expected a function name as input argument 2; 'str' was provided")
-	t.RunWant("-h", valuetypes.CXSuccess, "cx -h names the real flags (skycoin/cx#567)", "alias for -lexer\n", "alias for -heap-initial\n", "alias for -heap-max\n", "-lexer-output string")
+	t.RunWant("-h", valuetypes.CXSuccess, "cx -h names the real flags (skycoin/cx#567)", "Available Commands:", "-l, --lexer", "--heap-initial string", "Also -hi.", "--lexer-output string")
+	t.RunWant("build -h", valuetypes.CXSuccess, "cx build -h lists the flags of cx build", "Usage:\n  cx build", "-o, --output file", "--llvm-stack-guard")
 	t.RunWant("test-append-struct-field.cx", valuetypes.CXSuccess, "append and len on a slice field of a struct and of a struct pointer",
 		"1 7 9000000000 cee\n2 7 9000000000 cee\n2 2.5 3.5\none two\n4 5\n3 3 9000000000 cee\n2 9000000000 cee\n")
 	t.RunWant("--executor=old test-operator-precedence.cx", valuetypes.CXSuccess, "binary operators bind as in Go, on the old loop",

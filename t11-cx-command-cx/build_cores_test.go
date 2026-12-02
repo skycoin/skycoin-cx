@@ -183,7 +183,7 @@ func TestCoresRunCheckout(t *testing.T) {
 	if version := moduleVersion(); !moduleVersionDevel(version) {
 		t.Skipf("the test binary has the version %s", version)
 	}
-	if code := coresRun(nil); code != valuetypes.CXCompilationError {
+	if code := coresRun(commandCores(), nil); code != valuetypes.CXCompilationError {
 		t.Fatalf("cx cores from a checkout gave %d", code)
 	}
 }

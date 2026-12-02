@@ -18,7 +18,6 @@ type cxCmdFlags struct {
 	baseOutput       bool
 	lexerOutput      string
 	replMode         bool
-	printHelp        bool
 	printVersion     bool
 	printEnv         bool
 	printAST         bool
@@ -50,7 +49,6 @@ func defaultCmdFlags() cxCmdFlags {
 		baseOutput:      false,
 		lexerOutput:     "",
 		replMode:        false,
-		printHelp:       false,
 		printEnv:        false,
 		printVersion:    false,
 		debugFileAccess: false,
@@ -60,7 +58,26 @@ func defaultCmdFlags() cxCmdFlags {
 }
 
 // VIOLATION: state outside State. Owner: t11-cx-command-cx; moves to ConfigMng in phase 2.
-var commandLine = flag.NewFlagSet(os.Args[0], flag.ExitOnError)
+var commandLine = flag.NewFlagSet(os.Args[0], flag.ContinueOnError)
+
+// flagAlias is a second name of a flag of cx, as -hi of -heap-initial.
+type flagAlias struct {
+	flagAliasName   string
+	flagAliasTarget string
+}
+
+// flagAliases are the second names of the flags of cx. The help shows a one
+// letter alias as the short form of its flag.
+var flagAliases = []flagAlias{
+	{"v", "version"},
+	{"l", "lexer"},
+	{"r", "repl"},
+	{"hi", "heap-initial"},
+	{"hm", "heap-max"},
+	{"ss", "stack-size"},
+	{"Df", "debug-file-access"},
+	{"Dp", "debug-profile"},
+}
 
 func appendDash(args []string) {
 
@@ -80,23 +97,32 @@ func parseFlags(options *cxCmdFlags, args []string) {
 	}
 
 	appendDash(args)
+	flagsDefine(commandLine, options)
+	// The cobra help and usage of RootCommand replace those of package flag.
+	commandLine.Usage = func() {}
+	switch err := commandLine.Parse(args); {
+	case err == flag.ErrHelp:
+		commandHelpPrint()
+		os.Exit(0)
+	case err != nil:
+		commandUsagePrint()
+		os.Exit(2)
+	}
+}
 
+// flagsDefine registers the flags of cx and their aliases on commandLine,
+// with options holding their values.
+func flagsDefine(commandLine *flag.FlagSet, options *cxCmdFlags) {
 	commandLine.BoolVar(&options.printVersion, "version", options.printVersion, "Print the CX version and exit")
-	commandLine.BoolVar(&options.printVersion, "v", options.printVersion, "alias for -version")
 	commandLine.BoolVar(&options.printEnv, "env", options.printEnv, "Print the CX environment (GOROOT, GOPATH, CX version, binary location) and exit")
 	commandLine.BoolVar(&options.printAST, "ast", options.printAST, "Print the AST of the source files instead of running them")
 	commandLine.BoolVar(&options.tokenizeMode, "lexer", options.tokenizeMode, "Print the lexer tokens of the first source file instead of running it")
-	commandLine.BoolVar(&options.tokenizeMode, "l", options.tokenizeMode, "alias for -lexer")
 	commandLine.StringVar(&options.lexerOutput, "lexer-output", options.lexerOutput, "File that -lexer writes the tokens to instead of stdout")
 
 	commandLine.BoolVar(&options.replMode, "repl", options.replMode, "Compile the source files, then start a read-eval-print loop instead of running main")
-	commandLine.BoolVar(&options.replMode, "r", options.replMode, "alias for -repl")
 	commandLine.StringVar(&options.initialHeap, "heap-initial", options.initialHeap, "Initial heap size of the CX virtual machine in bytes. The suffixes G, M and K (or g, m and k) mean gigabytes, megabytes and kilobytes.")
-	commandLine.StringVar(&options.initialHeap, "hi", options.initialHeap, "alias for -heap-initial")
 	commandLine.StringVar(&options.maxHeap, "heap-max", options.maxHeap, "Heap cap of the CX virtual machine, 64M by default, in the units of -heap-initial. The heap is allocated once at this size when the program loads, a program that needs more stops with an out of memory error, and cx build stores the cap in the built program. A -heap-max below -heap-initial lowers the initial heap to it.")
-	commandLine.StringVar(&options.maxHeap, "hm", options.maxHeap, "alias for -heap-max")
 	commandLine.StringVar(&options.stackSize, "stack-size", options.stackSize, "Stack size of the CX virtual machine, in the units of -heap-initial")
-	commandLine.StringVar(&options.stackSize, "ss", options.stackSize, "alias for -stack-size")
 	commandLine.Float64Var(&options.minHeapFreeRatio, "min-heap-free", options.minHeapFreeRatio, "Fraction of the heap, from 0.0 to 1.0, kept free after a garbage collection. The heap grows when less is free. 0 keeps the default of 0.4.")
 	commandLine.Float64Var(&options.maxHeapFreeRatio, "max-heap-free", options.maxHeapFreeRatio, "Fraction of the heap, from 0.0 to 1.0, that may be free after a garbage collection. The heap shrinks when more is free. 0 keeps the default of 0.7.")
 	commandLine.StringVar(&options.cxpath, "cxpath", options.cxpath, "Workspace directory, used instead of the CXPATH environment variable")
@@ -112,27 +138,12 @@ func parseFlags(options *cxCmdFlags, args []string) {
 
 	// Debug flags
 	commandLine.BoolVar(&options.debugFileAccess, "debug-file-access", options.debugFileAccess, "Print each file the compiler opens, creates or stats")
-	commandLine.BoolVar(&options.debugFileAccess, "Df", options.debugFileAccess, "alias for -debug-file-access")
 	commandLine.IntVar(&options.debugProfile, "debug-profile", options.debugProfile, "Print the time of each compile and run phase, and write CPU and heap profiles of parsing to <cx binary>_parse_cpu.pprof and _parse_mem.pprof at this many CPU samples per second. View them with go tool pprof.")
-	commandLine.IntVar(&options.debugProfile, "Dp", options.debugProfile, "alias for -debug-profile")
 	commandLine.BoolVar(&options.debugGoStack, "debug-go-stack", options.debugGoStack, "Print the Go stack of a CX runtime error, to debug cx itself")
 
-	commandLine.Parse(args)
-
-}
-
-func printHelp() {
-	fmt.Printf(`Usage: cx [options] [source-files]
-
-CX options:
--h, --help                        Prints this message.
--n, --new                         Creates a new project located at $CXPATH/src
--r, --repl                        Loads source files into memory and starts a read-eval-print loop.
--w, --web                         Start CX as a web service.
-
-Notes:
-* Option --web makes every other flag to be ignored.
-`)
+	for _, alias := range flagAliases {
+		commandLine.Var(commandLine.Lookup(alias.flagAliasTarget).Value, alias.flagAliasName, "alias for -"+alias.flagAliasTarget)
+	}
 }
 
 func printVersion() {

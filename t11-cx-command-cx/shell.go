@@ -8,6 +8,8 @@ import (
 	"os"
 	"strings"
 
+	"github.com/spf13/cobra"
+
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	sandbox "github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
 	"github.com/skycoin/skycoin-cx/t2-cx-library-cxshell"
@@ -17,24 +19,62 @@ import (
 // inside the executor, decision D172.
 const shellCommand = "shell"
 
+// shellOptions holds the flags of cx shell.
+type shellOptions struct {
+	shellOptionsFileSystem *string
+	shellOptionsSandbox    *string
+	shellOptionsScript     *string
+	shellOptionsClock      *int64
+	shellOptionsBuiltins   *bool
+}
+
+// shellFlagsDefine registers the flags of cx shell on commandLine.
+func shellFlagsDefine(commandLine *flag.FlagSet) shellOptions {
+	return shellOptions{
+		shellOptionsFileSystem: commandLine.String("file-system", "", "Backing of the files: os, the host directory --sandbox names, or memory, a ram disk that starts empty. Defaults to os, and to memory under js/wasm."),
+		shellOptionsSandbox:    commandLine.String("sandbox", "", "Directory the files of the os backing are confined to. Defaults to the working directory."),
+		shellOptionsScript:     commandLine.String("c", "", "Script to run. Without -c the script is the file named by the first argument, or standard input."),
+		shellOptionsClock:      commandLine.Int64("clock", 0, "Time date prints, in seconds since 1970 UTC. The host clock is never read."),
+		shellOptionsBuiltins:   commandLine.Bool("builtins", false, "Print the names of the cxshell builtins and exit."),
+	}
+}
+
+// commandShell returns cx shell, which parses its own arguments with the
+// flag set of shellFlagsDefine. Its flags are only for the help.
+func commandShell() *cobra.Command {
+	command := &cobra.Command{
+		Use:   shellCommand + " [flags] [-c script | file] [arguments]",
+		Short: "Run a shell script with the in-process builtins of cxshell",
+		Long: `cxshell runs a shell script with in-process builtins on a file backing. It
+runs no host program and reads no host path, environment, network or clock.
+The same script gives the same output and file tree on every backing and
+host.`,
+		DisableFlagParsing:    true,
+		DisableFlagsInUseLine: true,
+		Run:                   commandExitRun(shellRun),
+	}
+	goFlags := flag.NewFlagSet("cx shell", flag.ContinueOnError)
+	shellFlagsDefine(goFlags)
+	goFlags.Bool("help", false, "Print this help")
+	command.Flags().AddFlagSet(commandFlagsFromGo(goFlags, map[string]string{"help": "h"}))
+	return command
+}
+
 // shellRun runs cx shell with args, the arguments after "shell", and
 // returns the exit code of the script.
-func shellRun(args []string) int {
+func shellRun(command *cobra.Command, args []string) int {
 	commandLine := flag.NewFlagSet("cx shell", flag.ContinueOnError)
 	commandLine.SetOutput(os.Stderr)
-	fileSystemName := commandLine.String("file-system", "", "Backing of the files: os, the host directory --sandbox names, or memory, a ram disk that starts empty. Defaults to os, and to memory under js/wasm.")
-	directory := commandLine.String("sandbox", "", "Directory the files of the os backing are confined to. Defaults to the working directory.")
-	script := commandLine.String("c", "", "Script to run. Without -c the script is the file named by the first argument, or standard input.")
-	clock := commandLine.Int64("clock", 0, "Time date prints, in seconds since 1970 UTC. The host clock is never read.")
-	builtins := commandLine.Bool("builtins", false, "Print the names of the cxshell builtins and exit.")
-	commandLine.Usage = func() {
-		fmt.Fprintf(os.Stderr, "usage: cx shell [flags] [-c script | file] [arguments]\n\ncxshell runs a shell script with in-process builtins on a file backing. It runs no host program and reads no host path, environment, network or clock. The same script gives the same output and file tree on every backing and host.\n\n")
-		commandLine.PrintDefaults()
-	}
+	options := shellFlagsDefine(commandLine)
+	fileSystemName, directory, script := options.shellOptionsFileSystem, options.shellOptionsSandbox, options.shellOptionsScript
+	clock, builtins := options.shellOptionsClock, options.shellOptionsBuiltins
+	commandLine.Usage = func() {}
 	if err := commandLine.Parse(args); err != nil {
 		if err == flag.ErrHelp {
+			commandHelpOf(command)
 			return valuetypes.CXSuccess
 		}
+		commandUsageOf(command)
 		return valuetypes.CXCompilationError
 	}
 	if *builtins {

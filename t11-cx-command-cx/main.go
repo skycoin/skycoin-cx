@@ -18,7 +18,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t10-cx-compiler-embedding"
 	"github.com/skycoin/skycoin-cx/t10-cx-tools-repl" // thin: only Repl, TargetFunction; only user of cxrepl, could merge it here, max tier 11 to 10
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
-	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
 	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core" // thin: only ExecutorRun, ExecutorMemoryLimitsClamp and the executor names; no depth gain
 	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries" // thin: only MakeProgram, RegisterPackages; no depth gain
 )
@@ -28,24 +27,13 @@ func Main() {
 	Run(os.Args[1:])
 }
 
+// Run runs the cx command tree of RootCommand with args.
 func Run(args []string) {
-	defer operationCountPrint()
-	compileropcodes.LibraryCompilerSet(embedding.Compiler{})
-	if len(args) > 0 && args[0] == buildCommand {
-		os.Exit(buildRun(args[1:]))
-	}
-	if len(args) > 0 && args[0] == coresCommand {
-		os.Exit(coresRun(args[1:]))
-	}
-	if len(args) > 0 && args[0] == chainCommand {
-		os.Exit(chainRun(args[1:]))
-	}
-	if len(args) > 0 && args[0] == shellCommand {
-		os.Exit(shellRun(args[1:]))
-	}
-	if len(args) > 0 && args[0] == recordCommand {
-		os.Exit(recordRun(args[1:]))
-	}
+	commandRun(RootCommand(), args)
+}
+
+// runMain compiles and runs the source files of args, or starts the REPL.
+func runMain(args []string) {
 	options, cxArgs, sourceCode, fileNames, start := runStart(args)
 	if !start {
 		return
@@ -139,18 +127,7 @@ func runStart(args []string) (options cxCmdFlags, cxArgs []string, sourceCode []
 		$cx help
 	*/
 	if checkHelp(args) {
-		commandLine.PrintDefaults()
-		return options, nil, nil, nil, false
-	}
-
-	/*
-		options.printHelp checks for flags string "help"
-		if exits print help
-		$cx --help
-		$cx -help
-	*/
-	if options.printHelp {
-		printHelp()
+		commandHelpPrint()
 		return options, nil, nil, nil, false
 	}
 

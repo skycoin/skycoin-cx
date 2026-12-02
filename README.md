@@ -64,7 +64,9 @@ func main() {
 ```
 
 Save it as `hello.cx` and run `./bin/cx hello.cx`. More programs are in
-`tests/examples`. `cx --help` lists the flags.
+`tests/examples`. `cx --help` lists the commands and the flags, and
+`cx build --help` the flags of one command. Every flag takes one or two
+dashes, `-ast` or `--ast`.
 
 ## Build options
 

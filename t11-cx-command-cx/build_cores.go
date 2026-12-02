@@ -3,6 +3,7 @@ package cx
 import (
 	"encoding/hex"
 	"errors"
+	"flag"
 	"fmt"
 	"os"
 	"os/exec"
@@ -10,6 +11,8 @@ import (
 	"runtime"
 	"runtime/debug"
 	"strings"
+
+	"github.com/spf13/cobra"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-digest"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
@@ -236,9 +239,9 @@ func coresArchiveExtract(sources coresSources, name string) (string, error) {
 
 // coresRun runs cx cores with args, the arguments after "cores", and returns
 // the exit code.
-func coresRun(args []string) int {
+func coresRun(cores *cobra.Command, args []string) int {
 	if len(args) > 0 && (command(args[0], "help") || args[0] == "-h") {
-		coresUsagePrint()
+		commandHelpOf(cores)
 		return valuetypes.CXSuccess
 	}
 	if len(args) > 0 {
@@ -336,17 +339,27 @@ func coresFail(message string) int {
 	return valuetypes.CXCompilationError
 }
 
-func coresUsagePrint() {
-	fmt.Printf(`Usage: cx cores
-
-Builds the cx build cores, %s and one per set of system libraries, for this
-platform into the user cache, where cx build finds them. A cx installed with
-go install github.com/skycoin/skycoin-cx@latest carries no cores and needs
-this once per version. It runs go mod download for the version of cx, from
-its build information, and go build of each core in the module cache, with
-the flags of the release, so the cores are the ones a release cx carries.
-It needs Go on PATH. A release cx, or cx from make build, needs no cx cores.
-`, buildCoreName)
+// commandCores returns cx cores, which takes no arguments but the help.
+func commandCores() *cobra.Command {
+	command := &cobra.Command{
+		Use:   coresCommand,
+		Short: "Build the cx build cores into the user cache, for a cx from go install",
+		Long: `Builds the cx build cores, ` + buildCoreName + ` and one per set of system libraries,
+for this platform into the user cache, where cx build finds them. A cx
+installed with go install github.com/skycoin/skycoin-cx@latest carries no
+cores and needs this once per version. It runs go mod download for the
+version of cx, from its build information, and go build of each core in the
+module cache, with the flags of the release, so the cores are the ones a
+release cx carries. It needs Go on PATH. A release cx, or cx from make
+build, needs no cx cores.`,
+		DisableFlagParsing:    true,
+		DisableFlagsInUseLine: true,
+		Run:                   commandExitRun(coresRun),
+	}
+	helpFlags := flag.NewFlagSet(command.Name(), flag.ContinueOnError)
+	helpFlags.Bool("help", false, "Print this help")
+	command.Flags().AddFlagSet(commandFlagsFromGo(helpFlags, map[string]string{"help": "h"}))
+	return command
 }
 
 // coresExecutableMark makes the core at path executable, as go build leaves

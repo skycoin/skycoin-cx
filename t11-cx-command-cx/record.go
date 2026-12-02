@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/skycoin/skycoin/src/cipher"
+	"github.com/spf13/cobra"
 
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	hostrecord "github.com/skycoin/skycoin-cx/t1-cx-runtime-hostrecord"
@@ -15,27 +16,53 @@ import (
 // execution environment, docs/Sandbox.md section 4.
 const recordCommand = "record"
 
+// recordPublicKeyUsage is the help of the --public-key flag of cx record print.
+const recordPublicKeyUsage = "Public key that must have signed the head. Without it any signature is accepted and its signer printed."
+
+// commandRecord returns cx record, which parses its own arguments in
+// recordRun. Its flags are only for the help.
+func commandRecord() *cobra.Command {
+	command := &cobra.Command{
+		Use:   recordCommand + " print [--public-key hex] file",
+		Short: "Check and print a host command record",
+		Long: `cx record print checks the hash chain and the head signature of a host
+command record and prints it as text. It exits 1 when a check fails. See
+docs/Sandbox.md section 4.`,
+		DisableFlagParsing:    true,
+		DisableFlagsInUseLine: true,
+		Run:                   commandExitRun(recordRun),
+	}
+	helpFlags := flag.NewFlagSet(command.Name(), flag.ContinueOnError)
+	helpFlags.String("public-key", "", recordPublicKeyUsage)
+	helpFlags.Bool("help", false, "Print this help")
+	command.Flags().AddFlagSet(commandFlagsFromGo(helpFlags, map[string]string{"help": "h"}))
+	return command
+}
+
 // recordRun runs cx record with args, the arguments after "record".
-func recordRun(args []string) int {
+func recordRun(command *cobra.Command, args []string) int {
+	if len(args) > 0 && (args[0] == "help" || args[0] == "-h" || args[0] == "--help" || args[0] == "-help") {
+		commandHelpOf(command)
+		return valuetypes.CXSuccess
+	}
 	if len(args) == 0 || args[0] != "print" {
-		fmt.Fprintln(os.Stderr, "usage: cx record print [--public-key hex] file")
+		commandUsageOf(command)
 		return valuetypes.CXCompilationError
 	}
 	commandLine := flag.NewFlagSet("cx record print", flag.ContinueOnError)
 	commandLine.SetOutput(os.Stderr)
-	publicKeyText := commandLine.String("public-key", "", "Public key that must have signed the head. Without it any signature is accepted and its signer printed.")
-	commandLine.Usage = func() {
-		fmt.Fprintf(os.Stderr, "usage: cx record print [--public-key hex] file\n\ncx record print checks the hash chain and the head signature of a host command record and prints it as text. It exits 1 when a check fails.\n\n")
-		commandLine.PrintDefaults()
-	}
+	publicKeyText := commandLine.String("public-key", "", recordPublicKeyUsage)
+	commandLine.Usage = func() {}
 	if err := commandLine.Parse(args[1:]); err != nil {
 		if err == flag.ErrHelp {
+			commandHelpOf(command)
 			return valuetypes.CXSuccess
 		}
+		commandUsageOf(command)
 		return valuetypes.CXCompilationError
 	}
 	if commandLine.NArg() != 1 {
-		commandLine.Usage()
+		commandUsageOf(command)
 		return valuetypes.CXCompilationError
 	}
 	var publicKey cipher.PubKey
