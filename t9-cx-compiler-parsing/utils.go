@@ -57,7 +57,7 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 	for srcI, srcStr := range srcStrs {
 		astbuild.AST.CxIrState.CxIrStateManagerGrowBoundary()
 		srcName := srcNames[srcI]
-		profiling.ProfileStart(srcName)
+		profiling.ProfileStart(profiling.ProfileStageName(srcName))
 
 		reader := strings.NewReader(preliminarySourceStringsBlank(srcStr))
 		scanner := bufio.NewScanner(reader)
@@ -139,7 +139,7 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 				}
 			}
 		}
-		profiling.ProfileStop(srcName)
+		profiling.ProfileStop(profiling.ProfileStageName(srcName))
 	} // for range srcStrs
 	profiling.ProfileStop("1. packages/structs")
 
@@ -149,7 +149,7 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 	//    package we're going to add the variable declaration to.
 	for i, source := range srcStrs {
 		astbuild.AST.CxIrState.CxIrStateManagerGrowBoundary()
-		profiling.ProfileStart(srcNames[i])
+		profiling.ProfileStart(profiling.ProfileStageName(srcNames[i]))
 		// inBlock needs to be 0 to guarantee that we're in the global scope
 		var inBlock int
 		var commentedCode bool
@@ -313,7 +313,7 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 				}
 			}
 		}
-		profiling.ProfileStop(srcNames[i])
+		profiling.ProfileStop(profiling.ProfileStageName(srcNames[i]))
 	}
 	profiling.ProfileStop("2. globals")
 
@@ -321,7 +321,7 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 
 	for i, source := range srcStrs {
 		astbuild.AST.CxIrState.CxIrStateManagerGrowBoundary()
-		profiling.ProfileStart(srcNames[i])
+		profiling.ProfileStart(profiling.ProfileStageName(srcNames[i]))
 		source = source + "\n"
 		// Each file selects its package with its package clause.
 		astbuild.AST.CurrentPackage = -1
@@ -333,7 +333,7 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 			passone
 		*/
 		parseErrors += Passone(source)
-		profiling.ProfileStop(srcNames[i])
+		profiling.ProfileStop(profiling.ProfileStageName(srcNames[i]))
 	}
 
 	profiling.ProfileStop("3. cxpartialparsing")

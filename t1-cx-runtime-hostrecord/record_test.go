@@ -26,7 +26,7 @@ func recordFixtureHeader() RecordHeader {
 		RecordHeaderProgramHash:   digest.CxHashOfBytes([]byte("program")),
 		RecordHeaderPolicyHash:    digest.CxHashOfBytes([]byte("policy")),
 		RecordHeaderProfile:       "test",
-		RecordHeaderProviderNames: []string{"memory", "host"},
+		RecordHeaderProviderNames: []RecordProviderName{"memory", "host"},
 		RecordHeaderRandomSeed:    digest.CxHashOfBytes([]byte("seed")),
 	}
 }
@@ -47,12 +47,12 @@ func recordFixtureWrite(t testing.TB, secretKey cipher.SecKey) ([]byte, RecordHa
 	var output bytes.Buffer
 	writer, problem := RecordWriterNew(&output, recordFixtureHeader())
 	if problem != nil {
-		t.Fatal(problem.RecordErrorMessage)
+		t.Fatal(problem.RecordErrorText)
 	}
 	for index := range hostcommand.CommandKindTable {
 		command, result := commandFixture(index)
 		if _, problem := writer.EntryWrite(uint64(index*index*17), recordFixtureClass(index), &command, &result); problem != nil {
-			t.Fatal(problem.RecordErrorMessage)
+			t.Fatal(problem.RecordErrorText)
 		}
 	}
 	var head RecordHash
@@ -62,7 +62,7 @@ func recordFixtureWrite(t testing.TB, secretKey cipher.SecKey) ([]byte, RecordHa
 		head, problem = writer.EndSigned(secretKey)
 	}
 	if problem != nil {
-		t.Fatal(problem.RecordErrorMessage)
+		t.Fatal(problem.RecordErrorText)
 	}
 	return output.Bytes(), head
 }
@@ -83,7 +83,7 @@ func TestRecordGolden(t *testing.T) {
 	}
 	record, problem := RecordRead(content)
 	if problem != nil {
-		t.Fatal(problem.RecordErrorMessage)
+		t.Fatal(problem.RecordErrorText)
 	}
 	text := RecordText(record)
 	binaryPath := filepath.Join("testdata", "record-v1.cxrecord")
@@ -113,7 +113,7 @@ func TestRecordReadRoundTrip(t *testing.T) {
 		content, head := recordFixtureWrite(t, signing)
 		record, problem := RecordRead(content)
 		if problem != nil {
-			t.Fatal(problem.RecordErrorMessage)
+			t.Fatal(problem.RecordErrorText)
 		}
 		if len(record.RecordEntries) != len(hostcommand.CommandKindTable) || RecordHead(record) != head {
 			t.Fatalf("read %d entries with head %x, want %d and %x", len(record.RecordEntries), RecordHead(record), len(hostcommand.CommandKindTable), head)
@@ -136,7 +136,7 @@ func TestRecordReadRoundTrip(t *testing.T) {
 		}
 		signed := signing != (cipher.SecKey{})
 		if problem := RecordVerify(record, cipher.PubKey{}); problem != nil {
-			t.Errorf("signed %v: RecordVerify with any signer: %s", signed, problem.RecordErrorMessage)
+			t.Errorf("signed %v: RecordVerify with any signer: %s", signed, problem.RecordErrorText)
 		}
 		problem = RecordVerify(record, publicKey)
 		if signed != (problem == nil) {
@@ -217,7 +217,7 @@ func TestRecordChangedEntryRefused(t *testing.T) {
 	for name, change := range changes {
 		record, problem := RecordRead(content)
 		if problem != nil {
-			t.Fatal(problem.RecordErrorMessage)
+			t.Fatal(problem.RecordErrorText)
 		}
 		change(record)
 		if RecordVerify(record, publicKey) == nil {
@@ -243,7 +243,7 @@ func TestRecordWriterRefuses(t *testing.T) {
 		t.Errorf("kind 99 gives %v", problem)
 	}
 	if _, problem := writer.End(); problem != nil {
-		t.Fatal(problem.RecordErrorMessage)
+		t.Fatal(problem.RecordErrorText)
 	}
 	if _, problem := writer.EntryWrite(0, hostcommand.CommandClassPure, &command, &result); problem == nil || problem.RecordErrorCode != hostcommand.RecordErrorCodeWriterEnded {
 		t.Errorf("an entry after the end gives %v", problem)
@@ -255,11 +255,11 @@ func TestRecordEmpty(t *testing.T) {
 	writer, _ := RecordWriterNew(&output, RecordHeader{})
 	head, problem := writer.End()
 	if problem != nil {
-		t.Fatal(problem.RecordErrorMessage)
+		t.Fatal(problem.RecordErrorText)
 	}
 	record, problem := RecordRead(output.Bytes())
 	if problem != nil {
-		t.Fatal(problem.RecordErrorMessage)
+		t.Fatal(problem.RecordErrorText)
 	}
 	if RecordHead(record) != head || head != record.RecordHeaderHash || RecordVerify(record, cipher.PubKey{}) != nil {
 		t.Errorf("an empty record has head %x, header hash %x", head, record.RecordHeaderHash)

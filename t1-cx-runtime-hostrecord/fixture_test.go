@@ -50,7 +50,7 @@ func TestRecordWriterEntryAllocatesNothing(t *testing.T) {
 	command, result := commandFixture(5)
 	writer, problem := RecordWriterNew(io.Discard, RecordHeader{})
 	if problem != nil {
-		t.Fatal(problem.RecordErrorMessage)
+		t.Fatal(problem.RecordErrorText)
 	}
 	for class := hostcommand.CommandClassPure; class <= hostcommand.CommandClassOutput; class++ {
 		writer.EntryWrite(1, class, &command, &result)
@@ -82,7 +82,7 @@ func FuzzRecordRead(f *testing.F) {
 		}
 		if !record.RecordSigned {
 			if problem := RecordVerify(record, cipher.PubKey{}); problem != nil {
-				t.Errorf("a record that reads does not verify: %s", problem.RecordErrorMessage)
+				t.Errorf("a record that reads does not verify: %s", problem.RecordErrorText)
 			}
 		}
 	})

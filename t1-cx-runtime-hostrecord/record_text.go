@@ -19,7 +19,7 @@ func RecordText(record *Record) []byte {
 		fmt.Sprintf("format %d", RecordFormatVersion),
 		fmt.Sprintf("program-hash %x", header.RecordHeaderProgramHash),
 		fmt.Sprintf("policy-hash %x", header.RecordHeaderPolicyHash),
-		"profile "+strconv.Quote(header.RecordHeaderProfile),
+		fmt.Sprintf("profile %q", header.RecordHeaderProfile),
 		"providers "+recordTextQuoted(header.RecordHeaderProviderNames),
 		fmt.Sprintf("random-seed %x", header.RecordHeaderRandomSeed),
 		fmt.Sprintf("header-hash %x", record.RecordHeaderHash),
@@ -28,10 +28,10 @@ func RecordText(record *Record) []byte {
 	for index := range record.RecordEntries {
 		entry := &record.RecordEntries[index]
 		command := &entry.RecordEntryCommand
-		line := fmt.Sprintf("%d %d %s %s resource=%d integers=%s bytes=%s", entry.RecordEntrySequence, entry.RecordEntryStepCount, hostcommand.CommandClassName(entry.RecordEntryClass), hostcommand.CommandKindName(command.CommandKind), command.CommandResource, recordTextIntegers(&command.CommandIntegers), strconv.Quote(string(command.CommandBytes)))
+		line := fmt.Sprintf("%d %d %s %s resource=%d integers=%s bytes=%s", entry.RecordEntrySequence, entry.RecordEntryStepCount, hostcommand.CommandClassName(entry.RecordEntryClass), hostcommand.CommandKindName(command.CommandKind), command.CommandResource, recordTextIntegers(&command.CommandIntegers), fmt.Sprintf("%q", command.CommandBytes))
 		if hostcommand.CommandClassRecorded(entry.RecordEntryClass) {
-			result := &entry.RecordEntryResult
-			line += fmt.Sprintf(" -> code=%d resource=%d integers=%s bytes=%s", result.CommandResultCode, result.CommandResultResource, recordTextIntegers(&result.CommandResultIntegers), strconv.Quote(string(result.CommandResultBytes)))
+			entryResult := &entry.RecordEntryResult
+			line += fmt.Sprintf(" -> code=%d resource=%d integers=%s bytes=%s", entryResult.CommandResultCode, entryResult.CommandResultResource, recordTextIntegers(&entryResult.CommandResultIntegers), fmt.Sprintf("%q", entryResult.CommandResultBytes))
 		} else {
 			line += fmt.Sprintf(" -> result-hash=%x", entry.RecordEntryResultHash)
 		}
@@ -69,11 +69,11 @@ func recordTextIntegers(integers *[hostcommand.CommandIntegerCount]int64) string
 	return strings.Join(texts, ",")
 }
 
-// recordTextQuoted returns names quoted and joined by spaces.
-func recordTextQuoted(names []string) string {
-	texts := make([]string, len(names))
-	for index, name := range names {
-		texts[index] = strconv.Quote(name)
+// recordTextQuoted returns providerNames quoted and joined by spaces.
+func recordTextQuoted(providerNames []RecordProviderName) string {
+	texts := make([]string, len(providerNames))
+	for index, providerName := range providerNames {
+		texts[index] = fmt.Sprintf("%q", providerName)
 	}
 	return strings.Join(texts, " ")
 }

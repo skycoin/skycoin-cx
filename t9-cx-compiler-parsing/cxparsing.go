@@ -130,12 +130,12 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []string) error {
 			astbuild.CurrentFile = astbuild.AST.CXProgramSourceFileIntern(fileNames[i])
 		}
 
-		profiling.ProfileStart(astbuild.AST.CXProgramSourceFileText(astbuild.CurrentFile))
+		profiling.ProfileStart(profiling.ProfileStageName(astbuild.AST.CXProgramSourceFileText(astbuild.CurrentFile)))
 
 		astbuild.ImportScopedDirectivesRead(astbuild.CurrentFile, source)
 		parseErrors += Passtwo(b)
 
-		profiling.ProfileStop(astbuild.AST.CXProgramSourceFileText(astbuild.CurrentFile))
+		profiling.ProfileStop(profiling.ProfileStageName(astbuild.AST.CXProgramSourceFileText(astbuild.CurrentFile)))
 	}
 
 	profiling.ProfileStop("4. passtwo")
