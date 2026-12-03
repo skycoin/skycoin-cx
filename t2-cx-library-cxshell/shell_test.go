@@ -19,7 +19,8 @@ import (
 // shellTestRun runs script on a fresh ram disk with input as standard input.
 func shellTestRun(t *testing.T, script string, input string) (int, string, string) {
 	t.Helper()
-	return RunText(context.Background(), script, Options{OptionsFileSystem: sandbox.FileSystemMemoryMake(), OptionsStdin: strings.NewReader(input), OptionsClock: 86400})
+	code, stdout, stderr := RunText(context.Background(), ScriptText(script), Options{OptionsFileSystem: sandbox.FileSystemMemoryMake(), OptionsStdin: strings.NewReader(input), OptionsClock: 86400})
+	return code, string(stdout), string(stderr)
 }
 
 func TestBuiltins(t *testing.T) {
@@ -148,11 +149,11 @@ func TestRefused(t *testing.T) {
 
 func TestBudget(t *testing.T) {
 	code, _, stderr := RunText(context.Background(), `while :; do :; done`, Options{OptionsFileSystem: sandbox.FileSystemMemoryMake(), OptionsCommandBudget: 1000})
-	if code != ExitCodeBudget || !strings.Contains(stderr, "budget") {
+	if code != ExitCodeBudget || !strings.Contains(string(stderr), "budget") {
 		t.Errorf("endless loop: exit %d, stderr %q", code, stderr)
 	}
 	code, _, stderr = RunText(context.Background(), `seq 100000`, Options{OptionsFileSystem: sandbox.FileSystemMemoryMake(), OptionsOutputLimit: 100})
-	if code == 0 || !strings.Contains(stderr, "limit") {
+	if code == 0 || !strings.Contains(string(stderr), "limit") {
 		t.Errorf("long output: exit %d, stderr %q", code, stderr)
 	}
 }
@@ -232,7 +233,8 @@ func TestDeterministicBackings(t *testing.T) {
 		}
 	}()
 	backings := []sandbox.FileSystem{sandbox.FileSystemMemoryMake(), osBacking}
-	var firstStdout, firstHash string
+	var firstStdout RunOutputText
+	var firstHash string
 	for i, fileSystem := range backings {
 		code, stdout, stderr := RunText(context.Background(), shellTestScript, Options{OptionsFileSystem: fileSystem, OptionsClock: 1764547200})
 		if code != 0 {
@@ -248,7 +250,7 @@ func TestDeterministicBackings(t *testing.T) {
 			t.Errorf("backing %s gave\n%s\ntree %s\nbut the ram disk\n%s\ntree %s", fileSystem.FileSystemName(), stdout, hash, firstStdout, firstHash)
 		}
 	}
-	if want := "// beta does one thing.\ntotal 4\n"; !strings.HasPrefix(firstStdout, want) {
+	if want := "// beta does one thing.\ntotal 4\n"; !strings.HasPrefix(string(firstStdout), want) {
 		t.Errorf("stdout starts %q, want %q", firstStdout, want)
 	}
 	// The hashes every host must give, linux, darwin, windows and js/wasm.
@@ -289,8 +291,8 @@ func TestSandboxEscape(t *testing.T) {
 		`echo x > directory/escaped`, `rm -r directory/secret`, `cat ` + strings.ReplaceAll(slashSecret, "/", "//"),
 	}
 	for _, script := range scripts {
-		code, stdout, stderr := RunText(context.Background(), script, Options{OptionsFileSystem: osBacking})
-		if strings.Contains(stdout+stderr, "SECRET") || strings.Contains(stdout, "secret") {
+		code, stdout, stderr := RunText(context.Background(), ScriptText(script), Options{OptionsFileSystem: osBacking})
+		if strings.Contains(string(stdout+stderr), "SECRET") || strings.Contains(string(stdout), "secret") {
 			t.Errorf("%s: exit %d leaked the host: stdout %q stderr %q", script, code, stdout, stderr)
 		}
 	}
