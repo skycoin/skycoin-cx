@@ -16,8 +16,13 @@ related names share a prefix and sort together: `CXFunctionMng`,
 check reports a Go name outside tests when it
 
 1. has a vague word, `Data`, `Info`, `Tmp`, `Temp`, `Item`, `Thing`, `Stuff`,
-   `Misc`, `Do`, `Handle`, `Handler`, `Process`, `Manager`, `Helper` or
-   `Util`, as any word of the name, for every kind of name;
+   `Misc`, `Do`, `Handle`, `Handler`, `Process`, `Manager`, `Helper`,
+   `Util` or `Message`, as any word of the name, for every kind of name;
+2a. is `Value`, `Result`, `Object`, `Tool` or `Name` with nothing it belongs
+   to, alone or with only a type word such as `Str` or `I32` (`value`,
+   `resultI32`), for every kind of name. `ConstantValue` and
+   `FunctionResult` are fine. See rule R2 of
+   [NamingStandard.md](NamingStandard.md);
 2. starts with `is` or `has`, for every kind of name;
 3. is a single letter at package level;
 4. has an underscore at package level, where Java type name style has none;
@@ -33,7 +38,7 @@ check reports a Go name outside tests when it
    `sig` or `typ`. The CX type and opcode words (`str`, `ptr`, `i32`, `jmp`,
    `eq`) and the usual compiler words `arg`, `instr` and `spec` are allowed.
 
-Locals, parameters and receivers are checked by rules 1 and 2 only, so a
+Locals, parameters and receivers are checked by rules 1, 2 and 2a only, so a
 receiver or a loop index keeps its short name.
 
 Nothing that leaves the process is renamed: CX source names, opcode and

@@ -16,7 +16,7 @@ var NameCheckVagueWords = map[string]bool{
 	"data": true, "info": true, "tmp": true, "temp": true, "item": true,
 	"thing": true, "stuff": true, "misc": true, "do": true, "handle": true,
 	"handler": true, "process": true, "manager": true, "helper": true,
-	"util": true,
+	"util": true, "message": true,
 }
 
 // NameWords splits a name into its lowercase words at underscores, at a
@@ -61,6 +61,9 @@ func NameFinding(row NameRow) string {
 		if NameCheckVagueWords[word] {
 			return "vague word " + word
 		}
+	}
+	if word := NameCheckUnqualifiedWord(words); word != "" {
+		return "unqualified " + word
 	}
 	if !NameCheckPackageLevel(row) {
 		return ""
@@ -248,4 +251,36 @@ func NameCheckDirectoryFinding(directory string, packageName string) string {
 		return "package clause is not the directory subject " + match[2]
 	}
 	return ""
+}
+
+// NameCheckQualifiedWords name a real concept only together with the thing
+// they belong to: ConstantValue and FunctionResult say what they hold, value
+// and result do not. docs/NamingStandard.md rule R2.
+var NameCheckQualifiedWords = map[string]bool{
+	"value": true, "result": true, "object": true, "tool": true, "name": true,
+}
+
+// NameCheckTypeWords name only how a value is stored, so they do not qualify
+// a word of NameCheckQualifiedWords: valueStr is as vague as value.
+var NameCheckTypeWords = map[string]bool{
+	"str": true, "string": true, "text": true, "bytes": true, "byte": true,
+	"int": true, "i8": true, "i16": true, "i32": true, "i64": true,
+	"ui8": true, "ui16": true, "ui32": true, "ui64": true,
+	"f32": true, "f64": true, "bool": true, "ptr": true, "slice": true,
+}
+
+// NameCheckUnqualifiedWord returns the word of NameCheckQualifiedWords that a
+// name has without anything it belongs to, or "".
+func NameCheckUnqualifiedWord(words []string) string {
+	qualified := ""
+	for _, word := range words {
+		switch {
+		case NameCheckQualifiedWords[word] && qualified == "":
+			qualified = word
+		case NameCheckTypeWords[word]:
+		default:
+			return ""
+		}
+	}
+	return qualified
 }

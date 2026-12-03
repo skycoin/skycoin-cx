@@ -105,3 +105,26 @@ func TestNameCheckFindingsExternalTest(test *testing.T) {
 		test.Errorf("findings = %v, want none", findings)
 	}
 }
+
+func TestNameCheckUnqualifiedWord(test *testing.T) {
+	cases := map[string]string{
+		"value":          "value",
+		"valueStr":       "value",
+		"Result":         "result",
+		"nameText":       "name",
+		"tool":           "tool",
+		"ConstantValue":  "",
+		"FunctionResult": "",
+		"ObjectDef":      "",
+		"fieldName":      "",
+		"index":          "",
+	}
+	for name, want := range cases {
+		if got := NameCheckUnqualifiedWord(NameWords(name)); got != want {
+			test.Errorf("NameCheckUnqualifiedWord(%q) = %q, want %q", name, got, want)
+		}
+	}
+	if got := NameFinding(NameRow{Name: "replyMessage", Kind: "local_variable"}); got != "vague word message" {
+		test.Errorf("replyMessage: %q", got)
+	}
+}
