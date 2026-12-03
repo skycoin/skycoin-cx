@@ -75,11 +75,11 @@ func Execute(c *cli.Command) error {
 
 	debug := c.Bool("debug")
 
-	var parseBitMask = func(flagName string, bitsMap map[testrunner.BitsName]testrunner.Bits, defaultBit testrunner.Bits) testrunner.Bits {
+	var parseBitMask = func(flagName string, bitsMap map[testrunner.FlagBitName]testrunner.Bits, defaultBit testrunner.Bits) testrunner.Bits {
 		var mask testrunner.Bits = 0
 		flags := strings.Split(c.String(flagName), ",")
 		for _, flag := range flags {
-			mask = testrunner.Set(mask, bitsMap[testrunner.BitsName(flag)])
+			mask = testrunner.Set(mask, bitsMap[testrunner.FlagBitName(flag)])
 		}
 		if debug {
 			fmt.Printf("Parsed bit mask for flag %s%s: %06b\n", flagName, flags, mask)
