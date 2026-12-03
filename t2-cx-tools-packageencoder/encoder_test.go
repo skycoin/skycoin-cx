@@ -41,7 +41,7 @@ func TestSavePackageRejectsUnsafeNames(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := packagestore.Add(key, b); err != nil {
+		if err := packagestore.Add(packagestore.BucketKeyText(key), b); err != nil {
 			t.Fatal(err)
 		}
 	}

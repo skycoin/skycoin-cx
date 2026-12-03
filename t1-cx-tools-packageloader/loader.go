@@ -55,7 +55,7 @@ func CXProgramLoad(programName string, sourceCode []*os.File) (err error) {
 	if err != nil {
 		return err
 	}
-	return packagestore.Add(programName, value)
+	return packagestore.Add(packagestore.BucketKeyText(programName), value)
 }
 
 func createFileMap(files []*os.File) (fileMap map[string][]*os.File, err error) {

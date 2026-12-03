@@ -53,8 +53,12 @@ func open() (*bolt.DB, error) {
 	return db, nil
 }
 
+// BucketKeyText is a key of the program bucket: a program name, or the key
+// the package loader makes from a package or file hash.
+type BucketKeyText string
+
 // Add stores programBytes under key in the program bucket.
-func Add(key string, programBytes []byte) error {
+func Add(key BucketKeyText, programBytes []byte) error {
 	if key == "" {
 		return errors.New("bolt: put: empty key")
 	}
@@ -75,7 +79,7 @@ func Add(key string, programBytes []byte) error {
 }
 
 // Get returns a copy of the value stored under key. A missing key is an error.
-func Get(key string) ([]byte, error) {
+func Get(key BucketKeyText) ([]byte, error) {
 	if key == "" {
 		return nil, errors.New("bolt: get: empty key")
 	}

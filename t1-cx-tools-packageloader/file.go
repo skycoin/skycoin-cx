@@ -84,7 +84,7 @@ func (f *File) saveToDatabase(hash [64]byte) error {
 	if err != nil {
 		return fmt.Errorf("encode file %s: %w", f.FileName, err)
 	}
-	if err := packagestore.Add(key, value); err != nil {
+	if err := packagestore.Add(packagestore.BucketKeyText(key), value); err != nil {
 		return fmt.Errorf("save file %s: %w", f.FileName, err)
 	}
 	return nil
