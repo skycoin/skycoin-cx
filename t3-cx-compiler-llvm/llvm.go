@@ -1347,7 +1347,7 @@ func (e *emitter) instrRuntime(pc uint32, in *ir.Instr) error {
 		if err != nil {
 			return err
 		}
-		name := "cx_rt_print_value_" + code.TypeName()
+		name := "cx_rt_print_value_" + string(code.TypeName())
 		param := typ + extension(code)
 		e.declare(name, fmt.Sprintf("declare void @%s(%s, i32) nounwind", name, param))
 		e.line("call void @%s(%s %s, i32 %d)", name, param, v, in.InstrN)

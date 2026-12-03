@@ -399,13 +399,13 @@ func FormattedTypeGet(prgrm *CXProgram, typeSig *CXTypeSignature) string {
 		expressionOutputArg := prgrm.CXArgFromArrayGet(CXArgumentIndex(typeSig.Meta))
 		typ = formattedTypeCXArgGet(prgrm, expressionOutputArg)
 	} else if typeSig.Type == TypeAtomic {
-		typ = valuetypes.Code(typeSig.Meta).TypeName()
+		typ = string(valuetypes.Code(typeSig.Meta).TypeName())
 
 		if typeSig.PassBy == opcodetable.PassByReference {
 			typ = "*" + typ
 		}
 	} else if typeSig.Type == TypePointerAtomic {
-		typ = valuetypes.Code(typeSig.Meta).TypeName()
+		typ = string(valuetypes.Code(typeSig.Meta).TypeName())
 		if !typeSig.Deref {
 			typ = "*" + typ
 		}
@@ -422,7 +422,7 @@ func FormattedTypeGet(prgrm *CXProgram, typeSig *CXTypeSignature) string {
 			}
 		}
 
-		typ += valuetypes.Code(arraySignature.Meta).TypeName()
+		typ += string(valuetypes.Code(arraySignature.Meta).TypeName())
 		if typeSig.PassBy == opcodetable.PassByReference {
 			typ = "*" + typ
 		}
@@ -439,7 +439,7 @@ func FormattedTypeGet(prgrm *CXProgram, typeSig *CXTypeSignature) string {
 			}
 		}
 
-		typ += valuetypes.Code(arraySignature.Meta).TypeName()
+		typ += string(valuetypes.Code(arraySignature.Meta).TypeName())
 		if !typeSig.Deref {
 			typ = "*" + typ
 		}
@@ -456,7 +456,7 @@ func FormattedTypeGet(prgrm *CXProgram, typeSig *CXTypeSignature) string {
 			}
 		}
 
-		typ += valuetypes.Code(arraySignature.Meta).TypeName()
+		typ += string(valuetypes.Code(arraySignature.Meta).TypeName())
 		if typeSig.PassBy == opcodetable.PassByReference {
 			typ = "*" + typ
 		}
@@ -472,7 +472,7 @@ func FormattedTypeGet(prgrm *CXProgram, typeSig *CXTypeSignature) string {
 			}
 		}
 
-		typ += valuetypes.Code(arraySignature.Meta).TypeName()
+		typ += string(valuetypes.Code(arraySignature.Meta).TypeName())
 		if !typeSig.Deref {
 			typ = "*" + typ
 		}
@@ -560,10 +560,10 @@ func formattedTypeCXArgGet(prgrm *CXProgram, arg *CXArgument) string {
 				typ += prgrm.CXProgramNameText(elt.StructType.Name)
 			} else {
 				if elt.Type == valuetypes.POINTER {
-					typ += elt.PointerTargetType.TypeName()
+					typ += string(elt.PointerTargetType.TypeName())
 				} else {
 					// then it's basic type
-					typ += elt.Type.TypeName()
+					typ += string(elt.Type.TypeName())
 				}
 
 				// If it's a function, let's add the inputs and outputs.

@@ -74,7 +74,7 @@ func (value *CXValue) BytesGet(prgrm *CXProgram) []byte {
 // VIOLATION STRHOT-029: B, only the boundary opcodes use Go strings, #412.
 // VIOLATION VMALLOC-003: a Go string copy of a str, for the boundary opcodes only, #407.
 func (value *CXValue) StrGet(prgrm *CXProgram) string {
-	return valuetypes.StrRead(prgrm.Memory, value.Offset)
+	return string(valuetypes.StrRead(prgrm.Memory, value.Offset))
 }
 
 // StrBytesGet returns the bytes of the str value, a view into prgrm.Memory

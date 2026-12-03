@@ -292,7 +292,7 @@ func (typeSignature *CXTypeSignature) TypeStringGet(prgrm *CXProgram) string {
 	if named {
 		return prgrm.CXProgramNameText(name)
 	}
-	return code.TypeName()
+	return string(code.TypeName())
 }
 
 // ValueTypeNameAppend appends the type name printf gives an extra value to
@@ -313,7 +313,7 @@ func (typeSignature *CXTypeSignature) ValueTypeNameGet(prgrm *CXProgram) string 
 	if named {
 		return prgrm.CXProgramNameText(name)
 	}
-	return code.TypeName()
+	return string(code.TypeName())
 }
 
 func (typeSignature *CXTypeSignature) valueTypeNameOf(prgrm *CXProgram) (code valuetypes.Code, name stringpool.StringGid, named bool) {

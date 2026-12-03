@@ -1777,10 +1777,10 @@ func TypesCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) b
 					receivedType = prgrm.CXProgramNameText(expressionInputArg.AssignmentElementGet(prgrm).StructType.Name)
 				} else {
 					// then it's native type
-					receivedType = expressionInputArg.AssignmentElementGet(prgrm).Type.TypeName()
+					receivedType = string(expressionInputArg.AssignmentElementGet(prgrm).Type.TypeName())
 
 					if expressionInputArg.AssignmentElementGet(prgrm).Type == valuetypes.POINTER {
-						receivedType = expressionInputArg.AssignmentElementGet(prgrm).PointerTargetType.TypeName()
+						receivedType = string(expressionInputArg.AssignmentElementGet(prgrm).PointerTargetType.TypeName())
 					}
 				}
 
@@ -1806,10 +1806,10 @@ func TypesCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) b
 					expectedType = prgrm.CXProgramNameText(expressionOutputArg.StructType.Name)
 				} else {
 					// then it's native type
-					expectedType = expressionOutputArg.Type.TypeName()
+					expectedType = string(expressionOutputArg.Type.TypeName())
 
 					if expressionOutputArg.Type == valuetypes.POINTER {
-						expectedType = expressionOutputArg.PointerTargetType.TypeName()
+						expectedType = string(expressionOutputArg.PointerTargetType.TypeName())
 					}
 				}
 			} else {

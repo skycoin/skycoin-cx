@@ -325,10 +325,10 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 //					expression.
 func PostfixExpressionNative(prgrm *ast.CXProgram, typeCode valuetypes.Code, opStrCode string) []ast.CXExpression {
 	// these will always be native functions
-	native, ok := prgrm.CXProgramNativeFind(&ast.NativeNames, prgrm.CXProgramNameIntern(typeCode.TypeName()), stringpool.StringGidNil, prgrm.CXProgramNameIntern(opStrCode))
+	native, ok := prgrm.CXProgramNativeFind(&ast.NativeNames, prgrm.CXProgramNameIntern(string(typeCode.TypeName())), stringpool.StringGidNil, prgrm.CXProgramNameIntern(opStrCode))
 	opName := ""
 	if !ok {
-		opName = typeCode.TypeName() + "." + opStrCode
+		opName = string(typeCode.TypeName()) + "." + opStrCode
 		if !renamedOpcodeRecord(prgrm, CurrentFile, LineNo, opName) {
 			prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeFunctionMissing, CurrentFile, LineNo, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(opName)})
 		}

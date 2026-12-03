@@ -7,7 +7,7 @@ import "testing"
 func TestCodeTypeNameBytes(t *testing.T) {
 	for code := Code(0); int(code) < len(definitions); code++ {
 		name := code.TypeNameBytes()
-		if string(name) != code.TypeName() || cap(name) != len(name) {
+		if CXTypeName(name) != code.TypeName() || cap(name) != len(name) {
 			t.Errorf("code %d: TypeNameBytes %q with cap %d, want %q with no spare capacity", code, name, cap(name), code.TypeName())
 		}
 	}

@@ -85,7 +85,7 @@ func DeclarationSpecifierParse(prgrm *ast.CXProgram, declarationSpecifierByte []
 
 		// External types
 		if val, ok := TypesMap[string(typeWordParts[0])]; ok {
-			newDeclarationSpecifierArg := astbuild.DeclarationSpecifiersStruct(astbuild.AST, string(typeWordParts[1]), val.TypeName(), true, fileName, lineno, 0)
+			newDeclarationSpecifierArg := astbuild.DeclarationSpecifiersStruct(astbuild.AST, string(typeWordParts[1]), string(val.TypeName()), true, fileName, lineno, 0)
 			return DeclarationSpecifierParse(prgrm, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
 		}
 

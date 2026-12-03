@@ -64,7 +64,7 @@ func LiteralElementsFlatten(prgrm *ast.CXProgram, typ LiteralType, elems []Liter
 func literalElementElidedBuild(prgrm *ast.CXProgram, typ LiteralType, elem LiteralElement) []ast.CXExpression {
 	if len(typ.Lengths) == 0 {
 		if typ.StructName == "" {
-			prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeLiteralElementType, CurrentFile, elem.Line, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(typ.TypeCode.TypeName())})
+			prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeLiteralElementType, CurrentFile, elem.Line, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(string(typ.TypeCode.TypeName()))})
 			return nil
 		}
 		if !elem.Keyed {
@@ -119,7 +119,7 @@ func literalTypeName(typ LiteralType) string {
 		name = typ.StructPackage + "." + name
 	}
 	if name == "" {
-		name = typ.TypeCode.TypeName()
+		name = string(typ.TypeCode.TypeName())
 	}
 	prefix := ""
 	for _, length := range typ.Lengths {

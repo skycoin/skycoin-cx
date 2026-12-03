@@ -98,7 +98,11 @@ const (
 	COUNT
 )
 
-func (t Code) TypeName() string {
+// CXTypeName is the CX source name of a value type, such as i32 or str.
+type CXTypeName string
+
+// TypeName returns the CX source name of t.
+func (t Code) TypeName() CXTypeName {
 	return definitions[t].typeName
 }
 
@@ -118,7 +122,7 @@ func (t Code) Primitive() bool {
 }
 
 type Type struct {
-	typeName  string
+	typeName  CXTypeName
 	size      Pointer
 	primitive bool
 }

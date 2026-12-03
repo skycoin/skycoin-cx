@@ -27,7 +27,7 @@ func (s *state) localAdd(signatureIndex ast.CXTypeSignatureIndex, offset uint32,
 	switch signature.Type {
 	case ast.TypeAtomic:
 		code = valuetypes.Code(signature.Meta)
-		typeName = code.TypeName()
+		typeName = string(code.TypeName())
 	case ast.TypeCXArgumentDeprecate:
 		arg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(signature.Meta))
 		name = arg.Name
@@ -69,7 +69,7 @@ func localArgumentTypeName(prgrm *ast.CXProgram, arg *ast.CXArgument) string {
 	if arg.StructType != nil {
 		return text + prgrm.CXProgramNameText(arg.StructType.Name)
 	}
-	return text + element.TypeName()
+	return text + string(element.TypeName())
 }
 
 // localScalar reports whether code is a bool, integer or float type.
