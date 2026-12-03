@@ -25,7 +25,7 @@ func f() { var _ interface{ error } }
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"x.go B A", "x.go B io.Reader", "x.go anonymous error"}
+	want := []EmbeddingLineText{"x.go B A", "x.go B io.Reader", "x.go anonymous error"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %q, want %q", got, want)
 	}

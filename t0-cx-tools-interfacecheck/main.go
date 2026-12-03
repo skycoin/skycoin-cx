@@ -12,12 +12,28 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
 )
 
+// EmbeddingLineText is one output line, "<file> <interface> <embedded>".
+type EmbeddingLineText string
+
+// EmbeddingOwnerName is the name of the interface type that embeds, or
+// anonymous for an interface literal.
+type EmbeddingOwnerName string
+
+// SourceFilePathText is the slash separated path of a Go file from the
+// repository root.
+type SourceFilePathText string
+
+// PredeclaredTypeName is the name of a predeclared Go type, such as int.
+type PredeclaredTypeName string
+
+const embeddingOwnerAnonymous EmbeddingOwnerName = "anonymous"
+
 func main() {
-	var out []string
+	var out []EmbeddingLineText
 	err := filepath.WalkDir(".", func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -32,7 +48,7 @@ func main() {
 		if err != nil {
 			return err
 		}
-		lines, err := embeds(filepath.ToSlash(p), src)
+		lines, err := embeds(SourceFilePathText(filepath.ToSlash(p)), src)
 		out = append(out, lines...)
 		return err
 	})
@@ -40,7 +56,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	sort.Strings(out)
+	slices.Sort(out)
 	for _, l := range out {
 		fmt.Println(l)
 	}
@@ -48,20 +64,20 @@ func main() {
 
 // embeds lists the embedded interfaces of every interface type in src. Type
 // set terms such as ~int or int | string are not interfaces and are skipped.
-func embeds(fileName string, src []byte) ([]string, error) {
+func embeds(fileName SourceFilePathText, src []byte) ([]EmbeddingLineText, error) {
 	fset := token.NewFileSet()
-	f, err := parser.ParseFile(fset, fileName, src, parser.SkipObjectResolution)
+	f, err := parser.ParseFile(fset, string(fileName), src, parser.SkipObjectResolution)
 	if err != nil {
 		return nil, err
 	}
-	var out []string
-	owner := "anonymous"
+	var out []EmbeddingLineText
+	owner := embeddingOwnerAnonymous
 	ast.Inspect(f, func(n ast.Node) bool {
 		switch t := n.(type) {
 		case *ast.TypeSpec:
-			owner = t.Name.Name
+			owner = EmbeddingOwnerName(t.Name.Name)
 		case *ast.FuncDecl:
-			owner = "anonymous"
+			owner = embeddingOwnerAnonymous
 		case *ast.InterfaceType:
 			for _, m := range t.Methods.List {
 				if len(m.Names) > 0 || !named(m.Type) {
@@ -69,7 +85,7 @@ func embeds(fileName string, src []byte) ([]string, error) {
 				}
 				var b strings.Builder
 				printer.Fprint(&b, fset, m.Type)
-				out = append(out, fileName+" "+owner+" "+b.String())
+				out = append(out, EmbeddingLineText(string(fileName)+" "+string(owner)+" "+b.String()))
 			}
 		}
 		return true
@@ -80,7 +96,7 @@ func embeds(fileName string, src []byte) ([]string, error) {
 func named(e ast.Expr) bool {
 	switch t := e.(type) {
 	case *ast.Ident:
-		return !basic[t.Name]
+		return !basic[PredeclaredTypeName(t.Name)]
 	case *ast.SelectorExpr, *ast.InterfaceType:
 		return true
 	case *ast.IndexExpr:
@@ -91,7 +107,7 @@ func named(e ast.Expr) bool {
 	return false
 }
 
-var basic = map[string]bool{
+var basic = map[PredeclaredTypeName]bool{
 	"bool": true, "byte": true, "rune": true, "string": true, "uintptr": true,
 	"int": true, "int8": true, "int16": true, "int32": true, "int64": true,
 	"uint": true, "uint8": true, "uint16": true, "uint32": true, "uint64": true,

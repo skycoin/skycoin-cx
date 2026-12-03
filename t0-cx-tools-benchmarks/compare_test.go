@@ -215,7 +215,7 @@ func TestComparePrograms(t *testing.T) {
 	}
 	hashes := compareExpectedRead(t)
 	for name, program := range comparePrograms {
-		want, found := hashes[[2]string{name, "full"}]
+		want, found := hashes[[2]string{string(name), "full"}]
 		if !found {
 			t.Errorf("%s: no full line in expected.txt", name)
 			continue
@@ -241,7 +241,7 @@ func TestCompareAckermannFunction(t *testing.T) {
 // BenchmarkCompare times the Go version of every compare/ benchmark.
 func BenchmarkCompare(b *testing.B) {
 	for name, program := range comparePrograms {
-		b.Run(name, func(b *testing.B) {
+		b.Run(string(name), func(b *testing.B) {
 			for i := 0; i < b.N; i++ {
 				program()
 			}
