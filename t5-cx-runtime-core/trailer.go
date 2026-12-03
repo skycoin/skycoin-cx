@@ -100,7 +100,7 @@ func coreTrailerContentInvalid(path string, problem string) *sandbox.FileError {
 	return &sandbox.FileError{
 		FileErrorCode:      sandbox.FileErrorCodeContentInvalid,
 		FileErrorOperation: sandbox.FileOperationRead,
-		FileErrorMessage:   problem,
-		FileErrorPath:      path,
+		FileErrorText:      sandbox.FileErrorReportText(problem),
+		FileErrorPath:      sandbox.FileErrorPathText(path),
 	}
 }

@@ -103,9 +103,9 @@ func shellRun(command *cobra.Command, args []string) int {
 		}
 		text, stdin = string(content), strings.NewReader("")
 	}
-	fileSystem, fileError := sandbox.FileSystemOpen(*fileSystemName, *directory)
+	fileSystem, fileError := sandbox.FileSystemOpen(sandbox.FileSystemBackingName(*fileSystemName), *directory)
 	if fileError != nil {
-		fmt.Fprintf(os.Stderr, "cx shell: cannot open the sandbox: %s\n", fileError.FileErrorMessage)
+		fmt.Fprintf(os.Stderr, "cx shell: cannot open the sandbox: %s\n", fileError.FileErrorText)
 		return valuetypes.CXCompilationError
 	}
 	defer func() {

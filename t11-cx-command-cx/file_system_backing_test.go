@@ -13,7 +13,7 @@ import (
 // decision D170. Each program runs in a sandbox that starts empty.
 func TestFileSystemBackingsDeterministic(t *testing.T) {
 	programs := []string{"test-file-system-backing.cx", "test-os-directory.cx", "test-os-read-write-sync-remove.cx", "test-os-write-slice-size.cx"}
-	backings := []string{sandbox.FileSystemBackingOs, sandbox.FileSystemBackingMemory}
+	backings := []sandbox.FileSystemBackingName{sandbox.FileSystemBackingOs, sandbox.FileSystemBackingMemory}
 	for _, program := range programs {
 		path, err := filepath.Abs(filepath.Join("..", "tests", program))
 		if err != nil {
@@ -22,7 +22,7 @@ func TestFileSystemBackingsDeterministic(t *testing.T) {
 		var firstOutput string
 		var firstCode int
 		for i, backing := range backings {
-			cmd := exec.Command(os.Args[0], "--enable=file", "--file-system="+backing, "--sandbox", t.TempDir(), path)
+			cmd := exec.Command(os.Args[0], "--enable=file", "--file-system="+string(backing), "--sandbox", t.TempDir(), path)
 			cmd.Env = append(os.Environ(), "CX_TEST_RUN_MAIN=1")
 			out, err := cmd.CombinedOutput()
 			if _, exited := err.(*exec.ExitError); err != nil && !exited {

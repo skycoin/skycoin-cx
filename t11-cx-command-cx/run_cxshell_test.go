@@ -55,8 +55,8 @@ func TestCxshellBackingsDeterministic(t *testing.T) {
 		"program":  "      2 x\n      1 y\n./a/b/f\n\ncxshell: curl: not available in cxshell, it runs no host programs and has no network\n\n127\n",
 	}
 	for name, arguments := range runs {
-		for _, backing := range []string{sandbox.FileSystemBackingOs, sandbox.FileSystemBackingMemory} {
-			code, out := cxshellTestRun(t, arguments("--file-system="+backing, "--sandbox", t.TempDir())...)
+		for _, backing := range []sandbox.FileSystemBackingName{sandbox.FileSystemBackingOs, sandbox.FileSystemBackingMemory} {
+			code, out := cxshellTestRun(t, arguments("--file-system="+string(backing), "--sandbox", t.TempDir())...)
 			if code != 0 || out != wants[name] {
 				t.Errorf("%s on %s: exit %d and\n%q\nwant exit 0 and\n%q", name, backing, code, out, wants[name])
 			}

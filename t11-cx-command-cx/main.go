@@ -62,9 +62,9 @@ func runMain(args []string) {
 }
 
 func runProgram(options cxCmdFlags, cxArgs []string, sourceCode []*os.File) {
-	fileSystem, fileError := sandbox.FileSystemOpen(options.fileSystem, options.sandbox)
+	fileSystem, fileError := sandbox.FileSystemOpen(sandbox.FileSystemBackingName(options.fileSystem), options.sandbox)
 	if fileError != nil {
-		fmt.Fprintf(os.Stderr, "cannot open the sandbox: %s\n", fileError.FileErrorMessage)
+		fmt.Fprintf(os.Stderr, "cannot open the sandbox: %s\n", fileError.FileErrorText)
 		os.Exit(valuetypes.CXCompilationError)
 	}
 	defer sandbox.FileSystemClose(fileSystem)

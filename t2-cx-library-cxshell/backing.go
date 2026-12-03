@@ -19,15 +19,15 @@ type fileSystemBacking struct {
 }
 
 // fileSystemBackingPath validates name, a path backingfs made relative.
-func fileSystemBackingPath(name string) (string, error) {
+func fileSystemBackingPath(name string) (sandbox.FileSystemPathText, error) {
 	if name == "." {
-		return name, nil
+		return sandbox.FileSystemPathText(name), nil
 	}
 	cleaned, fileError := sandbox.PathClean(nil, []byte(name))
 	if fileError != nil {
 		return "", &fs.PathError{Op: "open", Path: "/" + name, Err: fs.ErrPermission}
 	}
-	return string(cleaned.Text()), nil
+	return sandbox.FileSystemPathText(cleaned.Text()), nil
 }
 
 // FileOpen opens name in the sandbox backing.
@@ -78,7 +78,7 @@ func (backing fileSystemBacking) DirectoryEntriesRead(name string) ([]backingfs.
 	}
 	result := make([]backingfs.Entry, len(entries))
 	for i, entry := range entries {
-		result[i] = backingfs.Entry{Name: entry.FileSystemEntryName, Directory: entry.FileSystemEntryDirectory}
+		result[i] = backingfs.Entry{Name: string(entry.FileSystemEntryName), Directory: entry.FileSystemEntryDirectory}
 	}
 	return result, nil
 }

@@ -188,21 +188,21 @@ func treeHash(t *testing.T, fileSystem sandbox.FileSystem) string {
 	hash := sha256.New()
 	var walk func(name string)
 	walk = func(name string) {
-		entries, err := fileSystem.FileSystemDirectoryEntriesRead(name)
+		entries, err := fileSystem.FileSystemDirectoryEntriesRead(sandbox.FileSystemPathText(name))
 		if err != nil {
 			t.Fatal(err)
 		}
 		slices.SortFunc(entries, func(left, right sandbox.FileSystemEntry) int {
-			return strings.Compare(left.FileSystemEntryName, right.FileSystemEntryName)
+			return strings.Compare(string(left.FileSystemEntryName), string(right.FileSystemEntryName))
 		})
 		for _, entry := range entries {
-			child := path.Join(name, entry.FileSystemEntryName)
+			child := path.Join(name, string(entry.FileSystemEntryName))
 			if entry.FileSystemEntryDirectory {
 				hash.Write([]byte("d " + child + "\n"))
 				walk(child)
 				continue
 			}
-			file, err := fileSystem.FileSystemFileOpen(child, os.O_RDONLY)
+			file, err := fileSystem.FileSystemFileOpen(sandbox.FileSystemPathText(child), os.O_RDONLY)
 			if err != nil {
 				t.Fatal(err)
 			}

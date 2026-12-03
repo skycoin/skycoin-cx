@@ -91,7 +91,7 @@ func coreRun(args []string) int32 {
 		// does without --sandbox. The core has no flags to name another.
 		fileSystem, fileError := sandbox.FileSystemOpen("", "")
 		if fileError != nil {
-			fmt.Fprintf(os.Stderr, "cx-core: cannot open the sandbox: %s\n", fileError.FileErrorMessage)
+			fmt.Fprintf(os.Stderr, "cx-core: cannot open the sandbox: %s\n", fileError.FileErrorText)
 			return valuetypes.CXCompilationError
 		}
 		defer sandbox.FileSystemClose(fileSystem)
@@ -120,7 +120,7 @@ func coreProgramLoad(args []string) (program []byte, programArgs []string, probl
 			return appended, args, ""
 		}
 		if fileError != nil && (len(args) < 2 || args[0] != coreProgramFileFlag) {
-			return nil, nil, fileError.FileErrorPath + ": " + fileError.FileErrorMessage
+			return nil, nil, string(fileError.FileErrorPath) + ": " + string(fileError.FileErrorText)
 		}
 	}
 	if len(args) < 2 || args[0] != coreProgramFileFlag {
@@ -131,7 +131,7 @@ func coreProgramLoad(args []string) (program []byte, programArgs []string, probl
 	}
 	built, fileError := core.TrailerRead(args[1])
 	if fileError != nil {
-		return nil, nil, fileError.FileErrorPath + ": " + fileError.FileErrorMessage
+		return nil, nil, string(fileError.FileErrorPath) + ": " + string(fileError.FileErrorText)
 	}
 	if built == nil {
 		return nil, nil, args[1] + " holds no CX program, make one with cx build"

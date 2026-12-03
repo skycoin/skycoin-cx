@@ -302,7 +302,7 @@ func buildFail(message string) int {
 }
 
 func buildFileFail(fileError *sandbox.FileError) int {
-	return buildFail(fmt.Sprintf("%s: %s", fileError.FileErrorPath, fileError.FileErrorMessage))
+	return buildFail(fmt.Sprintf("%s: %s", fileError.FileErrorPath, fileError.FileErrorText))
 }
 
 // commandBuild returns cx build, which parses its own arguments in
