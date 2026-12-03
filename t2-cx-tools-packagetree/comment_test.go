@@ -22,7 +22,7 @@ func loadSource(t *testing.T, name string, files map[string]string) {
 			t.Fatal(err)
 		}
 	}
-	_, sourceCodes, _, err := sourceargs.Parse([]string{filepath.Join(dir, "src")}, true)
+	_, sourceCodes, err := sourceargs.Parse([]string{filepath.Join(dir, "src")}, true)
 	if err != nil {
 		t.Fatal(err)
 	}

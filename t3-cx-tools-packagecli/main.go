@@ -74,7 +74,7 @@ func main() {
 	path := filepath.Clean(*pathFlag)
 
 	if *loadFlag {
-		_, sourceCodes, _, err := sourceargs.Parse([]string{path}, true)
+		_, sourceCodes, err := sourceargs.Parse([]string{path}, true)
 		if err != nil {
 			log.Fatal(err)
 		}

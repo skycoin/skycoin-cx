@@ -530,7 +530,7 @@ func TestTypeChecker_ParseGlobals(t *testing.T) {
 			astbuild.AST = libraries.ProgramMake()
 			libraries.PackagesRegister(astbuild.AST)
 
-			_, sourceCode, _, perr := sourceargs.Parse([]string{tc.testDir}, true)
+			_, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true)
 			if perr != nil {
 				t.Fatal(perr)
 			}
@@ -696,7 +696,7 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 			astbuild.AST = libraries.ProgramMake()
 			libraries.PackagesRegister(astbuild.AST)
 
-			_, sourceCode, _, perr := sourceargs.Parse([]string{tc.testDir}, true)
+			_, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true)
 			if perr != nil {
 				t.Fatal(perr)
 			}
@@ -875,7 +875,7 @@ func TestTypeChecker_ParseFuncHeaders(t *testing.T) {
 			astbuild.AST = libraries.ProgramMake()
 			libraries.PackagesRegister(astbuild.AST)
 
-			_, sourceCode, _, perr := sourceargs.Parse([]string{tc.testDir}, true)
+			_, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true)
 			if perr != nil {
 				t.Fatal(perr)
 			}
@@ -1209,7 +1209,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 
 			astbuild.AST = nil
 
-			_, sourceCode, _, perr := sourceargs.Parse([]string{tc.testDir}, true)
+			_, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true)
 			if perr != nil {
 				t.Fatal(perr)
 			}

@@ -1431,7 +1431,7 @@ func TestDeclarationExtractor_ExtractAllDeclarations(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.scenario, func(t *testing.T) {
 
-			_, sourceCodes, _, perr := sourceargs.Parse([]string{tc.testDir}, true)
+			_, sourceCodes, perr := sourceargs.Parse([]string{tc.testDir}, true)
 			if perr != nil {
 				t.Fatal(perr)
 			}

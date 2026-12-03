@@ -11,7 +11,7 @@ import (
 )
 
 func TestSavePackage(t *testing.T) {
-	_, sourceCodes, _, perr := sourceargs.Parse([]string{"test_tree"}, true)
+	_, sourceCodes, perr := sourceargs.Parse([]string{"test_tree"}, true)
 	if perr != nil {
 		t.Fatal(perr)
 	}

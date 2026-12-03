@@ -224,7 +224,7 @@ func runStart(args []string) (options cxCmdFlags, cxArgs []string, sourceCode []
 	}
 
 	// options, file pointers, filenames
-	cxArgs, sourceCode, fileNames, err := sourceargs.Parse(commandLine.Args(), true)
+	cxArgs, sourceCode, err := sourceargs.Parse(commandLine.Args(), true)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err.Error())
 		os.Exit(valuetypes.CXCompilationError)
@@ -271,5 +271,8 @@ func runStart(args []string) (options cxCmdFlags, cxArgs []string, sourceCode []
 		os.Exit(valuetypes.CXCompilationError)
 	}
 
+	for _, file := range sourceCode {
+		fileNames = append(fileNames, file.Name())
+	}
 	return options, cxArgs, sourceCode, fileNames, true
 }

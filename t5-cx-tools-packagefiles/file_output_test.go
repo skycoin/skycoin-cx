@@ -40,7 +40,7 @@ func TestFile_Output_GetImportFiles(t *testing.T) {
 
 			astbuild.AST = nil
 
-			_, sourceCodes, _, perr := sourceargs.Parse([]string{tc.testDir}, true)
+			_, sourceCodes, perr := sourceargs.Parse([]string{tc.testDir}, true)
 			if perr != nil {
 				t.Fatal(perr)
 			}
