@@ -46,7 +46,7 @@ func benchContext(b *testing.B) {
 // benchCode returns the opcode named name.
 func benchCode(b *testing.B, name string) int {
 	for _, entry := range opcodetable.NativeNameTable {
-		if entry.NativeNameText == name {
+		if string(entry.NativeNameText) == name {
 			return entry.NativeNameCode
 		}
 	}

@@ -20,8 +20,8 @@ func TestLibraryTablePackageClassified(t *testing.T) {
 		}
 	}
 	for _, library := range LibraryTable {
-		if rows[syspackages.PackageLibraryName(library.LibraryName)] != 1 {
-			t.Errorf("library %s is named by %d rows of PackageClassTable, want 1", library.LibraryName, rows[syspackages.PackageLibraryName(library.LibraryName)])
+		if rows[library.LibraryName] != 1 {
+			t.Errorf("library %s is named by %d rows of PackageClassTable, want 1", library.LibraryName, rows[library.LibraryName])
 		}
 	}
 }

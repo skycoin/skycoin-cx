@@ -19,6 +19,10 @@
 # CXTypeSignature_Array and CXTypeSignature_Struct are object model types,
 # and the generator derives their manager names from them.
 # x and y are coordinates, and R, G, B and E the channels of RGBE.
+# OpcodeCompilerCxCompilerErrorMessageRead spells the CX function
+# compiler.CxCompilerErrorMessageRead that programs call.
+# Root under TinyGo keeps the method set of os.Root, whose Name the OS
+# backing calls.
 
 t10-cx-compiler-embedding/compiler.go|loop_variable|compilerPackagesRead|name
 t10-cx-tools-programgenerator/program_generator.go|parameter|nativeCode|name
@@ -51,12 +55,6 @@ t1-cx-core-opcodetable/opcodes.go|constant||OpcodeCxirCxProgramImageDataStartGet
 t1-cx-core-opcodetable/opcodes.go|constant||OpcodeCxirCxProgramImageDataWrite
 t1-cx-library-networkbatch/netbatch.go|enum_value||NetTriggerData
 t1-cx-runtime-sandbox/root_tinygo.go|method|Root|Name
-t1-cx-tools-programtest/compound.go|field|compoundType|name
-t1-cx-tools-programtest/compound.go|field|compoundType|value
-t1-cx-tools-programtest/compound.go|local_variable|runCompoundTypeTests|name
-t1-cx-tools-programtest/compound.go|loop_variable|compoundGlobalStatement|name
-t1-cx-tools-programtest/guide.go|local_variable|runGuideSnippetTests|name
-t1-cx-tools-programtest/main.go|local_variable|runTestCases|name
 t2-cx-core-opcodegen/dispatch.go|loop_variable|generated.dispatchFiles|name
 t2-cx-core-opcodegen/dispatch.go|loop_variable|generated.dispatchGroupFile|name
 t2-cx-core-opcodegen/libraries.go|local_variable|librariesGenerated.dispatchFiles|name

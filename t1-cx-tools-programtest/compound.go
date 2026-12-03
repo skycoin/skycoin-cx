@@ -11,14 +11,17 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-tools-testrunner"
 )
 
+// cxSourceText is CX source that a test program is built from.
+type cxSourceText string
+
 // compoundType is a type made of pointers, slices, arrays and structs, a
-// body that sets the result r of a function to a value of it, and a
-// statement that prints the value v.
+// body that sets the result r of a function to a value of it, a statement
+// that prints the value v, and the line the statement prints.
 type compoundType struct {
-	name  string
-	value string
-	show  string
-	want  string
+	compoundTypeName          valuetypes.CXTypeName
+	compoundTypeValueBody     cxSourceText
+	compoundTypeShowStatement cxSourceText
+	compoundTypeWantLine      testrunner.OutputMatchText
 }
 
 var compoundTypes = []compoundType{
@@ -72,25 +75,37 @@ var compoundTypes = []compoundType{
 // stores and prints values of typ.
 // compoundGlobals are the globals of compoundProgram that a value or show
 // statement may use, which its function declares (#486).
-var compoundGlobals = []string{"ti", "ts", "tsl", "tssl", "ta", "tp", "tps", "tpa", "tpi", "tpp", "tspi", "tas"}
+var compoundGlobals = []cxSourceText{"ti", "ts", "tsl", "tssl", "ta", "tp", "tps", "tpa", "tpi", "tpp", "tspi", "tas"}
 
 // compoundGlobalStatement is the global statement of a function whose body
-// is text, empty when the body uses no global.
-func compoundGlobalStatement(text string) string {
-	var used []string
-	for _, name := range compoundGlobals {
-		if regexp.MustCompile(`\b` + name + `\b`).MatchString(text) {
-			used = append(used, name)
+// is body, empty when the body uses no global.
+func compoundGlobalStatement(body cxSourceText) cxSourceText {
+	statement := cxSourceText("")
+	for _, globalName := range compoundGlobals {
+		if !regexp.MustCompile(`\b` + string(globalName) + `\b`).MatchString(string(body)) {
+			continue
+		}
+		if statement == "" {
+			statement = "\tglobal " + globalName
+		} else {
+			statement += ", " + globalName
 		}
 	}
-	if len(used) == 0 {
+	if statement == "" {
 		return ""
 	}
-	return "\tglobal " + strings.Join(used, ", ") + "\n"
+	return statement + "\n"
 }
 
-func compoundProgram(typ compoundType, cases []string) string {
-	return strings.NewReplacer("TYPE", typ.name, "VALUE_GLOBALS", compoundGlobalStatement(typ.value), "VALUE", typ.value, "SHOW_GLOBALS", compoundGlobalStatement(typ.show), "SHOW", typ.show).Replace(`package main
+func compoundProgram(typ compoundType, cases []cxSourceText) cxSourceText {
+	var body strings.Builder
+	for index, statements := range cases {
+		if index > 0 {
+			body.WriteString("\n")
+		}
+		body.WriteString(string(statements))
+	}
+	return cxSourceText(strings.NewReplacer("TYPE", string(typ.compoundTypeName), "VALUE_GLOBALS", string(compoundGlobalStatement(typ.compoundTypeValueBody)), "VALUE", string(typ.compoundTypeValueBody), "SHOW_GLOBALS", string(compoundGlobalStatement(typ.compoundTypeShowStatement)), "SHOW", string(typ.compoundTypeShowStatement)).Replace(`package main
 
 type Point struct {
 	x i32
@@ -135,11 +150,11 @@ var globalCopy = globalTyped
 
 func main() {
 	global globalPlain, globalTyped, globalInferred, globalCopy
-` + strings.Join(cases, "\n") + `}
-`)
+` + body.String() + `}
+`))
 }
 
-var compoundCases = []string{
+var compoundCases = []cxSourceText{
 	"\tshow(value())\n",
 	"\tvar typed TYPE = value()\n\tshow(typed)\n",
 	"\tshort := value()\n\tshow(short)\n",
@@ -158,8 +173,8 @@ var compoundCases = []string{
 
 // runCompoundTypeTests runs the program of each compound type on the loop
 // cx picks and on the old loop.
-func runCompoundTypeTests(t *testrunner.TestRunner, workingDir string) {
-	dir, err := os.MkdirTemp(workingDir, "compound-types-")
+func runCompoundTypeTests(t *testrunner.TestRunner, workingDir testrunner.DirectoryPathText) {
+	dir, err := os.MkdirTemp(string(workingDir), "compound-types-")
 	if err != nil {
 		fmt.Printf("compound types: %v\n", err)
 		t.TestCount++
@@ -168,16 +183,16 @@ func runCompoundTypeTests(t *testrunner.TestRunner, workingDir string) {
 	defer os.RemoveAll(dir)
 
 	for index, typ := range compoundTypes {
-		name := fmt.Sprintf("compound-%02d.cx", index)
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(compoundProgram(typ, compoundCases)), 0o644); err != nil {
+		programFileName := fmt.Sprintf("compound-%02d.cx", index)
+		if err := os.WriteFile(filepath.Join(dir, programFileName), []byte(compoundProgram(typ, compoundCases)), 0o644); err != nil {
 			fmt.Printf("compound types: %v\n", err)
 			t.TestCount++
 			continue
 		}
-		want := testrunner.OutputMatchText(strings.Repeat(typ.want+"\n", len(compoundCases)))
-		path := filepath.Base(dir) + "/" + name
-		for _, executor := range []string{"auto", "old"} {
-			t.RunWant(testrunner.CommandLineText("--executor="+executor+" "+path), valuetypes.CXSuccess, testrunner.TestDescriptionText(fmt.Sprintf("values of %s as parameters, results, locals, globals, fields and elements, on %s", typ.name, executor)), want)
+		want := testrunner.OutputMatchText(strings.Repeat(string(typ.compoundTypeWantLine)+"\n", len(compoundCases)))
+		path := testrunner.CommandLineText(filepath.Base(dir) + "/" + programFileName)
+		for _, executor := range []testrunner.CommandLineText{"auto", "old"} {
+			t.RunWant("--executor="+executor+" "+path, valuetypes.CXSuccess, testrunner.TestDescriptionText(fmt.Sprintf("values of %s as parameters, results, locals, globals, fields and elements, on %s", typ.compoundTypeName, executor)), want)
 		}
 	}
 }

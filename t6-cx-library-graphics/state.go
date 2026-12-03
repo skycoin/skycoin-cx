@@ -281,7 +281,7 @@ const (
 func cxfxFileFailureReport(failure cxfxFileFailure, pathBytes []byte, fileError *sandbox.FileError, cause error) {
 	var reason string
 	if fileError != nil {
-		reason = fileError.FileErrorTextOf(pathBytes)
+		reason = string(fileError.FileErrorTextOf(pathBytes))
 	}
 	switch failure {
 	case cxfxFileFailureWavOpen:

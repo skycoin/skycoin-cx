@@ -63,12 +63,12 @@ func main() {
 var testCxPath testrunner.CommandLineText
 
 func Execute(c *cli.Command) error {
-	cxPath := c.String("cxpath")
+	cxPath := testrunner.ExecutablePathText(c.String("cxpath"))
 	if cxPath == "" {
 		cxPath = "../bin/cx"
 	}
 
-	workingDir := c.String("wdir")
+	workingDir := testrunner.DirectoryPathText(c.String("wdir"))
 	if workingDir == "" {
 		workingDir = "./tests"
 	}
@@ -111,8 +111,8 @@ func Execute(c *cli.Command) error {
 
 	testCxPath = testrunner.CommandLineText(cxPath)
 	tester := testrunner.TestRunnerNew(&testrunner.Config{
-		CxPath:         testrunner.ExecutablePathText(cxPath),
-		WorkingDir:     testrunner.DirectoryPathText(workingDir),
+		CxPath:         cxPath,
+		WorkingDir:     workingDir,
 		TestsMask:      testsMask,
 		LogMask:        logMask,
 		DefaultTimeout: 300 * time.Second,
@@ -396,18 +396,18 @@ func runTestCases(t *testrunner.TestRunner) {
 	)
 	for _, length := range []string{"128", "100"} {
 		for _, scope := range []string{"local", "global"} {
-			line, after := "7", ""
+			var line, after testrunner.OutputMatchText = "7", ""
 			if scope == "global" {
 				line, after = "11", "0\n"
 			}
-			name := testrunner.CommandLineText("test-array-bounds-" + scope + "-" + length)
-			t.RunWant(name+"-end.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, testrunner.TestDescriptionText("an index at the length of a "+scope+" ["+length+"]i32 is a runtime error"),
-				testrunner.OutputMatchText("5\n"+after+"error: "+string(name)+"-end.cx:"+line+", CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE, 9\n"))
-			t.RunWant(name+"-negative.cx", valuetypes.CXRuntimeInvalidCast, testrunner.TestDescriptionText("a negative index of a "+scope+" ["+length+"]i32 is a runtime error"),
-				testrunner.OutputMatchText("5\n"+after+"error: "+string(name)+"-negative.cx:"+line+", CX_RUNTIME_INVALID_CAST, 11\n"))
+			programBase := testrunner.CommandLineText("test-array-bounds-" + scope + "-" + length)
+			t.RunWant(programBase+"-end.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, testrunner.TestDescriptionText("an index at the length of a "+scope+" ["+length+"]i32 is a runtime error"),
+				"5\n"+after+"error: "+testrunner.OutputMatchText(programBase)+"-end.cx:"+line+", CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE, 9\n")
+			t.RunWant(programBase+"-negative.cx", valuetypes.CXRuntimeInvalidCast, testrunner.TestDescriptionText("a negative index of a "+scope+" ["+length+"]i32 is a runtime error"),
+				"5\n"+after+"error: "+testrunner.OutputMatchText(programBase)+"-negative.cx:"+line+", CX_RUNTIME_INVALID_CAST, 11\n")
 			if length == "100" {
-				t.RunWant(name+"-gap.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, testrunner.TestDescriptionText("index 127 of a "+scope+" [100]i32, below the next power of two, is a runtime error"),
-					testrunner.OutputMatchText("5\n"+after+"error: "+string(name)+"-gap.cx:"+line+", CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE, 9\n"))
+				t.RunWant(programBase+"-gap.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, testrunner.TestDescriptionText("index 127 of a "+scope+" [100]i32, below the next power of two, is a runtime error"),
+					"5\n"+after+"error: "+testrunner.OutputMatchText(programBase)+"-gap.cx:"+line+", CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE, 9\n")
 			}
 		}
 	}
@@ -1394,8 +1394,8 @@ func runTestCases(t *testrunner.TestRunner) {
 
 // runFileWriteTests runs the tests that write files in a sandbox directory it
 // removes afterwards, so they leave nothing in workingDir.
-func runFileWriteTests(t *testrunner.TestRunner, workingDir string) {
-	sandboxDir, err := os.MkdirTemp(workingDir, "file-write-")
+func runFileWriteTests(t *testrunner.TestRunner, workingDir testrunner.DirectoryPathText) {
+	sandboxDir, err := os.MkdirTemp(string(workingDir), "file-write-")
 	if err != nil {
 		fmt.Printf("file write tests: %v\n", err)
 		t.TestCount++
@@ -1411,11 +1411,11 @@ func runFileWriteTests(t *testrunner.TestRunner, workingDir string) {
 
 // compilerSquaresSource is the program test-compiler-compile.cx compiles
 // with the compiler library (D152).
-const compilerSquaresSource = "package main\n\nfunc square(n i32) (r i32) {\n\tr = n * n\n}\n\nfunc main() {\n\tvar i i32\n\tfor i = 1; i < 4; i++ {\n\t\tprintf(\"%d squared is %d\\n\", i, square(i))\n\t}\n}\n"
+const compilerSquaresSource testrunner.StandardInputText = "package main\n\nfunc square(n i32) (r i32) {\n\tr = n * n\n}\n\nfunc main() {\n\tvar i i32\n\tfor i = 1; i < 4; i++ {\n\t\tprintf(\"%d squared is %d\\n\", i, square(i))\n\t}\n}\n"
 
 // compilerErrorsSource has type errors at lines 5 and 6.
-const compilerErrorsSource = "package main\n\nfunc main() {\n\tvar x i32 = 1\n\tvar y bool = x\n\tz = 2\n\tprintf(\"%v\\n\", y)\n}\n"
+const compilerErrorsSource testrunner.StandardInputText = "package main\n\nfunc main() {\n\tvar x i32 = 1\n\tvar y bool = x\n\tz = 2\n\tprintf(\"%v\\n\", y)\n}\n"
 
 // compilerAstSource has a struct with a method, two functions and two
 // globals.
-const compilerAstSource = "package main\n\ntype Point struct {\n\tX i32\n\tY i64\n}\n\nvar Origin Point\nvar count i32\n\nfunc (p Point) Sum() (s i32) {\n\ts = p.X\n}\n\nfunc add(a i32, b i32) (c i32) {\n\tc = a + b\n}\n\nfunc main() {\n\tglobal count\n\tcount = add(1, 2)\n\tprintf(\"count %d\\n\", count)\n}\n"
+const compilerAstSource testrunner.StandardInputText = "package main\n\ntype Point struct {\n\tX i32\n\tY i64\n}\n\nvar Origin Point\nvar count i32\n\nfunc (p Point) Sum() (s i32) {\n\ts = p.X\n}\n\nfunc add(a i32, b i32) (c i32) {\n\tc = a + b\n}\n\nfunc main() {\n\tglobal count\n\tcount = add(1, 2)\n\tprintf(\"count %d\\n\", count)\n}\n"
