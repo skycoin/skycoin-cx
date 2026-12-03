@@ -92,7 +92,7 @@ func constantValueRefusal(prgrm *ast.CXProgram, value []ast.CXExpression) string
 			}
 			if code := operator.Opcode; code > 0 {
 				if row, found := opcodetable.OpcodeLifecycleLiveByNumber(code); found {
-					name = row.Name
+					name = string(row.BuiltinName)
 				}
 			}
 			if !constantOperators[name[strings.LastIndexByte(name, '.')+1:]] {

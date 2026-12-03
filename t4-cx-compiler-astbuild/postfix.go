@@ -877,13 +877,13 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 // renamedOpcodeRecord records the compile error for name at file and line
 // when it is a former opcode name, see constants.OpcodeRenameTable.
 func renamedOpcodeRecord(prgrm *ast.CXProgram, file ast.SourceFileGid, line int, name string) bool {
-	rename, found := opcodetable.OpcodeRenamed(name)
+	rename, found := opcodetable.OpcodeRenamed(opcodetable.CXBuiltinName(name))
 	if !found {
 		return false
 	}
-	operands := ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(name), prgrm.CXProgramCompileErrorText(rename.NewName), rename.Version}
+	operands := ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(name), prgrm.CXProgramCompileErrorText(string(rename.BuiltinNameNew)), rename.Version}
 	oldPkg, _, _ := strings.Cut(name, ".")
-	if pkg, _, cut := strings.Cut(rename.NewName, "."); cut && pkg != oldPkg && syspackages.PackageDefault(syspackages.PackageName(pkg)) {
+	if pkg, _, cut := strings.Cut(string(rename.BuiltinNameNew), "."); cut && pkg != oldPkg && syspackages.PackageDefault(syspackages.PackageName(pkg)) {
 		operands[3] = prgrm.CXProgramCompileErrorText(pkg)
 		prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeOpcodeRenamedImport, file, line, operands)
 		return true

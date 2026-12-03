@@ -25,7 +25,7 @@ func main() {
 		os.Exit(2)
 	}
 	var archive bytes.Buffer
-	if err := corearchive.Write(&archive, flag.Arg(0), *goos, *goarch); err != nil {
+	if err := corearchive.Write(&archive, flag.Arg(0), corearchive.PlatformOperatingSystemName(*goos), corearchive.PlatformArchitectureName(*goarch)); err != nil {
 		fmt.Fprintln(os.Stderr, "corearchivewrite:", err)
 		os.Exit(1)
 	}

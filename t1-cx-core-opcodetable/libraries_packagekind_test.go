@@ -13,7 +13,7 @@ func TestLibraryTablePackageClassified(t *testing.T) {
 	rows := map[syspackages.PackageLibraryName]int{}
 	for _, class := range syspackages.PackageClassTable {
 		for _, name := range class.PackageClassLibraryNames {
-			if _, found := LibraryByName(string(name)); !found {
+			if _, found := LibraryByName(name); !found {
 				t.Errorf("package %s names the unknown library %s", class.PackageClassName, name)
 			}
 			rows[name]++

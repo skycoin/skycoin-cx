@@ -50,7 +50,7 @@ func coreImageRun() int32 {
 	terminal.ArgsSet(args)
 	for _, unlinked := range coreImageLibrariesUnlinked {
 		if coreImageOpcodesEnabled(&image.ImageOperationsEnabled, unlinked.coreImageLibraryOpcodeFirst, unlinked.coreImageLibraryOpcodeLast) {
-			coreImageWrite(os.Stderr, "cx-core-image: the image enables the "+opcodetable.LibraryTable[unlinked.coreImageLibraryNumber-1].LibraryName+" library, which cx-core-image does not link\n")
+			coreImageWrite(os.Stderr, "cx-core-image: the image enables the "+string(opcodetable.LibraryTable[unlinked.coreImageLibraryNumber-1].LibraryName)+" library, which cx-core-image does not link\n")
 			return valuetypes.CXRuntimeLibraryDisabled
 		}
 	}
@@ -135,7 +135,7 @@ func coreImageErrorPrint(machine *vm.Machine, stop vm.Stop) {
 	if !found {
 		errorString = opcodetable.ErrorStrings[valuetypes.CXRuntimeError]
 	}
-	coreImageWrite(os.Stdout, "error: "+fileName+":"+lineNumber+", "+errorString+", "+vm.StopMessages[stop]+"\n")
+	coreImageWrite(os.Stdout, "error: "+fileName+":"+lineNumber+", "+string(errorString)+", "+vm.StopMessages[stop]+"\n")
 }
 
 // coreImageLibrary is a system library and the range of its opcodes.

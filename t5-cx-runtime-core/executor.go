@@ -60,11 +60,11 @@ func ExecutorLower(prgrm *ast.CXProgram) (image ir.Image, failures []lower.Failu
 func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.Failure) string {
 	description := lower.ReasonNames[failure.FailureReason]
 	if failure.FailureReason == lower.ReasonOperationRefused {
-		return description + ", " + opcodetable.LibraryOperationName(int(failure.FailureOpcode))
+		return description + ", " + string(opcodetable.LibraryOperationName(int(failure.FailureOpcode)))
 	}
 	if failure.FailureReason == lower.ReasonOpcodeOutsideSubset {
 		if row, found := opcodetable.OpcodeLifecycleLiveByNumber(int(failure.FailureOpcode)); found {
-			description += " " + row.Name
+			description += " " + string(row.BuiltinName)
 		}
 	}
 	return description + " in " + prgrm.CXProgramNameText(prgrm.CxIrState.CXFunctionMng.CXFunctionGet(prgrm.CXProgramFunctionSlotGid(failure.FailureFunction)).Name)

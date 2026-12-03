@@ -10,6 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
@@ -26,7 +27,7 @@ const buildCommand = "build"
 
 // buildCoreName starts the file name of every core binary, see
 // buildCoreFileName.
-const buildCoreName = corearchive.CoreName
+const buildCoreName = string(corearchive.CoreName)
 
 // buildOptions holds the flags of cx build. buildOptionsCompile are the
 // arguments left for the compiler, the source files and the cx flags.
@@ -291,8 +292,8 @@ func buildOutputDefault(sources []string) (string, string) {
 // buildCoreFileName returns the file name of the core that links exactly
 // libraries, in number order: cx-core, then -<library> for each, so
 // cx-core-file-net links file and net. make build builds every one.
-func buildCoreFileName(libraries []string) string {
-	return corearchive.FileName(libraries, runtime.GOOS)
+func buildCoreFileName(libraries []syspackages.PackageLibraryName) corearchive.EntryFileName {
+	return corearchive.FileName(libraries, corearchive.PlatformOperatingSystemName(runtime.GOOS))
 }
 
 func buildFail(message string) int {

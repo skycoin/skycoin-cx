@@ -94,7 +94,7 @@ func NativeParameters(prgrm *CXProgram, parameters []opcodetable.OpcodeParameter
 			args = append(args, Slice(parameter.OpcodeParameterType))
 		case opcodetable.OpcodeParameterFormStruct:
 			structType := opcodetable.OpcodeParameterStructTable[parameter.OpcodeParameterStruct]
-			args = append(args, StructParameterMake(prgrm, structType.OpcodeParameterStructPackage, structType.OpcodeParameterStructType, structType.OpcodeParameterStructName))
+			args = append(args, StructParameterMake(prgrm, string(structType.OpcodeParameterStructPackage), string(structType.OpcodeParameterStructType), string(structType.OpcodeParameterStructName)))
 		default:
 			args = append(args, Param(parameter.OpcodeParameterType))
 		}

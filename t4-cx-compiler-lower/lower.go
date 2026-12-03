@@ -275,7 +275,7 @@ func programLower(prgrm *ast.CXProgram, heapSize uint32) (ir.Image, []Failure, i
 
 // opcodeNumber returns the language number of a live opcode name.
 func opcodeNumber(name string) int {
-	row, found := opcodetable.OpcodeLifecycleLiveByName(name)
+	row, found := opcodetable.OpcodeLifecycleLiveByName(opcodetable.CXBuiltinName(name))
 	assert.InvariantTrue(found, assert.ViolationText("lower: opcode "+name+" is not live"))
 	return row.Number
 }

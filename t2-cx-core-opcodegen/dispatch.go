@@ -62,7 +62,7 @@ func (gen *generated) dispatchFiles() map[string][]byte {
 	b.WriteString(")\n\n// CoreOpcodeDispatch runs opcode code of the core on its operands, the\n// handler of its row of opcodetable.OpcodeDefinitionTable, and reports false for\n// an opcode the core does not link (decision D21).\n")
 	b.WriteString("func CoreOpcodeDispatch" + dispatchParameters + " {\n\tswitch code {\n")
 	for _, row := range opcodetable.OpcodeDefinitionTable {
-		pkg, function, _ := strings.Cut(row.GoFunction, ".")
+		pkg, function, _ := strings.Cut(string(row.GoFunction), ".")
 		if goFunctionPackages[pkg] == opcodetable.OpcodeGroupCore && row.GoFunction != "" {
 			fmt.Fprintf(&b, "\tcase %d:\n\t\t%s.%s(prgrm, inputs, outputs)\n", row.Number, pkg, function)
 		}
@@ -97,7 +97,7 @@ func (gen *generated) dispatchGroupFile(group dispatchGroup) []byte {
 	var cases bytes.Buffer
 	used := map[string]bool{}
 	for _, row := range opcodetable.OpcodeDefinitionTable {
-		_, function, _ := strings.Cut(row.GoFunction, ".")
+		_, function, _ := strings.Cut(string(row.GoFunction), ".")
 		if rowGroup, _ := definitionGroup(row); row.GoFunction == "" || rowGroup != group.group {
 			continue
 		}

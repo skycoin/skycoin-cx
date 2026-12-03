@@ -9,6 +9,7 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t1-cx-library-networkbatch"
@@ -218,11 +219,11 @@ func librariesEnabledParse(list string) (enabled [opcodetable.LibraryCount]bool,
 		if name == "" {
 			continue
 		}
-		if library, found := opcodetable.LibraryByName(name); found {
+		if library, found := opcodetable.LibraryByName(syspackages.PackageLibraryName(name)); found {
 			enabled[library.LibraryNumber] = true
 			continue
 		}
-		if code, found := opcodetable.LibraryOperationByName(name); found {
+		if code, found := opcodetable.LibraryOperationByName(opcodetable.LibraryOperationEnableName(name)); found {
 			operations.OpcodeSetAdd(code)
 			continue
 		}
@@ -256,12 +257,12 @@ func librariesDisabledApply(list string, enabled *[opcodetable.LibraryCount]bool
 		if name == "" {
 			continue
 		}
-		if library, found := opcodetable.LibraryByName(name); found {
+		if library, found := opcodetable.LibraryByName(syspackages.PackageLibraryName(name)); found {
 			enabled[library.LibraryNumber] = false
 			operations.OpcodeSetLibraryRemove(library.LibraryNumber)
 			continue
 		}
-		if code, found := opcodetable.LibraryOperationByName(name); found {
+		if code, found := opcodetable.LibraryOperationByName(opcodetable.LibraryOperationEnableName(name)); found {
 			library := opcodetable.OpcodeLibraryOf(code)
 			if enabled[library] && opcodetable.LibraryFunctionCallDefined(library) {
 				// osproc.Run is a library call, which runs only while the whole library is enabled.
@@ -283,7 +284,7 @@ func librariesDisabledApply(list string, enabled *[opcodetable.LibraryCount]bool
 func libraryNames() []string {
 	var names []string
 	for _, known := range opcodetable.LibraryTable {
-		names = append(names, known.LibraryName)
+		names = append(names, string(known.LibraryName))
 	}
 	return names
 }

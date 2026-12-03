@@ -79,7 +79,11 @@ func coreRun(args []string) int32 {
 	}
 	core.LibrariesEnabledResolve(prgrm)
 	if missing := core.LibrariesMissing(prgrm, coreLibraryOpcodesLinked); len(missing) > 0 {
-		fmt.Fprintf(os.Stderr, "cx-core: the program enables system libraries this core does not link: %s\n", strings.Join(missing, ", "))
+		missingNames := make([]string, len(missing))
+		for index, library := range missing {
+			missingNames[index] = string(library)
+		}
+		fmt.Fprintf(os.Stderr, "cx-core: the program enables system libraries this core does not link: %s\n", strings.Join(missingNames, ", "))
 		return valuetypes.CXCompilationError
 	}
 	if core.LibrariesActive(prgrm)[opcodetable.LibraryNumberFile] {

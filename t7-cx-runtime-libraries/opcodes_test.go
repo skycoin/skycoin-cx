@@ -22,7 +22,7 @@ func TestOpcodeNamesMatchLifecycleTable(t *testing.T) {
 			continue
 		}
 		row, found := opcodetable.OpcodeLifecycleLiveByNumber(code)
-		if !found || row.Name != name || nativeCode(name) != code {
+		if !found || string(row.BuiltinName) != name || nativeCode(name) != code {
 			t.Errorf("opcode %d %q is not its live table row", code, name)
 		}
 	}
@@ -31,16 +31,16 @@ func TestOpcodeNamesMatchLifecycleTable(t *testing.T) {
 			continue
 		}
 		if opcodetable.OpcodeNameOf(row.Number) != "" || opcodetable.OpcodeHandled(row.Number) {
-			t.Errorf("deprecated opcode %d %q has a name or a handler", row.Number, row.Name)
+			t.Errorf("deprecated opcode %d %q has a name or a handler", row.Number, row.BuiltinName)
 		}
 		// A name may come back only on a live opcode added after the
 		// deprecation, as os.Open did when the file library became opcodes
 		// (D119).
-		if live, found := opcodetable.OpcodeLifecycleLiveByName(row.Name); found && live.VersionAdded > row.VersionDeprecated {
+		if live, found := opcodetable.OpcodeLifecycleLiveByName(row.BuiltinName); found && live.VersionAdded > row.VersionDeprecated {
 			continue
 		}
-		if entry, found := ast.NativeNames.NativeNameIndexText(row.Name); found && entry.NativeNameEntryCode >= 0 {
-			t.Errorf("deprecated opcode name %q is opcode %d", row.Name, entry.NativeNameEntryCode)
+		if entry, found := ast.NativeNames.NativeNameIndexText(string(row.BuiltinName)); found && entry.NativeNameEntryCode >= 0 {
+			t.Errorf("deprecated opcode name %q is opcode %d", row.BuiltinName, entry.NativeNameEntryCode)
 		}
 	}
 	if got := nativeCode("string.EqualityByByteValue"); got != 586 {
@@ -67,20 +67,20 @@ func TestLibraryFunctionsMatchLifecycleTable(t *testing.T) {
 	for _, row := range opcodetable.LibraryFunctionLifecycleTable {
 		key := ast.LibraryFunctionKey(row.LibraryNumber, row.Number)
 		live := row.VersionDeprecated == 0 && ast.LibraryLinked(row.LibraryNumber)
-		named := nativeCode(row.Name) == key && ast.NativeNames.NativeNameIndexCodeText(key) == row.Name && ast.LibraryFunctionLinked(row.LibraryNumber, row.Number)
+		named := nativeCode(string(row.BuiltinName)) == key && ast.NativeNames.NativeNameIndexCodeText(key) == string(row.BuiltinName) && ast.LibraryFunctionLinked(row.LibraryNumber, row.Number)
 		if live != named {
-			t.Errorf("library %d function %d %q: live and linked %v, named %v", row.LibraryNumber, row.Number, row.Name, live, named)
+			t.Errorf("library %d function %d %q: live and linked %v, named %v", row.LibraryNumber, row.Number, row.BuiltinName, live, named)
 		}
 		native := ast.NativeFunctionOf(prgrm, key)
 		signature := opcodetable.LibraryFunctionSignatureOf(row.LibraryNumber, row.Number)
 		if live && (native == nil || native.Opcode != opcodetable.OpLibraryCall || native.LibraryNumber != row.LibraryNumber || native.LibraryFunctionNumber != row.Number || len(native.Inputs) != len(signature.LibraryFunctionSignatureInputs()) || len(native.Outputs) != len(signature.LibraryFunctionSignatureOutputs())) {
-			t.Errorf("library %d function %d %q: native %+v", row.LibraryNumber, row.Number, row.Name, native)
+			t.Errorf("library %d function %d %q: native %+v", row.LibraryNumber, row.Number, row.BuiltinName, native)
 		}
 		if !live && native != nil {
-			t.Errorf("library %d function %d %q: native %+v without a live linked row", row.LibraryNumber, row.Number, row.Name, native)
+			t.Errorf("library %d function %d %q: native %+v without a live linked row", row.LibraryNumber, row.Number, row.BuiltinName, native)
 		}
 		if row.VersionDeprecated != 0 && ast.LibraryLinked(row.LibraryNumber) && ast.LibraryDispatches[row.LibraryNumber](prgrm, row.Number, nil, nil) {
-			t.Errorf("library %d function %d %q: deprecated, ran in the switch", row.LibraryNumber, row.Number, row.Name)
+			t.Errorf("library %d function %d %q: deprecated, ran in the switch", row.LibraryNumber, row.Number, row.BuiltinName)
 		}
 	}
 	for library := 1; library < opcodetable.LibraryCount; library++ {
@@ -99,7 +99,7 @@ func TestLibraryFunctionsMatchLifecycleTable(t *testing.T) {
 			continue
 		}
 		library, function := opcodetable.LibraryFunctionKeyParts(code)
-		if row, found := opcodetable.LibraryFunctionLiveByNumber(library, function); !found || row.Name != name {
+		if row, found := opcodetable.LibraryFunctionLiveByNumber(library, function); !found || string(row.BuiltinName) != name {
 			t.Errorf("key %d %q is not a live library function", code, name)
 		}
 	}
@@ -120,7 +120,7 @@ func TestOpcodeNativesAndDispatch(t *testing.T) {
 		native := ast.NativeFunctionOf(prgrm, row.Number)
 		signature := opcodetable.OpcodeSignatureOf(row.Number)
 		if native == nil || native.Opcode != row.Number || len(native.Inputs) != len(signature.OpcodeSignatureInputs()) || len(native.Outputs) != len(signature.OpcodeSignatureOutputs()) {
-			t.Errorf("opcode %d %q: native %+v", row.Number, row.Name, native)
+			t.Errorf("opcode %d %q: native %+v", row.Number, row.BuiltinName, native)
 		}
 	}
 	compile := ast.NativeFunctionOf(prgrm, nativeCode("regexp.Compile"))

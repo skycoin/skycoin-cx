@@ -400,7 +400,7 @@ func lowerCompareChild(t *testing.T, program string) {
 			}
 			if failure.FailureReason == lower.ReasonOpcodeOutsideSubset {
 				row, _ := opcodetable.OpcodeLifecycleLiveByNumber(int(failure.FailureOpcode))
-				entry.Opcode = row.Name
+				entry.Opcode = string(row.BuiltinName)
 			}
 			result.Failures = append(result.Failures, entry)
 		}

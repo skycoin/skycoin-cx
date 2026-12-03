@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -127,7 +128,7 @@ func TestProgramCompileCompilerLibrary(t *testing.T) {
 	for round := 0; round < 2; round++ {
 		prgrm := ProgramNew()
 		prgrm.ProgramLibrariesEnabled = LibrariesDefault()
-		for _, name := range []string{"compiler", "cxir"} {
+		for _, name := range []syspackages.PackageLibraryName{"compiler", "cxir"} {
 			library, found := opcodetable.LibraryByName(name)
 			if !found {
 				t.Fatalf("no library %s", name)

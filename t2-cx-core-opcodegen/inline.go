@@ -29,8 +29,8 @@ func goFunctionInline(function string) bool {
 // call: each %N becomes the read of input N at its offset, and the value of
 // the call is written to the one output when the row has one.
 func inlineCase(row opcodetable.OpcodeDefinition, call string) (string, error) {
-	inputs := strings.Fields(row.Inputs)
-	outputs := strings.Fields(row.Outputs)
+	inputs := strings.Fields(string(row.Inputs))
+	outputs := strings.Fields(string(row.Outputs))
 	var b strings.Builder
 	for i := 0; i < len(call); i++ {
 		if call[i] != '%' {
@@ -43,7 +43,7 @@ func inlineCase(row opcodetable.OpcodeDefinition, call string) (string, error) {
 		}
 		var index int
 		if _, err := fmt.Sscan(call[i+1:j], &index); err != nil || index >= len(inputs) || inlineReadTypes[inputs[index]] == "" {
-			return "", fmt.Errorf("definition %q: inline operand %q is not an atomic input", row.Name, call[i:j])
+			return "", fmt.Errorf("definition %q: inline operand %q is not an atomic input", row.BuiltinName, call[i:j])
 		}
 		fmt.Fprintf(&b, "valuetypes.%sRead(prgrm.Memory, inputs[%d].Offset)", inlineReadTypes[inputs[index]], index)
 		i = j - 1
@@ -54,7 +54,7 @@ func inlineCase(row opcodetable.OpcodeDefinition, call string) (string, error) {
 	case len(outputs) == 1 && inlineReadTypes[outputs[0]] != "":
 		return fmt.Sprintf("valuetypes.%sWrite(prgrm.Memory, outputs[0].Offset, %s)", inlineReadTypes[outputs[0]], b.String()), nil
 	}
-	return "", fmt.Errorf("definition %q: an inline call writes at most one atomic output", row.Name)
+	return "", fmt.Errorf("definition %q: an inline call writes at most one atomic output", row.BuiltinName)
 }
 
 // inlinePackage matches a package an inline call names.

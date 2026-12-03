@@ -57,7 +57,7 @@ var NativeNames = nativeNamesMake()
 func nativeNamesMake() NativeNameIndex {
 	entries := make([]NativeNameEntry, len(opcodetable.NativeNameTable))
 	for i, name := range opcodetable.NativeNameTable {
-		text := name.NativeNameText
+		text := string(name.NativeNameText)
 		entries[i] = NativeNameEntry{NativeNameEntryText: text, NativeNameEntryCode: name.NativeNameCode, NativeNameEntryBytes: []byte(text)[:len(text):len(text)]}
 	}
 	return NativeNameIndex{NativeNameIndexEntries: entries, NativeNameIndexSorted: true, NativeNameIndexLinkedOnly: true}

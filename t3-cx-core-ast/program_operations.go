@@ -35,7 +35,7 @@ func (prgrm *CXProgram) CXProgramOperationRefusalLine(code int) string {
 	library := opcodetable.OpcodeLibraryOf(code)
 	message := RuntimeLibraryDisabledMessage(library)
 	if prgrm.ProgramOperationsEnabled.OpcodeSetLibraryAny(library) {
-		name := opcodetable.LibraryOperationName(code)
+		name := string(opcodetable.LibraryOperationName(code))
 		message = "operation " + name + " is not enabled, enable it with --enable=" + name
 	}
 	return "error: " + ErrorString(valuetypes.CXRuntimeLibraryDisabled) + ", " + message

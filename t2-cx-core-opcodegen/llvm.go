@@ -46,7 +46,7 @@ func llvmRows() ([]llvmRow, error) {
 	codes := typeCodes()
 	var rows []llvmRow
 	for _, row := range opcodetable.OpcodeDefinitionTable {
-		typeName, operation, found := strings.Cut(row.Name, ".")
+		typeName, operation, found := strings.Cut(string(row.BuiltinName), ".")
 		operand := codes[typeName]
 		typeIdent, scalar := llvmScalarIdents[operand]
 		if !found || !scalar {
@@ -61,21 +61,21 @@ func llvmRows() ([]llvmRow, error) {
 		} else {
 			continue
 		}
-		inputs := strings.Fields(row.Inputs)
-		outputs := strings.Fields(row.Outputs)
+		inputs := strings.Fields(string(row.Inputs))
+		outputs := strings.Fields(string(row.Outputs))
 		// OfBits takes the bits of the float, an unsigned integer of its width.
 		if operation == "OfBits" && len(inputs) == 1 {
 			operand = codes[inputs[0]]
 			typeName = inputs[0]
 		}
 		if len(inputs) < 1 || len(inputs) > 2 || len(outputs) > 1 || inputs[0] != typeName {
-			return nil, fmt.Errorf("definition %q: a scalar image opcode takes one or two %s inputs and gives at most one output", row.Name, typeName)
+			return nil, fmt.Errorf("definition %q: a scalar image opcode takes one or two %s inputs and gives at most one output", row.BuiltinName, typeName)
 		}
 		result := valuetypes.UNDEFINED
 		if len(outputs) == 1 {
 			result = codes[outputs[0]]
 			if _, scalar := llvmScalarIdents[result]; !scalar {
-				return nil, fmt.Errorf("definition %q: output %q is not a scalar type", row.Name, outputs[0])
+				return nil, fmt.Errorf("definition %q: output %q is not a scalar type", row.BuiltinName, outputs[0])
 			}
 		}
 		rows = append(rows, llvmRow{ident: ident, row: row, operation: operation, operand: operand, result: result, conversion: conversion})
@@ -91,8 +91,8 @@ func llvmFileSource(rows []llvmRow) []byte {
 	b.WriteString("// opcodeFacts describes each scalar image opcode by the row of\n// OpcodeDefinitionTable it lowers from. Read only.\n")
 	b.WriteString("var opcodeFacts = [ir.OpcodeCount]OpcodeFact{\n")
 	for _, row := range rows {
-		fmt.Fprintf(&b, "\tir.%s: {%q, %q, %s, %d, %s, %q},\n", row.ident, row.row.Name, row.operation, typeConstant(row.operand),
-			len(strings.Fields(row.row.Inputs)), typeConstant(row.result), llvmTemplate(row))
+		fmt.Fprintf(&b, "\tir.%s: {%q, %q, %s, %d, %s, %q},\n", row.ident, row.row.BuiltinName, row.operation, typeConstant(row.operand),
+			len(strings.Fields(string(row.row.Inputs))), typeConstant(row.result), llvmTemplate(row))
 	}
 	b.WriteString("}\n")
 	return b.Bytes()

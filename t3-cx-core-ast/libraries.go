@@ -40,9 +40,9 @@ func (fn *CXFunction) BuiltInName() string {
 		// A binary that does not link the library, such as a cx build core,
 		// has no NativeNames entry for it.
 		row, _ := opcodetable.LibraryFunctionLiveByNumber(fn.LibraryNumber, fn.LibraryFunctionNumber)
-		return row.Name
+		return string(row.BuiltinName)
 	}
-	return opcodetable.OpcodeNameOf(fn.Opcode)
+	return string(opcodetable.OpcodeNameOf(fn.Opcode))
 }
 
 // BuiltInNameBytes returns the bytes of BuiltInName without building a
@@ -68,7 +68,7 @@ func (disabled RuntimeLibraryDisabled) Error() string {
 // RuntimeLibraryDisabledMessage is the message of a call into the disabled
 // library number.
 func RuntimeLibraryDisabledMessage(library int) string {
-	name := opcodetable.LibraryNameOf(library)
+	name := string(opcodetable.LibraryNameOf(library))
 	return "library " + name + " is not enabled, enable it with --enable=" + name
 }
 

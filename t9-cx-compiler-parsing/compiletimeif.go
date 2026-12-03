@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
@@ -554,7 +555,7 @@ func (reader *compileTimeIfReader) builtinRead(name string) (compileTimeIfValue,
 		if problem != "" {
 			return argument, problem
 		}
-		library, found := opcodetable.LibraryByName(argument.valueText)
+		library, found := opcodetable.LibraryByName(syspackages.PackageLibraryName(argument.valueText))
 		if !found {
 			return argument, fmt.Sprintf("cx.LibraryEnabled(%q) names no library", argument.valueText)
 		}

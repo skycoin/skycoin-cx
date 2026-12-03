@@ -1,11 +1,15 @@
 package opcodetable
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
+)
 
 // TestLibraryTablesConsistent fails when a library or function number breaks
 // the numbering rules in libraries.go.
 func TestLibraryTablesConsistent(t *testing.T) {
-	names := map[string]bool{}
+	names := map[syspackages.PackageLibraryName]bool{}
 	for i, library := range LibraryTable {
 		if library.LibraryNumber != i+1 || library.LibraryNumber >= LibraryCount || library.LibraryName == "" || names[library.LibraryName] {
 			t.Errorf("library %+v: numbers must start at 1 and be dense below LibraryCount, names unique", library)
@@ -19,7 +23,7 @@ func TestLibraryTablesConsistent(t *testing.T) {
 		t.Errorf("%d libraries, LibraryCount is %d", len(LibraryTable), LibraryCount)
 	}
 
-	live := map[string]bool{}
+	live := map[CXBuiltinName]bool{}
 	previousLibrary, previousNumber := 0, 0
 	for _, row := range LibraryFunctionLifecycleTable {
 		if row.LibraryNumber != previousLibrary {
@@ -28,7 +32,7 @@ func TestLibraryTablesConsistent(t *testing.T) {
 			}
 			previousLibrary, previousNumber = row.LibraryNumber, 0
 		}
-		if LibraryNameOf(row.LibraryNumber) == "" || row.Number <= 0 || row.Number < previousNumber || row.Name == "" {
+		if LibraryNameOf(row.LibraryNumber) == "" || row.Number <= 0 || row.Number < previousNumber || row.BuiltinName == "" {
 			t.Errorf("row %+v: unknown library, or numbers not positive and in order", row)
 		}
 		previousNumber = row.Number
@@ -36,11 +40,11 @@ func TestLibraryTablesConsistent(t *testing.T) {
 			t.Errorf("row %+v: bad version added", row)
 		}
 		if row.VersionDeprecated == 0 {
-			if row.VersionReassignable != 0 || live[row.Name] {
+			if row.VersionReassignable != 0 || live[row.BuiltinName] {
 				t.Errorf("row %+v: live row with a reassignable version, or a name live twice", row)
 			}
-			live[row.Name] = true
-			if opcode, found := OpcodeLifecycleLiveByName(row.Name); found {
+			live[row.BuiltinName] = true
+			if opcode, found := OpcodeLifecycleLiveByName(row.BuiltinName); found {
 				t.Errorf("row %+v: name is also the live opcode %d", row, opcode.Number)
 			}
 			continue
@@ -58,10 +62,10 @@ func TestLibraryFunctionLiveNameBytes(t *testing.T) {
 		live, found := LibraryFunctionLiveByNumber(row.LibraryNumber, row.Number)
 		name := LibraryFunctionLiveNameBytes(row.LibraryNumber, row.Number)
 		if !found {
-			live.Name = ""
+			live.BuiltinName = ""
 		}
-		if string(name) != live.Name || cap(name) != len(name) {
-			t.Errorf("library %d function %d: %q with cap %d, want %q with no spare capacity", row.LibraryNumber, row.Number, name, cap(name), live.Name)
+		if CXBuiltinName(name) != live.BuiltinName || cap(name) != len(name) {
+			t.Errorf("library %d function %d: %q with cap %d, want %q with no spare capacity", row.LibraryNumber, row.Number, name, cap(name), live.BuiltinName)
 		}
 	}
 	if name := LibraryFunctionLiveNameBytes(LibraryCount, 1); name != nil {

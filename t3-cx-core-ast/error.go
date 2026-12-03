@@ -39,9 +39,9 @@ type RuntimeErrorRecord struct {
 // ErrorString ...
 func ErrorString(code int) string {
 	if str, found := opcodetable.ErrorStrings[code]; found {
-		return str
+		return string(str)
 	}
-	return opcodetable.ErrorStrings[valuetypes.CXRuntimeError]
+	return string(opcodetable.ErrorStrings[valuetypes.CXRuntimeError])
 }
 
 // ErrorBytes returns the bytes of ErrorString(code) from a table built once,

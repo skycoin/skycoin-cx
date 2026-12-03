@@ -44,29 +44,29 @@ func librariesGenerate() (*librariesGenerated, error) {
 	previous := [2]int{}
 	for _, row := range opcodetable.LibraryFunctionDefinitionTable {
 		live, found := opcodetable.LibraryFunctionLiveByNumber(row.LibraryNumber, row.Number)
-		if !found || live.Name != row.Name {
-			return nil, fmt.Errorf("library definition %d %d %q is not a live row of LibraryFunctionLifecycleTable", row.LibraryNumber, row.Number, row.Name)
+		if !found || live.BuiltinName != row.BuiltinName {
+			return nil, fmt.Errorf("library definition %d %d %q is not a live row of LibraryFunctionLifecycleTable", row.LibraryNumber, row.Number, row.BuiltinName)
 		}
 		if order := [2]int{row.LibraryNumber, row.Number}; order[0] < previous[0] || (order[0] == previous[0] && order[1] <= previous[1]) {
-			return nil, fmt.Errorf("library definition %q is out of library and number order", row.Name)
+			return nil, fmt.Errorf("library definition %q is out of library and number order", row.BuiltinName)
 		} else {
 			previous = order
 		}
-		pkg, function, ok := strings.Cut(row.GoFunction, ".")
+		pkg, function, ok := strings.Cut(string(row.GoFunction), ".")
 		if !ok || pkg != packages[row.LibraryNumber] || function == "" || function[0] < 'A' || function[0] > 'Z' {
-			return nil, fmt.Errorf("library definition %q: handler %q is not an exported function of package %s", row.Name, row.GoFunction, packages[row.LibraryNumber])
+			return nil, fmt.Errorf("library definition %q: handler %q is not an exported function of package %s", row.BuiltinName, row.GoFunction, packages[row.LibraryNumber])
 		}
 		signature := opcodetable.LibraryFunctionSignature{
 			LibraryFunctionSignatureDefined:        true,
 			LibraryFunctionSignatureParameterFirst: uint16(len(gen.parameters)),
 		}
-		inputs, err := gen.parametersParse(codes, row.Inputs)
+		inputs, err := gen.parametersParse(codes, string(row.Inputs))
 		if err != nil {
-			return nil, fmt.Errorf("library definition %q inputs: %w", row.Name, err)
+			return nil, fmt.Errorf("library definition %q inputs: %w", row.BuiltinName, err)
 		}
-		outputs, err := gen.parametersParse(codes, row.Outputs)
+		outputs, err := gen.parametersParse(codes, string(row.Outputs))
 		if err != nil {
-			return nil, fmt.Errorf("library definition %q outputs: %w", row.Name, err)
+			return nil, fmt.Errorf("library definition %q outputs: %w", row.BuiltinName, err)
 		}
 		signature.LibraryFunctionSignatureInputCount = uint8(inputs)
 		signature.LibraryFunctionSignatureOutputCount = uint8(outputs)
@@ -81,7 +81,7 @@ func librariesGenerate() (*librariesGenerated, error) {
 			continue
 		}
 		if _, defined := gen.signatures[row.LibraryNumber][row.Number]; !defined {
-			return nil, fmt.Errorf("live library function %d %d %q has no definition row", row.LibraryNumber, row.Number, row.Name)
+			return nil, fmt.Errorf("live library function %d %d %q has no definition row", row.LibraryNumber, row.Number, row.BuiltinName)
 		}
 	}
 	return gen, nil
@@ -170,7 +170,7 @@ func (gen *librariesGenerated) dispatchFiles() map[string][]byte {
 		fmt.Fprintf(&b, "func %s%s {\n\tswitch function {\n", dispatch.function, libraryDispatchParameters)
 		for _, row := range opcodetable.LibraryFunctionDefinitionTable {
 			if row.LibraryNumber == dispatch.library {
-				_, goFunction, _ := strings.Cut(row.GoFunction, ".")
+				_, goFunction, _ := strings.Cut(string(row.GoFunction), ".")
 				fmt.Fprintf(&b, "\tcase %d:\n\t\t%s(prgrm, inputs, outputs)\n", row.Number, goFunction)
 			}
 		}

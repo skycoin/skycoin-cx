@@ -16,6 +16,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 )
@@ -132,36 +133,36 @@ func generate() (*generated, error) {
 	previous := 0
 	for _, row := range opcodetable.OpcodeDefinitionTable {
 		live, found := opcodetable.OpcodeLifecycleLiveByNumber(row.Number)
-		if !found || live.Name != row.Name {
-			return nil, fmt.Errorf("definition %d %q is not a live row of OpcodeLifecycleTable", row.Number, row.Name)
+		if !found || live.BuiltinName != row.BuiltinName {
+			return nil, fmt.Errorf("definition %d %q is not a live row of OpcodeLifecycleTable", row.Number, row.BuiltinName)
 		}
 		if row.Number <= previous {
-			return nil, fmt.Errorf("definition %d %q is out of number order", row.Number, row.Name)
+			return nil, fmt.Errorf("definition %d %q is out of number order", row.Number, row.BuiltinName)
 		}
 		previous = row.Number
 		defined[row.Number] = true
 		signature := opcodetable.OpcodeSignature{OpcodeSignatureGroup: opcodetable.OpcodeGroupCore}
 		if row.GoFunction != "" {
-			_, function, ok := strings.Cut(row.GoFunction, ".")
+			_, function, ok := strings.Cut(string(row.GoFunction), ".")
 			group, known := definitionGroup(row)
 			if ok && known && group != opcodetable.OpcodeGroupCore && goFunctionInline(function) {
 				if _, err := inlineCase(row, function); err != nil {
 					return nil, err
 				}
 			} else if !ok || !known || function == "" || function[0] < 'A' || function[0] > 'Z' {
-				return nil, fmt.Errorf("definition %q: handler %q is not an exported function of a known package or an inline call", row.Name, row.GoFunction)
+				return nil, fmt.Errorf("definition %q: handler %q is not an exported function of a known package or an inline call", row.BuiltinName, row.GoFunction)
 			}
 			signature.OpcodeSignatureGroup = group
 			signature.OpcodeSignatureHandled = true
 		}
 		signature.OpcodeSignatureParameterFirst = uint16(len(gen.parameters))
-		inputs, err := gen.parametersParse(codes, row.Inputs)
+		inputs, err := gen.parametersParse(codes, string(row.Inputs))
 		if err != nil {
-			return nil, fmt.Errorf("definition %q inputs: %w", row.Name, err)
+			return nil, fmt.Errorf("definition %q inputs: %w", row.BuiltinName, err)
 		}
-		outputs, err := gen.parametersParse(codes, row.Outputs)
+		outputs, err := gen.parametersParse(codes, string(row.Outputs))
 		if err != nil {
-			return nil, fmt.Errorf("definition %q outputs: %w", row.Name, err)
+			return nil, fmt.Errorf("definition %q outputs: %w", row.BuiltinName, err)
 		}
 		signature.OpcodeSignatureInputCount = uint8(inputs)
 		signature.OpcodeSignatureOutputCount = uint8(outputs)
@@ -178,19 +179,19 @@ func generate() (*generated, error) {
 			continue
 		}
 		if !defined[row.Number] && row.Number != opcodetable.OpLibraryCall {
-			return nil, fmt.Errorf("live opcode %d %q has no definition row", row.Number, row.Name)
+			return nil, fmt.Errorf("live opcode %d %q has no definition row", row.Number, row.BuiltinName)
 		}
 		gen.nameRows[row.Number] = index + 1
 		if row.Number >= gen.size {
 			gen.size = row.Number + 1
 		}
 		if defined[row.Number] {
-			gen.names = append(gen.names, opcodetable.NativeName{NativeNameText: row.Name, NativeNameCode: row.Number})
+			gen.names = append(gen.names, opcodetable.NativeName{NativeNameText: row.BuiltinName, NativeNameCode: row.Number})
 		}
 	}
 	for _, row := range opcodetable.LibraryFunctionLifecycleTable {
 		if row.VersionDeprecated == 0 {
-			gen.names = append(gen.names, opcodetable.NativeName{NativeNameText: row.Name, NativeNameCode: opcodetable.LibraryFunctionKey(row.LibraryNumber, row.Number)})
+			gen.names = append(gen.names, opcodetable.NativeName{NativeNameText: row.BuiltinName, NativeNameCode: opcodetable.LibraryFunctionKey(row.LibraryNumber, row.Number)})
 		}
 	}
 	sort.Slice(gen.names, func(left int, right int) bool {
@@ -235,7 +236,7 @@ func (gen *generated) parametersParse(codes map[string]valuetypes.Code, text str
 
 // structIndex returns the row of the struct parameter, adding it when new.
 func (gen *generated) structIndex(pkg string, typeName string, name string) uint8 {
-	parameter := opcodetable.OpcodeParameterStruct{OpcodeParameterStructPackage: pkg, OpcodeParameterStructType: typeName, OpcodeParameterStructName: name}
+	parameter := opcodetable.OpcodeParameterStruct{OpcodeParameterStructPackage: syspackages.PackageName(pkg), OpcodeParameterStructType: opcodetable.CXStructName(typeName), OpcodeParameterStructName: opcodetable.CXParameterName(name)}
 	for index, known := range gen.structs {
 		if known == parameter {
 			return uint8(index)
@@ -247,17 +248,17 @@ func (gen *generated) structIndex(pkg string, typeName string, name string) uint
 
 // operatorAdd records row as the typed form of its untyped operator.
 func (gen *generated) operatorAdd(codes map[string]valuetypes.Code, row opcodetable.OpcodeDefinition) error {
-	typeName, operatorName, ok := strings.Cut(row.Operator, " ")
+	typeName, operatorName, ok := strings.Cut(string(row.Operator), " ")
 	code, known := codes[typeName]
-	operator, found := opcodetable.OpcodeLifecycleLiveByName(operatorName)
+	operator, found := opcodetable.OpcodeLifecycleLiveByName(opcodetable.CXBuiltinName(operatorName))
 	if !ok || !known || !found || operator.Number <= opcodetable.StartOfOperators || operator.Number >= opcodetable.EndOfOperators {
-		return fmt.Errorf("definition %q: operator %q is not a type and an untyped operator", row.Name, row.Operator)
+		return fmt.Errorf("definition %q: operator %q is not a type and an untyped operator", row.BuiltinName, row.Operator)
 	}
 	if gen.operators[code] == nil {
 		gen.operators[code] = map[int]int{}
 	}
 	if other, taken := gen.operators[code][operator.Number]; taken {
-		return fmt.Errorf("definition %q: operator %q is also opcode %d", row.Name, row.Operator, other)
+		return fmt.Errorf("definition %q: operator %q is also opcode %d", row.BuiltinName, row.Operator, other)
 	}
 	gen.operators[code][operator.Number] = row.Number
 	return nil
@@ -358,7 +359,7 @@ func (gen *generated) signaturesFile() []byte {
 // its GoFunction. The osproc opcodes share the package of the file library
 // and are their own group, so a run enables them apart (decision D170).
 func definitionGroup(row opcodetable.OpcodeDefinition) (opcodetable.OpcodeGroup, bool) {
-	pkg, _, _ := strings.Cut(row.GoFunction, ".")
+	pkg, _, _ := strings.Cut(string(row.GoFunction), ".")
 	group, known := goFunctionPackages[pkg]
 	if group == opcodetable.OpcodeGroupFile && opcodetable.OpcodeOsprocOf(row.Number) {
 		group = opcodetable.OpcodeGroupOsproc

@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core"
@@ -25,15 +26,15 @@ var buildTestRunFlags = map[string]bool{"executor": true, "debug-go-stack": true
 
 // buildTestCore builds the core that links libraries into dir, by its
 // buildCoreFileName, with ptr64 when this cx uses 8 byte pointers.
-func buildTestCore(t *testing.T, dir string, libraries ...string) string {
+func buildTestCore(t *testing.T, dir string, libraries ...syspackages.PackageLibraryName) string {
 	t.Helper()
-	path := filepath.Join(dir, buildCoreFileName(libraries))
+	path := filepath.Join(dir, string(buildCoreFileName(libraries)))
 	tags := []string{"cxcore"}
 	if valuetypes.PointerSize == 8 {
 		tags = append(tags, "ptr64")
 	}
 	for _, library := range libraries {
-		tags = append(tags, "cxcorelibrary"+library)
+		tags = append(tags, "cxcorelibrary"+string(library))
 	}
 	cmd := exec.Command("go", "build", "-o", path, "-tags", strings.Join(tags, ","), "../t6-cx-command-core")
 	if out, err := cmd.CombinedOutput(); err != nil {
@@ -54,13 +55,13 @@ func buildTestCores(t *testing.T, dir string) map[string]string {
 		}
 	}
 	for set := 0; set < 1<<len(tagged); set++ {
-		var libraries []string
+		var libraries []syspackages.PackageLibraryName
 		for i, library := range tagged {
 			if set>>i&1 != 0 {
 				libraries = append(libraries, library.LibraryName)
 			}
 		}
-		cores[buildCoreFileName(libraries)] = buildTestCore(t, dir, libraries...)
+		cores[string(buildCoreFileName(libraries))] = buildTestCore(t, dir, libraries...)
 	}
 	return cores
 }

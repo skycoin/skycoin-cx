@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-corearchive"
@@ -24,13 +25,13 @@ func coresTestArchive(t *testing.T, goos string, goarch string) []byte {
 	t.Helper()
 	directory := t.TempDir()
 	for _, libraries := range corearchive.LibrarySets {
-		name := corearchive.FileName(libraries, goos)
+		name := string(corearchive.FileName(libraries, corearchive.PlatformOperatingSystemName(goos)))
 		if err := os.WriteFile(filepath.Join(directory, name), []byte("archived "+name), 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}
 	var archive bytes.Buffer
-	if err := corearchive.Write(&archive, directory, goos, goarch); err != nil {
+	if err := corearchive.Write(&archive, directory, corearchive.PlatformOperatingSystemName(goos), corearchive.PlatformArchitectureName(goarch)); err != nil {
 		t.Fatal(err)
 	}
 	return archive.Bytes()
@@ -50,15 +51,15 @@ func coresTestRead(t *testing.T, path string, problem string) string {
 }
 
 // coresTestFound returns the content of the core buildCoreFind finds.
-func coresTestFound(t *testing.T, sources coresSources, libraries []string) string {
+func coresTestFound(t *testing.T, sources coresSources, libraries []syspackages.PackageLibraryName) string {
 	t.Helper()
 	path, problem := buildCoreFind(sources, libraries)
 	return coresTestRead(t, path, problem)
 }
 
 func TestBuildCoreFindOrder(t *testing.T) {
-	libraries := []string{"file", "net"}
-	name := buildCoreFileName(libraries)
+	libraries := []syspackages.PackageLibraryName{"file", "net"}
+	name := string(buildCoreFileName(libraries))
 	executableDirectory := t.TempDir()
 	cache := t.TempDir()
 	archive := coresTestArchive(t, runtime.GOOS, runtime.GOARCH)
@@ -74,11 +75,11 @@ func TestBuildCoreFindOrder(t *testing.T) {
 	if err := os.MkdirAll(built, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	cores := map[string][]byte{name: []byte("built " + name)}
-	if err := os.WriteFile(filepath.Join(built, name), cores[name], 0o755); err != nil {
+	cores := map[corearchive.EntryFileName][]byte{corearchive.EntryFileName(name): []byte("built " + name)}
+	if err := os.WriteFile(filepath.Join(built, name), cores[corearchive.EntryFileName(name)], 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(built, corearchive.SumsFileName), corearchive.SumsFormat(cores), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(built, string(corearchive.SumsFileName)), corearchive.SumsFormat(cores), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
@@ -146,14 +147,14 @@ func TestBuildCoreFindArchiveOtherPlatform(t *testing.T) {
 
 func TestBuildCoreGiven(t *testing.T) {
 	directory := t.TempDir()
-	name := buildCoreFileName([]string{"net"})
-	if path, problem := buildCoreGiven(directory, []string{"net"}); problem == "" {
+	name := string(buildCoreFileName([]syspackages.PackageLibraryName{"net"}))
+	if path, problem := buildCoreGiven(directory, []syspackages.PackageLibraryName{"net"}); problem == "" {
 		t.Fatalf("an empty --core directory gave %s", path)
 	}
 	if err := os.WriteFile(filepath.Join(directory, name), nil, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if path, problem := buildCoreGiven(directory, []string{"net"}); path != filepath.Join(directory, name) || problem != "" {
+	if path, problem := buildCoreGiven(directory, []syspackages.PackageLibraryName{"net"}); path != filepath.Join(directory, name) || problem != "" {
 		t.Fatalf("--core directory gave %q, %q", path, problem)
 	}
 	if path, _ := buildCoreGiven("some/core", nil); path != "some/core" {
