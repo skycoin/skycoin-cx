@@ -78,7 +78,7 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		err = packageloader.CXProgramLoad(programName, sourceCodes)
+		err = packageloader.CXProgramLoad(packagestore.BucketKeyText(programName), sourceCodes)
 		if err != nil {
 			log.Fatal(err)
 		}

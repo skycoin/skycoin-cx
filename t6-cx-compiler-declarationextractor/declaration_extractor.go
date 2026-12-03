@@ -135,7 +135,7 @@ func AllDeclarationsExtract(source []*packageloader.File) ([]ImportDeclaration, 
 
 			srcBytes := currentFile.Content
 
-			fileName := currentFile.FileName
+			fileName := string(currentFile.FileName)
 			replaceComments := ReplaceCommentsWithWhitespaces(srcBytes)
 			replaceStringContents, err := ReplaceStringContentsWithWhitespaces(replaceComments)
 			if err != nil {

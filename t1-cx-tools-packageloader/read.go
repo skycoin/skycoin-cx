@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 	"github.com/skycoin/skycoin-cx/t0-cx-tools-packagestore"
 )
 
@@ -13,25 +14,25 @@ type StoredPackage struct {
 	Files   []File
 }
 
-// ProgramRead reads the program stored under programName, its packages and
+// ProgramRead reads the program stored under programKey, its packages and
 // their files, in stored order.
-func ProgramRead(programName string) ([]StoredPackage, error) {
-	if programName == "" {
+func ProgramRead(programKey packagestore.BucketKeyText) ([]StoredPackage, error) {
+	if programKey == "" {
 		return nil, errors.New("read program: empty program name")
 	}
 	var packageList PackageList
-	listBytes, err := packagestore.Get(packagestore.BucketKeyText(programName))
+	listBytes, err := packagestore.Get(programKey)
 	if err != nil {
 		return nil, err
 	}
 	if err := packageList.UnmarshalBinary(listBytes); err != nil {
-		return nil, fmt.Errorf("decode package list %s: %w", programName, err)
+		return nil, fmt.Errorf("decode package list %s: %w", programKey, err)
 	}
 
 	packages := make([]StoredPackage, 0, len(packageList.Packages))
 	for _, packageKey := range packageList.Packages {
 		var stored StoredPackage
-		packageBytes, err := packagestore.Get(packagestore.BucketKeyText(packageKey))
+		packageBytes, err := packagestore.Get(packageKey)
 		if err != nil {
 			return nil, err
 		}
@@ -55,8 +56,8 @@ func ProgramRead(programName string) ([]StoredPackage, error) {
 }
 
 // Imports returns the imports of all files of the package, each once.
-func (p StoredPackage) Imports() ([]string, error) {
-	var imports []string
+func (p StoredPackage) Imports() ([]syspackages.PackageImportPathText, error) {
+	var imports []syspackages.PackageImportPathText
 	for _, file := range p.Files {
 		fileImports, err := Imports(file.Content)
 		if err != nil {

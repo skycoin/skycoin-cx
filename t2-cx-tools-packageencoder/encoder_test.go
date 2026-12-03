@@ -46,9 +46,9 @@ func TestSavePackageRejectsUnsafeNames(t *testing.T) {
 		}
 	}
 	for _, name := range []string{"../escape.cx", "..", "a/b.cx", `a\b.cx`, ""} {
-		put("unsafe-file", packageloader.File{FileName: name, Content: []byte("package main\n")})
+		put("unsafe-file", packageloader.File{FileName: packageloader.SourceFileName(name), Content: []byte("package main\n")})
 		put("unsafe-pkg", packageloader.Package{PackageName: "main", Files: []string{"unsafe-file"}})
-		put("UnsafeProgram", packageloader.PackageList{Packages: []string{"unsafe-pkg"}})
+		put("UnsafeProgram", packageloader.PackageList{Packages: []packagestore.BucketKeyText{"unsafe-pkg"}})
 		dir := filepath.Join(t.TempDir(), "out")
 		if err := PackagesToDiskSave("UnsafeProgram", dir); err == nil {
 			t.Errorf("file name %q: want an error, got nil", name)

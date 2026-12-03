@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
+	"github.com/skycoin/skycoin-cx/t0-cx-tools-packagestore"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
 )
 
@@ -27,7 +28,7 @@ func loadSource(t *testing.T, name string, files map[string]string) {
 		t.Fatal(err)
 	}
 	closeFiles(t, sourceCodes)
-	if err := packageloader.CXProgramLoad(name, sourceCodes); err != nil {
+	if err := packageloader.CXProgramLoad(packagestore.BucketKeyText(name), sourceCodes); err != nil {
 		t.Fatal(err)
 	}
 }

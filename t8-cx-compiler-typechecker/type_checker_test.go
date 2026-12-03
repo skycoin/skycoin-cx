@@ -551,7 +551,7 @@ func TestTypeChecker_ParseGlobals(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			Globals, err := declarationextractor.GlobalsExtract(ReplaceStringContentsWithWhitespaces, files[0].FileName)
+			Globals, err := declarationextractor.GlobalsExtract(ReplaceStringContentsWithWhitespaces, string(files[0].FileName))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -713,7 +713,7 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 
 			ReplaceCommentsWithWhitespaces := declarationextractor.ReplaceCommentsWithWhitespaces(files[0].Content)
 
-			structs, err := declarationextractor.StructsExtract(ReplaceCommentsWithWhitespaces, files[0].FileName)
+			structs, err := declarationextractor.StructsExtract(ReplaceCommentsWithWhitespaces, string(files[0].FileName))
 
 			// The native packages register structs first, so count from the first new one.
 			firstStruct := len(astbuild.AST.CXStructs)
@@ -896,7 +896,7 @@ func TestTypeChecker_ParseFuncHeaders(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			funcs, err := declarationextractor.FuncsExtract(ReplaceStringContentsWithWhitespaces, files[0].FileName)
+			funcs, err := declarationextractor.FuncsExtract(ReplaceStringContentsWithWhitespaces, string(files[0].FileName))
 
 			typechecker.FuncHeadersParse(files, funcs)
 

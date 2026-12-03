@@ -17,12 +17,15 @@ import (
 	"golang.org/x/crypto/blake2b"
 )
 
-func CXProgramLoad(programName string, sourceCode []*os.File) (err error) {
-	if programName == "" {
+// packageMain is the package a program starts in.
+const packageMain syspackages.PackageImportPathText = "main"
+
+func CXProgramLoad(programKey packagestore.BucketKeyText, sourceCode []*os.File) (err error) {
+	if programKey == "" {
 		return errors.New("load program: empty program name")
 	}
 	if len(sourceCode) == 0 {
-		return fmt.Errorf("load program %s: no source files", programName)
+		return fmt.Errorf("load program %s: no source files", programKey)
 	}
 
 	// Gets the source files
@@ -32,16 +35,16 @@ func CXProgramLoad(programName string, sourceCode []*os.File) (err error) {
 	}
 
 	var packageListStruct PackageList
-	importMap := make(map[string][]string)
+	importMap := make(map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText)
 
 	// Start with the main package
-	err = addNewPackage(&packageListStruct, "main", fileMap, importMap)
+	err = addNewPackage(&packageListStruct, packageMain, fileMap, importMap)
 	if err != nil {
 		return err
 	}
 
 	// load the imported packages
-	err = loadImportPackages(&packageListStruct, "main", fileMap, importMap)
+	err = loadImportPackages(&packageListStruct, packageMain, fileMap, importMap)
 	if err != nil {
 		return err
 	}
@@ -51,15 +54,15 @@ func CXProgramLoad(programName string, sourceCode []*os.File) (err error) {
 		return err
 	}
 
-	value, err := packageListStruct.MarshalBinary()
+	encoded, err := packageListStruct.MarshalBinary()
 	if err != nil {
 		return err
 	}
-	return packagestore.Add(packagestore.BucketKeyText(programName), value)
+	return packagestore.Add(programKey, encoded)
 }
 
-func createFileMap(files []*os.File) (fileMap map[string][]*os.File, err error) {
-	fileMap = make(map[string][]*os.File)
+func createFileMap(files []*os.File) (fileMap map[syspackages.PackageImportPathText][]*os.File, err error) {
+	fileMap = make(map[syspackages.PackageImportPathText][]*os.File)
 	for _, file := range files {
 		if file == nil {
 			return fileMap, errors.New("create file map: nil source file")
@@ -68,16 +71,16 @@ func createFileMap(files []*os.File) (fileMap map[string][]*os.File, err error) 
 		if err != nil {
 			return fileMap, fmt.Errorf("%s: resolve path: %w", file.Name(), err)
 		}
-		packageName := filepath.Base(filepath.Dir(absPath))
+		packageName := syspackages.PackageImportPathText(filepath.Base(filepath.Dir(absPath)))
 		filePackageName, err := getPackageName(file)
 		if err != nil {
 			return fileMap, err
 		}
 		if packageName == "src" {
-			if filePackageName != "main" {
+			if filePackageName != packageMain {
 				return fileMap, fmt.Errorf("%s: package error: package %s found in main", filepath.Base(file.Name()), filePackageName)
 			}
-			fileMap["main"] = append(fileMap["main"], file)
+			fileMap[packageMain] = append(fileMap[packageMain], file)
 			continue
 		}
 		if filePackageName != packageName {
@@ -88,7 +91,7 @@ func createFileMap(files []*os.File) (fileMap map[string][]*os.File, err error) 
 	return fileMap, nil
 }
 
-func getPackageName(file *os.File) (string, error) {
+func getPackageName(file *os.File) (syspackages.PackageImportPathText, error) {
 	if file == nil {
 		return "", errors.New("get package name: nil file")
 	}
@@ -106,7 +109,7 @@ func getPackageName(file *os.File) (string, error) {
 			if len(line) < 2 {
 				return "", fmt.Errorf("%s: package clause without a name", file.Name())
 			}
-			return line[1], nil
+			return syspackages.PackageImportPathText(line[1]), nil
 		}
 	}
 	if err := scanner.Err(); err != nil {
@@ -122,7 +125,7 @@ func getPackageName(file *os.File) (string, error) {
 //	4. importMap - import map that contains the imports
 //
 // This function contains steps 4 - 9 of package loader
-func addNewPackage(packageListStruct *PackageList, packageName string, fileMap map[string][]*os.File, importMap map[string][]string) error {
+func addNewPackage(packageListStruct *PackageList, packageName syspackages.PackageImportPathText, fileMap map[syspackages.PackageImportPathText][]*os.File, importMap map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText) error {
 	if packageListStruct == nil || fileMap == nil || importMap == nil {
 		return errors.New("add package: nil package list, file map or import map")
 	}
@@ -131,8 +134,8 @@ func addNewPackage(packageListStruct *PackageList, packageName string, fileMap m
 	}
 
 	// Built-in packages are not in the directory
-	if syspackages.ImportBuiltin(syspackages.PackageImportPathText(packageName)) {
-		return syspackages.ImportCheck(syspackages.PackageImportPathText(packageName))
+	if syspackages.ImportBuiltin(packageName) {
+		return syspackages.ImportCheck(packageName)
 	}
 
 	// Checks if package is found in the directory
@@ -148,7 +151,7 @@ func addNewPackage(packageListStruct *PackageList, packageName string, fileMap m
 	}
 
 	// Creates the import list
-	importList, err := createImportList(files, []string{})
+	importList, err := createImportList(files, []syspackages.PackageImportPathText{})
 	if err != nil {
 		return err
 	}
@@ -161,7 +164,7 @@ func addNewPackage(packageListStruct *PackageList, packageName string, fileMap m
 	return packageListStruct.appendPackage(&packageStruct)
 }
 
-func getImports(file *os.File) ([]string, error) {
+func getImports(file *os.File) ([]syspackages.PackageImportPathText, error) {
 	if file == nil {
 		return nil, errors.New("get imports: nil file")
 	}
@@ -178,41 +181,45 @@ func getImports(file *os.File) ([]string, error) {
 
 // checkForDependencyLoop walks the imports depth first in name order and
 // reports the first loop it finds.
-func checkForDependencyLoop(importMap map[string][]string) error {
-	names := make([]string, 0, len(importMap))
-	for name := range importMap {
-		names = append(names, name)
+func checkForDependencyLoop(importMap map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText) error {
+	packageNames := make([]syspackages.PackageImportPathText, 0, len(importMap))
+	for packageName := range importMap {
+		packageNames = append(packageNames, packageName)
 	}
-	sort.Strings(names)
+	sort.Slice(packageNames, func(left, right int) bool { return packageNames[left] < packageNames[right] })
 
-	done := make(map[string]bool)
-	var path []string
-	var visit func(name string) error
-	visit = func(name string) error {
-		for i, onPath := range path {
-			if onPath != name {
+	done := make(map[syspackages.PackageImportPathText]bool)
+	var importChain []syspackages.PackageImportPathText
+	var visit func(packageName syspackages.PackageImportPathText) error
+	visit = func(packageName syspackages.PackageImportPathText) error {
+		for i, onChain := range importChain {
+			if onChain != packageName {
 				continue
 			}
-			if i == len(path)-1 {
-				return errors.New("Module " + name + " imports itself")
+			if i == len(importChain)-1 {
+				return errors.New("Module " + string(packageName) + " imports itself")
 			}
-			return errors.New("Dependency loop between modules " + strings.Join(append(path[i:len(path):len(path)], name), " -> "))
+			var loop strings.Builder
+			for _, chainPackage := range importChain[i:] {
+				loop.WriteString(string(chainPackage) + " -> ")
+			}
+			return errors.New("Dependency loop between modules " + loop.String() + string(packageName))
 		}
-		if done[name] {
+		if done[packageName] {
 			return nil
 		}
-		path = append(path, name)
-		for _, importName := range importMap[name] {
+		importChain = append(importChain, packageName)
+		for _, importName := range importMap[packageName] {
 			if err := visit(importName); err != nil {
 				return err
 			}
 		}
-		path = path[:len(path)-1]
-		done[name] = true
+		importChain = importChain[:len(importChain)-1]
+		done[packageName] = true
 		return nil
 	}
-	for _, name := range names {
-		if err := visit(name); err != nil {
+	for _, packageName := range packageNames {
+		if err := visit(packageName); err != nil {
 			return err
 		}
 	}
@@ -223,7 +230,7 @@ func fileStructFromFile(file *os.File) (File, error) {
 	if file == nil {
 		return File{}, errors.New("file struct: nil file")
 	}
-	fileName := filepath.Base(file.Name())
+	fileName := SourceFileName(filepath.Base(file.Name()))
 	fileBytes, err := os.ReadFile(file.Name())
 	if err != nil {
 		return File{}, fmt.Errorf("%s: read: %w", file.Name(), err)
@@ -237,7 +244,7 @@ func fileStructFromFile(file *os.File) (File, error) {
 		FileName:   fileName,
 		Length:     uint32(len(fileBytes)),
 		Content:    fileBytes,
-		Blake2Hash: fmt.Sprintf("%x", fileHash[:]),
+		Blake2Hash: Blake2HashHexText(fmt.Sprintf("%x", fileHash[:])),
 	}
 
 	return fileStruct, nil
@@ -256,20 +263,20 @@ func blake2HashFromFileUUID(fileUUID []string) ([64]byte, error) {
 }
 
 //	Creates Package Struct
-//	1. name - name of the struct
+//	1. packageName - name of the package
 //	2. files - file list that are part of the package
 //	3. packageStruct - pass an empty package struct "Package{}"
 //
 // This function works recursively
 // NOTE: recursion with an accumulator the caller must pass, a loop would do. See #103.
-func createPackageStruct(name string, files []*os.File, packageStruct Package) (Package, error) {
+func createPackageStruct(packageName syspackages.PackageImportPathText, files []*os.File, packageStruct Package) (Package, error) {
 
 	// Base case
 	if len(files) == 0 {
 		return packageStruct, nil
 	}
 
-	packageStruct.PackageName = name
+	packageStruct.PackageName = packageName
 
 	// Create file struct
 	currentIndex := len(files) - 1
@@ -295,19 +302,19 @@ func createPackageStruct(name string, files []*os.File, packageStruct Package) (
 			return packageStruct, err
 		}
 
-		packageStruct.Blake2Hash = fmt.Sprintf("%x", hash[:])
+		packageStruct.Blake2Hash = Blake2HashHexText(fmt.Sprintf("%x", hash[:]))
 	}
 
-	return createPackageStruct(name, newFiles, packageStruct)
+	return createPackageStruct(packageName, newFiles, packageStruct)
 }
 
 //	 Create an import list from the list of files
 //		1. files - files list
-//		2. importList - empty string slice "[]string{}"
+//		2. importList - an empty slice
 //
 // This function works recursively
 // NOTE: recursion with an accumulator the caller must pass, a loop would do. See #103.
-func createImportList(files []*os.File, importList []string) ([]string, error) {
+func createImportList(files []*os.File, importList []syspackages.PackageImportPathText) ([]syspackages.PackageImportPathText, error) {
 	// Base case
 	if len(files) == 0 {
 		return importList, nil
@@ -335,7 +342,7 @@ func createImportList(files []*os.File, importList []string) ([]string, error) {
 //		4. importMap - import map that contains the imports
 //
 // This function works recursively, loading the import packages and then loading import packages of imports
-func loadImportPackages(packageListStruct *PackageList, parentName string, fileMap map[string][]*os.File, importMap map[string][]string) error {
+func loadImportPackages(packageListStruct *PackageList, parentName syspackages.PackageImportPathText, fileMap map[syspackages.PackageImportPathText][]*os.File, importMap map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText) error {
 	for _, importName := range importMap[parentName] {
 		// A package already in importMap is loaded. Skipping it stops an import
 		// loop from recursing forever, checkForDependencyLoop reports it later.

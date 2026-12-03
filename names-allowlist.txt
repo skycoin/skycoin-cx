@@ -50,16 +50,7 @@ t1-cx-core-opcodetable/opcodes.go|constant||OpcodeCxirCxProgramImageDataRead
 t1-cx-core-opcodetable/opcodes.go|constant||OpcodeCxirCxProgramImageDataStartGet
 t1-cx-core-opcodetable/opcodes.go|constant||OpcodeCxirCxProgramImageDataWrite
 t1-cx-library-networkbatch/netbatch.go|enum_value||NetTriggerData
-t1-cx-runtime-sandbox/path.go|parameter|pathCleanAppend|name
 t1-cx-runtime-sandbox/root_tinygo.go|method|Root|Name
-t1-cx-tools-packageloader/file.go|local_variable|File.saveToDatabase|value
-t1-cx-tools-packageloader/loader.go|local_variable|CXProgramLoad|value
-t1-cx-tools-packageloader/loader.go|loop_variable|checkForDependencyLoop|name
-t1-cx-tools-packageloader/loader.go|parameter|checkForDependencyLoop|name
-t1-cx-tools-packageloader/loader.go|parameter|createPackageStruct|name
-t1-cx-tools-packageloader/package.go|local_variable|Package.saveToDatabase|value
-t1-cx-tools-packageloader/textform.go|local_variable|textFormUnquote|value
-t1-cx-tools-packageloader/textform.go|parameter|textFormSection|name
 t1-cx-tools-programtest/compound.go|field|compoundType|name
 t1-cx-tools-programtest/compound.go|field|compoundType|value
 t1-cx-tools-programtest/compound.go|local_variable|runCompoundTypeTests|name

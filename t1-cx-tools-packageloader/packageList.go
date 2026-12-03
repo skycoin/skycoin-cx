@@ -4,10 +4,11 @@ import (
 	"errors"
 	"fmt"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-textsections"
+	"github.com/skycoin/skycoin-cx/t0-cx-tools-packagestore"
 )
 
 type PackageList struct {
-	Packages []string
+	Packages []packagestore.BucketKeyText
 }
 
 // MarshalBinary returns pl in the text form, a [packages] section with the
@@ -15,7 +16,7 @@ type PackageList struct {
 func (pl PackageList) MarshalBinary() ([]byte, error) {
 	packages := make([][]string, len(pl.Packages))
 	for index, key := range pl.Packages {
-		packages[index] = []string{key}
+		packages[index] = []string{string(key)}
 	}
 	return textFormEncode([]textsections.TextSection{
 		{TextSectionName: "packages", TextSectionColumns: []textsections.TextSectionColumnName{"key"}, TextSectionEntries: textFormEntries(packages...)},
@@ -34,7 +35,7 @@ func (pl *PackageList) UnmarshalBinary(encoded []byte) error {
 	}
 	var decoded PackageList
 	for _, row := range packages {
-		decoded.Packages = append(decoded.Packages, row[0])
+		decoded.Packages = append(decoded.Packages, packagestore.BucketKeyText(row[0]))
 	}
 	*pl = decoded
 	return nil
@@ -49,10 +50,11 @@ func (pl *PackageList) appendPackage(newPackage *Package) error {
 	if err != nil {
 		return err
 	}
-	if Contains(pl.Packages, fmt.Sprintf("%x", hash[:])) {
+	key := packagestore.BucketKeyText(fmt.Sprintf("%x", hash[:]))
+	if Contains(pl.Packages, key) {
 		return nil
 	}
-	pl.Packages = append(pl.Packages, fmt.Sprintf("%x", hash[:]))
+	pl.Packages = append(pl.Packages, key)
 	err = newPackage.saveToDatabase(hash)
 	if err != nil {
 		return err

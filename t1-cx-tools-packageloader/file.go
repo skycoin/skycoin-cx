@@ -11,11 +11,17 @@ import (
 	"golang.org/x/crypto/blake2b"
 )
 
+// Blake2HashHexText is a BLAKE2b-512 digest in hex.
+type Blake2HashHexText string
+
+// SourceFileName is the base name of a CX source file.
+type SourceFileName string
+
 type File struct {
-	FileName   string
+	FileName   SourceFileName
 	Length     uint32
 	Content    []byte
-	Blake2Hash string // hex encoded
+	Blake2Hash Blake2HashHexText
 }
 
 // MarshalBinary returns f in the text form, a [file] section with the length,
@@ -23,9 +29,9 @@ type File struct {
 func (f File) MarshalBinary() ([]byte, error) {
 	return textFormEncode([]textsections.TextSection{
 		{TextSectionName: "file", TextSectionColumns: []textsections.TextSectionColumnName{"length", "blake2-hash", "name"},
-			TextSectionEntries: textFormEntries([]string{strconv.FormatUint(uint64(f.Length), 10), strconv.Quote(f.Blake2Hash), strconv.Quote(f.FileName)})},
+			TextSectionEntries: textFormEntries([]string{strconv.FormatUint(uint64(f.Length), 10), fmt.Sprintf("%q", f.Blake2Hash), fmt.Sprintf("%q", f.FileName)})},
 		{TextSectionName: "content", TextSectionColumns: []textsections.TextSectionColumnName{"quoted"},
-			TextSectionEntries: textFormEntries([]string{strconv.Quote(string(f.Content))})},
+			TextSectionEntries: textFormEntries([]string{fmt.Sprintf("%q", f.Content)})},
 	})
 }
 
@@ -52,12 +58,15 @@ func (f *File) UnmarshalBinary(encoded []byte) error {
 	}
 	var decoded File
 	decoded.Length = uint32(length)
-	if decoded.Blake2Hash, err = textFormUnquote(header[0][1]); err != nil {
+	hash, err := textFormUnquote(header[0][1])
+	if err != nil {
 		return err
 	}
-	if decoded.FileName, err = textFormUnquote(header[0][2]); err != nil {
+	fileName, err := textFormUnquote(header[0][2])
+	if err != nil {
 		return err
 	}
+	decoded.Blake2Hash, decoded.FileName = Blake2HashHexText(hash), SourceFileName(fileName)
 	text, err := textFormUnquote(content[0][0])
 	if err != nil {
 		return err
@@ -80,11 +89,11 @@ func (f *File) getHash() ([64]byte, error) {
 
 func (f *File) saveToDatabase(hash [64]byte) error {
 	key := fmt.Sprintf("%x", hash[:])
-	value, err := f.MarshalBinary()
+	encoded, err := f.MarshalBinary()
 	if err != nil {
 		return fmt.Errorf("encode file %s: %w", f.FileName, err)
 	}
-	if err := packagestore.Add(packagestore.BucketKeyText(key), value); err != nil {
+	if err := packagestore.Add(packagestore.BucketKeyText(key), encoded); err != nil {
 		return fmt.Errorf("save file %s: %w", f.FileName, err)
 	}
 	return nil

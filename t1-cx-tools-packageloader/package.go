@@ -5,16 +5,19 @@ import (
 	"encoding/gob"
 	"errors"
 	"fmt"
-	"strconv"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-textsections"
 	"github.com/skycoin/skycoin-cx/t0-cx-tools-packagestore" // thin: only Add; no depth gain
 	"golang.org/x/crypto/blake2b"
 )
 
+// Package is a stored package. Its gob encoding is hashed into its key, so
+// Files stays []string: a named element type would change the type name
+// gob writes and every key.
 type Package struct {
-	PackageName string
-	Blake2Hash  string // hex encoded
+	PackageName syspackages.PackageImportPathText
+	Blake2Hash  Blake2HashHexText
 	Files       []string
 }
 
@@ -27,7 +30,7 @@ func (p Package) MarshalBinary() ([]byte, error) {
 	}
 	return textFormEncode([]textsections.TextSection{
 		{TextSectionName: "package", TextSectionColumns: []textsections.TextSectionColumnName{"blake2-hash", "name"},
-			TextSectionEntries: textFormEntries([]string{strconv.Quote(p.Blake2Hash), strconv.Quote(p.PackageName)})},
+			TextSectionEntries: textFormEntries([]string{fmt.Sprintf("%q", p.Blake2Hash), fmt.Sprintf("%q", p.PackageName)})},
 		{TextSectionName: "files", TextSectionColumns: []textsections.TextSectionColumnName{"key"}, TextSectionEntries: textFormEntries(files...)},
 	})
 }
@@ -50,12 +53,15 @@ func (p *Package) UnmarshalBinary(encoded []byte) error {
 		return fmt.Errorf("want one package entry, got %d", len(header))
 	}
 	var decoded Package
-	if decoded.Blake2Hash, err = textFormUnquote(header[0][0]); err != nil {
+	hash, err := textFormUnquote(header[0][0])
+	if err != nil {
 		return err
 	}
-	if decoded.PackageName, err = textFormUnquote(header[0][1]); err != nil {
+	packageName, err := textFormUnquote(header[0][1])
+	if err != nil {
 		return err
 	}
+	decoded.Blake2Hash, decoded.PackageName = Blake2HashHexText(hash), syspackages.PackageImportPathText(packageName)
 	for _, row := range files {
 		decoded.Files = append(decoded.Files, row[0])
 	}
@@ -93,11 +99,11 @@ func (p *Package) getHash() ([64]byte, error) {
 
 func (p *Package) saveToDatabase(hash [64]byte) error {
 	key := fmt.Sprintf("%x", hash[:])
-	value, err := p.MarshalBinary()
+	encoded, err := p.MarshalBinary()
 	if err != nil {
 		return fmt.Errorf("encode package %s: %w", p.PackageName, err)
 	}
-	if err := packagestore.Add(packagestore.BucketKeyText(key), value); err != nil {
+	if err := packagestore.Add(packagestore.BucketKeyText(key), encoded); err != nil {
 		return fmt.Errorf("save package %s: %w", p.PackageName, err)
 	}
 	return nil

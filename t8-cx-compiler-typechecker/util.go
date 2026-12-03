@@ -136,7 +136,7 @@ func DeclarationSpecifierParse(prgrm *ast.CXProgram, declarationSpecifierByte []
 // Finds the SourceBytes from the files array
 func SourceBytesGet(files []*packageloader.File, fileName string) ([]byte, error) {
 	for _, file := range files {
-		if file.FileName == fileName {
+		if string(file.FileName) == fileName {
 			return file.Content, nil
 		}
 	}

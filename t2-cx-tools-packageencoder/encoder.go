@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-tools-packagestore"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: only ReadProgram and StoredPackage; no depth gain
 )
 
@@ -17,7 +18,7 @@ func PackagesToDiskSave(programName string, outDir string) error {
 	if outDir == "" {
 		return fmt.Errorf("save packages %s: empty output path", programName)
 	}
-	stored, err := packageloader.ProgramRead(programName)
+	stored, err := packageloader.ProgramRead(packagestore.BucketKeyText(programName))
 	if err != nil {
 		return err
 	}
@@ -29,10 +30,10 @@ func PackagesToDiskSave(programName string, outDir string) error {
 	for _, pkg := range stored {
 		dir := filepath.Join(outDir, "src")
 		if pkg.Package.PackageName != "main" {
-			if err := checkPathElement(pkg.Package.PackageName); err != nil {
+			if err := checkPathElement(string(pkg.Package.PackageName)); err != nil {
 				return fmt.Errorf("package %s: %w", pkg.Package.PackageName, err)
 			}
-			dir = filepath.Join(dir, pkg.Package.PackageName)
+			dir = filepath.Join(dir, string(pkg.Package.PackageName))
 		}
 
 		err = FilesToDiskSave(pkg, dir)
@@ -52,10 +53,10 @@ func FilesToDiskSave(pkg packageloader.StoredPackage, dir string) error {
 		return err
 	}
 	for _, file := range pkg.Files {
-		if err := checkPathElement(file.FileName); err != nil {
+		if err := checkPathElement(string(file.FileName)); err != nil {
 			return fmt.Errorf("file %s of package %s: %w", file.FileName, pkg.Package.PackageName, err)
 		}
-		err = os.WriteFile(filepath.Join(dir, file.FileName), file.Content, 0644)
+		err = os.WriteFile(filepath.Join(dir, string(file.FileName)), file.Content, 0644)
 		if err != nil {
 			return err
 		}

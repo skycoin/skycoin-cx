@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+
+	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 )
 
 // importsState is where Imports is in an import statement.
@@ -28,8 +30,8 @@ const (
 // import (a, b) "p" and import file (a, b) "p". Comments and string literals
 // are skipped. It is not a syntax check, an unterminated comment or string
 // only ends the scan.
-func Imports(src []byte) ([]string, error) {
-	var imports []string
+func Imports(src []byte) ([]syspackages.PackageImportPathText, error) {
+	var imports []syspackages.PackageImportPathText
 	state := importsStateNone
 	for i := 0; i < len(src); {
 		c := src[i]
@@ -72,10 +74,11 @@ func Imports(src []byte) ([]string, error) {
 				return nil, fmt.Errorf("import name list holds %s", src[start:i])
 			}
 			if state != importsStateNone {
-				path, err := strconv.Unquote(string(src[start:i]))
+				unquoted, err := strconv.Unquote(string(src[start:i]))
 				if err != nil {
 					return nil, fmt.Errorf("import path %s: %w", src[start:i], err)
 				}
+				path := syspackages.PackageImportPathText(unquoted)
 				if !Contains(imports, path) {
 					imports = append(imports, path)
 				}
@@ -88,7 +91,7 @@ func Imports(src []byte) ([]string, error) {
 			}
 			switch state {
 			case importsStateNone:
-				if string(src[start:i]) == "import" {
+				if bytes.Equal(src[start:i], []byte("import")) {
 					state = importsStateKeyword
 				}
 				continue

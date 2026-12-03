@@ -82,7 +82,7 @@ func TestGetPackageName(t *testing.T) {
 	tests := []struct {
 		Scenario        string
 		FilesPath       string
-		WantPackageName string
+		WantPackageName syspackages.PackageImportPathText
 		WantErr         error
 	}{
 		{
@@ -171,7 +171,7 @@ func TestCreateFileMap(t *testing.T) {
 			closeFiles(t, sourceCodes)
 			gotFileMap, gotErr := packageloader.CreateFileMap(sourceCodes)
 			for wantKey, wantValue := range testcase.WantFileMap {
-				gotValue, ok := gotFileMap[wantKey]
+				gotValue, ok := gotFileMap[syspackages.PackageImportPathText(wantKey)]
 				if !ok {
 					t.Errorf("package %s not found in file map", wantKey)
 				}
@@ -252,14 +252,14 @@ func TestAddNewPackage(t *testing.T) {
 		Scenario             string
 		FilesPath            string
 		WantNumberOfPackages int
-		WantImportMap        map[string][]string
+		WantImportMap        map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText
 		WantErr              error
 	}{
 		{
 			Scenario:             "Test adding package to Bolt database",
 			FilesPath:            TEST_SRC_PATH_VALID,
 			WantNumberOfPackages: 1,
-			WantImportMap: map[string][]string{
+			WantImportMap: map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText{
 				"main": {"sys/os", "testimport"},
 			},
 			WantErr: nil,
@@ -268,7 +268,7 @@ func TestAddNewPackage(t *testing.T) {
 			Scenario:             "Test adding package to Bolt database with missing package",
 			FilesPath:            "test_folder/test_valid_program/",
 			WantNumberOfPackages: 0,
-			WantImportMap:        map[string][]string{},
+			WantImportMap:        map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText{},
 			WantErr:              errors.New("package main not found"),
 		},
 	}
@@ -283,7 +283,7 @@ func TestAddNewPackage(t *testing.T) {
 			if err != nil {
 				t.Error(err)
 			}
-			gotImportMap := make(map[string][]string)
+			gotImportMap := make(map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText)
 			testPackageStruct := packageloader.PackageList{}
 			gotErr := packageloader.AddNewPackage(&testPackageStruct, "main", fileMap, gotImportMap)
 
@@ -314,14 +314,14 @@ func TestLoadImportPackages(t *testing.T) {
 		Scenario             string
 		FilesPath            string
 		WantNumberOfPackages int
-		WantImportMap        map[string][]string
+		WantImportMap        map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText
 		WantErr              error
 	}{
 		{
 			Scenario:             "Test adding package to Bolt database",
 			FilesPath:            TEST_SRC_PATH_VALID,
 			WantNumberOfPackages: 2,
-			WantImportMap: map[string][]string{
+			WantImportMap: map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText{
 				"main":       {"sys/os", "testimport"},
 				"testimport": {},
 			},
@@ -331,7 +331,7 @@ func TestLoadImportPackages(t *testing.T) {
 			Scenario:             "Test adding package to Bolt database with missing package",
 			FilesPath:            "test_folder/test_import_package_error/",
 			WantNumberOfPackages: 2,
-			WantImportMap: map[string][]string{
+			WantImportMap: map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText{
 				"main":       {"sys/os", "testimport"},
 				"testimport": {"testimport2"},
 			},
@@ -350,7 +350,7 @@ func TestLoadImportPackages(t *testing.T) {
 			if err != nil {
 				t.Error(err)
 			}
-			gotImportMap := make(map[string][]string)
+			gotImportMap := make(map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText)
 			testPackageStruct := packageloader.PackageList{}
 			err = packageloader.AddNewPackage(&testPackageStruct, "main", fileMap, gotImportMap)
 			if err != nil {
@@ -384,26 +384,26 @@ func TestLoadImportPackages(t *testing.T) {
 func TestCheckForDependencyLoop(t *testing.T) {
 	tests := []struct {
 		Scenario  string
-		ImportMap map[string][]string
+		ImportMap map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText
 		WantErr   error
 	}{
 		{
 			Scenario: "Testing with a program with no dependency loop",
-			ImportMap: map[string][]string{
+			ImportMap: map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText{
 				"main": {"testimport"},
 			},
 			WantErr: nil,
 		},
 		{
 			Scenario: "Test with a program that contains a self dependency loop",
-			ImportMap: map[string][]string{
+			ImportMap: map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText{
 				"main": {"main"},
 			},
 			WantErr: errors.New("Module main imports itself"),
 		},
 		{
 			Scenario: "Test with a program that contains a dependency loop between modules",
-			ImportMap: map[string][]string{
+			ImportMap: map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText{
 				"main":       {"testimport"},
 				"testimport": {"main"},
 			},
@@ -411,7 +411,7 @@ func TestCheckForDependencyLoop(t *testing.T) {
 		},
 		{
 			Scenario: "Test with a program that contains a loop of three modules",
-			ImportMap: map[string][]string{
+			ImportMap: map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText{
 				"main": {"a"},
 				"a":    {"b"},
 				"b":    {"c"},
@@ -421,7 +421,7 @@ func TestCheckForDependencyLoop(t *testing.T) {
 		},
 		{
 			Scenario: "Testing a diamond, which is not a loop",
-			ImportMap: map[string][]string{
+			ImportMap: map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText{
 				"main": {"a", "b"},
 				"a":    {"c"},
 				"b":    {"c"},
@@ -541,7 +541,7 @@ func TestBlake2HashSurvivesRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := fmt.Sprintf("%x", blake2b.Sum512(content)); got.Blake2Hash != want {
+	if want := packageloader.Blake2HashHexText(fmt.Sprintf("%x", blake2b.Sum512(content))); got.Blake2Hash != want {
 		t.Errorf("Blake2Hash = %q, want the hex hash of the content %q", got.Blake2Hash, want)
 	}
 }
@@ -573,7 +573,7 @@ func TestLoadCXProgramBuiltinImports(t *testing.T) {
 				t.Fatal(err)
 			}
 			closeFiles(t, sourceCodes)
-			if err := packageloader.CXProgramLoad("builtin_"+string(name), sourceCodes); err != nil {
+			if err := packageloader.CXProgramLoad(packagestore.BucketKeyText("builtin_"+string(name)), sourceCodes); err != nil {
 				t.Errorf("import of the built in package %s: %v", name, err)
 			}
 		})
@@ -611,7 +611,7 @@ func TestLoadCXProgramSameFileNames(t *testing.T) {
 	got := map[string]string{}
 	for _, pkg := range stored {
 		for _, file := range pkg.Files {
-			got[pkg.Package.PackageName] = file.FileName + ": " + string(file.Content)
+			got[string(pkg.Package.PackageName)] = string(file.FileName) + ": " + string(file.Content)
 		}
 	}
 	want := map[string]string{"main": "x.cx: " + files["x.cx"], "a": "x.cx: " + files["a/x.cx"], "b": "x.cx: " + files["b/x.cx"]}
@@ -649,14 +649,14 @@ func TestReadProgram(t *testing.T) {
 			t.Errorf("package %s: %d files read, %d keys stored", pkg.Package.PackageName, len(pkg.Files), len(pkg.Package.Files))
 		}
 		for _, file := range pkg.Files {
-			content, err := os.ReadFile(filepath.Join(TEST_SRC_PATH_VALID, map[string]string{"main": "", "testimport": "testimport"}[pkg.Package.PackageName], file.FileName))
+			content, err := os.ReadFile(filepath.Join(TEST_SRC_PATH_VALID, map[string]string{"main": "", "testimport": "testimport"}[string(pkg.Package.PackageName)], string(file.FileName)))
 			if err != nil {
 				t.Fatal(err)
 			}
 			if string(content) != string(file.Content) {
 				t.Errorf("file %s: content differs from the source", file.FileName)
 			}
-			got[pkg.Package.PackageName] = append(got[pkg.Package.PackageName], file.FileName)
+			got[string(pkg.Package.PackageName)] = append(got[string(pkg.Package.PackageName)], string(file.FileName))
 		}
 	}
 	want := map[string][]string{"main": {"testfile2.cx", "testfile.cx"}, "testimport": {"testimport.cx"}}
@@ -673,7 +673,7 @@ func TestReadProgram(t *testing.T) {
 func TestStoredTextForm(t *testing.T) {
 	file := packageloader.File{FileName: "two words.cx", Length: 13, Content: []byte("package main\n"), Blake2Hash: "ab12"}
 	pkg := packageloader.Package{PackageName: "main", Blake2Hash: "", Files: []string{"k1", "k2"}}
-	list := packageloader.PackageList{Packages: []string{"p1"}}
+	list := packageloader.PackageList{Packages: []packagestore.BucketKeyText{"p1"}}
 	cases := []struct {
 		value interface {
 			MarshalBinary() ([]byte, error)

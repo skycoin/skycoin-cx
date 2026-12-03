@@ -1,6 +1,7 @@
 package packageloader
 
-func Contains(list []string, element string) bool {
+// Contains reports whether list holds element.
+func Contains[Element comparable](list []Element, element Element) bool {
 	for _, elem := range list {
 		if elem == element {
 			return true
@@ -9,9 +10,9 @@ func Contains(list []string, element string) bool {
 	return false
 }
 
-// Removes Duplicates from list
-func DuplicatesRemove(list []string) []string {
-	var newList []string
+// DuplicatesRemove returns list without its repeated elements, in order.
+func DuplicatesRemove[Element comparable](list []Element) []Element {
+	var newList []Element
 	for _, elem := range list {
 		if !Contains(newList, elem) {
 			newList = append(newList, elem)

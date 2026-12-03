@@ -39,12 +39,12 @@ func textFormDecode(block []byte) ([]textsections.TextSection, error) {
 	return textsections.TextSectionsRead(text)
 }
 
-// textFormSection returns the section named name, with each entry split into
+// textFormSection returns the section named sectionName, with each entry split into
 // the number of columns of its header. The last column takes the rest.
-func textFormSection(sections []textsections.TextSection, name textsections.TextSectionHeaderName) ([][]string, error) {
-	section, found := textsections.TextSectionFind(sections, name)
+func textFormSection(sections []textsections.TextSection, sectionName textsections.TextSectionHeaderName) ([][]string, error) {
+	section, found := textsections.TextSectionFind(sections, sectionName)
 	if !found {
-		return nil, fmt.Errorf("no [%s] section", name)
+		return nil, fmt.Errorf("no [%s] section", sectionName)
 	}
 	columns := len(section.TextSectionColumns)
 	rows := make([][]string, 0, len(section.TextSectionEntries))
@@ -69,11 +69,11 @@ func textFormEntries(rows ...[]string) []textsections.TextSectionEntry {
 
 // textFormUnquote returns the Go quoted string text, as strconv.Quote wrote it.
 func textFormUnquote(text string) (string, error) {
-	value, err := strconv.Unquote(text)
+	unquoted, err := strconv.Unquote(text)
 	if err != nil {
 		return "", fmt.Errorf("not a quoted string: %q", text)
 	}
-	return value, nil
+	return unquoted, nil
 }
 
 // textFormText returns the text form in an LZ4 block textFormEncode wrote.

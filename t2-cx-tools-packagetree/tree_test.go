@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
+	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
 )
 
@@ -26,8 +27,8 @@ func TestTree(t *testing.T) {
 }
 
 func TestAddDependenciesCycle(t *testing.T) {
-	importMap := map[string][]string{"a": {"b"}, "b": {"a"}}
-	got := DependenciesRecursiveAdd(importMap, []string{"a"}, 0, map[int]bool{})
+	importMap := map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText{"a": {"b"}, "b": {"a"}}
+	got := DependenciesRecursiveAdd(importMap, []syspackages.PackageImportPathText{"a"}, 0, map[int]bool{})
 	want := "`--a\n   `--b\n      `--a (import cycle)\n"
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)
