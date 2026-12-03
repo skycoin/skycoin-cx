@@ -423,6 +423,3 @@ t6-cx-library-graphics/op_opengl.go|constant||R
 t0-cx-tools-names/golang.go|method|GoCollector|FuncDeclNames
 t0-cx-tools-names/golang.go|method|GoCollector|GenDeclNames
 
-# t7-cx-command-mobile/file_mobile.go is package cxcore under the os and mobile
-# build tags, a gomobile asset helper that is not built with the command.
-t7-cx-command-mobile|directory||t7-cx-command-mobile
