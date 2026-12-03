@@ -11,9 +11,11 @@
 # The manager is the object model term of docs/ObjectModel.md, and the
 # generated <obj>_mng.go files name their receiver manager.
 # The data segment is the memory segment that mem("data") selects in CX,
-# beside the stack and the heap.
+# beside the stack and the heap. ir.Image keeps the word for that segment,
+# as the vm and the lowering do, so one concept has one word (rule R3).
 # The sys/cxir functions that read and write the data segment of an image,
-# named in the proposal of decision D153.
+# named in the proposal of decision D153. The ir opcode constants of these
+# functions spell the names sys/cxir looks the opcodes up by.
 # CONST_<library>_<NAME> is the index of the CX constant <library>.<NAME>
 # and is spelled as the constant.
 # CXTypeSignature_Array and CXTypeSignature_Struct are object model types,
@@ -55,72 +57,6 @@ t1-cx-core-opcodetable/opcodes.go|constant||OpcodeCxirCxProgramImageDataStartGet
 t1-cx-core-opcodetable/opcodes.go|constant||OpcodeCxirCxProgramImageDataWrite
 t1-cx-library-networkbatch/netbatch.go|enum_value||NetTriggerData
 t1-cx-runtime-sandbox/root_tinygo.go|method|Root|Name
-t2-cx-core-opcodegen/dispatch.go|loop_variable|generated.dispatchFiles|name
-t2-cx-core-opcodegen/dispatch.go|loop_variable|generated.dispatchGroupFile|name
-t2-cx-core-opcodegen/libraries.go|local_variable|librariesGenerated.dispatchFiles|name
-t2-cx-core-opcodegen/llvm.go|field|llvmRow|result
-t2-cx-core-opcodegen/llvm.go|local_variable|llvmRows|result
-t2-cx-core-opcodegen/main.go|local_variable|generated.parametersParse|name
-t2-cx-core-opcodegen/main.go|loop_variable|generated.signaturesFile|name
-t2-cx-core-opcodegen/main.go|parameter|generated.structIndex|name
-t2-cx-library-cxshell/backing.go|local_variable|fileSystemBacking.DirectoryEntriesRead|result
-t2-cx-library-cxshell/backing.go|parameter|fileSystemBacking.DirectoryEntriesRead|name
-t2-cx-library-cxshell/backing.go|parameter|fileSystemBacking.DirectoryTreeCreate|name
-t2-cx-library-cxshell/backing.go|parameter|fileSystemBacking.DirectoryTreeRemove|name
-t2-cx-library-cxshell/backing.go|parameter|fileSystemBacking.FileOpen|name
-t2-cx-library-cxshell/backing.go|parameter|fileSystemBacking.FileRemove|name
-t2-cx-library-cxshell/backing.go|parameter|fileSystemBackingPath|name
-t2-cx-library-cxshell/shell.go|local_variable|run.runScriptRefusal|name
-t2-cx-library-cxshell/shell.go|parameter|CommandNames|name
-t2-cx-library-cxshell/shell.go|parameter|refusedCall|message
-t2-cx-library-reflecttable/builder.go|local_variable|Builder.BuilderEncode|nameBytes
-t2-cx-library-reflecttable/builder.go|loop_variable|Builder.BuilderEncode|value
-t2-cx-library-reflecttable/compiler.go|parameter|nameMapped|name
-t2-cx-library-reflecttable/meta.go|local_variable|FunctionDefinitionBegin|name
-t2-cx-library-reflecttable/meta.go|local_variable|PackageDefinitionBegin|name
-t2-cx-library-reflecttable/meta.go|local_variable|StructDefinitionBegin|name
-t2-cx-library-reflecttable/meta.go|local_variable|StructDefinitionFieldAppend|name
-t2-cx-library-reflecttable/meta.go|local_variable|StructDefinitionMethodAppend|name
-t2-cx-library-reflecttable/meta.go|loop_variable|typeAdd|value
-t2-cx-library-reflecttable/meta.go|parameter|memberNameIndex|name
-t2-cx-library-reflecttable/meta.go|parameter|recordWrite|value
-t2-cx-library-reflecttable/meta.go|parameter|structMemberNamed|name
-t2-cx-library-reflecttable/meta.go|parameter|typeNameIndex|name
-t2-cx-library-reflecttable/meta.go|parameter|wordWrite|value
-t2-cx-library-reflecttable/reflecttable.go|local_variable|FunctionNameGet|name
-t2-cx-library-reflecttable/reflecttable.go|local_variable|StructFieldNameGet|name
-t2-cx-library-reflecttable/reflecttable.go|local_variable|StructMethodNameGet|name
-t2-cx-library-reflecttable/reflecttable.go|local_variable|TypeNameGet|name
-t2-cx-library-reflecttable/reflecttable.go|local_variable|typeWordOrMinus|value
-t2-cx-library-reflecttable/reflecttable.go|parameter|NameTextRead|name
-t2-cx-library-reflecttable/reflecttable.go|parameter|StructFieldOrdinalByNameGet|name
-t2-cx-library-reflecttable/reflecttable.go|parameter|StructFieldValueRead|value
-t2-cx-library-reflecttable/reflecttable.go|parameter|StructFieldValueWrite|value
-t2-cx-library-reflecttable/serialize.go|local_variable|typeNamed|name
-t2-cx-library-reflecttable/serialize.go|parameter|serializeWalk.serializeRun|value
-t2-cx-library-reflecttable/serialize.go|parameter|serializeWalk.serializeSlice|value
-t2-cx-library-reflecttable/serialize.go|parameter|serializeWalk.serializeString|value
-t2-cx-library-reflecttable/serialize.go|parameter|serializeWalk.serializeValue|value
-t2-cx-library-reflecttable/serialize.go|parameter|ValueDecode|value
-t2-cx-library-reflecttable/serialize.go|parameter|ValueEncode|value
-t2-cx-runtime-fileprovider/provider.go|parameter|fileSystemProviderFail|result
-t2-cx-runtime-fileprovider/provider.go|parameter|FileSystemProvider.fileOpen|result
-t2-cx-runtime-fileprovider/provider.go|parameter|FileSystemProvider.fileRead|result
-t2-cx-runtime-fileprovider/provider.go|parameter|FileSystemProvider.fileReadWhole|result
-t2-cx-runtime-fileprovider/provider.go|parameter|FileSystemProvider.pathCommand|result
-t2-cx-runtime-fileprovider/provider.go|parameter|FileSystemProvider.path|result
-t2-cx-runtime-fileprovider/provider.go|parameter|FileSystemProvider.ProviderCommandRun|result
-t2-cx-runtime-gc/gc.go|local_variable|gcCollection.gcFrameAddress|object
-t2-cx-runtime-gc/gc.go|local_variable|gcCollection.gcMarkQueuesDrain|object
-t2-cx-runtime-gc/gc.go|local_variable|gcCollection.gcMarkReference|object
-t2-cx-runtime-gc/gc.go|local_variable|gcCollection.gcSlotsUpdate|object
-t2-cx-runtime-gc/gc.go|local_variable|gcCollection.gcVisit|object
-t2-cx-runtime-gc/gc.go|loop_variable|GarbageCollectorCollect|object
-t2-cx-runtime-gc/gc.go|loop_variable|gcCollection.gcMarkDrain|object
-t2-cx-runtime-ir/ir_file.go|loop_variable|imageFileWriter.imageWriteHead|value
-t2-cx-runtime-ir/ir_file.go|parameter|imageFileWriter.uint16Write|value
-t2-cx-runtime-ir/ir_file.go|parameter|imageFileWriter.uint32Write|value
-t2-cx-runtime-ir/ir_file.go|parameter|imageFileWriter.uint64Write|value
 t2-cx-runtime-ir/ir.go|enum_value||OpcodeCompilerCxCompilerErrorMessageRead
 t2-cx-runtime-ir/ir.go|enum_value||OpcodeCxirCxProgramImageDataRead
 t2-cx-runtime-ir/ir.go|enum_value||OpcodeCxirCxProgramImageDataStartGet
@@ -128,14 +64,6 @@ t2-cx-runtime-ir/ir.go|enum_value||OpcodeCxirCxProgramImageDataWrite
 t2-cx-runtime-ir/ir.go|field|Image|ImageData
 t2-cx-runtime-ir/ir.go|field|Image|ImageDataStart
 t2-cx-runtime-ir/ir.go|function||ImageDataEnd
-t2-cx-runtime-ir/ir_store.go|loop_variable|ImageStore.namesWrite|name
-t2-cx-runtime-ir/ir_store.go|loop_variable|ImageStoreNew|name
-t2-cx-runtime-ir/ir_store.go|method|ImageStore|nameBytes
-t2-cx-runtime-ir/ir_store.go|parameter|ImageStore.ImageStoreFunctionAppend|name
-t2-cx-runtime-ir/ir_store.go|parameter|ImageStore.ImageStoreOpcodeByNameGet|name
-t2-cx-runtime-ir/ir_store.go|parameter|ImageStore.ImageStoreStringPoolTextRead|name
-t2-cx-runtime-ir/ir_store.go|parameter|ImageStore.nameBytes|name
-t2-cx-tools-packageencoder/encoder.go|parameter|checkPathElement|name
 t3-cx-compiler-llvm/address.go|local_variable|emitter.globalsDefine|value
 t3-cx-compiler-llvm/debug.go|local_variable|debugMetadata.file|name
 t3-cx-compiler-llvm/debug.go|local_variable|emitter.debugLocals|name
