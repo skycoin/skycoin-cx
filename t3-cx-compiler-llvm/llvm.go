@@ -837,7 +837,7 @@ func (e *emitter) vmAddress(in *ir.Instr, which int) string {
 // ir.LineAt gives them.
 func (e *emitter) where(pc uint32) (string, uint32) {
 	if line, found := ir.LineAt(e.image, e.function, pc); found {
-		return e.image.ImageFileNames[line.LineFile], line.LineNumber
+		return string(e.image.ImageFileNames[line.LineFile]), line.LineNumber
 	}
 	return "", 0
 }

@@ -37,16 +37,16 @@ func TestOpcodeNameTable(t *testing.T) {
 		t.Fatalf("ir.go has %d opcode constants, OpcodeCount is %d", len(names)-1, OpcodeCount)
 	}
 	for op, name := range OpcodeNameTable {
-		if want := strings.TrimPrefix(names[op], "Opcode"); name != want {
+		if want := OpcodeName(strings.TrimPrefix(names[op], "Opcode")); name != want {
 			t.Errorf("OpcodeNameTable[%d] is %q, ir.go names it %q", op, name, want)
 		}
 	}
 }
 
-// TestImageFileMagicBytes keeps the bytes the run path writes equal to
-// ImageFileMagic.
+// TestImageFileMagicBytes keeps the magic of the image file format, see
+// docs/Microcontrollers.md.
 func TestImageFileMagicBytes(t *testing.T) {
-	if string(imageFileMagicBytes[:]) != ImageFileMagic {
-		t.Errorf("imageFileMagicBytes is %q, ImageFileMagic %q", imageFileMagicBytes[:], ImageFileMagic)
+	if string(imageFileMagicBytes[:]) != "CXIMAGE\x00" {
+		t.Errorf("imageFileMagicBytes is %q, want CXIMAGE and a zero byte", imageFileMagicBytes[:])
 	}
 }

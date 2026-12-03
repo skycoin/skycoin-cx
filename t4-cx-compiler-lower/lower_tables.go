@@ -101,7 +101,7 @@ func (s *state) localNameText(text string) uint32 {
 		return index
 	}
 	index := uint32(len(s.stateImage.ImageLocalNames))
-	s.stateImage.ImageLocalNames = append(s.stateImage.ImageLocalNames, text)
+	s.stateImage.ImageLocalNames = append(s.stateImage.ImageLocalNames, ir.ImageNameText(text))
 	s.stateLocalNames[text] = index
 	return index
 }

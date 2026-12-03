@@ -36,7 +36,7 @@ func coreImageRun() int32 {
 	}
 	image, fileProblem := ir.ImageFileDecode(file)
 	if fileProblem != ir.ImageFileProblemNone {
-		coreImageWrite(os.Stderr, "cx-core-image: "+ir.ImageFileProblemMessages[fileProblem]+"\n")
+		coreImageWrite(os.Stderr, "cx-core-image: "+string(ir.ImageFileProblemMessages[fileProblem])+"\n")
 		return valuetypes.CXCompilationError
 	}
 	checkProblem := ir.ImageCheck(&image, make([]uint64, ir.ImageCheckLabelWords(&image)))
@@ -44,7 +44,7 @@ func coreImageRun() int32 {
 		checkProblem = ir.ImageCheckNames(&image)
 	}
 	if checkProblem != ir.ImageCheckProblemNone {
-		coreImageWrite(os.Stderr, "cx-core-image: "+ir.ImageCheckProblemMessages[checkProblem]+"\n")
+		coreImageWrite(os.Stderr, "cx-core-image: "+string(ir.ImageCheckProblemMessages[checkProblem])+"\n")
 		return valuetypes.CXCompilationError
 	}
 	terminal.ArgsSet(args)
@@ -113,7 +113,7 @@ func coreImageStopLine(machine *vm.Machine) (string, string) {
 	if !found {
 		return "", "0"
 	}
-	return image.ImageFileNames[line.LineFile], strconv.FormatUint(uint64(line.LineNumber), 10)
+	return string(image.ImageFileNames[line.LineFile]), strconv.FormatUint(uint64(line.LineNumber), 10)
 }
 
 // coreImageTestFailurePrint prints a failed test as

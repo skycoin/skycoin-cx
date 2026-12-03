@@ -23,7 +23,7 @@ func printerVmStopLine(machine *vm.Machine) (string, int) {
 	if !found {
 		return "", 0
 	}
-	return image.ImageFileNames[line.LineFile], int(line.LineNumber)
+	return string(image.ImageFileNames[line.LineFile]), int(line.LineNumber)
 }
 
 // VmTestFailurePrint prints a failed test as assert in t4-cx-runtime-opcodes

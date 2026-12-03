@@ -41,7 +41,7 @@ func (d *debugMetadata) file(image *ir.Image, index uint32) int {
 	}
 	name := ""
 	if index < uint32(len(image.ImageFileNames)) {
-		name = image.ImageFileNames[index]
+		name = string(image.ImageFileNames[index])
 	}
 	id := d.add(fmt.Sprintf("!DIFile(filename: %s, directory: \"\")", debugString(name)))
 	d.debugFiles[index] = id
@@ -107,7 +107,7 @@ func (e *emitter) debugFunction(id uint32, fn *ir.Func) string {
 	}
 	fileId := d.file(e.image, file)
 	d.debugSubprogram = d.add(fmt.Sprintf("distinct !DISubprogram(name: %s, scope: !%d, file: !%d, line: %d, type: !%d, scopeLine: %d, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !%d)",
-		debugString(e.image.ImageFuncNames[id]), fileId, fileId, line, d.debugRoutine, line, d.debugUnit))
+		debugString(string(e.image.ImageFuncNames[id])), fileId, fileId, line, d.debugRoutine, line, d.debugUnit))
 	d.debugCurrent = d.location(line)
 	return fmt.Sprintf(" !dbg !%d", d.debugSubprogram)
 }
@@ -134,12 +134,12 @@ func (e *emitter) debugLocals(fn *ir.Func) {
 		file = e.image.ImageLines[fn.FuncLineFirst].LineFile
 	}
 	for _, local := range locals {
-		name := e.image.ImageLocalNames[local.LocalName]
+		name := string(e.image.ImageLocalNames[local.LocalName])
 		i := find(e.frame, local.LocalOffset)
 		if name == "" || i < 0 || e.frame[i].regionShadow {
 			continue
 		}
-		typeId := d.typeOf(local.LocalType, e.image.ImageLocalNames[local.LocalTypeName], local.LocalSize)
+		typeId := d.typeOf(local.LocalType, string(e.image.ImageLocalNames[local.LocalTypeName]), local.LocalSize)
 		variable := d.add(fmt.Sprintf("!DILocalVariable(name: %s, scope: !%d, file: !%d, type: !%d)", debugString(name), d.debugSubprogram, d.file(e.image, file), typeId))
 		expression := "!DIExpression()"
 		if offset := local.LocalOffset - e.frame[i].regionStart; offset > 0 {

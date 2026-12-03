@@ -25,7 +25,7 @@ func vmTestImage(funcs ...ir.Func) *ir.Image {
 	valuetypes.ObjectSizeWrite(str, 0, valuetypes.ObjectHeaderSize+3)
 	copy(str[valuetypes.ObjectHeaderSize:], "msg")
 	data = append(data, str...)
-	names := make([]string, len(funcs))
+	names := make([]ir.ImageNameText, len(funcs))
 	return &ir.Image{
 		ImageFuncs:     funcs,
 		ImageData:      data,
@@ -273,7 +273,7 @@ func vmTestStrImage(text string, code []ir.Instr) *ir.Image {
 		ImageDataStart: 16,
 		ImageStackSize: 16,
 		ImageEntryInit: ir.ImageFuncNone,
-		ImageFuncNames: []string{"main"},
+		ImageFuncNames: []ir.ImageNameText{"main"},
 	}
 }
 

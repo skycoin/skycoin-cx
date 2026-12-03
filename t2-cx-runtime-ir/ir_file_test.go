@@ -29,10 +29,10 @@ func irFileTestImage() Image {
 		ImageEntryInit:   ImageFuncNone,
 		ImageEntryMain:   1,
 		ImageLines:       []Line{{LinePc: 0, LineFile: 0, LineNumber: 3}},
-		ImageFileNames:   []string{"main.cx"},
-		ImageFuncNames:   []string{"*init", "main"},
+		ImageFileNames:   []ImageNameText{"main.cx"},
+		ImageFuncNames:   []ImageNameText{"*init", "main"},
 		ImageLocals:      []Local{{LocalOffset: 0, LocalSize: 4, LocalName: 0, LocalTypeName: 1, LocalType: valuetypes.I32}, {LocalOffset: 4, LocalSize: 8, LocalType: valuetypes.UNDEFINED}},
-		ImageLocalNames:  []string{"x", "i32", ""},
+		ImageLocalNames:  []ImageNameText{"x", "i32", ""},
 		ImageReadOnly:    []Span{{SpanStart: 4096, SpanEnd: 4098}},
 		ImageOutputMode:  output.ModeThread,
 	}
@@ -57,7 +57,7 @@ func TestImageFileRefusals(t *testing.T) {
 	if _, problem := ImageFileDecode([]byte("not an image")); problem != ImageFileProblemMagic {
 		t.Errorf("other bytes: problem %d, want magic", problem)
 	}
-	for size := len(ImageFileMagic); size < len(file); size++ {
+	for size := len(imageFileMagicBytes); size < len(file); size++ {
 		if _, problem := ImageFileDecode(file[:size]); problem != ImageFileProblemTruncated {
 			t.Fatalf("file cut to %d of %d bytes: problem %d, want truncated", size, len(file), problem)
 		}
@@ -66,7 +66,7 @@ func TestImageFileRefusals(t *testing.T) {
 		t.Errorf("a byte after the end: problem %d, want truncated", problem)
 	}
 	other := append([]byte{}, file...)
-	other[len(ImageFileMagic)+4]++
+	other[len(imageFileMagicBytes)+4]++
 	if _, problem := ImageFileDecode(other); problem != ImageFileProblemVersion {
 		t.Errorf("another opcode count: problem %d, want version", problem)
 	}
@@ -75,7 +75,7 @@ func TestImageFileRefusals(t *testing.T) {
 // imageFileEncodeAppend is the encoder ImageFileEncode replaced, kept as the
 // oracle of ImageFileEncodeInto.
 func imageFileEncodeAppend(image *Image) []byte {
-	file := []byte(ImageFileMagic)
+	file := append([]byte(nil), imageFileMagicBytes[:]...)
 	file = binary.LittleEndian.AppendUint32(file, ImageFileVersion)
 	file = binary.LittleEndian.AppendUint32(file, uint32(OpcodeCount))
 	file = binary.LittleEndian.AppendUint32(file, InstrSize)
@@ -148,7 +148,7 @@ func imageFileBytesAppend(file []byte, bytes []byte) []byte {
 	return append(file, bytes...)
 }
 
-func imageFileStringsAppend(file []byte, strs []string) []byte {
+func imageFileStringsAppend(file []byte, strs []ImageNameText) []byte {
 	file = binary.LittleEndian.AppendUint32(file, uint32(len(strs)))
 	for _, str := range strs {
 		file = binary.LittleEndian.AppendUint32(file, uint32(len(str)))

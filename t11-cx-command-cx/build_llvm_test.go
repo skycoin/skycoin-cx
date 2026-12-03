@@ -175,7 +175,7 @@ func llvmTestImage(readOnly bool) *ir.Image {
 		code = append(code, ir.Instr{InstrOpcode: ir.OpcodeReturn})
 		id := uint32(len(image.ImageFuncs))
 		image.ImageFuncs = append(image.ImageFuncs, ir.Func{FuncCode: code})
-		image.ImageFuncNames = append(image.ImageFuncNames, strings.ReplaceAll(fact.OpcodeFactName, ".", "_"))
+		image.ImageFuncNames = append(image.ImageFuncNames, ir.ImageNameText(strings.ReplaceAll(fact.OpcodeFactName, ".", "_")))
 		mainCode = append(mainCode, ir.Instr{InstrOpcode: ir.OpcodeCallFrame}, ir.Instr{InstrOpcode: ir.OpcodeCall, InstrM: id})
 	}
 	mainCode = append(mainCode, ir.Instr{InstrOpcode: ir.OpcodeReturn})

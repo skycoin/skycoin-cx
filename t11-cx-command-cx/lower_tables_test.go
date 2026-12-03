@@ -38,13 +38,13 @@ func main() {
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
-	locals := func(name string) map[string]ir.Local {
+	locals := func(name ir.ImageNameText) map[ir.ImageNameText]ir.Local {
 		for id, funcName := range image.ImageFuncNames {
 			if funcName != name {
 				continue
 			}
 			fn := &image.ImageFuncs[id]
-			byName := map[string]ir.Local{}
+			byName := map[ir.ImageNameText]ir.Local{}
 			previous := uint32(0)
 			for _, local := range image.ImageLocals[fn.FuncLocalFirst : fn.FuncLocalFirst+fn.FuncLocalCount] {
 				if local.LocalOffset < previous {
@@ -61,7 +61,7 @@ func main() {
 		t.Fatalf("no function %s", name)
 		return nil
 	}
-	check := func(function, name string, size uint32, code valuetypes.Code, typeName string) {
+	check := func(function, name ir.ImageNameText, size uint32, code valuetypes.Code, typeName ir.ImageNameText) {
 		local, found := locals(function)[name]
 		switch {
 		case !found:

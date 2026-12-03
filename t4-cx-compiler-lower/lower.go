@@ -232,7 +232,7 @@ func programLower(prgrm *ast.CXProgram, heapSize uint32) (ir.Image, []Failure, i
 	}
 	functions := prgrm.CXProgramFunctionSlotCount()
 	image.ImageFuncs = make([]ir.Func, functions)
-	image.ImageFuncNames = make([]string, functions)
+	image.ImageFuncNames = make([]ir.ImageNameText, functions)
 	image.ImageEntryInit = ir.ImageFuncNone
 	image.ImageEntryMain = ir.ImageFuncNone
 
@@ -258,7 +258,7 @@ func programLower(prgrm *ast.CXProgram, heapSize uint32) (ir.Image, []Failure, i
 		if fn == nil {
 			continue
 		}
-		image.ImageFuncNames[functionIndex] = prgrm.CXProgramNameText(fn.Name)
+		image.ImageFuncNames[functionIndex] = ir.ImageNameText(prgrm.CXProgramNameText(fn.Name))
 		if fn.BuiltIn() {
 			continue
 		}
@@ -1249,7 +1249,7 @@ func (s *state) file(file ast.SourceFileGid) uint32 {
 		return index
 	}
 	index := uint32(len(s.stateImage.ImageFileNames))
-	s.stateImage.ImageFileNames = append(s.stateImage.ImageFileNames, s.stateProgram.CXProgramSourceFileText(file))
+	s.stateImage.ImageFileNames = append(s.stateImage.ImageFileNames, ir.ImageNameText(s.stateProgram.CXProgramSourceFileText(file)))
 	s.stateFiles[file] = index
 	return index
 }
