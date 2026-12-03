@@ -12,8 +12,8 @@ import (
 // slice []i32 and a pointer *i32, with the handles of each.
 func serializeTestTable() (table []byte, record int64, slice int64, pointer int64) {
 	var builder Builder
-	scalar := func(name string, size int32) int32 {
-		return builder.BuilderTypeAdd(Type{TypeKind: KindScalar, TypeSize: size, TypeAlignment: size, TypeName: builder.BuilderTypeNames.NamePoolIntern(name), TypeElement: -1, TypeLength: -1, TypeFunction: -1})
+	scalar := func(typeName CXReflectionName, size int32) int32 {
+		return builder.BuilderTypeAdd(Type{TypeKind: KindScalar, TypeSize: size, TypeAlignment: size, TypeName: builder.BuilderTypeNames.NamePoolIntern(typeName), TypeElement: -1, TypeLength: -1, TypeFunction: -1})
 	}
 	i32, boolean, str := scalar("i32", 4), scalar("bool", 1), scalar("str", int32(valuetypes.PointerSize))
 	recordIndex := builder.BuilderTypeAdd(Type{TypeKind: KindStruct, TypeSize: 5 + int32(valuetypes.PointerSize), TypeAlignment: 4, TypeName: builder.BuilderTypeNames.NamePoolIntern("Record"), TypeElement: -1, TypeLength: -1, TypeFunction: -1,

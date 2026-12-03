@@ -189,7 +189,7 @@ func (rb *reflectTableBuilder) scalarType(typ valuetypes.Code) int32 {
 	}
 	name := int32(-1)
 	if typ > valuetypes.UNUSED && typ < valuetypes.COUNT {
-		name = rb.builder.BuilderTypeNames.NamePoolIntern(string(typ.TypeName()))
+		name = rb.builder.BuilderTypeNames.NamePoolIntern(reflecttable.CXReflectionName(typ.TypeName()))
 	}
 	index := rb.builder.BuilderTypeAdd(reflecttable.Type{
 		TypeKind: kind, TypeSize: size, TypeAlignment: max(size, 1), TypeName: name,
@@ -228,7 +228,7 @@ func (rb *reflectTableBuilder) structType(strct *CXStruct) int32 {
 	prgrm := rb.program
 	index := rb.builder.BuilderTypeAdd(reflecttable.Type{
 		TypeKind: reflecttable.KindStruct, TypeSize: int32(strct.StructSizeGet(prgrm)), TypeAlignment: 1,
-		TypeName:    rb.builder.BuilderTypeNames.NamePoolIntern(prgrm.CXProgramNameText(strct.Name)),
+		TypeName:    rb.builder.BuilderTypeNames.NamePoolIntern(reflecttable.CXReflectionName(prgrm.CXProgramNameText(strct.Name))),
 		TypeElement: -1, TypeLength: -1, TypeFunction: -1,
 	})
 	rb.structs[strct] = index
@@ -240,7 +240,7 @@ func (rb *reflectTableBuilder) structType(strct *CXStruct) int32 {
 		fieldType := rb.declarationType(specs, typ, fieldStruct, lengths)
 		alignment = max(alignment, rb.builder.BuilderTypes[fieldType].TypeAlignment)
 		fields[ordinal] = reflecttable.Field{
-			FieldName:   rb.builder.BuilderMemberNames.NamePoolIntern(prgrm.CXProgramNameText(signature.Name)),
+			FieldName:   rb.builder.BuilderMemberNames.NamePoolIntern(reflecttable.CXReflectionName(prgrm.CXProgramNameText(signature.Name))),
 			FieldType:   fieldType,
 			FieldOffset: int32(StructFieldOffset(prgrm, strct, ordinal)),
 		}
@@ -261,7 +261,7 @@ func (rb *reflectTableBuilder) structMethods(strct *CXStruct) []reflecttable.Met
 		return nil
 	}
 	type namedMethod struct {
-		name     string
+		name     reflecttable.CXReflectionName
 		function *CXFunction
 	}
 	var named []namedMethod
@@ -270,7 +270,7 @@ func (rb *reflectTableBuilder) structMethods(strct *CXStruct) []reflecttable.Met
 			continue
 		}
 		if fn := prgrm.CxIrState.CxIrStateFunctionGetOrNil(gid); fn != nil {
-			named = append(named, namedMethod{prgrm.CXProgramNameText(key.CXPackageMethodKeyMethod), fn})
+			named = append(named, namedMethod{reflecttable.CXReflectionName(prgrm.CXProgramNameText(key.CXPackageMethodKeyMethod)), fn})
 		}
 	}
 	sort.Slice(named, func(i, j int) bool { return named[i].name < named[j].name })
@@ -292,7 +292,7 @@ func (rb *reflectTableBuilder) functionRecord(fn *CXFunction) int32 {
 	}
 	prgrm := rb.program
 	index := rb.builder.BuilderFunctionAdd(reflecttable.Function{
-		FunctionName: rb.builder.BuilderMemberNames.NamePoolIntern(prgrm.CXProgramNameText(fn.Name)),
+		FunctionName: rb.builder.BuilderMemberNames.NamePoolIntern(reflecttable.CXReflectionName(prgrm.CXProgramNameText(fn.Name))),
 	})
 	rb.functions[fn] = index
 	parameters := func(signatures []CXTypeSignatureIndex) []int32 {
