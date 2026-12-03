@@ -18,17 +18,73 @@ import (
 	"strings"
 )
 
+// NameRepositoryName is the directory name of a scanned repository.
+type NameRepositoryName string
+
+// NameLanguageName is the language a name is declared in.
+type NameLanguageName string
+
+// The languages of the scanned files.
+const (
+	NameLanguageGo NameLanguageName = "go"
+	NameLanguageCX NameLanguageName = "cx"
+)
+
+// NamePackageName is the Go package clause or the CX package of a name.
+type NamePackageName string
+
+// NameDirectoryName is the top level directory of a Go package, such as
+// t0-cx-tools-names.
+type NameDirectoryName string
+
+// NameFilePathText is the slash separated path of a file from the root of
+// its repository.
+type NameFilePathText string
+
+// NameDeclaredIdentifier is a declared name as written in the source.
+type NameDeclaredIdentifier string
+
+// NameKindName is what a declaration declares, such as function or
+// local_variable, the kind column of the CSV.
+type NameKindName string
+
+// NameParentText is the declaration a name belongs to, such as a type, a
+// function or Type.Method, empty at package level.
+type NameParentText string
+
+// NameWordText is one lower case word of a name.
+type NameWordText string
+
+// NameFindingText says why a name breaks the Naming rules.
+type NameFindingText string
+
+// NameCheckKeyText is the allowlist key of a finding,
+// file|kind|parent|name.
+type NameCheckKeyText string
+
+// NameCheckReportLineText is a key with its finding, as the check prints it.
+type NameCheckReportLineText string
+
+// NameRowFlagText is a bool as the CSV spells it.
+type NameRowFlagText string
+
+// The spellings of a bool in the CSV.
+const (
+	NameRowFlagYes NameRowFlagText = "yes"
+	NameRowFlagNo  NameRowFlagText = "no"
+)
+
 // NameRow is one declared name and where it is declared.
 type NameRow struct {
-	Repository   string
-	Language     string
-	Package      string
-	File         string
+	Repository   NameRepositoryName
+	Language     NameLanguageName
+	Package      NamePackageName
+	File         NameFilePathText
 	Line         int
 	Column       int
-	DeclaredName string
-	Kind         string
-	Parent       string
+	DeclaredName NameDeclaredIdentifier
+	Kind         NameKindName
+	Parent       NameParentText
 	Exported     bool
 	TestFile     bool
 }
@@ -80,8 +136,8 @@ func RepositoryNames(repositoryPath string) ([]NameRow, error) {
 	if err != nil {
 		return nil, err
 	}
-	repository := filepath.Base(absolutePath)
-	goFiles := map[string][]string{}
+	repository := NameRepositoryName(filepath.Base(absolutePath))
+	goFiles := map[string][]NameFilePathText{}
 	var rows []NameRow
 	err = filepath.WalkDir(absolutePath, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {
@@ -102,13 +158,13 @@ func RepositoryNames(repositoryPath string) ([]NameRow, error) {
 		switch filepath.Ext(base) {
 		case ".go":
 			directory := filepath.Dir(relativePath)
-			goFiles[directory] = append(goFiles[directory], relativePath)
+			goFiles[directory] = append(goFiles[directory], NameFilePathText(relativePath))
 		case ".cx":
 			source, err := os.ReadFile(path)
 			if err != nil {
 				return err
 			}
-			rows = append(rows, CXFileNames(repository, relativePath, source)...)
+			rows = append(rows, CXFileNames(repository, NameFilePathText(relativePath), source)...)
 		}
 		return nil
 	})
@@ -162,7 +218,7 @@ func NameRowsWrite(output io.Writer, rows []NameRow) error {
 		return err
 	}
 	for _, row := range rows {
-		record := []string{row.Repository, row.Language, row.Package, row.File, strconv.Itoa(row.Line), strconv.Itoa(row.Column), row.DeclaredName, row.Kind, row.Parent, YesNo(row.Exported), YesNo(row.TestFile)}
+		record := []string{string(row.Repository), string(row.Language), string(row.Package), string(row.File), strconv.Itoa(row.Line), strconv.Itoa(row.Column), string(row.DeclaredName), string(row.Kind), string(row.Parent), string(YesNo(row.Exported)), string(YesNo(row.TestFile))}
 		if err := writer.Write(record); err != nil {
 			return err
 		}
@@ -172,9 +228,9 @@ func NameRowsWrite(output io.Writer, rows []NameRow) error {
 }
 
 // YesNo spells a bool as the CSV does.
-func YesNo(condition bool) string {
+func YesNo(condition bool) NameRowFlagText {
 	if condition {
-		return "yes"
+		return NameRowFlagYes
 	}
-	return "no"
+	return NameRowFlagNo
 }

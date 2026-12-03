@@ -5,8 +5,17 @@ import (
 	"testing"
 )
 
+// textJoin joins texts of a defined string type with separator.
+func textJoin[Text ~string](texts []Text, separator string) string {
+	parts := make([]string, len(texts))
+	for index, text := range texts {
+		parts[index] = string(text)
+	}
+	return strings.Join(parts, separator)
+}
+
 func TestNameWords(test *testing.T) {
-	cases := map[string]string{
+	cases := map[NameDeclaredIdentifier]string{
 		"CXFunctionMng":      "cx function mng",
 		"outputSliceData":    "output slice data",
 		"Set_i8":             "set i8",
@@ -19,14 +28,14 @@ func TestNameWords(test *testing.T) {
 		"Is":                 "is",
 	}
 	for name, want := range cases {
-		if got := strings.Join(NameWords(name), " "); got != want {
+		if got := textJoin(NameWords(name), " "); got != want {
 			test.Errorf("NameWords(%q) = %q, want %q", name, got, want)
 		}
 	}
 }
 
 func TestNameFinding(test *testing.T) {
-	cases := map[string]string{
+	cases := map[NameDeclaredIdentifier]NameFindingText{
 		"outputSliceData": "vague word data",
 		"IsTypeStruct":    "is/has prefix",
 		"hasSlash":        "is/has prefix",
@@ -50,12 +59,12 @@ func TestNameCheckCompare(test *testing.T) {
 		{Language: "go", File: "a/a_test.go", Kind: "local_variable", Parent: "TestRun", DeclaredName: "tmp", TestFile: true},
 		{Language: "cx", File: "a/a.cx", Kind: "local_variable", Parent: "main", DeclaredName: "data"},
 	}
-	allowed := map[string]bool{"a/a.go|function||IsOpen": true, "a/a.go|function||isGone": true}
+	allowed := map[NameCheckKeyText]bool{"a/a.go|function||IsOpen": true, "a/a.go|function||isGone": true}
 	added, fixed := NameCheckCompare(NameCheckFindings(rows), allowed)
-	if strings.Join(added, ";") != "a/a.go|local_variable|Run|data  (vague word data)" {
+	if textJoin(added, ";") != "a/a.go|local_variable|Run|data  (vague word data)" {
 		test.Errorf("added = %q", added)
 	}
-	if strings.Join(fixed, ";") != "a/a.go|function||isGone" {
+	if textJoin(fixed, ";") != "a/a.go|function||isGone" {
 		test.Errorf("fixed = %q", fixed)
 	}
 }
@@ -63,7 +72,7 @@ func TestNameCheckCompare(test *testing.T) {
 func TestNameFindingPackageLevel(test *testing.T) {
 	cases := []struct {
 		row  NameRow
-		want string
+		want NameFindingText
 	}{
 		{NameRow{Package: "gc", Kind: "struct", DeclaredName: "GCState", Exported: true}, "repeats the package name"},
 		{NameRow{Package: "ast", Kind: "method", Parent: "CXProgram", DeclaredName: "GetCXAtomicOp", Exported: true}, "verb first, the subject leads"},
@@ -83,7 +92,11 @@ func TestNameFindingPackageLevel(test *testing.T) {
 }
 
 func TestNameCheckDirectoryFinding(test *testing.T) {
-	cases := []struct{ directory, packageName, want string }{
+	cases := []struct {
+		directory   NameDirectoryName
+		packageName NamePackageName
+		want        NameFindingText
+	}{
 		{"t3-cx-runtime-vm", "vm", ""},
 		{"t11-cx-command-cx", "main", ""},
 		{"t3-ast", "ast", "directory not t<N>-cx-<layer>-<subject>"},
@@ -107,7 +120,7 @@ func TestNameCheckFindingsExternalTest(test *testing.T) {
 }
 
 func TestNameCheckUnqualifiedWord(test *testing.T) {
-	cases := map[string]string{
+	cases := map[NameDeclaredIdentifier]NameWordText{
 		"value":          "value",
 		"valueStr":       "value",
 		"Result":         "result",

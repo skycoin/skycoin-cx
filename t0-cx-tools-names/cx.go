@@ -19,16 +19,19 @@ const (
 	CXTokenSemicolon
 )
 
+// CXTokenText is the source text of one token.
+type CXTokenText string
+
 // CXToken is one token with its 1-based line and byte column.
 type CXToken struct {
 	Kind   CXTokenKind
-	Text   string
+	Text   CXTokenText
 	Line   int
 	Column int
 }
 
 // CXOperators lists the multi-byte operators, longest first.
-var CXOperators = []string{"...", "<<=", ">>=", "&^=", ":=", "==", "!=", "<=", ">=", "&&", "||", "++", "--", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<", ">>", "&^"}
+var CXOperators = []CXTokenText{"...", "<<=", ">>=", "&^=", ":=", "==", "!=", "<=", ">=", "&&", "||", "++", "--", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<", ">>", "&^"}
 
 // CXTokenize splits CX source into tokens. It never fails, so test inputs
 // with deliberate syntax errors still yield their names.
@@ -104,7 +107,7 @@ func CXTokenize(source []byte) []CXToken {
 			if position < len(source) && source[position] == current {
 				advance(1)
 			}
-			tokens = append(tokens, CXToken{Kind: CXTokenString, Text: string(source[start:position]), Line: startLine, Column: startColumn})
+			tokens = append(tokens, CXToken{Kind: CXTokenString, Text: CXTokenText(source[start:position]), Line: startLine, Column: startColumn})
 		case CXIdentByte(current) || current >= 0x80:
 			start, startColumn := position, column
 			kind := CXTokenIdent
@@ -114,11 +117,11 @@ func CXTokenize(source []byte) []CXToken {
 			for position < len(source) && (CXIdentByte(source[position]) || source[position] >= 0x80 || (kind == CXTokenNumber && source[position] == '.')) {
 				advance(1)
 			}
-			tokens = append(tokens, CXToken{Kind: kind, Text: string(source[start:position]), Line: line, Column: startColumn})
+			tokens = append(tokens, CXToken{Kind: kind, Text: CXTokenText(source[start:position]), Line: line, Column: startColumn})
 		default:
-			text := string(current)
+			text := CXTokenText(current)
 			for _, operator := range CXOperators {
-				if strings.HasPrefix(string(source[position:min(position+len(operator), len(source))]), operator) {
+				if strings.HasPrefix(string(source[position:min(position+len(operator), len(source))]), string(operator)) {
 					text = operator
 					break
 				}
@@ -148,29 +151,29 @@ func CXIdentByte(current byte) bool {
 type CXParser struct {
 	Tokens     []CXToken
 	Position   int
-	Repository string
-	File       string
-	Package    string
+	Repository NameRepositoryName
+	File       NameFilePathText
+	Package    NamePackageName
 	TestFile   bool
 	Rows       []NameRow
 }
 
 // CXFileNames returns the names declared in one CX file.
-func CXFileNames(repository, file string, source []byte) []NameRow {
+func CXFileNames(repository NameRepositoryName, file NameFilePathText, source []byte) []NameRow {
 	parser := &CXParser{Tokens: CXTokenize(source), Repository: repository, File: file, TestFile: CXTestFile(file)}
 	parser.FileParse()
 	return parser.Rows
 }
 
 // CXTestFile reports whether a CX file is a test program or a test fixture.
-func CXTestFile(file string) bool {
-	for _, segment := range strings.Split(path.Dir(file), "/") {
+func CXTestFile(file NameFilePathText) bool {
+	for _, segment := range strings.Split(path.Dir(string(file)), "/") {
 		switch segment {
 		case "tests", "test", "test_files", "test_folder", "test_tree", "test-workspace":
 			return true
 		}
 	}
-	base := path.Base(file)
+	base := path.Base(string(file))
 	return strings.HasPrefix(base, "test-") || strings.HasPrefix(base, "test_") || strings.HasSuffix(base, "_test.cx")
 }
 
@@ -192,11 +195,11 @@ func (p *CXParser) Next() CXToken {
 }
 
 // Add records a name at a token.
-func (p *CXParser) Add(token CXToken, kind, parent string, exported bool) {
+func (p *CXParser) Add(token CXToken, kind NameKindName, parent NameParentText, exported bool) {
 	if token.Text == "_" || token.Text == "" {
 		return
 	}
-	p.Rows = append(p.Rows, NameRow{Repository: p.Repository, Language: "cx", Package: p.Package, File: p.File, Line: token.Line, Column: token.Column, DeclaredName: token.Text, Kind: kind, Parent: parent, Exported: exported, TestFile: p.TestFile})
+	p.Rows = append(p.Rows, NameRow{Repository: p.Repository, Language: NameLanguageCX, Package: p.Package, File: p.File, Line: token.Line, Column: token.Column, DeclaredName: NameDeclaredIdentifier(token.Text), Kind: kind, Parent: parent, Exported: exported, TestFile: p.TestFile})
 }
 
 // SkipStatement consumes tokens up to and including the next semicolon at
@@ -231,7 +234,7 @@ func (p *CXParser) FileParse() {
 		case token.Kind == CXTokenIdent && token.Text == "package":
 			p.Next()
 			if p.Peek(0).Kind == CXTokenIdent {
-				p.Package = p.Peek(0).Text
+				p.Package = NamePackageName(p.Peek(0).Text)
 				p.Add(p.Next(), "package", "", false)
 			}
 			p.SkipStatement()
@@ -276,20 +279,20 @@ func (p *CXParser) ImportParse() {
 
 // ImportAdd records an import path without its quotes.
 func (p *CXParser) ImportAdd(token CXToken) {
-	token.Text = strings.Trim(token.Text, "\"`")
+	token.Text = CXTokenText(strings.Trim(string(token.Text), "\"`"))
 	p.Add(token, "import", "", false)
 }
 
 // TypeParse records a type declaration and its fields. parent is the
 // enclosing function, empty at package level.
-func (p *CXParser) TypeParse(parent string) {
+func (p *CXParser) TypeParse(parent NameParentText) {
 	p.Next()
 	if p.Peek(0).Kind != CXTokenIdent {
 		p.SkipStatement()
 		return
 	}
 	identifierToken := p.Next()
-	owner := identifierToken.Text
+	owner := NameParentText(identifierToken.Text)
 	if parent != "" {
 		owner = parent + "." + owner
 	}
@@ -310,7 +313,7 @@ func (p *CXParser) TypeParse(parent string) {
 
 // StructFieldsParse records the fields of a struct body, consuming its
 // braces. A line with a lone identifier is an embedded type.
-func (p *CXParser) StructFieldsParse(owner string, exported bool) {
+func (p *CXParser) StructFieldsParse(owner NameParentText, exported bool) {
 	p.Next()
 	for p.Peek(0).Kind != CXTokenEnd && p.Peek(0).Text != "}" {
 		if p.Peek(0).Kind == CXTokenSemicolon {
@@ -348,7 +351,7 @@ func (p *CXParser) IdentListParse() []CXToken {
 }
 
 // VarParse records a var or const declaration, single or grouped.
-func (p *CXParser) VarParse(kind, parent string) {
+func (p *CXParser) VarParse(kind NameKindName, parent NameParentText) {
 	p.Next()
 	if p.Peek(0).Text != "(" {
 		p.VarSpecParse(kind, parent)
@@ -371,7 +374,7 @@ func (p *CXParser) VarParse(kind, parent string) {
 }
 
 // VarSpecParse records the names of one var or const spec.
-func (p *CXParser) VarSpecParse(kind, parent string) {
+func (p *CXParser) VarSpecParse(kind NameKindName, parent NameParentText) {
 	names := p.IdentListParse()
 	if len(names) == 1 && (p.Peek(0).Text == "func" || (p.Peek(0).Text == "=" && p.Peek(1).Text == "func")) {
 		kind = "function_variable"
@@ -386,14 +389,14 @@ func (p *CXParser) VarSpecParse(kind, parent string) {
 // parameters, named results and body.
 func (p *CXParser) FuncParse() {
 	p.Next()
-	owner := ""
-	receiverType := ""
+	var owner NameParentText
+	var receiverType NameParentText
 	var receiver []CXToken
 	if p.Peek(0).Text == "(" {
 		receiver = p.ParenthesesParse()
 		for i := len(receiver) - 1; i >= 0; i-- {
 			if receiver[i].Kind == CXTokenIdent {
-				receiverType = receiver[i].Text
+				receiverType = NameParentText(receiver[i].Text)
 				break
 			}
 		}
@@ -403,10 +406,10 @@ func (p *CXParser) FuncParse() {
 		return
 	}
 	identifierToken := p.Next()
-	owner = identifierToken.Text
+	owner = NameParentText(identifierToken.Text)
 	if receiverType != "" {
 		p.Add(identifierToken, "method", receiverType, true)
-		owner = receiverType + "." + identifierToken.Text
+		owner = receiverType + "." + NameParentText(identifierToken.Text)
 		if len(receiver) >= 2 && receiver[0].Kind == CXTokenIdent && receiver[1].Text != "." {
 			p.Add(receiver[0], "receiver", owner, false)
 		}
@@ -443,7 +446,7 @@ func (p *CXParser) ParenthesesParse() []CXToken {
 
 // SignatureParse records parameters and named results, then consumes the
 // result types. It reports whether a body brace follows.
-func (p *CXParser) SignatureParse(owner string) bool {
+func (p *CXParser) SignatureParse(owner NameParentText) bool {
 	if p.Peek(0).Text == "(" {
 		p.ParameterListAdd(p.ParenthesesParse(), "parameter", owner)
 	}
@@ -476,7 +479,7 @@ func (p *CXParser) SignatureParse(owner string) bool {
 
 // ParameterListAdd records the names of a parameter list. As in Go, the
 // list is named when any comma separated group is a name and a type.
-func (p *CXParser) ParameterListAdd(inner []CXToken, kind, owner string) {
+func (p *CXParser) ParameterListAdd(inner []CXToken, kind NameKindName, owner NameParentText) {
 	var groups [][]CXToken
 	var group []CXToken
 	depth := 0
@@ -517,11 +520,11 @@ func (p *CXParser) ParameterListAdd(inner []CXToken, kind, owner string) {
 }
 
 // CXControlKeywords open a statement whose header ends at a block brace.
-var CXControlKeywords = map[string]bool{"if": true, "else": true, "for": true, "switch": true, "select": true}
+var CXControlKeywords = map[CXTokenText]bool{"if": true, "else": true, "for": true, "switch": true, "select": true}
 
 // BodyParse records the locals, labels, closures and local declarations of
 // a function body, consuming it from its opening brace to its closing one.
-func (p *CXParser) BodyParse(owner string) {
+func (p *CXParser) BodyParse(owner NameParentText) {
 	p.Next()
 	blocks := []bool{true}
 	statementStart := true
@@ -583,7 +586,7 @@ func (p *CXParser) BodyParse(owner string) {
 // StatementParse records the names a statement declares at its start and
 // reports whether it consumed the statement. In a for header a short
 // variable declaration declares loop variables.
-func (p *CXParser) StatementParse(owner string, loopHeader bool) bool {
+func (p *CXParser) StatementParse(owner NameParentText, loopHeader bool) bool {
 	token := p.Peek(0)
 	switch token.Text {
 	case "var":
@@ -621,7 +624,7 @@ func (p *CXParser) StatementParse(owner string, loopHeader bool) bool {
 		return false
 	}
 	p.Next()
-	kind := "local_variable"
+	kind := NameKindName("local_variable")
 	if len(names) == 1 && p.Peek(0).Text == "func" {
 		kind = "function_variable"
 	} else if loopHeader {

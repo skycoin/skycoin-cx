@@ -5,14 +5,14 @@ import (
 	"os"
 	"path"
 	"regexp"
-	"sort"
+	"slices"
 	"strings"
 	"unicode"
 )
 
 // NameCheckVagueWords are the words of the AGENTS.md Naming section that do
 // not say what a name is. A Go name with one of them as a word is a finding.
-var NameCheckVagueWords = map[string]bool{
+var NameCheckVagueWords = map[NameWordText]bool{
 	"data": true, "info": true, "tmp": true, "temp": true, "item": true,
 	"thing": true, "stuff": true, "misc": true, "do": true, "handle": true,
 	"handler": true, "process": true, "manager": true, "helper": true,
@@ -21,13 +21,13 @@ var NameCheckVagueWords = map[string]bool{
 
 // NameWords splits a name into its lowercase words at underscores, at a
 // lower to upper case step and at the end of an upper case run.
-func NameWords(identifierName string) []string {
-	var words []string
+func NameWords(identifierName NameDeclaredIdentifier) []NameWordText {
+	var words []NameWordText
 	runes := []rune(identifierName)
 	start := 0
 	flush := func(end int) {
 		if end > start {
-			words = append(words, strings.ToLower(string(runes[start:end])))
+			words = append(words, NameWordText(strings.ToLower(string(runes[start:end]))))
 		}
 	}
 	for i, r := range runes {
@@ -52,18 +52,18 @@ func NameWords(identifierName string) []string {
 
 // NameFinding returns why a Go name breaks the Naming rules, or "" when it
 // does not.
-func NameFinding(row NameRow) string {
+func NameFinding(row NameRow) NameFindingText {
 	words := NameWords(row.DeclaredName)
 	if len(words) > 1 && (words[0] == "is" || words[0] == "has") {
 		return "is/has prefix"
 	}
 	for _, word := range words {
 		if NameCheckVagueWords[word] {
-			return "vague word " + word
+			return NameFindingText("vague word " + word)
 		}
 	}
 	if word := NameCheckUnqualifiedWord(words); word != "" {
-		return "unqualified " + word
+		return NameFindingText("unqualified " + word)
 	}
 	if !NameCheckPackageLevel(row) {
 		return ""
@@ -71,11 +71,11 @@ func NameFinding(row NameRow) string {
 	if len([]rune(row.DeclaredName)) == 1 {
 		return "single letter"
 	}
-	if strings.Contains(strings.Trim(row.DeclaredName, "_"), "_") {
+	if strings.Contains(strings.Trim(string(row.DeclaredName), "_"), "_") {
 		return "underscore, not Java type name style"
 	}
 	if row.Exported && row.Kind != "field" && row.Kind != "method" && row.Kind != "interface_method" &&
-		len(words) > 1 && words[0] == strings.ToLower(row.Package) {
+		len(words) > 1 && words[0] == NameWordText(strings.ToLower(string(row.Package))) {
 		return "repeats the package name"
 	}
 	if row.Exported && (row.Kind == "function" || row.Kind == "method") && len(words) > 1 &&
@@ -84,7 +84,7 @@ func NameFinding(row NameRow) string {
 	}
 	for _, word := range words {
 		if NameCheckAbbreviations[word] {
-			return "abbreviation " + word
+			return NameFindingText("abbreviation " + word)
 		}
 	}
 	return ""
@@ -92,24 +92,24 @@ func NameFinding(row NameRow) string {
 
 // NameCheckKey names a finding without its line, so an allowlist entry
 // survives edits elsewhere in the file. A package is keyed by its directory.
-func NameCheckKey(row NameRow) string {
+func NameCheckKey(row NameRow) NameCheckKeyText {
 	if row.Kind == "package" {
-		return path.Dir(row.File) + "|package||" + row.DeclaredName
+		return NameCheckKeyText(path.Dir(string(row.File)) + "|package||" + string(row.DeclaredName))
 	}
-	return row.File + "|" + row.Kind + "|" + row.Parent + "|" + row.DeclaredName
+	return NameCheckKeyText(string(row.File) + "|" + string(row.Kind) + "|" + string(row.Parent) + "|" + string(row.DeclaredName))
 }
 
 // NameCheckFindings returns the sorted keys of the Go findings outside test
 // files, each with its reason. Imports are skipped, their names are not ours.
-func NameCheckFindings(rows []NameRow) map[string]string {
-	findings := map[string]string{}
+func NameCheckFindings(rows []NameRow) map[NameCheckKeyText]NameFindingText {
+	findings := map[NameCheckKeyText]NameFindingText{}
 	for _, row := range rows {
-		if row.Language != "go" || row.Kind == "import" {
+		if row.Language != NameLanguageGo || row.Kind == "import" {
 			continue
 		}
-		if directory := path.Dir(row.File); row.Kind == "package" && !strings.Contains(directory, "/") && strings.HasPrefix(directory, "t") {
-			if finding := NameCheckDirectoryFinding(directory, strings.TrimSuffix(row.DeclaredName, "_test")); finding != "" {
-				findings[directory+"|directory||"+directory] = finding
+		if directory := NameDirectoryName(path.Dir(string(row.File))); row.Kind == "package" && !strings.Contains(string(directory), "/") && strings.HasPrefix(string(directory), "t") {
+			if finding := NameCheckDirectoryFinding(directory, NamePackageName(strings.TrimSuffix(string(row.DeclaredName), "_test"))); finding != "" {
+				findings[NameCheckKeyText(string(directory)+"|directory||"+string(directory))] = finding
 			}
 		}
 		if row.TestFile {
@@ -124,28 +124,28 @@ func NameCheckFindings(rows []NameRow) map[string]string {
 
 // NameCheckAllowlistRead reads the allowlist keys, one per line. Blank lines
 // and lines starting with # are skipped, so a comment can give the reason.
-func NameCheckAllowlistRead(file string) (map[string]bool, error) {
+func NameCheckAllowlistRead(file string) (map[NameCheckKeyText]bool, error) {
 	content, err := os.ReadFile(file)
 	if err != nil {
 		return nil, err
 	}
-	allowed := map[string]bool{}
+	allowed := map[NameCheckKeyText]bool{}
 	for _, line := range strings.Split(string(content), "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
-		allowed[line] = true
+		allowed[NameCheckKeyText(line)] = true
 	}
 	return allowed, nil
 }
 
 // NameCheckCompare returns the findings missing from the allowlist and the
 // allowlist entries that are no longer findings, both sorted.
-func NameCheckCompare(findings map[string]string, allowed map[string]bool) (added, fixed []string) {
+func NameCheckCompare(findings map[NameCheckKeyText]NameFindingText, allowed map[NameCheckKeyText]bool) (added []NameCheckReportLineText, fixed []NameCheckKeyText) {
 	for key, finding := range findings {
 		if !allowed[key] {
-			added = append(added, key+"  ("+finding+")")
+			added = append(added, NameCheckReportLineText(string(key)+"  ("+string(finding)+")"))
 		}
 	}
 	for key := range allowed {
@@ -153,8 +153,8 @@ func NameCheckCompare(findings map[string]string, allowed map[string]bool) (adde
 			fixed = append(fixed, key)
 		}
 	}
-	sort.Strings(added)
-	sort.Strings(fixed)
+	slices.Sort(added)
+	slices.Sort(fixed)
 	return added, fixed
 }
 
@@ -184,7 +184,7 @@ func NameCheckRun(rows []NameRow, allowlistPath string) int {
 // method name. The subject leads, so related names sort together:
 // RouteGroupClose, not CloseRouteGroup. Run and compile are not listed, they
 // are subjects as well, as in RunBuffersPrepare and CompileErrorList.
-var NameCheckVerbs = map[string]bool{
+var NameCheckVerbs = map[NameWordText]bool{
 	"add": true, "alloc": true, "allocate": true, "append": true, "apply": true,
 	"assign": true, "build": true, "calculate": true, "cast": true,
 	"check": true, "clear": true, "close": true, "collect": true,
@@ -202,7 +202,7 @@ var NameCheckVerbs = map[string]bool{
 
 // NameCheckInterfaceMethods are method names that a standard interface or a
 // generated parser calls, which keep their Go name.
-var NameCheckInterfaceMethods = map[string]bool{
+var NameCheckInterfaceMethods = map[NameDeclaredIdentifier]bool{
 	"String": true, "Error": true, "Unwrap": true, "Is": true, "As": true,
 	"Read": true, "Write": true, "Close": true, "Seek": true, "Format": true,
 	"MarshalBinary": true, "UnmarshalBinary": true, "MarshalJSON": true,
@@ -215,7 +215,7 @@ var NameCheckInterfaceMethods = map[string]bool{
 // what they stand for. CX type and opcode words such as str, ptr and jmp are
 // CX names, and the compiler words arg, instr and spec are usual, so none of
 // them is listed.
-var NameCheckAbbreviations = map[string]bool{
+var NameCheckAbbreviations = map[NameWordText]bool{
 	"prgrm": true, "expr": true, "exprs": true, "fn": true, "fns": true,
 	"glbl": true, "glbls": true, "inp": true, "inps": true, "idx": true,
 	"sym": true, "syms": true, "decl": true, "decls": true, "obj": true,
@@ -242,13 +242,13 @@ var NameCheckDirectoryPattern = regexp.MustCompile(`^t[0-9]+-cx-(core|compiler|r
 
 // NameCheckDirectoryFinding returns why a package directory breaks the
 // form, or why its package clause is not its subject, or "".
-func NameCheckDirectoryFinding(directory string, packageName string) string {
-	match := NameCheckDirectoryPattern.FindStringSubmatch(directory)
+func NameCheckDirectoryFinding(directory NameDirectoryName, packageName NamePackageName) NameFindingText {
+	match := NameCheckDirectoryPattern.FindStringSubmatch(string(directory))
 	if match == nil {
 		return "directory not t<N>-cx-<layer>-<subject>"
 	}
-	if packageName != "main" && packageName != match[2] {
-		return "package clause is not the directory subject " + match[2]
+	if packageName != "main" && packageName != NamePackageName(match[2]) {
+		return NameFindingText("package clause is not the directory subject " + match[2])
 	}
 	return ""
 }
@@ -256,13 +256,13 @@ func NameCheckDirectoryFinding(directory string, packageName string) string {
 // NameCheckQualifiedWords name a real concept only together with the thing
 // they belong to: ConstantValue and FunctionResult say what they hold, value
 // and result do not. docs/NamingStandard.md rule R2.
-var NameCheckQualifiedWords = map[string]bool{
+var NameCheckQualifiedWords = map[NameWordText]bool{
 	"value": true, "result": true, "object": true, "tool": true, "name": true,
 }
 
 // NameCheckTypeWords name only how a value is stored, so they do not qualify
 // a word of NameCheckQualifiedWords: valueStr is as vague as value.
-var NameCheckTypeWords = map[string]bool{
+var NameCheckTypeWords = map[NameWordText]bool{
 	"str": true, "string": true, "text": true, "bytes": true, "byte": true,
 	"int": true, "i8": true, "i16": true, "i32": true, "i64": true,
 	"ui8": true, "ui16": true, "ui32": true, "ui64": true,
@@ -271,8 +271,8 @@ var NameCheckTypeWords = map[string]bool{
 
 // NameCheckUnqualifiedWord returns the word of NameCheckQualifiedWords that a
 // name has without anything it belongs to, or "".
-func NameCheckUnqualifiedWord(words []string) string {
-	qualified := ""
+func NameCheckUnqualifiedWord(words []NameWordText) NameWordText {
+	var qualified NameWordText
 	for _, word := range words {
 		switch {
 		case NameCheckQualifiedWords[word] && qualified == "":

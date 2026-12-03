@@ -13,7 +13,7 @@ import (
 func NameRowsText(rows []NameRow) string {
 	var builder strings.Builder
 	for _, row := range rows {
-		builder.WriteString(strings.Join([]string{row.Kind, row.Parent, row.DeclaredName, YesNo(row.Exported)}, " "))
+		builder.WriteString(strings.Join([]string{string(row.Kind), string(row.Parent), string(row.DeclaredName), string(YesNo(row.Exported))}, " "))
 		builder.WriteString("\n")
 	}
 	return builder.String()
@@ -106,7 +106,7 @@ func (b Box) Area() (area float64) {
 	return b.Width
 }
 `
-	collector := &GoCollector{Repository: "repo", FileSet: token.NewFileSet(), Seen: map[*ast.Ident]bool{}, EnumTypes: map[string]bool{}, File: "demo.go", Package: "demo"}
+	collector := &GoCollector{Repository: "repo", FileSet: token.NewFileSet(), Seen: map[*ast.Ident]bool{}, EnumTypes: map[NameDeclaredIdentifier]bool{}, File: "demo.go", Package: "demo"}
 	file, err := parser.ParseFile(collector.FileSet, "demo.go", source, parser.ParseComments)
 	if err != nil {
 		test.Fatal(err)

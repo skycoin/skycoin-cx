@@ -12,14 +12,14 @@ import (
 )
 
 // OpcodeTableFile holds OpcodeLifecycleTable, the CX opcode names.
-const OpcodeTableFile = "t1-cx-core-opcodetable/opcodes.go"
+const OpcodeTableFile NameFilePathText = "t1-cx-core-opcodetable/opcodes.go"
 
 // OpcodeNames records every CX opcode name of OpcodeLifecycleTable. The
 // package column is the part before the dot, or builtin. A row whose
 // deprecated version is not 0 has the kind opcode_deprecated.
-func OpcodeNames(repository, root string) ([]NameRow, error) {
+func OpcodeNames(repository NameRepositoryName, root string) ([]NameRow, error) {
 	fileSet := token.NewFileSet()
-	parsed, err := parser.ParseFile(fileSet, filepath.Join(root, filepath.FromSlash(OpcodeTableFile)), nil, 0)
+	parsed, err := parser.ParseFile(fileSet, filepath.Join(root, filepath.FromSlash(string(OpcodeTableFile))), nil, 0)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
 	}
@@ -49,16 +49,16 @@ func OpcodeNames(repository, root string) ([]NameRow, error) {
 			if err != nil {
 				continue
 			}
-			namespace := "builtin"
+			namespace := NamePackageName("builtin")
 			if dot := strings.LastIndex(opcodeName, "."); dot > 0 {
-				namespace = opcodeName[:dot]
+				namespace = NamePackageName(opcodeName[:dot])
 			}
-			kind := "opcode"
+			kind := NameKindName("opcode")
 			if deprecated, ok := entry.Elts[3].(*ast.BasicLit); !ok || deprecated.Value != "0" {
 				kind = "opcode_deprecated"
 			}
 			position := fileSet.Position(literal.Pos())
-			rows = append(rows, NameRow{Repository: repository, Language: "cx", Package: namespace, File: OpcodeTableFile, Line: position.Line, Column: position.Column, DeclaredName: opcodeName, Kind: kind, Exported: true})
+			rows = append(rows, NameRow{Repository: repository, Language: NameLanguageCX, Package: namespace, File: OpcodeTableFile, Line: position.Line, Column: position.Column, DeclaredName: NameDeclaredIdentifier(opcodeName), Kind: kind, Exported: true})
 		}
 		return false
 	})
