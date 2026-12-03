@@ -260,7 +260,7 @@ func runStart(args []string) (options cxCmdFlags, cxArgs []string, sourceCode []
 	}
 	astbuild.AST.ProgramLibrariesEnabled = enabled
 	astbuild.AST.ProgramOperationsEnabled = operations
-	mode, found := output.ModeByName(options.outputMode)
+	mode, found := output.ModeByName(output.ModeName(options.outputMode))
 	if !found {
 		fmt.Fprintf(os.Stderr, "unknown --output-mode %q, want batch, instant or thread\n", options.outputMode)
 		os.Exit(valuetypes.CXCompilationError)

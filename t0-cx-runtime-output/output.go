@@ -23,11 +23,14 @@ const (
 	ModeCount
 )
 
+// ModeName is a name --output-mode takes.
+type ModeName string
+
 // ModeNames are the names --output-mode takes, by Mode.
-var ModeNames = [ModeCount]string{"batch", "instant", "thread"}
+var ModeNames = [ModeCount]ModeName{"batch", "instant", "thread"}
 
 // ModeByName returns the mode named modeNameRequested.
-func ModeByName(modeNameRequested string) (Mode, bool) {
+func ModeByName(modeNameRequested ModeName) (Mode, bool) {
 	for mode, modeName := range ModeNames {
 		if modeName == modeNameRequested {
 			return Mode(mode), true

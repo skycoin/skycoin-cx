@@ -9,7 +9,7 @@ func TestVersionOfBuildRecord(t *testing.T) {
 	cases := []struct {
 		name        string
 		buildRecord debug.BuildInfo
-		wantVersion string
+		wantVersion VersionText
 	}{
 		{"main module at a tag", debug.BuildInfo{Main: debug.Module{Path: ModulePath, Version: "v0.9.0"}}, "v0.9.0"},
 		{"main module in a checkout", debug.BuildInfo{Main: debug.Module{Path: ModulePath, Version: "v0.9.0-alpha2.0.20261202172759-4a4c118ae81c+dirty"}}, "v0.9.0-alpha2.0.20261202172759-4a4c118ae81c+dirty"},

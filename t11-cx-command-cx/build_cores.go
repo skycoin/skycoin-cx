@@ -83,7 +83,7 @@ func buildCorePath(path string, libraries []string) (string, string) {
 	if path != "" {
 		return buildCoreGiven(path, libraries)
 	}
-	sources := coresSources{coresSourcesArchive: buildCoresArchive(), coresSourcesVersion: buildversion.ModuleVersion()}
+	sources := coresSources{coresSourcesArchive: buildCoresArchive(), coresSourcesVersion: string(buildversion.ModuleVersion())}
 	if executable, err := os.Executable(); err == nil {
 		sources.coresSourcesExecutableDirectory = filepath.Dir(executable)
 	}
@@ -224,7 +224,7 @@ func coresRun(cores *cobra.Command, args []string) int {
 		fmt.Println("cx cores: this cx carries its cores, cx build unpacks them, nothing to do")
 		return valuetypes.CXSuccess
 	}
-	version := buildversion.ModuleVersion()
+	version := string(buildversion.ModuleVersion())
 	if moduleVersionDevel(version) {
 		return coresFail(fmt.Sprintf("this cx was built from a checkout (version %q), which go cannot download, run make build in the checkout, which puts the cores next to cx", version))
 	}

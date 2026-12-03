@@ -181,7 +181,7 @@ func TestCoresRunCheckout(t *testing.T) {
 	if len(buildCoresArchive()) > 0 {
 		t.Skip("this cx carries its cores")
 	}
-	if version := buildversion.ModuleVersion(); !moduleVersionDevel(version) {
+	if version := buildversion.ModuleVersion(); !moduleVersionDevel(string(version)) {
 		t.Skipf("the test binary has the version %s", version)
 	}
 	if code := coresRun(commandCores(), nil); code != valuetypes.CXCompilationError {
