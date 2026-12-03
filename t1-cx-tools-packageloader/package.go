@@ -26,9 +26,9 @@ func (p Package) MarshalBinary() ([]byte, error) {
 		files[index] = []string{key}
 	}
 	return textFormEncode([]textsections.TextSection{
-		{TextSectionName: "package", TextSectionColumns: []string{"blake2-hash", "name"},
+		{TextSectionName: "package", TextSectionColumns: []textsections.TextSectionColumnName{"blake2-hash", "name"},
 			TextSectionEntries: textFormEntries([]string{strconv.Quote(p.Blake2Hash), strconv.Quote(p.PackageName)})},
-		{TextSectionName: "files", TextSectionColumns: []string{"key"}, TextSectionEntries: textFormEntries(files...)},
+		{TextSectionName: "files", TextSectionColumns: []textsections.TextSectionColumnName{"key"}, TextSectionEntries: textFormEntries(files...)},
 	})
 }
 

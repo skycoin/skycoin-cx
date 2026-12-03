@@ -41,7 +41,7 @@ func textFormDecode(block []byte) ([]textsections.TextSection, error) {
 
 // textFormSection returns the section named name, with each entry split into
 // the number of columns of its header. The last column takes the rest.
-func textFormSection(sections []textsections.TextSection, name string) ([][]string, error) {
+func textFormSection(sections []textsections.TextSection, name textsections.TextSectionHeaderName) ([][]string, error) {
 	section, found := textsections.TextSectionFind(sections, name)
 	if !found {
 		return nil, fmt.Errorf("no [%s] section", name)
@@ -49,7 +49,7 @@ func textFormSection(sections []textsections.TextSection, name string) ([][]stri
 	columns := len(section.TextSectionColumns)
 	rows := make([][]string, 0, len(section.TextSectionEntries))
 	for _, entry := range section.TextSectionEntries {
-		row := strings.SplitN(entry.TextSectionEntryText, " ", columns)
+		row := strings.SplitN(string(entry.TextSectionEntryText), " ", columns)
 		if len(row) != columns {
 			return nil, fmt.Errorf("line %d: want %d columns: %q", entry.TextSectionEntryLine, columns, entry.TextSectionEntryText)
 		}
@@ -62,7 +62,7 @@ func textFormSection(sections []textsections.TextSection, name string) ([][]stri
 func textFormEntries(rows ...[]string) []textsections.TextSectionEntry {
 	entries := make([]textsections.TextSectionEntry, len(rows))
 	for index, row := range rows {
-		entries[index].TextSectionEntryText = strings.Join(row, " ")
+		entries[index].TextSectionEntryText = textsections.TextSectionEntryLineText(strings.Join(row, " "))
 	}
 	return entries
 }

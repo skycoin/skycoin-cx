@@ -474,7 +474,7 @@ func executionRecordFileRead(path string) (executionRecordFile, error) {
 			fail := func(problem string) error {
 				return fmt.Errorf("%s:%d: %s: %q", path, entry.TextSectionEntryLine, problem, line)
 			}
-			fields := strings.Fields(line)
+			fields := strings.Fields(string(line))
 			switch section.TextSectionName {
 			case "format":
 				if len(fields) != 2 || fields[0] != strconv.Itoa(executionRecordsFormatVersion) || fields[1] != executionRecordHashName {
@@ -482,7 +482,7 @@ func executionRecordFileRead(path string) (executionRecordFile, error) {
 				}
 			case "inputs":
 				var input executionRecordInput
-				rest := line
+				rest := string(line)
 				quoted := func() (string, bool) {
 					prefix, err := strconv.QuotedPrefix(rest)
 					if err != nil {
@@ -542,12 +542,12 @@ func executionRecordFileRead(path string) (executionRecordFile, error) {
 
 // executionRecordFileWrite writes the record file.
 func executionRecordFileWrite(path string, file executionRecordFile) error {
-	section := func(name string, columns string, lines []string) textsections.TextSection {
+	section := func(name textsections.TextSectionHeaderName, columns string, lines []string) textsections.TextSection {
 		entries := make([]textsections.TextSectionEntry, len(lines))
 		for index, line := range lines {
-			entries[index].TextSectionEntryText = line
+			entries[index].TextSectionEntryText = textsections.TextSectionEntryLineText(line)
 		}
-		return textsections.TextSection{TextSectionName: name, TextSectionColumns: strings.Fields(columns), TextSectionEntries: entries}
+		return textsections.TextSection{TextSectionName: name, TextSectionColumns: textsections.TextSectionColumnsParse(columns), TextSectionEntries: entries}
 	}
 	var inputs, records, reasons, excluded []string
 	for _, name := range slices.Sorted(maps.Keys(file.inputs)) {
@@ -567,7 +567,7 @@ func executionRecordFileWrite(path string, file executionRecordFile) error {
 	for _, exclusion := range file.excluded {
 		excluded = append(excluded, exclusion.reason+" "+exclusion.name)
 	}
-	content := textsections.TextSectionsWrite([]string{
+	content := textsections.TextSectionsWrite([]textsections.TextSectionCommentText{
 		"Execution records of the CX programs in tests/, see docs/ExecutionRecords.md.",
 		"make records writes this file from the old loop and keeps the inputs",
 		"section, which is edited by hand. Review the diff before committing it.",

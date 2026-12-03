@@ -14,7 +14,7 @@ import (
 // form is read back.
 func RecordText(record *Record) []byte {
 	header := &record.RecordHeader
-	run := textsections.TextSection{TextSectionName: "record", TextSectionColumns: []string{"key", "value"}}
+	run := textsections.TextSection{TextSectionName: "record", TextSectionColumns: []textsections.TextSectionColumnName{"key", "value"}}
 	run.TextSectionEntries = recordTextLines(
 		fmt.Sprintf("format %d", RecordFormatVersion),
 		fmt.Sprintf("program-hash %x", header.RecordHeaderProgramHash),
@@ -24,7 +24,7 @@ func RecordText(record *Record) []byte {
 		fmt.Sprintf("random-seed %x", header.RecordHeaderRandomSeed),
 		fmt.Sprintf("header-hash %x", record.RecordHeaderHash),
 	)
-	entries := textsections.TextSection{TextSectionName: "entries", TextSectionColumns: []string{"sequence", "steps", "class", "command", "result", "chain-hash"}}
+	entries := textsections.TextSection{TextSectionName: "entries", TextSectionColumns: []textsections.TextSectionColumnName{"sequence", "steps", "class", "command", "result", "chain-hash"}}
 	for index := range record.RecordEntries {
 		entry := &record.RecordEntries[index]
 		command := &entry.RecordEntryCommand
@@ -36,26 +36,26 @@ func RecordText(record *Record) []byte {
 			line += fmt.Sprintf(" -> result-hash=%x", entry.RecordEntryResultHash)
 		}
 		line += fmt.Sprintf(" chain-hash=%x", entry.RecordEntryChainHash)
-		entries.TextSectionEntries = append(entries.TextSectionEntries, textsections.TextSectionEntry{TextSectionEntryText: line})
+		entries.TextSectionEntries = append(entries.TextSectionEntries, textsections.TextSectionEntry{TextSectionEntryText: textsections.TextSectionEntryLineText(line)})
 	}
 	signature := "signature none"
 	if record.RecordSigned {
 		signature = "signature " + record.RecordSignature.Hex()
 	}
-	end := textsections.TextSection{TextSectionName: "end", TextSectionColumns: []string{"key", "value"}}
+	end := textsections.TextSection{TextSectionName: "end", TextSectionColumns: []textsections.TextSectionColumnName{"key", "value"}}
 	end.TextSectionEntries = recordTextLines(
 		fmt.Sprintf("entries %d", len(record.RecordEntries)),
 		fmt.Sprintf("head %x", RecordHead(record)),
 		signature,
 	)
-	return textsections.TextSectionsWrite([]string{"CX host command record, see docs/Sandbox.md"}, []textsections.TextSection{run, entries, end})
+	return textsections.TextSectionsWrite([]textsections.TextSectionCommentText{"CX host command record, see docs/Sandbox.md"}, []textsections.TextSection{run, entries, end})
 }
 
 // recordTextLines returns one section entry per line.
 func recordTextLines(lines ...string) []textsections.TextSectionEntry {
 	entries := make([]textsections.TextSectionEntry, len(lines))
 	for index, line := range lines {
-		entries[index].TextSectionEntryText = line
+		entries[index].TextSectionEntryText = textsections.TextSectionEntryLineText(line)
 	}
 	return entries
 }

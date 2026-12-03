@@ -143,7 +143,7 @@ func (replay *netReplay) replayLoad(path string) error {
 		return fmt.Errorf("%s: %w", path, err)
 	}
 	format, found := textsections.TextSectionFind(sections, "format")
-	if !found || len(format.TextSectionEntries) != 1 || format.TextSectionEntries[0].TextSectionEntryText != strconv.Itoa(NetReplayFormatVersion) {
+	if !found || len(format.TextSectionEntries) != 1 || format.TextSectionEntries[0].TextSectionEntryText != textsections.TextSectionEntryLineText(strconv.Itoa(NetReplayFormatVersion)) {
 		return fmt.Errorf("%s: not a net replay record of format %d", path, NetReplayFormatVersion)
 	}
 	updates, _ := textsections.TextSectionFind(sections, "updates")
@@ -152,7 +152,7 @@ func (replay *netReplay) replayLoad(path string) error {
 		fail := func(problem string) error {
 			return fmt.Errorf("%s:%d: %s: %q", path, line.TextSectionEntryLine, problem, line.TextSectionEntryText)
 		}
-		fields := strings.SplitN(line.TextSectionEntryText, " ", 6)
+		fields := strings.SplitN(string(line.TextSectionEntryText), " ", 6)
 		switch {
 		case fields[0] == "u" && len(fields) == 3:
 			number, numberErr := strconv.Atoi(fields[1])

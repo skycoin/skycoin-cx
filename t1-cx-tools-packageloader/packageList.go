@@ -18,7 +18,7 @@ func (pl PackageList) MarshalBinary() ([]byte, error) {
 		packages[index] = []string{key}
 	}
 	return textFormEncode([]textsections.TextSection{
-		{TextSectionName: "packages", TextSectionColumns: []string{"key"}, TextSectionEntries: textFormEntries(packages...)},
+		{TextSectionName: "packages", TextSectionColumns: []textsections.TextSectionColumnName{"key"}, TextSectionEntries: textFormEntries(packages...)},
 	})
 }
 

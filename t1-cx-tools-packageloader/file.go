@@ -22,9 +22,9 @@ type File struct {
 // hash and name, and a [content] section with the content as a quoted string.
 func (f File) MarshalBinary() ([]byte, error) {
 	return textFormEncode([]textsections.TextSection{
-		{TextSectionName: "file", TextSectionColumns: []string{"length", "blake2-hash", "name"},
+		{TextSectionName: "file", TextSectionColumns: []textsections.TextSectionColumnName{"length", "blake2-hash", "name"},
 			TextSectionEntries: textFormEntries([]string{strconv.FormatUint(uint64(f.Length), 10), strconv.Quote(f.Blake2Hash), strconv.Quote(f.FileName)})},
-		{TextSectionName: "content", TextSectionColumns: []string{"quoted"},
+		{TextSectionName: "content", TextSectionColumns: []textsections.TextSectionColumnName{"quoted"},
 			TextSectionEntries: textFormEntries([]string{strconv.Quote(string(f.Content))})},
 	})
 }

@@ -7,11 +7,11 @@ import (
 
 func TestTextSectionsRoundTrip(t *testing.T) {
 	sections := []TextSection{
-		{TextSectionName: "format", TextSectionColumns: []string{"version"}, TextSectionEntries: []TextSectionEntry{{3, "1"}}},
-		{TextSectionName: "empty", TextSectionColumns: []string{"key"}},
-		{TextSectionName: "names", TextSectionColumns: []string{"key", "name"}, TextSectionEntries: []TextSectionEntry{{8, `a "one"`}, {9, `b "two words"`}}},
+		{TextSectionName: "format", TextSectionColumns: []TextSectionColumnName{"version"}, TextSectionEntries: []TextSectionEntry{{3, "1"}}},
+		{TextSectionName: "empty", TextSectionColumns: []TextSectionColumnName{"key"}},
+		{TextSectionName: "names", TextSectionColumns: []TextSectionColumnName{"key", "name"}, TextSectionEntries: []TextSectionEntry{{8, `a "one"`}, {9, `b "two words"`}}},
 	}
-	content := TextSectionsWrite([]string{"a comment"}, sections)
+	content := TextSectionsWrite([]TextSectionCommentText{"a comment"}, sections)
 	want := "# a comment\n[format] version\n1\n\n[empty] key\n\n[names] key name\na \"one\"\nb \"two words\"\n"
 	if string(content) != want {
 		t.Fatalf("written %q, want %q", content, want)
