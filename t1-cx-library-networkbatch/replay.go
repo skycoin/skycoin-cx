@@ -64,7 +64,7 @@ func (record *netRecordWriter) recordUpdate(number int64, clock int64, entries [
 	for i := range entries {
 		entry := &entries[i]
 		line = append(line[:0], "e "...)
-		line = strconv.AppendInt(line, int64(entry.EntryHandle), 10)
+		line = strconv.AppendInt(line, int64(entry.EntrySocketIndex), 10)
 		line = append(line, ' ')
 		line = strconv.AppendInt(line, int64(entry.EntryTrigger), 10)
 		line = append(line, ' ')
@@ -165,14 +165,14 @@ func (replay *netReplay) replayLoad(path string) error {
 			var entry NetEntry
 			var values [3]int64
 			for i := range values {
-				value, valueErr := strconv.ParseInt(fields[1+i], 10, 32)
+				fieldValue, valueErr := strconv.ParseInt(fields[1+i], 10, 32)
 				if valueErr != nil {
 					return fail("bad entry number")
 				}
-				values[i] = value
+				values[i] = fieldValue
 			}
-			entry.EntryHandle, entry.EntryTrigger, entry.EntryDetail = int32(values[0]), NetTrigger(values[1]), int32(values[2])
-			if entry.EntryHandle <= 0 || entry.EntryHandle >= NetSocketCountMax || entry.EntryTrigger <= NetTriggerNone || entry.EntryTrigger >= NetTriggerCount {
+			entry.EntrySocketIndex, entry.EntryTrigger, entry.EntryDetail = int32(values[0]), NetTrigger(values[1]), int32(values[2])
+			if entry.EntrySocketIndex <= 0 || entry.EntrySocketIndex >= NetSocketCountMax || entry.EntryTrigger <= NetTriggerNone || entry.EntryTrigger >= NetTriggerCount {
 				return fail("bad handle or trigger")
 			}
 			if fields[4] != "-" {
@@ -224,10 +224,10 @@ func (replay *netReplay) replayUpdate() int32 {
 		if entry.EntryTrigger == NetTriggerAccepted && entry.EntryDetail > 0 && entry.EntryDetail < NetSocketCountMax && s.netSockets[entry.EntryDetail] == nil && len(replay.replaySockets) > 0 {
 			accepted := &replay.replaySockets[0]
 			replay.replaySockets = replay.replaySockets[1:]
-			accepted.socketHandle = entry.EntryDetail
+			accepted.socketIndex = entry.EntryDetail
 			s.netSockets[entry.EntryDetail] = accepted
 		}
-		entry.entrySocket = s.netSockets[entry.EntryHandle]
+		entry.entrySocket = s.netSockets[entry.EntrySocketIndex]
 		if entry.entrySocket == nil {
 			// The record does not belong to this program.
 			return -1
