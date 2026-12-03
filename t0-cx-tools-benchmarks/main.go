@@ -15,8 +15,8 @@ const (
 	compareFnvPrime  = 1099511628211
 )
 
-func compareFnv(hash uint64, value uint64) uint64 {
-	return (hash ^ value) * compareFnvPrime
+func compareFnv(hash uint64, mixedInteger uint64) uint64 {
+	return (hash ^ mixedInteger) * compareFnvPrime
 }
 
 // comparePrograms maps each benchmark name to its Go version, which returns
@@ -39,12 +39,12 @@ var comparePrograms = map[string]func() (uint64, bool){
 func main() {
 	if len(os.Args) == 1 {
 		var names []string
-		for name := range comparePrograms {
-			names = append(names, name)
+		for programName := range comparePrograms {
+			names = append(names, programName)
 		}
 		sort.Strings(names)
-		for _, name := range names {
-			fmt.Println(name)
+		for _, programName := range names {
+			fmt.Println(programName)
 		}
 		return
 	}

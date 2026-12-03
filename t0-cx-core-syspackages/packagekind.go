@@ -64,11 +64,11 @@ var PackageClassTable = [...]PackageClass{
 	{"time", PackageKindSystem, nil, []string{"t4-cx-library-osopcodes"}, []string{"clock"}, false, []string{"sys/time"}},
 }
 
-// PackageKindOf returns the kind of the built-in package name, without
-// SysPrefix, and PackageKindNone when name is not built in.
-func PackageKindOf(name string) PackageKind {
+// PackageKindOf returns the kind of the built-in package packageName, without
+// SysPrefix, and PackageKindNone when packageName is not built in.
+func PackageKindOf(packageName string) PackageKind {
 	for _, class := range PackageClassTable {
-		if class.PackageClassName == name {
+		if class.PackageClassName == packageName {
 			return class.PackageClassKind
 		}
 	}

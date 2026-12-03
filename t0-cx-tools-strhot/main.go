@@ -56,7 +56,7 @@ type site struct {
 
 // function is a declared function of the module with its calls and sites.
 type function struct {
-	name             string
+	qualifiedName    string
 	calls            []string
 	sites            []site
 	opcodeGoFunction bool
@@ -210,8 +210,8 @@ func load(tags string) (map[string]*function, error) {
 	functions := map[string]*function{}
 	for _, p := range own {
 		var files []*ast.File
-		for _, name := range p.GoFiles {
-			f, err := parser.ParseFile(fset, filepath.Join(p.Dir, name), nil, parser.ParseComments)
+		for _, goFileName := range p.GoFiles {
+			f, err := parser.ParseFile(fset, filepath.Join(p.Dir, goFileName), nil, parser.ParseComments)
 			if err != nil {
 				return nil, err
 			}
@@ -250,9 +250,9 @@ func scanFile(fset *token.FileSet, typeFacts *types.Info, f *ast.File, rel strin
 		if !ok {
 			continue
 		}
-		fn := &function{name: obj.FullName(), opcodeGoFunction: opcodeGoFunctionSignature(obj.Type().(*types.Signature)), providerCommandRun: obj.Name() == "ProviderCommandRun" && obj.Type().(*types.Signature).Recv() != nil,
+		fn := &function{qualifiedName: obj.FullName(), opcodeGoFunction: opcodeGoFunctionSignature(obj.Type().(*types.Signature)), providerCommandRun: obj.Name() == "ProviderCommandRun" && obj.Type().(*types.Signature).Recv() != nil,
 			position: fmt.Sprintf("%s:%d-%d", rel, fset.Position(fd.Pos()).Line, fset.Position(fd.End()).Line)}
-		functions[fn.name] = fn
+		functions[fn.qualifiedName] = fn
 		funcCode, funcClass := "", ""
 		if fd.Doc != nil {
 			funcCode, funcClass = firstCode(fd.Doc.Text())
@@ -293,7 +293,7 @@ func scanFile(fset *token.FileSet, typeFacts *types.Info, f *ast.File, rel strin
 			if code == "" {
 				code, class = funcCode, funcClass
 			}
-			fn.sites = append(fn.sites, site{owner: fn.name, file: rel, line: line, function: short, category: category, class: suggestClass(typeFacts, stack), code: code, commentClass: class})
+			fn.sites = append(fn.sites, site{owner: fn.qualifiedName, file: rel, line: line, function: short, category: category, class: suggestClass(typeFacts, stack), code: code, commentClass: class})
 			return true
 		})
 	}
@@ -503,14 +503,14 @@ func suggestClass(typeFacts *types.Info, stack []ast.Node) string {
 	for i := len(stack) - 1; i >= 0; i-- {
 		switch n := stack[i].(type) {
 		case *ast.CallExpr:
-			name := ""
+			calleeName := ""
 			switch f := ast.Unparen(n.Fun).(type) {
 			case *ast.Ident:
-				name = f.Name
+				calleeName = f.Name
 			case *ast.SelectorExpr:
-				name = f.Sel.Name
+				calleeName = f.Sel.Name
 			}
-			if name == "panic" || name == "Errorf" || name == "New" || strings.HasPrefix(name, "Assert") || name == "Exit" {
+			if calleeName == "panic" || calleeName == "Errorf" || calleeName == "New" || strings.HasPrefix(calleeName, "Assert") || calleeName == "Exit" {
 				return "E"
 			}
 		case *ast.BlockStmt:
@@ -561,17 +561,17 @@ func reachable(functions map[string]*function) []*function {
 	seen := map[string]bool{}
 	var queue []string
 	from := ""
-	add := func(name string) {
-		if !seen[name] && functions[name] != nil && !functions[name].reporter {
-			seen[name] = true
-			functions[name].parent = from
-			queue = append(queue, name)
+	add := func(functionName string) {
+		if !seen[functionName] && functions[functionName] != nil && !functions[functionName].reporter {
+			seen[functionName] = true
+			functions[functionName].parent = from
+			queue = append(queue, functionName)
 		}
 	}
 	add(runRoot)
-	for name, fn := range functions {
+	for functionName, fn := range functions {
 		if fn.opcodeGoFunction || fn.providerCommandRun {
-			add(name)
+			add(functionName)
 		}
 	}
 	var out []*function
@@ -579,7 +579,7 @@ func reachable(functions map[string]*function) []*function {
 		fn := functions[queue[0]]
 		queue = queue[1:]
 		out = append(out, fn)
-		from = fn.name
+		from = fn.qualifiedName
 		for _, callee := range fn.calls {
 			add(callee)
 		}
@@ -603,7 +603,7 @@ const (
 func report(w io.Writer, functions map[string]*function, codes map[string]codeEntry, mode reportMode) int {
 	if mode == reportFunctions {
 		for _, fn := range reachable(functions) {
-			fmt.Fprintf(w, "%s\t%s\n", fn.position, fn.name)
+			fmt.Fprintf(w, "%s\t%s\n", fn.position, fn.qualifiedName)
 		}
 		return 0
 	}
@@ -656,7 +656,7 @@ func report(w io.Writer, functions map[string]*function, codes map[string]codeEn
 	var reporterProblems []string
 	for _, fn := range functions {
 		if fn.reporterProblem != "" {
-			reporterProblems = append(reporterProblems, fmt.Sprintf("%s: %s: %s", fn.position, fn.name, fn.reporterProblem))
+			reporterProblems = append(reporterProblems, fmt.Sprintf("%s: %s: %s", fn.position, fn.qualifiedName, fn.reporterProblem))
 		}
 	}
 	sort.Strings(reporterProblems)
@@ -691,12 +691,12 @@ func report(w io.Writer, functions map[string]*function, codes map[string]codeEn
 	return rc
 }
 
-// chain is the call chain from a root to name.
-func chain(functions map[string]*function, name string) string {
+// chain is the call chain from a root to functionName.
+func chain(functions map[string]*function, functionName string) string {
 	var names []string
-	for name != "" && len(names) < 30 {
-		names = append(names, strings.TrimPrefix(strings.ReplaceAll(name, modulePath+"/", ""), "("))
-		name = functions[name].parent
+	for functionName != "" && len(names) < 30 {
+		names = append(names, strings.TrimPrefix(strings.ReplaceAll(functionName, modulePath+"/", ""), "("))
+		functionName = functions[functionName].parent
 	}
 	return strings.Join(names, " < ")
 }

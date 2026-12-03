@@ -140,7 +140,7 @@ func TestReporterNotWalked(t *testing.T) {
 	functions := testFunctions(t)
 	functions["x.reportedCaller"].opcodeGoFunction = true
 	for _, fn := range reachable(functions) {
-		if fn.name == "x.reported" {
+		if fn.qualifiedName == "x.reported" {
 			t.Error("the walk entered the reporter x.reported")
 		}
 	}

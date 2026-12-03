@@ -1,11 +1,11 @@
 package main
 
 func compareFactorialLoop(n uint64) uint64 {
-	result := uint64(1)
+	factorialProduct := uint64(1)
 	for k := uint64(2); k <= n; k++ {
-		result *= k
+		factorialProduct *= k
 	}
-	return result
+	return factorialProduct
 }
 
 // compareFactorialIter takes n! for n 0 to 20 with a loop 120000 times. 20!

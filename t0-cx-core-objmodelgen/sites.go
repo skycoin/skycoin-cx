@@ -50,19 +50,19 @@ func objmodelgenSitesRead(path string) (*objmodelgenSiteCounts, error) {
 	}
 	counts := &objmodelgenSiteCounts{category: map[string]map[string]int{}, phase4: map[string]int{}, phase5: map[string]int{}}
 	for _, row := range rows[1:] {
-		object, category, phase := row[1], row[2], row[8]
+		objectTypeName, category, phase := row[1], row[2], row[8]
 		switch phase {
 		case "4-alloc":
-			counts.phase4[object]++
+			counts.phase4[objectTypeName]++
 		case "5-gid":
-			counts.phase5[object]++
+			counts.phase5[objectTypeName]++
 		default:
 			continue
 		}
-		if counts.category[object] == nil {
-			counts.category[object] = map[string]int{}
+		if counts.category[objectTypeName] == nil {
+			counts.category[objectTypeName] = map[string]int{}
 		}
-		counts.category[object][category]++
+		counts.category[objectTypeName][category]++
 		counts.total++
 	}
 	return counts, nil
@@ -86,10 +86,10 @@ func objmodelgenSitesDoc(docPath string, csvPath string) ([]byte, error) {
 	for i, step := range objmodelgenSiteSteps {
 		var objects []string
 		p4, p5 := 0, 0
-		for _, object := range step {
-			objects = append(objects, fmt.Sprintf("`%s` (%d, %d)", object, counts.phase4[object], counts.phase5[object]))
-			p4 += counts.phase4[object]
-			p5 += counts.phase5[object]
+		for _, objectTypeName := range step {
+			objects = append(objects, fmt.Sprintf("`%s` (%d, %d)", objectTypeName, counts.phase4[objectTypeName], counts.phase5[objectTypeName]))
+			p4 += counts.phase4[objectTypeName]
+			p5 += counts.phase5[objectTypeName]
 		}
 		steps = append(steps, fmt.Sprintf("| %d | %s | %d | %d |", i+1, strings.Join(objects, ", "), p4, p5))
 	}
@@ -97,14 +97,14 @@ func objmodelgenSitesDoc(docPath string, csvPath string) ([]byte, error) {
 	table = append(table, header, "|"+strings.Repeat(" --- |", len(objmodelgenSiteCategories)+4))
 	sums := make([]int, len(objmodelgenSiteCategories)+3)
 	for _, step := range objmodelgenSiteSteps {
-		for _, object := range step {
-			row := "| `" + object + "` |"
+		for _, objectTypeName := range step {
+			row := "| `" + objectTypeName + "` |"
 			for i, category := range objmodelgenSiteCategories {
-				n := counts.category[object][category]
+				n := counts.category[objectTypeName][category]
 				sums[i] += n
 				row += fmt.Sprintf(" %d |", n)
 			}
-			p4, p5 := counts.phase4[object], counts.phase5[object]
+			p4, p5 := counts.phase4[objectTypeName], counts.phase5[objectTypeName]
 			sums[len(sums)-3] += p4
 			sums[len(sums)-2] += p5
 			sums[len(sums)-1] += p4 + p5

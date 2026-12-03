@@ -74,11 +74,11 @@ func (d *debugMetadata) typeOf(code valuetypes.Code, name string, size uint32) i
 	case code == valuetypes.BOOL:
 		id = d.add(fmt.Sprintf("!DIBasicType(name: \"bool\", size: 8, encoding: DW_ATE_boolean)"))
 	case code == valuetypes.F32 || code == valuetypes.F64:
-		id = d.add(fmt.Sprintf("!DIBasicType(name: %q, size: %d, encoding: DW_ATE_float)", code.Name(), 8*typeSize(code)))
+		id = d.add(fmt.Sprintf("!DIBasicType(name: %q, size: %d, encoding: DW_ATE_float)", code.TypeName(), 8*typeSize(code)))
 	case typeSigned(code):
-		id = d.add(fmt.Sprintf("!DIBasicType(name: %q, size: %d, encoding: DW_ATE_signed)", code.Name(), 8*typeSize(code)))
+		id = d.add(fmt.Sprintf("!DIBasicType(name: %q, size: %d, encoding: DW_ATE_signed)", code.TypeName(), 8*typeSize(code)))
 	case typeSize(code) > 0:
-		id = d.add(fmt.Sprintf("!DIBasicType(name: %q, size: %d, encoding: DW_ATE_unsigned)", code.Name(), 8*typeSize(code)))
+		id = d.add(fmt.Sprintf("!DIBasicType(name: %q, size: %d, encoding: DW_ATE_unsigned)", code.TypeName(), 8*typeSize(code)))
 	default:
 		element := d.typeOf(valuetypes.UI8, "", 1)
 		subrange := d.add(fmt.Sprintf("!DISubrange(count: %d)", size))

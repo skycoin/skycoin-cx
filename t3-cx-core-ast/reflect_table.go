@@ -189,7 +189,7 @@ func (rb *reflectTableBuilder) scalarType(typ valuetypes.Code) int32 {
 	}
 	name := int32(-1)
 	if typ > valuetypes.UNUSED && typ < valuetypes.COUNT {
-		name = rb.builder.BuilderTypeNames.NamePoolIntern(typ.Name())
+		name = rb.builder.BuilderTypeNames.NamePoolIntern(typ.TypeName())
 	}
 	index := rb.builder.BuilderTypeAdd(reflecttable.Type{
 		TypeKind: kind, TypeSize: size, TypeAlignment: max(size, 1), TypeName: name,

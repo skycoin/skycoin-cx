@@ -48,9 +48,9 @@ func main() {
 
 // embeds lists the embedded interfaces of every interface type in src. Type
 // set terms such as ~int or int | string are not interfaces and are skipped.
-func embeds(name string, src []byte) ([]string, error) {
+func embeds(fileName string, src []byte) ([]string, error) {
 	fset := token.NewFileSet()
-	f, err := parser.ParseFile(fset, name, src, parser.SkipObjectResolution)
+	f, err := parser.ParseFile(fset, fileName, src, parser.SkipObjectResolution)
 	if err != nil {
 		return nil, err
 	}
@@ -69,7 +69,7 @@ func embeds(name string, src []byte) ([]string, error) {
 				}
 				var b strings.Builder
 				printer.Fprint(&b, fset, m.Type)
-				out = append(out, name+" "+owner+" "+b.String())
+				out = append(out, fileName+" "+owner+" "+b.String())
 			}
 		}
 		return true

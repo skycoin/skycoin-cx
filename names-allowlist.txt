@@ -8,7 +8,6 @@
 # The OpenGL, OpenAL and gltext wrappers keep the name of the library
 # function they wrap, as the CX library functions do.
 # process is the name of the CX system library sys/process.
-# floatparse is a copy of the Go strconv code and keeps its names.
 # The manager is the object model term of docs/ObjectModel.md, and the
 # generated <obj>_mng.go files name their receiver manager.
 # The data segment is the memory segment that mem("data") selects in CX,
@@ -20,120 +19,7 @@
 # CXTypeSignature_Array and CXTypeSignature_Struct are object model types,
 # and the generator derives their manager names from them.
 # x and y are coordinates, and R, G, B and E the channels of RGBE.
-# FuncDecl and GenDecl are the go/ast types these methods read.
 
-t0-cx-core-assert/assert.go|parameter|assertCrash|message
-t0-cx-core-assert/assert.go|parameter|InvariantTrue|message
-t0-cx-core-assert/assert.go|parameter|PostconditionTrue|message
-t0-cx-core-assert/assert.go|parameter|PreconditionTrue|message
-t0-cx-core-assert/assert.go|parameter|Unreachable|message
-t0-cx-core-digest/cxhash_portable.go|local_variable|cxHashPortableCompress|message
-t0-cx-core-floatparse/atof.go|local_variable|FloatParseBytes|result
-t0-cx-core-floatparse/atof.go|struct||floatInfo
-t0-cx-core-floatparse/decimal.go|field|decimal|d
-t0-cx-core-floatparse/uscale.go|field|scaler|s
-t0-cx-core-objmodelgen/main.go|field|objmodelgenObject|Object
-t0-cx-core-objmodelgen/main.go|local_variable|objmodelgenCheck|name
-t0-cx-core-objmodelgen/main.go|loop_variable|objmodelgenFiles|name
-t0-cx-core-objmodelgen/main.go|loop_variable|objmodelgenFiles|object
-t0-cx-core-objmodelgen/main.go|parameter|objmodelgenRender|name
-t0-cx-core-objmodelgen/main.go|parameter|objmodelgenRender|object
-t0-cx-core-objmodelgen/main.go|parameter|objmodelgenRender|value
-t0-cx-core-objmodelgen/sites.go|local_variable|objmodelgenSitesRead|object
-t0-cx-core-objmodelgen/sites.go|loop_variable|objmodelgenSitesDoc|object
-t0-cx-core-syspackages/gui.go|parameter|GuiPackage|name
-t0-cx-core-syspackages/packagekind.go|parameter|PackageKindOf|name
-t0-cx-core-syspackages/packages.go|local_variable|ImportCheck|name
-t0-cx-core-textsections/textsections.go|local_variable|TextSectionsRead|name
-t0-cx-core-textsections/textsections.go|parameter|TextSectionFind|name
-t0-cx-core-valuetypes/decimal.go|local_variable|DecimalParseUint|value
-t0-cx-core-valuetypes/literal.go|parameter|LiteralBytes|value
-t0-cx-core-valuetypes/types.go|field|Type|name
-t0-cx-core-valuetypes/types.go|method|Code|Name
-t0-cx-core-valuetypes/types.go|method|Code|NameBytes
-t0-cx-core-valuetypes/types.go|parameter|BoolWrite|value
-t0-cx-core-valuetypes/types.go|parameter|Pointer.Add|value
-t0-cx-core-valuetypes/types.go|parameter|SintToSptrCast|value
-t0-cx-core-valuetypes/types.go|parameter|UI32Write|value
-t0-cx-core-valuetypes/types.go|parameter|UI64Write|value
-t0-cx-core-valuetypes/types_ptr32.go|parameter|F32ToPtrCast|value
-t0-cx-core-valuetypes/types_ptr32.go|parameter|F64ToPtrCast|value
-t0-cx-core-valuetypes/types_ptr32.go|parameter|I32ToPtrCast|value
-t0-cx-core-valuetypes/types_ptr32.go|parameter|I64ToPtrCast|value
-t0-cx-core-valuetypes/types_ptr32.go|parameter|IntToPtrCast|value
-t0-cx-core-valuetypes/types_ptr32.go|parameter|PtrToI32Cast|value
-t0-cx-core-valuetypes/types_ptr32.go|parameter|PtrToIntCast|value
-t0-cx-core-valuetypes/types_ptr32.go|parameter|PtrToUI32Cast|value
-t0-cx-core-valuetypes/types_ptr32.go|parameter|PtrToUI64Cast|value
-t0-cx-core-valuetypes/types_ptr32.go|parameter|PtrWrite|value
-t0-cx-core-valuetypes/types_ptr32.go|parameter|UI64ToPtrCast|value
-t0-cx-core-valuetypes/types_ptr64.go|parameter|F32ToPtrCast|value
-t0-cx-core-valuetypes/types_ptr64.go|parameter|F64ToPtrCast|value
-t0-cx-core-valuetypes/types_ptr64.go|parameter|I32ToPtrCast|value
-t0-cx-core-valuetypes/types_ptr64.go|parameter|I64ToPtrCast|value
-t0-cx-core-valuetypes/types_ptr64.go|parameter|IntToPtrCast|value
-t0-cx-core-valuetypes/types_ptr64.go|parameter|PtrToI32Cast|value
-t0-cx-core-valuetypes/types_ptr64.go|parameter|PtrToIntCast|value
-t0-cx-core-valuetypes/types_ptr64.go|parameter|PtrToUI32Cast|value
-t0-cx-core-valuetypes/types_ptr64.go|parameter|PtrToUI64Cast|value
-t0-cx-core-valuetypes/types_ptr64.go|parameter|PtrWrite|value
-t0-cx-core-valuetypes/types_ptr64.go|parameter|UI64ToPtrCast|value
-t0-cx-core-valuetypes/types_string.go|parameter|StrPayloadWrite|value
-t0-cx-library-cipherstate/cipherstate.go|loop_variable|HashStateNew|handle
-t0-cx-library-cipherstate/cipherstate.go|parameter|HashStateRelease|handle
-t0-cx-library-filetable/cxfiles.go|function||FileHandleClose
-t0-cx-library-filetable/cxfiles.go|function||FileHandleOf
-t0-cx-library-filetable/cxfiles.go|function||FileHandleSeek
-t0-cx-library-filetable/cxfiles.go|function||FileHandleSync
-t0-cx-library-filetable/cxfiles.go|function||FileHandleTake
-t0-cx-library-filetable/cxfiles.go|local_variable|FileHandleTake|handle
-t0-cx-library-filetable/cxfiles.go|parameter|FileHandleClose|handle
-t0-cx-library-filetable/cxfiles.go|parameter|FileHandleOf|handle
-t0-cx-library-filetable/cxfiles.go|parameter|FileHandleSeek|handle
-t0-cx-library-filetable/cxfiles.go|parameter|FileHandleSync|handle
-t0-cx-runtime-hostcommand/command.go|local_variable|CommandUvarintDecode|value
-t0-cx-runtime-hostcommand/command.go|parameter|CommandResultAppend|result
-t0-cx-runtime-hostcommand/command.go|parameter|CommandResultDecode|result
-t0-cx-runtime-hostcommand/command.go|parameter|commandUvarintSize|value
-t0-cx-runtime-output/output.go|parameter|ModeByName|name
-t0-cx-tools-benchmarks/ackermann.go|local_variable|compareAckermann|result
-t0-cx-tools-benchmarkserialize/main.go|field|Point|X
-t0-cx-tools-benchmarkserialize/main.go|field|Point|Y
-t0-cx-tools-benchmarkserialize/main.go|parameter|mustWrite|name
-t0-cx-tools-benchmarkserialize/main.go|parameter|writeFile|name
-t0-cx-tools-benchmarks/factorialiter.go|local_variable|compareFactorialLoop|result
-t0-cx-tools-benchmarks/fib.go|local_variable|compareFib|result
-t0-cx-tools-benchmarks/main.go|loop_variable|main|name
-t0-cx-tools-benchmarks/main.go|parameter|compareFnv|value
-t0-cx-tools-benchmarks/primes.go|local_variable|compareMulMod|result
-t0-cx-tools-benchmarks/primes.go|local_variable|comparePowMod|result
-t0-cx-tools-benchmarks/structserialize.go|parameter|compareSerializeEncode|value
-t0-cx-tools-interfacecheck/main.go|parameter|embeds|name
-t0-cx-tools-names/check.go|parameter|NameWords|name
-t0-cx-tools-names/cx.go|local_variable|CXParser.FuncParse|name
-t0-cx-tools-names/cx.go|local_variable|CXParser.TypeParse|name
-t0-cx-tools-names/cx.go|loop_variable|CXParser.StatementParse|name
-t0-cx-tools-names/cx.go|loop_variable|CXParser.StructFieldsParse|name
-t0-cx-tools-names/cx.go|loop_variable|CXParser.VarSpecParse|name
-t0-cx-tools-names/golang.go|local_variable|GoCollector.FileNames|value
-t0-cx-tools-names/golang.go|local_variable|GoCollector.GenDeclNames|value
-t0-cx-tools-names/golang.go|loop_variable|GoCollector.FieldListNames|name
-t0-cx-tools-names/golang.go|loop_variable|GoCollector.GenDeclNames|name
-t0-cx-tools-names/golang.go|loop_variable|GoCollector.TypeExpressionNames|name
-t0-cx-tools-names/golang.go|method|GoCollector|FuncDeclNames
-t0-cx-tools-names/golang.go|method|GoCollector|GenDeclNames
-t0-cx-tools-names/golang.go|parameter|GoCollector.RowAdd|name
-t0-cx-tools-names/main.go|field|NameRow|Name
-t0-cx-tools-names/main.go|parameter|YesNo|value
-t0-cx-tools-names/opcodes.go|local_variable|OpcodeNames|name
-t0-cx-tools-packagestore/bolt.go|local_variable|Get|value
-t0-cx-tools-packagestore/bolt.go|parameter|Add|value
-t0-cx-tools-strhot/main.go|field|function|name
-t0-cx-tools-strhot/main.go|local_variable|suggestClass|name
-t0-cx-tools-strhot/main.go|loop_variable|load|name
-t0-cx-tools-strhot/main.go|loop_variable|reachable|name
-t0-cx-tools-strhot/main.go|parameter|chain|name
-t0-cx-tools-strhot/main.go|parameter|reachable|name
 t10-cx-compiler-embedding/compiler.go|loop_variable|compilerPackagesRead|name
 t10-cx-tools-programgenerator/program_generator.go|parameter|nativeCode|name
 t10-cx-tools-repl/repl.go|local_variable|Eval|result

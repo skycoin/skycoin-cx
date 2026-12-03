@@ -5,14 +5,14 @@ const compareSieveN = 2000000
 var compareSieve [compareSieveN]int32
 
 func comparePowMod(base, exponent, modulus uint64) uint64 {
-	result, power := uint64(1), base%modulus
+	moduloPower, power := uint64(1), base%modulus
 	for ; exponent > 0; exponent >>= 1 {
 		if exponent&1 == 1 {
-			result = result * power % modulus
+			moduloPower = moduloPower * power % modulus
 		}
 		power = power * power % modulus
 	}
-	return result
+	return moduloPower
 }
 
 // compareWitness reports whether base a proves n composite, n - 1 = d 2^s.
@@ -52,12 +52,12 @@ func compareMillerRabin(n uint64) bool {
 
 // compareMulMod multiplies by doubling, so every value stays below 2^62.
 func compareMulMod(x, y, modulus uint64) uint64 {
-	result, addend := uint64(0), x%modulus
+	moduloProduct, addend := uint64(0), x%modulus
 	for ; y > 0; y >>= 1 {
 		if y&1 == 1 {
-			result += addend
-			if result >= modulus {
-				result -= modulus
+			moduloProduct += addend
+			if moduloProduct >= modulus {
+				moduloProduct -= modulus
 			}
 		}
 		addend += addend
@@ -65,7 +65,7 @@ func compareMulMod(x, y, modulus uint64) uint64 {
 			addend -= modulus
 		}
 	}
-	return result
+	return moduloProduct
 }
 
 func compareLucasLehmer(exponent uint64) bool {

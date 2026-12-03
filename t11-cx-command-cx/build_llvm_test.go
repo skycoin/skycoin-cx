@@ -106,7 +106,7 @@ func llvmTestSkip(fact llvm.OpcodeFact, a, b uint64) bool {
 		return b&(^uint64(0)>>(64-8*llvmTestSize(code))) == 0
 	}
 	result := fact.OpcodeFactResult
-	if !float || fact.OpcodeFactOperation != result.Name() || result == valuetypes.F32 || result == valuetypes.F64 {
+	if !float || fact.OpcodeFactOperation != result.TypeName() || result == valuetypes.F32 || result == valuetypes.F64 {
 		return false
 	}
 	v := math.Float64frombits(a)

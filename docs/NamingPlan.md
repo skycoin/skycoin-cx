@@ -48,15 +48,14 @@ library function names, CX constants, serialized fields, flags and JSON.
 
 | Reason | Names |
 |---|---|
-| `handle` is the i32 handle of the file, net, cipher and cxfx libraries | 70 |
+| `handle` is the i32 handle of the file, net, cipher and cxfx libraries | 58 |
 | The object model manager, docs/ObjectModel.md, and the `manager` receivers that match the generated `_mng.go` files | 18 |
 | The data segment that `mem("data")` selects, beside the stack and the heap | 12 |
 | GL, AL and gltext wrappers named after the library function they wrap, and the `cxgl` GL constants spelled as in GL | 21 |
 | The sys/process library, and `NetTriggerData` for the CX constant `net.TriggerData` | 4 |
 | `CONST_<library>_<NAME>`, the index of a CX constant, spelled as the constant | 252 |
 | `CXTypeSignature_Array` and `CXTypeSignature_Struct`, object model types whose name the generator derives the manager names from | 4 |
-| The copy of Go strconv in t0-cx-core-floatparse | 3 |
-| `x` and `y` coordinates and the `R`, `G`, `B` and `E` channels of RGBE | 8 |
+| `x` and `y` coordinates and the `R`, `G`, `B` and `E` channels of RGBE | 6 |
 
 ## Pull requests
 
@@ -199,8 +198,8 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 |---|---|---|---|
 | 4 | method | `GoCollector.AddAt` | `AtAdd` |
 | 7 | function | `ExprUsesIota` | `ExpressionUsesIota` |
-| 7 | method | `GoCollector.FuncDeclNames` | `FuncDeclarationNames` |
-| 7 | method | `GoCollector.GenDeclNames` | `GenDeclarationNames` |
+| 7 | method | `GoCollector.FuncDeclNames` | `FunctionDeclarationNames` |
+| 7 | method | `GoCollector.GenDeclNames` | `GeneralDeclarationNames` |
 | 7 | method | `GoCollector.TypeExprNames` | `TypeExpressionNames` |
 
 ### t0-cx-tools-strhot

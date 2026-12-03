@@ -13,7 +13,7 @@ import (
 func NameRowsText(rows []NameRow) string {
 	var builder strings.Builder
 	for _, row := range rows {
-		builder.WriteString(strings.Join([]string{row.Kind, row.Parent, row.Name, YesNo(row.Exported)}, " "))
+		builder.WriteString(strings.Join([]string{row.Kind, row.Parent, row.DeclaredName, YesNo(row.Exported)}, " "))
 		builder.WriteString("\n")
 	}
 	return builder.String()
@@ -142,7 +142,7 @@ loop_variable Box.Area value no
 
 func TestNameRowsWrite(test *testing.T) {
 	var output bytes.Buffer
-	rows := []NameRow{{Repository: "repo", Language: "go", Package: "demo", File: "a,b.go", Line: 1, Column: 2, Name: "x", Kind: "field", Parent: `say "hi"`}}
+	rows := []NameRow{{Repository: "repo", Language: "go", Package: "demo", File: "a,b.go", Line: 1, Column: 2, DeclaredName: "x", Kind: "field", Parent: `say "hi"`}}
 	if err := NameRowsWrite(&output, rows); err != nil {
 		test.Fatal(err)
 	}

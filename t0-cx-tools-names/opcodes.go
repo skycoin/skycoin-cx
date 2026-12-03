@@ -45,20 +45,20 @@ func OpcodeNames(repository, root string) ([]NameRow, error) {
 			if !ok || literal.Kind != token.STRING {
 				continue
 			}
-			name, err := strconv.Unquote(literal.Value)
+			opcodeName, err := strconv.Unquote(literal.Value)
 			if err != nil {
 				continue
 			}
 			namespace := "builtin"
-			if dot := strings.LastIndex(name, "."); dot > 0 {
-				namespace = name[:dot]
+			if dot := strings.LastIndex(opcodeName, "."); dot > 0 {
+				namespace = opcodeName[:dot]
 			}
 			kind := "opcode"
 			if deprecated, ok := entry.Elts[3].(*ast.BasicLit); !ok || deprecated.Value != "0" {
 				kind = "opcode_deprecated"
 			}
 			position := fileSet.Position(literal.Pos())
-			rows = append(rows, NameRow{Repository: repository, Language: "cx", Package: namespace, File: OpcodeTableFile, Line: position.Line, Column: position.Column, Name: name, Kind: kind, Exported: true})
+			rows = append(rows, NameRow{Repository: repository, Language: "cx", Package: namespace, File: OpcodeTableFile, Line: position.Line, Column: position.Column, DeclaredName: opcodeName, Kind: kind, Exported: true})
 		}
 		return false
 	})

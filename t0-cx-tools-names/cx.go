@@ -196,7 +196,7 @@ func (p *CXParser) Add(token CXToken, kind, parent string, exported bool) {
 	if token.Text == "_" || token.Text == "" {
 		return
 	}
-	p.Rows = append(p.Rows, NameRow{Repository: p.Repository, Language: "cx", Package: p.Package, File: p.File, Line: token.Line, Column: token.Column, Name: token.Text, Kind: kind, Parent: parent, Exported: exported, TestFile: p.TestFile})
+	p.Rows = append(p.Rows, NameRow{Repository: p.Repository, Language: "cx", Package: p.Package, File: p.File, Line: token.Line, Column: token.Column, DeclaredName: token.Text, Kind: kind, Parent: parent, Exported: exported, TestFile: p.TestFile})
 }
 
 // SkipStatement consumes tokens up to and including the next semicolon at
@@ -288,22 +288,22 @@ func (p *CXParser) TypeParse(parent string) {
 		p.SkipStatement()
 		return
 	}
-	name := p.Next()
-	owner := name.Text
+	identifierToken := p.Next()
+	owner := identifierToken.Text
 	if parent != "" {
 		owner = parent + "." + owner
 	}
 	switch p.Peek(0).Text {
 	case "struct":
-		p.Add(name, "struct", parent, parent == "")
+		p.Add(identifierToken, "struct", parent, parent == "")
 		p.Next()
 		if p.Peek(0).Text == "{" {
 			p.StructFieldsParse(owner, parent == "")
 		}
 	case "interface":
-		p.Add(name, "interface", parent, parent == "")
+		p.Add(identifierToken, "interface", parent, parent == "")
 	default:
-		p.Add(name, "type", parent, parent == "")
+		p.Add(identifierToken, "type", parent, parent == "")
 	}
 	p.SkipStatement()
 }
@@ -322,8 +322,8 @@ func (p *CXParser) StructFieldsParse(owner string, exported bool) {
 		if len(names) == 1 && (next.Kind == CXTokenSemicolon || next.Text == "}") {
 			p.Add(names[0], "embedded_field", owner, exported)
 		} else {
-			for _, name := range names {
-				p.Add(name, "field", owner, exported)
+			for _, identifierToken := range names {
+				p.Add(identifierToken, "field", owner, exported)
 			}
 		}
 		if len(names) == 0 && next.Kind != CXTokenSemicolon {
@@ -376,8 +376,8 @@ func (p *CXParser) VarSpecParse(kind, parent string) {
 	if len(names) == 1 && (p.Peek(0).Text == "func" || (p.Peek(0).Text == "=" && p.Peek(1).Text == "func")) {
 		kind = "function_variable"
 	}
-	for _, name := range names {
-		p.Add(name, kind, parent, parent == "")
+	for _, identifierToken := range names {
+		p.Add(identifierToken, kind, parent, parent == "")
 	}
 	p.SkipStatement()
 }
@@ -402,16 +402,16 @@ func (p *CXParser) FuncParse() {
 		p.SkipStatement()
 		return
 	}
-	name := p.Next()
-	owner = name.Text
+	identifierToken := p.Next()
+	owner = identifierToken.Text
 	if receiverType != "" {
-		p.Add(name, "method", receiverType, true)
-		owner = receiverType + "." + name.Text
+		p.Add(identifierToken, "method", receiverType, true)
+		owner = receiverType + "." + identifierToken.Text
 		if len(receiver) >= 2 && receiver[0].Kind == CXTokenIdent && receiver[1].Text != "." {
 			p.Add(receiver[0], "receiver", owner, false)
 		}
 	} else {
-		p.Add(name, "function", "", true)
+		p.Add(identifierToken, "function", "", true)
 	}
 	if p.SignatureParse(owner) {
 		p.BodyParse(owner)
@@ -627,8 +627,8 @@ func (p *CXParser) StatementParse(owner string, loopHeader bool) bool {
 	} else if loopHeader {
 		kind = "loop_variable"
 	}
-	for _, name := range names {
-		p.Add(name, kind, owner, false)
+	for _, identifierToken := range names {
+		p.Add(identifierToken, kind, owner, false)
 	}
 	return false
 }

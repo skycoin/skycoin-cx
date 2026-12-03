@@ -1677,7 +1677,7 @@ yydefault:
 		yyDollar = yyS[yypt-3 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:555
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(Program, yyDollar[3].tok, valuetypes.Code(yyDollar[1].i).Name(), true, CurrentFile, yyDollar[1].line, yyDollar[1].column)
+			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(Program, yyDollar[3].tok, valuetypes.Code(yyDollar[1].i).TypeName(), true, CurrentFile, yyDollar[1].line, yyDollar[1].column)
 		}
 	case 79:
 		yyDollar = yyS[yypt-1 : yypt+1]
@@ -1701,7 +1701,7 @@ yydefault:
 		yyDollar = yyS[yypt-3 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:576
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(Program, yyDollar[3].tok, valuetypes.Code(yyDollar[1].i).Name(), true, CurrentFile, yyDollar[1].line, yyDollar[1].column)
+			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(Program, yyDollar[3].tok, valuetypes.Code(yyDollar[1].i).TypeName(), true, CurrentFile, yyDollar[1].line, yyDollar[1].column)
 		}
 	case 83:
 		yyDollar = yyS[yypt-2 : yypt+1]

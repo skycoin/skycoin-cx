@@ -20,17 +20,17 @@ import (
 
 // NameRow is one declared name and where it is declared.
 type NameRow struct {
-	Repository string
-	Language   string
-	Package    string
-	File       string
-	Line       int
-	Column     int
-	Name       string
-	Kind       string
-	Parent     string
-	Exported   bool
-	TestFile   bool
+	Repository   string
+	Language     string
+	Package      string
+	File         string
+	Line         int
+	Column       int
+	DeclaredName string
+	Kind         string
+	Parent       string
+	Exported     bool
+	TestFile     bool
 }
 
 // NameRowHeader is the CSV header, in NameRow field order.
@@ -150,7 +150,7 @@ func NameRowsSort(rows []NameRow) {
 		if left.Kind != right.Kind {
 			return left.Kind < right.Kind
 		}
-		return left.Name < right.Name
+		return left.DeclaredName < right.DeclaredName
 	})
 }
 
@@ -162,7 +162,7 @@ func NameRowsWrite(output io.Writer, rows []NameRow) error {
 		return err
 	}
 	for _, row := range rows {
-		record := []string{row.Repository, row.Language, row.Package, row.File, strconv.Itoa(row.Line), strconv.Itoa(row.Column), row.Name, row.Kind, row.Parent, YesNo(row.Exported), YesNo(row.TestFile)}
+		record := []string{row.Repository, row.Language, row.Package, row.File, strconv.Itoa(row.Line), strconv.Itoa(row.Column), row.DeclaredName, row.Kind, row.Parent, YesNo(row.Exported), YesNo(row.TestFile)}
 		if err := writer.Write(record); err != nil {
 			return err
 		}
@@ -172,8 +172,8 @@ func NameRowsWrite(output io.Writer, rows []NameRow) error {
 }
 
 // YesNo spells a bool as the CSV does.
-func YesNo(value bool) string {
-	if value {
+func YesNo(condition bool) string {
+	if condition {
 		return "yes"
 	}
 	return "no"

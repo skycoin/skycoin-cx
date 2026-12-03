@@ -1635,7 +1635,7 @@ yydefault:
 		yyDollar = yyS[yypt-3 : yypt+1]
 //line t8-cx-compiler-fullparsing/parsingcompletor.y:593
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(astbuild.AST, yyDollar[3].tok, valuetypes.Code(yyDollar[1].i).Name(), true, astbuild.CurrentFile, yyDollar[1].line, yyDollar[1].column)
+			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(astbuild.AST, yyDollar[3].tok, valuetypes.Code(yyDollar[1].i).TypeName(), true, astbuild.CurrentFile, yyDollar[1].line, yyDollar[1].column)
 		}
 	case 80:
 		yyDollar = yyS[yypt-1 : yypt+1]
@@ -1659,7 +1659,7 @@ yydefault:
 		yyDollar = yyS[yypt-3 : yypt+1]
 //line t8-cx-compiler-fullparsing/parsingcompletor.y:614
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(astbuild.AST, yyDollar[3].tok, valuetypes.Code(yyDollar[1].i).Name(), true, astbuild.CurrentFile, yyDollar[1].line, yyDollar[1].column)
+			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(astbuild.AST, yyDollar[3].tok, valuetypes.Code(yyDollar[1].i).TypeName(), true, astbuild.CurrentFile, yyDollar[1].line, yyDollar[1].column)
 		}
 	case 84:
 		yyDollar = yyS[yypt-2 : yypt+1]
@@ -2102,7 +2102,7 @@ yydefault:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t8-cx-compiler-fullparsing/parsingcompletor.y:938
 		{
-			yyVAL.tok = valuetypes.Code(yyDollar[1].i).Name()
+			yyVAL.tok = valuetypes.Code(yyDollar[1].i).TypeName()
 		}
 	case 157:
 		yyDollar = yyS[yypt-4 : yypt+1]

@@ -37,7 +37,7 @@ func TestNameFinding(test *testing.T) {
 		"SymbolTable":     "",
 	}
 	for name, want := range cases {
-		if got := NameFinding(NameRow{Name: name}); got != want {
+		if got := NameFinding(NameRow{DeclaredName: name}); got != want {
 			test.Errorf("NameFinding(%q) = %q, want %q", name, got, want)
 		}
 	}
@@ -45,10 +45,10 @@ func TestNameFinding(test *testing.T) {
 
 func TestNameCheckCompare(test *testing.T) {
 	rows := []NameRow{
-		{Language: "go", File: "a/a.go", Kind: "local_variable", Parent: "Run", Name: "data"},
-		{Language: "go", File: "a/a.go", Kind: "function", Name: "IsOpen"},
-		{Language: "go", File: "a/a_test.go", Kind: "local_variable", Parent: "TestRun", Name: "tmp", TestFile: true},
-		{Language: "cx", File: "a/a.cx", Kind: "local_variable", Parent: "main", Name: "data"},
+		{Language: "go", File: "a/a.go", Kind: "local_variable", Parent: "Run", DeclaredName: "data"},
+		{Language: "go", File: "a/a.go", Kind: "function", DeclaredName: "IsOpen"},
+		{Language: "go", File: "a/a_test.go", Kind: "local_variable", Parent: "TestRun", DeclaredName: "tmp", TestFile: true},
+		{Language: "cx", File: "a/a.cx", Kind: "local_variable", Parent: "main", DeclaredName: "data"},
 	}
 	allowed := map[string]bool{"a/a.go|function||IsOpen": true, "a/a.go|function||isGone": true}
 	added, fixed := NameCheckCompare(NameCheckFindings(rows), allowed)
@@ -65,15 +65,15 @@ func TestNameFindingPackageLevel(test *testing.T) {
 		row  NameRow
 		want string
 	}{
-		{NameRow{Package: "gc", Kind: "struct", Name: "GCState", Exported: true}, "repeats the package name"},
-		{NameRow{Package: "ast", Kind: "method", Parent: "CXProgram", Name: "GetCXAtomicOp", Exported: true}, "verb first, the subject leads"},
-		{NameRow{Package: "ast", Kind: "method", Parent: "CXProgram", Name: "CXAtomicOpGet", Exported: true}, ""},
-		{NameRow{Package: "ast", Kind: "method", Parent: "Lexer", Name: "Error", Exported: true}, ""},
-		{NameRow{Package: "types", Kind: "constant", Name: "OBJECT_HEADER_SIZE", Exported: true}, "underscore, not Java type name style"},
-		{NameRow{Package: "ast", Kind: "field", Parent: "Lexer", Name: "b"}, "single letter"},
-		{NameRow{Package: "ast", Kind: "local_variable", Parent: "Run", Name: "b"}, ""},
-		{NameRow{Package: "ast", Kind: "function", Name: "exprLine"}, "abbreviation expr"},
-		{NameRow{Package: "ast", Kind: "parameter", Parent: "Run", Name: "prgrm"}, ""},
+		{NameRow{Package: "gc", Kind: "struct", DeclaredName: "GCState", Exported: true}, "repeats the package name"},
+		{NameRow{Package: "ast", Kind: "method", Parent: "CXProgram", DeclaredName: "GetCXAtomicOp", Exported: true}, "verb first, the subject leads"},
+		{NameRow{Package: "ast", Kind: "method", Parent: "CXProgram", DeclaredName: "CXAtomicOpGet", Exported: true}, ""},
+		{NameRow{Package: "ast", Kind: "method", Parent: "Lexer", DeclaredName: "Error", Exported: true}, ""},
+		{NameRow{Package: "types", Kind: "constant", DeclaredName: "OBJECT_HEADER_SIZE", Exported: true}, "underscore, not Java type name style"},
+		{NameRow{Package: "ast", Kind: "field", Parent: "Lexer", DeclaredName: "b"}, "single letter"},
+		{NameRow{Package: "ast", Kind: "local_variable", Parent: "Run", DeclaredName: "b"}, ""},
+		{NameRow{Package: "ast", Kind: "function", DeclaredName: "exprLine"}, "abbreviation expr"},
+		{NameRow{Package: "ast", Kind: "parameter", Parent: "Run", DeclaredName: "prgrm"}, ""},
 	}
 	for _, c := range cases {
 		if got := NameFinding(c.row); got != c.want {
@@ -100,7 +100,7 @@ func TestNameCheckDirectoryFinding(test *testing.T) {
 // A directory whose first file is an external test, package x_test, is
 // checked by the package x.
 func TestNameCheckFindingsExternalTest(test *testing.T) {
-	rows := []NameRow{{Language: "go", File: "t9-cx-core-astapi/arguments_test.go", Kind: "package", Name: "astapi_test", TestFile: true}}
+	rows := []NameRow{{Language: "go", File: "t9-cx-core-astapi/arguments_test.go", Kind: "package", DeclaredName: "astapi_test", TestFile: true}}
 	if findings := NameCheckFindings(rows); len(findings) != 0 {
 		test.Errorf("findings = %v, want none", findings)
 	}
@@ -124,7 +124,7 @@ func TestNameCheckUnqualifiedWord(test *testing.T) {
 			test.Errorf("NameCheckUnqualifiedWord(%q) = %q, want %q", name, got, want)
 		}
 	}
-	if got := NameFinding(NameRow{Name: "replyMessage", Kind: "local_variable"}); got != "vague word message" {
+	if got := NameFinding(NameRow{DeclaredName: "replyMessage", Kind: "local_variable"}); got != "vague word message" {
 		test.Errorf("replyMessage: %q", got)
 	}
 }

@@ -8,8 +8,8 @@ import (
 )
 
 type Point struct {
-	X int32
-	Y int32
+	XCoordinate int32
+	YCoordinate int32
 }
 
 type Arrays struct {
@@ -31,8 +31,8 @@ func main() {
 	*/
 
 	testPoint := Point{
-		X: 10,
-		Y: 20,
+		XCoordinate: 10,
+		YCoordinate: 20,
 	}
 	_ = testPoint
 
@@ -56,13 +56,13 @@ func main() {
 	*/
 
 	point1 := Point{
-		X: 10,
-		Y: 20,
+		XCoordinate: 10,
+		YCoordinate: 20,
 	}
 
 	point2 := Point{
-		X: 20,
-		Y: 30,
+		XCoordinate: 20,
+		YCoordinate: 30,
 	}
 
 	arrays1 := Arrays{
@@ -181,13 +181,13 @@ func main() {
 
 }
 
-func writeFile(name string, b []byte) error {
-	return os.WriteFile(name, b, 0644)
+func writeFile(fileName string, b []byte) error {
+	return os.WriteFile(fileName, b, 0644)
 }
 
 // mustWrite exits on a failed write so it does not count in the timing.
-func mustWrite(name string, b []byte) {
-	if err := writeFile(name, b); err != nil {
+func mustWrite(fileName string, b []byte) {
+	if err := writeFile(fileName, b); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}

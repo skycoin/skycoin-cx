@@ -970,7 +970,7 @@ func checkSameNativeType(prgrm *ast.CXProgram, expr *ast.CXExpression) error {
 		}
 
 		if inpType != typeCode {
-			return fmt.Errorf("operands are not of the same type: %s != %s", inpType.Name(), typeCode.Name())
+			return fmt.Errorf("operands are not of the same type: %s != %s", inpType.TypeName(), typeCode.TypeName())
 		}
 
 		typeCode = inpType
@@ -1777,10 +1777,10 @@ func TypesCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) b
 					receivedType = prgrm.CXProgramNameText(expressionInputArg.AssignmentElementGet(prgrm).StructType.Name)
 				} else {
 					// then it's native type
-					receivedType = expressionInputArg.AssignmentElementGet(prgrm).Type.Name()
+					receivedType = expressionInputArg.AssignmentElementGet(prgrm).Type.TypeName()
 
 					if expressionInputArg.AssignmentElementGet(prgrm).Type == valuetypes.POINTER {
-						receivedType = expressionInputArg.AssignmentElementGet(prgrm).PointerTargetType.Name()
+						receivedType = expressionInputArg.AssignmentElementGet(prgrm).PointerTargetType.TypeName()
 					}
 				}
 
@@ -1806,10 +1806,10 @@ func TypesCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) b
 					expectedType = prgrm.CXProgramNameText(expressionOutputArg.StructType.Name)
 				} else {
 					// then it's native type
-					expectedType = expressionOutputArg.Type.Name()
+					expectedType = expressionOutputArg.Type.TypeName()
 
 					if expressionOutputArg.Type == valuetypes.POINTER {
-						expectedType = expressionOutputArg.PointerTargetType.Name()
+						expectedType = expressionOutputArg.PointerTargetType.TypeName()
 					}
 				}
 			} else {

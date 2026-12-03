@@ -21,9 +21,9 @@ var NameCheckVagueWords = map[string]bool{
 
 // NameWords splits a name into its lowercase words at underscores, at a
 // lower to upper case step and at the end of an upper case run.
-func NameWords(name string) []string {
+func NameWords(identifierName string) []string {
 	var words []string
-	runes := []rune(name)
+	runes := []rune(identifierName)
 	start := 0
 	flush := func(end int) {
 		if end > start {
@@ -53,7 +53,7 @@ func NameWords(name string) []string {
 // NameFinding returns why a Go name breaks the Naming rules, or "" when it
 // does not.
 func NameFinding(row NameRow) string {
-	words := NameWords(row.Name)
+	words := NameWords(row.DeclaredName)
 	if len(words) > 1 && (words[0] == "is" || words[0] == "has") {
 		return "is/has prefix"
 	}
@@ -68,10 +68,10 @@ func NameFinding(row NameRow) string {
 	if !NameCheckPackageLevel(row) {
 		return ""
 	}
-	if len([]rune(row.Name)) == 1 {
+	if len([]rune(row.DeclaredName)) == 1 {
 		return "single letter"
 	}
-	if strings.Contains(strings.Trim(row.Name, "_"), "_") {
+	if strings.Contains(strings.Trim(row.DeclaredName, "_"), "_") {
 		return "underscore, not Java type name style"
 	}
 	if row.Exported && row.Kind != "field" && row.Kind != "method" && row.Kind != "interface_method" &&
@@ -79,7 +79,7 @@ func NameFinding(row NameRow) string {
 		return "repeats the package name"
 	}
 	if row.Exported && (row.Kind == "function" || row.Kind == "method") && len(words) > 1 &&
-		NameCheckVerbs[words[0]] && !NameCheckInterfaceMethods[row.Name] {
+		NameCheckVerbs[words[0]] && !NameCheckInterfaceMethods[row.DeclaredName] {
 		return "verb first, the subject leads"
 	}
 	for _, word := range words {
@@ -94,9 +94,9 @@ func NameFinding(row NameRow) string {
 // survives edits elsewhere in the file. A package is keyed by its directory.
 func NameCheckKey(row NameRow) string {
 	if row.Kind == "package" {
-		return path.Dir(row.File) + "|package||" + row.Name
+		return path.Dir(row.File) + "|package||" + row.DeclaredName
 	}
-	return row.File + "|" + row.Kind + "|" + row.Parent + "|" + row.Name
+	return row.File + "|" + row.Kind + "|" + row.Parent + "|" + row.DeclaredName
 }
 
 // NameCheckFindings returns the sorted keys of the Go findings outside test
@@ -108,7 +108,7 @@ func NameCheckFindings(rows []NameRow) map[string]string {
 			continue
 		}
 		if directory := path.Dir(row.File); row.Kind == "package" && !strings.Contains(directory, "/") && strings.HasPrefix(directory, "t") {
-			if finding := NameCheckDirectoryFinding(directory, strings.TrimSuffix(row.Name, "_test")); finding != "" {
+			if finding := NameCheckDirectoryFinding(directory, strings.TrimSuffix(row.DeclaredName, "_test")); finding != "" {
 				findings[directory+"|directory||"+directory] = finding
 			}
 		}

@@ -591,7 +591,7 @@ element_specifiers:
                 }
 	|       type_specifier PERIOD IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(astbuild.AST,$3, valuetypes.Code($1).Name(), true, astbuild.CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(astbuild.AST,$3, valuetypes.Code($1).TypeName(), true, astbuild.CurrentFile, $<line>1, $<column>1)
                 }
                 ;
 
@@ -612,7 +612,7 @@ array_element:
                 }
         |       type_specifier PERIOD IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(astbuild.AST,$3, valuetypes.Code($1).Name(), true, astbuild.CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(astbuild.AST,$3, valuetypes.Code($1).TypeName(), true, astbuild.CurrentFile, $<line>1, $<column>1)
                 }
         |       MUL_OP declaration_specifiers
                 {
@@ -936,7 +936,7 @@ primary_expression:
 
 after_period:   type_specifier
                 {
-			$$ = valuetypes.Code($1).Name()
+			$$ = valuetypes.Code($1).TypeName()
                 }
         |       IDENTIFIER
         ;

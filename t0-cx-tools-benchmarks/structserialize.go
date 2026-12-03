@@ -6,12 +6,12 @@ type compareNumbers struct {
 
 var compareSerializeBuffer [72]uint8
 
-func compareSerializeEncode(at int32, value int32) {
+func compareSerializeEncode(at int32, encodedInteger int32) {
 	buffer := &compareSerializeBuffer
-	buffer[at] = uint8(value & 255)
-	buffer[at+1] = uint8((value >> 8) & 255)
-	buffer[at+2] = uint8((value >> 16) & 255)
-	buffer[at+3] = uint8((value >> 24) & 255)
+	buffer[at] = uint8(encodedInteger & 255)
+	buffer[at+1] = uint8((encodedInteger >> 8) & 255)
+	buffer[at+2] = uint8((encodedInteger >> 16) & 255)
+	buffer[at+3] = uint8((encodedInteger >> 24) & 255)
 }
 
 func compareSerializeDecode(at int32) int32 {

@@ -114,7 +114,7 @@ func main() {
 func typeCodes() map[string]valuetypes.Code {
 	codes := map[string]valuetypes.Code{}
 	for code := valuetypes.BOOL; code < valuetypes.COUNT; code++ {
-		codes[code.Name()] = code
+		codes[code.TypeName()] = code
 	}
 	return codes
 }
@@ -271,7 +271,7 @@ func typeConstant(code valuetypes.Code) string {
 	case valuetypes.UNDEFINED:
 		return "valuetypes.UNDEFINED"
 	}
-	return "valuetypes." + strings.ToUpper(code.Name())
+	return "valuetypes." + strings.ToUpper(code.TypeName())
 }
 
 var parameterForms = map[opcodetable.OpcodeParameterForm]string{

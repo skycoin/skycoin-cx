@@ -35,8 +35,8 @@ func ImportBuiltin(path string) bool {
 // ImportCheck returns an error when path names a built-in package that does
 // not exist or omits SysPrefix.
 func ImportCheck(path string) error {
-	if name, found := strings.CutPrefix(path, SysPrefix); found {
-		if !PackageDefault(name) {
+	if packageName, found := strings.CutPrefix(path, SysPrefix); found {
+		if !PackageDefault(packageName) {
 			return fmt.Errorf("unknown built-in package %q", path)
 		}
 		return nil

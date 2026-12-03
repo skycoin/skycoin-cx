@@ -258,7 +258,7 @@ func fileProviderMemoryResource(t testing.TB) (*FileSystemProvider, int64) {
 	resource := result.CommandResultResource
 	command = hostcommand.CommandFileWriteMake(resource, make([]byte, 8))
 	provider.ProviderCommandRun(&command, &result)
-	t.Cleanup(func() { filetable.FileHandleClose(int32(resource)) })
+	t.Cleanup(func() { filetable.FileClose(int32(resource)) })
 	return provider, resource
 }
 
@@ -293,15 +293,15 @@ func TestFileSystemProviderAllocatesNothing(t *testing.T) {
 // did them before commands: binary.Write and binary.Read on the handle.
 func BenchmarkFileI32Direct(b *testing.B) {
 	_, resource := fileProviderMemoryResource(b)
-	file := filetable.FileHandleOf(int32(resource))
+	file := filetable.FileByIndex(int32(resource))
 	var value int32
 	b.ReportAllocs()
 	for b.Loop() {
-		filetable.FileHandleSeek(int32(resource), 0, io.SeekStart)
+		filetable.FileSeek(int32(resource), 0, io.SeekStart)
 		if binary.Write(file, binary.LittleEndian, int32(7)) != nil {
 			b.Fatal("write")
 		}
-		filetable.FileHandleSeek(int32(resource), 0, io.SeekStart)
+		filetable.FileSeek(int32(resource), 0, io.SeekStart)
 		if binary.Read(file, binary.LittleEndian, &value) != nil {
 			b.Fatal("read")
 		}

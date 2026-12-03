@@ -79,7 +79,7 @@ func (provider *FileSystemProvider) ProviderCommandRun(command *hostcommand.Comm
 		switch {
 		case file == nil:
 			fileSystemProviderFail(result, sandbox.FileErrorCodeResourceNotOpen)
-		case !filetable.FileHandleClose(index):
+		case !filetable.FileClose(index):
 			fileSystemProviderFail(result, sandbox.FileErrorCodeFileSystemCallFailure)
 		}
 	case hostcommand.CommandKindFileRead:
@@ -177,7 +177,7 @@ func (provider *FileSystemProvider) fileOpen(command *hostcommand.Command, resul
 		fileSystemProviderFail(result, fileError.FileErrorCode)
 		return
 	}
-	result.CommandResultResource = int64(filetable.FileHandleTake(file))
+	result.CommandResultResource = int64(filetable.FileIndexTake(file))
 }
 
 func (provider *FileSystemProvider) fileReadWhole(command *hostcommand.Command, result *hostcommand.CommandResult) {
@@ -260,7 +260,7 @@ func fileSystemProviderFileOf(resource int64) (int32, filetable.File) {
 		return -1, nil
 	}
 	index := int32(resource)
-	return index, filetable.FileHandleOf(index)
+	return index, filetable.FileByIndex(index)
 }
 
 func fileSystemProviderFail(result *hostcommand.CommandResult, code sandbox.FileErrorCode) {

@@ -40,11 +40,11 @@ func TextSectionsRead(content []byte) ([]TextSection, error) {
 			if inSection {
 				return nil, fmt.Errorf("line %d: a header without a blank line before it: %q", index+1, line)
 			}
-			name, columns, found := strings.Cut(line[1:], "]")
+			sectionName, columns, found := strings.Cut(line[1:], "]")
 			if !found {
 				return nil, fmt.Errorf("line %d: a header without ]: %q", index+1, line)
 			}
-			sections = append(sections, TextSection{TextSectionName: name, TextSectionColumns: strings.Fields(columns)})
+			sections = append(sections, TextSection{TextSectionName: sectionName, TextSectionColumns: strings.Fields(columns)})
 			inSection = true
 		default:
 			if !inSection {
@@ -80,10 +80,10 @@ func TextSectionsWrite(comments []string, sections []TextSection) []byte {
 	return out.Bytes()
 }
 
-// TextSectionFind returns the first section named name.
-func TextSectionFind(sections []TextSection, name string) (TextSection, bool) {
+// TextSectionFind returns the first section named sectionName.
+func TextSectionFind(sections []TextSection, sectionName string) (TextSection, bool) {
 	for _, section := range sections {
-		if section.TextSectionName == name {
+		if section.TextSectionName == sectionName {
 			return section, true
 		}
 	}

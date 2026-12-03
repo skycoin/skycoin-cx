@@ -24,9 +24,9 @@ import (
 // read a field of the object, OBJ and VALUE stand for the object and an int,
 // so the tests can tell objects apart.
 type objmodelgenObject struct {
-	Object    string
-	MarkerSet string
-	MarkerGet string
+	ObjectTypeName string
+	MarkerSet      string
+	MarkerGet      string
 }
 
 // objmodelgenObjects is the type table of docs/ObjectModel.md. The type tag
@@ -57,29 +57,29 @@ func objmodelgenFileName(obj string) string {
 	return strings.ToLower(strings.ReplaceAll(obj, "_", ""))
 }
 
-func objmodelgenRender(tmpl *template.Template, name string, object objmodelgenObject) ([]byte, error) {
+func objmodelgenRender(tmpl *template.Template, templateName string, objectDefinition objmodelgenObject) ([]byte, error) {
 	other := "CXProgram"
-	if object.Object == other {
+	if objectDefinition.ObjectTypeName == other {
 		other = "CXPackage"
 	}
 	templateFields := map[string]any{
-		"Object":   object.Object,
+		"Object":   objectDefinition.ObjectTypeName,
 		"OtherTag": "gidtag." + other,
-		"Set": func(target string, value string) string {
-			return strings.NewReplacer("OBJ", target, "VALUE", value).Replace(object.MarkerSet)
+		"Set": func(target string, assignedExpression string) string {
+			return strings.NewReplacer("OBJ", target, "VALUE", assignedExpression).Replace(objectDefinition.MarkerSet)
 		},
 		"Get": func(target string) string {
-			return strings.NewReplacer("OBJ", target).Replace(object.MarkerGet)
+			return strings.NewReplacer("OBJ", target).Replace(objectDefinition.MarkerGet)
 		},
 	}
 	var buf bytes.Buffer
 	buf.WriteString(objmodelgenHeader)
-	if err := tmpl.ExecuteTemplate(&buf, name, templateFields); err != nil {
+	if err := tmpl.ExecuteTemplate(&buf, templateName, templateFields); err != nil {
 		return nil, err
 	}
 	src, err := format.Source(buf.Bytes())
 	if err != nil {
-		return nil, fmt.Errorf("%s %s: %w\n%s", object.Object, name, err, buf.Bytes())
+		return nil, fmt.Errorf("%s %s: %w\n%s", objectDefinition.ObjectTypeName, templateName, err, buf.Bytes())
 	}
 	return src, nil
 }
@@ -91,10 +91,10 @@ func objmodelgenFiles(dir string) (map[string][]byte, error) {
 		return nil, err
 	}
 	files := map[string][]byte{}
-	for _, object := range objmodelgenObjects {
-		base := objmodelgenFileName(object.Object)
-		for suffix, name := range map[string]string{"_gid.go": "gid", "_mng.go": "mng", "_mng_test.go": "test"} {
-			src, err := objmodelgenRender(tmpl, name, object)
+	for _, objectDefinition := range objmodelgenObjects {
+		base := objmodelgenFileName(objectDefinition.ObjectTypeName)
+		for suffix, templateName := range map[string]string{"_gid.go": "gid", "_mng.go": "mng", "_mng_test.go": "test"} {
+			src, err := objmodelgenRender(tmpl, templateName, objectDefinition)
 			if err != nil {
 				return nil, err
 			}
@@ -124,16 +124,16 @@ func objmodelgenCheck(dir string, files map[string][]byte) ([]string, error) {
 		return nil, err
 	}
 	for _, entry := range entries {
-		name := entry.Name()
-		if _, ok := files[filepath.Join(dir, name)]; ok || !strings.HasSuffix(name, ".go") {
+		fileName := entry.Name()
+		if _, ok := files[filepath.Join(dir, fileName)]; ok || !strings.HasSuffix(fileName, ".go") {
 			continue
 		}
-		fileBytes, err := os.ReadFile(filepath.Join(dir, name))
+		fileBytes, err := os.ReadFile(filepath.Join(dir, fileName))
 		if err != nil {
 			return nil, err
 		}
 		if bytes.HasPrefix(bytes.ReplaceAll(fileBytes, []byte("\r\n"), []byte("\n")), []byte(objmodelgenHeader)) {
-			problems = append(problems, filepath.Join(dir, name)+" is generated but no longer in the table")
+			problems = append(problems, filepath.Join(dir, fileName)+" is generated but no longer in the table")
 		}
 	}
 	for path, want := range files {

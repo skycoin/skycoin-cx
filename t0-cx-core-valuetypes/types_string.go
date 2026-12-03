@@ -2,8 +2,8 @@ package valuetypes
 
 //"fmt"
 
-func StrPayloadWrite(memory []byte, offset Pointer, value string) {
-	bytes := []byte(value)
+func StrPayloadWrite(memory []byte, offset Pointer, text string) {
+	bytes := []byte(text)
 	size := ObjectSizeCompute(bytes)
 	ObjectPayloadWrite(memory, offset, size, bytes)
 }

@@ -15,9 +15,9 @@ func compareAckermann() (uint64, bool) {
 	hash := uint64(compareFnvOffset)
 	pass := true
 	for round := 0; round < 350; round++ {
-		result := compareAckermannFunction(3, 5)
-		hash = compareFnv(hash, uint64(result))
-		pass = pass && result == 253
+		ackermannResult := compareAckermannFunction(3, 5)
+		hash = compareFnv(hash, uint64(ackermannResult))
+		pass = pass && ackermannResult == 253
 	}
 	return hash, pass
 }

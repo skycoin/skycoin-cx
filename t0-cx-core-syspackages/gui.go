@@ -4,10 +4,10 @@ package syspackages
 // the cxfx tag, `make build-gui`.
 var GuiPackages = []string{"al", "gl", "glfw", "gltext"}
 
-// GuiPackage reports whether name is one of GuiPackages.
-func GuiPackage(name string) bool {
+// GuiPackage reports whether packageName is one of GuiPackages.
+func GuiPackage(packageName string) bool {
 	for _, gui := range GuiPackages {
-		if gui == name {
+		if gui == packageName {
 			return true
 		}
 	}

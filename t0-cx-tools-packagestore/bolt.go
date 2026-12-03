@@ -53,8 +53,8 @@ func open() (*bolt.DB, error) {
 	return db, nil
 }
 
-// Add stores value under key in the program bucket.
-func Add(key string, value []byte) error {
+// Add stores programBytes under key in the program bucket.
+func Add(key string, programBytes []byte) error {
 	if key == "" {
 		return errors.New("bolt: put: empty key")
 	}
@@ -67,7 +67,7 @@ func Add(key string, value []byte) error {
 		if bucket == nil {
 			return errors.New("bolt: bucket program was not found")
 		}
-		if err := bucket.Put([]byte(key), value); err != nil {
+		if err := bucket.Put([]byte(key), programBytes); err != nil {
 			return fmt.Errorf("bolt: put %q: %w", key, err)
 		}
 		return nil
@@ -89,12 +89,12 @@ func Get(key string) ([]byte, error) {
 		if bucket == nil {
 			return errors.New("bolt: bucket program was not found")
 		}
-		value := bucket.Get([]byte(key))
-		if value == nil {
+		programBytes := bucket.Get([]byte(key))
+		if programBytes == nil {
 			return fmt.Errorf("bolt: no value for key %q", key)
 		}
-		ret = make([]byte, len(value))
-		copy(ret, value)
+		ret = make([]byte, len(programBytes))
+		copy(ret, programBytes)
 		return nil
 	})
 	if err != nil {
