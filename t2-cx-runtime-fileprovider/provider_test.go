@@ -196,7 +196,7 @@ func TestFileSystemProviderGolden(t *testing.T) {
 			t.Fatal(err)
 		}
 		var command hostcommand.Command
-		if used, code := hostcommand.CommandDecode(encoded, &command); code != hostcommand.RecordErrorCodeNone || used != len(encoded) || hostcommand.CommandKindName(command.CommandKind) != fields[0] {
+		if used, code := hostcommand.CommandDecode(encoded, &command); code != hostcommand.RecordErrorCodeNone || used != len(encoded) || string(hostcommand.CommandKindName(command.CommandKind)) != fields[0] {
 			t.Errorf("%s: decodes with code %d, %d of %d bytes", line, code, used, len(encoded))
 		}
 	}
@@ -213,12 +213,9 @@ func TestFileSystemProviderClass(t *testing.T) {
 		{&FileSystemProvider{}, "none", hostcommand.CommandClassPure},
 	}
 	for _, test := range providers {
-		if name := test.provider.ProviderName(); name != test.name {
-			t.Errorf("provider name %q, want %q", name, test.name)
-		}
 		for _, row := range hostcommand.CommandKindTable {
 			want := row.CommandKindRowClass
-			if row.CommandKindRowGroup == "file" {
+			if row.CommandKindRowGroup == hostcommand.CommandGroupFile {
 				want = test.class
 			}
 			if got := test.provider.ProviderCommandClass(row.CommandKindRowKind); got != want {

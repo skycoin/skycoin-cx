@@ -37,19 +37,6 @@ func FileSystemProviderMake(fileSystem sandbox.FileSystem) *FileSystemProvider {
 	return &FileSystemProvider{FileSystemProviderFileSystem: fileSystem}
 }
 
-// ProviderName is "host" for the OS backing, "none" without a backing, and
-// the backing name otherwise, "memory" or "localstorage".
-func (provider *FileSystemProvider) ProviderName() string {
-	switch fileSystem := provider.FileSystemProviderFileSystem.(type) {
-	case nil:
-		return "none"
-	case *sandbox.FileSystemOs:
-		return "host"
-	default:
-		return fileSystem.FileSystemName()
-	}
-}
-
 // ProviderCommandClass returns pure for the file kinds on the ram disk and
 // without a backing, whose results follow from the run, and the class of
 // CommandKindTable, host state for the file kinds, otherwise.
@@ -58,7 +45,7 @@ func (provider *FileSystemProvider) ProviderCommandClass(kind hostcommand.Comman
 	if !found {
 		return hostcommand.CommandClassExternal
 	}
-	if row.CommandKindRowGroup == "file" {
+	if row.CommandKindRowGroup == hostcommand.CommandGroupFile {
 		switch provider.FileSystemProviderFileSystem.(type) {
 		case nil, *sandbox.FileSystemMemory:
 			return hostcommand.CommandClassPure

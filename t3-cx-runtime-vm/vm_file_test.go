@@ -17,8 +17,6 @@ type vmFileProviderLog struct {
 	vmFileProviderLogResult hostcommand.CommandResult
 }
 
-func (provider *vmFileProviderLog) ProviderName() string { return "log" }
-
 func (provider *vmFileProviderLog) ProviderCommandClass(kind hostcommand.CommandKind) hostcommand.CommandClass {
 	return hostcommand.CommandClassExternal
 }

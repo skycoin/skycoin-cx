@@ -15,8 +15,6 @@ type fileMapProvider struct {
 	next    int64
 }
 
-func (provider *fileMapProvider) ProviderName() string { return "map" }
-
 func (provider *fileMapProvider) ProviderCommandClass(kind hostcommand.CommandKind) hostcommand.CommandClass {
 	return hostcommand.CommandClassPure
 }
@@ -113,9 +111,6 @@ func TestTraceProviderWriteHasContentBeforeAndAfter(t *testing.T) {
 		if got := fieldsAfterTime(line); got != want[i] {
 			t.Errorf("entry %d is %q, want %q", i+1, got, want[i])
 		}
-	}
-	if provider.ProviderName() != "map" {
-		t.Errorf("the trace provider is named %q, not the name of the provider it wraps", provider.ProviderName())
 	}
 }
 

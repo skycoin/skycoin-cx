@@ -36,7 +36,7 @@ func commandFixture(index int) (Command, CommandResult) {
 }
 
 func TestCommandKindTable(t *testing.T) {
-	names := map[string]bool{}
+	names := map[CommandKindRecordName]bool{}
 	for index, row := range CommandKindTable {
 		if index > 0 && row.CommandKindRowKind <= CommandKindTable[index-1].CommandKindRowKind {
 			t.Errorf("%s (%d) is not in number order", row.CommandKindRowName, row.CommandKindRowKind)

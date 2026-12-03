@@ -43,9 +43,6 @@ func TestFileSystemProviderLocalStorage(t *testing.T) {
 	if got := fileScriptTranscript(fileScriptRun(t, provider)); got != want {
 		t.Errorf("localstorage gave\n%s\nram disk gave\n%s", got, want)
 	}
-	if name := provider.ProviderName(); name != "localstorage" {
-		t.Errorf("provider name %q", name)
-	}
 	if class := provider.ProviderCommandClass(hostcommand.CommandKindFileRead); class != hostcommand.CommandClassHostState {
 		t.Errorf("a file read on localstorage is %s", hostcommand.CommandClassName(class))
 	}

@@ -18,7 +18,7 @@ type RecordError struct {
 // recordErrorNew returns a RecordError at offset with the text of code and
 // a formatted detail.
 func recordErrorNew(code hostcommand.RecordErrorCode, offset int, format string, arguments ...interface{}) *RecordError {
-	message := hostcommand.RecordErrorCodeText(code)
+	message := string(hostcommand.RecordErrorCodeText(code))
 	if format != "" {
 		message += ": " + fmt.Sprintf(format, arguments...)
 	}

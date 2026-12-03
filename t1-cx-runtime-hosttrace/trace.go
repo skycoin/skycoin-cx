@@ -79,12 +79,6 @@ func TraceProviderMake(inner hostcommand.Provider, sink TraceSink) *TraceProvide
 	return &TraceProvider{traceProviderInner: inner, traceProviderSink: sink, traceProviderFiles: map[int64]*traceFile{}}
 }
 
-// ProviderName is the name of the wrapped provider, since a trace does not
-// change what a command does.
-func (provider *TraceProvider) ProviderName() string {
-	return provider.traceProviderInner.ProviderName()
-}
-
 // ProviderCommandClass is the class of the wrapped provider.
 func (provider *TraceProvider) ProviderCommandClass(kind hostcommand.CommandKind) hostcommand.CommandClass {
 	return provider.traceProviderInner.ProviderCommandClass(kind)
