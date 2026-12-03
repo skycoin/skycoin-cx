@@ -22,7 +22,7 @@ const (
 
 // ValidFile returns the open file of handle, nil for one that is not open.
 func ValidFile(resource int32) filetable.File {
-	return filetable.FileByIndex(resource)
+	return filetable.FileGet(resource)
 }
 
 // osFileCommandRun runs OsLibraryCommand on the provider of prgrm, docs/Sandbox.md section 2.

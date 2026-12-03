@@ -8,8 +8,8 @@ import (
 )
 
 type Point struct {
-	XCoordinate int32
-	YCoordinate int32
+	CoordinateX int32
+	CoordinateY int32
 }
 
 type Arrays struct {
@@ -31,8 +31,8 @@ func main() {
 	*/
 
 	testPoint := Point{
-		XCoordinate: 10,
-		YCoordinate: 20,
+		CoordinateX: 10,
+		CoordinateY: 20,
 	}
 	_ = testPoint
 
@@ -56,13 +56,13 @@ func main() {
 	*/
 
 	point1 := Point{
-		XCoordinate: 10,
-		YCoordinate: 20,
+		CoordinateX: 10,
+		CoordinateY: 20,
 	}
 
 	point2 := Point{
-		XCoordinate: 20,
-		YCoordinate: 30,
+		CoordinateX: 20,
+		CoordinateY: 30,
 	}
 
 	arrays1 := Arrays{

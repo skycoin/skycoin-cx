@@ -293,7 +293,7 @@ func TestFileSystemProviderAllocatesNothing(t *testing.T) {
 // did them before commands: binary.Write and binary.Read on the handle.
 func BenchmarkFileI32Direct(b *testing.B) {
 	_, resource := fileProviderMemoryResource(b)
-	file := filetable.FileByIndex(int32(resource))
+	file := filetable.FileGet(int32(resource))
 	var value int32
 	b.ReportAllocs()
 	for b.Loop() {

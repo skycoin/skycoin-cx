@@ -260,7 +260,7 @@ func fileSystemProviderFileOf(resource int64) (int32, filetable.File) {
 		return -1, nil
 	}
 	index := int32(resource)
-	return index, filetable.FileByIndex(index)
+	return index, filetable.FileGet(index)
 }
 
 func fileSystemProviderFail(result *hostcommand.CommandResult, code sandbox.FileErrorCode) {

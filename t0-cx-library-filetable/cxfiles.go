@@ -20,9 +20,9 @@ var fileTable []File
 // VIOLATION: state outside State. Owner: t0-cx-library-filetable; moves to OsFileMng in phase 1.
 var fileIndexesFree []int32
 
-// FileByIndex returns the open file of fileIndex, nil for an index that is not
+// FileGet returns the open file of fileIndex, nil for an index that is not
 // open.
-func FileByIndex(fileIndex int32) File {
+func FileGet(fileIndex int32) File {
 	if fileIndex >= 0 && fileIndex < int32(len(fileTable)) && fileTable[fileIndex] != nil {
 		return fileTable[fileIndex]
 	}
@@ -48,7 +48,7 @@ func FileIndexTake(file File) int32 {
 // returns false for an index that is not open or a failed close.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func FileClose(fileIndex int32) bool {
-	file := FileByIndex(fileIndex)
+	file := FileGet(fileIndex)
 	if file == nil {
 		return false
 	}
@@ -61,14 +61,14 @@ func FileClose(fileIndex int32) bool {
 // FileSync commits the writes of the file of fileIndex to stable storage
 // and returns false for an index that is not open or a failed sync.
 func FileSync(fileIndex int32) bool {
-	file := FileByIndex(fileIndex)
+	file := FileGet(fileIndex)
 	return file != nil && file.Sync() == nil
 }
 
 // FileSeek moves the file of fileIndex to offset from whence and returns
 // the new offset, -1 for an index that is not open or a failed seek.
 func FileSeek(fileIndex int32, offset int64, whence int32) int64 {
-	file := FileByIndex(fileIndex)
+	file := FileGet(fileIndex)
 	if file == nil {
 		return -1
 	}
