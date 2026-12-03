@@ -5,8 +5,8 @@ import "testing"
 // TestTableTags checks every tag of Table: no two share a value or a name,
 // each lies in its range, no range is reserved, and NameTable agrees.
 func TestTableTags(t *testing.T) {
-	values := map[uint8]string{}
-	names := map[string]bool{}
+	values := map[uint8]TagConstantName{}
+	names := map[TagConstantName]bool{}
 	for _, tag := range Table {
 		if other, taken := values[tag.TagValue]; taken {
 			t.Errorf("tag %#x of %s is taken by %s", tag.TagValue, tag.TagName, other)

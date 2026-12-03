@@ -276,7 +276,7 @@ func programLower(prgrm *ast.CXProgram, heapSize uint32) (ir.Image, []Failure, i
 // opcodeNumber returns the language number of a live opcode name.
 func opcodeNumber(name string) int {
 	row, found := opcodetable.OpcodeLifecycleLiveByName(name)
-	assert.InvariantTrue(found, "lower: opcode "+name+" is not live")
+	assert.InvariantTrue(found, assert.ViolationText("lower: opcode "+name+" is not live"))
 	return row.Number
 }
 
@@ -305,7 +305,7 @@ func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (Failure, boo
 
 	lineCount := fn.ExpressionCount
 	if lineCount < 0 || lineCount > len(fn.Expressions) {
-		assert.InvariantTrue(false, "lower: ExpressionCount outside the expressions of "+s.stateProgram.CXProgramNameText(fn.Name))
+		assert.InvariantTrue(false, assert.ViolationText("lower: ExpressionCount outside the expressions of "+s.stateProgram.CXProgramNameText(fn.Name)))
 	}
 	expressionPc := make([]uint32, lineCount+1)
 	var code []ir.Instr
@@ -383,7 +383,7 @@ func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (Failure, boo
 // jumpTarget clamps a target expression to lineCount, where the old loop
 // returns. A negative target would index out of range in the old loop.
 func jumpTarget(target int, lineCount int) int {
-	assert.InvariantTrue(target >= 0, fmt.Sprintf("lower: jump to expression %d", target))
+	assert.InvariantTrue(target >= 0, assert.ViolationText(fmt.Sprintf("lower: jump to expression %d", target)))
 	if target > lineCount {
 		return lineCount
 	}
@@ -1235,7 +1235,7 @@ func operandSet(in *ir.Instr, i int, lowered operand) {
 		in.InstrD = lowered.operandOffset
 		mode = ir.InstrModeFrameD
 	default:
-		assert.Unreachable(fmt.Sprintf("lower: operand slot %d", i))
+		assert.Unreachable(assert.ViolationText(fmt.Sprintf("lower: operand slot %d", i)))
 	}
 	if lowered.operandFrame {
 		in.InstrMode |= mode

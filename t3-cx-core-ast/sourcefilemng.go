@@ -45,7 +45,7 @@ func (manager *SourceFileMng) SourceFileIntern(path stringpool.StringGid) Source
 	}
 	slot := len(manager.SourceFileMngPaths)
 	if uint64(slot) >= objmodel.GidCapMax {
-		assert.InvariantTrue(false, fmt.Sprintf("SourceFileMng full at %d files", slot))
+		assert.InvariantTrue(false, assert.ViolationText(fmt.Sprintf("SourceFileMng full at %d files", slot)))
 	}
 	manager.SourceFileMngPaths = append(manager.SourceFileMngPaths, path)
 	return SourceFileGid(objmodel.GidCompose(SourceFileGidTypeTag, objmodel.GidGenerationFirst, uint32(slot)))

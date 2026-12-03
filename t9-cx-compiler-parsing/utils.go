@@ -195,7 +195,7 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 				if match := preliminaryImportName.FindSubmatchIndex(sourceLine); match != nil && bytes.HasPrefix(line[match[3]:], []byte("import")) {
 					pkgName := string(sourceLine[match[len(match)-2]:match[len(match)-1]])
 					// Checking if `pkgName` already exists and if it's not a standard library package.
-					if _, err := partialparsing.Program.PackageGet(preliminaryImportIdent(partialparsing.Program, pkgName)); err != nil && !syspackages.ImportBuiltin(pkgName) && !partialparsing.Program.CXProgramImportFailed(preliminaryImportIdent(partialparsing.Program, pkgName)) {
+					if _, err := partialparsing.Program.PackageGet(preliminaryImportIdent(partialparsing.Program, pkgName)); err != nil && !syspackages.ImportBuiltin(syspackages.PackageImportPathText(pkgName)) && !partialparsing.Program.CXProgramImportFailed(preliminaryImportIdent(partialparsing.Program, pkgName)) {
 						if partialparsing.Program.CxIrState.CxIrStateCompileTarget.CompileTargetChain {
 							// A chain program is the files it names, never CXPATH of the host (docs/Chain.md).
 							preliminaryImportFailed(partialparsing.Program, pkgName, srcNames[i], lineno, match[len(match)-2], "a chain program gives the files of every package it imports")

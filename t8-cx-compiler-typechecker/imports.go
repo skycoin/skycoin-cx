@@ -12,7 +12,7 @@ func ImportsParse(imports []declarationextractor.ImportDeclaration) error {
 	// Make and add import packages to AST
 	for _, imprt := range imports {
 		// ImportDeclare adds the built-in packages under their own name.
-		if syspackages.ImportBuiltin(imprt.ImportName) {
+		if syspackages.ImportBuiltin(syspackages.PackageImportPathText(imprt.ImportName)) {
 			continue
 		}
 

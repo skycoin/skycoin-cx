@@ -58,7 +58,7 @@ func (manager *CXTypeSignature_StructMng) CXTypeSignature_StructAlloc() CXTypeSi
 	manager.CXTypeSignature_StructMngLive[index] = true
 	manager.CXTypeSignature_StructMngLen++
 	if manager.CXTypeSignature_StructMngLen != int(manager.CXTypeSignature_StructMngNext)-len(manager.CXTypeSignature_StructMngFree)-int(manager.CXTypeSignature_StructMngRetired) {
-		assert.InvariantTrue(false, fmt.Sprintf("CXTypeSignature_StructAlloc: Len %d is not the live slot count", manager.CXTypeSignature_StructMngLen))
+		assert.InvariantTrue(false, assert.ViolationText(fmt.Sprintf("CXTypeSignature_StructAlloc: Len %d is not the live slot count", manager.CXTypeSignature_StructMngLen)))
 	}
 	return CXTypeSignature_StructGid(objmodel.GidCompose(CXTypeSignature_StructGidTypeTag, manager.CXTypeSignature_StructMngGenerations[index], index))
 }
@@ -68,7 +68,7 @@ func (manager *CXTypeSignature_StructMng) CXTypeSignature_StructAlloc() CXTypeSi
 func (manager *CXTypeSignature_StructMng) CXTypeSignature_StructMngOverflowAdd() {
 	capacity := len(manager.CXTypeSignature_StructMngGenerations)
 	if !manager.CXTypeSignature_StructMngGrowable || uint64(capacity) >= objmodel.GidCapMax {
-		assert.PreconditionTrue(false, fmt.Sprintf("CXTypeSignature_StructAlloc on a full manager, Cap %d", capacity))
+		assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("CXTypeSignature_StructAlloc on a full manager, Cap %d", capacity)))
 	}
 	if len(manager.CXTypeSignature_StructMngOverflow) == 0 {
 		manager.CXTypeSignature_StructMngOverflowPageSize = max(len(manager.CXTypeSignature_StructMngObjects), 16)
@@ -105,9 +105,9 @@ func (manager *CXTypeSignature_StructMng) CXTypeSignature_StructRelease(gid CXTy
 		!manager.CXTypeSignature_StructMngLive[index] || manager.CXTypeSignature_StructMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
 		objmodel.GidAssertFailure(int64(gid), CXTypeSignature_StructGidTypeTag, len(manager.CXTypeSignature_StructMngLive))
 		if !manager.CXTypeSignature_StructMngLive[index] {
-			assert.PreconditionTrue(false, fmt.Sprintf("CXTypeSignature_StructRelease of slot %d, which is not live, a double release", index))
+			assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("CXTypeSignature_StructRelease of slot %d, which is not live, a double release", index)))
 		}
-		assert.PreconditionTrue(false, fmt.Sprintf("CXTypeSignature_StructRelease of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXTypeSignature_StructMngGenerations[index]))
+		assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("CXTypeSignature_StructRelease of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXTypeSignature_StructMngGenerations[index])))
 	}
 	*manager.CXTypeSignature_StructMngSlot(index) = CXTypeSignature_Struct{}
 	manager.CXTypeSignature_StructMngLive[index] = false
@@ -119,7 +119,7 @@ func (manager *CXTypeSignature_StructMng) CXTypeSignature_StructRelease(gid CXTy
 	}
 	manager.CXTypeSignature_StructMngLen--
 	if manager.CXTypeSignature_StructMngLen < 0 || manager.CXTypeSignature_StructMngLen != int(manager.CXTypeSignature_StructMngNext)-len(manager.CXTypeSignature_StructMngFree)-int(manager.CXTypeSignature_StructMngRetired) {
-		assert.InvariantTrue(false, fmt.Sprintf("CXTypeSignature_StructRelease: Len %d is not the live slot count", manager.CXTypeSignature_StructMngLen))
+		assert.InvariantTrue(false, assert.ViolationText(fmt.Sprintf("CXTypeSignature_StructRelease: Len %d is not the live slot count", manager.CXTypeSignature_StructMngLen)))
 	}
 }
 
@@ -187,7 +187,7 @@ func (manager *CXTypeSignature_StructMng) CXTypeSignature_StructMngGrowBoundary(
 // Cap at 0.
 func (manager *CXTypeSignature_StructMng) CXTypeSignature_StructMngTeardown() {
 	if manager.CXTypeSignature_StructMngLen != 0 {
-		assert.InvariantTrue(false, fmt.Sprintf("CXTypeSignature_StructMngTeardown with %d live objects, a leak", manager.CXTypeSignature_StructMngLen))
+		assert.InvariantTrue(false, assert.ViolationText(fmt.Sprintf("CXTypeSignature_StructMngTeardown with %d live objects, a leak", manager.CXTypeSignature_StructMngLen)))
 	}
 	*manager = CXTypeSignature_StructMng{}
 }

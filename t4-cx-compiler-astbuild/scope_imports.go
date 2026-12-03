@@ -155,7 +155,7 @@ func importScopedMember(prgrm *ast.CXProgram, source *ast.CXPackage, name string
 	if importScopedGlobal(prgrm, source, name) {
 		return true
 	}
-	if !syspackages.PackageDefault(prgrm.CXProgramNameText(source.Name)) {
+	if !syspackages.PackageDefault(syspackages.PackageName(prgrm.CXProgramNameText(source.Name))) {
 		return false
 	}
 	if _, found := prgrm.CXProgramNativeFind(&ast.NativeNames, source.Name, stringpool.StringGidNil, name); found {
@@ -179,7 +179,7 @@ func importScopedMembers(prgrm *ast.CXProgram, source *ast.CXPackage) []stringpo
 		names = append(names, prgrm.CXTypeSignatureFromArrayGet(fieldIdx).Name)
 	}
 	sourceText := prgrm.CXProgramNameText(source.Name)
-	if syspackages.PackageDefault(sourceText) {
+	if syspackages.PackageDefault(syspackages.PackageName(sourceText)) {
 		for _, index := range []*ast.NativeNameIndex{&ast.NativeNames, &ConstNames} {
 			for _, entry := range index.NativeNameIndexPackage(sourceText) {
 				names = append(names, prgrm.CXProgramNameIntern(entry.NativeNameEntryText[len(sourceText)+1:]))

@@ -31,7 +31,7 @@ func gidtaggenSource(table []gidtag.Tag) ([]byte, error) {
 	for _, tag := range tags {
 		fmt.Fprintf(&buf, "\t%s = 0x%02X\n", tag.TagName, tag.TagValue)
 	}
-	buf.WriteString(")\n\n// NameTable names each tag of Table. An unused tag has an empty name.\nvar NameTable = [256]string{\n")
+	buf.WriteString(")\n\n// NameTable names each tag of Table. An unused tag has an empty name.\nvar NameTable = [256]TagConstantName{\n")
 	for _, tag := range tags {
 		fmt.Fprintf(&buf, "\t0x%02X: %q,\n", tag.TagValue, tag.TagName)
 	}

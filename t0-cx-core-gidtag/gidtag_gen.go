@@ -31,7 +31,7 @@ const (
 )
 
 // NameTable names each tag of Table. An unused tag has an empty name.
-var NameTable = [256]string{
+var NameTable = [256]TagConstantName{
 	0x01: "CXProgram",
 	0x02: "CXPackage",
 	0x03: "CXFunction",

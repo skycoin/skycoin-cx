@@ -374,7 +374,7 @@ func TestTypeChecker_ParseImports(t *testing.T) {
 						panic(err)
 					}
 
-					if syspackages.PackageDefault(astbuild.AST.CXProgramNameText(pkg.Name)) {
+					if syspackages.PackageDefault(syspackages.PackageName(astbuild.AST.CXProgramNameText(pkg.Name))) {
 						continue
 					}
 
@@ -740,7 +740,7 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 						t.Log(err)
 					}
 
-					if syspackages.PackageDefault(astbuild.AST.CXProgramNameText(pkg.Name)) {
+					if syspackages.PackageDefault(syspackages.PackageName(astbuild.AST.CXProgramNameText(pkg.Name))) {
 						continue
 					}
 
@@ -1242,7 +1242,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 					t.Fatal(err)
 				}
 
-				if syspackages.PackageDefault(astbuild.AST.CXProgramNameText(gotPkg.Name)) {
+				if syspackages.PackageDefault(syspackages.PackageName(astbuild.AST.CXProgramNameText(gotPkg.Name))) {
 					continue
 				}
 

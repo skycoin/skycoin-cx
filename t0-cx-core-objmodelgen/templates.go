@@ -79,7 +79,7 @@ func (manager *{{.Object}}Mng) {{.Object}}Alloc() {{.Object}}Gid {
 	manager.{{.Object}}MngLive[index] = true
 	manager.{{.Object}}MngLen++
 	if manager.{{.Object}}MngLen != int(manager.{{.Object}}MngNext)-len(manager.{{.Object}}MngFree)-int(manager.{{.Object}}MngRetired) {
-		assert.InvariantTrue(false, fmt.Sprintf("{{.Object}}Alloc: Len %d is not the live slot count", manager.{{.Object}}MngLen))
+		assert.InvariantTrue(false, assert.ViolationText(fmt.Sprintf("{{.Object}}Alloc: Len %d is not the live slot count", manager.{{.Object}}MngLen)))
 	}
 	return {{.Object}}Gid(objmodel.GidCompose({{.Object}}GidTypeTag, manager.{{.Object}}MngGenerations[index], index))
 }
@@ -89,7 +89,7 @@ func (manager *{{.Object}}Mng) {{.Object}}Alloc() {{.Object}}Gid {
 func (manager *{{.Object}}Mng) {{.Object}}MngOverflowAdd() {
 	capacity := len(manager.{{.Object}}MngGenerations)
 	if !manager.{{.Object}}MngGrowable || uint64(capacity) >= objmodel.GidCapMax {
-		assert.PreconditionTrue(false, fmt.Sprintf("{{.Object}}Alloc on a full manager, Cap %d", capacity))
+		assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("{{.Object}}Alloc on a full manager, Cap %d", capacity)))
 	}
 	if len(manager.{{.Object}}MngOverflow) == 0 {
 		manager.{{.Object}}MngOverflowPageSize = max(len(manager.{{.Object}}MngObjects), 16)
@@ -126,9 +126,9 @@ func (manager *{{.Object}}Mng) {{.Object}}Release(gid {{.Object}}Gid) {
 		!manager.{{.Object}}MngLive[index] || manager.{{.Object}}MngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
 		objmodel.GidAssertFailure(int64(gid), {{.Object}}GidTypeTag, len(manager.{{.Object}}MngLive))
 		if !manager.{{.Object}}MngLive[index] {
-			assert.PreconditionTrue(false, fmt.Sprintf("{{.Object}}Release of slot %d, which is not live, a double release", index))
+			assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("{{.Object}}Release of slot %d, which is not live, a double release", index)))
 		}
-		assert.PreconditionTrue(false, fmt.Sprintf("{{.Object}}Release of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.{{.Object}}MngGenerations[index]))
+		assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("{{.Object}}Release of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.{{.Object}}MngGenerations[index])))
 	}
 	*manager.{{.Object}}MngSlot(index) = {{.Object}}{}
 	manager.{{.Object}}MngLive[index] = false
@@ -140,7 +140,7 @@ func (manager *{{.Object}}Mng) {{.Object}}Release(gid {{.Object}}Gid) {
 	}
 	manager.{{.Object}}MngLen--
 	if manager.{{.Object}}MngLen < 0 || manager.{{.Object}}MngLen != int(manager.{{.Object}}MngNext)-len(manager.{{.Object}}MngFree)-int(manager.{{.Object}}MngRetired) {
-		assert.InvariantTrue(false, fmt.Sprintf("{{.Object}}Release: Len %d is not the live slot count", manager.{{.Object}}MngLen))
+		assert.InvariantTrue(false, assert.ViolationText(fmt.Sprintf("{{.Object}}Release: Len %d is not the live slot count", manager.{{.Object}}MngLen)))
 	}
 }
 
@@ -208,7 +208,7 @@ func (manager *{{.Object}}Mng) {{.Object}}MngGrowBoundary() (int, int) {
 // Cap at 0.
 func (manager *{{.Object}}Mng) {{.Object}}MngTeardown() {
 	if manager.{{.Object}}MngLen != 0 {
-		assert.InvariantTrue(false, fmt.Sprintf("{{.Object}}MngTeardown with %d live objects, a leak", manager.{{.Object}}MngLen))
+		assert.InvariantTrue(false, assert.ViolationText(fmt.Sprintf("{{.Object}}MngTeardown with %d live objects, a leak", manager.{{.Object}}MngLen)))
 	}
 	*manager = {{.Object}}Mng{}
 }

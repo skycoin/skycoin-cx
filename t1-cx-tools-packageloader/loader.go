@@ -131,8 +131,8 @@ func addNewPackage(packageListStruct *PackageList, packageName string, fileMap m
 	}
 
 	// Built-in packages are not in the directory
-	if syspackages.ImportBuiltin(packageName) {
-		return syspackages.ImportCheck(packageName)
+	if syspackages.ImportBuiltin(syspackages.PackageImportPathText(packageName)) {
+		return syspackages.ImportCheck(syspackages.PackageImportPathText(packageName))
 	}
 
 	// Checks if package is found in the directory

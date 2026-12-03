@@ -208,7 +208,7 @@ func StrPackagesBuild(prgrm *CXProgram, ast *string) {
 			continue
 		}
 
-		if syspackages.PackageDefault(prgrm.CXProgramNameText(pkg.Name)) {
+		if syspackages.PackageDefault(syspackages.PackageName(prgrm.CXProgramNameText(pkg.Name))) {
 			continue
 		}
 

@@ -3,7 +3,7 @@ package syspackages
 import "testing"
 
 func TestCheckImport(t *testing.T) {
-	for path, ok := range map[string]bool{
+	for path, ok := range map[PackageImportPathText]bool{
 		"sys/os":     true,
 		"sys/al":     true,
 		"gl":         false,
@@ -20,7 +20,7 @@ func TestCheckImport(t *testing.T) {
 }
 
 func TestIsBuiltinImport(t *testing.T) {
-	for path, want := range map[string]bool{"sys/os": true, "sys/nosuch": true, "os": true, "math": false, "math/os": false} {
+	for path, want := range map[PackageImportPathText]bool{"sys/os": true, "sys/nosuch": true, "os": true, "math": false, "math/os": false} {
 		if got := ImportBuiltin(path); got != want {
 			t.Errorf("IsBuiltinImport(%q) = %v, want %v", path, got, want)
 		}

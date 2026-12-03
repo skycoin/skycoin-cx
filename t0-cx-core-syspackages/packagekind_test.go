@@ -17,7 +17,7 @@ import (
 var packageKindHostImports = []string{"crypto/rand", "math/rand", "math/rand/v2", "net", "os", "os/exec", "os/signal", "os/user", "syscall", "syscall/js", "time"}
 
 func TestPackageClassTableCoversDefaultPackages(t *testing.T) {
-	var names []string
+	var names []PackageName
 	for _, class := range PackageClassTable {
 		names = append(names, class.PackageClassName)
 		if class.PackageClassKind == PackageKindNone {
@@ -46,8 +46,8 @@ func TestPackageClassTableCoversDefaultPackages(t *testing.T) {
 
 // packageKindOfGoPackages maps each Go package of PackageClassTable to its
 // kind, and fails t when one is listed under both kinds.
-func packageKindOfGoPackages(t *testing.T) map[string]PackageKind {
-	kinds := map[string]PackageKind{PackageHostCommandLayer: PackageKindSystem}
+func packageKindOfGoPackages(t *testing.T) map[PackageModuleDirectoryName]PackageKind {
+	kinds := map[PackageModuleDirectoryName]PackageKind{PackageHostCommandLayer: PackageKindSystem}
 	for _, class := range PackageClassTable {
 		for _, dir := range class.PackageClassGoPackages {
 			if kind, found := kinds[dir]; found && kind != class.PackageClassKind {
@@ -127,7 +127,7 @@ func TestPackageKindUtilityImports(t *testing.T) {
 			continue
 		}
 		queue := slices.Clone(class.PackageClassGoPackages)
-		seen := map[string]bool{}
+		seen := map[PackageModuleDirectoryName]bool{}
 		for len(queue) > 0 {
 			dir := queue[0]
 			queue = queue[1:]
@@ -135,23 +135,23 @@ func TestPackageKindUtilityImports(t *testing.T) {
 				continue
 			}
 			seen[dir] = true
-			for _, path := range packageKindImports(t, dir) {
+			for _, path := range packageKindImports(t, string(dir)) {
 				if slices.Contains(packageKindHostImports, path) {
-					if !allowed[dir+" "+path] {
+					if !allowed[string(dir)+" "+path] {
 						t.Errorf("utility package %s: %s imports the host package %s", class.PackageClassName, dir, path)
 					}
-					used[dir+" "+path] = true
+					used[string(dir)+" "+path] = true
 					continue
 				}
 				imported, found := strings.CutPrefix(path, modulePath)
 				if !found {
 					continue
 				}
-				switch kinds[imported] {
+				switch kinds[PackageModuleDirectoryName(imported)] {
 				case PackageKindSystem:
 					t.Errorf("utility package %s: %s imports %s of a system package", class.PackageClassName, dir, imported)
 				case PackageKindUtility:
-					queue = append(queue, imported)
+					queue = append(queue, PackageModuleDirectoryName(imported))
 				}
 			}
 		}

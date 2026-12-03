@@ -559,12 +559,12 @@ func TestLoadCXProgramCommentedImport(t *testing.T) {
 
 func TestLoadCXProgramBuiltinImports(t *testing.T) {
 	for _, name := range syspackages.DefaultPackages {
-		t.Run(name, func(t *testing.T) {
+		t.Run(string(name), func(t *testing.T) {
 			src := filepath.Join(t.TempDir(), "src")
 			if err := os.Mkdir(src, 0755); err != nil {
 				t.Fatal(err)
 			}
-			content := "package main\nimport \"" + syspackages.SysPrefix + name + "\"\nfunc main() {\n}\n"
+			content := "package main\nimport \"" + syspackages.SysPrefix + string(name) + "\"\nfunc main() {\n}\n"
 			if err := os.WriteFile(filepath.Join(src, "m.cx"), []byte(content), 0644); err != nil {
 				t.Fatal(err)
 			}
@@ -573,7 +573,7 @@ func TestLoadCXProgramBuiltinImports(t *testing.T) {
 				t.Fatal(err)
 			}
 			closeFiles(t, sourceCodes)
-			if err := packageloader.CXProgramLoad("builtin_"+name, sourceCodes); err != nil {
+			if err := packageloader.CXProgramLoad("builtin_"+string(name), sourceCodes); err != nil {
 				t.Errorf("import of the built in package %s: %v", name, err)
 			}
 		})

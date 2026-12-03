@@ -55,11 +55,11 @@ func ImportDeclareAt(prgrm *ast.CXProgram, impName string, currentFile ast.Sourc
 		return
 	}
 
-	if err := syspackages.ImportCheck(impName); err != nil {
+	if err := syspackages.ImportCheck(syspackages.PackageImportPathText(impName)); err != nil {
 		prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeMessage, currentFile, lineNo, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(err.Error())})
 		return
 	}
-	if name, found := strings.CutPrefix(impName, syspackages.SysPrefix); found && syspackages.GuiPackage(name) && !syspackages.GuiBuild {
+	if name, found := strings.CutPrefix(impName, syspackages.SysPrefix); found && syspackages.GuiPackage(syspackages.PackageName(name)) && !syspackages.GuiBuild {
 		prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeImportGuiBuildMissing, currentFile, lineNo, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(impName)})
 		return
 	}
@@ -102,7 +102,7 @@ func ImportDeclareAt(prgrm *ast.CXProgram, impName string, currentFile ast.Sourc
 	// All packages are read during the first pass of the compilation.  So
 	// if we get here during the 2nd pass, it's either a core package or
 	// something is panic-level wrong.
-	if syspackages.PackageDefault(ident) {
+	if syspackages.PackageDefault(syspackages.PackageName(ident)) {
 		// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
 		// Now a constructor call, site S1090.
 		imp := ast.PackageMake(identGid)

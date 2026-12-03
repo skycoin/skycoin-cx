@@ -1547,7 +1547,7 @@ func (e *emitter) expand(fact *OpcodeFact, a, b, r string, pc uint32) {
 	for _, line := range strings.Split(text, "\n") {
 		if check, found := strings.CutPrefix(line, "check "); found {
 			condition, stop, _ := strings.Cut(check, " ")
-			assert.InvariantTrue(stop == "DivideByZero", "llvm: template stop "+stop)
+			assert.InvariantTrue(stop == "DivideByZero", assert.ViolationText("llvm: template stop "+stop))
 			e.check(condition, StopDivideByZero, pc)
 			continue
 		}
