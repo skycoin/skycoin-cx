@@ -107,11 +107,11 @@ const (
 )
 */
 
-// ErrorCodeName is the name a CX error code prints as, such as CX_PANIC.
-type ErrorCodeName string
+// CXErrorCodeName is the name a CX error code prints as, such as CX_PANIC.
+type CXErrorCodeName string
 
 // ErrorStrings is the name of each CX error code. Read only.
-var ErrorStrings = map[int]ErrorCodeName{
+var ErrorStrings = map[int]CXErrorCodeName{
 	valuetypes.CXSuccess:                     "CX_SUCCESS",
 	valuetypes.CXCompilationError:            "CX_COMPILATION_ERROR",
 	valuetypes.CXPanic:                       "CX_PANIC",
