@@ -62,7 +62,7 @@ func reportedCaller(n int) {
 }
 `
 
-func testFunctions(t *testing.T) map[string]*function {
+func testFunctions(t *testing.T) map[functionQualifiedName]*function {
 	fset := token.NewFileSet()
 	f, err := parser.ParseFile(fset, "x.go", testSource, parser.ParseComments)
 	if err != nil {
@@ -78,7 +78,7 @@ func testFunctions(t *testing.T) map[string]*function {
 	if _, err := config.Check("x", fset, []*ast.File{f}, info); err != nil {
 		t.Fatal(err)
 	}
-	functions := map[string]*function{}
+	functions := map[functionQualifiedName]*function{}
 	scanFile(fset, info, f, "x.go", functions)
 	return functions
 }
@@ -87,7 +87,7 @@ func TestScanFile(t *testing.T) {
 	functions := testFunctions(t)
 	var got []string
 	for _, s := range functions["x.plain"].sites {
-		got = append(got, s.category)
+		got = append(got, string(s.category))
 	}
 	want := "concat compare conv maplookup fmt strings errors"
 	if strings.Join(got, " ") != want {
@@ -106,7 +106,7 @@ func TestReport(t *testing.T) {
 	for _, fn := range functions {
 		fn.opcodeGoFunction = true
 	}
-	codes := map[string]codeEntry{"STRHOT-001": {class: "P"}, "STRHOT-002": {class: "O"}, "STRHOT-003": {class: "E"}}
+	codes := map[codeIdentifier]codeEntry{"STRHOT-001": {class: "P"}, "STRHOT-002": {class: "O"}, "STRHOT-003": {class: "E"}}
 	var out bytes.Buffer
 	if rc := report(&out, functions, codes, reportCheck); rc != 1 {
 		t.Errorf("report returned %d, want 1", rc)
@@ -129,7 +129,7 @@ func TestBuildTagsCxfx(t *testing.T) {
 			t.Errorf("buildTagsCxfx(%q) = %v, want %v", tags, got, want)
 		}
 	}
-	codes := map[string]codeEntry{"STRHOT-001": {class: "O", cxfx: true}}
+	codes := map[codeIdentifier]codeEntry{"STRHOT-001": {class: "O", cxfx: true}}
 	codesCxfxOpen(codes)
 	if codes["STRHOT-001"].cxfx {
 		t.Error("a cxfx code stayed cxfx in the cxfx build")

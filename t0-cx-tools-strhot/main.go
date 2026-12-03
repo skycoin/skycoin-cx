@@ -21,43 +21,137 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 )
 
+// modulePath stays an untyped constant, since it is joined to package paths
+// and Go type strings.
 const modulePath = "github.com/skycoin/skycoin-cx"
+
+// packageImportPathText is the import path of a package of go list.
+type packageImportPathText string
+
+// packageDirectoryPathText is the directory of a package of go list.
+type packageDirectoryPathText string
+
+// packageGoFileName is the name of a Go file of a package, without its
+// directory.
+type packageGoFileName string
+
+// packageExportPathText is the export data file of a package of go list.
+type packageExportPathText string
+
+// packageModulePathText is the path of the module of a package.
+type packageModulePathText string
+
+// functionQualifiedName is the full name of a function from go/types, such
+// as (*pkg.Type).Method.
+type functionQualifiedName string
+
+// functionShortName is the name of a function as the code table writes it,
+// Type.Method or Function.
+type functionShortName string
+
+// sourceFilePathText is the slash separated path of a Go file from the
+// working directory.
+type sourceFilePathText string
+
+// declarationPositionText is file:first line-last line of a declaration.
+type declarationPositionText string
+
+// commentText is the text of a comment group.
+type commentText string
+
+// codeIdentifier is a code of the code table, STRHOT- and three digits.
+type codeIdentifier string
+
+// codeStatusName is the status column of the code table.
+type codeStatusName string
+
+// The statuses of the code table, see readCodes.
+const (
+	codeStatusOpen         codeStatusName = "open"
+	codeStatusRemoved      codeStatusName = "removed"
+	codeStatusCxfx         codeStatusName = "cxfx"
+	codeStatusBoundary     codeStatusName = "boundary"
+	codeStatusBoundaryCxfx codeStatusName = "boundary-cxfx"
+)
+
+// siteClassName is the class of a site, docs/StringsHotPath.md section
+// Codes, one letter.
+type siteClassName string
+
+// The classes of docs/StringsHotPath.md section Codes.
+const (
+	siteClassInstruction siteClassName = "I"
+	siteClassOpcode      siteClassName = "O"
+	siteClassPrint       siteClassName = "P"
+	siteClassFailure     siteClassName = "E"
+	siteClassBoundary    siteClassName = "B"
+)
+
+// siteCategoryName is what kind of string operation a site is.
+type siteCategoryName string
+
+// The kinds of string operation, and the fmt, strings, log and errors
+// packages whose calls count as one.
+const (
+	siteCategoryConcatenation  siteCategoryName = "concat"
+	siteCategoryComparison     siteCategoryName = "compare"
+	siteCategoryMapLookup      siteCategoryName = "maplookup"
+	siteCategoryIndex          siteCategoryName = "index"
+	siteCategorySlice          siteCategoryName = "slice"
+	siteCategoryRange          siteCategoryName = "range"
+	siteCategoryConversion     siteCategoryName = "conv"
+	siteCategoryStringResult   siteCategoryName = "strresult"
+	siteCategoryStringArgument siteCategoryName = "strarg"
+)
+
+// siteLineText is file:line of a site, the unit the check counts.
+type siteLineText string
+
+// reporterProblemText says why a reporter breaks the reporter rule.
+type reporterProblemText string
+
+// reportLineText is one line of the report.
+type reportLineText string
+
+// callChainText is the call chain from a root to a function, for -why.
+type callChainText string
 
 // runRoot is the run loop. Every function with the OpcodeGoFunction signature
 // is a root as well, and every ProviderCommandRun method, which the host
 // opcodes call through the hostcommand.Provider interface.
-const runRoot = modulePath + "/t4-cx-runtime-interpreter.RunCxAst"
+const runRoot functionQualifiedName = modulePath + "/t4-cx-runtime-interpreter.RunCxAst"
 
 // listedPackage is the part of `go list -json` the tool reads.
 type listedPackage struct {
-	ImportPath string
-	Dir        string
-	GoFiles    []string
-	Export     string
-	Module     *struct{ Path string }
+	ImportPath packageImportPathText
+	Dir        packageDirectoryPathText
+	GoFiles    []packageGoFileName
+	Export     packageExportPathText
+	Module     *struct{ Path packageModulePathText }
 }
 
 // site is one string operation on one line.
 type site struct {
-	file     string
+	file     sourceFilePathText
 	line     int
-	function string
-	category string
-	class    string
-	code     string
-	owner    string
+	function functionShortName
+	category siteCategoryName
+	class    siteClassName
+	code     codeIdentifier
+	owner    functionQualifiedName
 	// commentClass is the class the VIOLATION comment names.
-	commentClass string
+	commentClass siteClassName
 }
 
 // function is a declared function of the module with its calls and sites.
 type function struct {
-	qualifiedName    string
-	calls            []string
+	qualifiedName    functionQualifiedName
+	calls            []functionQualifiedName
 	sites            []site
 	opcodeGoFunction bool
 	// providerCommandRun is a ProviderCommandRun method, which the host
@@ -67,10 +161,10 @@ type function struct {
 	// walk does not enter it, see docs/StringsHotPath.md.
 	reporter bool
 	// reporterProblem is why a reporter breaks the reporter rule, or "".
-	reporterProblem string
-	parent          string // the caller it was first reached from
+	reporterProblem reporterProblemText
+	parent          functionQualifiedName // the caller it was first reached from
 	// position is file:first line-last line of the declaration.
-	position string
+	position declarationPositionText
 }
 
 var codePattern = regexp.MustCompile(`VIOLATION (STRHOT-[0-9]{3}): ([A-Z]?)`)
@@ -124,7 +218,7 @@ func buildTagsCxfx(tags string) bool {
 }
 
 // codesCxfxOpen makes the codes of t6-cx-library-graphics open, for a build that has it.
-func codesCxfxOpen(codes map[string]codeEntry) {
+func codesCxfxOpen(codes map[codeIdentifier]codeEntry) {
 	for code, entry := range codes {
 		entry.cxfx = false
 		codes[code] = entry
@@ -134,7 +228,7 @@ func codesCxfxOpen(codes map[string]codeEntry) {
 // codeEntry is one line of the code table. A boundary code is an accepted
 // site where a Go or OS call takes a string, see docs/StringsHotPath.md.
 type codeEntry struct {
-	class    string
+	class    siteClassName
 	removed  bool
 	cxfx     bool
 	boundary bool
@@ -145,46 +239,47 @@ type codeEntry struct {
 // cxfx tag only, boundary, or boundary-cxfx, a boundary reached in the build
 // with the cxfx tag only. A boundary code in t6-cx-library-graphics is
 // checked in that build only too. # starts a comment line.
-func readCodes(path string) (map[string]codeEntry, error) {
+func readCodes(path string) (map[codeIdentifier]codeEntry, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
 	}
 	defer f.Close()
-	codes := map[string]codeEntry{}
+	codes := map[codeIdentifier]codeEntry{}
 	scanner := bufio.NewScanner(f)
 	for n := 1; scanner.Scan(); n++ {
 		fields := strings.Fields(scanner.Text())
 		if len(fields) == 0 || strings.HasPrefix(fields[0], "#") {
 			continue
 		}
-		if len(fields) < 5 || !strings.Contains("IOPEB", fields[1]) || len(fields[1]) != 1 || !codeStatusKnown(fields[2]) {
+		if len(fields) < 5 || !strings.Contains("IOPEB", fields[1]) || len(fields[1]) != 1 || !codeStatusKnown(codeStatusName(fields[2])) {
 			return nil, fmt.Errorf("%s:%d: want STRHOT-nnn CLASS open|removed|cxfx|boundary|boundary-cxfx file function", path, n)
 		}
-		if _, dup := codes[fields[0]]; dup {
-			return nil, fmt.Errorf("%s:%d: %s listed twice", path, n, fields[0])
+		code, class, status := codeIdentifier(fields[0]), siteClassName(fields[1]), codeStatusName(fields[2])
+		if _, dup := codes[code]; dup {
+			return nil, fmt.Errorf("%s:%d: %s listed twice", path, n, code)
 		}
-		boundary := fields[2] == "boundary" || fields[2] == "boundary-cxfx"
-		cxfx := fields[2] == "cxfx" || fields[2] == "boundary-cxfx" || boundary && strings.HasPrefix(fields[3], "t6-cx-library-graphics/")
-		codes[fields[0]] = codeEntry{class: fields[1], removed: fields[2] == "removed", cxfx: cxfx, boundary: boundary}
+		boundary := status == codeStatusBoundary || status == codeStatusBoundaryCxfx
+		cxfx := status == codeStatusCxfx || status == codeStatusBoundaryCxfx || boundary && strings.HasPrefix(fields[3], "t6-cx-library-graphics/")
+		codes[code] = codeEntry{class: class, removed: status == codeStatusRemoved, cxfx: cxfx, boundary: boundary}
 	}
 	return codes, scanner.Err()
 }
 
-func codeStatusKnown(status string) bool {
-	return status == "open" || status == "removed" || status == "cxfx" || status == "boundary" || status == "boundary-cxfx"
+func codeStatusKnown(status codeStatusName) bool {
+	return status == codeStatusOpen || status == codeStatusRemoved || status == codeStatusCxfx || status == codeStatusBoundary || status == codeStatusBoundaryCxfx
 }
 
 // load type checks the module packages of the cx build and returns its
 // functions by full name.
-func load(tags string) (map[string]*function, error) {
+func load(tags string) (map[functionQualifiedName]*function, error) {
 	cmd := exec.Command("go", "list", "-deps", "-export", "-json", "-tags", tags, "./t11-cx-command-cx")
 	cmd.Stderr = os.Stderr
 	out, err := cmd.Output()
 	if err != nil {
 		return nil, fmt.Errorf("go list: %w", err)
 	}
-	exports := map[string]string{}
+	exports := map[packageImportPathText]packageExportPathText{}
 	var own []listedPackage
 	decoder := json.NewDecoder(bytes.NewReader(out))
 	for {
@@ -195,23 +290,23 @@ func load(tags string) (map[string]*function, error) {
 			return nil, err
 		}
 		exports[p.ImportPath] = p.Export
-		if p.Module != nil && p.Module.Path == modulePath && strings.HasPrefix(p.ImportPath, modulePath+"/") {
+		if p.Module != nil && p.Module.Path == modulePath && strings.HasPrefix(string(p.ImportPath), modulePath+"/") {
 			own = append(own, p)
 		}
 	}
 	fset := token.NewFileSet()
 	imp := importer.ForCompiler(fset, "gc", func(path string) (io.ReadCloser, error) {
-		if exports[path] == "" {
+		if exports[packageImportPathText(path)] == "" {
 			return nil, fmt.Errorf("no export data for %s", path)
 		}
-		return os.Open(exports[path])
+		return os.Open(string(exports[packageImportPathText(path)]))
 	})
 	wd, _ := os.Getwd()
-	functions := map[string]*function{}
+	functions := map[functionQualifiedName]*function{}
 	for _, p := range own {
 		var files []*ast.File
 		for _, goFileName := range p.GoFiles {
-			f, err := parser.ParseFile(fset, filepath.Join(p.Dir, goFileName), nil, parser.ParseComments)
+			f, err := parser.ParseFile(fset, filepath.Join(string(p.Dir), string(goFileName)), nil, parser.ParseComments)
 			if err != nil {
 				return nil, err
 			}
@@ -224,22 +319,22 @@ func load(tags string) (map[string]*function, error) {
 			Selections: map[*ast.SelectorExpr]*types.Selection{},
 		}
 		config := types.Config{Importer: imp}
-		if _, err := config.Check(p.ImportPath, fset, files, typeFacts); err != nil {
+		if _, err := config.Check(string(p.ImportPath), fset, files, typeFacts); err != nil {
 			return nil, fmt.Errorf("type check %s: %w", p.ImportPath, err)
 		}
 		for _, f := range files {
 			rel, _ := filepath.Rel(wd, fset.Position(f.Pos()).Filename)
-			scanFile(fset, typeFacts, f, filepath.ToSlash(rel), functions)
+			scanFile(fset, typeFacts, f, sourceFilePathText(filepath.ToSlash(rel)), functions)
 		}
 	}
 	return functions, nil
 }
 
 // scanFile adds the functions of f with their calls and string sites.
-func scanFile(fset *token.FileSet, typeFacts *types.Info, f *ast.File, rel string, functions map[string]*function) {
-	comments := map[int]string{}
+func scanFile(fset *token.FileSet, typeFacts *types.Info, f *ast.File, rel sourceFilePathText, functions map[functionQualifiedName]*function) {
+	comments := map[int]commentText{}
 	for _, group := range f.Comments {
-		comments[fset.Position(group.End()).Line] = group.Text()
+		comments[fset.Position(group.End()).Line] = commentText(group.Text())
 	}
 	for _, decl := range f.Decls {
 		fd, ok := decl.(*ast.FuncDecl)
@@ -250,12 +345,13 @@ func scanFile(fset *token.FileSet, typeFacts *types.Info, f *ast.File, rel strin
 		if !ok {
 			continue
 		}
-		fn := &function{qualifiedName: obj.FullName(), opcodeGoFunction: opcodeGoFunctionSignature(obj.Type().(*types.Signature)), providerCommandRun: obj.Name() == "ProviderCommandRun" && obj.Type().(*types.Signature).Recv() != nil,
-			position: fmt.Sprintf("%s:%d-%d", rel, fset.Position(fd.Pos()).Line, fset.Position(fd.End()).Line)}
+		fn := &function{qualifiedName: functionQualifiedName(obj.FullName()), opcodeGoFunction: opcodeGoFunctionSignature(obj.Type().(*types.Signature)), providerCommandRun: obj.Name() == "ProviderCommandRun" && obj.Type().(*types.Signature).Recv() != nil,
+			position: declarationPositionText(fmt.Sprintf("%s:%d-%d", rel, fset.Position(fd.Pos()).Line, fset.Position(fd.End()).Line))}
 		functions[fn.qualifiedName] = fn
-		funcCode, funcClass := "", ""
+		var funcCode codeIdentifier
+		var funcClass siteClassName
 		if fd.Doc != nil {
-			funcCode, funcClass = firstCode(fd.Doc.Text())
+			funcCode, funcClass = firstCode(commentText(fd.Doc.Text()))
 			if strings.Contains(fd.Doc.Text(), reporterMarker) {
 				fn.reporter = true
 				fn.reporterProblem = reporterCheck(obj.Type().(*types.Signature), fd.Body)
@@ -271,7 +367,7 @@ func scanFile(fset *token.FileSet, typeFacts *types.Info, f *ast.File, rel strin
 			stack = append(stack, n)
 			if call, ok := n.(*ast.CallExpr); ok {
 				if callee := calleeOf(typeFacts, call); callee != nil {
-					fn.calls = append(fn.calls, callee.FullName())
+					fn.calls = append(fn.calls, functionQualifiedName(callee.FullName()))
 				}
 			}
 			category := stringOperation(typeFacts, n)
@@ -304,7 +400,7 @@ func scanFile(fset *token.FileSet, typeFacts *types.Info, f *ast.File, rel strin
 // hand it integers only, and its last statement ends the process or the run: a
 // failed assert of false, assert.Unreachable, panic, os.Exit or
 // ast.RuntimeFaultRaise.
-func reporterCheck(sig *types.Signature, body *ast.BlockStmt) string {
+func reporterCheck(sig *types.Signature, body *ast.BlockStmt) reporterProblemText {
 	for i := 0; i < sig.Params().Len(); i++ {
 		if involvesString(sig.Params().At(i).Type()) {
 			return "a STRHOT reporter takes a string parameter"
@@ -335,20 +431,20 @@ func reporterCheck(sig *types.Signature, body *ast.BlockStmt) string {
 }
 
 // firstCode returns the first STRHOT code in text and the class written after it.
-func firstCode(text string) (code string, class string) {
-	if m := codePattern.FindStringSubmatch(text); m != nil {
-		return m[1], m[2]
+func firstCode(text commentText) (code codeIdentifier, class siteClassName) {
+	if m := codePattern.FindStringSubmatch(string(text)); m != nil {
+		return codeIdentifier(m[1]), siteClassName(m[2])
 	}
 	return "", ""
 }
 
 // shortName is the function name as the code table writes it.
-func shortName(obj *types.Func) string {
+func shortName(obj *types.Func) functionShortName {
 	recv := obj.Type().(*types.Signature).Recv()
 	if recv == nil {
-		return obj.Name()
+		return functionShortName(obj.Name())
 	}
-	return types.TypeString(recv.Type(), func(*types.Package) string { return "" }) + "." + obj.Name()
+	return functionShortName(types.TypeString(recv.Type(), func(*types.Package) string { return "" }) + "." + obj.Name())
 }
 
 // opcodeGoFunctionSignature reports func(*CXProgram, []CXValue, []CXValue), the
@@ -422,34 +518,34 @@ func constant(typeFacts *types.Info, e ast.Expr) bool {
 }
 
 // stringOperation returns the category of the string operation n is, or "".
-func stringOperation(typeFacts *types.Info, n ast.Node) string {
+func stringOperation(typeFacts *types.Info, n ast.Node) siteCategoryName {
 	switch e := n.(type) {
 	case *ast.BinaryExpr:
 		if constant(typeFacts, e) || !stringType(typeFacts.TypeOf(e.X)) {
 			return ""
 		}
 		if e.Op == token.ADD {
-			return "concat"
+			return siteCategoryConcatenation
 		}
-		return "compare"
+		return siteCategoryComparison
 	case *ast.SwitchStmt:
 		if e.Tag != nil && stringType(typeFacts.TypeOf(e.Tag)) {
-			return "compare"
+			return siteCategoryComparison
 		}
 	case *ast.IndexExpr:
 		if m, ok := typeFacts.TypeOf(e.X).Underlying().(*types.Map); ok && involvesString(m.Key()) {
-			return "maplookup"
+			return siteCategoryMapLookup
 		}
 		if stringType(typeFacts.TypeOf(e.X)) {
-			return "index"
+			return siteCategoryIndex
 		}
 	case *ast.SliceExpr:
 		if stringType(typeFacts.TypeOf(e.X)) {
-			return "slice"
+			return siteCategorySlice
 		}
 	case *ast.RangeStmt:
 		if stringType(typeFacts.TypeOf(e.X)) {
-			return "range"
+			return siteCategoryRange
 		}
 	case *ast.CallExpr:
 		if constant(typeFacts, e) {
@@ -457,18 +553,18 @@ func stringOperation(typeFacts *types.Info, n ast.Node) string {
 		}
 		if tv := typeFacts.Types[e.Fun]; tv.IsType() {
 			if len(e.Args) == 1 && (stringType(tv.Type) || stringType(typeFacts.TypeOf(e.Args[0]))) && !constant(typeFacts, e.Args[0]) {
-				return "conv"
+				return siteCategoryConversion
 			}
 			return ""
 		}
 		if callee := calleeOf(typeFacts, e); callee != nil && callee.Pkg() != nil {
 			switch callee.Pkg().Path() {
 			case "fmt", "strings", "log":
-				return callee.Pkg().Path()
+				return siteCategoryName(callee.Pkg().Path())
 			case "errors":
 				// errors.Is, As and Unwrap compare error values and build no text.
 				if callee.Name() != "Is" && callee.Name() != "As" && callee.Name() != "Unwrap" {
-					return callee.Pkg().Path()
+					return siteCategoryName(callee.Pkg().Path())
 				}
 			}
 		}
@@ -478,7 +574,7 @@ func stringOperation(typeFacts *types.Info, n ast.Node) string {
 		}
 		for i := 0; i < sig.Results().Len(); i++ {
 			if involvesString(sig.Results().At(i).Type()) {
-				return "strresult"
+				return siteCategoryStringResult
 			}
 		}
 		_, builtin := typeFacts.Uses[identOf(e.Fun)].(*types.Builtin)
@@ -487,10 +583,10 @@ func stringOperation(typeFacts *types.Info, n ast.Node) string {
 				continue
 			}
 			if involvesString(typeFacts.TypeOf(arg)) {
-				return "strarg"
+				return siteCategoryStringArgument
 			}
 			if i < sig.Params().Len() && !sig.Variadic() && involvesString(sig.Params().At(i).Type()) {
-				return "strarg"
+				return siteCategoryStringArgument
 			}
 		}
 	}
@@ -499,7 +595,7 @@ func stringOperation(typeFacts *types.Info, n ast.Node) string {
 
 // suggestClass guesses E for a site inside a panic, assert or error
 // argument, or in a block that panics, and O otherwise.
-func suggestClass(typeFacts *types.Info, stack []ast.Node) string {
+func suggestClass(typeFacts *types.Info, stack []ast.Node) siteClassName {
 	for i := len(stack) - 1; i >= 0; i-- {
 		switch n := stack[i].(type) {
 		case *ast.CallExpr:
@@ -511,25 +607,25 @@ func suggestClass(typeFacts *types.Info, stack []ast.Node) string {
 				calleeName = f.Sel.Name
 			}
 			if calleeName == "panic" || calleeName == "Errorf" || calleeName == "New" || strings.HasPrefix(calleeName, "Assert") || calleeName == "Exit" {
-				return "E"
+				return siteClassFailure
 			}
 		case *ast.BlockStmt:
 			for _, stmt := range n.List {
 				if failing(typeFacts, stmt) {
-					return "E"
+					return siteClassFailure
 				}
 			}
-			return "O"
+			return siteClassOpcode
 		case *ast.CaseClause:
 			for _, stmt := range n.Body {
 				if failing(typeFacts, stmt) {
-					return "E"
+					return siteClassFailure
 				}
 			}
-			return "O"
+			return siteClassOpcode
 		}
 	}
-	return "O"
+	return siteClassOpcode
 }
 
 // failing reports a panic, os.Exit or a return of a non-nil error.
@@ -557,11 +653,11 @@ func failing(typeFacts *types.Info, stmt ast.Stmt) bool {
 }
 
 // reachable walks the static calls from the run loop and the handlers.
-func reachable(functions map[string]*function) []*function {
-	seen := map[string]bool{}
-	var queue []string
-	from := ""
-	add := func(functionName string) {
+func reachable(functions map[functionQualifiedName]*function) []*function {
+	seen := map[functionQualifiedName]bool{}
+	var queue []functionQualifiedName
+	var from functionQualifiedName
+	add := func(functionName functionQualifiedName) {
 		if !seen[functionName] && functions[functionName] != nil && !functions[functionName].reporter {
 			seen[functionName] = true
 			functions[functionName].parent = from
@@ -600,7 +696,7 @@ const (
 	reportFunctions
 )
 
-func report(w io.Writer, functions map[string]*function, codes map[string]codeEntry, mode reportMode) int {
+func report(w io.Writer, functions map[functionQualifiedName]*function, codes map[codeIdentifier]codeEntry, mode reportMode) int {
 	if mode == reportFunctions {
 		for _, fn := range reachable(functions) {
 			fmt.Fprintf(w, "%s\t%s\n", fn.position, fn.qualifiedName)
@@ -618,10 +714,10 @@ func report(w io.Writer, functions map[string]*function, codes map[string]codeEn
 		return sites[i].line < sites[j].line
 	})
 	rc := 0
-	used := map[string]bool{}
-	lines := map[string]bool{}
+	used := map[codeIdentifier]bool{}
+	lines := map[siteLineText]bool{}
 	for _, s := range sites {
-		key := fmt.Sprintf("%s:%d", s.file, s.line)
+		key := siteLineText(fmt.Sprintf("%s:%d", s.file, s.line))
 		if lines[key] {
 			continue
 		}
@@ -653,29 +749,29 @@ func report(w io.Writer, functions map[string]*function, codes map[string]codeEn
 	if mode != reportCheck {
 		return 0
 	}
-	var reporterProblems []string
+	var reporterProblems []reportLineText
 	for _, fn := range functions {
 		if fn.reporterProblem != "" {
-			reporterProblems = append(reporterProblems, fmt.Sprintf("%s: %s: %s", fn.position, fn.qualifiedName, fn.reporterProblem))
+			reporterProblems = append(reporterProblems, reportLineText(fmt.Sprintf("%s: %s: %s", fn.position, fn.qualifiedName, fn.reporterProblem)))
 		}
 	}
-	sort.Strings(reporterProblems)
+	slices.Sort(reporterProblems)
 	for _, problem := range reporterProblems {
 		fmt.Fprintln(w, problem)
 		rc = 1
 	}
-	var stale []string
+	var stale []codeIdentifier
 	for code, entry := range codes {
 		if !entry.removed && !entry.cxfx && !used[code] {
 			stale = append(stale, code)
 		}
 	}
-	sort.Strings(stale)
+	slices.Sort(stale)
 	for _, code := range stale {
 		fmt.Fprintf(w, "%s has no site on the run path, mark it removed in strhot-codes.txt\n", code)
 		rc = 1
 	}
-	counts := map[string]int{}
+	counts := map[siteClassName]int{}
 	boundaries := 0
 	for _, entry := range codes {
 		switch {
@@ -687,18 +783,18 @@ func report(w io.Writer, functions map[string]*function, codes map[string]codeEn
 		}
 	}
 	fmt.Fprintf(w, "%d string operation lines on the run path, open codes I %d, O %d, P %d, E %d, B %d, boundary codes %d\n",
-		len(lines), counts["I"], counts["O"], counts["P"], counts["E"], counts["B"], boundaries)
+		len(lines), counts[siteClassInstruction], counts[siteClassOpcode], counts[siteClassPrint], counts[siteClassFailure], counts[siteClassBoundary], boundaries)
 	return rc
 }
 
 // chain is the call chain from a root to functionName.
-func chain(functions map[string]*function, functionName string) string {
+func chain(functions map[functionQualifiedName]*function, functionName functionQualifiedName) callChainText {
 	var names []string
 	for functionName != "" && len(names) < 30 {
-		names = append(names, strings.TrimPrefix(strings.ReplaceAll(functionName, modulePath+"/", ""), "("))
+		names = append(names, strings.TrimPrefix(strings.ReplaceAll(string(functionName), modulePath+"/", ""), "("))
 		functionName = functions[functionName].parent
 	}
-	return strings.Join(names, " < ")
+	return callChainText(strings.Join(names, " < "))
 }
 
 // identOf returns the identifier a call expression names, or nil.
