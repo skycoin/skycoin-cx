@@ -7,13 +7,40 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"sort"
+	"slices"
 	"strings"
+)
+
+// objmodelgenSiteCategoryName is a category column of the sites CSV and of
+// the counts table, such as ctor-call.
+type objmodelgenSiteCategoryName string
+
+// objmodelgenSitePhaseName is the phase column of the sites CSV.
+type objmodelgenSitePhaseName string
+
+// The phases of the sites CSV that a site is counted under.
+const (
+	objmodelgenSitePhaseAllocation objmodelgenSitePhaseName = "4-alloc"
+	objmodelgenSitePhaseGid        objmodelgenSitePhaseName = "5-gid"
+)
+
+// objmodelgenSiteIdentifier is the id of a site, S and four digits.
+type objmodelgenSiteIdentifier string
+
+// objmodelgenDocumentPartName is a part of docs/ObjectModel.md that
+// objmodelgenSitesDoc replaces.
+type objmodelgenDocumentPartName string
+
+// The parts of docs/ObjectModel.md that objmodelgenSitesDoc replaces.
+const (
+	objmodelgenDocumentPartSteps  objmodelgenDocumentPartName = "steps"
+	objmodelgenDocumentPartCounts objmodelgenDocumentPartName = "counts"
+	objmodelgenDocumentPartTotal  objmodelgenDocumentPartName = "total"
 )
 
 // objmodelgenSiteSteps are the steps of the Phases 4 and 5 table of
 // docs/ObjectModel.md, contained objects first.
-var objmodelgenSiteSteps = [][]string{
+var objmodelgenSiteSteps = [][]objmodelgenObjectTypeName{
 	{"CXArgumentDebug", "CXLine", "CXTypeSignature_Array", "CXTypeSignature_Struct"},
 	{"CXArgument", "CXTypeSignature"},
 	{"CXStruct"},
@@ -23,7 +50,7 @@ var objmodelgenSiteSteps = [][]string{
 }
 
 // objmodelgenSiteCategories are the columns of the counts table, in order.
-var objmodelgenSiteCategories = []string{
+var objmodelgenSiteCategories = []objmodelgenSiteCategoryName{
 	"ctor-def", "ctor-call", "arena-add", "arena-append", "alloc-literal-heap",
 	"alloc-literal-value", "alloc-copy", "alloc-var", "make-slice", "release-call",
 	"drop", "get-call", "get-addr-arena", "ptr-field", "ptr-global", "value-field",
@@ -32,14 +59,14 @@ var objmodelgenSiteCategories = []string{
 // objmodelgenSiteCounts counts the rows of the sites CSV by object and
 // category, and by object and phase. A row with no phase needs no change.
 type objmodelgenSiteCounts struct {
-	category map[string]map[string]int
-	phase4   map[string]int
-	phase5   map[string]int
+	category map[objmodelgenObjectTypeName]map[objmodelgenSiteCategoryName]int
+	phase4   map[objmodelgenObjectTypeName]int
+	phase5   map[objmodelgenObjectTypeName]int
 	total    int
 }
 
-func objmodelgenSitesRead(path string) (*objmodelgenSiteCounts, error) {
-	f, err := os.Open(path)
+func objmodelgenSitesRead(path objmodelgenFilePathText) (*objmodelgenSiteCounts, error) {
+	f, err := os.Open(string(path))
 	if err != nil {
 		return nil, err
 	}
@@ -48,19 +75,19 @@ func objmodelgenSitesRead(path string) (*objmodelgenSiteCounts, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
-	counts := &objmodelgenSiteCounts{category: map[string]map[string]int{}, phase4: map[string]int{}, phase5: map[string]int{}}
+	counts := &objmodelgenSiteCounts{category: map[objmodelgenObjectTypeName]map[objmodelgenSiteCategoryName]int{}, phase4: map[objmodelgenObjectTypeName]int{}, phase5: map[objmodelgenObjectTypeName]int{}}
 	for _, row := range rows[1:] {
-		objectTypeName, category, phase := row[1], row[2], row[8]
+		objectTypeName, category, phase := objmodelgenObjectTypeName(row[1]), objmodelgenSiteCategoryName(row[2]), objmodelgenSitePhaseName(row[8])
 		switch phase {
-		case "4-alloc":
+		case objmodelgenSitePhaseAllocation:
 			counts.phase4[objectTypeName]++
-		case "5-gid":
+		case objmodelgenSitePhaseGid:
 			counts.phase5[objectTypeName]++
 		default:
 			continue
 		}
 		if counts.category[objectTypeName] == nil {
-			counts.category[objectTypeName] = map[string]int{}
+			counts.category[objectTypeName] = map[objmodelgenSiteCategoryName]int{}
 		}
 		counts.category[objectTypeName][category]++
 		counts.total++
@@ -71,8 +98,8 @@ func objmodelgenSitesRead(path string) (*objmodelgenSiteCounts, error) {
 // objmodelgenSitesDoc is the object model document with its site counts,
 // the total, the Phases 4 and 5 table and the counts table, taken from
 // the sites CSV.
-func objmodelgenSitesDoc(docPath string, csvPath string) ([]byte, error) {
-	fileBytes, err := os.ReadFile(docPath)
+func objmodelgenSitesDoc(docPath objmodelgenFilePathText, csvPath objmodelgenFilePathText) ([]byte, error) {
+	fileBytes, err := os.ReadFile(string(docPath))
 	if err != nil {
 		return nil, err
 	}
@@ -93,12 +120,16 @@ func objmodelgenSitesDoc(docPath string, csvPath string) ([]byte, error) {
 		}
 		steps = append(steps, fmt.Sprintf("| %d | %s | %d | %d |", i+1, strings.Join(objects, ", "), p4, p5))
 	}
-	header := "| Object | " + strings.Join(objmodelgenSiteCategories, " | ") + " | phase 4 | phase 5 | total |"
+	header := "| Object |"
+	for _, category := range objmodelgenSiteCategories {
+		header += " " + string(category) + " |"
+	}
+	header += " phase 4 | phase 5 | total |"
 	table = append(table, header, "|"+strings.Repeat(" --- |", len(objmodelgenSiteCategories)+4))
 	sums := make([]int, len(objmodelgenSiteCategories)+3)
 	for _, step := range objmodelgenSiteSteps {
 		for _, objectTypeName := range step {
-			row := "| `" + objectTypeName + "` |"
+			row := "| `" + string(objectTypeName) + "` |"
 			for i, category := range objmodelgenSiteCategories {
 				n := counts.category[objectTypeName][category]
 				sums[i] += n
@@ -121,26 +152,26 @@ func objmodelgenSitesDoc(docPath string, csvPath string) ([]byte, error) {
 	}
 
 	var out []string
-	replaced := map[string]bool{}
+	replaced := map[objmodelgenDocumentPartName]bool{}
 	for i := 0; i < len(lines); i++ {
 		line := lines[i]
 		switch {
 		case strings.HasPrefix(line, "| Step | Objects"):
 			out = append(out, steps...)
 			i = objmodelgenTableEnd(lines, i)
-			replaced["steps"] = true
+			replaced[objmodelgenDocumentPartSteps] = true
 		case strings.HasPrefix(line, "| Object | ctor-def"):
 			out = append(out, table...)
 			i = objmodelgenTableEnd(lines, i)
-			replaced["counts"] = true
+			replaced[objmodelgenDocumentPartCounts] = true
 		case strings.HasPrefix(line, "that breaks the standard today, ") && strings.HasSuffix(line, " in all, plus one row for"):
 			out = append(out, fmt.Sprintf("that breaks the standard today, %d in all, plus one row for", counts.total))
-			replaced["total"] = true
+			replaced[objmodelgenDocumentPartTotal] = true
 		default:
 			out = append(out, line)
 		}
 	}
-	for _, part := range []string{"steps", "counts", "total"} {
+	for _, part := range []objmodelgenDocumentPartName{objmodelgenDocumentPartSteps, objmodelgenDocumentPartCounts, objmodelgenDocumentPartTotal} {
 		if !replaced[part] {
 			return nil, fmt.Errorf("%s: no %s to replace", docPath, part)
 		}
@@ -165,8 +196,8 @@ var objmodelgenSiteComment = regexp.MustCompile(`[Ss]ites?((?: S[0-9]{4})+)`)
 // the Go and grammar files under root that disagree: a row whose id no
 // comment names, a comment id with no row, or a row whose file does not name
 // its id.
-func objmodelgenSitesCodeCheck(root string, csvPath string) ([]string, error) {
-	f, err := os.Open(csvPath)
+func objmodelgenSitesCodeCheck(root string, csvPath objmodelgenFilePathText) ([]objmodelgenProblemText, error) {
+	f, err := os.Open(string(csvPath))
 	if err != nil {
 		return nil, err
 	}
@@ -175,7 +206,7 @@ func objmodelgenSitesCodeCheck(root string, csvPath string) ([]string, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", csvPath, err)
 	}
-	commented := map[string]map[string]bool{}
+	commented := map[objmodelgenSiteIdentifier]map[objmodelgenFilePathText]bool{}
 	err = filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -194,16 +225,17 @@ func objmodelgenSitesCodeCheck(root string, csvPath string) ([]string, error) {
 		if err != nil {
 			return err
 		}
-		file := filepath.ToSlash(path)
+		file := objmodelgenFilePathText(filepath.ToSlash(path))
 		for _, line := range strings.Split(string(fileBytes), "\n") {
 			at := strings.Index(line, "//")
 			if at < 0 {
 				continue
 			}
 			for _, match := range objmodelgenSiteComment.FindAllStringSubmatch(line[at:], -1) {
-				for _, id := range strings.Fields(match[1]) {
+				for _, idText := range strings.Fields(match[1]) {
+					id := objmodelgenSiteIdentifier(idText)
 					if commented[id] == nil {
-						commented[id] = map[string]bool{}
+						commented[id] = map[objmodelgenFilePathText]bool{}
 					}
 					commented[id][file] = true
 				}
@@ -214,28 +246,28 @@ func objmodelgenSitesCodeCheck(root string, csvPath string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	var problems []string
-	listed := map[string]bool{}
+	var problems []objmodelgenProblemText
+	listed := map[objmodelgenSiteIdentifier]bool{}
 	for _, row := range rows[1:] {
-		id, file := row[0], row[3]
+		id, file := objmodelgenSiteIdentifier(row[0]), objmodelgenFilePathText(row[3])
 		if listed[id] {
-			problems = append(problems, fmt.Sprintf("%s: site %s has two rows", csvPath, id))
+			problems = append(problems, objmodelgenProblemText(fmt.Sprintf("%s: site %s has two rows", csvPath, id)))
 		}
 		listed[id] = true
 		switch files := commented[id]; {
 		case files == nil:
-			problems = append(problems, fmt.Sprintf("%s: site %s is named by no comment, remove the row", csvPath, id))
+			problems = append(problems, objmodelgenProblemText(fmt.Sprintf("%s: site %s is named by no comment, remove the row", csvPath, id)))
 		case !files[file]:
-			problems = append(problems, fmt.Sprintf("%s: site %s is not in %s", csvPath, id, file))
+			problems = append(problems, objmodelgenProblemText(fmt.Sprintf("%s: site %s is not in %s", csvPath, id, file)))
 		}
 	}
 	for id, files := range commented {
 		if !listed[id] {
 			for file := range files {
-				problems = append(problems, fmt.Sprintf("%s: site %s has no row in %s", file, id, csvPath))
+				problems = append(problems, objmodelgenProblemText(fmt.Sprintf("%s: site %s has no row in %s", file, id, csvPath)))
 			}
 		}
 	}
-	sort.Strings(problems)
+	slices.Sort(problems)
 	return problems, nil
 }
