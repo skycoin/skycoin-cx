@@ -9,8 +9,8 @@ import (
 func TestInlineCase(t *testing.T) {
 	for _, test := range []struct {
 		row  opcodetable.OpcodeDefinition
-		call string
-		want string
+		call goFunctionText
+		want goSourceText
 	}{
 		{opcodetable.OpcodeDefinition{BuiltinName: "gl.Clear", Inputs: "i32"}, "gl.Clear(uint32(%0))",
 			"gl.Clear(uint32(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)))"},
@@ -27,7 +27,7 @@ func TestInlineCase(t *testing.T) {
 	}
 	for _, test := range []struct {
 		row  opcodetable.OpcodeDefinition
-		call string
+		call goFunctionText
 	}{
 		{opcodetable.OpcodeDefinition{BuiltinName: "past the inputs", Inputs: "i32"}, "f(%1)"},
 		{opcodetable.OpcodeDefinition{BuiltinName: "a str input", Inputs: "str"}, "f(%0)"},
@@ -38,7 +38,7 @@ func TestInlineCase(t *testing.T) {
 			t.Errorf("%s: no error", test.row.BuiltinName)
 		}
 	}
-	used := map[string]bool{}
+	used := map[goPackageName]bool{}
 	inlinePackages("int32(cxfxWindowGet(%0).GetKey(glfw.Key(%1)))", used)
 	if !used["glfw"] || used["gl"] || len(used) != 1 {
 		t.Errorf("packages %v", used)

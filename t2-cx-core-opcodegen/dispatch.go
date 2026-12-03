@@ -3,8 +3,7 @@ package main
 import (
 	"bytes"
 	"fmt"
-	"sort"
-	"strings"
+	"slices"
 
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 )
@@ -13,13 +12,13 @@ import (
 // file and of the file that stands in for it without the tag.
 type dispatchGroup struct {
 	group      opcodetable.OpcodeGroup
-	path       string
-	pkg        string
-	function   string
-	tag        string
-	tagOff     string
-	importPath string
-	importName string
+	path       generatedFilePathText
+	pkg        goPackageName
+	function   goFunctionName
+	tag        goBuildTagText
+	tagOff     goBuildTagText
+	importPath goImportPathText
+	importName goPackageName
 }
 
 var dispatchGroups = []dispatchGroup{
@@ -39,37 +38,43 @@ var dispatchGroups = []dispatchGroup{
 }
 
 // coreImports are the handler packages of OpcodeGroupCore.
-var coreImports = map[string]string{
+var coreImports = map[goPackageName]goImportPathText{
 	"opcodes": "github.com/skycoin/skycoin-cx/t4-cx-runtime-opcodes",
 	"printer": "github.com/skycoin/skycoin-cx/t4-cx-runtime-printer",
 }
 
-const astImport = "\t// GCREACH: t3-cx-core-ast owns the heap. The switch hands the operands to the\n\t// handlers and allocates nothing, see docs/GarbageCollector.md.\n\t\"github.com/skycoin/skycoin-cx/t3-cx-core-ast\"\n"
+const astImport goSourceText = "\t// GCREACH: t3-cx-core-ast owns the heap. The switch hands the operands to the\n\t// handlers and allocates nothing, see docs/GarbageCollector.md.\n\t\"github.com/skycoin/skycoin-cx/t3-cx-core-ast\"\n"
 
-const dispatchParameters = "(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool"
+const dispatchParameters goSourceText = "(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool"
 
 // dispatchFiles returns the switch files: CoreOpcodeDispatch for the core
 // group, with the opcodes of the tagged core groups in their own files, and
 // CxfxOpcodeDispatch in t6-cx-library-graphics.
-func (gen *generated) dispatchFiles() map[string][]byte {
-	files := map[string][]byte{}
+func (gen *generated) dispatchFiles() map[generatedFilePathText][]byte {
+	files := map[generatedFilePathText][]byte{}
 	var b bytes.Buffer
-	b.WriteString(header)
-	b.WriteString("package core\n\nimport (\n" + astImport)
-	for _, name := range []string{"opcodes", "printer"} {
-		fmt.Fprintf(&b, "\t%s %q\n", name, coreImports[name])
+	b.WriteString(string(header))
+	b.WriteString("package core\n\nimport (\n" + string(astImport))
+	for _, packageName := range []goPackageName{"opcodes", "printer"} {
+		fmt.Fprintf(&b, "\t%s %q\n", packageName, coreImports[packageName])
 	}
 	b.WriteString(")\n\n// CoreOpcodeDispatch runs opcode code of the core on its operands, the\n// handler of its row of opcodetable.OpcodeDefinitionTable, and reports false for\n// an opcode the core does not link (decision D21).\n")
-	b.WriteString("func CoreOpcodeDispatch" + dispatchParameters + " {\n\tswitch code {\n")
+	b.WriteString("func CoreOpcodeDispatch" + string(dispatchParameters) + " {\n\tswitch code {\n")
 	for _, row := range opcodetable.OpcodeDefinitionTable {
-		pkg, function, _ := strings.Cut(string(row.GoFunction), ".")
+		pkg, function, _ := goFunctionSplit(row.GoFunction)
 		if goFunctionPackages[pkg] == opcodetable.OpcodeGroupCore && row.GoFunction != "" {
 			fmt.Fprintf(&b, "\tcase %d:\n\t\t%s.%s(prgrm, inputs, outputs)\n", row.Number, pkg, function)
 		}
 	}
 	for _, group := range dispatchGroups[:3] {
-		numbers := gen.groupNumbers(group.group)
-		fmt.Fprintf(&b, "\tcase %s:\n\t\treturn %s(prgrm, code, inputs, outputs)\n", strings.Join(numbers, ", "), group.function)
+		b.WriteString("\tcase ")
+		for i, number := range gen.groupNumbers(group.group) {
+			if i > 0 {
+				b.WriteString(", ")
+			}
+			fmt.Fprint(&b, number)
+		}
+		fmt.Fprintf(&b, ":\n\t\treturn %s(prgrm, code, inputs, outputs)\n", group.function)
 	}
 	b.WriteString("\tdefault:\n\t\treturn false\n\t}\n\treturn true\n}\n")
 	files["t5-cx-runtime-core/core_dispatch_gen.go"] = b.Bytes()
@@ -83,11 +88,11 @@ func (gen *generated) dispatchFiles() map[string][]byte {
 }
 
 // groupNumbers returns the numbers of the handled opcodes of group.
-func (gen *generated) groupNumbers(group opcodetable.OpcodeGroup) []string {
-	var numbers []string
+func (gen *generated) groupNumbers(group opcodetable.OpcodeGroup) []int {
+	var numbers []int
 	for _, row := range opcodetable.OpcodeDefinitionTable {
 		if rowGroup, _ := definitionGroup(row); row.GoFunction != "" && rowGroup == group {
-			numbers = append(numbers, fmt.Sprint(row.Number))
+			numbers = append(numbers, row.Number)
 		}
 	}
 	return numbers
@@ -95,22 +100,23 @@ func (gen *generated) groupNumbers(group opcodetable.OpcodeGroup) []string {
 
 func (gen *generated) dispatchGroupFile(group dispatchGroup) []byte {
 	var cases bytes.Buffer
-	used := map[string]bool{}
+	importsUsed := map[goPackageName]bool{}
+	valueTypesUsed := false
 	for _, row := range opcodetable.OpcodeDefinitionTable {
-		_, function, _ := strings.Cut(string(row.GoFunction), ".")
+		_, function, _ := goFunctionSplit(row.GoFunction)
 		if rowGroup, _ := definitionGroup(row); row.GoFunction == "" || rowGroup != group.group {
 			continue
 		}
 		if goFunctionInline(function) {
 			body, _ := inlineCase(row, function)
-			inlinePackages(function, used)
-			used["types"] = true
+			inlinePackages(function, importsUsed)
+			valueTypesUsed = true
 			fmt.Fprintf(&cases, "\tcase %d:\n\t\t%s\n", row.Number, body)
 			continue
 		}
 		call := function
 		if group.importName != "" {
-			call = group.importName + "." + function
+			call = goFunctionText(group.importName) + "." + function
 		}
 		fmt.Fprintf(&cases, "\tcase %d:\n\t\t%s(prgrm, inputs, outputs)\n", row.Number, call)
 	}
@@ -119,24 +125,22 @@ func (gen *generated) dispatchGroupFile(group dispatchGroup) []byte {
 		fmt.Fprintf(&b, "//go:build %s\n\n", group.tag)
 	}
 	fmt.Fprintf(&b, "%spackage %s\n\nimport (\n", header, group.pkg)
-	names := make([]string, 0, len(used))
-	for name := range used {
-		if name != "types" {
-			names = append(names, name)
-		}
+	importNames := make([]goPackageName, 0, len(importsUsed))
+	for importName := range importsUsed {
+		importNames = append(importNames, importName)
 	}
-	sort.Strings(names)
-	for _, name := range names {
-		fmt.Fprintf(&b, "\t%q\n", inlineImports[name])
+	slices.Sort(importNames)
+	for _, importName := range importNames {
+		fmt.Fprintf(&b, "\t%q\n", inlineImports[importName])
 	}
-	if len(names) > 0 {
+	if len(importNames) > 0 {
 		b.WriteString("\n")
 	}
-	if used["types"] {
+	if valueTypesUsed {
 		b.WriteString("\t\"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes\"\n")
 	}
 	if group.pkg == "core" {
-		b.WriteString(astImport)
+		b.WriteString(string(astImport))
 	} else {
 		b.WriteString("\t\"github.com/skycoin/skycoin-cx/t3-cx-core-ast\"\n")
 	}
@@ -155,7 +159,7 @@ func dispatchGroupOffFile(group dispatchGroup) []byte {
 	var b bytes.Buffer
 	fmt.Fprintf(&b, "//go:build %s\n\n%spackage %s\n\nimport (\n", group.tagOff, header, group.pkg)
 	if group.pkg == "core" {
-		b.WriteString(astImport)
+		b.WriteString(string(astImport))
 	} else {
 		b.WriteString("\t\"github.com/skycoin/skycoin-cx/t3-cx-core-ast\"\n")
 	}

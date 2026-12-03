@@ -13,6 +13,7 @@ import (
 	"go/format"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -21,8 +22,40 @@ import (
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 )
 
+// generatedFilePathText is the path of a generated file from the repository
+// root.
+type generatedFilePathText string
+
+// goPackageName is the name a generated file gives a Go package, its own
+// or one it imports.
+type goPackageName string
+
+// goImportPathText is the import path of a Go package.
+type goImportPathText string
+
+// goFunctionName is the name of a dispatch function opcodegen writes.
+type goFunctionName string
+
+// goFunctionText is the function part of a GoFunction, an exported
+// function or an inline Go call.
+type goFunctionText string
+
+// goBuildTagText is the expression of a //go:build line.
+type goBuildTagText string
+
+// goSourceText is Go source opcodegen writes into a generated file.
+type goSourceText string
+
+// goConstantName is the Go name of a constant that a generated table
+// spells.
+type goConstantName string
+
+// goNamePartText is a word of a Go name opcodegen builds, as I32 and Add
+// are in valuetypes.I32Read and ir.OpcodeI32Add.
+type goNamePartText string
+
 // goFunctionPackages maps the package of a GoFunction to its group.
-var goFunctionPackages = map[string]opcodetable.OpcodeGroup{
+var goFunctionPackages = map[goPackageName]opcodetable.OpcodeGroup{
 	"opcodes":          opcodetable.OpcodeGroupCore,
 	"printer":          opcodetable.OpcodeGroupCore,
 	"osopcodes":        opcodetable.OpcodeGroupOsCore,
@@ -64,7 +97,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "opcodegen:", err)
 		os.Exit(1)
 	}
-	files := map[string][]byte{
+	files := map[generatedFilePathText][]byte{
 		"t1-cx-core-opcodetable/opcodes_signatures_gen.go":   gen.signaturesFile(),
 		"t1-cx-core-opcodetable/libraries_signatures_gen.go": libraries.signaturesFile(),
 	}
@@ -81,18 +114,18 @@ func main() {
 		files[path] = source
 	}
 	failed := false
-	paths := make([]string, 0, len(files))
+	paths := make([]generatedFilePathText, 0, len(files))
 	for path := range files {
 		paths = append(paths, path)
 	}
-	sort.Strings(paths)
+	slices.Sort(paths)
 	for _, path := range paths {
 		source, err := format.Source(files[path])
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "opcodegen:", path, err)
 			os.Exit(1)
 		}
-		full := filepath.Join(*root, path)
+		full := filepath.Join(*root, string(path))
 		if *check {
 			old, _ := os.ReadFile(full)
 			if !bytes.Equal(old, source) {
@@ -112,12 +145,30 @@ func main() {
 }
 
 // typeCodes maps a type name, as types.Code.Name spells it, to its code.
-func typeCodes() map[string]valuetypes.Code {
-	codes := map[string]valuetypes.Code{}
+func typeCodes() map[valuetypes.CXTypeName]valuetypes.Code {
+	codes := map[valuetypes.CXTypeName]valuetypes.Code{}
 	for code := valuetypes.BOOL; code < valuetypes.COUNT; code++ {
-		codes[string(code.TypeName())] = code
+		codes[code.TypeName()] = code
 	}
 	return codes
+}
+
+// goFunctionSplit returns the package and the function part of goFunction,
+// false when it has no dot.
+func goFunctionSplit(goFunction opcodetable.DefinitionGoFunctionText) (goPackageName, goFunctionText, bool) {
+	pkg, function, found := strings.Cut(string(goFunction), ".")
+	return goPackageName(pkg), goFunctionText(function), found
+}
+
+// parameterTypeNames returns the type names of a definition's inputs or
+// outputs, in order.
+func parameterTypeNames(text opcodetable.DefinitionParameterTypesText) []valuetypes.CXTypeName {
+	fields := strings.Fields(string(text))
+	typeNames := make([]valuetypes.CXTypeName, len(fields))
+	for i, field := range fields {
+		typeNames[i] = valuetypes.CXTypeName(field)
+	}
+	return typeNames
 }
 
 // generate checks the definition table against the lifecycle table and
@@ -143,7 +194,7 @@ func generate() (*generated, error) {
 		defined[row.Number] = true
 		signature := opcodetable.OpcodeSignature{OpcodeSignatureGroup: opcodetable.OpcodeGroupCore}
 		if row.GoFunction != "" {
-			_, function, ok := strings.Cut(string(row.GoFunction), ".")
+			_, function, ok := goFunctionSplit(row.GoFunction)
 			group, known := definitionGroup(row)
 			if ok && known && group != opcodetable.OpcodeGroupCore && goFunctionInline(function) {
 				if _, err := inlineCase(row, function); err != nil {
@@ -156,11 +207,11 @@ func generate() (*generated, error) {
 			signature.OpcodeSignatureHandled = true
 		}
 		signature.OpcodeSignatureParameterFirst = uint16(len(gen.parameters))
-		inputs, err := gen.parametersParse(codes, string(row.Inputs))
+		inputs, err := gen.parametersParse(codes, row.Inputs)
 		if err != nil {
 			return nil, fmt.Errorf("definition %q inputs: %w", row.BuiltinName, err)
 		}
-		outputs, err := gen.parametersParse(codes, string(row.Outputs))
+		outputs, err := gen.parametersParse(codes, row.Outputs)
 		if err != nil {
 			return nil, fmt.Errorf("definition %q outputs: %w", row.BuiltinName, err)
 		}
@@ -206,37 +257,38 @@ func generate() (*generated, error) {
 }
 
 // parametersParse appends the parameters spelled in text and returns their
-// count.
-func (gen *generated) parametersParse(codes map[string]valuetypes.Code, text string) (int, error) {
-	fields := strings.Fields(text)
-	for _, field := range fields {
+// count. A struct parameter is spelled name:pkg.Struct.
+func (gen *generated) parametersParse(codes map[valuetypes.CXTypeName]valuetypes.Code, text opcodetable.DefinitionParameterTypesText) (int, error) {
+	typeNames := parameterTypeNames(text)
+	for _, typeName := range typeNames {
 		parameter := opcodetable.OpcodeParameter{OpcodeParameterForm: opcodetable.OpcodeParameterFormAtomic}
-		if name, structName, ok := strings.Cut(field, ":"); ok {
-			pkg, typeName, ok := strings.Cut(structName, ".")
-			if !ok || name == "" {
-				return 0, fmt.Errorf("struct parameter %q is not name:pkg.Struct", field)
+		if parameterName, structName, ok := strings.Cut(string(typeName), ":"); ok {
+			pkg, structTypeName, ok := strings.Cut(structName, ".")
+			if !ok || parameterName == "" {
+				return 0, fmt.Errorf("struct parameter %q is not name:pkg.Struct", typeName)
 			}
-			parameter = opcodetable.OpcodeParameter{OpcodeParameterForm: opcodetable.OpcodeParameterFormStruct, OpcodeParameterType: valuetypes.STRUCT, OpcodeParameterStruct: gen.structIndex(pkg, typeName, name)}
+			parameter = opcodetable.OpcodeParameter{OpcodeParameterForm: opcodetable.OpcodeParameterFormStruct, OpcodeParameterType: valuetypes.STRUCT,
+				OpcodeParameterStruct: gen.structIndex(syspackages.PackageName(pkg), opcodetable.CXStructName(structTypeName), opcodetable.CXParameterName(parameterName))}
 			gen.parameters = append(gen.parameters, parameter)
 			continue
 		}
-		if element, ok := strings.CutPrefix(field, "[]"); ok {
+		if element, ok := strings.CutPrefix(string(typeName), "[]"); ok {
 			parameter.OpcodeParameterForm = opcodetable.OpcodeParameterFormSlice
-			field = element
+			typeName = valuetypes.CXTypeName(element)
 		}
-		code, known := codes[field]
+		code, known := codes[typeName]
 		if !known {
-			return 0, fmt.Errorf("unknown type %q", field)
+			return 0, fmt.Errorf("unknown type %q", typeName)
 		}
 		parameter.OpcodeParameterType = code
 		gen.parameters = append(gen.parameters, parameter)
 	}
-	return len(fields), nil
+	return len(typeNames), nil
 }
 
 // structIndex returns the row of the struct parameter, adding it when new.
-func (gen *generated) structIndex(pkg string, typeName string, name string) uint8 {
-	parameter := opcodetable.OpcodeParameterStruct{OpcodeParameterStructPackage: syspackages.PackageName(pkg), OpcodeParameterStructType: opcodetable.CXStructName(typeName), OpcodeParameterStructName: opcodetable.CXParameterName(name)}
+func (gen *generated) structIndex(pkg syspackages.PackageName, structName opcodetable.CXStructName, parameterName opcodetable.CXParameterName) uint8 {
+	parameter := opcodetable.OpcodeParameterStruct{OpcodeParameterStructPackage: pkg, OpcodeParameterStructType: structName, OpcodeParameterStructName: parameterName}
 	for index, known := range gen.structs {
 		if known == parameter {
 			return uint8(index)
@@ -247,9 +299,9 @@ func (gen *generated) structIndex(pkg string, typeName string, name string) uint
 }
 
 // operatorAdd records row as the typed form of its untyped operator.
-func (gen *generated) operatorAdd(codes map[string]valuetypes.Code, row opcodetable.OpcodeDefinition) error {
+func (gen *generated) operatorAdd(codes map[valuetypes.CXTypeName]valuetypes.Code, row opcodetable.OpcodeDefinition) error {
 	typeName, operatorName, ok := strings.Cut(string(row.Operator), " ")
-	code, known := codes[typeName]
+	code, known := codes[valuetypes.CXTypeName(typeName)]
 	operator, found := opcodetable.OpcodeLifecycleLiveByName(opcodetable.CXBuiltinName(operatorName))
 	if !ok || !known || !found || operator.Number <= opcodetable.StartOfOperators || operator.Number >= opcodetable.EndOfOperators {
 		return fmt.Errorf("definition %q: operator %q is not a type and an untyped operator", row.BuiltinName, row.Operator)
@@ -265,23 +317,23 @@ func (gen *generated) operatorAdd(codes map[string]valuetypes.Code, row opcodeta
 }
 
 // typeConstant returns the name of the types constant for code.
-func typeConstant(code valuetypes.Code) string {
+func typeConstant(code valuetypes.Code) goConstantName {
 	switch code {
 	case valuetypes.POINTER:
 		return "valuetypes.POINTER"
 	case valuetypes.UNDEFINED:
 		return "valuetypes.UNDEFINED"
 	}
-	return "valuetypes." + strings.ToUpper(string(code.TypeName()))
+	return goConstantName("valuetypes." + strings.ToUpper(string(code.TypeName())))
 }
 
-var parameterForms = map[opcodetable.OpcodeParameterForm]string{
+var parameterForms = map[opcodetable.OpcodeParameterForm]goConstantName{
 	opcodetable.OpcodeParameterFormAtomic: "OpcodeParameterFormAtomic",
 	opcodetable.OpcodeParameterFormSlice:  "OpcodeParameterFormSlice",
 	opcodetable.OpcodeParameterFormStruct: "OpcodeParameterFormStruct",
 }
 
-var groupNames = map[opcodetable.OpcodeGroup]string{
+var groupNames = map[opcodetable.OpcodeGroup]goConstantName{
 	opcodetable.OpcodeGroupCore:      "OpcodeGroupCore",
 	opcodetable.OpcodeGroupOsCore:    "OpcodeGroupOsCore",
 	opcodetable.OpcodeGroupRegexp:    "OpcodeGroupRegexp",
@@ -298,11 +350,11 @@ var groupNames = map[opcodetable.OpcodeGroup]string{
 	opcodetable.OpcodeGroupOsproc:    "OpcodeGroupOsproc",
 }
 
-const header = "// Code generated by t2-cx-core-opcodegen from OpcodeDefinitionTable. DO NOT EDIT.\n\n"
+const header goSourceText = "// Code generated by t2-cx-core-opcodegen from OpcodeDefinitionTable. DO NOT EDIT.\n\n"
 
 func (gen *generated) signaturesFile() []byte {
 	var b bytes.Buffer
-	b.WriteString(header)
+	b.WriteString(string(header))
 	b.WriteString("package opcodetable\n\nimport (\n\t\"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes\" // thin: only Code constants; core types, keep\n)\n\n")
 	fmt.Fprintf(&b, "// OpcodeSignatureTableSize is one past the highest live opcode number.\nconst OpcodeSignatureTableSize = %d\n\n", gen.size)
 	b.WriteString("// OpcodeParameterTable holds the parameters of every opcode signature. Read only.\nvar OpcodeParameterTable = [...]OpcodeParameter{\n")
@@ -348,8 +400,8 @@ func (gen *generated) signaturesFile() []byte {
 	}
 	b.WriteString("}\n\n// NativeNameTable is every name a program calls a built-in by, the opcodes of\n// OpcodeDefinitionTable and the live library functions, sorted by name. Read only.\n")
 	b.WriteString("var NativeNameTable = [...]NativeName{\n")
-	for _, name := range gen.names {
-		fmt.Fprintf(&b, "\t{%q, %d},\n", name.NativeNameText, name.NativeNameCode)
+	for _, nativeName := range gen.names {
+		fmt.Fprintf(&b, "\t{%q, %d},\n", nativeName.NativeNameText, nativeName.NativeNameCode)
 	}
 	b.WriteString("}\n")
 	return b.Bytes()
@@ -359,7 +411,7 @@ func (gen *generated) signaturesFile() []byte {
 // its GoFunction. The osproc opcodes share the package of the file library
 // and are their own group, so a run enables them apart (decision D170).
 func definitionGroup(row opcodetable.OpcodeDefinition) (opcodetable.OpcodeGroup, bool) {
-	pkg, _, _ := strings.Cut(string(row.GoFunction), ".")
+	pkg, _, _ := goFunctionSplit(row.GoFunction)
 	group, known := goFunctionPackages[pkg]
 	if group == opcodetable.OpcodeGroupFile && opcodetable.OpcodeOsprocOf(row.Number) {
 		group = opcodetable.OpcodeGroupOsproc

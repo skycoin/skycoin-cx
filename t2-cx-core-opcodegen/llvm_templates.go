@@ -4,6 +4,13 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 )
 
+// llvmTemplateText is the LLVM IR template of an opcode, in the form
+// llvmTemplate describes.
+type llvmTemplateText string
+
+// llvmPredicateName is the condition word of an LLVM icmp or fcmp.
+type llvmPredicateName string
+
 // llvmTemplate returns the LLVM IR an opcode of the LLVM target compiles to
 // inline, decision D10, or "" for an opcode that calls its runtime function.
 // A template moves one opcode from its runtime function to inline code, and
@@ -15,13 +22,13 @@ import (
 // "check {tN} DivideByZero" stops the run as the vm does when {tN} is true.
 // Each template computes what t3-cx-runtime-vm computes, with Go semantics
 // where LLVM leaves a case undefined or poison.
-func llvmTemplate(row llvmRow) string {
+func llvmTemplate(row llvmRow) llvmTemplateText {
 	operand, operation := row.operand, row.operation
 	if operation == "Bits" || operation == "OfBits" {
 		return "{r} = bitcast {T} {a} to {R}"
 	}
 	if row.conversion {
-		return llvmConversionTemplate(operand, row.result)
+		return llvmConversionTemplate(operand, row.output)
 	}
 	if operation == "print" {
 		return ""
@@ -31,24 +38,24 @@ func llvmTemplate(row llvmRow) string {
 		case "not":
 			return "{t1} = icmp eq i8 {a}, 0\n{r} = zext i1 {t1} to i8"
 		case "and", "or":
-			return "{t1} = icmp ne i8 {a}, 0\n{t2} = icmp ne i8 {b}, 0\n{t3} = " + operation + " i1 {t1}, {t2}\n{r} = zext i1 {t3} to i8"
+			return "{t1} = icmp ne i8 {a}, 0\n{t2} = icmp ne i8 {b}, 0\n{t3} = " + llvmTemplateText(operation) + " i1 {t1}, {t2}\n{r} = zext i1 {t3} to i8"
 		case "eq", "uneq":
-			predicate := map[string]string{"eq": "eq", "uneq": "ne"}[operation]
-			return "{t1} = icmp ne i8 {a}, 0\n{t2} = icmp ne i8 {b}, 0\n{t3} = icmp " + predicate + " i1 {t1}, {t2}\n{r} = zext i1 {t3} to i8"
+			predicate := map[cxOperationName]llvmPredicateName{"eq": "eq", "uneq": "ne"}[operation]
+			return "{t1} = icmp ne i8 {a}, 0\n{t2} = icmp ne i8 {b}, 0\n{t3} = icmp " + llvmTemplateText(predicate) + " i1 {t1}, {t2}\n{r} = zext i1 {t3} to i8"
 		}
 		return ""
 	}
 	if operand == valuetypes.F32 || operand == valuetypes.F64 {
 		switch operation {
 		case "add", "sub", "mul", "div":
-			return "{r} = f" + operation + " {T} {a}, {b}"
+			return "{r} = f" + llvmTemplateText(operation) + " {T} {a}, {b}"
 		case "neg":
 			return "{r} = fneg {T} {a}"
 		case "abs":
 			return "{r} = call {T} @llvm.fabs.{F}({T} {a})"
 		case "eq", "uneq", "lt", "lteq", "gt", "gteq":
-			predicate := map[string]string{"eq": "oeq", "uneq": "une", "lt": "olt", "lteq": "ole", "gt": "ogt", "gteq": "oge"}[operation]
-			return "{t1} = fcmp " + predicate + " {T} {a}, {b}\n{r} = zext i1 {t1} to i8"
+			predicate := map[cxOperationName]llvmPredicateName{"eq": "oeq", "uneq": "une", "lt": "olt", "lteq": "ole", "gt": "ogt", "gteq": "oge"}[operation]
+			return "{t1} = fcmp " + llvmTemplateText(predicate) + " {T} {a}, {b}\n{r} = zext i1 {t1} to i8"
 		}
 		// mod, max and min follow math.Mod, math.Max and math.Min, whose NaN,
 		// infinity and signed zero cases differ from frem and llvm.maximum.
@@ -57,7 +64,7 @@ func llvmTemplate(row llvmRow) string {
 	signed := operand == valuetypes.I8 || operand == valuetypes.I16 || operand == valuetypes.I32 || operand == valuetypes.I64
 	switch operation {
 	case "add", "sub", "mul":
-		return "{r} = " + operation + " {T} {a}, {b}"
+		return "{r} = " + llvmTemplateText(operation) + " {T} {a}, {b}"
 	case "div":
 		if signed {
 			// Go defines MinInt / -1 as MinInt, LLVM sdiv makes it undefined.
@@ -74,19 +81,19 @@ func llvmTemplate(row llvmRow) string {
 	case "abs":
 		return "{r} = call {T} @llvm.abs.{T}({T} {a}, i1 false)"
 	case "max", "min":
-		prefix := "u"
+		prefix := llvmTemplateText("u")
 		if signed {
 			prefix = "s"
 		}
-		return "{r} = call {T} @llvm." + prefix + operation + ".{T}({T} {a}, {T} {b})"
+		return "{r} = call {T} @llvm." + prefix + llvmTemplateText(operation) + ".{T}({T} {a}, {T} {b})"
 	case "eq", "uneq", "lt", "lteq", "gt", "gteq":
-		predicates := map[string]string{"eq": "eq", "uneq": "ne", "lt": "ult", "lteq": "ule", "gt": "ugt", "gteq": "uge"}
+		predicates := map[cxOperationName]llvmPredicateName{"eq": "eq", "uneq": "ne", "lt": "ult", "lteq": "ule", "gt": "ugt", "gteq": "uge"}
 		if signed {
-			predicates = map[string]string{"eq": "eq", "uneq": "ne", "lt": "slt", "lteq": "sle", "gt": "sgt", "gteq": "sge"}
+			predicates = map[cxOperationName]llvmPredicateName{"eq": "eq", "uneq": "ne", "lt": "slt", "lteq": "sle", "gt": "sgt", "gteq": "sge"}
 		}
-		return "{t1} = icmp " + predicates[operation] + " {T} {a}, {b}\n{r} = zext i1 {t1} to i8"
+		return "{t1} = icmp " + llvmTemplateText(predicates[operation]) + " {T} {a}, {b}\n{r} = zext i1 {t1} to i8"
 	case "bitand", "bitor", "bitxor":
-		return "{r} = " + operation[3:] + " {T} {a}, {b}"
+		return "{r} = " + llvmTemplateText(operation[3:]) + " {T} {a}, {b}"
 	case "bitclear":
 		return "{t1} = xor {T} {b}, -1\n{r} = and {T} {a}, {t1}"
 	case "bitnot":
@@ -105,7 +112,7 @@ func llvmTemplate(row llvmRow) string {
 }
 
 // llvmConversionTemplate converts a value of type from to type to.
-func llvmConversionTemplate(from, to valuetypes.Code) string {
+func llvmConversionTemplate(from, to valuetypes.Code) llvmTemplateText {
 	float := func(code valuetypes.Code) bool { return code == valuetypes.F32 || code == valuetypes.F64 }
 	signed := func(code valuetypes.Code) bool {
 		return code == valuetypes.I8 || code == valuetypes.I16 || code == valuetypes.I32 || code == valuetypes.I64
