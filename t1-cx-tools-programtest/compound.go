@@ -174,10 +174,10 @@ func runCompoundTypeTests(t *testrunner.TestRunner, workingDir string) {
 			t.TestCount++
 			continue
 		}
-		want := strings.Repeat(typ.want+"\n", len(compoundCases))
+		want := testrunner.OutputMatchText(strings.Repeat(typ.want+"\n", len(compoundCases)))
 		path := filepath.Base(dir) + "/" + name
 		for _, executor := range []string{"auto", "old"} {
-			t.RunWant("--executor="+executor+" "+path, valuetypes.CXSuccess, fmt.Sprintf("values of %s as parameters, results, locals, globals, fields and elements, on %s", typ.name, executor), want)
+			t.RunWant(testrunner.CommandLineText("--executor="+executor+" "+path), valuetypes.CXSuccess, testrunner.TestDescriptionText(fmt.Sprintf("values of %s as parameters, results, locals, globals, fields and elements, on %s", typ.name, executor)), want)
 		}
 	}
 }

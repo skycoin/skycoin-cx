@@ -63,6 +63,6 @@ func runGuideSnippetTests(t *testrunner.TestRunner, workingDir string) {
 			continue
 		}
 		path := filepath.Base(snippetDir) + "/" + name
-		t.Run("-ast "+path, expectedCode, fmt.Sprintf("LanguageGuide.md line %d", startLine))
+		t.Run(testrunner.CommandLineText("-ast "+path), expectedCode, testrunner.TestDescriptionText(fmt.Sprintf("LanguageGuide.md line %d", startLine)))
 	}
 }

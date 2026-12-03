@@ -10,9 +10,27 @@ import (
 	"time"
 )
 
+// ExecutablePathText is the path of the cx binary the tests run.
+type ExecutablePathText string
+
+// DirectoryPathText is the directory the tests run cx in.
+type DirectoryPathText string
+
+// CommandLineText is the arguments of one cx run, split at each space.
+type CommandLineText string
+
+// StandardInputText is what a test pipes to the standard input of cx.
+type StandardInputText string
+
+// TestDescriptionText says what a test checks, for the report.
+type TestDescriptionText string
+
+// OutputMatchText is a text the output of a test must contain, or must not.
+type OutputMatchText string
+
 type Config struct {
-	CxPath         string
-	WorkingDir     string
+	CxPath         ExecutablePathText
+	WorkingDir     DirectoryPathText
 	TestsMask      Bits
 	LogMask        Bits
 	DefaultTimeout time.Duration
@@ -32,35 +50,35 @@ func TestRunnerNew(cfg *Config) *TestRunner {
 	}
 }
 
-func (t *TestRunner) Run(args string, exitCode int, desc string) {
+func (t *TestRunner) Run(args CommandLineText, exitCode int, desc TestDescriptionText) {
 	t.RunEx(args, exitCode, desc, TestStable, t.cfg.DefaultTimeout)
 }
 
 // RunWant is Run that also requires each of want to appear in the output.
-func (t *TestRunner) RunWant(args string, exitCode int, desc string, want ...string) {
+func (t *TestRunner) RunWant(args CommandLineText, exitCode int, desc TestDescriptionText, want ...OutputMatchText) {
 	t.runEx(args, "", exitCode, desc, TestStable, t.cfg.DefaultTimeout, want, nil)
 }
 
 // RunWantInput is RunWant with input piped to the program's stdin.
-func (t *TestRunner) RunWantInput(args string, input string, exitCode int, desc string, want ...string) {
+func (t *TestRunner) RunWantInput(args CommandLineText, input StandardInputText, exitCode int, desc TestDescriptionText, want ...OutputMatchText) {
 	t.runEx(args, input, exitCode, desc, TestStable, t.cfg.DefaultTimeout, want, nil)
 }
 
 // RunMissing is Run that also requires none of missing to appear in the output.
-func (t *TestRunner) RunMissing(args string, exitCode int, desc string, missing ...string) {
+func (t *TestRunner) RunMissing(args CommandLineText, exitCode int, desc TestDescriptionText, missing ...OutputMatchText) {
 	t.runEx(args, "", exitCode, desc, TestStable, t.cfg.DefaultTimeout, nil, missing)
 }
 
 // RunWantEx is RunWant for the test sets in filter.
-func (t *TestRunner) RunWantEx(args string, exitCode int, desc string, filter Bits, want ...string) {
+func (t *TestRunner) RunWantEx(args CommandLineText, exitCode int, desc TestDescriptionText, filter Bits, want ...OutputMatchText) {
 	t.runEx(args, "", exitCode, desc, filter, t.cfg.DefaultTimeout, want, nil)
 }
 
-func (t *TestRunner) RunEx(args string, exitCode int, desc string, filter Bits, timeout time.Duration) {
+func (t *TestRunner) RunEx(args CommandLineText, exitCode int, desc TestDescriptionText, filter Bits, timeout time.Duration) {
 	t.runEx(args, "", exitCode, desc, filter, timeout, nil, nil)
 }
 
-func (t *TestRunner) runEx(args string, input string, exitCode int, desc string, filter Bits, timeout time.Duration, want []string, missing []string) {
+func (t *TestRunner) runEx(args CommandLineText, input StandardInputText, exitCode int, desc TestDescriptionText, filter Bits, timeout time.Duration, want []OutputMatchText, missing []OutputMatchText) {
 	if timeout == 0 {
 		timeout = t.cfg.DefaultTimeout
 	}
@@ -76,7 +94,7 @@ func (t *TestRunner) runEx(args string, input string, exitCode int, desc string,
 	}
 
 	start := time.Now().Unix()
-	out, stderr, err := runCmd(t.cfg.CxPath, strings.Split(args, " "), input, t.cfg.WorkingDir, timeout)
+	out, stderr, err := runCmd(t.cfg.CxPath, strings.Split(string(args), " "), input, t.cfg.WorkingDir, timeout)
 	end := time.Now().Unix()
 
 	timing := "na"
@@ -119,7 +137,7 @@ func (t *TestRunner) runEx(args string, input string, exitCode int, desc string,
 	output := string(out) + "\n" + string(stderr)
 	fileLineOutput := compileErrorColumn.ReplaceAllString(output, "$1")
 	for _, w := range want {
-		if !strings.Contains(output, w) && !strings.Contains(fileLineOutput, w) {
+		if !strings.Contains(output, string(w)) && !strings.Contains(fileLineOutput, string(w)) {
 			if Has(t.cfg.LogMask, LogFail) {
 				fmt.Printf("#%s%d | FAILED  | %s | '%s' | output does not contain %q\n",
 					padding(t), t.TestCount, timing, args, w)
@@ -130,7 +148,7 @@ func (t *TestRunner) runEx(args string, input string, exitCode int, desc string,
 
 	for _, absent := range missing {
 		// A missing ":17 " names a line, not the column of another line.
-		if strings.Contains(fileLineOutput, absent) || (compileErrorColumn.MatchString(absent) && strings.Contains(output, absent)) {
+		if strings.Contains(fileLineOutput, string(absent)) || (compileErrorColumn.MatchString(string(absent)) && strings.Contains(output, string(absent))) {
 			if Has(t.cfg.LogMask, LogFail) {
 				fmt.Printf("#%s%d | FAILED  | %s | '%s' | output contains %q\n",
 					padding(t), t.TestCount, timing, args, absent)
@@ -146,13 +164,13 @@ func (t *TestRunner) runEx(args string, input string, exitCode int, desc string,
 	t.TestSuccess += 1
 }
 
-func runCmd(path string, args []string, input string, dir string, timeout time.Duration) (stdout []byte, stderr []byte, err error) {
+func runCmd(path ExecutablePathText, args []string, input StandardInputText, dir DirectoryPathText, timeout time.Duration) (stdout []byte, stderr []byte, err error) {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 
-	cmd := exec.CommandContext(ctx, path, args...)
-	cmd.Dir = dir
-	cmd.Stdin = strings.NewReader(input)
+	cmd := exec.CommandContext(ctx, string(path), args...)
+	cmd.Dir = string(dir)
+	cmd.Stdin = strings.NewReader(string(input))
 	var stderrBuffer bytes.Buffer
 	cmd.Stderr = &stderrBuffer
 	stdout, err = cmd.Output()

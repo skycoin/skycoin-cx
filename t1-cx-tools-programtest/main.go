@@ -60,7 +60,7 @@ func main() {
 
 // testCxPath is the cx the tests run, which test-osproc-run.cx starts
 // as its child.
-var testCxPath string
+var testCxPath testrunner.CommandLineText
 
 func Execute(c *cli.Command) error {
 	cxPath := c.String("cxpath")
@@ -75,11 +75,11 @@ func Execute(c *cli.Command) error {
 
 	debug := c.Bool("debug")
 
-	var parseBitMask = func(flagName string, bitsMap map[string]testrunner.Bits, defaultBit testrunner.Bits) testrunner.Bits {
+	var parseBitMask = func(flagName string, bitsMap map[testrunner.BitsName]testrunner.Bits, defaultBit testrunner.Bits) testrunner.Bits {
 		var mask testrunner.Bits = 0
 		flags := strings.Split(c.String(flagName), ",")
 		for _, flag := range flags {
-			mask = testrunner.Set(mask, bitsMap[flag])
+			mask = testrunner.Set(mask, bitsMap[testrunner.BitsName(flag)])
 		}
 		if debug {
 			fmt.Printf("Parsed bit mask for flag %s%s: %06b\n", flagName, flags, mask)
@@ -109,10 +109,10 @@ func Execute(c *cli.Command) error {
 		fmt.Printf("Resulting test mask: %06b\n", testsMask)
 	}
 
-	testCxPath = cxPath
+	testCxPath = testrunner.CommandLineText(cxPath)
 	tester := testrunner.TestRunnerNew(&testrunner.Config{
-		CxPath:         cxPath,
-		WorkingDir:     workingDir,
+		CxPath:         testrunner.ExecutablePathText(cxPath),
+		WorkingDir:     testrunner.DirectoryPathText(workingDir),
 		TestsMask:      testsMask,
 		LogMask:        logMask,
 		DefaultTimeout: 300 * time.Second,
@@ -400,14 +400,14 @@ func runTestCases(t *testrunner.TestRunner) {
 			if scope == "global" {
 				line, after = "11", "0\n"
 			}
-			name := "test-array-bounds-" + scope + "-" + length
-			t.RunWant(name+"-end.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "an index at the length of a "+scope+" ["+length+"]i32 is a runtime error",
-				"5\n"+after+"error: "+name+"-end.cx:"+line+", CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE, 9\n")
-			t.RunWant(name+"-negative.cx", valuetypes.CXRuntimeInvalidCast, "a negative index of a "+scope+" ["+length+"]i32 is a runtime error",
-				"5\n"+after+"error: "+name+"-negative.cx:"+line+", CX_RUNTIME_INVALID_CAST, 11\n")
+			name := testrunner.CommandLineText("test-array-bounds-" + scope + "-" + length)
+			t.RunWant(name+"-end.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, testrunner.TestDescriptionText("an index at the length of a "+scope+" ["+length+"]i32 is a runtime error"),
+				testrunner.OutputMatchText("5\n"+after+"error: "+string(name)+"-end.cx:"+line+", CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE, 9\n"))
+			t.RunWant(name+"-negative.cx", valuetypes.CXRuntimeInvalidCast, testrunner.TestDescriptionText("a negative index of a "+scope+" ["+length+"]i32 is a runtime error"),
+				testrunner.OutputMatchText("5\n"+after+"error: "+string(name)+"-negative.cx:"+line+", CX_RUNTIME_INVALID_CAST, 11\n"))
 			if length == "100" {
-				t.RunWant(name+"-gap.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "index 127 of a "+scope+" [100]i32, below the next power of two, is a runtime error",
-					"5\n"+after+"error: "+name+"-gap.cx:"+line+", CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE, 9\n")
+				t.RunWant(name+"-gap.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, testrunner.TestDescriptionText("index 127 of a "+scope+" [100]i32, below the next power of two, is a runtime error"),
+					testrunner.OutputMatchText("5\n"+after+"error: "+string(name)+"-gap.cx:"+line+", CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE, 9\n"))
 			}
 		}
 	}
@@ -1403,7 +1403,7 @@ func runFileWriteTests(t *testrunner.TestRunner, workingDir string) {
 	}
 	defer os.RemoveAll(sandboxDir)
 
-	sandbox := "--enable=file --sandbox=" + filepath.Base(sandboxDir) + " "
+	sandbox := testrunner.CommandLineText("--enable=file --sandbox=" + filepath.Base(sandboxDir) + " ")
 	t.RunWant(sandbox+"test-os-write-slice-size.cx", valuetypes.CXSuccess, "os.Write*Slice writes len(s) elements of the slice type", "size 31\n", "1 2 3 -4 5 6 7 0.5 1.5\n")
 	t.RunWant(sandbox+"test-os-read-write-sync-remove.cx", valuetypes.CXSuccess, "os.OpenReadWrite keeps and overwrites, os.Sync and os.Remove (skycoin-cx D19)", "first 10\n", "second 21\nthird 30\n")
 	t.RunWant(sandbox+"test-os-directory.cx", valuetypes.CXSuccess, "os.DirectoryCreate, os.DirectoryList and os.DirectoryRemove inside the sandbox", "tree/a:\nb/\nfile.txt\ntree:\na/\ntop.txt\ntree after remove:\ntop.txt\n")
