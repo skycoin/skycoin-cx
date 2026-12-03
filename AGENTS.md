@@ -20,8 +20,12 @@ prefixed, and they use Java type name style (UpperCamelCase).
   `Util` are invalid as well, alone or as part of a name, and no package is
   named `util`.
 - Booleans, and functions that return one, take no `is` or `has` prefix.
-- Abbreviations are allowed only where they are the usual name, such as `ID`,
-  `UDP` or `JSON`.
+- Words are whole words, so `Identifier` and not `ID` (rule R1). The only
+  abbreviations are the usual acronyms rule R1 lists, such as `JSON`,
+  `UDP`, `URL` and `CX`.
+
+The full standard, with the source behind each rule, is
+[docs/NamingStandard.md](docs/NamingStandard.md).
 
 `make check-names` fails on a Go name that breaks these rules, as listed in
 [docs/NamingPlan.md](docs/NamingPlan.md). The exceptions are listed with their
