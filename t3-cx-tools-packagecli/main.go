@@ -48,10 +48,10 @@ func main() {
 		log.Fatal("-name is required")
 	}
 
-	programName := *nameFlag
+	programKey := packagestore.BucketKeyText(*nameFlag)
 
 	if *treeFlag {
-		output, err := packagetree.ImportTreeGet(programName)
+		output, err := packagetree.ImportTreeGet(programKey)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -60,7 +60,7 @@ func main() {
 	}
 
 	if *graphFlag {
-		output, err := packagegraph.ImportGraphGet(programName)
+		output, err := packagegraph.ImportGraphGet(programKey)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -78,14 +78,14 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		err = packageloader.CXProgramLoad(packagestore.BucketKeyText(programName), sourceCodes)
+		err = packageloader.CXProgramLoad(programKey, sourceCodes)
 		if err != nil {
 			log.Fatal(err)
 		}
 		return
 	}
 	if *saveFlag {
-		err := packageencoder.PackagesToDiskSave(programName, path)
+		err := packageencoder.PackagesToDiskSave(programKey, path)
 		if err != nil {
 			log.Fatal(err)
 		}

@@ -41,7 +41,7 @@ func TestGraphSkipsCommentedImport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := "id=0, module=main, imports=1,\nid=1, module=sys/os, imports=,\n"; got != want {
+	if want := ImportGraphText("id=0, module=main, imports=1,\nid=1, module=sys/os, imports=,\n"); got != want {
 		t.Errorf("GetImportGraph:\n got %q\nwant %q", got, want)
 	}
 }
@@ -55,7 +55,7 @@ func TestGraphExternalImportOnce(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := "id=0, module=main, imports=2,1,\nid=1, module=b, imports=2,\nid=2, module=sys/os, imports=,\n"; got != want {
+	if want := ImportGraphText("id=0, module=main, imports=2,1,\nid=1, module=b, imports=2,\nid=2, module=sys/os, imports=,\n"); got != want {
 		t.Errorf("GetImportGraph:\n got %q\nwant %q", got, want)
 	}
 }

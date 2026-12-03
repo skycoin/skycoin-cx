@@ -29,7 +29,7 @@ func TestTree(t *testing.T) {
 func TestAddDependenciesCycle(t *testing.T) {
 	importMap := map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText{"a": {"b"}, "b": {"a"}}
 	got := DependenciesRecursiveAdd(importMap, []syspackages.PackageImportPathText{"a"}, 0, map[int]bool{})
-	want := "`--a\n   `--b\n      `--a (import cycle)\n"
+	want := ImportTreeText("`--a\n   `--b\n      `--a (import cycle)\n")
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}

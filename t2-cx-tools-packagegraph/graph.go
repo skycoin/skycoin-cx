@@ -9,11 +9,15 @@ import (
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
 )
 
-func ImportGraphGet(programName string) (output string, err error) {
-	if programName == "" {
+// ImportGraphText is the import graph of a stored program, one line per
+// package with its id, module and the ids it imports.
+type ImportGraphText string
+
+func ImportGraphGet(programKey packagestore.BucketKeyText) (output ImportGraphText, err error) {
+	if programKey == "" {
 		return output, errors.New("GetImportGraph: empty program name")
 	}
-	stored, err := packageloader.ProgramRead(packagestore.BucketKeyText(programName))
+	stored, err := packageloader.ProgramRead(programKey)
 	if err != nil {
 		return output, err
 	}
@@ -30,20 +34,20 @@ func ImportGraphGet(programName string) (output string, err error) {
 		importIndexMap[pkg.Package.PackageName] = len(indexList) - 1
 		importMap[pkg.Package.PackageName] = imports
 	}
-	var otherImports []string
+	var otherImports []ImportGraphText
 	for i, module := range indexList {
-		output += "id=" + strconv.Itoa(i) + ", "
-		output += "module=" + string(module) + ", "
-		var importIDs = "imports="
+		output += ImportGraphText("id=" + strconv.Itoa(i) + ", ")
+		output += ImportGraphText("module=" + module + ", ")
+		var importIDs ImportGraphText = "imports="
 		imports := importMap[module]
-		for _, importString := range imports {
-			importIndex, ok := importIndexMap[importString]
+		for _, importPath := range imports {
+			importIndex, ok := importIndexMap[importPath]
 			if !ok {
 				importIndex = len(indexList) + len(otherImports)
-				importIndexMap[importString] = importIndex
-				otherImports = append(otherImports, "id="+strconv.Itoa(importIndex)+", module="+string(importString)+", imports=,\n")
+				importIndexMap[importPath] = importIndex
+				otherImports = append(otherImports, ImportGraphText("id="+strconv.Itoa(importIndex)+", module=")+ImportGraphText(importPath)+", imports=,\n")
 			}
-			importIDs += strconv.Itoa(importIndex) + ","
+			importIDs += ImportGraphText(strconv.Itoa(importIndex) + ",")
 		}
 		output += importIDs + "\n"
 	}

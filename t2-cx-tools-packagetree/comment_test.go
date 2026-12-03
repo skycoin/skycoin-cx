@@ -41,7 +41,7 @@ func TestTreeSkipsCommentedImport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := "main\n`--sys/os\n"; got != want {
+	if want := ImportTreeText("main\n`--sys/os\n"); got != want {
 		t.Errorf("GetImportTree:\n got %q\nwant %q", got, want)
 	}
 }
