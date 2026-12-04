@@ -25,7 +25,7 @@ type printerCompileErrorFormat struct {
 }
 
 var printerCompileErrorFormats = [ast.CompileErrorCodeEnd - ast.CompileErrorCodeNil]printerCompileErrorFormat{
-	ast.CompileErrorCodeMessage - ast.CompileErrorCodeNil:                         {Format: "%H %s\n"},
+	ast.CompileErrorCodeText - ast.CompileErrorCodeNil:                            {Format: "%H %s\n"},
 	ast.CompileErrorCodeAssignOutputlessOperator - ast.CompileErrorCodeNil:        {Format: "%H trying to use an outputless operator in an assignment\n"},
 	ast.CompileErrorCodeAssignSymbolType - ast.CompileErrorCodeNil:                {Format: "%H trying to assign argument of type '%s' to symbol '%s' of type '%s'\n"},
 	ast.CompileErrorCodeAssignValueType - ast.CompileErrorCodeNil:                 {Format: "%H cannot assign value of type '%s' to identifier '%s' of type '%s'\n"},

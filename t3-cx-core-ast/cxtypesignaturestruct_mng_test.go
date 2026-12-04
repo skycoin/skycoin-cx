@@ -9,222 +9,220 @@ import (
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 )
 
-func CXTypeSignature_StructMngTestCheck(t *testing.T, manager *CXTypeSignature_StructMng, step string, wantLen int, wantCap int) {
+func CXTypeSignatureStructMngTestCheck(t *testing.T, manager *CXTypeSignatureStructMng, step string, wantLen int, wantCap int) {
 	t.Helper()
-	if manager.CXTypeSignature_StructLen() != wantLen || manager.CXTypeSignature_StructCap() != wantCap {
-		t.Fatalf("%s: Len %d Cap %d, want %d and %d", step, manager.CXTypeSignature_StructLen(), manager.CXTypeSignature_StructCap(), wantLen, wantCap)
+	if manager.CXTypeSignatureStructLen() != wantLen || manager.CXTypeSignatureStructCap() != wantCap {
+		t.Fatalf("%s: Len %d Cap %d, want %d and %d", step, manager.CXTypeSignatureStructLen(), manager.CXTypeSignatureStructCap(), wantLen, wantCap)
 	}
 }
 
-func TestCXTypeSignature_StructMng(t *testing.T) {
-	var manager CXTypeSignature_StructMng
-	manager.CXTypeSignature_StructMngInit(2, false)
-	CXTypeSignature_StructMngTestCheck(t, &manager, "init", 0, 2)
+func TestCXTypeSignatureStructMng(t *testing.T) {
+	var manager CXTypeSignatureStructMng
+	manager.CXTypeSignatureStructMngInit(2, false)
+	CXTypeSignatureStructMngTestCheck(t, &manager, "init", 0, 2)
 
-	first := manager.CXTypeSignature_StructAlloc()
-	manager.CXTypeSignature_StructGet(first).Fields = make([]CXArgumentIndex, 11)
-	second := manager.CXTypeSignature_StructAlloc()
-	manager.CXTypeSignature_StructGet(second).Fields = make([]CXArgumentIndex, 22)
-	CXTypeSignature_StructMngTestCheck(t, &manager, "two allocs", 2, 2)
-	if objmodel.GidTypeTag(int64(first)) != CXTypeSignature_StructGidTypeTag || objmodel.GidGeneration(int64(first)) != objmodel.GidGenerationFirst {
+	first := manager.CXTypeSignatureStructAlloc()
+	manager.CXTypeSignatureStructGet(first).Fields = make([]CXArgumentIndex, 11)
+	second := manager.CXTypeSignatureStructAlloc()
+	manager.CXTypeSignatureStructGet(second).Fields = make([]CXArgumentIndex, 22)
+	CXTypeSignatureStructMngTestCheck(t, &manager, "two allocs", 2, 2)
+	if objmodel.GidTypeTag(int64(first)) != CXTypeSignatureStructGidTypeTag || objmodel.GidGeneration(int64(first)) != objmodel.GidGenerationFirst {
 		t.Fatalf("first Gid %#x has the wrong tag or generation", int64(first))
 	}
-	if len(manager.CXTypeSignature_StructGet(first).Fields) != 11 || len(manager.CXTypeSignature_StructGet(second).Fields) != 22 {
+	if len(manager.CXTypeSignatureStructGet(first).Fields) != 11 || len(manager.CXTypeSignatureStructGet(second).Fields) != 22 {
 		t.Fatal("Get does not return the allocated objects")
 	}
 
-	manager.CXTypeSignature_StructRelease(first)
-	CXTypeSignature_StructMngTestCheck(t, &manager, "release", 1, 2)
-	third := manager.CXTypeSignature_StructAlloc()
-	CXTypeSignature_StructMngTestCheck(t, &manager, "reuse", 2, 2)
+	manager.CXTypeSignatureStructRelease(first)
+	CXTypeSignatureStructMngTestCheck(t, &manager, "release", 1, 2)
+	third := manager.CXTypeSignatureStructAlloc()
+	CXTypeSignatureStructMngTestCheck(t, &manager, "reuse", 2, 2)
 	if objmodel.GidIndex(int64(third)) != objmodel.GidIndex(int64(first)) {
 		t.Fatal("Alloc did not reuse the released slot")
 	}
 	if objmodel.GidGeneration(int64(third)) != objmodel.GidGeneration(int64(first))+1 {
 		t.Fatalf("generation %d after one release, want %d", objmodel.GidGeneration(int64(third)), objmodel.GidGeneration(int64(first))+1)
 	}
-	if len(manager.CXTypeSignature_StructGet(third).Fields) != 0 {
+	if len(manager.CXTypeSignatureStructGet(third).Fields) != 0 {
 		t.Fatal("a reused slot is not zeroed")
 	}
 
-	manager.CXTypeSignature_StructRelease(second)
-	manager.CXTypeSignature_StructRelease(third)
-	CXTypeSignature_StructMngTestCheck(t, &manager, "release all", 0, 2)
-	manager.CXTypeSignature_StructMngTeardown()
-	CXTypeSignature_StructMngTestCheck(t, &manager, "teardown", 0, 0)
+	manager.CXTypeSignatureStructRelease(second)
+	manager.CXTypeSignatureStructRelease(third)
+	CXTypeSignatureStructMngTestCheck(t, &manager, "release all", 0, 2)
+	manager.CXTypeSignatureStructMngTeardown()
+	CXTypeSignatureStructMngTestCheck(t, &manager, "teardown", 0, 0)
 }
 
-func TestCXTypeSignature_StructMngGrowth(t *testing.T) {
-	var manager CXTypeSignature_StructMng
-	manager.CXTypeSignature_StructMngInit(4, true)
-	gids := make([]CXTypeSignature_StructGid, 0, 9)
+func TestCXTypeSignatureStructMngGrowth(t *testing.T) {
+	var manager CXTypeSignatureStructMng
+	manager.CXTypeSignatureStructMngInit(4, true)
+	gids := make([]CXTypeSignatureStructGid, 0, 9)
 	for i := 0; i < 2; i++ {
-		gids = append(gids, manager.CXTypeSignature_StructAlloc())
-		manager.CXTypeSignature_StructGet(gids[i]).Fields = make([]CXArgumentIndex, i+1)
+		gids = append(gids, manager.CXTypeSignatureStructAlloc())
+		manager.CXTypeSignatureStructGet(gids[i]).Fields = make([]CXArgumentIndex, i+1)
 	}
-	if oldCap, newCap := manager.CXTypeSignature_StructMngGrowBoundary(); oldCap != 4 || newCap != 4 {
+	if oldCap, newCap := manager.CXTypeSignatureStructMngGrowBoundary(); oldCap != 4 || newCap != 4 {
 		t.Fatalf("half free: grew from %d to %d, want no growth", oldCap, newCap)
 	}
-	gids = append(gids, manager.CXTypeSignature_StructAlloc())
-	manager.CXTypeSignature_StructGet(gids[2]).Fields = make([]CXArgumentIndex, 3)
-	if oldCap, newCap := manager.CXTypeSignature_StructMngGrowBoundary(); oldCap != 4 || newCap != 8 {
+	gids = append(gids, manager.CXTypeSignatureStructAlloc())
+	manager.CXTypeSignatureStructGet(gids[2]).Fields = make([]CXArgumentIndex, 3)
+	if oldCap, newCap := manager.CXTypeSignatureStructMngGrowBoundary(); oldCap != 4 || newCap != 8 {
 		t.Fatalf("one free of four: grew from %d to %d, want 4 to 8", oldCap, newCap)
 	}
 	for i := 3; i < 8; i++ {
-		gids = append(gids, manager.CXTypeSignature_StructAlloc())
-		manager.CXTypeSignature_StructGet(gids[i]).Fields = make([]CXArgumentIndex, i+1)
+		gids = append(gids, manager.CXTypeSignatureStructAlloc())
+		manager.CXTypeSignatureStructGet(gids[i]).Fields = make([]CXArgumentIndex, i+1)
 	}
-	if oldCap, newCap := manager.CXTypeSignature_StructMngGrowBoundary(); oldCap != 8 || newCap != 16 {
+	if oldCap, newCap := manager.CXTypeSignatureStructMngGrowBoundary(); oldCap != 8 || newCap != 16 {
 		t.Fatalf("full: grew from %d to %d, want 8 to 16", oldCap, newCap)
 	}
-	CXTypeSignature_StructMngTestCheck(t, &manager, "eight allocs", 8, 16)
+	CXTypeSignatureStructMngTestCheck(t, &manager, "eight allocs", 8, 16)
 	for i, gid := range gids {
-		if len(manager.CXTypeSignature_StructGet(gid).Fields) != i+1 {
+		if len(manager.CXTypeSignatureStructGet(gid).Fields) != i+1 {
 			t.Fatalf("object %d lost by growth", i)
 		}
 	}
 	for _, gid := range gids {
-		manager.CXTypeSignature_StructRelease(gid)
+		manager.CXTypeSignatureStructRelease(gid)
 	}
-	CXTypeSignature_StructMngTestCheck(t, &manager, "release all", 0, 16)
-	manager.CXTypeSignature_StructMngTeardown()
-	CXTypeSignature_StructMngTestCheck(t, &manager, "teardown", 0, 0)
+	CXTypeSignatureStructMngTestCheck(t, &manager, "release all", 0, 16)
+	manager.CXTypeSignatureStructMngTeardown()
+	CXTypeSignatureStructMngTestCheck(t, &manager, "teardown", 0, 0)
 
-	var fixed CXTypeSignature_StructMng
-	fixed.CXTypeSignature_StructMngInit(1, false)
-	gid := fixed.CXTypeSignature_StructAlloc()
-	if oldCap, newCap := fixed.CXTypeSignature_StructMngGrowBoundary(); oldCap != 1 || newCap != 1 {
+	var fixed CXTypeSignatureStructMng
+	fixed.CXTypeSignatureStructMngInit(1, false)
+	gid := fixed.CXTypeSignatureStructAlloc()
+	if oldCap, newCap := fixed.CXTypeSignatureStructMngGrowBoundary(); oldCap != 1 || newCap != 1 {
 		t.Fatalf("fixed manager grew from %d to %d", oldCap, newCap)
 	}
-	fixed.CXTypeSignature_StructRelease(gid)
-	fixed.CXTypeSignature_StructMngTeardown()
+	fixed.CXTypeSignatureStructRelease(gid)
+	fixed.CXTypeSignatureStructMngTeardown()
 }
 
-func TestCXTypeSignature_StructMngOverflow(t *testing.T) {
-	var manager CXTypeSignature_StructMng
-	manager.CXTypeSignature_StructMngInit(2, true)
-	gids := make([]CXTypeSignature_StructGid, 0, 40)
-	gids = append(gids, manager.CXTypeSignature_StructAlloc())
-	manager.CXTypeSignature_StructGet(gids[0]).Fields = make([]CXArgumentIndex, 1)
-	held := manager.CXTypeSignature_StructGet(gids[0])
+func TestCXTypeSignatureStructMngOverflow(t *testing.T) {
+	var manager CXTypeSignatureStructMng
+	manager.CXTypeSignatureStructMngInit(2, true)
+	gids := make([]CXTypeSignatureStructGid, 0, 40)
+	gids = append(gids, manager.CXTypeSignatureStructAlloc())
+	manager.CXTypeSignatureStructGet(gids[0]).Fields = make([]CXArgumentIndex, 1)
+	held := manager.CXTypeSignatureStructGet(gids[0])
 	for i := 1; i < 40; i++ {
-		gids = append(gids, manager.CXTypeSignature_StructAlloc())
-		manager.CXTypeSignature_StructGet(gids[i]).Fields = make([]CXArgumentIndex, i+1)
+		gids = append(gids, manager.CXTypeSignatureStructAlloc())
+		manager.CXTypeSignatureStructGet(gids[i]).Fields = make([]CXArgumentIndex, i+1)
 	}
-	CXTypeSignature_StructMngTestCheck(t, &manager, "overflow", 40, 50)
-	if held != manager.CXTypeSignature_StructGet(gids[0]) {
+	CXTypeSignatureStructMngTestCheck(t, &manager, "overflow", 40, 50)
+	if held != manager.CXTypeSignatureStructGet(gids[0]) {
 		t.Fatal("an overflow page moved an object")
 	}
-	if oldCap, newCap := manager.CXTypeSignature_StructMngGrowBoundary(); oldCap != 2 || newCap != 64 {
+	if oldCap, newCap := manager.CXTypeSignatureStructMngGrowBoundary(); oldCap != 2 || newCap != 64 {
 		t.Fatalf("merge: grew from %d to %d, want 2 to 64", oldCap, newCap)
 	}
-	CXTypeSignature_StructMngTestCheck(t, &manager, "merged", 40, 64)
+	CXTypeSignatureStructMngTestCheck(t, &manager, "merged", 40, 64)
 	for i, gid := range gids {
-		if len(manager.CXTypeSignature_StructGet(gid).Fields) != i+1 {
+		if len(manager.CXTypeSignatureStructGet(gid).Fields) != i+1 {
 			t.Fatalf("object %d lost by the merge", i)
 		}
-		manager.CXTypeSignature_StructRelease(gid)
+		manager.CXTypeSignatureStructRelease(gid)
 	}
-	manager.CXTypeSignature_StructMngTeardown()
+	manager.CXTypeSignatureStructMngTeardown()
 }
 
-func TestCXTypeSignature_StructMngRetirement(t *testing.T) {
-	var manager CXTypeSignature_StructMng
-	manager.CXTypeSignature_StructMngInit(2, false)
-	manager.CXTypeSignature_StructAlloc()
-	manager.CXTypeSignature_StructMngGenerations[0] = objmodel.GidGenerationLast - 1
-	manager.CXTypeSignature_StructRelease(CXTypeSignature_StructGid(objmodel.GidCompose(CXTypeSignature_StructGidTypeTag, objmodel.GidGenerationLast-1, 0)))
-	CXTypeSignature_StructMngTestCheck(t, &manager, "retire", 0, 2)
-	if manager.CXTypeSignature_StructMngRetired != 1 || len(manager.CXTypeSignature_StructMngFree) != 0 {
-		t.Fatalf("retired %d free %d, want 1 and 0", manager.CXTypeSignature_StructMngRetired, len(manager.CXTypeSignature_StructMngFree))
+func TestCXTypeSignatureStructMngRetirement(t *testing.T) {
+	var manager CXTypeSignatureStructMng
+	manager.CXTypeSignatureStructMngInit(2, false)
+	manager.CXTypeSignatureStructAlloc()
+	manager.CXTypeSignatureStructMngGenerations[0] = objmodel.GidGenerationLast - 1
+	manager.CXTypeSignatureStructRelease(CXTypeSignatureStructGid(objmodel.GidCompose(CXTypeSignatureStructGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+	CXTypeSignatureStructMngTestCheck(t, &manager, "retire", 0, 2)
+	if manager.CXTypeSignatureStructMngRetired != 1 || len(manager.CXTypeSignatureStructMngFree) != 0 {
+		t.Fatalf("retired %d free %d, want 1 and 0", manager.CXTypeSignatureStructMngRetired, len(manager.CXTypeSignatureStructMngFree))
 	}
-	next := manager.CXTypeSignature_StructAlloc()
+	next := manager.CXTypeSignatureStructAlloc()
 	if objmodel.GidIndex(int64(next)) != 1 {
 		t.Fatalf("Alloc after retirement took slot %d, want 1", objmodel.GidIndex(int64(next)))
 	}
-	manager.CXTypeSignature_StructRelease(next)
-	manager.CXTypeSignature_StructMngTeardown()
-	CXTypeSignature_StructMngTestCheck(t, &manager, "teardown", 0, 0)
+	manager.CXTypeSignatureStructRelease(next)
+	manager.CXTypeSignatureStructMngTeardown()
+	CXTypeSignatureStructMngTestCheck(t, &manager, "teardown", 0, 0)
 }
 
-// CXTypeSignature_StructMngTestAsserts are the cases that must crash, with the assert kind
+// CXTypeSignatureStructMngTestAsserts are the cases that must crash, with the assert kind
 // and a part of the message.
-var CXTypeSignature_StructMngTestAsserts = map[string]struct {
-	run  func(manager *CXTypeSignature_StructMng)
+var CXTypeSignatureStructMngTestAsserts = map[string]struct {
+	run  func(manager *CXTypeSignatureStructMng)
 	want string
 }{
-	"get nil": {func(manager *CXTypeSignature_StructMng) {
-		manager.CXTypeSignature_StructGet(CXTypeSignature_StructGidNil)
-	}, "is nil or negative"},
-	"get negative": {func(manager *CXTypeSignature_StructMng) { manager.CXTypeSignature_StructGet(-1) }, "is nil or negative"},
-	"get other type": {func(manager *CXTypeSignature_StructMng) {
-		manager.CXTypeSignature_StructAlloc()
-		manager.CXTypeSignature_StructGet(CXTypeSignature_StructGid(objmodel.GidCompose(gidtag.CXProgram, 1, 0)))
+	"get nil":      {func(manager *CXTypeSignatureStructMng) { manager.CXTypeSignatureStructGet(CXTypeSignatureStructGidNil) }, "is nil or negative"},
+	"get negative": {func(manager *CXTypeSignatureStructMng) { manager.CXTypeSignatureStructGet(-1) }, "is nil or negative"},
+	"get other type": {func(manager *CXTypeSignatureStructMng) {
+		manager.CXTypeSignatureStructAlloc()
+		manager.CXTypeSignatureStructGet(CXTypeSignatureStructGid(objmodel.GidCompose(gidtag.CXProgram, 1, 0)))
 	}, "has type tag"},
-	"get index at cap": {func(manager *CXTypeSignature_StructMng) {
-		manager.CXTypeSignature_StructAlloc()
-		manager.CXTypeSignature_StructGet(CXTypeSignature_StructGid(objmodel.GidCompose(CXTypeSignature_StructGidTypeTag, 1, 1)))
+	"get index at cap": {func(manager *CXTypeSignatureStructMng) {
+		manager.CXTypeSignatureStructAlloc()
+		manager.CXTypeSignatureStructGet(CXTypeSignatureStructGid(objmodel.GidCompose(CXTypeSignatureStructGidTypeTag, 1, 1)))
 	}, "Cap is 1"},
-	"get released": {func(manager *CXTypeSignature_StructMng) {
-		gid := manager.CXTypeSignature_StructAlloc()
-		manager.CXTypeSignature_StructRelease(gid)
-		manager.CXTypeSignature_StructGet(gid)
+	"get released": {func(manager *CXTypeSignatureStructMng) {
+		gid := manager.CXTypeSignatureStructAlloc()
+		manager.CXTypeSignatureStructRelease(gid)
+		manager.CXTypeSignatureStructGet(gid)
 	}, "which is not live"},
-	"get stale": {func(manager *CXTypeSignature_StructMng) {
-		gid := manager.CXTypeSignature_StructAlloc()
-		manager.CXTypeSignature_StructRelease(gid)
-		manager.CXTypeSignature_StructAlloc()
-		manager.CXTypeSignature_StructGet(gid)
+	"get stale": {func(manager *CXTypeSignatureStructMng) {
+		gid := manager.CXTypeSignatureStructAlloc()
+		manager.CXTypeSignatureStructRelease(gid)
+		manager.CXTypeSignatureStructAlloc()
+		manager.CXTypeSignatureStructGet(gid)
 	}, "stale Gid"},
-	"release double": {func(manager *CXTypeSignature_StructMng) {
-		gid := manager.CXTypeSignature_StructAlloc()
-		manager.CXTypeSignature_StructRelease(gid)
-		manager.CXTypeSignature_StructRelease(gid)
+	"release double": {func(manager *CXTypeSignatureStructMng) {
+		gid := manager.CXTypeSignatureStructAlloc()
+		manager.CXTypeSignatureStructRelease(gid)
+		manager.CXTypeSignatureStructRelease(gid)
 	}, "a double release"},
-	"release stale": {func(manager *CXTypeSignature_StructMng) {
-		gid := manager.CXTypeSignature_StructAlloc()
-		manager.CXTypeSignature_StructRelease(gid)
-		manager.CXTypeSignature_StructAlloc()
-		manager.CXTypeSignature_StructRelease(gid)
+	"release stale": {func(manager *CXTypeSignatureStructMng) {
+		gid := manager.CXTypeSignatureStructAlloc()
+		manager.CXTypeSignatureStructRelease(gid)
+		manager.CXTypeSignatureStructAlloc()
+		manager.CXTypeSignatureStructRelease(gid)
 	}, "stale Gid"},
-	"alloc full": {func(manager *CXTypeSignature_StructMng) {
-		manager.CXTypeSignature_StructAlloc()
-		manager.CXTypeSignature_StructAlloc()
+	"alloc full": {func(manager *CXTypeSignatureStructMng) {
+		manager.CXTypeSignatureStructAlloc()
+		manager.CXTypeSignatureStructAlloc()
 	}, "on a full manager"},
-	"alloc retired full": {func(manager *CXTypeSignature_StructMng) {
-		manager.CXTypeSignature_StructAlloc()
-		manager.CXTypeSignature_StructMngGenerations[0] = objmodel.GidGenerationLast - 1
-		manager.CXTypeSignature_StructRelease(CXTypeSignature_StructGid(objmodel.GidCompose(CXTypeSignature_StructGidTypeTag, objmodel.GidGenerationLast-1, 0)))
-		manager.CXTypeSignature_StructAlloc()
+	"alloc retired full": {func(manager *CXTypeSignatureStructMng) {
+		manager.CXTypeSignatureStructAlloc()
+		manager.CXTypeSignatureStructMngGenerations[0] = objmodel.GidGenerationLast - 1
+		manager.CXTypeSignatureStructRelease(CXTypeSignatureStructGid(objmodel.GidCompose(CXTypeSignatureStructGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+		manager.CXTypeSignatureStructAlloc()
 	}, "on a full manager"},
-	"init holding objects": {func(manager *CXTypeSignature_StructMng) {
-		manager.CXTypeSignature_StructAlloc()
-		manager.CXTypeSignature_StructMngInit(1, false)
+	"init holding objects": {func(manager *CXTypeSignatureStructMng) {
+		manager.CXTypeSignatureStructAlloc()
+		manager.CXTypeSignatureStructMngInit(1, false)
 	}, "MngInit on a manager holding 1 objects"},
-	"teardown holding objects": {func(manager *CXTypeSignature_StructMng) {
-		manager.CXTypeSignature_StructAlloc()
-		manager.CXTypeSignature_StructMngTeardown()
+	"teardown holding objects": {func(manager *CXTypeSignatureStructMng) {
+		manager.CXTypeSignatureStructAlloc()
+		manager.CXTypeSignatureStructMngTeardown()
 	}, "invariant violated"},
 }
 
-// TestCXTypeSignature_StructMngAssertChild is the subprocess body. It does nothing in a
+// TestCXTypeSignatureStructMngAssertChild is the subprocess body. It does nothing in a
 // normal run.
-func TestCXTypeSignature_StructMngAssertChild(t *testing.T) {
+func TestCXTypeSignatureStructMngAssertChild(t *testing.T) {
 	name := objmodelTestCaseName()
 	if name == "" {
 		t.Skip("subprocess only")
 	}
-	var manager CXTypeSignature_StructMng
-	manager.CXTypeSignature_StructMngInit(1, false)
-	CXTypeSignature_StructMngTestAsserts[name].run(&manager)
+	var manager CXTypeSignatureStructMng
+	manager.CXTypeSignatureStructMngInit(1, false)
+	CXTypeSignatureStructMngTestAsserts[name].run(&manager)
 	t.Fatal("returned after a failed assert")
 }
 
-func TestCXTypeSignature_StructMngAsserts(t *testing.T) {
-	for name, testCase := range CXTypeSignature_StructMngTestAsserts {
+func TestCXTypeSignatureStructMngAsserts(t *testing.T) {
+	for name, testCase := range CXTypeSignatureStructMngTestAsserts {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			objmodelTestAssertSubprocess(t, "TestCXTypeSignature_StructMngAssertChild", name, testCase.want)
+			objmodelTestAssertSubprocess(t, "TestCXTypeSignatureStructMngAssertChild", name, testCase.want)
 		})
 	}
 }

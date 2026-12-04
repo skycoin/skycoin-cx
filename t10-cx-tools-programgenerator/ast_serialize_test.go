@@ -63,7 +63,7 @@ func TestSerialize(t *testing.T) {
 			if got != want {
 				t.Errorf("%+v\n!=\n%+v\n", got, want)
 			}
-			if !sampleOperand.MatchString(want) {
+			if !sampleOperand.MatchString(string(want)) {
 				t.Errorf("the sample program has no expression with an operand to compare:\n%s", want)
 			}
 

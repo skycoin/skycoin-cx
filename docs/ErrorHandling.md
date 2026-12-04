@@ -137,7 +137,7 @@ Five error records exist.
   Its fields are `CompileErrorRecordCode`, `CompileErrorRecordFile`,
   `CompileErrorRecordLine`, `CompileErrorRecordColumn`, 0 when unknown, and
   `CompileErrorRecordOperands`. The code is a `CompileErrorCode` from
-  `CompileErrorCodeMessage` (7001) to
+  `CompileErrorCodeText` (7001) to
   `CompileErrorCodeReturnValueType` (7059). 7009
   `CompileErrorCodeRedeclaredBlock` is a name a package declares twice, as
   two of a type, a function and a global or twice as one of them, whose
@@ -394,7 +394,7 @@ type `types.INVALID`, and the checks skip an expression that uses one. A call
 of a missing function, native or package member calls a stand in that takes
 any inputs and returns one `types.INVALID` result. A Go error
 or lexer message that has no code of its own is the operand of
-`CompileErrorCodeMessage`.
+`CompileErrorCodeText`.
 
 A runtime error is data until the run has returned. The old loop records the
 exit code, the panic value and the call stack position in a

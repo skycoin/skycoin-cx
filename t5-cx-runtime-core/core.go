@@ -10,6 +10,7 @@ import (
 	"strconv"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
+	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. core builds the program and
@@ -157,7 +158,7 @@ func OperationRefused(prgrm *ast.CXProgram) int {
 // prints, the runtime error CXRuntimeLibraryDisabled without a source
 // position. It names the library when the run enables nothing of it, and
 // the operation otherwise.
-func OperationRefusalLine(prgrm *ast.CXProgram, code int) string {
+func OperationRefusalLine(prgrm *ast.CXProgram, code int) valuetypes.RuntimeErrorLineText {
 	return prgrm.CXProgramOperationRefusalLine(code)
 }
 

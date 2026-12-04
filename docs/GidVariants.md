@@ -103,8 +103,8 @@ type, interned and library resource handles.
 | `0x09` | `CXArgument` | object | t3-cx-core-ast | `CXArgumentGid` |
 | `0x0A` | `CXArgumentDebug` | object | t3-cx-core-ast | `CXArgumentDebugGid` |
 | `0x0B` | `CXTypeSignature` | object | t3-cx-core-ast | `CXTypeSignatureGid` |
-| `0x0C` | `CXTypeSignature_Array` | object | t3-cx-core-ast | `CXTypeSignature_ArrayGid` |
-| `0x0D` | `CXTypeSignature_Struct` | object | t3-cx-core-ast | `CXTypeSignature_StructGid` |
+| `0x0C` | `CXTypeSignatureArray` | object | t3-cx-core-ast | `CXTypeSignatureArrayGid` |
+| `0x0D` | `CXTypeSignatureStruct` | object | t3-cx-core-ast | `CXTypeSignatureStructGid` |
 | `0x0E` | `CXCall` | object | t3-cx-core-ast | `CXCallGid` |
 | `0x0F` | `String` | interned | t2-cx-core-stringpool | `stringpool.StringGid`, and the member names of sys/reflect |
 | `0x10` | `SourceFile` | interned | t3-cx-core-ast | `SourceFileGid` |

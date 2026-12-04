@@ -106,7 +106,7 @@ func llvmTestSkip(fact llvm.OpcodeFact, a, b uint64) bool {
 		return b&(^uint64(0)>>(64-8*llvmTestSize(code))) == 0
 	}
 	result := fact.OpcodeFactResult
-	if !float || fact.OpcodeFactOperation != string(result.TypeName()) || result == valuetypes.F32 || result == valuetypes.F64 {
+	if !float || fact.OpcodeFactOperation != llvm.OpcodeOperationName(result.TypeName()) || result == valuetypes.F32 || result == valuetypes.F64 {
 		return false
 	}
 	v := math.Float64frombits(a)
@@ -175,7 +175,7 @@ func llvmTestImage(readOnly bool) *ir.Image {
 		code = append(code, ir.Instr{InstrOpcode: ir.OpcodeReturn})
 		id := uint32(len(image.ImageFuncs))
 		image.ImageFuncs = append(image.ImageFuncs, ir.Func{FuncCode: code})
-		image.ImageFuncNames = append(image.ImageFuncNames, ir.ImageNameText(strings.ReplaceAll(fact.OpcodeFactName, ".", "_")))
+		image.ImageFuncNames = append(image.ImageFuncNames, ir.ImageNameText(strings.ReplaceAll(string(fact.OpcodeFactName), ".", "_")))
 		mainCode = append(mainCode, ir.Instr{InstrOpcode: ir.OpcodeCallFrame}, ir.Instr{InstrOpcode: ir.OpcodeCall, InstrM: id})
 	}
 	mainCode = append(mainCode, ir.Instr{InstrOpcode: ir.OpcodeReturn})

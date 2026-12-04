@@ -244,7 +244,7 @@ func ParserActionDeclareLocals(names []*ast.CXArgument, spec *ast.CXArgument, va
 	var result []ast.CXExpression
 	targets := make([][]ast.CXExpression, len(names))
 	for i, name := range names {
-		targets[i] = astbuild.PrimaryIdentifier(astbuild.AST, astbuild.AST.CXProgramNameText(name.Name))
+		targets[i] = astbuild.PrimaryIdentifier(astbuild.AST, astbuild.AST.CXProgramNameText(name.NameGid))
 		if spec == nil {
 			continue
 		}

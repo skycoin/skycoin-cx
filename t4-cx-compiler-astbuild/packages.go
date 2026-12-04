@@ -56,7 +56,7 @@ func ImportDeclareAt(prgrm *ast.CXProgram, impName string, currentFile ast.Sourc
 	}
 
 	if err := syspackages.ImportCheck(syspackages.PackageImportPathText(impName)); err != nil {
-		prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeMessage, currentFile, lineNo, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(err.Error())})
+		prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeText, currentFile, lineNo, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(err.Error())})
 		return
 	}
 	if name, found := strings.CutPrefix(impName, syspackages.SysPrefix); found && syspackages.GuiPackage(syspackages.PackageName(name)) && !syspackages.GuiBuild {
@@ -85,7 +85,7 @@ func ImportDeclareAt(prgrm *ast.CXProgram, impName string, currentFile ast.Sourc
 	}
 
 	identGid := prgrm.CXProgramNameIntern(ident)
-	prgrm.CXProgramImportPositionAdd(pkg.Name, identGid, ast.CXProgramImportPosition{ImportFile: currentFile, ImportLine: lineNo, ImportColumn: column})
+	prgrm.CXProgramImportPositionAdd(pkg.NameGid, identGid, ast.CXProgramImportPosition{ImportFile: currentFile, ImportLine: lineNo, ImportColumn: column})
 
 	// If the package is already imported, then there is nothing more to be done.
 	if _, err := pkg.ImportGet(prgrm, identGid); err == nil {

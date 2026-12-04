@@ -50,7 +50,7 @@ func assert(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) (
 		byts2 = inputs[1].BytesGet(prgrm)
 	} else if inputs[0].TypeSignature.Type == ast.TypeStruct || inputs[0].TypeSignature.Type == ast.TypePointerStruct {
 		var strTyped bool = false
-		// OBJMODEL: state.CXTypeSignature_StructMng.CXTypeSignature_StructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
 		// Now an arena getter, site S1342.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(inputs[0].TypeSignature.Meta)
 
@@ -124,7 +124,7 @@ func panicIf(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue, 
 	if inputs[0].BoolGet(prgrm) == condition {
 		// The printer prints the line and the message after the loop.
 		prgrm.RuntimeError.RuntimeErrorRecordAssertLine = true
-		prgrm.RuntimeError.RuntimeErrorRecordAssertMessage = inputs[1].PtrGet(prgrm)
+		prgrm.RuntimeError.RuntimeErrorRecordAssertTextPointer = inputs[1].PtrGet(prgrm)
 		ast.RuntimeFaultRaise(prgrm, valuetypes.CXAssert)
 	}
 }

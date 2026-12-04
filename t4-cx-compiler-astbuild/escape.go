@@ -70,7 +70,7 @@ func escapeAnalyze(prgrm *ast.CXProgram, params []escapeParam, results []*ast.CX
 		state.escapePointsAdd(key, map[escapeKey]bool{{escapeKeyName: param.escapeParamName, escapeKeyPointee: true}: true})
 	}
 	for _, result := range results {
-		name := StripNameNumber(prgrm, result.Name)
+		name := StripNameNumber(prgrm, result.NameGid)
 		state.escapeStateResults[name] = true
 		state.escapeStateLocals[name] = result.DeclarationSpecifiers
 		state.escapeStateStructs[name] = result.StructType
@@ -86,7 +86,7 @@ func escapeAnalyze(prgrm *ast.CXProgram, params []escapeParam, results []*ast.CX
 		}
 		for _, outputIdx := range op.OutputsGet(prgrm) {
 			sig := prgrm.CXTypeSignatureFromArrayGet(outputIdx)
-			name := StripNameNumber(prgrm, sig.Name)
+			name := StripNameNumber(prgrm, sig.NameGid)
 			if !state.escapeStateResults[name] {
 				state.escapeStateLocals[name] = escapeSignatureSpecifiers(prgrm, sig)
 				state.escapeStateDeclared[name] = append(state.escapeStateDeclared[name], i)
@@ -129,7 +129,7 @@ func escapeAnalyze(prgrm *ast.CXProgram, params []escapeParam, results []*ast.CX
 			continue
 		}
 		for _, result := range results {
-			if state.escapeClosure(escapeKey{escapeKeyName: StripNameNumber(prgrm, result.Name)})[pointee] {
+			if state.escapeClosure(escapeKey{escapeKeyName: StripNameNumber(prgrm, result.NameGid)})[pointee] {
 				leaks[i] = ast.CXFunctionEscapeResult
 			}
 		}
@@ -232,7 +232,7 @@ func (state *escapeState) escapeMethod(receiverIdx ast.CXTypeSignatureIndex) *as
 	if len(receiver.Fields) != 1 {
 		return nil
 	}
-	strct := state.escapeStateStructs[StripNameNumber(prgrm, receiver.Name)]
+	strct := state.escapeStateStructs[StripNameNumber(prgrm, receiver.NameGid)]
 	if strct == nil {
 		return nil
 	}
@@ -240,7 +240,7 @@ func (state *escapeState) escapeMethod(receiverIdx ast.CXTypeSignatureIndex) *as
 	if err != nil {
 		return nil
 	}
-	fnIdx, err := pkg.MethodGet(prgrm, strct.Name, prgrm.CXArgFromArrayGet(receiver.Fields[0]).Name)
+	fnIdx, err := pkg.MethodGet(prgrm, strct.NameGid, prgrm.CXArgFromArrayGet(receiver.Fields[0]).NameGid)
 	if err != nil {
 		return nil
 	}
@@ -275,7 +275,7 @@ func (state *escapeState) escapeSources(sigIdx ast.CXTypeSignatureIndex) map[esc
 	if ast.CXTypeSignaturePassBy(prgrm, sig) == opcodetable.PassByReference {
 		return state.escapeAddressSources(sigIdx)
 	}
-	name := StripNameNumber(prgrm, sig.Name)
+	name := StripNameNumber(prgrm, sig.NameGid)
 	if _, found := state.escapeStateLocals[name]; !found {
 		return escapeUnknownSources()
 	}
@@ -303,7 +303,7 @@ func (state *escapeState) escapeSources(sigIdx ast.CXTypeSignatureIndex) map[esc
 func (state *escapeState) escapeAddressSources(sigIdx ast.CXTypeSignatureIndex) map[escapeKey]bool {
 	prgrm := state.escapeStateProgram
 	sig := prgrm.CXTypeSignatureFromArrayGet(sigIdx)
-	name := StripNameNumber(prgrm, sig.Name)
+	name := StripNameNumber(prgrm, sig.NameGid)
 	specs, found := state.escapeStateLocals[name]
 	if !found {
 		return escapeUnknownSources()
@@ -325,7 +325,7 @@ func (state *escapeState) escapeStore(outputIdx ast.CXTypeSignatureIndex, source
 	}
 	prgrm := state.escapeStateProgram
 	sig := prgrm.CXTypeSignatureFromArrayGet(outputIdx)
-	name := StripNameNumber(prgrm, sig.Name)
+	name := StripNameNumber(prgrm, sig.NameGid)
 	specs, found := state.escapeStateLocals[name]
 	if !found {
 		state.escapeAdd(sources)
@@ -414,7 +414,7 @@ func escapeAccessInside(prgrm *ast.CXProgram, specs []int, strct *ast.CXStruct, 
 			return false
 		}
 		field := prgrm.CXArgFromArrayGet(fieldIdx)
-		fieldSig, err := strct.FieldGet(prgrm, field.Name)
+		fieldSig, err := strct.FieldGet(prgrm, field.NameGid)
 		if err != nil {
 			return false
 		}
@@ -510,7 +510,7 @@ func escapePrologue(prgrm *ast.CXProgram, params []escapeParam, escaped map[stri
 			source = param.escapeParamSignature.CXArgFormatGet(prgrm)
 		}
 		if param.escapeParamSignature != nil {
-			param.escapeParamSignature.Name = hidden
+			param.escapeParamSignature.NameGid = hidden
 		}
 		_, line := ast.CXArgumentDebugFileLine(prgrm, source.ArgDetails)
 		_, specs := ast.ArgumentMake(prgrm, param.escapeParamName, CurrentFile, line)
@@ -522,7 +522,7 @@ func escapePrologue(prgrm *ast.CXProgram, params []escapeParam, escaped map[stri
 		specs.DeclarationSpecifiers = slices.Clone(source.DeclarationSpecifiers)
 		specs.Offset = 0
 		specs.PassBy = opcodetable.PassByValue
-		source.Name = hidden
+		source.NameGid = hidden
 
 		_, declarator := ast.ArgumentMake(prgrm, param.escapeParamName, CurrentFile, line)
 		prologue = append(prologue, LocalDeclare(prgrm, declarator, specs, primaryIdentifierExpressions(prgrm, hidden), true)...)
@@ -544,12 +544,12 @@ type escapeSlot struct {
 func escapeDeclare(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSig *ast.CXTypeSignature, sym *ast.CXArgument, offset *valuetypes.Pointer) {
 	slot := *offset
 	if sym != nil {
-		sym.Name = typeSig.Name
+		sym.NameGid = typeSig.NameGid
 		sym.Offset = slot | opcodetable.EscapeOffsetFlag
 	}
 	typeSig.Offset = slot | opcodetable.EscapeOffsetFlag
 	updateSymbolsTableOffsetAdd(prgrm, typeSig, offset, escapeSlotSize)
-	symbolTable.escapedSlots = append(symbolTable.escapedSlots, escapeSlot{escapeSlotName: typeSig.Name, escapeSlotOffset: slot})
+	symbolTable.escapedSlots = append(symbolTable.escapedSlots, escapeSlot{escapeSlotName: typeSig.NameGid, escapeSlotOffset: slot})
 }
 
 // escapeFunction analyzes fn before its body compiles. It returns the escaped
@@ -558,14 +558,14 @@ func escapeFunction(prgrm *ast.CXProgram, fn *ast.CXFunction, inputs, outputs []
 	var params []escapeParam
 	if fnInputs := fn.InputsGet(prgrm); len(fnInputs) != len(inputs) && len(fnInputs) > 0 {
 		receiver := prgrm.CXTypeSignatureFromArrayGet(fnInputs[0])
-		param := escapeParam{escapeParamName: StripNameNumber(prgrm, receiver.Name), escapeParamSignature: receiver}
+		param := escapeParam{escapeParamName: StripNameNumber(prgrm, receiver.NameGid), escapeParamSignature: receiver}
 		if receiver.Type == ast.TypeCXArgumentDeprecate {
 			param.escapeParamArgument = prgrm.CXArgGet(ast.CXArgumentIndex(receiver.Meta))
 		}
 		params = append(params, param)
 	}
 	for _, input := range inputs {
-		params = append(params, escapeParam{escapeParamName: input.Name, escapeParamArgument: input})
+		params = append(params, escapeParam{escapeParamName: input.NameGid, escapeParamArgument: input})
 	}
 	escaped, leaks := escapeAnalyze(prgrm, params, outputs, exprs)
 	fn.EscapeInputs = leaks

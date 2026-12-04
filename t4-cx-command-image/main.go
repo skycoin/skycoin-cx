@@ -121,7 +121,7 @@ func coreImageStopLine(machine *vm.Machine) (string, string) {
 func coreImageTestFailurePrint(machine *vm.Machine) {
 	fileName, lineNumber := coreImageStopLine(machine)
 	text := fileName + ": " + lineNumber + ": result was not equal to the expected value"
-	if message := machine.TestMessage(); len(message) > 0 {
+	if message := machine.TestDescriptionBytes(); len(message) > 0 {
 		text += "; " + string(message)
 	}
 	coreImageWrite(os.Stdout, text+"\n")
@@ -135,7 +135,7 @@ func coreImageErrorPrint(machine *vm.Machine, stop vm.Stop) {
 	if !found {
 		errorString = opcodetable.ErrorStrings[valuetypes.CXRuntimeError]
 	}
-	coreImageWrite(os.Stdout, "error: "+fileName+":"+lineNumber+", "+string(errorString)+", "+vm.StopMessages[stop]+"\n")
+	coreImageWrite(os.Stdout, "error: "+fileName+":"+lineNumber+", "+string(errorString)+", "+string(vm.StopDescriptions[stop])+"\n")
 }
 
 // coreImageLibrary is a system library and the range of its opcodes.

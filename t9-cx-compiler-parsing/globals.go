@@ -102,7 +102,7 @@ func globalsDeferredInfer(prgrm *ast.CXProgram, sources []string, fileNames []st
 // globalDeferredKeyOf is the key of the global of deferred.
 func globalDeferredKeyOf(prgrm *ast.CXProgram, deferred *ast.GlobalDeferred) globalDeferredKey {
 	declarator := prgrm.CXArgGet(deferred.GlobalDeferredDeclarator)
-	return globalDeferredKey{deferred.GlobalDeferredPackage, declarator.Name}
+	return globalDeferredKey{deferred.GlobalDeferredPackage, declarator.NameGid}
 }
 
 // globalDeferredText is the text of the value of deferred in source.
@@ -139,11 +139,11 @@ func sourceOffset(source string, line int, column int) int {
 func globalsCycleReport(prgrm *ast.CXProgram, deferred []ast.GlobalDeferred, cycle []int) {
 	names := make([]string, len(cycle))
 	for i, index := range cycle {
-		names[i] = prgrm.CXProgramNameText(prgrm.CXArgGet(deferred[index].GlobalDeferredDeclarator).Name)
+		names[i] = prgrm.CXProgramNameText(prgrm.CXArgGet(deferred[index].GlobalDeferredDeclarator).NameGid)
 	}
 	first := prgrm.CXArgGet(deferred[cycle[0]].GlobalDeferredDeclarator)
 	file, line, column := ast.CXArgumentDebugPosition(prgrm, first.ArgDetails)
-	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeInitializationCycle, file, line, column, ast.CompileErrorOperands{int64(first.Name), prgrm.CXProgramCompileErrorText(globalsCycleText(names))})
+	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeInitializationCycle, file, line, column, ast.CompileErrorOperands{int64(first.NameGid), prgrm.CXProgramCompileErrorText(globalsCycleText(names))})
 }
 
 // globalsCycleText is the chain of references of the cycle of names, as Go
@@ -178,7 +178,7 @@ func globalDeferredDeclare(prgrm *ast.CXProgram, deferred *ast.GlobalDeferred, t
 		spec, reported = globalDeferredType(prgrm, pkg, deferred, text)
 		if spec == nil && !reported && !globalsInvalidNamed(prgrm, pkg, text) {
 			file, line, column := ast.CXArgumentDebugPosition(prgrm, declarator.ArgDetails)
-			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeGlobalTypeUnknown, file, line, column, ast.CompileErrorOperands{int64(declarator.Name)})
+			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeGlobalTypeUnknown, file, line, column, ast.CompileErrorOperands{int64(declarator.NameGid)})
 		}
 	}
 	currentPackage := prgrm.CurrentPackage
@@ -188,7 +188,7 @@ func globalDeferredDeclare(prgrm *ast.CXProgram, deferred *ast.GlobalDeferred, t
 	}
 	astbuild.GlobalInPackageDeclare(prgrm, pkg, declarator, spec, nil, false)
 	prgrm.CurrentPackage = currentPackage
-	prgrm.CxIrState.CxIrStateManagerGrowBoundary()
+	prgrm.CxIrState.CxIrStateMngGrowBoundary()
 }
 
 // globalsInvalidNamed reports whether text names a global of pkg whose type
@@ -281,7 +281,7 @@ func globalsUnusedName(prgrm *ast.CXProgram, prefix string, text string, taken f
 // line and column, so its uses are not taken for a declaration.
 func globalDeferredSource(prgrm *ast.CXProgram, pkg *ast.CXPackage, deferred *ast.GlobalDeferred, text string, functionName stringpool.StringGid, valueName stringpool.StringGid) string {
 	var file strings.Builder
-	file.WriteString("package " + prgrm.CXProgramNameText(pkg.Name) + "; func " + prgrm.CXProgramNameText(functionName) + "() {")
+	file.WriteString("package " + prgrm.CXProgramNameText(pkg.NameGid) + "; func " + prgrm.CXProgramNameText(functionName) + "() {")
 	line := deferred.GlobalDeferredStartLine
 	if line < 2 {
 		line = 2
@@ -318,7 +318,7 @@ func globalValueSpec(prgrm *ast.CXProgram, fn *ast.CXFunction, valueName stringp
 		op := &prgrm.CXAtomicOps[expr.Index]
 		for _, output := range op.OutputsGet(prgrm) {
 			sig := prgrm.CXTypeSignatureFromArrayGet(output)
-			if text := prgrm.CXProgramNameText(sig.Name); text == name || strings.HasSuffix(text, ":"+name) {
+			if text := prgrm.CXProgramNameText(sig.NameGid); text == name || strings.HasSuffix(text, ":"+name) {
 				return globalSpecOfSignature(prgrm, sig)
 			}
 		}
@@ -686,7 +686,7 @@ func globalsMethodCalled(prgrm *ast.CXProgram, pkg *ast.CXPackage, op *ast.CXAto
 		return ast.CXFunctionGidNil
 	}
 	receiver := prgrm.CXArgGet(ast.CXArgumentIndex(sig.Meta))
-	glbl, err := pkg.GlobalGet(prgrm, receiver.Name)
+	glbl, err := pkg.GlobalGet(prgrm, receiver.NameGid)
 	if err != nil || len(receiver.Fields) == 0 {
 		return ast.CXFunctionGidNil
 	}
@@ -695,7 +695,7 @@ func globalsMethodCalled(prgrm *ast.CXProgram, pkg *ast.CXPackage, op *ast.CXAto
 		if strct == nil {
 			return ast.CXFunctionGidNil
 		}
-		field, err := strct.FieldGet(prgrm, prgrm.CXArgGet(fieldIdx).Name)
+		field, err := strct.FieldGet(prgrm, prgrm.CXArgGet(fieldIdx).NameGid)
 		if err != nil {
 			return ast.CXFunctionGidNil
 		}
@@ -708,7 +708,7 @@ func globalsMethodCalled(prgrm *ast.CXProgram, pkg *ast.CXPackage, op *ast.CXAto
 	if err != nil {
 		return ast.CXFunctionGidNil
 	}
-	method, err := strctPkg.MethodGet(prgrm, strct.Name, prgrm.CXArgGet(receiver.Fields[len(receiver.Fields)-1]).Name)
+	method, err := strctPkg.MethodGet(prgrm, strct.NameGid, prgrm.CXArgGet(receiver.Fields[len(receiver.Fields)-1]).NameGid)
 	if err != nil {
 		return ast.CXFunctionGidNil
 	}
@@ -757,7 +757,7 @@ func globalsFunctionReferences(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, fu
 	}
 	references := make([]globalsInitializerReference, 0, len(direct)+len(called))
 	for _, reference := range append(direct, called...) {
-		via := append([]stringpool.StringGid{fn.Name}, reference.globalsInitializerReferenceVia...)
+		via := append([]stringpool.StringGid{fn.NameGid}, reference.globalsInitializerReferenceVia...)
 		references = append(references, globalsInitializerReference{globalsInitializerReferenceName: reference.globalsInitializerReferenceName, globalsInitializerReferenceVia: via})
 	}
 	functions[fnIdx] = references
@@ -768,11 +768,11 @@ func globalsFunctionReferences(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, fu
 // indexes it reads.
 func globalsSignatureNames(prgrm *ast.CXProgram, sig *ast.CXTypeSignature, use func(stringpool.StringGid, valuetypes.Pointer)) {
 	if sig.Type != ast.TypeCXArgumentDeprecate {
-		use(sig.Name, sig.Offset)
+		use(sig.NameGid, sig.Offset)
 		return
 	}
 	arg := prgrm.CXArgGet(ast.CXArgumentIndex(sig.Meta))
-	use(arg.Name, arg.Offset)
+	use(arg.NameGid, arg.Offset)
 	for _, index := range arg.Indexes {
 		globalsSignatureNames(prgrm, prgrm.CXTypeSignatureFromArrayGet(index), use)
 	}
@@ -807,7 +807,7 @@ func globalsMethodResultsDeclare(prgrm *ast.CXProgram, fn *ast.CXFunction) {
 			continue
 		}
 		for _, output := range prgrm.CXAtomicOps[expr.Index].OutputsGet(prgrm) {
-			name := prgrm.CXTypeSignatureFromArrayGet(output).Name
+			name := prgrm.CXTypeSignatureFromArrayGet(output).NameGid
 			if strings.HasPrefix(prgrm.CXProgramNameText(name), opcodetable.MethodResultPrefix) && !fn.LocalVariableDeclared(name) {
 				fn.LocalVariableNameAdd(name)
 			}

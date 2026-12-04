@@ -1504,7 +1504,7 @@ yydefault:
 		yyDollar = yyS[yypt-2 : yypt+1]
 //line t8-cx-compiler-fullparsing/parsingcompletor.y:474
 		{
-			yyDollar[2].argument.Name = yyDollar[1].argument.Name
+			yyDollar[2].argument.NameGid = yyDollar[1].argument.NameGid
 			yyDollar[2].argument.Package = yyDollar[1].argument.Package
 			// The errors of a parameter point at its name, see #486.
 			nameDetails := astbuild.AST.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(yyDollar[1].argument.ArgDetails)
@@ -1523,7 +1523,7 @@ yydefault:
 			}
 			_, arg := ast.ArgumentMake(astbuild.AST, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
 			arg.TypeSet(valuetypes.UNDEFINED)
-			arg.Name = astbuild.AST.CXProgramNameIntern(yyDollar[1].tok)
+			arg.NameGid = astbuild.AST.CXProgramNameIntern(yyDollar[1].tok)
 			astbuild.AST.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(arg.ArgDetails).FileColumn = yyDollar[1].column
 			arg.Package = astbuild.AST.CurrentPackage
 			yyVAL.argument = arg

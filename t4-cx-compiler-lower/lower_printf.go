@@ -130,9 +130,9 @@ func (s *state) printfEmit(code []ir.Instr, steps []printfStep, values []operand
 func (s *state) printfFormat(signatureIndex ast.CXTypeSignatureIndex) ([]byte, ReasonCode) {
 	prgrm := s.stateProgram
 	signature := prgrm.CXTypeSignatureFromArrayGet(signatureIndex)
-	name := signature.Name
+	name := signature.NameGid
 	if signature.Type == ast.TypeCXArgumentDeprecate {
-		name = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(signature.Meta)).Name
+		name = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(signature.Meta)).NameGid
 	}
 	code, p, reason := s.placeOf(nil, signatureIndex)
 	if reason != ReasonNone || name != stringpool.StringGidNil || len(code) > 0 || p.placeFrame {

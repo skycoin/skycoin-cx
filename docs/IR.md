@@ -128,8 +128,8 @@ Gid are in [GidVariants.md](GidVariants.md).
 | `CxIrState.CXLineMng`, was `CXLines` | `CXLine` | `int`, the slot index | `CXLineGet` |
 | `CXArgs` | `CXArgument` | `CXArgumentIndex` | `CXArgGet`, `CXArgFromArrayGet` |
 | `CXTypeSignatures` | `CXTypeSignature` | `CXTypeSignatureIndex` | `CXTypeSignatureFromArrayGet` |
-| `CxIrState.CXTypeSignature_ArrayMng`, was `TypeSignatureForArrays` | `CXTypeSignature_Array` | `int`, the slot index | `CXTypeSignatureArrayFromArrayGet` |
-| `CxIrState.CXTypeSignature_StructMng`, was `TypeSignatureForStructs` | `CXTypeSignature_Struct` | `int`, the slot index | `CXTypeSignatureStructFromArrayGet` |
+| `CxIrState.CXTypeSignatureArrayMng`, was `TypeSignatureForArrays` | `CXTypeSignatureArray` | `int`, the slot index | `CXTypeSignatureArrayFromArrayGet` |
+| `CxIrState.CXTypeSignatureStructMng`, was `TypeSignatureForStructs` | `CXTypeSignatureStruct` | `int`, the slot index | `CXTypeSignatureStructFromArrayGet` |
 
 Several fields still hold Go pointers instead of indexes. Each is marked
 in the source and becomes a generational index under the object model in
@@ -139,7 +139,7 @@ in the source and becomes a generational index under the object model in
 `CXFunction.ListOfPointers`, `CXAtomicOperator.Inputs`,
 `CXAtomicOperator.Outputs`, `CXArgument.StructType`,
 `CXArgument.ArgDetails`, `CXTypeSignature.ArgDetails`,
-`CXTypeSignature_Struct.StructType` and `CXCall.Function`.
+`CXTypeSignatureStruct.StructType` and `CXCall.Function`.
 
 ## Packages, functions and structs
 
@@ -299,19 +299,19 @@ on it.
 | --- | --- | --- |
 | `TYPE_ATOMIC` | 1 | A `types.Code`, for example `types.I32` (4) |
 | `TYPE_POINTER_ATOMIC` | 2 | The `types.Code` pointed at |
-| `TYPE_ARRAY_ATOMIC` | 3 | Slot in `CxIrState.CXTypeSignature_ArrayMng` |
-| `TYPE_POINTER_ARRAY_ATOMIC` | 4 | Slot in `CxIrState.CXTypeSignature_ArrayMng` |
-| `TYPE_SLICE_ATOMIC` | 5 | Slot in `CxIrState.CXTypeSignature_ArrayMng` |
-| `TYPE_POINTER_SLICE_ATOMIC` | 6 | Slot in `CxIrState.CXTypeSignature_ArrayMng` |
-| `TYPE_STRUCT` | 7 | Slot in `CxIrState.CXTypeSignature_StructMng` |
-| `TYPE_POINTER_STRUCT` | 8 | Slot in `CxIrState.CXTypeSignature_StructMng` |
+| `TYPE_ARRAY_ATOMIC` | 3 | Slot in `CxIrState.CXTypeSignatureArrayMng` |
+| `TYPE_POINTER_ARRAY_ATOMIC` | 4 | Slot in `CxIrState.CXTypeSignatureArrayMng` |
+| `TYPE_SLICE_ATOMIC` | 5 | Slot in `CxIrState.CXTypeSignatureArrayMng` |
+| `TYPE_POINTER_SLICE_ATOMIC` | 6 | Slot in `CxIrState.CXTypeSignatureArrayMng` |
+| `TYPE_STRUCT` | 7 | Slot in `CxIrState.CXTypeSignatureStructMng` |
+| `TYPE_POINTER_STRUCT` | 8 | Slot in `CxIrState.CXTypeSignatureStructMng` |
 | `TYPE_ARRAY_STRUCT` to `TYPE_SLICE_POINTER_COMPLEX` | 9 to 18 | Declared, not produced |
 | `TYPE_CXARGUMENT_DEPRECATE` | 19 | Index into `CXArgs` |
 
-`ast.CXTypeSignature_Array` holds `Meta` (the element `types.Code` or a
-`CXTypeSignature_StructMng` slot), `Lengths []types.Pointer` (one entry per
+`ast.CXTypeSignatureArray` holds `Meta` (the element `types.Code` or a
+`CXTypeSignatureStructMng` slot), `Lengths []types.Pointer` (one entry per
 dimension, 0 for a slice dimension) and `Indexes`, the index operands when
-the signature reads an element. `ast.CXTypeSignature_Struct` holds
+the signature reads an element. `ast.CXTypeSignatureStruct` holds
 `StructType` and `Fields`, the field access chain.
 
 `ast.CXTypeSignatureRepresentationOfCXArgGet` converts a `CXArgument` to
@@ -613,7 +613,7 @@ serializations of the same program are byte for byte equal
 | functions | `CXFunctionMng`, its slots and each live function with `Opcode`, `LibraryNumber`, `LibraryFunctionNumber`, inputs, outputs, expressions, local variables, `ListOfPointers`, `EscapeInputs` and `ListOfSlots` |
 | expressions | `CXAtomicOps` and `CXLineMng` |
 | arguments | `CXArgumentMng` and `CXArgumentDebugMng` |
-| type signatures | `CXTypeSignatureMng`, `CXTypeSignature_ArrayMng` and `CXTypeSignature_StructMng` |
+| type signatures | `CXTypeSignatureMng`, `CXTypeSignatureArrayMng` and `CXTypeSignatureStructMng` |
 | memory | the memory size, whether the bytes are included, and the offset and bytes from the first to the last nonzero byte |
 
 Every index and Gid is written as it is in memory. The string pool is
@@ -621,7 +621,7 @@ interned again in slot order and a manager keeps its Cap, generations, live
 flags, free list, `Next`, `Retired`, `Len` and growable flag, so each Gid
 names the same object after `Deserialize`. Offsets keep
 `constants.ESCAPE_OFFSET_FLAG`. A `*CXStruct` that names a struct of
-`CXStructs`, such as `CXArgument.StructType`, `CXTypeSignature_Struct.StructType`
+`CXStructs`, such as `CXArgument.StructType`, `CXTypeSignatureStruct.StructType`
 and `CXFunctionSlot.CXFunctionSlotStruct`, is written as its index and points
 into `CXStructs` again. A struct that is owned through a pointer, such as
 `CXFunction.Inputs` or `CXPackage.Globals`, is written in place. A call
@@ -902,7 +902,7 @@ as `execute.RunCompiled` does.
 
 * `StopOutputFull` and `StopTestFailed` are resumable. The caller writes the
   output buffer, prints a failed test from the line table and
-  `Machine.TestMessage`, the str bytes read from memory, then calls `Resume`.
+  `Machine.TestDescriptionBytes`, the str bytes read from memory, then calls `Resume`.
 * A str print that does not fit the output keeps its place and stops with
   `StopOutputFull`, and the same instruction goes on after `Resume`.
 * `OpcodeOutputHandOff` stops with `StopOutputFull` and `OpcodeOutputFlush`
@@ -1093,8 +1093,8 @@ field or the program runs on vm.
 | VMSIZE-010, 021, 024 | off the run path | `CXFunction.LocalVariables`, `CXArgument.DeclarationSpecifiers`, `Inputs`, `Outputs` |
 | VMSIZE-011, 036 | fixed | file names are `SourceFileGid`, `CXLine.LineStr` a `StringGid` |
 | VMSIZE-012 | open | `CXFunction.ListOfPointers`, `ListOfSlots`, the GC roots |
-| VMSIZE-014, 015 | open | `CXTypeSignature_Array.Lengths`, `Indexes` |
-| VMSIZE-016, 017 | open | `CXTypeSignature_Struct.Fields`, `StructType` |
+| VMSIZE-014, 015 | open | `CXTypeSignatureArray.Lengths`, `Indexes` |
+| VMSIZE-016, 017 | open | `CXTypeSignatureStruct.Fields`, `StructType` |
 | VMSIZE-019, 020, 022, 023, 025 | open | `CXArgument.Lengths`, `DereferenceOperations`, `Indexes`, `Fields`, `StructType` |
 | VMSIZE-026, 027 | open | `CXValue.TypeSignature`, `Expression` |
 | VMSIZE-028 | fixed | `CXProgram.Memory` is allocated once for the heap cap before the run (D42) |

@@ -55,7 +55,7 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 	profiling.ProfileStart("1. packages/structs")
 	// 1. Identify all the packages and structs
 	for srcI, srcStr := range srcStrs {
-		astbuild.AST.CxIrState.CxIrStateManagerGrowBoundary()
+		astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
 		srcName := srcNames[srcI]
 		profiling.ProfileStart(profiling.ProfileStageName(srcName))
 
@@ -129,7 +129,7 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 
 				if match := reStrctName.FindStringSubmatch(string(line)); match != nil && prePkg != nil {
 					// prePkg is nil before a package clause the pattern does not match, which the parser reports.
-					if _, err := partialparsing.Program.StructGet(partialparsing.Program.CXProgramNameIntern(match[len(match)-1]), prePkg.Name); err != nil {
+					if _, err := partialparsing.Program.StructGet(partialparsing.Program.CXProgramNameIntern(match[len(match)-1]), prePkg.NameGid); err != nil {
 						// then it hasn't been added
 						// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
 						// Now a constructor call, site S1623.
@@ -148,7 +148,7 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 	//    We also identify packages again, so we know to what
 	//    package we're going to add the variable declaration to.
 	for i, source := range srcStrs {
-		astbuild.AST.CxIrState.CxIrStateManagerGrowBoundary()
+		astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
 		profiling.ProfileStart(profiling.ProfileStageName(srcNames[i]))
 		// inBlock needs to be 0 to guarantee that we're in the global scope
 		var inBlock int
@@ -320,7 +320,7 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 	profiling.ProfileStart("3. cxpartialparsing")
 
 	for i, source := range srcStrs {
-		astbuild.AST.CxIrState.CxIrStateManagerGrowBoundary()
+		astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
 		profiling.ProfileStart(profiling.ProfileStageName(srcNames[i]))
 		source = source + "\n"
 		// Each file selects its package with its package clause.
@@ -341,7 +341,7 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 }
 
 func SysInitFunctionAdd(prgrm *ast.CXProgram) error {
-	prgrm.CxIrState.CxIrStateManagerGrowBoundary()
+	prgrm.CxIrState.CxIrStateMngGrowBoundary()
 	mainPkg, err := prgrm.PackageGet(prgrm.CxIrState.CxIrStateNameMain)
 	if err != nil {
 		return err

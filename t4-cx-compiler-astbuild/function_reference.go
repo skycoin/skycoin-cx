@@ -69,7 +69,7 @@ func functionReferenceTarget(prgrm *ast.CXProgram, typeSig *ast.CXTypeSignature)
 	if err != nil {
 		return ast.CXFunctionGidNil, false
 	}
-	fn, err := pkg.FunctionGet(prgrm, StripNameNumber(prgrm, arg.Name))
+	fn, err := pkg.FunctionGet(prgrm, StripNameNumber(prgrm, arg.NameGid))
 	if err != nil {
 		return ast.CXFunctionGidNil, false
 	}

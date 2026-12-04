@@ -75,14 +75,14 @@ func TestAffordanceLiteralParse(t *testing.T) {
 			got := expected{kind: value.AffordanceValueKind}
 			switch value.AffordanceValueKind {
 			case ast.AffordanceKindMemory:
-				got.item = ast.AffordanceMemoryNames[value.AffordanceValueTarget]
+				got.item = string(ast.AffordanceMemoryNames[value.AffordanceValueTarget])
 			case ast.AffordanceKindFunction, ast.AffordanceKindLocal:
-				got.item = prgrm.CXProgramNameText(prgrm.CXProgramFunctionSlotLive(int(value.AffordanceValueTarget)).Name)
+				got.item = prgrm.CXProgramNameText(prgrm.CXProgramFunctionSlotLive(int(value.AffordanceValueTarget)).NameGid)
 			case ast.AffordanceKindStruct:
-				got.item = prgrm.CXProgramNameText(prgrm.CXStructs[value.AffordanceValueTarget].Name)
+				got.item = prgrm.CXProgramNameText(prgrm.CXStructs[value.AffordanceValueTarget].NameGid)
 			}
 			if value.AffordanceValueVariable >= 0 {
-				got.variable = prgrm.CXProgramNameText(astbuild.StripNameNumber(prgrm, prgrm.CXTypeSignatureFromArrayGet(value.AffordanceValueVariable).Name))
+				got.variable = prgrm.CXProgramNameText(astbuild.StripNameNumber(prgrm, prgrm.CXTypeSignatureFromArrayGet(value.AffordanceValueVariable).NameGid))
 			}
 			if got != test.want {
 				t.Fatalf("value %+v, want %+v", got, test.want)

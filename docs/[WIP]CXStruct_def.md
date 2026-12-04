@@ -41,7 +41,7 @@ These have the same layout format as a “struct” definition
     - if Type is Complex, the complex id
     - if Type is Array, the type signature array id
 
-## CXTypeSignature_Array
+## CXTypeSignatureArray
 - Type int
 - Length int
     

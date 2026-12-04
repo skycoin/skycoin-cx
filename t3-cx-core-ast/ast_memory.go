@@ -193,15 +193,15 @@ func HeapOutOfMemory(prgrm *CXProgram, request uint64) {
 // GCREACH: allocates through SequenceAllocate, which adds to the GC pressure,
 // see docs/GarbageCollector.md.
 // VIOLATION STRHOT-281: B, only the boundary opcodes use Go strings, #412.
-func StrAllocate(prgrm *CXProgram, text string) valuetypes.Pointer {
+func StrAllocate(prgrm *CXProgram, text valuetypes.StrText) valuetypes.Pointer {
 	size := valuetypes.ObjectHeaderSize + valuetypes.IntToPtrCast(len(text))
-	object := SequenceAllocate(prgrm, size)
-	if object == 0 {
+	heapObjectAddress := SequenceAllocate(prgrm, size)
+	if heapObjectAddress == 0 {
 		return 0
 	}
-	valuetypes.ObjectSizeWrite(prgrm.Memory, object, size)
-	copy(prgrm.Memory[object+valuetypes.ObjectHeaderSize:object+size], text)
-	return object
+	valuetypes.ObjectSizeWrite(prgrm.Memory, heapObjectAddress, size)
+	copy(prgrm.Memory[heapObjectAddress+valuetypes.ObjectHeaderSize:heapObjectAddress+size], text)
+	return heapObjectAddress
 }
 
 // StrAllocateAt writes a new str object holding data and stores its address
@@ -209,9 +209,9 @@ func StrAllocate(prgrm *CXProgram, text string) valuetypes.Pointer {
 // GCREACH: allocates through SequenceAllocate, which adds to the GC pressure,
 // see docs/GarbageCollector.md.
 // VIOLATION STRHOT-282: B, only the boundary opcodes use Go strings, #412.
-func StrAllocateAt(prgrm *CXProgram, address valuetypes.Pointer, text string) {
-	if object := StrAllocate(prgrm, text); object != 0 || len(text) == 0 {
-		valuetypes.PtrWrite(prgrm.Memory, address, object)
+func StrAllocateAt(prgrm *CXProgram, address valuetypes.Pointer, text valuetypes.StrText) {
+	if heapObjectAddress := StrAllocate(prgrm, text); heapObjectAddress != 0 || len(text) == 0 {
+		valuetypes.PtrWrite(prgrm.Memory, address, heapObjectAddress)
 	}
 }
 
@@ -222,14 +222,14 @@ func StrAllocateAt(prgrm *CXProgram, address valuetypes.Pointer, text string) {
 // see docs/GarbageCollector.md.
 func StrBytesAllocateAt(prgrm *CXProgram, address valuetypes.Pointer, first []byte, second []byte) {
 	size := valuetypes.ObjectHeaderSize + valuetypes.IntToPtrCast(len(first)+len(second))
-	object := SequenceAllocate(prgrm, size)
-	if object == 0 {
+	heapObjectAddress := SequenceAllocate(prgrm, size)
+	if heapObjectAddress == 0 {
 		return
 	}
-	valuetypes.ObjectSizeWrite(prgrm.Memory, object, size)
-	payload := prgrm.Memory[object+valuetypes.ObjectHeaderSize : object+size]
+	valuetypes.ObjectSizeWrite(prgrm.Memory, heapObjectAddress, size)
+	payload := prgrm.Memory[heapObjectAddress+valuetypes.ObjectHeaderSize : heapObjectAddress+size]
 	copy(payload[copy(payload, first):], second)
-	valuetypes.PtrWrite(prgrm.Memory, address, object)
+	valuetypes.PtrWrite(prgrm.Memory, address, heapObjectAddress)
 }
 
 // heapPressureLimit is the bytes the program may allocate before the next

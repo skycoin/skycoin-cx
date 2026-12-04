@@ -400,7 +400,7 @@ func getSlice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 		inpIsSlice = (inp1.AssignmentElementGet(prgrm)).SliceTyped()
 		inpSize = (inp1.AssignmentElementGet(prgrm)).Size
 	} else if inputs[1].TypeSignature.Type == ast.TypeSliceAtomic {
-		// OBJMODEL: state.CXTypeSignature_ArrayMng.CXTypeSignature_ArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
 		// Now an arena getter, site S1389.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(inputs[1].TypeSignature.Meta)
 		inpType = valuetypes.Code(sliceDetails.Meta)
@@ -419,7 +419,7 @@ func getSlice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 		outType = out0.Type
 		outIsSlice = (out0.AssignmentElementGet(prgrm)).SliceTyped()
 	} else if outputs[0].TypeSignature.Type == ast.TypeSliceAtomic {
-		// OBJMODEL: state.CXTypeSignature_ArrayMng.CXTypeSignature_ArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
 		// Now an arena getter, site S1391.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(outputs[0].TypeSignature.Meta)
 

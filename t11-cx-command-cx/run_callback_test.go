@@ -29,7 +29,7 @@ func main() {
 // runCallbackFunction returns the function of prgrm named name.
 func runCallbackFunction(t testing.TB, prgrm *ast.CXProgram, name string) *ast.CXFunction {
 	for i := 0; i < prgrm.CXProgramFunctionSlotCount(); i++ {
-		if fn := prgrm.CXProgramFunctionSlotLive(i); fn != nil && prgrm.CXProgramNameText(fn.Name) == name {
+		if fn := prgrm.CXProgramFunctionSlotLive(i); fn != nil && prgrm.CXProgramNameText(fn.NameGid) == name {
 			return fn
 		}
 	}

@@ -22,7 +22,7 @@ func TestPrinterCompileErrorAppend(t *testing.T) {
 		operands ast.CompileErrorOperands
 		want     string
 	}{
-		{ast.CompileErrorCodeMessage, ast.CompileErrorOperands{text("m n")}, header + " m n\n"},
+		{ast.CompileErrorCodeText, ast.CompileErrorOperands{text("m n")}, header + " m n\n"},
 		{ast.CompileErrorCodeAssignOutputlessOperator, ast.CompileErrorOperands{}, header + " trying to use an outputless operator in an assignment\n"},
 		{ast.CompileErrorCodeAssignSymbolType, ast.CompileErrorOperands{text("i32"), text("x"), text("str")}, header + " " + fmt.Sprintf("trying to assign argument of type '%s' to symbol '%s' of type '%s'", "i32", "x", "str") + "\n"},
 		{ast.CompileErrorCodeAssignValueType, ast.CompileErrorOperands{text("i32"), text("x"), text("str")}, header + " " + fmt.Sprintf("cannot assign value of type '%s' to identifier '%s' of type '%s'", "i32", "x", "str") + "\n"},

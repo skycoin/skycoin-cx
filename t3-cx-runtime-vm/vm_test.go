@@ -166,7 +166,7 @@ func TestRunResume(t *testing.T) {
 		output = append(output, machine.MachineOutput...)
 		machine.MachineOutput = machine.MachineOutput[:0]
 		if stop == StopTestFailed {
-			messages = append(messages, string(machine.TestMessage()))
+			messages = append(messages, string(machine.TestDescriptionBytes()))
 		}
 		stop, _ = machine.Resume()
 	}
@@ -335,16 +335,16 @@ func TestRunPrintValueText(t *testing.T) {
 	}
 }
 
-// TestStopMessagesLibraryFaults checks that each library fault stop prints
+// TestStopDescriptionsLibraryFaults checks that each library fault stop prints
 // the text of the runtime error the old loop raises for it.
-func TestStopMessagesLibraryFaults(t *testing.T) {
+func TestStopDescriptionsLibraryFaults(t *testing.T) {
 	for stop, text := range map[Stop]string{
 		StopCipherHashStateInvalid:   cipherstate.HashStateInvalid{}.Error(),
 		StopCipherHashStateTableFull: cipherstate.HashStateTableFull{}.Error(),
 		StopNetReplayRecordMismatch:  networkbatch.NetReplayRecordMismatch{}.Error(),
 	} {
-		if StopMessages[stop] != text || StopExitCodes[stop] != valuetypes.CXRuntimeError || Resumable(stop) {
-			t.Errorf("stop %d prints %q with exit code %d, want %q and CXRuntimeError", stop, StopMessages[stop], StopExitCodes[stop], text)
+		if string(StopDescriptions[stop]) != text || StopExitCodes[stop] != valuetypes.CXRuntimeError || Resumable(stop) {
+			t.Errorf("stop %d prints %q with exit code %d, want %q and CXRuntimeError", stop, StopDescriptions[stop], StopExitCodes[stop], text)
 		}
 	}
 	text := cipherstate.HashStateTableFull{}.Error()

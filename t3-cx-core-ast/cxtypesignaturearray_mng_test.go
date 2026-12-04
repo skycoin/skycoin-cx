@@ -9,220 +9,220 @@ import (
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 )
 
-func CXTypeSignature_ArrayMngTestCheck(t *testing.T, manager *CXTypeSignature_ArrayMng, step string, wantLen int, wantCap int) {
+func CXTypeSignatureArrayMngTestCheck(t *testing.T, manager *CXTypeSignatureArrayMng, step string, wantLen int, wantCap int) {
 	t.Helper()
-	if manager.CXTypeSignature_ArrayLen() != wantLen || manager.CXTypeSignature_ArrayCap() != wantCap {
-		t.Fatalf("%s: Len %d Cap %d, want %d and %d", step, manager.CXTypeSignature_ArrayLen(), manager.CXTypeSignature_ArrayCap(), wantLen, wantCap)
+	if manager.CXTypeSignatureArrayLen() != wantLen || manager.CXTypeSignatureArrayCap() != wantCap {
+		t.Fatalf("%s: Len %d Cap %d, want %d and %d", step, manager.CXTypeSignatureArrayLen(), manager.CXTypeSignatureArrayCap(), wantLen, wantCap)
 	}
 }
 
-func TestCXTypeSignature_ArrayMng(t *testing.T) {
-	var manager CXTypeSignature_ArrayMng
-	manager.CXTypeSignature_ArrayMngInit(2, false)
-	CXTypeSignature_ArrayMngTestCheck(t, &manager, "init", 0, 2)
+func TestCXTypeSignatureArrayMng(t *testing.T) {
+	var manager CXTypeSignatureArrayMng
+	manager.CXTypeSignatureArrayMngInit(2, false)
+	CXTypeSignatureArrayMngTestCheck(t, &manager, "init", 0, 2)
 
-	first := manager.CXTypeSignature_ArrayAlloc()
-	manager.CXTypeSignature_ArrayGet(first).Meta = 11
-	second := manager.CXTypeSignature_ArrayAlloc()
-	manager.CXTypeSignature_ArrayGet(second).Meta = 22
-	CXTypeSignature_ArrayMngTestCheck(t, &manager, "two allocs", 2, 2)
-	if objmodel.GidTypeTag(int64(first)) != CXTypeSignature_ArrayGidTypeTag || objmodel.GidGeneration(int64(first)) != objmodel.GidGenerationFirst {
+	first := manager.CXTypeSignatureArrayAlloc()
+	manager.CXTypeSignatureArrayGet(first).Meta = 11
+	second := manager.CXTypeSignatureArrayAlloc()
+	manager.CXTypeSignatureArrayGet(second).Meta = 22
+	CXTypeSignatureArrayMngTestCheck(t, &manager, "two allocs", 2, 2)
+	if objmodel.GidTypeTag(int64(first)) != CXTypeSignatureArrayGidTypeTag || objmodel.GidGeneration(int64(first)) != objmodel.GidGenerationFirst {
 		t.Fatalf("first Gid %#x has the wrong tag or generation", int64(first))
 	}
-	if manager.CXTypeSignature_ArrayGet(first).Meta != 11 || manager.CXTypeSignature_ArrayGet(second).Meta != 22 {
+	if manager.CXTypeSignatureArrayGet(first).Meta != 11 || manager.CXTypeSignatureArrayGet(second).Meta != 22 {
 		t.Fatal("Get does not return the allocated objects")
 	}
 
-	manager.CXTypeSignature_ArrayRelease(first)
-	CXTypeSignature_ArrayMngTestCheck(t, &manager, "release", 1, 2)
-	third := manager.CXTypeSignature_ArrayAlloc()
-	CXTypeSignature_ArrayMngTestCheck(t, &manager, "reuse", 2, 2)
+	manager.CXTypeSignatureArrayRelease(first)
+	CXTypeSignatureArrayMngTestCheck(t, &manager, "release", 1, 2)
+	third := manager.CXTypeSignatureArrayAlloc()
+	CXTypeSignatureArrayMngTestCheck(t, &manager, "reuse", 2, 2)
 	if objmodel.GidIndex(int64(third)) != objmodel.GidIndex(int64(first)) {
 		t.Fatal("Alloc did not reuse the released slot")
 	}
 	if objmodel.GidGeneration(int64(third)) != objmodel.GidGeneration(int64(first))+1 {
 		t.Fatalf("generation %d after one release, want %d", objmodel.GidGeneration(int64(third)), objmodel.GidGeneration(int64(first))+1)
 	}
-	if manager.CXTypeSignature_ArrayGet(third).Meta != 0 {
+	if manager.CXTypeSignatureArrayGet(third).Meta != 0 {
 		t.Fatal("a reused slot is not zeroed")
 	}
 
-	manager.CXTypeSignature_ArrayRelease(second)
-	manager.CXTypeSignature_ArrayRelease(third)
-	CXTypeSignature_ArrayMngTestCheck(t, &manager, "release all", 0, 2)
-	manager.CXTypeSignature_ArrayMngTeardown()
-	CXTypeSignature_ArrayMngTestCheck(t, &manager, "teardown", 0, 0)
+	manager.CXTypeSignatureArrayRelease(second)
+	manager.CXTypeSignatureArrayRelease(third)
+	CXTypeSignatureArrayMngTestCheck(t, &manager, "release all", 0, 2)
+	manager.CXTypeSignatureArrayMngTeardown()
+	CXTypeSignatureArrayMngTestCheck(t, &manager, "teardown", 0, 0)
 }
 
-func TestCXTypeSignature_ArrayMngGrowth(t *testing.T) {
-	var manager CXTypeSignature_ArrayMng
-	manager.CXTypeSignature_ArrayMngInit(4, true)
-	gids := make([]CXTypeSignature_ArrayGid, 0, 9)
+func TestCXTypeSignatureArrayMngGrowth(t *testing.T) {
+	var manager CXTypeSignatureArrayMng
+	manager.CXTypeSignatureArrayMngInit(4, true)
+	gids := make([]CXTypeSignatureArrayGid, 0, 9)
 	for i := 0; i < 2; i++ {
-		gids = append(gids, manager.CXTypeSignature_ArrayAlloc())
-		manager.CXTypeSignature_ArrayGet(gids[i]).Meta = i + 1
+		gids = append(gids, manager.CXTypeSignatureArrayAlloc())
+		manager.CXTypeSignatureArrayGet(gids[i]).Meta = i + 1
 	}
-	if oldCap, newCap := manager.CXTypeSignature_ArrayMngGrowBoundary(); oldCap != 4 || newCap != 4 {
+	if oldCap, newCap := manager.CXTypeSignatureArrayMngGrowBoundary(); oldCap != 4 || newCap != 4 {
 		t.Fatalf("half free: grew from %d to %d, want no growth", oldCap, newCap)
 	}
-	gids = append(gids, manager.CXTypeSignature_ArrayAlloc())
-	manager.CXTypeSignature_ArrayGet(gids[2]).Meta = 3
-	if oldCap, newCap := manager.CXTypeSignature_ArrayMngGrowBoundary(); oldCap != 4 || newCap != 8 {
+	gids = append(gids, manager.CXTypeSignatureArrayAlloc())
+	manager.CXTypeSignatureArrayGet(gids[2]).Meta = 3
+	if oldCap, newCap := manager.CXTypeSignatureArrayMngGrowBoundary(); oldCap != 4 || newCap != 8 {
 		t.Fatalf("one free of four: grew from %d to %d, want 4 to 8", oldCap, newCap)
 	}
 	for i := 3; i < 8; i++ {
-		gids = append(gids, manager.CXTypeSignature_ArrayAlloc())
-		manager.CXTypeSignature_ArrayGet(gids[i]).Meta = i + 1
+		gids = append(gids, manager.CXTypeSignatureArrayAlloc())
+		manager.CXTypeSignatureArrayGet(gids[i]).Meta = i + 1
 	}
-	if oldCap, newCap := manager.CXTypeSignature_ArrayMngGrowBoundary(); oldCap != 8 || newCap != 16 {
+	if oldCap, newCap := manager.CXTypeSignatureArrayMngGrowBoundary(); oldCap != 8 || newCap != 16 {
 		t.Fatalf("full: grew from %d to %d, want 8 to 16", oldCap, newCap)
 	}
-	CXTypeSignature_ArrayMngTestCheck(t, &manager, "eight allocs", 8, 16)
+	CXTypeSignatureArrayMngTestCheck(t, &manager, "eight allocs", 8, 16)
 	for i, gid := range gids {
-		if manager.CXTypeSignature_ArrayGet(gid).Meta != i+1 {
+		if manager.CXTypeSignatureArrayGet(gid).Meta != i+1 {
 			t.Fatalf("object %d lost by growth", i)
 		}
 	}
 	for _, gid := range gids {
-		manager.CXTypeSignature_ArrayRelease(gid)
+		manager.CXTypeSignatureArrayRelease(gid)
 	}
-	CXTypeSignature_ArrayMngTestCheck(t, &manager, "release all", 0, 16)
-	manager.CXTypeSignature_ArrayMngTeardown()
-	CXTypeSignature_ArrayMngTestCheck(t, &manager, "teardown", 0, 0)
+	CXTypeSignatureArrayMngTestCheck(t, &manager, "release all", 0, 16)
+	manager.CXTypeSignatureArrayMngTeardown()
+	CXTypeSignatureArrayMngTestCheck(t, &manager, "teardown", 0, 0)
 
-	var fixed CXTypeSignature_ArrayMng
-	fixed.CXTypeSignature_ArrayMngInit(1, false)
-	gid := fixed.CXTypeSignature_ArrayAlloc()
-	if oldCap, newCap := fixed.CXTypeSignature_ArrayMngGrowBoundary(); oldCap != 1 || newCap != 1 {
+	var fixed CXTypeSignatureArrayMng
+	fixed.CXTypeSignatureArrayMngInit(1, false)
+	gid := fixed.CXTypeSignatureArrayAlloc()
+	if oldCap, newCap := fixed.CXTypeSignatureArrayMngGrowBoundary(); oldCap != 1 || newCap != 1 {
 		t.Fatalf("fixed manager grew from %d to %d", oldCap, newCap)
 	}
-	fixed.CXTypeSignature_ArrayRelease(gid)
-	fixed.CXTypeSignature_ArrayMngTeardown()
+	fixed.CXTypeSignatureArrayRelease(gid)
+	fixed.CXTypeSignatureArrayMngTeardown()
 }
 
-func TestCXTypeSignature_ArrayMngOverflow(t *testing.T) {
-	var manager CXTypeSignature_ArrayMng
-	manager.CXTypeSignature_ArrayMngInit(2, true)
-	gids := make([]CXTypeSignature_ArrayGid, 0, 40)
-	gids = append(gids, manager.CXTypeSignature_ArrayAlloc())
-	manager.CXTypeSignature_ArrayGet(gids[0]).Meta = 1
-	held := manager.CXTypeSignature_ArrayGet(gids[0])
+func TestCXTypeSignatureArrayMngOverflow(t *testing.T) {
+	var manager CXTypeSignatureArrayMng
+	manager.CXTypeSignatureArrayMngInit(2, true)
+	gids := make([]CXTypeSignatureArrayGid, 0, 40)
+	gids = append(gids, manager.CXTypeSignatureArrayAlloc())
+	manager.CXTypeSignatureArrayGet(gids[0]).Meta = 1
+	held := manager.CXTypeSignatureArrayGet(gids[0])
 	for i := 1; i < 40; i++ {
-		gids = append(gids, manager.CXTypeSignature_ArrayAlloc())
-		manager.CXTypeSignature_ArrayGet(gids[i]).Meta = i + 1
+		gids = append(gids, manager.CXTypeSignatureArrayAlloc())
+		manager.CXTypeSignatureArrayGet(gids[i]).Meta = i + 1
 	}
-	CXTypeSignature_ArrayMngTestCheck(t, &manager, "overflow", 40, 50)
-	if held != manager.CXTypeSignature_ArrayGet(gids[0]) {
+	CXTypeSignatureArrayMngTestCheck(t, &manager, "overflow", 40, 50)
+	if held != manager.CXTypeSignatureArrayGet(gids[0]) {
 		t.Fatal("an overflow page moved an object")
 	}
-	if oldCap, newCap := manager.CXTypeSignature_ArrayMngGrowBoundary(); oldCap != 2 || newCap != 64 {
+	if oldCap, newCap := manager.CXTypeSignatureArrayMngGrowBoundary(); oldCap != 2 || newCap != 64 {
 		t.Fatalf("merge: grew from %d to %d, want 2 to 64", oldCap, newCap)
 	}
-	CXTypeSignature_ArrayMngTestCheck(t, &manager, "merged", 40, 64)
+	CXTypeSignatureArrayMngTestCheck(t, &manager, "merged", 40, 64)
 	for i, gid := range gids {
-		if manager.CXTypeSignature_ArrayGet(gid).Meta != i+1 {
+		if manager.CXTypeSignatureArrayGet(gid).Meta != i+1 {
 			t.Fatalf("object %d lost by the merge", i)
 		}
-		manager.CXTypeSignature_ArrayRelease(gid)
+		manager.CXTypeSignatureArrayRelease(gid)
 	}
-	manager.CXTypeSignature_ArrayMngTeardown()
+	manager.CXTypeSignatureArrayMngTeardown()
 }
 
-func TestCXTypeSignature_ArrayMngRetirement(t *testing.T) {
-	var manager CXTypeSignature_ArrayMng
-	manager.CXTypeSignature_ArrayMngInit(2, false)
-	manager.CXTypeSignature_ArrayAlloc()
-	manager.CXTypeSignature_ArrayMngGenerations[0] = objmodel.GidGenerationLast - 1
-	manager.CXTypeSignature_ArrayRelease(CXTypeSignature_ArrayGid(objmodel.GidCompose(CXTypeSignature_ArrayGidTypeTag, objmodel.GidGenerationLast-1, 0)))
-	CXTypeSignature_ArrayMngTestCheck(t, &manager, "retire", 0, 2)
-	if manager.CXTypeSignature_ArrayMngRetired != 1 || len(manager.CXTypeSignature_ArrayMngFree) != 0 {
-		t.Fatalf("retired %d free %d, want 1 and 0", manager.CXTypeSignature_ArrayMngRetired, len(manager.CXTypeSignature_ArrayMngFree))
+func TestCXTypeSignatureArrayMngRetirement(t *testing.T) {
+	var manager CXTypeSignatureArrayMng
+	manager.CXTypeSignatureArrayMngInit(2, false)
+	manager.CXTypeSignatureArrayAlloc()
+	manager.CXTypeSignatureArrayMngGenerations[0] = objmodel.GidGenerationLast - 1
+	manager.CXTypeSignatureArrayRelease(CXTypeSignatureArrayGid(objmodel.GidCompose(CXTypeSignatureArrayGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+	CXTypeSignatureArrayMngTestCheck(t, &manager, "retire", 0, 2)
+	if manager.CXTypeSignatureArrayMngRetired != 1 || len(manager.CXTypeSignatureArrayMngFree) != 0 {
+		t.Fatalf("retired %d free %d, want 1 and 0", manager.CXTypeSignatureArrayMngRetired, len(manager.CXTypeSignatureArrayMngFree))
 	}
-	next := manager.CXTypeSignature_ArrayAlloc()
+	next := manager.CXTypeSignatureArrayAlloc()
 	if objmodel.GidIndex(int64(next)) != 1 {
 		t.Fatalf("Alloc after retirement took slot %d, want 1", objmodel.GidIndex(int64(next)))
 	}
-	manager.CXTypeSignature_ArrayRelease(next)
-	manager.CXTypeSignature_ArrayMngTeardown()
-	CXTypeSignature_ArrayMngTestCheck(t, &manager, "teardown", 0, 0)
+	manager.CXTypeSignatureArrayRelease(next)
+	manager.CXTypeSignatureArrayMngTeardown()
+	CXTypeSignatureArrayMngTestCheck(t, &manager, "teardown", 0, 0)
 }
 
-// CXTypeSignature_ArrayMngTestAsserts are the cases that must crash, with the assert kind
+// CXTypeSignatureArrayMngTestAsserts are the cases that must crash, with the assert kind
 // and a part of the message.
-var CXTypeSignature_ArrayMngTestAsserts = map[string]struct {
-	run  func(manager *CXTypeSignature_ArrayMng)
+var CXTypeSignatureArrayMngTestAsserts = map[string]struct {
+	run  func(manager *CXTypeSignatureArrayMng)
 	want string
 }{
-	"get nil":      {func(manager *CXTypeSignature_ArrayMng) { manager.CXTypeSignature_ArrayGet(CXTypeSignature_ArrayGidNil) }, "is nil or negative"},
-	"get negative": {func(manager *CXTypeSignature_ArrayMng) { manager.CXTypeSignature_ArrayGet(-1) }, "is nil or negative"},
-	"get other type": {func(manager *CXTypeSignature_ArrayMng) {
-		manager.CXTypeSignature_ArrayAlloc()
-		manager.CXTypeSignature_ArrayGet(CXTypeSignature_ArrayGid(objmodel.GidCompose(gidtag.CXProgram, 1, 0)))
+	"get nil":      {func(manager *CXTypeSignatureArrayMng) { manager.CXTypeSignatureArrayGet(CXTypeSignatureArrayGidNil) }, "is nil or negative"},
+	"get negative": {func(manager *CXTypeSignatureArrayMng) { manager.CXTypeSignatureArrayGet(-1) }, "is nil or negative"},
+	"get other type": {func(manager *CXTypeSignatureArrayMng) {
+		manager.CXTypeSignatureArrayAlloc()
+		manager.CXTypeSignatureArrayGet(CXTypeSignatureArrayGid(objmodel.GidCompose(gidtag.CXProgram, 1, 0)))
 	}, "has type tag"},
-	"get index at cap": {func(manager *CXTypeSignature_ArrayMng) {
-		manager.CXTypeSignature_ArrayAlloc()
-		manager.CXTypeSignature_ArrayGet(CXTypeSignature_ArrayGid(objmodel.GidCompose(CXTypeSignature_ArrayGidTypeTag, 1, 1)))
+	"get index at cap": {func(manager *CXTypeSignatureArrayMng) {
+		manager.CXTypeSignatureArrayAlloc()
+		manager.CXTypeSignatureArrayGet(CXTypeSignatureArrayGid(objmodel.GidCompose(CXTypeSignatureArrayGidTypeTag, 1, 1)))
 	}, "Cap is 1"},
-	"get released": {func(manager *CXTypeSignature_ArrayMng) {
-		gid := manager.CXTypeSignature_ArrayAlloc()
-		manager.CXTypeSignature_ArrayRelease(gid)
-		manager.CXTypeSignature_ArrayGet(gid)
+	"get released": {func(manager *CXTypeSignatureArrayMng) {
+		gid := manager.CXTypeSignatureArrayAlloc()
+		manager.CXTypeSignatureArrayRelease(gid)
+		manager.CXTypeSignatureArrayGet(gid)
 	}, "which is not live"},
-	"get stale": {func(manager *CXTypeSignature_ArrayMng) {
-		gid := manager.CXTypeSignature_ArrayAlloc()
-		manager.CXTypeSignature_ArrayRelease(gid)
-		manager.CXTypeSignature_ArrayAlloc()
-		manager.CXTypeSignature_ArrayGet(gid)
+	"get stale": {func(manager *CXTypeSignatureArrayMng) {
+		gid := manager.CXTypeSignatureArrayAlloc()
+		manager.CXTypeSignatureArrayRelease(gid)
+		manager.CXTypeSignatureArrayAlloc()
+		manager.CXTypeSignatureArrayGet(gid)
 	}, "stale Gid"},
-	"release double": {func(manager *CXTypeSignature_ArrayMng) {
-		gid := manager.CXTypeSignature_ArrayAlloc()
-		manager.CXTypeSignature_ArrayRelease(gid)
-		manager.CXTypeSignature_ArrayRelease(gid)
+	"release double": {func(manager *CXTypeSignatureArrayMng) {
+		gid := manager.CXTypeSignatureArrayAlloc()
+		manager.CXTypeSignatureArrayRelease(gid)
+		manager.CXTypeSignatureArrayRelease(gid)
 	}, "a double release"},
-	"release stale": {func(manager *CXTypeSignature_ArrayMng) {
-		gid := manager.CXTypeSignature_ArrayAlloc()
-		manager.CXTypeSignature_ArrayRelease(gid)
-		manager.CXTypeSignature_ArrayAlloc()
-		manager.CXTypeSignature_ArrayRelease(gid)
+	"release stale": {func(manager *CXTypeSignatureArrayMng) {
+		gid := manager.CXTypeSignatureArrayAlloc()
+		manager.CXTypeSignatureArrayRelease(gid)
+		manager.CXTypeSignatureArrayAlloc()
+		manager.CXTypeSignatureArrayRelease(gid)
 	}, "stale Gid"},
-	"alloc full": {func(manager *CXTypeSignature_ArrayMng) {
-		manager.CXTypeSignature_ArrayAlloc()
-		manager.CXTypeSignature_ArrayAlloc()
+	"alloc full": {func(manager *CXTypeSignatureArrayMng) {
+		manager.CXTypeSignatureArrayAlloc()
+		manager.CXTypeSignatureArrayAlloc()
 	}, "on a full manager"},
-	"alloc retired full": {func(manager *CXTypeSignature_ArrayMng) {
-		manager.CXTypeSignature_ArrayAlloc()
-		manager.CXTypeSignature_ArrayMngGenerations[0] = objmodel.GidGenerationLast - 1
-		manager.CXTypeSignature_ArrayRelease(CXTypeSignature_ArrayGid(objmodel.GidCompose(CXTypeSignature_ArrayGidTypeTag, objmodel.GidGenerationLast-1, 0)))
-		manager.CXTypeSignature_ArrayAlloc()
+	"alloc retired full": {func(manager *CXTypeSignatureArrayMng) {
+		manager.CXTypeSignatureArrayAlloc()
+		manager.CXTypeSignatureArrayMngGenerations[0] = objmodel.GidGenerationLast - 1
+		manager.CXTypeSignatureArrayRelease(CXTypeSignatureArrayGid(objmodel.GidCompose(CXTypeSignatureArrayGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+		manager.CXTypeSignatureArrayAlloc()
 	}, "on a full manager"},
-	"init holding objects": {func(manager *CXTypeSignature_ArrayMng) {
-		manager.CXTypeSignature_ArrayAlloc()
-		manager.CXTypeSignature_ArrayMngInit(1, false)
+	"init holding objects": {func(manager *CXTypeSignatureArrayMng) {
+		manager.CXTypeSignatureArrayAlloc()
+		manager.CXTypeSignatureArrayMngInit(1, false)
 	}, "MngInit on a manager holding 1 objects"},
-	"teardown holding objects": {func(manager *CXTypeSignature_ArrayMng) {
-		manager.CXTypeSignature_ArrayAlloc()
-		manager.CXTypeSignature_ArrayMngTeardown()
+	"teardown holding objects": {func(manager *CXTypeSignatureArrayMng) {
+		manager.CXTypeSignatureArrayAlloc()
+		manager.CXTypeSignatureArrayMngTeardown()
 	}, "invariant violated"},
 }
 
-// TestCXTypeSignature_ArrayMngAssertChild is the subprocess body. It does nothing in a
+// TestCXTypeSignatureArrayMngAssertChild is the subprocess body. It does nothing in a
 // normal run.
-func TestCXTypeSignature_ArrayMngAssertChild(t *testing.T) {
+func TestCXTypeSignatureArrayMngAssertChild(t *testing.T) {
 	name := objmodelTestCaseName()
 	if name == "" {
 		t.Skip("subprocess only")
 	}
-	var manager CXTypeSignature_ArrayMng
-	manager.CXTypeSignature_ArrayMngInit(1, false)
-	CXTypeSignature_ArrayMngTestAsserts[name].run(&manager)
+	var manager CXTypeSignatureArrayMng
+	manager.CXTypeSignatureArrayMngInit(1, false)
+	CXTypeSignatureArrayMngTestAsserts[name].run(&manager)
 	t.Fatal("returned after a failed assert")
 }
 
-func TestCXTypeSignature_ArrayMngAsserts(t *testing.T) {
-	for name, testCase := range CXTypeSignature_ArrayMngTestAsserts {
+func TestCXTypeSignatureArrayMngAsserts(t *testing.T) {
+	for name, testCase := range CXTypeSignatureArrayMngTestAsserts {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			objmodelTestAssertSubprocess(t, "TestCXTypeSignature_ArrayMngAssertChild", name, testCase.want)
+			objmodelTestAssertSubprocess(t, "TestCXTypeSignatureArrayMngAssertChild", name, testCase.want)
 		})
 	}
 }

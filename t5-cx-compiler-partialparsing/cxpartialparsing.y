@@ -446,7 +446,7 @@ parameter_declaration:
 			details := Program.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet($2.ArgDetails)
 			// The parameter is at its name.
 			details.FileName, details.FileLine, details.FileColumn = CurrentFile, $<line>1, $<column>1
-			$2.Name = $1.Name
+			$2.NameGid = $1.NameGid
 			$2.Package = $1.Package
 			Program.CXArgBuilderRelease($1)
                         
@@ -465,7 +465,7 @@ direct_declarator:
 			}
 			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, CurrentFile, lineNo)
 			arg.TypeSet(valuetypes.UNDEFINED)
-			arg.Name = Program.CXProgramNameIntern($1)
+			arg.NameGid = Program.CXProgramNameIntern($1)
 			arg.Package = Program.CurrentPackage
 			$$ = arg
                 }

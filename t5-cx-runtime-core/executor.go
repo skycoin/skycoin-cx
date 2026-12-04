@@ -67,7 +67,7 @@ func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.Failure) string
 			description += " " + string(row.BuiltinName)
 		}
 	}
-	return description + " in " + prgrm.CXProgramNameText(prgrm.CxIrState.CXFunctionMng.CXFunctionGet(prgrm.CXProgramFunctionSlotGid(failure.FailureFunction)).Name)
+	return description + " in " + prgrm.CXProgramNameText(prgrm.CxIrState.CXFunctionMng.CXFunctionGet(prgrm.CXProgramFunctionSlotGid(failure.FailureFunction)).NameGid)
 }
 
 // ExecutorVmRun runs image on vm as execute.RunCompiled and runProgram run
@@ -218,7 +218,7 @@ func ExecutorRun(prgrm *ast.CXProgram, executor string, cxArgs []string) int32 {
 			return valuetypes.CXInternalError
 		}
 	}
-	prgrm.CxIrState.CxIrStateManagerGrowBoundary()
+	prgrm.CxIrState.CxIrStateMngGrowBoundary()
 	prgrm.CxIrState.StringPool.StringPoolFreeze()
 	compilerActive := LibrariesActive(prgrm)[opcodetable.LibraryNumberCompiler]
 	if compilerActive {
@@ -268,10 +268,10 @@ func ExecutorImageBuild(prgrm *ast.CXProgram) (image ir.Image, problem string, c
 			prgrm.ProgramOperationsEnabled.OpcodeSetLibraryRemove(library)
 		}
 	}
-	prgrm.CxIrState.CxIrStateManagerGrowBoundary()
+	prgrm.CxIrState.CxIrStateMngGrowBoundary()
 	prgrm.CxIrState.StringPool.StringPoolFreeze()
 	if refused := OperationRefused(prgrm); refused != 0 {
-		return image, OperationRefusalLine(prgrm, refused), valuetypes.CXRuntimeLibraryDisabled
+		return image, string(OperationRefusalLine(prgrm, refused)), valuetypes.CXRuntimeLibraryDisabled
 	}
 	image, _, outside := ExecutorLower(prgrm)
 	if outside != "" {

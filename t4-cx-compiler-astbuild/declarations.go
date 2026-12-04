@@ -87,32 +87,32 @@ func DeclarationSpecifiersStruct(prgrm *ast.CXProgram, ident string, pkgName str
 		// custom type in an imported package
 		imp, err := pkg.ImportGet(prgrm, prgrm.CXProgramNameIntern(pkgName))
 		if err != nil {
-			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeMessage, currentFile, lineNo, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(err.Error())})
+			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, currentFile, lineNo, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(err.Error())})
 
 			return declarationSpecifiersMissing(prgrm, currentFile, lineNo)
 		}
 
-		strct, err = prgrm.StructGet(identGid, imp.Name)
+		strct, err = prgrm.StructGet(identGid, imp.NameGid)
 		if err != nil {
 			// A package whose import failed has no types, and its import is the
 			// error. Its uses report nothing more.
-			if prgrm.CXProgramImportFailed(imp.Name) {
+			if prgrm.CXProgramImportFailed(imp.NameGid) {
 				return declarationSpecifiersMissing(prgrm, currentFile, lineNo)
 			}
-			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeMessage, currentFile, lineNo, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(err.Error())})
+			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, currentFile, lineNo, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(err.Error())})
 
 			return declarationSpecifiersMissing(prgrm, currentFile, lineNo)
 		}
 	} else {
 		// custom type in the current package, or one an import into scope brings in
-		strct, err = prgrm.StructGet(identGid, pkg.Name)
+		strct, err = prgrm.StructGet(identGid, pkg.NameGid)
 		if err != nil {
 			if scopedStruct := importScopedStruct(prgrm, pkg, currentFile, identGid); scopedStruct != nil {
 				strct, err = scopedStruct, nil
 			}
 		}
 		if err != nil {
-			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeMessage, currentFile, lineNo, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(err.Error())})
+			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, currentFile, lineNo, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(err.Error())})
 
 			return declarationSpecifiersMissing(prgrm, currentFile, lineNo)
 		}

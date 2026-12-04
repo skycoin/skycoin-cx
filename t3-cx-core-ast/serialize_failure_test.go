@@ -11,7 +11,7 @@ func TestSerializeFailureText(t *testing.T) {
 	decoder.serializeDecoderFailNamed(serializeFailureMngLive, serializeNameCXTypeSignatureArrayMng, uint64(3), uint64(4))
 	section := serializeDecoder{}
 	section.serializeDecoderFail(serializeSectionError{serializeNameSectionTypeSignatures, decoder.serializeDecoderError})
-	want := "type signatures section: serialized program is malformed: CXTypeSignature_ArrayMng has 3 live slots, Len 4"
+	want := "type signatures section: serialized program is malformed: CXTypeSignatureArrayMng has 3 live slots, Len 4"
 	if got := section.serializeDecoderError.Error(); got != want {
 		t.Errorf("text %q, want %q", got, want)
 	}

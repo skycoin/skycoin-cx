@@ -49,8 +49,8 @@ free one. Each tag is a row of `gidtag.Table`, see
 | `CXArgument` | `0x09` | `CxIrState.CXArgumentMng` since #326 | `CXArgumentIndex`, the slot index |
 | `CXArgumentDebug` | `0x0A` | `CxIrState.CXArgumentDebugMng` since #306 | `CXArgumentDebugGid` |
 | `CXTypeSignature` | `0x0B` | `CxIrState.CXTypeSignatureMng` since #331 | `CXTypeSignatureIndex`, the slot index |
-| `CXTypeSignature_Array` | `0x0C` | `CxIrState.CXTypeSignature_ArrayMng` since #316 | `int`, the slot index |
-| `CXTypeSignature_Struct` | `0x0D` | `CxIrState.CXTypeSignature_StructMng` since #321 | `int`, the slot index |
+| `CXTypeSignatureArray` | `0x0C` | `CxIrState.CXTypeSignatureArrayMng` since #316 | `int`, the slot index |
+| `CXTypeSignatureStruct` | `0x0D` | `CxIrState.CXTypeSignatureStructMng` since #321 | `int`, the slot index |
 | `CXCall` | `0x0E` | `CXProgram.CallStack` | `types.Pointer` (`CallStackTop`) |
 | `String` | `0x0F` | `CxIrState.StringPool`, see [String pool](#string-pool) | `StringGid` |
 | `SourceFile` | `0x10` | `CxIrState.SourceFileMng`, see [Source files](#source-files) | `SourceFileGid` |
@@ -75,7 +75,7 @@ Not managed, with the reason.
 
 Each object type `<Obj>` has up to five files in the package that defines
 it. `<obj>` is the type name in lower case with underscores removed, so
-`CXTypeSignature_Array` is `cxtypesignaturearray`.
+`CXTypeSignatureArray` is `cxtypesignaturearray`.
 
 | File | Holds | Required |
 | --- | --- | --- |
@@ -288,7 +288,7 @@ Alloc never moves an object, so a pointer from Get stays valid across later
 Allocs until the next grow boundary. When every slot of a growable manager is
 used, Alloc adds an overflow page, a new array of slots after the existing
 ones, and nothing that is already allocated moves. A grow boundary,
-`CxIrStateManagerGrowBoundary`, runs where no Get pointer is held and merges
+`CxIrStateMngGrowBoundary`, runs where no Get pointer is held and merges
 the pages back into one array.
 
 * At a boundary, every growable manager whose free slots, never used or
@@ -341,8 +341,8 @@ their managers and release the ones that end up named by nothing (#421,
 | `CXArgumentMng` | 8192 | 2312 | `test-gc.cx` | 2728 |
 | `CXArgumentDebugMng` | 4096 | 1730 | `test-slices.cx` | 1939 |
 | `CXTypeSignatureMng` | 8192 | 2962 | `test-slices.cx` | 2962 |
-| `CXTypeSignature_ArrayMng` | 1024 | 313 | `test-slices.cx` | 313 |
-| `CXTypeSignature_StructMng` | 256 | 83 | `test-gc.cx` | 83 |
+| `CXTypeSignatureArrayMng` | 1024 | 313 | `test-slices.cx` | 313 |
+| `CXTypeSignatureStructMng` | 256 | 83 | `test-gc.cx` | 83 |
 | `CXFunctionMng` | 2048 | 895 | `examples/opengl/game.cx` | 895 |
 
 Every trace is under half of its Cap, so the Caps stay. No run printed a
@@ -413,17 +413,17 @@ type CxIrState struct {
 	CXArgumentMng            CXArgumentMng
 	CXArgumentDebugMng       CXArgumentDebugMng
 	CXTypeSignatureMng       CXTypeSignatureMng
-	CXTypeSignature_ArrayMng CXTypeSignature_ArrayMng
-	CXTypeSignature_StructMng CXTypeSignature_StructMng
+	CXTypeSignatureArrayMng CXTypeSignatureArrayMng
+	CXTypeSignatureStructMng CXTypeSignatureStructMng
 	CXCallMng                CXCallMng
 }
 
 func (state *CxIrState) CxIrStateInit()
 func (state *CxIrState) CxIrStateTeardown1()
 func (state *CxIrState) CxIrStateTeardown2()
-func (state *CxIrState) CxIrStateManagerLens() []CxIrStateManagerLen
+func (state *CxIrState) CxIrStateMngLens() []CxIrStateMngLen
 
-type CxIrStateManagerLen struct {
+type CxIrStateMngLen struct {
 	Name string
 	Len  int
 }
@@ -569,7 +569,7 @@ does not tear down.
 **Clean shutdown criterion.** After Teardown1, on every path that reaches
 it, the Len of every manager is 0. A manager whose Len is not 0 holds an
 object nobody owns, a leak, and that is a class B failure. The test helper
-`CxIrStateManagerLens` returns each manager's name and Len, and the teardown
+`CxIrStateMngLens` returns each manager's name and Len, and the teardown
 test asserts that all of them are 0 after compiling, and after running,
 every program the compile benchmark uses and every test program that runs in
 process. See [#300](https://github.com/skycoin/skycoin-cx/issues/300).
@@ -589,7 +589,7 @@ before Teardown1 is written.
 | `CXExpression` | the `CXFunction` whose body it is in, or `CXProgram` for `SysInitExpressions` |
 | `CXAtomicOperator`, `CXLine` | the `CXExpression` that names it |
 | `CXTypeSignature` | the `CXStruct` whose `Fields` it is in |
-| `CXTypeSignature_Array`, `CXTypeSignature_Struct` | the `CXTypeSignature` whose `Meta` names it |
+| `CXTypeSignatureArray`, `CXTypeSignatureStruct` | the `CXTypeSignature` whose `Meta` names it |
 | `CXArgument` | the `CXTypeSignature` whose `Meta` names it (`TYPE_CXARGUMENT_DEPRECATE`), or the `CXArgument` whose `Fields`, `Indexes`, `Inputs` or `Outputs` hold it |
 | `CXArgumentDebug` | the `CXArgument` it was made for. A `CXTypeSignature` that names it borrows it, and owns it once that argument, a builder nothing else named, is released |
 | `CXCall` | `CXProgram`, a fixed stack of `constants.CALLSTACK_SIZE` slots |
@@ -717,8 +717,8 @@ constructors create it.
 
 | Step | Objects (phase 4, phase 5 sites each) | Phase 4 sites | Phase 5 sites |
 | --- | --- | --- | --- |
-| 1 | `CXArgumentDebug` (0, 0), `CXLine` (2, 2), `CXTypeSignature_Array` (0, 60), `CXTypeSignature_Struct` (0, 28) | 2 | 90 |
-| 2 | `CXArgument` (39, 257), `CXTypeSignature` (18, 158) | 57 | 415 |
+| 1 | `CXArgumentDebug` (0, 0), `CXLine` (2, 2), `CXTypeSignatureArray` (0, 60), `CXTypeSignatureStruct` (0, 28) | 2 | 90 |
+| 2 | `CXArgument` (39, 257), `CXTypeSignature` (18, 157) | 57 | 414 |
 | 3 | `CXStruct` (21, 9) | 21 | 9 |
 | 4 | `CXAtomicOperator` (14, 76), `CXExpression` (112, 9) | 126 | 85 |
 | 5 | `CXFunction` (0, 0), `CXNativeFunction` (3, 0) | 3 | 0 |
@@ -742,7 +742,7 @@ every site in the table, in one PR. Phase 6 adds the teardown functions and thei
 ## Inventory
 
 [objectmodel-sites.csv](objectmodel-sites.csv) has one row for every site
-that breaks the standard today, 960 in all, plus one row for
+that breaks the standard today, 959 in all, plus one row for
 `DereferenceStruct.arg`, which lives on the stack and needs no change. Its
 columns are
 
@@ -789,10 +789,10 @@ The counts per object.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `CXArgumentDebug` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `CXLine` | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 | 2 | 4 |
-| `CXTypeSignature_Array` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 60 | 0 | 0 | 0 | 0 | 0 | 60 | 60 |
-| `CXTypeSignature_Struct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 28 | 0 | 0 | 0 | 0 | 0 | 28 | 28 |
+| `CXTypeSignatureArray` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 60 | 0 | 0 | 0 | 0 | 0 | 60 | 60 |
+| `CXTypeSignatureStruct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 28 | 0 | 0 | 0 | 0 | 0 | 28 | 28 |
 | `CXArgument` | 6 | 5 | 8 | 0 | 2 | 0 | 3 | 0 | 10 | 0 | 1 | 254 | 0 | 7 | 0 | 0 | 39 | 257 | 296 |
-| `CXTypeSignature` | 0 | 0 | 4 | 0 | 7 | 1 | 2 | 0 | 0 | 0 | 4 | 157 | 0 | 1 | 0 | 0 | 18 | 158 | 176 |
+| `CXTypeSignature` | 0 | 0 | 4 | 0 | 7 | 1 | 2 | 0 | 0 | 0 | 4 | 156 | 0 | 1 | 0 | 0 | 18 | 157 | 175 |
 | `CXStruct` | 1 | 5 | 1 | 1 | 10 | 0 | 0 | 2 | 0 | 0 | 1 | 0 | 2 | 7 | 0 | 0 | 21 | 9 | 30 |
 | `CXAtomicOperator` | 0 | 0 | 2 | 1 | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 75 | 1 | 0 | 0 | 0 | 14 | 76 | 90 |
 | `CXExpression` | 2 | 76 | 0 | 0 | 2 | 0 | 6 | 0 | 18 | 2 | 3 | 0 | 0 | 4 | 0 | 8 | 112 | 9 | 121 |
@@ -801,7 +801,7 @@ The counts per object.
 | `CXPackage` | 1 | 16 | 24 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 37 | 1 | 0 | 0 | 0 | 44 | 38 | 82 |
 | `CXCall` | 2 | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 8 | 1 | 9 |
 | `CXProgram` | 3 | 34 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 19 | 0 | 0 | 0 | 2 | 0 | 59 | 2 | 61 |
-| total | 16 | 138 | 39 | 3 | 40 | 2 | 11 | 2 | 31 | 2 | 29 | 613 | 4 | 19 | 2 | 9 | 320 | 640 | 960 |
+| total | 16 | 138 | 39 | 3 | 40 | 2 | 11 | 2 | 31 | 2 | 29 | 612 | 4 | 19 | 2 | 9 | 320 | 639 | 959 |
 
 
 

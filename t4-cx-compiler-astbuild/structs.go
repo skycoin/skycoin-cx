@@ -30,7 +30,7 @@ func StructDeclare(prgrm *ast.CXProgram, structName string, structFields []*ast.
 	}
 
 	// Make sure a struct with the same name is not yet defined.
-	strct, err := prgrm.StructGet(prgrm.CXProgramNameIntern(structName), pkg.Name)
+	strct, err := prgrm.StructGet(prgrm.CXProgramNameIntern(structName), pkg.NameGid)
 	if err != nil {
 		// FIXME: Should give a relevant error message
 		CompileErrorStatementAdd(prgrm, err.Error())
@@ -38,7 +38,7 @@ func StructDeclare(prgrm *ast.CXProgram, structName string, structFields []*ast.
 	}
 
 	if strct.FileLine != 0 && (strct.FileName != file || strct.FileLine != line || strct.FileColumn != column) {
-		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeRedeclaredBlock, file, line, column, ast.CompileErrorOperands{int64(strct.Name), int64(strct.FileName), int64(strct.FileLine), int64(strct.FileColumn)})
+		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeRedeclaredBlock, file, line, column, ast.CompileErrorOperands{int64(strct.NameGid), int64(strct.FileName), int64(strct.FileLine), int64(strct.FileColumn)})
 		for _, field := range structFields {
 			prgrm.CXArgBuilderRelease(field)
 		}
@@ -53,13 +53,13 @@ func StructDeclare(prgrm *ast.CXProgram, structName string, structFields []*ast.
 	for _, field := range structFields {
 		fieldSize, fits := declarationArgSize(field)
 		if !fits || !declarationSizeSumFits(structSize, fieldSize) {
-			prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeDeclarationTooLarge, field.ArgDetails, ast.CompileErrorOperands{int64(field.Name)})
+			prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeDeclarationTooLarge, field.ArgDetails, ast.CompileErrorOperands{int64(field.NameGid)})
 			prgrm.CXArgBuilderRelease(field)
-		} else if _, err := strct.FieldGet(prgrm, field.Name); err == nil {
-			prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeStructFieldMultiplyDefined, field.ArgDetails, ast.CompileErrorOperands{int64(field.Name)})
+		} else if _, err := strct.FieldGet(prgrm, field.NameGid); err == nil {
+			prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeStructFieldMultiplyDefined, field.ArgDetails, ast.CompileErrorOperands{int64(field.NameGid)})
 			prgrm.CXArgBuilderRelease(field)
 		} else if inner := declareStructArgValueStruct(field); inner != nil && declareStructContains(prgrm, inner, strct) {
-			prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeStructRecursive, field.ArgDetails, ast.CompileErrorOperands{int64(strct.Name)})
+			prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeStructRecursive, field.ArgDetails, ast.CompileErrorOperands{int64(strct.NameGid)})
 			prgrm.CXArgBuilderRelease(field)
 		} else {
 			structSize += fieldSize
@@ -116,7 +116,7 @@ func PackageRedeclarationCheck(prgrm *ast.CXProgram, pkg *ast.CXPackage) {
 	var declarations []packageDeclaration
 	for _, strctIdx := range pkg.Structs {
 		strct := prgrm.StructFromArrayGet(strctIdx)
-		declarations = append(declarations, packageDeclaration{strct.Name, strct.FileName, strct.FileLine, strct.FileColumn})
+		declarations = append(declarations, packageDeclaration{strct.NameGid, strct.FileName, strct.FileLine, strct.FileColumn})
 	}
 	methods := make(map[ast.CXFunctionGid]bool, len(pkg.Methods))
 	for _, fnIdx := range pkg.Methods {
@@ -125,13 +125,13 @@ func PackageRedeclarationCheck(prgrm *ast.CXProgram, pkg *ast.CXPackage) {
 	for _, fnIdx := range pkg.Functions {
 		if !methods[fnIdx] {
 			fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
-			declarations = append(declarations, packageDeclaration{fn.Name, fn.FileName, fn.FileLine, fn.FileColumn})
+			declarations = append(declarations, packageDeclaration{fn.NameGid, fn.FileName, fn.FileLine, fn.FileColumn})
 		}
 	}
 	for _, glblIdx := range pkg.Globals.Fields {
 		glbl := prgrm.CXTypeSignatureFromArrayGet(glblIdx)
 		file, line, column := ast.CXArgumentDebugPosition(prgrm, glbl.ArgDetails)
-		declarations = append(declarations, packageDeclaration{glbl.Name, file, line, column})
+		declarations = append(declarations, packageDeclaration{glbl.NameGid, file, line, column})
 	}
 	sort.Slice(declarations, func(left, right int) bool {
 		a, b := &declarations[left], &declarations[right]
@@ -246,7 +246,7 @@ func structGlobalStorageResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, glbl *
 		return
 	}
 	if !fits || !declarationSizeSumFits(prgrm.Data.StartsAt+prgrm.Data.Size, needed) {
-		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeDeclarationTooLarge, arg.ArgDetails, ast.CompileErrorOperands{int64(arg.Name)})
+		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeDeclarationTooLarge, arg.ArgDetails, ast.CompileErrorOperands{int64(arg.NameGid)})
 		return
 	}
 	currentPackage := prgrm.CurrentPackage

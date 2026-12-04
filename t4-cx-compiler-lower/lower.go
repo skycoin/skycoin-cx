@@ -258,7 +258,7 @@ func programLower(prgrm *ast.CXProgram, heapSize uint32) (ir.Image, []Failure, i
 		if fn == nil {
 			continue
 		}
-		image.ImageFuncNames[functionIndex] = ir.ImageNameText(prgrm.CXProgramNameText(fn.Name))
+		image.ImageFuncNames[functionIndex] = ir.ImageNameText(prgrm.CXProgramNameText(fn.NameGid))
 		if fn.BuiltIn() {
 			continue
 		}
@@ -305,7 +305,7 @@ func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (Failure, boo
 
 	lineCount := fn.ExpressionCount
 	if lineCount < 0 || lineCount > len(fn.Expressions) {
-		assert.InvariantTrue(false, assert.ViolationText("lower: ExpressionCount outside the expressions of "+s.stateProgram.CXProgramNameText(fn.Name)))
+		assert.InvariantTrue(false, assert.ViolationText("lower: ExpressionCount outside the expressions of "+s.stateProgram.CXProgramNameText(fn.NameGid)))
 	}
 	expressionPc := make([]uint32, lineCount+1)
 	var code []ir.Instr

@@ -39,11 +39,11 @@ func (prgrm *CXProgram) CXProgramNameText(gid stringpool.StringGid) string {
 func (prgrm *CXProgram) CXProgramMethodNameIntern(receiverName stringpool.StringGid, methodName stringpool.StringGid) stringpool.StringGid {
 	receiver := prgrm.CXProgramNameBytes(receiverName)
 	method := prgrm.CXProgramNameBytes(methodName)
-	name := make([]byte, 0, len(receiver)+1+len(method))
-	name = append(name, receiver...)
-	name = append(name, '.')
-	name = append(name, method...)
-	return prgrm.CxIrState.StringPool.StringPoolIntern(name)
+	methodFunctionName := make([]byte, 0, len(receiver)+1+len(method))
+	methodFunctionName = append(methodFunctionName, receiver...)
+	methodFunctionName = append(methodFunctionName, '.')
+	methodFunctionName = append(methodFunctionName, method...)
+	return prgrm.CxIrState.StringPool.StringPoolIntern(methodFunctionName)
 }
 
 // CXProgramSourceFileIntern returns the Gid of the source file at path,

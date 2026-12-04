@@ -248,7 +248,7 @@ var netHexDigits = [16]byte{'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a
 
 // NetReplayRecordMismatch is the runtime error of an update the replay
 // record does not hold, or one that names a socket the program did not
-// open. The program then differs from the recorded one. vm.StopMessages
+// open. The program then differs from the recorded one. vm.StopDescriptions
 // holds the same text.
 type NetReplayRecordMismatch struct{}
 

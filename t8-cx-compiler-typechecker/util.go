@@ -30,7 +30,7 @@ func ParameterDeclarationParse(prgrm *ast.CXProgram, parameterString []byte, pkg
 	_, declarator := ast.ArgumentMake(prgrm, stringpool.StringGidNil, fileName, lineno)
 	declarator.TypeSet(valuetypes.UNDEFINED)
 	declarator.Package = ast.CXPackageIndex(pkg.Index)
-	declarator.Name = prgrm.CxIrState.StringPool.StringPoolIntern(parameterDeclarationTokens[1])
+	declarator.NameGid = prgrm.CxIrState.StringPool.StringPoolIntern(parameterDeclarationTokens[1])
 
 	//Set the decalaration type
 	parameterDeclaration, err := DeclarationSpecifierParse(prgrm, parameterDeclarationTokens[2], fileName, lineno, parameterDeclaration)
@@ -42,7 +42,7 @@ func ParameterDeclarationParse(prgrm *ast.CXProgram, parameterString []byte, pkg
 	// Merge both CXArgs
 	details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(parameterDeclaration.ArgDetails)
 	details.FileName, details.FileLine = fileName, lineno
-	parameterDeclaration.Name = declarator.Name
+	parameterDeclaration.NameGid = declarator.NameGid
 	parameterDeclaration.Package = declarator.Package
 	prgrm.CXArgBuilderRelease(declarator)
 

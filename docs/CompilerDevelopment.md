@@ -145,7 +145,7 @@ They have the following fields:
 Functions/Methods (first two are functions, rest are methods): 
 * FunctionMake - same as other makers for the previous objects.
 * MakeNativeFunction - used to create Opcodes.
-* ExpressionsGet, ExpressionByLabelGet, ExpressionByLineGet - getters for exactly what they sound like. For ExpressionByLineGet, and for other “Line” things, line just means “get the expression in Expressions at index ‘line’”.
+* ExpressionsGet, ExpressionByLineGet - getters for exactly what they sound like. For ExpressionByLineGet, and for other “Line” things, line just means “get the expression in Expressions at index ‘line’”.
 * GetCurrentExpression - returns CurrentExpression if not nil, otherwise first element in Expressions if not nil, otherwise an error.
 * InputAdd, RemoveInput, OutputAdd, RemoveOutput - same as CXExpression.
 * ExpressionAdd - adds expression to the CXFunction’s Expressions. Also sets the expression’s Package to Package, Function to the caller, and sets CurrentExpression to the input expression, and increments Length.

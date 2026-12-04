@@ -26,7 +26,7 @@ const (
 	// StopOutputFull asks the caller to drain MachineOutput, then Resume.
 	StopOutputFull
 	// StopTestFailed is a failed test. MachineTestFailures counts it and
-	// TestMessage returns its message. The caller prints it, then Resume.
+	// TestDescriptionBytes returns its description. The caller prints it, then Resume.
 	StopTestFailed
 	// StopDivideByZero is an integer division or modulo by zero.
 	StopDivideByZero
@@ -95,20 +95,23 @@ var StopExitCodes = [StopCount]int32{
 	StopProgramExit:              valuetypes.CXSuccess,
 }
 
-// StopMessages is what vm prints after the error string for each error
+// StopDescriptionText is what vm prints after the error string for a stop.
+type StopDescriptionText string
+
+// StopDescriptions is what vm prints after the error string for each error
 // stop, the value the panic of the old loop carried. Read only.
-var StopMessages = [StopCount]string{
+var StopDescriptions = [StopCount]StopDescriptionText{
 	StopDivideByZero:             "runtime error: integer divide by zero",
 	StopStackOverflow:            opcodetable.StackOverflowError,
 	StopOpcodeInvalid:            "invalid image opcode",
-	StopIndexNegative:            strconv.Itoa(valuetypes.CXRuntimeInvalidCast),
-	StopIndexOutOfRange:          strconv.Itoa(valuetypes.CXRuntimeSliceIndexOutOfRange),
+	StopIndexNegative:            StopDescriptionText(strconv.Itoa(valuetypes.CXRuntimeInvalidCast)),
+	StopIndexOutOfRange:          StopDescriptionText(strconv.Itoa(valuetypes.CXRuntimeSliceIndexOutOfRange)),
 	StopAddressInvalid:           "address outside the stack and data segment",
-	StopCipherHashStateInvalid:   cipherstate.HashStateInvalid{}.Error(),
-	StopCipherHashStateTableFull: cipherstate.HashStateTableFull{}.Error(),
+	StopCipherHashStateInvalid:   StopDescriptionText(cipherstate.HashStateInvalid{}.Error()),
+	StopCipherHashStateTableFull: StopDescriptionText(cipherstate.HashStateTableFull{}.Error()),
 	StopNetReplayRecordMismatch:  "the net replay record has no such update, or one of its entries names a socket the program did not open",
 	StopHeapExhausted:            "out of memory",
-	StopStrParseInvalid:          strconv.Itoa(valuetypes.CXRuntimeError),
+	StopStrParseInvalid:          StopDescriptionText(strconv.Itoa(valuetypes.CXRuntimeError)),
 }
 
 // Resumable reports whether the caller may Resume after stop.
@@ -273,9 +276,9 @@ func (machine *Machine) Resume() (Stop, uint32) {
 	}
 }
 
-// TestMessage returns the message of the test that stopped the run, the
+// TestDescriptionBytes returns the message of the test that stopped the run, the
 // bytes of a str in memory. It is empty for an empty or null str.
-func (machine *Machine) TestMessage() []byte {
+func (machine *Machine) TestDescriptionBytes() []byte {
 	in := &machine.MachineImage.ImageFuncs[machine.MachineFunction].FuncCode[machine.MachinePc]
 	address := in.InstrC
 	if in.InstrMode&ir.InstrModeFrameC != 0 {
@@ -291,15 +294,15 @@ func memoryStr(mem []byte, address uint32) []byte {
 	if uint64(address)+uint64(valuetypes.PointerSize) > size {
 		return nil
 	}
-	object := uint64(valuetypes.PtrRead(mem, valuetypes.Pointer(address)))
-	if object == 0 || object+uint64(valuetypes.ObjectHeaderSize) > size {
+	heapObjectAddress := uint64(valuetypes.PtrRead(mem, valuetypes.Pointer(address)))
+	if heapObjectAddress == 0 || heapObjectAddress+uint64(valuetypes.ObjectHeaderSize) > size {
 		return nil
 	}
-	objectSize := uint64(valuetypes.ObjectSizeRead(mem, valuetypes.Pointer(object)))
-	if objectSize < uint64(valuetypes.ObjectHeaderSize) || object+objectSize > size {
+	objectSize := uint64(valuetypes.ObjectSizeRead(mem, valuetypes.Pointer(heapObjectAddress)))
+	if objectSize < uint64(valuetypes.ObjectHeaderSize) || heapObjectAddress+objectSize > size {
 		return nil
 	}
-	return mem[object+uint64(valuetypes.ObjectHeaderSize) : object+objectSize]
+	return mem[heapObjectAddress+uint64(valuetypes.ObjectHeaderSize) : heapObjectAddress+objectSize]
 }
 
 // stopAt saves where the loop stopped. pc is one past the instruction, and

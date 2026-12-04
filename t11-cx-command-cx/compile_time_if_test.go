@@ -88,7 +88,7 @@ func compileTimeIfCompile(t *testing.T, target ast.CompileTarget, source string)
 			problems = append(problems, err.Error())
 		}
 	}
-	astbuild.AST.CxIrState.CxIrStateManagerGrowBoundary()
+	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
 	astbuild.AST.CxIrState.StringPool.StringPoolFreeze()
 	return problems
 }

@@ -21,7 +21,7 @@ import (
 func (s *state) localAdd(signatureIndex ast.CXTypeSignatureIndex, offset uint32, size uint32) {
 	prgrm := s.stateProgram
 	signature := prgrm.CXTypeSignatureFromArrayGet(signatureIndex)
-	name := signature.Name
+	name := signature.NameGid
 	code := valuetypes.UNDEFINED
 	typeName := ""
 	switch signature.Type {
@@ -30,13 +30,13 @@ func (s *state) localAdd(signatureIndex ast.CXTypeSignatureIndex, offset uint32,
 		typeName = string(code.TypeName())
 	case ast.TypeCXArgumentDeprecate:
 		arg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(signature.Meta))
-		name = arg.Name
+		name = arg.NameGid
 		typeName = localArgumentTypeName(prgrm, arg)
 		if arg.StructType == nil && len(arg.Lengths) == 0 {
 			code = arg.Type
 		}
 	default:
-		typeName = signature.TypeStringGet(prgrm)
+		typeName = string(signature.TypeStringGet(prgrm))
 		if signature.Type == ast.TypePointerAtomic || signature.Type == ast.TypePointerArrayAtomic ||
 			signature.Type == ast.TypePointerSliceAtomic || signature.Type == ast.TypePointerStruct {
 			typeName = "*" + typeName
@@ -67,7 +67,7 @@ func localArgumentTypeName(prgrm *ast.CXProgram, arg *ast.CXArgument) string {
 		element = arg.PointerTargetType
 	}
 	if arg.StructType != nil {
-		return text + prgrm.CXProgramNameText(arg.StructType.Name)
+		return text + prgrm.CXProgramNameText(arg.StructType.NameGid)
 	}
 	return text + string(element.TypeName())
 }
@@ -135,13 +135,13 @@ func (s *state) readOnlyAdd(signatureIndex ast.CXTypeSignatureIndex, p place) {
 	}
 	prgrm := s.stateProgram
 	signature := prgrm.CXTypeSignatureFromArrayGet(signatureIndex)
-	name := signature.Name
+	name := signature.NameGid
 	if signature.Type == ast.TypeCXArgumentDeprecate {
 		arg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(signature.Meta))
 		if len(arg.Indexes) > 0 || len(arg.Fields) > 0 || len(arg.DereferenceOperations) > 0 {
 			return
 		}
-		name = arg.Name
+		name = arg.NameGid
 	} else if signature.Type != ast.TypeAtomic {
 		return
 	}

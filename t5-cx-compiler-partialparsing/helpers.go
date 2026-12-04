@@ -56,7 +56,7 @@ func LexerNew(rdr io.Reader) *Lexer {
 		if ast.InREPL {
 			panic(fmt.Sprintf("[%d:%d] %s\n", l, c, msg))
 		}
-		Program.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeMessage, CurrentFile, l, c, ast.CompileErrorOperands{Program.CXProgramCompileErrorText(msg)})
+		Program.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, CurrentFile, l, c, ast.CompileErrorOperands{Program.CXProgramCompileErrorText(msg)})
 	})
 	return lx
 }

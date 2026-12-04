@@ -38,13 +38,13 @@ func printerStackValueLine(dst []byte, prgrm *ast.CXProgram, fp valuetypes.Point
 // printerStackSameName reports whether a and b name the same variable of the
 // same package.
 func printerStackSameName(a, b *ast.CXTypeSignature) bool {
-	return a.Name == b.Name && a.Package == b.Package
+	return a.NameGid == b.NameGid && a.Package == b.Package
 }
 
 // printerStackShown reports whether the expression argument sig is printed,
 // as an input when output is false.
 func printerStackShown(sig *ast.CXTypeSignature, operator *ast.CXFunction, output bool) bool {
-	if sig.Name == stringpool.StringGidNil || operator == nil {
+	if sig.NameGid == stringpool.StringGidNil || operator == nil {
 		return false
 	}
 	if !output {
@@ -113,7 +113,7 @@ func StackPrint(cxprogram *ast.CXProgram) {
 	for c := cxprogram.CallStackTop; c != valuetypes.InvalidPointer; c-- {
 		op := cxprogram.CxIrState.CXFunctionMng.CXFunctionGet(cxprogram.CallStack[c].Function)
 		fp -= op.Size
-		opName := cxprogram.CXProgramNameBytes(op.Name)
+		opName := cxprogram.CXProgramNameBytes(op.NameGid)
 
 		text := cxprogram.ProgramFormatBuffer[:0]
 		text = append(text, ">>> "...)

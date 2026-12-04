@@ -3,7 +3,7 @@ package main
 // A decoder keeps its state in a struct that every step takes and returns,
 // as the gob decoder of skywire-cx does. Each use of a struct typed argument
 // allocates a struct type signature, and this one file used to fill
-// CXTypeSignature_StructMng and end cx with an assert (skycoin-cx#660).
+// CXTypeSignatureStructMng and end cx with an assert (skycoin-cx#660).
 
 type Decoder struct {
 	buf []ui8

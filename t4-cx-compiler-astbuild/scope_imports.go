@@ -100,7 +100,7 @@ func ImportScopedDeclare(prgrm *ast.CXProgram, path string, scope string, scopeL
 	}
 	position := ast.CXProgramImportPosition{ImportFile: currentFile, ImportLine: line, ImportColumn: column}
 	scoped := ast.CXProgramImportScoped{
-		ImportScopedPackage:   pkg.Name,
+		ImportScopedPackage:   pkg.NameGid,
 		ImportScopedSource:    source,
 		ImportScopedFile:      currentFile,
 		ImportScopedFileScope: scope == "file",
@@ -136,7 +136,7 @@ func importScopedListed(names []ast.CXProgramImportScopedName, name stringpool.S
 // importScopedGlobal reports whether pkg has the global name.
 func importScopedGlobal(prgrm *ast.CXProgram, pkg *ast.CXPackage, name stringpool.StringGid) bool {
 	for _, fieldIdx := range pkg.Globals.Fields {
-		if prgrm.CXTypeSignatureFromArrayGet(fieldIdx).Name == name {
+		if prgrm.CXTypeSignatureFromArrayGet(fieldIdx).NameGid == name {
 			return true
 		}
 	}
@@ -155,13 +155,13 @@ func importScopedMember(prgrm *ast.CXProgram, source *ast.CXPackage, name string
 	if importScopedGlobal(prgrm, source, name) {
 		return true
 	}
-	if !syspackages.PackageDefault(syspackages.PackageName(prgrm.CXProgramNameText(source.Name))) {
+	if !syspackages.PackageDefault(syspackages.PackageName(prgrm.CXProgramNameText(source.NameGid))) {
 		return false
 	}
-	if _, found := prgrm.CXProgramNativeFind(&ast.NativeNames, source.Name, stringpool.StringGidNil, name); found {
+	if _, found := prgrm.CXProgramNativeFind(&ast.NativeNames, source.NameGid, stringpool.StringGidNil, name); found {
 		return true
 	}
-	_, found := prgrm.CXProgramNativeFind(&ConstNames, source.Name, stringpool.StringGidNil, name)
+	_, found := prgrm.CXProgramNativeFind(&ConstNames, source.NameGid, stringpool.StringGidNil, name)
 	return found
 }
 
@@ -176,13 +176,13 @@ func importScopedMembers(prgrm *ast.CXProgram, source *ast.CXPackage) []stringpo
 		names = append(names, name)
 	}
 	for _, fieldIdx := range source.Globals.Fields {
-		names = append(names, prgrm.CXTypeSignatureFromArrayGet(fieldIdx).Name)
+		names = append(names, prgrm.CXTypeSignatureFromArrayGet(fieldIdx).NameGid)
 	}
-	sourceText := prgrm.CXProgramNameText(source.Name)
+	sourceText := prgrm.CXProgramNameText(source.NameGid)
 	if syspackages.PackageDefault(syspackages.PackageName(sourceText)) {
 		for _, index := range []*ast.NativeNameIndex{&ast.NativeNames, &ConstNames} {
-			for _, entry := range index.NativeNameIndexPackage(sourceText) {
-				names = append(names, prgrm.CXProgramNameIntern(entry.NativeNameEntryText[len(sourceText)+1:]))
+			for _, entry := range index.NativeNameIndexPackage(syspackages.PackageName(sourceText)) {
+				names = append(names, prgrm.CXProgramNameIntern(string(entry.NativeNameEntryText[len(sourceText)+1:])))
 			}
 		}
 	}
@@ -222,7 +222,7 @@ func importScopedFind(prgrm *ast.CXProgram, pkg *ast.CXPackage, file ast.SourceF
 	for _, fileScope := range [2]bool{true, false} {
 		for index := range prgrm.ImportScoped {
 			scoped := &prgrm.ImportScoped[index]
-			if scoped.ImportScopedPackage != pkg.Name || scoped.ImportScopedFileScope != fileScope || fileScope && scoped.ImportScopedFile != file {
+			if scoped.ImportScopedPackage != pkg.NameGid || scoped.ImportScopedFileScope != fileScope || fileScope && scoped.ImportScopedFile != file {
 				continue
 			}
 			if position, found := importScopedProvides(prgrm, scoped, name); found {
@@ -283,7 +283,7 @@ func importScopedIdentifier(prgrm *ast.CXProgram, name stringpool.StringGid) []a
 	}
 	list := &prgrm.CxIrState.CompileErrorList
 	line, column := list.CompileErrorListTokenLine, list.CompileErrorListTokenColumn
-	exprs := PostfixExpressionField(prgrm, primaryIdentifierExpressions(prgrm, source.Name), prgrm.CXProgramNameText(name))
+	exprs := PostfixExpressionField(prgrm, primaryIdentifierExpressions(prgrm, source.NameGid), prgrm.CXProgramNameText(name))
 	if len(exprs) > 0 {
 		if importScoped.shorthands == nil {
 			importScoped.shorthands = make(map[importScopedShorthandKey]importScopedShorthand)
@@ -326,7 +326,7 @@ func ImportScopedLocalsDeclare(prgrm *ast.CXProgram, names []*ast.CXArgument) {
 	}
 	for _, name := range names {
 		if name != nil {
-			importScoped.locals[name.Name] = true
+			importScoped.locals[name.NameGid] = true
 		}
 	}
 }
@@ -338,7 +338,7 @@ func importScopedStruct(prgrm *ast.CXProgram, pkg *ast.CXPackage, file ast.Sourc
 	if source == nil {
 		return nil
 	}
-	strct, err := prgrm.StructGet(name, source.Name)
+	strct, err := prgrm.StructGet(name, source.NameGid)
 	if err != nil {
 		return nil
 	}
@@ -387,11 +387,11 @@ func importScopedMaskReport(prgrm *ast.CXProgram, name stringpool.StringGid, fil
 func ImportScopedCheck(prgrm *ast.CXProgram, pkg *ast.CXPackage) {
 	for index := range prgrm.ImportScoped {
 		scoped := &prgrm.ImportScoped[index]
-		if scoped.ImportScopedPackage != pkg.Name {
+		if scoped.ImportScopedPackage != pkg.NameGid {
 			continue
 		}
 		source, err := prgrm.PackageGet(scoped.ImportScopedSource)
-		if err != nil || prgrm.CXProgramImportFailed(source.Name) {
+		if err != nil || prgrm.CXProgramImportFailed(source.NameGid) {
 			continue
 		}
 		var names []stringpool.StringGid
@@ -401,7 +401,7 @@ func ImportScopedCheck(prgrm *ast.CXProgram, pkg *ast.CXPackage) {
 		for _, listed := range scoped.ImportScopedNames {
 			if !importScopedMember(prgrm, source, listed.ImportScopedNameText) {
 				position := listed.ImportScopedNamePosition
-				prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeImportNameUnknown, position.ImportFile, position.ImportLine, position.ImportColumn, ast.CompileErrorOperands{int64(listed.ImportScopedNameText), int64(source.Name)})
+				prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeImportNameUnknown, position.ImportFile, position.ImportLine, position.ImportColumn, ast.CompileErrorOperands{int64(listed.ImportScopedNameText), int64(source.NameGid)})
 				continue
 			}
 			names = append(names, listed.ImportScopedNameText)
@@ -432,14 +432,14 @@ func importScopedCheckName(prgrm *ast.CXProgram, pkg *ast.CXPackage, index int, 
 		return
 	}
 	if _, found := pkg.Imports[name]; found {
-		imported := prgrm.ImportPositions[ast.CXProgramImportKey{ImportPackage: pkg.Name, ImportName: name}]
+		imported := prgrm.ImportPositions[ast.CXProgramImportKey{ImportPackage: pkg.NameGid, ImportName: name}]
 		importScopedMaskReport(prgrm, name, imported.ImportFile, imported.ImportLine, imported.ImportColumn, position)
 		return
 	}
 	scoped := &prgrm.ImportScoped[index]
 	for earlierIndex := range prgrm.ImportScoped[:index] {
 		earlier := &prgrm.ImportScoped[earlierIndex]
-		if earlier.ImportScopedPackage != pkg.Name || earlier.ImportScopedSource == scoped.ImportScopedSource {
+		if earlier.ImportScopedPackage != pkg.NameGid || earlier.ImportScopedSource == scoped.ImportScopedSource {
 			continue
 		}
 		if earlier.ImportScopedFileScope && scoped.ImportScopedFileScope && earlier.ImportScopedFile != scoped.ImportScopedFile {

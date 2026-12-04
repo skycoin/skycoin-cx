@@ -472,7 +472,7 @@ parameter_list:
 parameter_declaration:
                 declarator declaration_specifiers
                 {
-			$2.Name = $1.Name
+			$2.NameGid = $1.NameGid
 			$2.Package = $1.Package
 			// The errors of a parameter point at its name, see #486.
 			nameDetails := astbuild.AST.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet($1.ArgDetails)
@@ -495,7 +495,7 @@ direct_declarator:
 			}
 			_, arg := ast.ArgumentMake(astbuild.AST, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
 			arg.TypeSet(valuetypes.UNDEFINED)
-			arg.Name = astbuild.AST.CXProgramNameIntern($1)
+			arg.NameGid = astbuild.AST.CXProgramNameIntern($1)
 			astbuild.AST.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(arg.ArgDetails).FileColumn = $<column>1
 			arg.Package = astbuild.AST.CurrentPackage
 			$$ = arg

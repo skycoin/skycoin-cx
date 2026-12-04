@@ -22,6 +22,10 @@ const (
 	CXRuntimeStepLimit
 )
 
+// RuntimeErrorLineText is a line a run prints for a runtime error, the
+// error header, the name of its error code and its description.
+type RuntimeErrorLineText string
+
 const (
 	MaxInt   = int(MaxUint >> 1)
 	MaxInt32 = int(MaxUint32 >> 1)

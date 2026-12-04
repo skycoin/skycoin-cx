@@ -28,7 +28,7 @@ func ConstantsDeclare(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.C
 	constantsMark(prgrm, names)
 	if values == nil {
 		file, line, column := ast.CXArgumentDebugPosition(prgrm, names[0].ArgDetails)
-		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeMessage, file, line, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText("missing init expr for const declaration")})
+		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, file, line, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText("missing init expr for const declaration")})
 		constantsDeclareInvalid(prgrm, names, spec)
 		return
 	}
@@ -36,7 +36,7 @@ func ConstantsDeclare(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.C
 		if reason := constantValueRefusal(prgrm, value); reason != "" {
 			name := names[min(i, len(names)-1)]
 			file, line, column := ast.CXArgumentDebugPosition(prgrm, name.ArgDetails)
-			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeMessage, file, line, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText("the value of const " + prgrm.CXProgramNameText(name.Name) + " is not constant: " + reason)})
+			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, file, line, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText("the value of const " + prgrm.CXProgramNameText(name.NameGid) + " is not constant: " + reason)})
 		}
 	}
 	GlobalsDeclare(prgrm, names, spec, values, nil, true)
@@ -49,7 +49,7 @@ func constantsMark(prgrm *ast.CXProgram, names []*ast.CXArgument) {
 		return
 	}
 	for _, name := range names {
-		prgrm.CXProgramGlobalConstantAdd(ast.CXPackageIndex(pkg.Index), name.Name)
+		prgrm.CXProgramGlobalConstantAdd(ast.CXPackageIndex(pkg.Index), name.NameGid)
 	}
 }
 
@@ -86,7 +86,7 @@ func constantValueRefusal(prgrm *ast.CXProgram, value []ast.CXExpression) string
 			continue
 		}
 		if operator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(atomicOperator.Callee); operator != nil {
-			name := prgrm.CXProgramNameText(operator.Name)
+			name := prgrm.CXProgramNameText(operator.NameGid)
 			if !operator.BuiltIn() {
 				return "it calls " + name
 			}
@@ -112,7 +112,7 @@ func constantValueRefusal(prgrm *ast.CXProgram, value []ast.CXExpression) string
 // constant: a name that is no const, or a name whose address is taken.
 func constantInputRefusal(prgrm *ast.CXProgram, atomicOperator *ast.CXAtomicOperator, input ast.CXTypeSignatureIndex) string {
 	signature := prgrm.CXTypeSignatureFromArrayGet(input)
-	name := StripNameNumber(prgrm, signature.Name)
+	name := StripNameNumber(prgrm, signature.NameGid)
 	if name == 0 || TemporaryVariable(prgrm, name) {
 		return ""
 	}
@@ -126,11 +126,11 @@ func constantInputRefusal(prgrm *ast.CXProgram, atomicOperator *ast.CXAtomicOper
 // expression of the function fn assigns a const, or an input takes its
 // address. Only the initializers in the init function set a const.
 func ConstantAssignmentRefusal(prgrm *ast.CXProgram, fn *ast.CXFunction, typeSignatureIdx ast.CXTypeSignatureIndex, output bool) {
-	if fn.Name == prgrm.CxIrState.CxIrStateNameSysInit || len(prgrm.CxIrState.CxIrStateGlobalConstants) == 0 {
+	if fn.NameGid == prgrm.CxIrState.CxIrStateNameSysInit || len(prgrm.CxIrState.CxIrStateGlobalConstants) == 0 {
 		return
 	}
 	signature := prgrm.CXTypeSignatureFromArrayGet(typeSignatureIdx)
-	name := StripNameNumber(prgrm, signature.Name)
+	name := StripNameNumber(prgrm, signature.NameGid)
 	if name == 0 || TemporaryVariable(prgrm, name) || fn.LocalVariableDeclared(name) || !prgrm.CXProgramGlobalConstant(signature.Package, name) {
 		return
 	}
@@ -148,5 +148,5 @@ func ConstantAssignmentRefusal(prgrm *ast.CXProgram, fn *ast.CXFunction, typeSig
 		return
 	}
 	file, line, column := ast.CXArgumentDebugPosition(prgrm, signature.ArgDetails)
-	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeMessage, file, line, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(reason + prgrm.CXProgramNameText(name))})
+	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, file, line, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(reason + prgrm.CXProgramNameText(name))})
 }

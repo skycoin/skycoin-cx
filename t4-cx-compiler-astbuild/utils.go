@@ -28,5 +28,5 @@ func CompileErrorStatementAdd(prgrm *ast.CXProgram, reason string) {
 		prgrm.CxIrState.CompileErrorList.CompileErrorListFailed = true
 		return
 	}
-	prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeMessage, CurrentFile, LineNo, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText("cannot compile this statement: " + reason)})
+	prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeText, CurrentFile, LineNo, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText("cannot compile this statement: " + reason)})
 }

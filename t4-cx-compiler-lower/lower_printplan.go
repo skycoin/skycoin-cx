@@ -178,7 +178,7 @@ func (plan *printPlan) structNode(strct *ast.CXStruct) bool {
 	offset := valuetypes.Pointer(0)
 	for _, fieldIndex := range strct.Fields {
 		field := prgrm.CXTypeSignatureFromArrayGet(fieldIndex)
-		name := prgrm.CXProgramNameBytes(field.Name)
+		name := prgrm.CXProgramNameBytes(field.NameGid)
 		plan.word(uint32(len(name)))
 		plan.printPlanBytes = append(plan.printPlanBytes, name...)
 		plan.word(uint32(offset))

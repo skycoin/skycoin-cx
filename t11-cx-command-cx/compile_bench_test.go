@@ -29,8 +29,8 @@ func compileBenchmarkObjectCount() int {
 	program := astbuild.AST
 	return len(program.CXPackages) + program.CxIrState.CXFunctionMng.CXFunctionLen() + len(program.CXStructs) +
 		len(program.CXAtomicOps) + program.CxIrState.CXLineMng.CXLineLen() + program.CxIrState.CXArgumentMng.CXArgumentLen() +
-		program.CxIrState.CXTypeSignatureMng.CXTypeSignatureLen() + program.CxIrState.CXTypeSignature_ArrayMng.CXTypeSignature_ArrayLen() +
-		program.CxIrState.CXTypeSignature_StructMng.CXTypeSignature_StructLen()
+		program.CxIrState.CXTypeSignatureMng.CXTypeSignatureLen() + program.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayLen() +
+		program.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructLen()
 }
 
 // BenchmarkCompile measures the compiler alone, parse passes one and two

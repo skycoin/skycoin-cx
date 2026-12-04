@@ -27,7 +27,7 @@ func PackagesNameListGet(cxprogram *ast.CXProgram) (list []string) {
 			continue
 		}
 
-		list = append(list, cxprogram.CXProgramNameText(pkg.Name))
+		list = append(list, cxprogram.CXProgramNameText(pkg.NameGid))
 	}
 	return list
 }

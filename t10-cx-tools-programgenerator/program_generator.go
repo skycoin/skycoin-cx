@@ -207,7 +207,7 @@ func findArgOptions(prgrm *ast.CXProgram, fn *ast.CXFunction, argTypeToFind valu
 	for _, idx := range fn.InputsGet(prgrm) {
 		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 		// Now an arena getter, site S0037.
-		if signatureType(prgrm, idx) == argTypeToFind && prgrm.CXTypeSignatureFromArrayGet(idx).Name != stringpool.StringGidNil {
+		if signatureType(prgrm, idx) == argTypeToFind && prgrm.CXTypeSignatureFromArrayGet(idx).NameGid != stringpool.StringGidNil {
 			options = append(options, idx)
 		}
 	}
@@ -219,7 +219,7 @@ func findArgOptions(prgrm *ast.CXProgram, fn *ast.CXFunction, argTypeToFind valu
 		outputs := getAtomicOp(prgrm, expr.Index).OutputsGet(prgrm)
 		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 		// Now an arena getter, site S0038.
-		if len(outputs) > 0 && signatureType(prgrm, outputs[0]) == argTypeToFind && prgrm.CXTypeSignatureFromArrayGet(outputs[0]).Name != stringpool.StringGidNil {
+		if len(outputs) > 0 && signatureType(prgrm, outputs[0]) == argTypeToFind && prgrm.CXTypeSignatureFromArrayGet(outputs[0]).NameGid != stringpool.StringGidNil {
 			options = append(options, outputs[0])
 		}
 	}
@@ -352,6 +352,6 @@ func SampleProgramGenerate(t *testing.T, withLiteral bool) *ast.CXProgram {
 // nativeCode returns the code of the built-in name, or 0 when none is
 // linked.
 func nativeCode(name string) int {
-	entry, _ := ast.NativeNames.NativeNameIndexText(name)
+	entry, _ := ast.NativeNames.NativeNameIndexText(opcodetable.CXBuiltinName(name))
 	return entry.NativeNameEntryCode
 }

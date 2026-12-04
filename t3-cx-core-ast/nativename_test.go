@@ -4,6 +4,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 )
 
@@ -28,11 +29,11 @@ func TestNativeNameIndex(t *testing.T) {
 		t.Error("registering a name again with its code changed the generation")
 	}
 
-	var members []string
+	var members []opcodetable.CXBuiltinName
 	for _, entry := range index.NativeNameIndexPackage("os") {
 		members = append(members, entry.NativeNameEntryText)
 	}
-	if want := []string{"os.Exit", "os.Point.Scale", "os.ReadFile"}; !slices.Equal(members, want) {
+	if want := []opcodetable.CXBuiltinName{"os.Exit", "os.Point.Scale", "os.ReadFile"}; !slices.Equal(members, want) {
 		t.Errorf("package os = %q, want %q", members, want)
 	}
 	if got := index.NativeNameIndexCodeText(5); got != "os.Point.Scale" {
@@ -92,7 +93,7 @@ func TestNativeNameIndexCodeBytes(t *testing.T) {
 	for pass := 0; pass < 2; pass++ {
 		for code := 0; code <= 4; code++ {
 			name := index.NativeNameIndexCodeBytes(code)
-			if string(name) != index.NativeNameIndexCodeText(code) || cap(name) != len(name) {
+			if opcodetable.CXBuiltinName(name) != index.NativeNameIndexCodeText(code) || cap(name) != len(name) {
 				t.Errorf("pass %d, code %d: %q with cap %d, want %q with no spare capacity", pass, code, name, cap(name), index.NativeNameIndexCodeText(code))
 			}
 		}

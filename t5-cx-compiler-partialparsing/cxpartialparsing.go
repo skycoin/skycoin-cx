@@ -1554,7 +1554,7 @@ yydefault:
 			details := Program.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(yyDollar[2].argument.ArgDetails)
 			// The parameter is at its name.
 			details.FileName, details.FileLine, details.FileColumn = CurrentFile, yyDollar[1].line, yyDollar[1].column
-			yyDollar[2].argument.Name = yyDollar[1].argument.Name
+			yyDollar[2].argument.NameGid = yyDollar[1].argument.NameGid
 			yyDollar[2].argument.Package = yyDollar[1].argument.Package
 			Program.CXArgBuilderRelease(yyDollar[1].argument)
 
@@ -1569,7 +1569,7 @@ yydefault:
 			}
 			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, CurrentFile, lineNo)
 			arg.TypeSet(valuetypes.UNDEFINED)
-			arg.Name = Program.CXProgramNameIntern(yyDollar[1].tok)
+			arg.NameGid = Program.CXProgramNameIntern(yyDollar[1].tok)
 			arg.Package = Program.CurrentPackage
 			yyVAL.argument = arg
 		}

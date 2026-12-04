@@ -22,7 +22,7 @@ func TestOpcodeNamesMatchLifecycleTable(t *testing.T) {
 			continue
 		}
 		row, found := opcodetable.OpcodeLifecycleLiveByNumber(code)
-		if !found || string(row.BuiltinName) != name || nativeCode(name) != code {
+		if !found || row.BuiltinName != name || nativeCode(name) != code {
 			t.Errorf("opcode %d %q is not its live table row", code, name)
 		}
 	}
@@ -39,7 +39,7 @@ func TestOpcodeNamesMatchLifecycleTable(t *testing.T) {
 		if live, found := opcodetable.OpcodeLifecycleLiveByName(row.BuiltinName); found && live.VersionAdded > row.VersionDeprecated {
 			continue
 		}
-		if entry, found := ast.NativeNames.NativeNameIndexText(string(row.BuiltinName)); found && entry.NativeNameEntryCode >= 0 {
+		if entry, found := ast.NativeNames.NativeNameIndexText(row.BuiltinName); found && entry.NativeNameEntryCode >= 0 {
 			t.Errorf("deprecated opcode name %q is opcode %d", row.BuiltinName, entry.NativeNameEntryCode)
 		}
 	}
@@ -67,7 +67,7 @@ func TestLibraryFunctionsMatchLifecycleTable(t *testing.T) {
 	for _, row := range opcodetable.LibraryFunctionLifecycleTable {
 		key := ast.LibraryFunctionKey(row.LibraryNumber, row.Number)
 		live := row.VersionDeprecated == 0 && ast.LibraryLinked(row.LibraryNumber)
-		named := nativeCode(string(row.BuiltinName)) == key && ast.NativeNames.NativeNameIndexCodeText(key) == string(row.BuiltinName) && ast.LibraryFunctionLinked(row.LibraryNumber, row.Number)
+		named := nativeCode(row.BuiltinName) == key && ast.NativeNames.NativeNameIndexCodeText(key) == row.BuiltinName && ast.LibraryFunctionLinked(row.LibraryNumber, row.Number)
 		if live != named {
 			t.Errorf("library %d function %d %q: live and linked %v, named %v", row.LibraryNumber, row.Number, row.BuiltinName, live, named)
 		}
@@ -99,7 +99,7 @@ func TestLibraryFunctionsMatchLifecycleTable(t *testing.T) {
 			continue
 		}
 		library, function := opcodetable.LibraryFunctionKeyParts(code)
-		if row, found := opcodetable.LibraryFunctionLiveByNumber(library, function); !found || string(row.BuiltinName) != name {
+		if row, found := opcodetable.LibraryFunctionLiveByNumber(library, function); !found || row.BuiltinName != name {
 			t.Errorf("key %d %q is not a live library function", code, name)
 		}
 	}
@@ -124,7 +124,7 @@ func TestOpcodeNativesAndDispatch(t *testing.T) {
 		}
 	}
 	compile := ast.NativeFunctionOf(prgrm, nativeCode("regexp.Compile"))
-	if opcodetable.OpcodeLinked(nativeCode("regexp.Compile")) && (compile.Outputs[0].Type != valuetypes.STRUCT || prgrm.CXProgramNameText(compile.Outputs[0].Name) != "r") {
+	if opcodetable.OpcodeLinked(nativeCode("regexp.Compile")) && (compile.Outputs[0].Type != valuetypes.STRUCT || prgrm.CXProgramNameText(compile.Outputs[0].NameGid) != "r") {
 		t.Errorf("regexp.Compile returns %+v", compile.Outputs[0])
 	}
 	for _, code := range []int{0, opcodetable.OpJmpEq, opcodetable.OpAdd, opcodetable.OpLibraryCall, 4096} {
@@ -138,7 +138,7 @@ func TestOpcodeNativesAndDispatch(t *testing.T) {
 }
 
 // nativeCode returns the code of the linked built-in name, or 0.
-func nativeCode(name string) int {
+func nativeCode(name opcodetable.CXBuiltinName) int {
 	entry, _ := ast.NativeNames.NativeNameIndexText(name)
 	return entry.NativeNameEntryCode
 }

@@ -173,7 +173,7 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 					outTypeSigIdx = ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, out)
 				} else if outTypeSig.Type == ast.TypeAtomic || outTypeSig.Type == ast.TypePointerAtomic {
 					_, newTypeSig := prgrm.CXTypeSignatureCopyAlloc(outTypeSig)
-					newTypeSig.Name = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
+					newTypeSig.NameGid = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
 					newTypeSig.Package = ast.CXPackageIndex(pkg.Index)
 					outTypeSigIdx = newTypeSig.Index
 				} else if outTypeSig.Type == ast.TypeSliceAtomic {
@@ -398,7 +398,7 @@ func PrimaryStructLiteral(prgrm *ast.CXProgram, structName string, line int, col
 		structNameGid := prgrm.CXProgramNameIntern(structName)
 		if source := importScopedSource(prgrm, pkg, CurrentFile, structNameGid); source != nil {
 			if _, found := source.Structs[structNameGid]; found {
-				return PrimaryStructLiteralExternal(prgrm, prgrm.CXProgramNameText(source.Name), structName, line, column, structFields)
+				return PrimaryStructLiteralExternal(prgrm, prgrm.CXProgramNameText(source.NameGid), structName, line, column, structFields)
 			}
 		}
 	}
@@ -425,7 +425,7 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName string, line in
 	structNameGid := prgrm.CXProgramNameIntern(structName)
 
 	if pkg, err := prgrm.CurrentPackageGet(); err == nil {
-		if strct, err := prgrm.StructGet(structNameGid, pkg.Name); err == nil {
+		if strct, err := prgrm.StructGet(structNameGid, pkg.NameGid); err == nil {
 			structResult = strct
 			for _, expr := range structFields {
 				if expr.Type == ast.CXOperationTypeLine {
@@ -452,7 +452,7 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName string, line in
 					cxAtomicOpOutputIdx := cxAtomicOpOutputTypeSig.Meta
 					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 					// Now an arena getter, site S1741.
-					name := prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).Name
+					name := prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).NameGid
 					structLiteralValueTypeSet(prgrm, strct, prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)), name)
 
 					_, field := ast.ArgumentMake(prgrm, name, CurrentFile, LineNo)
@@ -482,8 +482,8 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName string, line in
 					prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).Size = strct.StructSizeGet(prgrm)
 					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 					// Now an arena getter, site S1748.
-					prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).Name = outputName
-					cxAtomicOpOutputTypeSig.Name = outputName
+					prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).NameGid = outputName
+					cxAtomicOpOutputTypeSig.NameGid = outputName
 
 					fieldIdx := ast.CXArgumentIndex(field.Index)
 					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
@@ -505,9 +505,9 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName string, line in
 
 					newCXArg.StructType = strct
 					newCXArg.Size = strct.StructSizeGet(prgrm)
-					newCXArg.Name = outputName
+					newCXArg.NameGid = outputName
 
-					_, field := ast.ArgumentMake(prgrm, cxAtomicOpOutputTypeSig.Name, CurrentFile, LineNo)
+					_, field := ast.ArgumentMake(prgrm, cxAtomicOpOutputTypeSig.NameGid, CurrentFile, LineNo)
 					argumentDebugPositionCopy(prgrm, field.ArgDetails, cxAtomicOpOutputTypeSig.ArgDetails)
 					field.Type = valuetypes.Code(cxAtomicOpOutputTypeSig.Meta)
 					field.StructType = strct
@@ -516,7 +516,7 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName string, line in
 					newCXArg.Fields = append(newCXArg.Fields, fieldIdx)
 					newCXArgIdx := ast.CXArgumentIndex(newCXArg.Index)
 
-					cxAtomicOpOutputTypeSig.Name = outputName
+					cxAtomicOpOutputTypeSig.NameGid = outputName
 					cxAtomicOpOutputTypeSig.Type = ast.TypeCXArgumentDeprecate
 					cxAtomicOpOutputTypeSig.Meta = int(newCXArgIdx)
 				} else if cxAtomicOpOutputTypeSig.Type == ast.TypePointerAtomic {
@@ -536,9 +536,9 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName string, line in
 
 					newCXArg.StructType = strct
 					newCXArg.Size = strct.StructSizeGet(prgrm)
-					newCXArg.Name = outputName
+					newCXArg.NameGid = outputName
 
-					_, field := ast.ArgumentMake(prgrm, cxAtomicOpOutputTypeSig.Name, CurrentFile, LineNo)
+					_, field := ast.ArgumentMake(prgrm, cxAtomicOpOutputTypeSig.NameGid, CurrentFile, LineNo)
 					argumentDebugPositionCopy(prgrm, field.ArgDetails, cxAtomicOpOutputTypeSig.ArgDetails)
 					field.Type = valuetypes.Code(cxAtomicOpOutputTypeSig.Meta)
 					field.StructType = strct
@@ -547,7 +547,7 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName string, line in
 					newCXArg.Fields = append(newCXArg.Fields, fieldIdx)
 					newCXArgIdx := ast.CXArgumentIndex(newCXArg.Index)
 
-					cxAtomicOpOutputTypeSig.Name = outputName
+					cxAtomicOpOutputTypeSig.NameGid = outputName
 					cxAtomicOpOutputTypeSig.Type = ast.TypeCXArgumentDeprecate
 					cxAtomicOpOutputTypeSig.Meta = int(newCXArgIdx)
 				} else {
@@ -619,8 +619,8 @@ func primaryStructLiteralExternalWrites(prgrm *ast.CXProgram, importName string,
 						field.TypeSet(valuetypes.IDENTIFIER)
 						// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 						// Now an arena getter, site S1750.
-						field.Name = prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).Name
-						structLiteralValueTypeSet(prgrm, strct, prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)), field.Name)
+						field.NameGid = prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).NameGid
+						structLiteralValueTypeSet(prgrm, strct, prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)), field.NameGid)
 
 						expr.ExpressionType = ast.CXExpressionTypeStructLiteral
 
@@ -637,8 +637,8 @@ func primaryStructLiteralExternalWrites(prgrm *ast.CXProgram, importName string,
 						prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).Size = strct.StructSizeGet(prgrm)
 						// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 						// Now an arena getter, site S1754.
-						prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).Name = outputName
-						cxAtomicOpOutputTypeSig.Name = outputName
+						prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).NameGid = outputName
+						cxAtomicOpOutputTypeSig.NameGid = outputName
 
 						fieldIdx := ast.CXArgumentIndex(field.Index)
 						// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
@@ -763,7 +763,7 @@ func arrayLiteralExpressionOf(prgrm *ast.CXProgram, arraySizes []valuetypes.Poin
 			// hence, always an atomic type
 
 			_, indexTypeSignature := prgrm.CXTypeSignatureAlloc()
-			indexTypeSignature.Name = idxArg.Name
+			indexTypeSignature.NameGid = idxArg.NameGid
 			indexTypeSignature.Type = ast.TypeAtomic
 			indexTypeSignature.Meta = int(idxArg.Type)
 			indexTypeSignature.Offset = idxArg.Offset // important for this
@@ -892,7 +892,7 @@ func StructLiteralFields(prgrm *ast.CXProgram, structName string, line int, colu
 	details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(arg.ArgDetails)
 	details.FileLine, details.FileColumn = line, column
 	arg.TypeSet(valuetypes.IDENTIFIER)
-	arg.Name = prgrm.CXProgramNameIntern(structName)
+	arg.NameGid = prgrm.CXProgramNameIntern(structName)
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 
 	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
@@ -997,7 +997,7 @@ func structLiteralValue(prgrm *ast.CXProgram, strct *ast.CXStruct, name stringpo
 		if writes[i].Type != ast.CXOperationTypeLine && writes[i].TypeStructLiteral() {
 			sig := prgrm.CXTypeSignatureFromArrayGet(prgrm.CXAtomicOps[writes[i].Index].OutputsGet(prgrm)[0])
 			out := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(sig.Meta))
-			if out.Name == name {
+			if out.NameGid == name {
 				out.DereferenceOperations = append(out.DereferenceOperations, opcodetable.DerefField)
 			}
 		}
@@ -1013,7 +1013,7 @@ func structLiteralValue(prgrm *ast.CXProgram, strct *ast.CXStruct, name stringpo
 // structLiteralFieldRepeatedCheck reports the field write expr when an
 // earlier write of the same struct literal named its field.
 func structLiteralFieldRepeatedCheck(prgrm *ast.CXProgram, fieldNames *[]stringpool.StringGid, expr ast.CXExpression) {
-	name := prgrm.CXTypeSignatureFromArrayGet(prgrm.CXAtomicOps[expr.Index].OutputsGet(prgrm)[0]).Name
+	name := prgrm.CXTypeSignatureFromArrayGet(prgrm.CXAtomicOps[expr.Index].OutputsGet(prgrm)[0]).NameGid
 	for _, seen := range *fieldNames {
 		if seen == name {
 			prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeStructLiteralFieldRepeated, prgrm.CXTypeSignatureFromArrayGet(prgrm.CXAtomicOps[expr.Index].OutputsGet(prgrm)[0]).ArgDetails, ast.CompileErrorOperands{int64(name)})
@@ -1058,7 +1058,7 @@ func PrimaryStructLiteralExternalOf(prgrm *ast.CXProgram, pkgExprs []ast.CXExpre
 	}
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 	// Now an arena getter, site S1492.
-	importName := prgrm.CXTypeSignatureFromArrayGet(cxAtomicOp.OutputsGet(prgrm)[0]).Name
+	importName := prgrm.CXTypeSignatureFromArrayGet(cxAtomicOp.OutputsGet(prgrm)[0]).NameGid
 	return PrimaryStructLiteralExternal(prgrm, prgrm.CXProgramNameText(importName), structName, line, column, structFields)
 }
 
@@ -1094,10 +1094,10 @@ func structLiteralInvalid(prgrm *ast.CXProgram) []ast.CXExpression {
 func structLiteralMissing(prgrm *ast.CXProgram, line int, column int, err error) {
 	operands := ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(err.Error())}
 	if column == 0 {
-		prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeMessage, CurrentFile, LineNo, operands)
+		prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeText, CurrentFile, LineNo, operands)
 		return
 	}
-	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeMessage, CurrentFile, line, column, operands)
+	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, CurrentFile, line, column, operands)
 }
 
 // argumentDebugPositionCopy gives the debug record details the position of

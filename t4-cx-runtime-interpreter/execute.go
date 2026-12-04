@@ -118,7 +118,7 @@ func osArgsWrite(cxprogram *ast.CXProgram, args []string) error {
 		argsOffset := valuetypes.Pointer(0)
 		if osGlbl, err := osPkg.GlobalGet(cxprogram, cxprogram.CxIrState.CxIrStateNameOsArgs); err == nil {
 			for _, arg := range args {
-				argOffset := ast.StrAllocate(cxprogram, arg)
+				argOffset := ast.StrAllocate(cxprogram, valuetypes.StrText(arg))
 
 				var argOffsetBytes [valuetypes.PointerSize]byte
 				valuetypes.PtrWrite(argOffsetBytes[:], 0, argOffset)
@@ -142,7 +142,7 @@ func RunPrepare(cxprogram *ast.CXProgram) {
 // in progress, for at most maxOps steps when maxOps is not 0.
 func RunCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
 	if code := cxprogram.CXProgramOperationRefused(); code != 0 {
-		return errors.New(cxprogram.CXProgramOperationRefusalLine(code))
+		return errors.New(string(cxprogram.CXProgramOperationRefusalLine(code)))
 	}
 	RunPrepare(cxprogram)
 

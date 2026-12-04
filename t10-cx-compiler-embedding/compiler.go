@@ -102,7 +102,7 @@ func compilerPackagesRead(prgrm *ast.CXProgram, builtinPackages int, parse *comp
 	var functions []*ast.CXFunction
 	for index := builtinPackages; index < len(prgrm.CXPackages); index++ {
 		pkg := &prgrm.CXPackages[index]
-		read := compileropcodes.CompilerPackage{CompilerPackageName: []byte(prgrm.CXProgramNameText(pkg.Name))}
+		read := compileropcodes.CompilerPackage{CompilerPackageName: []byte(prgrm.CXProgramNameText(pkg.NameGid))}
 		functionNames := make([]string, 0, len(pkg.Functions))
 		functionsByName := map[string]*ast.CXFunction{}
 		for name, gid := range pkg.Functions {
@@ -133,7 +133,7 @@ func compilerPackagesRead(prgrm *ast.CXProgram, builtinPackages int, parse *comp
 		}
 		if pkg.Globals != nil {
 			for _, field := range pkg.Globals.Fields {
-				read.CompilerPackageGlobals = append(read.CompilerPackageGlobals, []byte(prgrm.CXProgramNameText(prgrm.CXTypeSignatureFromArrayGet(field).Name)))
+				read.CompilerPackageGlobals = append(read.CompilerPackageGlobals, []byte(prgrm.CXProgramNameText(prgrm.CXTypeSignatureFromArrayGet(field).NameGid)))
 			}
 		}
 		parse.CompilerParsePackages = append(parse.CompilerParsePackages, read)

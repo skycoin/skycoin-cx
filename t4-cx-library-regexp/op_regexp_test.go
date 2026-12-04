@@ -32,7 +32,7 @@ func newTestProgram() *ast.CXProgram {
 }
 
 func strValue(prgrm *ast.CXProgram, offset valuetypes.Pointer, s string) ast.CXValue {
-	ast.StrAllocateAt(prgrm, offset, s)
+	ast.StrAllocateAt(prgrm, offset, valuetypes.StrText(s))
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureAlloc(), phase 4 #331.
 	// Now a heap literal, site S1420.
 	return ast.CXValue{Offset: offset, TypeSignature: &ast.CXTypeSignature{Offset: offset}}

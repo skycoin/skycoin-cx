@@ -182,7 +182,7 @@ func (pass *compileTimeIfPass) errorAt(offset int, message string) {
 	pass.failed = true
 	line := 1 + strings.Count(pass.source[:offset], "\n")
 	column := offset - strings.LastIndexByte(pass.source[:offset], '\n')
-	pass.program.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeMessage, pass.file, line, column, ast.CompileErrorOperands{pass.program.CXProgramCompileErrorText(message)})
+	pass.program.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, pass.file, line, column, ast.CompileErrorOperands{pass.program.CXProgramCompileErrorText(message)})
 }
 
 // blank turns the source from byte start to end into spaces, keeping newlines.
@@ -533,11 +533,11 @@ func (reader *compileTimeIfReader) builtinRead(name string) (compileTimeIfValue,
 	}
 	switch name {
 	case "OS":
-		return text(target.CompileTargetOS, runtime.GOOS)
+		return text(string(target.CompileTargetOS), runtime.GOOS)
 	case "ARCH":
-		return text(target.CompileTargetArch, runtime.GOARCH)
+		return text(string(target.CompileTargetArch), runtime.GOARCH)
 	case "Executor":
-		return text(target.CompileTargetExecutor, "auto")
+		return text(string(target.CompileTargetExecutor), "auto")
 	case "ChainMode":
 		return compileTimeIfValue{valueKind: compileTimeIfKindBool, valueTruth: target.CompileTargetChain}, ""
 	case "Version":

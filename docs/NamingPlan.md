@@ -49,12 +49,10 @@ library function names, CX constants, serialized fields, flags and JSON.
 | Reason | Names |
 |---|---|
 | `handle` is the i32 handle of the file, net, cipher and cxfx libraries | 58 |
-| The object model manager, docs/ObjectModel.md, and the `manager` receivers that match the generated `_mng.go` files | 18 |
 | The data segment that `mem("data")` selects, beside the stack and the heap | 12 |
 | GL, AL and gltext wrappers named after the library function they wrap, and the `cxgl` GL constants spelled as in GL | 21 |
 | The sys/process library, and `NetTriggerData` for the CX constant `net.TriggerData` | 4 |
 | `CONST_<library>_<NAME>`, the index of a CX constant, spelled as the constant | 252 |
-| `CXTypeSignature_Array` and `CXTypeSignature_Struct`, object model types whose name the generator derives the manager names from | 4 |
 | `x` and `y` coordinates and the `R`, `G`, `B` and `E` channels of RGBE | 6 |
 
 ## Pull requests

@@ -114,13 +114,13 @@ func IterationExpressions(prgrm *ast.CXProgram,
 			typeSigIdx = ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, predicate)
 		} else if lastCondExpressionOperatorOutputTypeSig.Type == ast.TypeAtomic {
 			_, newTypeSig := prgrm.CXTypeSignatureCopyAlloc(lastCondExpressionOperatorOutputTypeSig)
-			newTypeSig.Name = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
+			newTypeSig.NameGid = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
 			newTypeSig.Package = ast.CXPackageIndex(pkg.Index)
 			newTypeSig.Offset = valuetypes.Pointer(0)
 			typeSigIdx = newTypeSig.Index
 		} else if lastCondExpressionOperatorOutputTypeSig.Type == ast.TypePointerAtomic {
 			_, newTypeSig := prgrm.CXTypeSignatureCopyAlloc(lastCondExpressionOperatorOutputTypeSig)
-			newTypeSig.Name = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
+			newTypeSig.NameGid = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
 			newTypeSig.Package = ast.CXPackageIndex(pkg.Index)
 			newTypeSig.Offset = valuetypes.Pointer(0)
 			typeSigIdx = newTypeSig.Index
@@ -520,7 +520,7 @@ func OperatorExpression(prgrm *ast.CXProgram, leftExprs []ast.CXExpression, righ
 		prgrm.CXAtomicOps[expressionIdx].InputAdd(prgrm, typeSigIdx)
 
 		// The placeholder of f()[i] has no operator and is dropped like a variable.
-		if lastLeftExpressionOperator != nil && TemporaryVariable(prgrm, lastLeftExpressionOutputTypeSig.Name) {
+		if lastLeftExpressionOperator != nil && TemporaryVariable(prgrm, lastLeftExpressionOutputTypeSig.NameGid) {
 			out = append(out, leftExprs...)
 		} else {
 			out = append(out, leftExprs[:len(leftExprs)-1]...)
@@ -559,7 +559,7 @@ func OperatorExpression(prgrm *ast.CXProgram, leftExprs []ast.CXExpression, righ
 		// then it's a function call or an array access
 		prgrm.CXAtomicOps[expressionIdx].InputAdd(prgrm, typeSigIdx)
 
-		if lastRightExpressionOperator != nil && TemporaryVariable(prgrm, lastRightExpressionOutputTypeSig.Name) {
+		if lastRightExpressionOperator != nil && TemporaryVariable(prgrm, lastRightExpressionOutputTypeSig.NameGid) {
 			out = append(out, rightExprs...)
 		} else {
 			out = append(out, rightExprs[:len(rightExprs)-1]...)
@@ -609,7 +609,7 @@ func operandResultOutputAdd(prgrm *ast.CXProgram, pkg *ast.CXPackage, exprs []as
 		argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
 		_, typeSig := prgrm.CXTypeSignatureAlloc()
 		typeSig.ArgDetails = argDetailsGid
-		typeSig.Name = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
+		typeSig.NameGid = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
 		typeSig.Package = resultTypeSig.Package
 		typeSig.Type = ast.TypeAtomic
 		typeSig.Meta = resultTypeSig.Meta
@@ -624,7 +624,7 @@ func operandResultOutputAdd(prgrm *ast.CXProgram, pkg *ast.CXPackage, exprs []as
 		argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
 		_, typeSig := prgrm.CXTypeSignatureAlloc()
 		typeSig.ArgDetails = argDetailsGid
-		typeSig.Name = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
+		typeSig.NameGid = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
 		typeSig.Package = resultTypeSig.Package
 		typeSig.Type = ast.TypePointerAtomic
 		typeSig.Meta = resultTypeSig.Meta
@@ -707,7 +707,7 @@ func shortCircuitOperandSame(prgrm *ast.CXProgram, jmpSig ast.CXTypeSignatureInd
 		return true
 	}
 	jmp, left := prgrm.CXTypeSignatureFromArrayGet(jmpSig), prgrm.CXTypeSignatureFromArrayGet(boolSig)
-	if StripNameNumber(prgrm, jmp.Name) != StripNameNumber(prgrm, left.Name) {
+	if StripNameNumber(prgrm, jmp.NameGid) != StripNameNumber(prgrm, left.NameGid) {
 		return false
 	}
 	jmpFile, jmpLine, jmpColumn := ast.CXArgumentDebugPosition(prgrm, jmp.ArgDetails)
@@ -1022,7 +1022,7 @@ func AssociateReturnExpressions(prgrm *ast.CXProgram, idx int, retExprs []ast.CX
 		// Now an arena getter, site S0701.
 		outParam = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(fnOutputTypeSig.Meta))
 
-		_, out := ast.ArgumentMake(prgrm, outParam.Name, CurrentFile, LineNo)
+		_, out := ast.ArgumentMake(prgrm, outParam.NameGid, CurrentFile, LineNo)
 		out.TypeSet(outParam.Type)
 		out.StructType = outParam.StructType
 		out.PreviouslyDeclared = true
@@ -1047,7 +1047,7 @@ func AssociateReturnExpressions(prgrm *ast.CXProgram, idx int, retExprs []ast.CX
 		argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
 		_, newCXTypeSig := prgrm.CXTypeSignatureAlloc()
 		newCXTypeSig.ArgDetails = argDetailsGid
-		newCXTypeSig.Name = fnOutputTypeSig.Name
+		newCXTypeSig.NameGid = fnOutputTypeSig.NameGid
 		newCXTypeSig.Package = fnOutputTypeSig.Package
 		newCXTypeSig.Type = ast.TypeAtomic
 		newCXTypeSig.Meta = int(fnOutputTypeSig.Type)
@@ -1061,7 +1061,7 @@ func AssociateReturnExpressions(prgrm *ast.CXProgram, idx int, retExprs []ast.CX
 		argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
 		_, newCXTypeSig := prgrm.CXTypeSignatureAlloc()
 		newCXTypeSig.ArgDetails = argDetailsGid
-		newCXTypeSig.Name = fnOutputTypeSig.Name
+		newCXTypeSig.NameGid = fnOutputTypeSig.NameGid
 		newCXTypeSig.Package = fnOutputTypeSig.Package
 		newCXTypeSig.Type = ast.TypePointerAtomic
 		newCXTypeSig.Meta = int(fnOutputTypeSig.Type)
@@ -1075,7 +1075,7 @@ func AssociateReturnExpressions(prgrm *ast.CXProgram, idx int, retExprs []ast.CX
 		argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
 		_, newCXTypeSig := prgrm.CXTypeSignatureAlloc()
 		newCXTypeSig.ArgDetails = argDetailsGid
-		newCXTypeSig.Name = fnOutputTypeSig.Name
+		newCXTypeSig.NameGid = fnOutputTypeSig.NameGid
 		newCXTypeSig.Package = fnOutputTypeSig.Package
 		newCXTypeSig.Type = ast.TypeSliceAtomic
 		newCXTypeSig.Meta = fnOutputTypeSig.Meta
@@ -1181,7 +1181,7 @@ func ReturnExpressionsJmpAdd(prgrm *ast.CXProgram, exprs ReturnExpressions) []as
 	retExprs := exprs.Expressions
 	fnOutputs := fn.OutputsGet(prgrm)
 	if len(fnOutputs) != exprs.Size && exprs.Expressions != nil {
-		operands := ast.CompileErrorOperands{int64(fn.Name), int64(len(fnOutputs)), int64(exprs.Size)}
+		operands := ast.CompileErrorOperands{int64(fn.NameGid), int64(len(fnOutputs)), int64(exprs.Size)}
 		if exprs.Column > 0 {
 			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeFunctionReturnCount, CurrentFile, exprs.Line, exprs.Column, operands)
 		} else {

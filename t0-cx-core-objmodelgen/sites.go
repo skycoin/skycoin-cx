@@ -41,7 +41,7 @@ const (
 // objmodelgenSiteSteps are the steps of the Phases 4 and 5 table of
 // docs/ObjectModel.md, contained objects first.
 var objmodelgenSiteSteps = [][]objmodelgenObjectTypeName{
-	{"CXArgumentDebug", "CXLine", "CXTypeSignature_Array", "CXTypeSignature_Struct"},
+	{"CXArgumentDebug", "CXLine", "CXTypeSignatureArray", "CXTypeSignatureStruct"},
 	{"CXArgument", "CXTypeSignature"},
 	{"CXStruct"},
 	{"CXAtomicOperator", "CXExpression"},

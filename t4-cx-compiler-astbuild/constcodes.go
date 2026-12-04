@@ -2,6 +2,7 @@ package astbuild
 
 import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
@@ -37,7 +38,7 @@ func ConstantsInit() {
 
 // ConstCodeAdd ...
 func ConstCodeAdd(code int, name string, typeCode valuetypes.Code, value []byte) {
-	ConstNames.NativeNameIndexAdd(code, name)
+	ConstNames.NativeNameIndexAdd(code, opcodetable.CXBuiltinName(name))
 	Constants[code] = CXConstant{Type: typeCode, Value: value}
 }
 

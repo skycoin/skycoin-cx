@@ -160,13 +160,13 @@ func LiteralSliceNest(prgrm *ast.CXProgram, exprs []ast.CXExpression) []ast.CXEx
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S1489.
 			expressionOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionOutputTypeSig.Meta))
-			if expressionOutputArg.Name == lastExpressionInputTypeSig.Name {
+			if expressionOutputArg.NameGid == lastExpressionInputTypeSig.NameGid {
 				expressionOutputArg.Lengths = append(expressionOutputArg.Lengths, 0)
 				expressionOutputArg.DeclarationSpecifiers = append(expressionOutputArg.DeclarationSpecifiers, opcodetable.DeclarationSlice)
 			}
 		case ast.TypeSliceAtomic, ast.TypePointerSliceAtomic:
-			if expressionOutputTypeSig.Name == lastExpressionInputTypeSig.Name {
-				// OBJMODEL: state.CXTypeSignature_ArrayMng.CXTypeSignature_ArrayGet(gid), phase 5 #317.
+			if expressionOutputTypeSig.NameGid == lastExpressionInputTypeSig.NameGid {
+				// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
 				// Now an arena getter, sites S1490 S1491.
 				sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(expressionOutputTypeSig.Meta)
 				sliceDetails.Lengths = append(sliceDetails.Lengths, 0)
@@ -269,12 +269,12 @@ func literalCompoundElided(prgrm *ast.CXProgram, typ *ast.CXArgument, elem Liter
 		}
 	case last == opcodetable.DeclarationPointer && len(specs) == 2 && specs[0] == opcodetable.DeclarationStruct && literalStructLocal(prgrm, typ.StructType):
 		if !elem.Keyed {
-			prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeStructLiteralFieldNames, CurrentFile, elem.Line, ast.CompileErrorOperands{int64(typ.StructType.Name)})
+			prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeStructLiteralFieldNames, CurrentFile, elem.Line, ast.CompileErrorOperands{int64(typ.StructType.NameGid)})
 			return nil
 		}
-		return UnaryExpression(prgrm, "&", PrimaryStructLiteral(prgrm, prgrm.CXProgramNameText(typ.StructType.Name), elem.Line, 0, elem.Fields))
+		return UnaryExpression(prgrm, "&", PrimaryStructLiteral(prgrm, prgrm.CXProgramNameText(typ.StructType.NameGid), elem.Line, 0, elem.Fields))
 	}
-	prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeLiteralElementType, CurrentFile, elem.Line, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(ast.FormattedTypeGet(prgrm, prgrm.CXTypeSignatureFromArrayGet(ast.CXTypeSignatureOfCXArgAlloc(prgrm, typ))))})
+	prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeLiteralElementType, CurrentFile, elem.Line, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(string(ast.FormattedTypeGet(prgrm, prgrm.CXTypeSignatureFromArrayGet(ast.CXTypeSignatureOfCXArgAlloc(prgrm, typ)))))})
 	return nil
 }
 
@@ -294,7 +294,7 @@ func literalTypeSimple(prgrm *ast.CXProgram, typ *ast.CXArgument) (LiteralType, 
 			return LiteralType{}, false
 		}
 		result.TypeCode = 0
-		result.StructName = prgrm.CXProgramNameText(typ.StructType.Name)
+		result.StructName = prgrm.CXProgramNameText(typ.StructType.NameGid)
 	default:
 		return LiteralType{}, false
 	}

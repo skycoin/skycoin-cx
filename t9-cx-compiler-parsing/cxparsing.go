@@ -38,7 +38,7 @@ func SourceStringsParseQuiet(sourceCodeStrings []string, fileNames []string) err
 // an imported package leaves to the program that imports it.
 func parseSourceStrings(sourceCodeStrings []string, fileNames []string) error {
 	partialparsing.Program = astbuild.AST
-	astbuild.AST.CxIrState.CxIrStateManagerGrowBoundary()
+	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
 	sourceCodeStrings, fileNames = sourcesWithPackageClause(astbuild.AST, sourceCodeStrings, fileNames)
 	// A compile-time #if keeps one branch before anything reads the source.
 	sourceCodeStrings, resolved := compileTimeIfExpand(astbuild.AST, sourceCodeStrings, fileNames)
@@ -67,7 +67,7 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []string) error {
 	}
 
 	astbuild.AST = partialparsing.Program
-	astbuild.AST.CxIrState.CxIrStateManagerGrowBoundary()
+	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
 
 	// A syntax error leaves the declarations incomplete. After other errors the
 	// bodies are compiled too, and report each error pass one found once.
@@ -109,7 +109,7 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []string) error {
 	*/
 
 	for i, source := range sourceCodeStrings {
-		astbuild.AST.CxIrState.CxIrStateManagerGrowBoundary()
+		astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
 
 		/*
 			Because of an unknown reason, sometimes some CX programs
@@ -140,7 +140,7 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []string) error {
 
 	profiling.ProfileStop("4. passtwo")
 	astbuild.AffordanceLiteralsResolve(astbuild.AST)
-	astbuild.AST.CxIrState.CxIrStateManagerGrowBoundary()
+	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
 
 	if astbuild.AST.CxIrState.CompileErrorList.CompileErrorListFailed || parseErrors > 0 {
 		return ErrCompilation

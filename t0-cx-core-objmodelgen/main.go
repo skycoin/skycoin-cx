@@ -75,8 +75,8 @@ var objmodelgenObjects = []objmodelgenObject{
 	{"CXArgument", "OBJ.PassBy = VALUE", "OBJ.PassBy"},
 	{"CXArgumentDebug", "OBJ.FileLine = VALUE", "OBJ.FileLine"},
 	{"CXTypeSignature", "OBJ.PassBy = VALUE", "OBJ.PassBy"},
-	{"CXTypeSignature_Array", "OBJ.Meta = VALUE", "OBJ.Meta"},
-	{"CXTypeSignature_Struct", "OBJ.Fields = make([]CXArgumentIndex, VALUE)", "len(OBJ.Fields)"},
+	{"CXTypeSignatureArray", "OBJ.Meta = VALUE", "OBJ.Meta"},
+	{"CXTypeSignatureStruct", "OBJ.Fields = make([]CXArgumentIndex, VALUE)", "len(OBJ.Fields)"},
 	{"CXCall", "OBJ.ExpressionIndex = VALUE", "OBJ.ExpressionIndex"},
 }
 

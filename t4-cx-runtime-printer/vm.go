@@ -12,7 +12,7 @@ import (
 
 // VmStopMessage is what vm prints after the error string for stop.
 func VmStopMessage(stop vm.Stop) string {
-	return vm.StopMessages[stop]
+	return string(vm.StopDescriptions[stop])
 }
 
 // printerVmStopLine returns the file and line of the instruction machine
@@ -30,7 +30,7 @@ func printerVmStopLine(machine *vm.Machine) (string, int) {
 // does.
 func VmTestFailurePrint(machine *vm.Machine) {
 	fileName, lineNumber := printerVmStopLine(machine)
-	message := machine.TestMessage()
+	message := machine.TestDescriptionBytes()
 	if len(message) > 0 {
 		fmt.Printf("%s: %d: result was not equal to the expected value; %s\n", fileName, lineNumber, message)
 	} else {
@@ -45,9 +45,9 @@ func VmErrorPrint(prgrm *ast.CXProgram, machine *vm.Machine, stop vm.Stop) {
 	image := machine.MachineImage
 	fileName, lineNumber := printerVmStopLine(machine)
 	code := int(vm.StopExitCodes[stop])
-	message := vm.StopMessages[stop]
+	message := vm.StopDescriptions[stop]
 	if stop == vm.StopHeapExhausted {
-		message = ast.RuntimeOutOfMemory{RuntimeOutOfMemoryRequest: machine.MachineHeapRequest, RuntimeOutOfMemoryTaken: machine.MachineHeapPointer, RuntimeOutOfMemoryCap: valuetypes.Pointer(image.ImageHeapSize)}.Error()
+		message = vm.StopDescriptionText(ast.RuntimeOutOfMemory{RuntimeOutOfMemoryRequest: machine.MachineHeapRequest, RuntimeOutOfMemoryTaken: machine.MachineHeapPointer, RuntimeOutOfMemoryCap: valuetypes.Pointer(image.ImageHeapSize)}.Error())
 	}
 	fmt.Printf("%s, %s, %v", ErrorHeader(fileName, lineNumber), ast.ErrorString(code), message)
 

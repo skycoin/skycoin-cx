@@ -162,7 +162,7 @@ func TestTypeChecker_ParseDeclarationSpecifier(t *testing.T) {
 			var gotDeclarationSpecifier *ast.CXArgument
 			gotDeclarationSpecifier, gotErr := typechecker.DeclarationSpecifierParse(astbuild.AST, []byte(tc.testString), astbuild.AST.CXProgramSourceFileIntern(tc.fileName), tc.lineno, gotDeclarationSpecifier)
 			gotTypeSignature := ast.CXTypeSignatureRepresentationOfCXArgGet(astbuild.AST, gotDeclarationSpecifier)
-			gotDeclarationSpecifierFormattedString := ast.FormattedTypeGet(astbuild.AST, gotTypeSignature)
+			gotDeclarationSpecifierFormattedString := string(ast.FormattedTypeGet(astbuild.AST, gotTypeSignature))
 
 			if gotDeclarationSpecifierFormattedString != tc.wantDeclarationSpecifierFormattedString {
 				t.Errorf("want %s, got %s", tc.wantDeclarationSpecifierFormattedString, gotDeclarationSpecifierFormattedString)
@@ -292,7 +292,7 @@ func TestTypeChecker_ParseParameterDeclaration(t *testing.T) {
 			gotParameterDeclarationFormattedName := ast.FormattedNameGet(astbuild.AST, gotParameterDeclaration, false, pkg)
 			gotTypeSignature := ast.CXTypeSignatureRepresentationOfCXArgGet(astbuild.AST, gotParameterDeclaration)
 			gotParameterDeclarationFormattedType := ast.FormattedTypeGet(astbuild.AST, gotTypeSignature)
-			gotParameterDeclarationFormattedString := gotParameterDeclarationFormattedName + " " + gotParameterDeclarationFormattedType
+			gotParameterDeclarationFormattedString := string(gotParameterDeclarationFormattedName) + " " + string(gotParameterDeclarationFormattedType)
 
 			if gotParameterDeclarationFormattedString != tc.wantParameterDeclarationFormattedString {
 				t.Errorf("want %s, got %s", tc.wantParameterDeclarationFormattedString, gotParameterDeclarationFormattedString)
@@ -374,7 +374,7 @@ func TestTypeChecker_ParseImports(t *testing.T) {
 						panic(err)
 					}
 
-					if syspackages.PackageDefault(syspackages.PackageName(astbuild.AST.CXProgramNameText(pkg.Name))) {
+					if syspackages.PackageDefault(syspackages.PackageName(astbuild.AST.CXProgramNameText(pkg.NameGid))) {
 						continue
 					}
 
@@ -386,7 +386,7 @@ func TestTypeChecker_ParseImports(t *testing.T) {
 							panic(err)
 						}
 
-						gotImport = astbuild.AST.CXProgramNameText(impPkg.Name)
+						gotImport = astbuild.AST.CXProgramNameText(impPkg.NameGid)
 
 						if gotImport == wantImport {
 							match = true
@@ -577,9 +577,9 @@ func TestTypeChecker_ParseGlobals(t *testing.T) {
 					// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 					// Now an arena getter, site S1544.
 					gotGlobal := program.CXTypeSignatureFromArrayGet(globalIdx)
-					if program.CXProgramNameText(gotGlobal.Name) == wantGlobal.Name {
+					if program.CXProgramNameText(gotGlobal.NameGid) == wantGlobal.Name {
 						gotIndex = i
-						gotGlobalType = ast.FormattedTypeGet(astbuild.AST, gotGlobal)
+						gotGlobalType = string(ast.FormattedTypeGet(astbuild.AST, gotGlobal))
 						break
 					}
 				}
@@ -734,22 +734,22 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 					// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
 					// Now an arena getter, site S1548.
 					pkg, err := program.PackageFromArrayGet(pkgIdx)
-					gotPkgName := pkg.Name
+					gotPkgName := pkg.NameGid
 
 					if err != nil {
 						t.Log(err)
 					}
 
-					if syspackages.PackageDefault(syspackages.PackageName(astbuild.AST.CXProgramNameText(pkg.Name))) {
+					if syspackages.PackageDefault(syspackages.PackageName(astbuild.AST.CXProgramNameText(pkg.NameGid))) {
 						continue
 					}
 
 					for _, structIdx := range pkg.Structs {
 						gotStruct = program.CXStructs[structIdx]
 
-						if astbuild.AST.CXProgramNameText(gotStruct.Name) == wantStruct.Name &&
+						if astbuild.AST.CXProgramNameText(gotStruct.NameGid) == wantStruct.Name &&
 							astbuild.AST.CXProgramNameText(gotPkgName) == wantStruct.Package {
-							ast3 += fmt.Sprintf("want %s %d. %s, got %s %d. %s\n", wantStruct.Package, wantStruct.Index, wantStruct.Name, astbuild.AST.CXProgramNameText(gotPkgName), gotStruct.Index-firstStruct, astbuild.AST.CXProgramNameText(gotStruct.Name))
+							ast3 += fmt.Sprintf("want %s %d. %s, got %s %d. %s\n", wantStruct.Package, wantStruct.Index, wantStruct.Name, astbuild.AST.CXProgramNameText(gotPkgName), gotStruct.Index-firstStruct, astbuild.AST.CXProgramNameText(gotStruct.NameGid))
 
 							if gotStruct.Index-firstStruct != wantStruct.Index || len(gotStruct.Fields) != len(wantStruct.Fields) {
 								ast3 += fmt.Sprintf("want %d fields, got %d fields", len(wantStruct.Fields), len(gotStruct.Fields))
@@ -766,11 +766,11 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 									var gotFieldType string
 									var gotFieldIndex int
 
-									if program.CXProgramNameText(gotField.Name) == wantField.Name {
+									if program.CXProgramNameText(gotField.NameGid) == wantField.Name {
 
-										gotFieldType = ast.FormattedTypeGet(astbuild.AST, gotField)
+										gotFieldType = string(ast.FormattedTypeGet(astbuild.AST, gotField))
 
-										ast3 += fmt.Sprintf("want field %d. %s %s, got %d. %s %s\n", wantField.Index, wantField.Name, wantField.Type, gotFieldIndex, program.CXProgramNameText(gotField.Name), gotFieldType)
+										ast3 += fmt.Sprintf("want field %d. %s %s, got %d. %s %s\n", wantField.Index, wantField.Name, wantField.Type, gotFieldIndex, program.CXProgramNameText(gotField.NameGid), gotFieldType)
 
 										if gotFieldIndex == wantField.Index &&
 											gotFieldType == wantField.Type {
@@ -927,7 +927,7 @@ func TestTypeChecker_ParseFuncHeaders(t *testing.T) {
 
 					for _, gotFuncIdx := range pkg.Functions {
 						gotFunc = program.CxIrState.CXFunctionMng.CXFunctionGet(gotFuncIdx)
-						gotFuncName = astbuild.AST.CXProgramNameText(gotFunc.Name)
+						gotFuncName = astbuild.AST.CXProgramNameText(gotFunc.NameGid)
 
 						var inps bytes.Buffer
 						var outs bytes.Buffer
@@ -940,7 +940,7 @@ func TestTypeChecker_ParseFuncHeaders(t *testing.T) {
 
 						if gotFuncName == wantFuncName &&
 							gotFunc.Index == wantFunc.Index &&
-							astbuild.AST.CXProgramNameText(pkg.Name) == wantFunc.Package {
+							astbuild.AST.CXProgramNameText(pkg.NameGid) == wantFunc.Package {
 							if gotFuncInputs == wantFuncInputs && gotFuncOutputs == wantFuncOutputs {
 								match = true
 							}
@@ -1242,7 +1242,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 					t.Fatal(err)
 				}
 
-				if syspackages.PackageDefault(syspackages.PackageName(astbuild.AST.CXProgramNameText(gotPkg.Name))) {
+				if syspackages.PackageDefault(syspackages.PackageName(astbuild.AST.CXProgramNameText(gotPkg.NameGid))) {
 					continue
 				}
 
@@ -1255,11 +1255,11 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 						// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 						// Now an arena getter, site S1554.
 						gotGlobal := program.CXTypeSignatureFromArrayGet(globalIdx)
-						gotGlobalName = program.CXProgramNameText(gotGlobal.Name)
+						gotGlobalName = program.CXProgramNameText(gotGlobal.NameGid)
 
 						if gotGlobalName == wantGlobal.Name {
 
-							gotGlobalType = ast.FormattedTypeGet(program, gotGlobal)
+							gotGlobalType = string(ast.FormattedTypeGet(program, gotGlobal))
 
 							if gotGlobalType == wantGlobal.Type {
 								match = true
@@ -1271,7 +1271,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 					}
 
 					if !match {
-						t.Errorf("want global %s %s %s, got %s %s %s", wantPkg.Name, wantGlobal.Name, wantGlobal.Type, astbuild.AST.CXProgramNameText(gotPkg.Name), gotGlobalName, gotGlobalType)
+						t.Errorf("want global %s %s %s, got %s %s %s", wantPkg.Name, wantGlobal.Name, wantGlobal.Type, astbuild.AST.CXProgramNameText(gotPkg.NameGid), gotGlobalName, gotGlobalType)
 					}
 				}
 
@@ -1285,7 +1285,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 					for _, structIdx := range gotPkg.Structs {
 						gotStruct = program.CXStructs[structIdx]
 
-						if astbuild.AST.CXProgramNameText(gotStruct.Name) == wantStruct.Name {
+						if astbuild.AST.CXProgramNameText(gotStruct.NameGid) == wantStruct.Name {
 
 							var fieldMatch int
 							for _, wantField := range wantStruct.Fields {
@@ -1297,9 +1297,9 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 									gotField := program.CXTypeSignatureFromArrayGet(gotFieldIdx)
 									var gotFieldType string
 
-									gotFieldType = ast.FormattedTypeGet(program, gotField)
+									gotFieldType = string(ast.FormattedTypeGet(program, gotField))
 
-									if program.CXProgramNameText(gotField.Name) == wantField.Name {
+									if program.CXProgramNameText(gotField.NameGid) == wantField.Name {
 
 										if gotFieldType == wantField.Type {
 											fieldMatch++
@@ -1307,7 +1307,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 										}
 									}
 
-									fields += fmt.Sprintf("want field %s %s, got %s %s\n", wantField.Name, wantField.Type, program.CXProgramNameText(gotField.Name), gotFieldType)
+									fields += fmt.Sprintf("want field %s %s, got %s %s\n", wantField.Name, wantField.Type, program.CXProgramNameText(gotField.NameGid), gotFieldType)
 
 								}
 
@@ -1322,7 +1322,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 
 					}
 					if !match {
-						t.Errorf("want %s %s, got %s %s\n%s", wantPkg.Name, wantStruct.Name, astbuild.AST.CXProgramNameText(gotPkg.Name), astbuild.AST.CXProgramNameText(gotStruct.Name), fields)
+						t.Errorf("want %s %s, got %s %s\n%s", wantPkg.Name, wantStruct.Name, astbuild.AST.CXProgramNameText(gotPkg.NameGid), astbuild.AST.CXProgramNameText(gotStruct.NameGid), fields)
 					}
 
 				}
@@ -1341,7 +1341,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 					var gotFuncOutputs string
 					for _, gotFuncIdx := range gotPkg.Functions {
 						gotFunc := program.CxIrState.CXFunctionMng.CXFunctionGet(gotFuncIdx)
-						gotFuncName = astbuild.AST.CXProgramNameText(gotFunc.Name)
+						gotFuncName = astbuild.AST.CXProgramNameText(gotFunc.NameGid)
 
 						var inps bytes.Buffer
 						var outs bytes.Buffer
@@ -1392,16 +1392,16 @@ func getFormattedParam(prgrm *ast.CXProgram, paramTypeSigIdxs []ast.CXTypeSignat
 
 			buf.WriteString(fmt.Sprintf("%s %s", ast.FormattedNameGet(prgrm, param, externalPkg, pkg), ast.FormattedTypeGet(prgrm, paramTypeSig)))
 		} else {
-			name := prgrm.CXProgramNameText(paramTypeSig.Name)
+			name := prgrm.CXProgramNameText(paramTypeSig.NameGid)
 
 			// If it's a literal, just override the name with LiteralPlaceholder.
-			if paramTypeSig.Name == stringpool.StringGidNil {
+			if paramTypeSig.NameGid == stringpool.StringGidNil {
 				name = opcodetable.LiteralPlaceholder
 			}
 
 			// TODO: Check if external pkg and pkg name shown are correct
 			if externalPkg {
-				name = fmt.Sprintf("%s.%s", prgrm.CXProgramNameText(pkg.Name), name)
+				name = fmt.Sprintf("%s.%s", prgrm.CXProgramNameText(pkg.NameGid), name)
 			}
 
 			buf.WriteString(fmt.Sprintf("%s %s", name, ast.FormattedTypeGet(prgrm, paramTypeSig)))

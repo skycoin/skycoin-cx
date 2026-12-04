@@ -4,11 +4,12 @@ import (
 	"testing"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 )
 
 func TestConstantsHaveTheirOwnCodes(t *testing.T) {
 	ConstantsInit()
-	names := map[int]string{}
+	names := map[int]opcodetable.CXBuiltinName{}
 	for _, entry := range ConstNames.NativeNameIndexAll() {
 		name, code := entry.NativeNameEntryText, entry.NativeNameEntryCode
 		if other, ok := names[code]; ok {
@@ -16,7 +17,7 @@ func TestConstantsHaveTheirOwnCodes(t *testing.T) {
 		}
 		names[code] = name
 	}
-	want := map[string]int32{
+	want := map[opcodetable.CXBuiltinName]int32{
 		"cx.SUCCESS":                  valuetypes.CXSuccess,
 		"cx.ASSERT":                   valuetypes.CXAssert,
 		"cx.RUNTIME_INVALID_ARGUMENT": valuetypes.CXRuntimeInvalidArgument,

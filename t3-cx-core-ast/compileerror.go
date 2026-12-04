@@ -14,9 +14,9 @@ type CompileErrorCode int32
 
 const (
 	CompileErrorCodeNil CompileErrorCode = 7000 + iota
-	// CompileErrorCodeMessage prints its operand, the text of a Go error
+	// CompileErrorCodeText prints its operand, the text of a Go error
 	// or a lexer message, which has no code of its own.
-	CompileErrorCodeMessage
+	CompileErrorCodeText
 	CompileErrorCodeAssignOutputlessOperator
 	CompileErrorCodeAssignSymbolType
 	CompileErrorCodeAssignValueType
@@ -296,15 +296,15 @@ func (prgrm *CXProgram) CXProgramCompileErrorAddDebug(code CompileErrorCode, det
 }
 
 // CXProgramImportFailedAdd records that the import of the package name failed.
-func (prgrm *CXProgram) CXProgramImportFailedAdd(name stringpool.StringGid) {
+func (prgrm *CXProgram) CXProgramImportFailedAdd(packageName stringpool.StringGid) {
 	list := &prgrm.CxIrState.CompileErrorList
-	list.CompileErrorListImportsFailed = append(list.CompileErrorListImportsFailed, name)
+	list.CompileErrorListImportsFailed = append(list.CompileErrorListImportsFailed, packageName)
 }
 
 // CXProgramImportFailed reports whether the import of the package name failed.
-func (prgrm *CXProgram) CXProgramImportFailed(name stringpool.StringGid) bool {
+func (prgrm *CXProgram) CXProgramImportFailed(packageName stringpool.StringGid) bool {
 	for _, failed := range prgrm.CxIrState.CompileErrorList.CompileErrorListImportsFailed {
-		if failed == name {
+		if failed == packageName {
 			return true
 		}
 	}

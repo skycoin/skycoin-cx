@@ -46,7 +46,7 @@ func TestCxIrState(t *testing.T) {
 	if state.CXCallMng.CXCallCap() == 0 || state.CXCallMng.CXCallMngGrowable {
 		t.Fatal("the call manager must have a fixed Cap")
 	}
-	lens := state.CxIrStateManagerLens()
+	lens := state.CxIrStateMngLens()
 	if len(lens) != 14 {
 		t.Fatalf("%d managers, want 14", len(lens))
 	}
@@ -68,7 +68,7 @@ func TestCxIrState(t *testing.T) {
 	// Teardown1 does not walk the owners yet (#300), so release by hand.
 	state.CXArgumentMng.CXArgumentRelease(argument)
 	state.CxIrStateTeardown2()
-	for _, managerLen := range state.CxIrStateManagerLens() {
+	for _, managerLen := range state.CxIrStateMngLens() {
 		if managerLen.Len != 0 {
 			t.Fatalf("manager %s has Len %d after teardown", objmodel.GidTypeTagNameTable[managerLen.TypeTag], managerLen.Len)
 		}
