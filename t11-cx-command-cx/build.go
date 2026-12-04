@@ -98,14 +98,8 @@ func buildRun(command *cobra.Command, args []string) int {
 		return buildFail(buildCoreCompilerRefusal)
 	}
 
-	var missing []string
-	for _, code := range core.OpcodesUsed(astbuild.AST) {
-		if !core.OpcodeLinked(code) {
-			missing = append(missing, core.OpcodeName(code))
-		}
-	}
-	if len(missing) > 0 {
-		return buildFail(fmt.Sprintf("the core has no module outside the Go standard library, and the program uses opcodes it does not include: %s", strings.Join(missing, ", ")))
+	if missing := core.OpcodesMissingListJoin(astbuild.AST); missing != "" {
+		return buildFail(fmt.Sprintf("the core has no module outside the Go standard library, and the program uses opcodes it does not include: %s", missing))
 	}
 	program, err := buildProgramImage()
 	if err != nil {

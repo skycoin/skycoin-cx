@@ -405,7 +405,7 @@ func lowerCompareChild(t *testing.T, program string) {
 			result.Failures = append(result.Failures, entry)
 		}
 		if len(failures) == 0 {
-			result.Failures = []lowerCompareFailure{{Reason: outside}}
+			result.Failures = []lowerCompareFailure{{Reason: string(outside)}}
 		}
 		lowerCompareEmit(t, result)
 		return

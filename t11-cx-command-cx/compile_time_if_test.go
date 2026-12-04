@@ -139,7 +139,7 @@ func TestCompileTimeIfChainGenesis(t *testing.T) {
 		var problem *chain.Refusal
 		printed := captureStdout(t, func() { steps[index], problem = chain.StepGenesis(astbuild.AST, spec) })
 		if problem != nil {
-			t.Fatalf("genesis: %s", problem.RefusalMessage)
+			t.Fatalf("genesis: %s", problem.RefusalDescriptionText)
 		}
 		if printed != "22\n" {
 			t.Fatalf("genesis printed %q, want %q", printed, "22\n")

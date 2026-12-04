@@ -84,7 +84,8 @@ func runProgram(options cxCmdFlags, cxArgs []string, sourceCode []*os.File) {
 
 	defer profiling.ProfileStop("run")
 
-	if options.executor != core.ExecutorAuto && options.executor != core.ExecutorOld && options.executor != core.ExecutorVm {
+	executor := ast.CompileTargetExecutorName(options.executor)
+	if executor != core.ExecutorAuto && executor != core.ExecutorOld && executor != core.ExecutorVm {
 		fmt.Fprintf(os.Stderr, "unknown --executor %q, want auto, old or vm\n", options.executor)
 		os.Exit(valuetypes.CXCompilationError)
 	}
@@ -94,7 +95,7 @@ func runProgram(options cxCmdFlags, cxArgs []string, sourceCode []*os.File) {
 		return
 	}
 
-	code := core.ExecutorRun(astbuild.AST, options.executor, cxArgs)
+	code := core.ExecutorRun(astbuild.AST, executor, cxArgs)
 	// A program that ends in raw mode leaves the terminal as it found it.
 	terminal.ScreenRawSet(false)
 	if code != valuetypes.CXSuccess {

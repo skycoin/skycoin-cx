@@ -18,7 +18,7 @@ func TestCoreTrailerRoundTrip(t *testing.T) {
 	if err := os.WriteFile(built, TrailerAppend(coreBinary, program), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	got, fileError := TrailerRead(built)
+	got, fileError := TrailerRead(TrailerFilePathText(built))
 	if fileError != nil || string(got) != string(program) {
 		t.Fatalf("read %q, %v, want %q", got, fileError, program)
 	}
@@ -27,7 +27,7 @@ func TestCoreTrailerRoundTrip(t *testing.T) {
 	if err := os.WriteFile(plain, append(coreBinary, coreBinary...), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if got, fileError := TrailerRead(plain); got != nil || fileError != nil {
+	if got, fileError := TrailerRead(TrailerFilePathText(plain)); got != nil || fileError != nil {
 		t.Fatalf("file without a trailer read as %q, %v", got, fileError)
 	}
 }
@@ -56,7 +56,7 @@ func TestCoreTrailerDamaged(t *testing.T) {
 		if err := os.WriteFile(path, b, 0o644); err != nil {
 			t.Fatal(err)
 		}
-		got, fileError := TrailerRead(path)
+		got, fileError := TrailerRead(TrailerFilePathText(path))
 		if got != nil || fileError == nil || fileError.FileErrorCode != sandbox.FileErrorCodeContentInvalid {
 			t.Errorf("%s: read %q, %+v, want FileErrorCodeContentInvalid", name, got, fileError)
 		}

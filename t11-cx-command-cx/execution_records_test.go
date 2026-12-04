@@ -694,7 +694,7 @@ func TestExecutionRecords(t *testing.T) {
 				case build.exitCode != valuetypes.CXSuccess:
 					forms[executionRecordFormBuilt] = executionRecordFormOutcome{run: build, applicable: true, note: "cx build failed"}
 				default:
-					if program, fileError := core.TrailerRead(output); fileError == nil {
+					if program, fileError := core.TrailerRead(core.TrailerFilePathText(output)); fileError == nil {
 						outcomes[i].payload = len(program)
 					}
 					var env []string

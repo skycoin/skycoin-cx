@@ -87,14 +87,14 @@ func TestRuntimeFaultRegexpPoolFullChainCallRefused(t *testing.T) {
 	var problem *chain.Refusal
 	captureStdout(t, func() { genesis, problem = chain.StepGenesis(astbuild.AST, spec) })
 	if problem != nil {
-		t.Fatalf("genesis: %s", problem.RefusalMessage)
+		t.Fatalf("genesis: %s", problem.RefusalDescriptionText)
 	}
 	state := append([]byte(nil), genesis.StepState...)
 	good, _ := chainTestApply(t, spec, genesis.StepState, "bc.add 5")
 	runtimeFaultRegexpPoolLimit(t, 2)
 	call, problem := chain.CallParse("bc.compile 3")
 	if problem != nil {
-		t.Fatal(problem.RefusalMessage)
+		t.Fatal(problem.RefusalDescriptionText)
 	}
 	var step chain.Step
 	printed := captureStdout(t, func() { step, problem = chain.StepApply(genesis.StepState, spec, call) })

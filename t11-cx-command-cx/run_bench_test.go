@@ -328,7 +328,7 @@ func TestRunVmLibraryCallAllocs(t *testing.T) {
 		}
 		image, _, outside := core.ExecutorLower(astbuild.AST)
 		if !enabled {
-			if !strings.Contains(outside, "operation not enabled") {
+			if !strings.Contains(string(outside), "operation not enabled") {
 				t.Fatalf("not enabled: lower gives %q, want the refusal", outside)
 			}
 			continue

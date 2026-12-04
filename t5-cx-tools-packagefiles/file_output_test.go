@@ -14,7 +14,7 @@ func TestFile_Output_GetImportFiles(t *testing.T) {
 
 	tests := []struct {
 		scenario    string
-		programName string
+		programName packagestore.BucketKeyText
 		testDir     string
 		files       []packageloader.File
 	}{
@@ -45,7 +45,7 @@ func TestFile_Output_GetImportFiles(t *testing.T) {
 			if perr != nil {
 				t.Fatal(perr)
 			}
-			err := packageloader.CXProgramLoad(packagestore.BucketKeyText(tc.programName), sourceCodes)
+			err := packageloader.CXProgramLoad(tc.programName, sourceCodes)
 			if err != nil {
 				t.Fatal(err)
 			}

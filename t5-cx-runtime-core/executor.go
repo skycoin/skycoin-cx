@@ -26,10 +26,18 @@ import (
 // The --executor values. auto runs a program on vm when every function
 // lowers and on the old loop otherwise, step 5 of #408.
 const (
-	ExecutorAuto = "auto"
-	ExecutorOld  = "old"
-	ExecutorVm   = "vm"
+	ExecutorAuto ast.CompileTargetExecutorName = "auto"
+	ExecutorOld  ast.CompileTargetExecutorName = "old"
+	ExecutorVm   ast.CompileTargetExecutorName = "vm"
 )
+
+// ExecutorVmRefusalText says why a program cannot run on vm, empty when it
+// can.
+type ExecutorVmRefusalText string
+
+// ExecutorImageRefusalText says why a program has no image, empty when it
+// has one.
+type ExecutorImageRefusalText string
 
 // ExecutorOutputSize is the output buffer of a vm run.
 const ExecutorOutputSize = 64 << 10
@@ -38,7 +46,7 @@ const ExecutorOutputSize = 64 << 10
 // every function lowered, there is a main function, and the frames of *init
 // and main fit the stack, which the old loop checks only for main. Otherwise
 // it returns why not.
-func ExecutorLower(prgrm *ast.CXProgram) (image ir.Image, failures []lower.Failure, outside string) {
+func ExecutorLower(prgrm *ast.CXProgram) (image ir.Image, failures []lower.Failure, outside ExecutorVmRefusalText) {
 	image, failures = lower.Program(prgrm)
 	switch {
 	case len(failures) > 0:
@@ -57,17 +65,17 @@ func ExecutorLower(prgrm *ast.CXProgram) (image ir.Image, failures []lower.Failu
 }
 
 // executorFailureDescribe names the reason and function of a failure.
-func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.Failure) string {
-	description := string(lower.ReasonNames[failure.FailureReason])
+func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.Failure) ExecutorVmRefusalText {
+	description := ExecutorVmRefusalText(lower.ReasonNames[failure.FailureReason])
 	if failure.FailureReason == lower.ReasonOperationRefused {
-		return description + ", " + string(opcodetable.LibraryOperationName(int(failure.FailureOpcode)))
+		return description + ", " + ExecutorVmRefusalText(opcodetable.LibraryOperationName(int(failure.FailureOpcode)))
 	}
 	if failure.FailureReason == lower.ReasonOpcodeOutsideSubset {
 		if row, found := opcodetable.OpcodeLifecycleLiveByNumber(int(failure.FailureOpcode)); found {
-			description += " " + string(row.BuiltinName)
+			description += " " + ExecutorVmRefusalText(row.BuiltinName)
 		}
 	}
-	return description + " in " + string(prgrm.CXProgramNameText(prgrm.CxIrState.CXFunctionMng.CXFunctionGet(prgrm.CXProgramFunctionSlotGid(failure.FailureFunction)).NameGid))
+	return description + " in " + ExecutorVmRefusalText(prgrm.CXProgramNameText(prgrm.CxIrState.CXFunctionMng.CXFunctionGet(prgrm.CXProgramFunctionSlotGid(failure.FailureFunction)).NameGid))
 }
 
 // ExecutorVmRun runs image on vm as execute.RunCompiled and runProgram run
@@ -206,7 +214,7 @@ func ExecutorMemoryLimitsClamp() {
 // ExecutorRun runs the compiled or deserialized prgrm with executor, one of
 // ExecutorAuto, ExecutorOld and ExecutorVm, and cxArgs as os.Args. It
 // returns the exit code, after printing any runtime error.
-func ExecutorRun(prgrm *ast.CXProgram, executor string, cxArgs []string) int32 {
+func ExecutorRun(prgrm *ast.CXProgram, executor ast.CompileTargetExecutorName, cxArgs []string) int32 {
 	LibrariesEnabledResolve(prgrm)
 	if code := OperationRefused(prgrm); code != 0 {
 		fmt.Println(OperationRefusalLine(prgrm, code))
@@ -254,13 +262,13 @@ func ExecutorRun(prgrm *ast.CXProgram, executor string, cxArgs []string) int32 {
 
 // ExecutorImageHeapRefusal is why a program that uses the heap has no image.
 // An image file holds no root table, which the collector of vm needs.
-const ExecutorImageHeapRefusal = "the program uses the heap, and an image file holds no roots for its collector yet, run it with cx"
+const ExecutorImageHeapRefusal ExecutorImageRefusalText = "the program uses the heap, and an image file holds no roots for its collector yet, run it with cx"
 
 // ExecutorImageBuild keeps the enabled libraries prgrm calls and lowers it
 // to the image cx build --target=image writes, which the compiler library
 // builds too (decision D152). When the program has no image it returns why
 // and the exit code of cx build.
-func ExecutorImageBuild(prgrm *ast.CXProgram) (image ir.Image, problem string, code int32) {
+func ExecutorImageBuild(prgrm *ast.CXProgram) (image ir.Image, problem ExecutorImageRefusalText, code int32) {
 	LibrariesEnabledResolve(prgrm)
 	for library, enabled := range prgrm.ProgramLibrariesEnabled {
 		prgrm.ProgramLibrariesEnabled[library] = enabled && prgrm.ProgramLibrariesUsed[library]
@@ -271,11 +279,11 @@ func ExecutorImageBuild(prgrm *ast.CXProgram) (image ir.Image, problem string, c
 	prgrm.CxIrState.CxIrStateMngGrowBoundary()
 	prgrm.CxIrState.StringPool.StringPoolFreeze()
 	if refused := OperationRefused(prgrm); refused != 0 {
-		return image, string(OperationRefusalLine(prgrm, refused)), valuetypes.CXRuntimeLibraryDisabled
+		return image, ExecutorImageRefusalText(OperationRefusalLine(prgrm, refused)), valuetypes.CXRuntimeLibraryDisabled
 	}
 	image, _, outside := ExecutorLower(prgrm)
 	if outside != "" {
-		return image, "cannot run on vm: " + outside, valuetypes.CXRuntimeNotImplemented
+		return image, "cannot run on vm: " + ExecutorImageRefusalText(outside), valuetypes.CXRuntimeNotImplemented
 	}
 	if image.ImageHeapSize != 0 {
 		return image, ExecutorImageHeapRefusal, valuetypes.CXRuntimeNotImplemented

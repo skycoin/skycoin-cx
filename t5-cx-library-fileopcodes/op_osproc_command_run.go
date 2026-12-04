@@ -363,11 +363,11 @@ func OpOsprocRunWait(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.C
 // host gave the Go runtime, every variable of Node and none in a browser.
 // VIOLATION STRHOT-369: B, os.LookupEnv takes the name as a Go string and gives the value as one, #412.
 func OpOsprocEnvironmentVariableRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	name := inputs[0].StrBytesGet(prgrm)
-	value, found := "", false
-	if len(name) > 0 && bytes.IndexByte(name, '=') < 0 && bytes.IndexByte(name, 0) < 0 {
-		value, found = os.LookupEnv(unsafe.String(unsafe.SliceData(name), len(name)))
+	variableNameBytes := inputs[0].StrBytesGet(prgrm)
+	variableText, found := "", false
+	if len(variableNameBytes) > 0 && bytes.IndexByte(variableNameBytes, '=') < 0 && bytes.IndexByte(variableNameBytes, 0) < 0 {
+		variableText, found = os.LookupEnv(unsafe.String(unsafe.SliceData(variableNameBytes), len(variableNameBytes)))
 	}
-	outputs[0].StrBytesSet(prgrm, unsafe.Slice(unsafe.StringData(value), len(value)))
+	outputs[0].StrBytesSet(prgrm, unsafe.Slice(unsafe.StringData(variableText), len(variableText)))
 	outputs[1].BoolSet(prgrm, found)
 }

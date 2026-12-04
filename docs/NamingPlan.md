@@ -52,7 +52,7 @@ library function names, CX constants, serialized fields, flags and JSON.
 | The data segment that `mem("data")` selects, beside the stack and the heap | 12 |
 | GL, AL and gltext wrappers named after the library function they wrap, and the `cxgl` GL constants spelled as in GL | 21 |
 | The sys/process library, and `NetTriggerData` for the CX constant `net.TriggerData` | 4 |
-| `CONST_<library>_<NAME>`, the index of a CX constant, spelled as the constant | 252 |
+| `CONST_<library>_<NAME>`, the index of a CX constant, spelled as the constant | 231 |
 | `x` and `y` coordinates and the `R`, `G`, `B` and `E` channels of RGBE | 6 |
 
 ## Pull requests

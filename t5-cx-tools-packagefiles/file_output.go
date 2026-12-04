@@ -8,11 +8,11 @@ import (
 )
 
 // ImportFilesGet returns every file of the program stored under programName.
-func ImportFilesGet(programName string) (files []*packageloader.File, err error) {
+func ImportFilesGet(programName packagestore.BucketKeyText) (files []*packageloader.File, err error) {
 	if programName == "" {
 		return files, errors.New("GetImportFiles: empty program name")
 	}
-	stored, err := packageloader.ProgramRead(packagestore.BucketKeyText(programName))
+	stored, err := packageloader.ProgramRead(programName)
 	if err != nil {
 		return files, err
 	}

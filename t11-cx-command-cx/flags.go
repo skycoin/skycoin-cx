@@ -55,7 +55,7 @@ func defaultCmdFlags() cxCmdFlags {
 		printVersion:    false,
 		debugFileAccess: false,
 		debugProfile:    0,
-		executor:        core.ExecutorAuto,
+		executor:        string(core.ExecutorAuto),
 	}
 }
 

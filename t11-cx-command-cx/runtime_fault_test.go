@@ -156,15 +156,15 @@ func TestRuntimeFaultChainCallRefused(t *testing.T) {
 	var problem *chain.Refusal
 	captureStdout(t, func() { genesis, problem = chain.StepGenesis(astbuild.AST, spec) })
 	if problem != nil {
-		t.Fatalf("genesis: %s", problem.RefusalMessage)
+		t.Fatalf("genesis: %s", problem.RefusalDescriptionText)
 	}
 	state := append([]byte(nil), genesis.StepState...)
 	good, _ := chainTestApply(t, spec, genesis.StepState, "bc.add 5")
 	for _, text := range []string{"bc.divide 0", "bc.read 3", "bc.read -1", "bc.overflow 0", "bc.grow 100000000"} {
 		t.Run(text, func(t *testing.T) {
-			call, problem := chain.CallParse(text)
+			call, problem := chain.CallParse(chain.CallLineText(text))
 			if problem != nil {
-				t.Fatal(problem.RefusalMessage)
+				t.Fatal(problem.RefusalDescriptionText)
 			}
 			var step chain.Step
 			captureStdout(t, func() { step, problem = chain.StepApply(genesis.StepState, spec, call) })

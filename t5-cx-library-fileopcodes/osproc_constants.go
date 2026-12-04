@@ -26,8 +26,8 @@ const constantCodeOsprocRunFirst = 0x3FFFF
 // actions.ConstI32Add in cx, which keeps the compiler out of the cx build
 // core.
 func OsprocConstantsInit(constantAdd func(code int, constantName opcodetable.CXBuiltinName, constantI32 int32)) {
-	names := [...]opcodetable.CXBuiltinName{"SUCCESS", "EMPTY_CMD", "PANIC", "START_FAILED", "WAIT_FAILED", "TIMEOUT", "HANDLE_INVALID", "UNSUPPORTED", "HANDLE_TABLE_FULL"}
-	for value, name := range names {
-		constantAdd(constantCodeOsprocRunFirst+value, "osproc.RUN_"+name, int32(value))
+	runErrorNames := [...]opcodetable.CXBuiltinName{"SUCCESS", "EMPTY_CMD", "PANIC", "START_FAILED", "WAIT_FAILED", "TIMEOUT", "HANDLE_INVALID", "UNSUPPORTED", "HANDLE_TABLE_FULL"}
+	for runError, runErrorName := range runErrorNames {
+		constantAdd(constantCodeOsprocRunFirst+runError, "osproc.RUN_"+runErrorName, int32(runError))
 	}
 }

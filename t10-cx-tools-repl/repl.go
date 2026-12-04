@@ -88,7 +88,7 @@ func unsafeEval(code string) (out string) {
 	astbuild.AST.ProgramDebugGoStack = debugGoStack
 	partialparsing.Program = astbuild.AST
 
-	parseErrors := partialparsing.Parse(code)
+	parseErrors := partialparsing.Parse(partialparsing.CXSourceText(code))
 
 	astbuild.AST = partialparsing.Program
 

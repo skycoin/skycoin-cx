@@ -73,8 +73,8 @@ func coreRun(args []string) int32 {
 		fmt.Fprintf(os.Stderr, "cx-core: %s\n", err)
 		return valuetypes.CXCompilationError
 	}
-	if missing := core.OpcodesMissing(prgrm); len(missing) > 0 {
-		fmt.Fprintf(os.Stderr, "cx-core: the program uses opcodes this core does not include: %s\n", strings.Join(missing, ", "))
+	if missing := core.OpcodesMissingListJoin(prgrm); missing != "" {
+		fmt.Fprintf(os.Stderr, "cx-core: the program uses opcodes this core does not include: %s\n", missing)
 		return valuetypes.CXCompilationError
 	}
 	core.LibrariesEnabledResolve(prgrm)
@@ -115,7 +115,7 @@ const coreProgramFileFlag = "--program"
 func coreProgramLoad(args []string) (program []byte, programArgs []string, problem string) {
 	path, err := os.Executable()
 	if err == nil {
-		appended, fileError := core.TrailerRead(path)
+		appended, fileError := core.TrailerRead(core.TrailerFilePathText(path))
 		if fileError == nil && appended != nil {
 			return appended, args, ""
 		}
@@ -129,7 +129,7 @@ func coreProgramLoad(args []string) (program []byte, programArgs []string, probl
 		}
 		return nil, nil, "no CX program is appended to this file, make one with cx build or name one with " + coreProgramFileFlag + " FILE"
 	}
-	built, fileError := core.TrailerRead(args[1])
+	built, fileError := core.TrailerRead(core.TrailerFilePathText(args[1]))
 	if fileError != nil {
 		return nil, nil, string(fileError.FileErrorPath) + ": " + string(fileError.FileErrorText)
 	}

@@ -88,8 +88,8 @@ func OpcodesUsed(prgrm *ast.CXProgram) []int {
 
 // OpcodesMissing returns the names of the opcodes prgrm uses that the
 // core does not link, sorted by number.
-func OpcodesMissing(prgrm *ast.CXProgram) []string {
-	var missing []string
+func OpcodesMissing(prgrm *ast.CXProgram) []opcodetable.CXBuiltinName {
+	var missing []opcodetable.CXBuiltinName
 	for _, code := range OpcodesUsed(prgrm) {
 		if !OpcodeLinked(code) {
 			missing = append(missing, OpcodeName(code))
@@ -98,15 +98,31 @@ func OpcodesMissing(prgrm *ast.CXProgram) []string {
 	return missing
 }
 
+// OpcodesMissingListText is the names of OpcodesMissing separated by ", ",
+// empty when the core links every opcode of the program.
+type OpcodesMissingListText string
+
+// OpcodesMissingListJoin returns the names of OpcodesMissing as one list.
+func OpcodesMissingListJoin(prgrm *ast.CXProgram) OpcodesMissingListText {
+	var list OpcodesMissingListText
+	for index, opcodeName := range OpcodesMissing(prgrm) {
+		if index > 0 {
+			list += ", "
+		}
+		list += OpcodesMissingListText(opcodeName)
+	}
+	return list
+}
+
 // OpcodeName returns the name of opcode number code in
 // constants.OpcodeLifecycleTable, or "opcode" and the number for a number
 // without a live row, which only a damaged program holds.
-func OpcodeName(code int) string {
+func OpcodeName(code int) opcodetable.CXBuiltinName {
 	row, found := opcodetable.OpcodeLifecycleLiveByNumber(code)
 	if !found {
-		return "opcode " + strconv.Itoa(code)
+		return "opcode " + opcodetable.CXBuiltinName(strconv.Itoa(code))
 	}
-	return string(row.BuiltinName)
+	return row.BuiltinName
 }
 
 // LibrariesEnabledResolve applies constants.LibraryPolicyEnabledWhenImported
