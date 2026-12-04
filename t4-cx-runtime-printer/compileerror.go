@@ -1,7 +1,6 @@
 package printer
 
 import (
-	"os"
 	"sort"
 	"strconv"
 
@@ -133,9 +132,9 @@ func CompileErrorsPrint(prgrm *ast.CXProgram) {
 		format := printerCompileErrorFormats[record.CompileErrorRecordCode-ast.CompileErrorCodeNil]
 		text := CompileErrorAppend(nil, prgrm, record)
 		if format.Stdout {
-			os.Stdout.Write(text)
+			prgrm.ProgramStdoutWriterOf().Write(text)
 		} else {
-			os.Stderr.Write(text)
+			prgrm.ProgramStderrWriterOf().Write(text)
 		}
 	}
 }

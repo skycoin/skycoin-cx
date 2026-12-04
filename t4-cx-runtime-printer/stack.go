@@ -1,7 +1,6 @@
 package printer
 
 import (
-	"os"
 	"strconv"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
@@ -105,7 +104,7 @@ func printerStackShownBefore(cxprogram *ast.CXProgram, op *ast.CXFunction, sig *
 // is appended to the format buffer and written at once, so the debug opcode
 // allocates nothing (#407).
 func StackPrint(cxprogram *ast.CXProgram) {
-	os.Stdout.Write(printerStackHeader)
+	cxprogram.ProgramStdoutWriterOf().Write(printerStackHeader)
 
 	// we're going backwards in the stack
 	fp := cxprogram.Stack.Pointer
@@ -174,7 +173,7 @@ func StackPrint(cxprogram *ast.CXProgram) {
 			text = text[:exprsStart]
 		}
 
-		os.Stdout.Write(text)
+		cxprogram.ProgramStdoutWriterOf().Write(text)
 		cxprogram.ProgramFormatBuffer = text[:0]
 	}
 }

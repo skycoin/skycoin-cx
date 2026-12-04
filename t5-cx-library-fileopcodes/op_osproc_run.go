@@ -22,23 +22,47 @@ import (
 // its standard output and standard error together.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsprocRun(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	runError, exitCode, output := OsprocRunBytes(inputs[0].StrBytesGet(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm), inputs[3].StrBytesGet(prgrm))
+	runError, exitCode, output := OsprocProgramCommandRun(prgrm, inputs[0].StrBytesGet(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm), inputs[3].StrBytesGet(prgrm))
 	outputs[0].I32Set(prgrm, runError)
 	outputs[1].I32Set(prgrm, exitCode)
 	outputs[2].StrBytesSet(prgrm, output)
 }
 
-// OsprocRunBytes runs osproc.Run on the bytes of its inputs, for the old loop
-// and for vm, which reaches it through MachineProgramRun. The output is valid
-// until the next run.
+// OsprocProgramCommandRun runs osproc.Run for prgrm on both loops: by its
+// ProgramOsprocCommandRun when the host set one, its output cut to maxSize,
+// otherwise by starting a process as OsprocRunBytes does. The trace records
+// either the same way.
+func OsprocProgramCommandRun(prgrm *ast.CXProgram, command []byte, maxSize int32, timeoutMs int32, directory []byte) (runError int32, exitCode int32, output []byte) {
+	return osprocRunTraced(prgrm.ProgramOsprocCommandRun, command, maxSize, timeoutMs, directory)
+}
+
+// OsprocRunBytes runs osproc.Run on the bytes of its inputs by starting a
+// process. The output is valid until the next run.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OsprocRunBytes(command []byte, maxSize int32, timeoutMs int32, directory []byte) (runError int32, exitCode int32, output []byte) {
+	return osprocRunTraced(nil, command, maxSize, timeoutMs, directory)
+}
+
+// osprocRunTraced runs osproc.Run with run, or starts a process when run is
+// nil, and writes it to the trace sink of the library when there is one.
+// The output is cut to maxSize bytes when maxSize is above 0.
+func osprocRunTraced(run ast.OsprocCommandRunFunction, command []byte, maxSize int32, timeoutMs int32, directory []byte) (runError int32, exitCode int32, output []byte) {
 	sink := OsprocLibrary.OsprocLibraryTraceSink
-	if sink == nil {
-		return osprocRunBytes(command, maxSize, timeoutMs, directory)
+	var start time.Time
+	if sink != nil {
+		start = time.Now()
 	}
-	start := time.Now()
-	runError, exitCode, output = osprocRunBytes(command, maxSize, timeoutMs, directory)
+	if run == nil {
+		runError, exitCode, output = osprocRunBytes(command, maxSize, timeoutMs, directory)
+	} else {
+		runError, exitCode, output = run(command, maxSize, timeoutMs, directory)
+	}
+	if maxSize > 0 && len(output) > int(maxSize) {
+		output = output[:maxSize]
+	}
+	if sink == nil {
+		return runError, exitCode, output
+	}
 	sink.TraceProgramRunWrite(&hosttrace.TraceProgramRun{TraceProgramRunStartNano: start.UnixNano(), TraceProgramRunDurationNano: int64(time.Since(start)), TraceProgramRunCommand: command, TraceProgramRunDirectory: directory, TraceProgramRunError: runError, TraceProgramRunExitCode: exitCode, TraceProgramRunOutput: output})
 	return runError, exitCode, output
 }

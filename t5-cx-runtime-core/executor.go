@@ -2,7 +2,6 @@ package core
 
 import (
 	"fmt"
-	"os"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-output"
@@ -79,7 +78,7 @@ func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.Failure) Execut
 }
 
 // ExecutorVmRun runs image on vm as execute.RunCompiled and runProgram run
-// prgrm, writing to os.Stdout. It returns the exit code: CXSuccess,
+// prgrm, writing to its standard output. It returns the exit code: CXSuccess,
 // CXAssert after a failed test, or the code of a runtime error, which it
 // prints like printer.RuntimeErrorPrint.
 // cxArgs become os.Args before main, as on the old loop.
@@ -105,14 +104,14 @@ func ExecutorVmRunMachine(prgrm *ast.CXProgram, machine *vm.Machine) int32 {
 	machine.Reset()
 	machine.MachineHostProvider = prgrm.ProgramHostProviderOf()
 	if machine.MachineProgramRun == nil {
-		machine.MachineProgramRun = prgrm.ProgramOsprocRun
+		machine.MachineProgramRun = vm.ProgramRunner(prgrm.ProgramOsprocRun)
 	}
 	if image.ImageHeapSize != 0 && machine.MachineHeapCollector == nil {
 		heapStart := ir.ImageDataEnd(image)
 		ast.GarbageCollectorRootsPrepare(prgrm, valuetypes.Pointer(image.ImageHeapSize), valuetypes.Pointer(heapStart+image.ImageHeapSize))
 		machine.MachineHeapCollector = executorHeapCollector(prgrm)
 	}
-	writer := executorWriter(image.ImageOutputMode)
+	writer := executorWriter(prgrm, image.ImageOutputMode)
 	framePointer := uint32(0)
 	if image.ImageEntryInit != ir.ImageFuncNone {
 		if code, ended := executorVmRunEntry(prgrm, machine, writer, image.ImageEntryInit, 0); ended || code != valuetypes.CXSuccess {
@@ -172,7 +171,7 @@ func executorVmRunEntry(prgrm *ast.CXProgram, machine *vm.Machine, writer *outpu
 		case stop == vm.StopProgramExit:
 			return machine.MachineExitCode, true
 		case stop == vm.StopTestFailed:
-			printer.VmTestFailurePrint(machine)
+			printer.VmTestFailureWrite(prgrm.ProgramStdoutWriterOf(), machine)
 		case !vm.Resumable(stop):
 			printer.VmErrorPrint(prgrm, machine, stop)
 			return vm.StopExitCodes[stop], false
@@ -181,24 +180,31 @@ func executorVmRunEntry(prgrm *ast.CXProgram, machine *vm.Machine, writer *outpu
 	}
 }
 
-// executorStdout writes to the os.Stdout of the moment, which a test may
+// executorStdout writes to the standard output of the program that runs,
+// its ProgramStdoutWriter or the os.Stdout of the moment, which a test may
 // replace.
-type executorStdout struct{}
+type executorStdout struct {
+	executorStdoutProgram *ast.CXProgram
+}
 
-// Write writes text to os.Stdout. A failed write is ignored, as fmt.Println
-// in the old loop ignores it.
-func (executorStdout) Write(text []byte) (int, error) {
-	return os.Stdout.Write(text)
+// Write writes text to the standard output of the program. A failed write
+// is ignored, as fmt.Println in the old loop ignores it.
+func (stdout *executorStdout) Write(text []byte) (int, error) {
+	return stdout.executorStdoutProgram.ProgramStdoutWriterOf().Write(text)
 }
 
 // VIOLATION: state outside State. Owner: t5-cx-runtime-core; moves to the run state in phase 1.
-var executorWriters [output.ModeCount]*output.Writer
+var (
+	executorWriters [output.ModeCount]*output.Writer
+	executorStdouts [output.ModeCount]executorStdout
+)
 
-// executorWriter returns the writer of mode, made at the first run in mode,
-// so a run allocates nothing (decision D142).
-func executorWriter(mode output.Mode) *output.Writer {
+// executorWriter returns the writer of mode for a run of prgrm, made at the
+// first run in mode, so a run allocates nothing (decision D142).
+func executorWriter(prgrm *ast.CXProgram, mode output.Mode) *output.Writer {
+	executorStdouts[mode].executorStdoutProgram = prgrm
 	if executorWriters[mode] == nil {
-		executorWriters[mode] = output.WriterNew(executorStdout{}, mode)
+		executorWriters[mode] = output.WriterNew(&executorStdouts[mode], mode)
 	}
 	return executorWriters[mode]
 }
@@ -217,12 +223,12 @@ func ExecutorMemoryLimitsClamp() {
 func ExecutorRun(prgrm *ast.CXProgram, executor ast.CompileTargetExecutorName, cxArgs []string) int32 {
 	LibrariesEnabledResolve(prgrm)
 	if code := OperationRefused(prgrm); code != 0 {
-		fmt.Println(OperationRefusalLine(prgrm, code))
+		fmt.Fprintln(prgrm.ProgramStdoutWriterOf(), OperationRefusalLine(prgrm, code))
 		return valuetypes.CXRuntimeLibraryDisabled
 	}
 	if LibrariesActive(prgrm)[opcodetable.LibraryNumberNet] {
 		if err := executorNetRunStart(); err != nil {
-			fmt.Fprintf(os.Stderr, "library %s: %s\n", opcodetable.LibraryNameOf(opcodetable.LibraryNumberNet), err)
+			fmt.Fprintf(prgrm.ProgramStderrWriterOf(), "library %s: %s\n", opcodetable.LibraryNameOf(opcodetable.LibraryNumberNet), err)
 			return valuetypes.CXInternalError
 		}
 	}
@@ -240,7 +246,7 @@ func ExecutorRun(prgrm *ast.CXProgram, executor ast.CompileTargetExecutorName, c
 		case outside == "":
 			return ExecutorVmRun(prgrm, &image, cxArgs)
 		case executor == ExecutorVm:
-			fmt.Fprintf(os.Stderr, "cannot run on vm: %s\n", outside)
+			fmt.Fprintf(prgrm.ProgramStderrWriterOf(), "cannot run on vm: %s\n", outside)
 			return valuetypes.CXRuntimeNotImplemented
 		}
 	}
@@ -248,8 +254,11 @@ func ExecutorRun(prgrm *ast.CXProgram, executor ast.CompileTargetExecutorName, c
 	LibrariesPrepare(prgrm)
 	interpreter.RunPrepare(prgrm)
 	if err := interpreter.RunCompiled(prgrm, 0, cxArgs); err != nil {
-		fmt.Fprintln(os.Stderr, "error:", err)
+		fmt.Fprintln(prgrm.ProgramStderrWriterOf(), "error:", err)
 		return valuetypes.CXInternalError
+	}
+	if prgrm.ProgramExitCalled {
+		return prgrm.ProgramExitCode
 	}
 	if prgrm.RuntimeError.RuntimeErrorRecordRaised {
 		return int32(printer.RuntimeErrorPrint(prgrm))

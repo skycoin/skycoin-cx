@@ -165,7 +165,7 @@ func RunCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
 		if err != nil {
 			return err
 		}
-		if cxprogram.RuntimeError.RuntimeErrorRecordRaised {
+		if cxprogram.RuntimeError.RuntimeErrorRecordRaised || cxprogram.ProgramExitCalled {
 			return nil
 		}
 

@@ -2,6 +2,8 @@ package printer
 
 import (
 	"fmt"
+	"io"
+	"os"
 	"runtime/debug"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
@@ -29,12 +31,26 @@ func printerVmStopLine(machine *vm.Machine) (ast.CXSourceFilePathText, int) {
 // VmTestFailurePrint prints a failed test as assert in t4-cx-runtime-opcodes
 // does.
 func VmTestFailurePrint(machine *vm.Machine) {
+	VmTestFailureWrite(os.Stdout, machine)
+}
+
+// VmTestFailureWrite writes a failed test to out as VmTestFailurePrint
+// prints it.
+func VmTestFailureWrite(out io.Writer, machine *vm.Machine) {
 	fileName, lineNumber := printerVmStopLine(machine)
 	testDescription := machine.TestDescriptionBytes()
 	if len(testDescription) > 0 {
-		fmt.Printf("%s: %d: result was not equal to the expected value; %s\n", fileName, lineNumber, testDescription)
+		printerTextWrite(out, fmt.Sprintf("%s: %d: result was not equal to the expected value; %s\n", fileName, lineNumber, testDescription))
 	} else {
-		fmt.Printf("%s: %d: result was not equal to the expected value\n", fileName, lineNumber)
+		printerTextWrite(out, fmt.Sprintf("%s: %d: result was not equal to the expected value\n", fileName, lineNumber))
+	}
+}
+
+// printerTextWrite writes text to out. A failed write is dropped, as a
+// failed print is.
+func printerTextWrite(out io.Writer, text string) {
+	if _, err := io.WriteString(out, text); err != nil {
+		return
 	}
 }
 
@@ -49,7 +65,7 @@ func VmErrorPrint(prgrm *ast.CXProgram, machine *vm.Machine, stop vm.Stop) {
 	if stop == vm.StopHeapExhausted {
 		stopDescription = vm.StopDescriptionText(ast.RuntimeOutOfMemory{RuntimeOutOfMemoryRequest: machine.MachineHeapRequest, RuntimeOutOfMemoryTaken: machine.MachineHeapPointer, RuntimeOutOfMemoryCap: valuetypes.Pointer(image.ImageHeapSize)}.Error())
 	}
-	fmt.Printf("%s, %s, %v", ErrorHeader(fileName, lineNumber), ast.ErrorString(code), stopDescription)
+	printerTextWrite(prgrm.ProgramStdoutWriterOf(), fmt.Sprintf("%s, %s, %v", ErrorHeader(fileName, lineNumber), ast.ErrorString(code), stopDescription))
 
 	end := ir.ImageDataEnd(image)
 	if image.ImageHeapSize != 0 {

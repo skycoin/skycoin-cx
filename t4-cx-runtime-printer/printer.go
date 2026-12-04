@@ -27,10 +27,10 @@ func RuntimeErrorPrint(prgrm *ast.CXProgram) int {
 	fileName := prgrm.CXProgramSourceFileText(cxLine.FileName)
 
 	if record.RuntimeErrorRecordAssertLine {
-		fmt.Printf("%s : %d, %s\n", fileName, cxLine.LineNumber, printerHeapBytes(prgrm, record.RuntimeErrorRecordAssertTextPointer))
+		fmt.Fprintf(prgrm.ProgramStdoutWriterOf(), "%s : %d, %s\n", fileName, cxLine.LineNumber, printerHeapBytes(prgrm, record.RuntimeErrorRecordAssertTextPointer))
 	}
 
-	fmt.Printf("%s, %s, %v", ErrorHeader(fileName, cxLine.LineNumber), ast.ErrorString(record.RuntimeErrorRecordCode), record.RuntimeErrorRecordPanicValue)
+	fmt.Fprintf(prgrm.ProgramStdoutWriterOf(), "%s, %s, %v", ErrorHeader(fileName, cxLine.LineNumber), ast.ErrorString(record.RuntimeErrorRecordCode), record.RuntimeErrorRecordPanicValue)
 
 	if record.RuntimeErrorRecordStackPrint {
 		StackPrint(prgrm)

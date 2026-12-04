@@ -4,7 +4,7 @@ package regexp
 
 import (
 	"fmt"
-	"os"
+	"io"
 	"regexp"
 	"unsafe"
 
@@ -116,8 +116,16 @@ func OpRegexpMustCompile(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 // standard error and raises CXRuntimeError.
 // STRHOT REPORTER: builds the text of the Go regexp error, #412.
 func regexpMustCompileFailureReport(prgrm *ast.CXProgram, err error) {
-	fmt.Fprintln(os.Stderr, err.Error())
+	regexpStderrWrite(prgrm, err.Error()+"\n")
 	ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
+}
+
+// regexpStderrWrite writes text to the standard error of prgrm. A failed
+// write is dropped, as a failed print is.
+func regexpStderrWrite(prgrm *ast.CXProgram, text string) {
+	if _, err := io.WriteString(prgrm.ProgramStderrWriterOf(), text); err != nil {
+		return
+	}
 }
 
 // OpRegexpCompile is a wrapper for golang's `regexp`'s `Compile`. Its second
@@ -154,6 +162,6 @@ func OpRegexpFind(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVa
 // exp did not compile and raises CXRuntimeError.
 // STRHOT REPORTER: builds the text from the expression bytes, #412.
 func regexpFindFailureReport(prgrm *ast.CXProgram, exp []byte) {
-	fmt.Fprintf(os.Stderr, "regexp: Find on a Regexp that did not compile: %s\n", exp)
+	regexpStderrWrite(prgrm, fmt.Sprintf("regexp: Find on a Regexp that did not compile: %s\n", exp))
 	ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
 }

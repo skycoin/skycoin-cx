@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"go/build"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -93,23 +94,30 @@ func appendDash(args []string) {
 	}
 }
 
-func parseFlags(options *cxCmdFlags, args []string) {
+// parseFlags reads the flags of args into options on a new commandLine, so
+// a process may run it more than once. It reports false when the flags ask
+// for the help or are wrong, with the exit code, and writes the flag errors
+// to stderr.
+func parseFlags(options *cxCmdFlags, args []string, stderr io.Writer) (code int, parsed bool) {
 	if len(args) <= 0 {
 		options.replMode = true
 	}
 
 	appendDash(args)
+	commandLine = flag.NewFlagSet(os.Args[0], flag.ContinueOnError)
+	commandLine.SetOutput(stderr)
 	flagsDefine(commandLine, options)
 	// The cobra help and usage of RootCommand replace those of package flag.
 	commandLine.Usage = func() {}
 	switch err := commandLine.Parse(args); {
 	case err == flag.ErrHelp:
 		commandHelpPrint()
-		os.Exit(0)
+		return 0, false
 	case err != nil:
 		commandUsagePrint()
-		os.Exit(2)
+		return 2, false
 	}
+	return 0, true
 }
 
 // flagsDefine registers the flags of cx and their aliases on commandLine,

@@ -2,7 +2,6 @@ package opcodes
 
 import (
 	"bytes"
-	"os"
 	"strconv"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
@@ -100,7 +99,7 @@ func assertFailurePrint(prgrm *ast.CXProgram, testDescription []byte) {
 		line = append(line, testDescription...)
 	}
 	line = append(line, '\n')
-	os.Stdout.Write(line)
+	prgrm.ProgramStdoutWriterOf().Write(line)
 	formatBufferKeep(prgrm, line)
 }
 
