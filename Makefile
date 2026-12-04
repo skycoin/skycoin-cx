@@ -31,7 +31,7 @@ WASM_TESTS := issue-665.cx "test-preliminary-strings-a.cx test-preliminary-strin
 
 # WASM_GO_TESTS are the Go packages whose tests make test-wasm runs as js/wasm
 # under Node.
-WASM_GO_TESTS := ./t0-cx-library-terminal ./t10-cx-compiler-embedding ./t2-cx-library-cxshell ./t0-cx-runtime-hostcommand ./t1-cx-runtime-hostrecord ./t2-cx-runtime-fileprovider
+WASM_GO_TESTS := ./t0-cx-library-terminal ./t10-cx-compiler-embedding ./t2-cx-library-cxshell ./t0-cx-runtime-hostcommand ./t2-cx-runtime-fileprovider
 
 # names-csv output file and extra repository paths to scan.
 NAMES_CSV ?= bin/names.csv

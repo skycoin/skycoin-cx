@@ -130,7 +130,7 @@ func TestRootCommandHelp(t *testing.T) {
 	}
 	for _, want := range []string{
 		commandVersionLine(), " built with go", "Usage:\n  cx [flags] [source-files]", "Available Commands:",
-		"\n  build ", "\n  chain ", "\n  shell ", "\n  record ", "\n  help ",
+		"\n  build ", "\n  chain ", "\n  shell ", "\n  help ",
 		"-l, --lexer", "-v, --version", "-r, --repl", "-h, --help", "--heap-max string", "Also -hm.", "Also -Dp.",
 	} {
 		if !strings.Contains(help.String(), want) {

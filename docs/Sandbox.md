@@ -161,12 +161,10 @@ CX program -> host opcode -> Command -> policy check -> Provider -> host
 
 ### Types
 
-The layer is three packages below the opcodes. `t0-cx-runtime-hostcommand`
+The layer is two packages below the opcodes. `t0-cx-runtime-hostcommand`
 holds the kinds, `Command`, `CommandResult`, their encoding and `Provider`,
 and imports nothing of the module, so the vm and every core can import it.
-`t1-cx-runtime-hostrecord` holds the record, apart because its head
-signature needs the secp256k1 code that `nocipher` builds and the cores
-leave out. `t2-cx-runtime-fileprovider` runs the file kinds on
+`t2-cx-runtime-fileprovider` runs the file kinds on
 `t1-cx-runtime-sandbox`.
 
 ```go
@@ -373,34 +371,10 @@ Every kind has one class in `CommandKindTable`.
 
 ### The record
 
-One record holds a run. Its header holds the program hash, the policy hash,
-the profile, the provider names and the random seed. Each entry holds the
-sequence number, `ProgramStepCount` when the command was issued, the
-command, the result for recorded classes or the result hash for the others,
-and the BLAKE3 hash (`cxhash.CxHashOfBytes`) of the previous entry and this
-one. The last entry's hash names the run. A run can be signed with the
-secp256k1 keys of the chain log over that head hash.
-
-The file starts with `CXRECORD` and the format version byte, 1, then the
-header: both hashes, the profile and each provider name with a uvarint
-length, and the 32 byte seed. The BLAKE3 hash of all that follows it and
-starts the chain. Each entry is the marker byte 1, the sequence and step
-count as uvarints, the class byte, the command, then the result or its
-hash, and last the BLAKE3 hash of the previous chain hash and the entry.
-The end part is the marker byte 2, the entry count as a uvarint, and the
-byte 0, or 1 and the 65 byte signature of the sha256 of
-`cx host command record head 1\n` and the head. A reader recomputes every
-chain hash, so a changed byte is refused. An unsigned record cut short at
-an entry and given a new end part is still a valid record, so only a signed
-head or a head known from elsewhere proves a whole run. `cx record print`
-checks a record and prints it as text.
-
-Replay runs the program with the replay provider. For every command it
-checks that the kind, the bytes and the step count match the next entry,
-then hands back the recorded result. Pure commands run for real on a fresh
-ram disk and their result hash is compared. Output commands are compared by
-hash. The first mismatch stops the run with a divergence error that names
-the sequence number, so a replay proves the same program took the same path.
+Removed, #753. The host command record, a hash chained and optionally signed
+file that started with `CXRECORD`, its package `t1-cx-runtime-hostrecord`, the
+replay provider built on it and `cx record print` are deleted. Nothing
+produced a record, only tests wrote one.
 
 ### The recorder seam (for T55c)
 
@@ -414,13 +388,13 @@ prgrm.ProgramHostProvider = recorder   // wraps inner
 
 `ExecutorVmRunMachine` copies `ProgramHostProviderOf()` into
 `vm.Machine.MachineHostProvider`, so the old loop and the vm both reach the
-recorder. In `ProviderCommandRun` the recorder runs `inner`, asks
-`inner.ProviderCommandClass(command.CommandKind)` for the class, and calls
-`hostrecord.RecordWriter.EntryWrite(prgrm.ProgramStepCount, class, command,
-result)`, which allocates nothing once its buffers have grown. It must write
+recorder. In `ProviderCommandRun` the recorder runs `inner` and asks
+`inner.ProviderCommandClass(command.CommandKind)` for the class, and then
+appends the entry, as the removed record writer did (#753), of
+`(prgrm.ProgramStepCount, class, command, result)`. It must write
 the entry before it returns, because `CommandResultBytes` may point into
 the inner provider until the next command, and `CommandBytes` into program
-memory. `inner.ProviderName()` goes in the record header. A replay provider
+memory. A replay provider
 answers each command from the next entry, resource numbers included, so
 the opcodes never touch `filetable` or a backing on replay. For a pure
 entry it runs the command on a fresh `FileSystemProvider` over
@@ -576,7 +550,7 @@ chooses another.
    Recommended (a), because the vm must not allocate and the C runtime of the
    LLVM target must read the same layout.
 2. `HostCommandRecordEncodingDecision`. How is the record stored? (a) Binary,
-   as in section 2, with `cx record print` writing the text form. (b) Text
+   as in the removed record (#753). (b) Text
    sections like the net record and the chain log, payloads quoted. (c) Text
    sections, with large payloads such as frames stored by hash beside it.
    Recommended (a), because graphics and file payloads make text records
@@ -639,10 +613,9 @@ build order. The `make check` vm comparison must stay at 0 mismatches and the
 vm at 0 allocations after every task.
 
 - T55a, done. `t0-cx-runtime-hostcommand`: `CommandKind` table, `Command`,
-  `CommandResult`, encoding, record writer and reader with the hash chain (the record moved to
-  `t1-cx-runtime-hostrecord` in T55b).
-  Accepted when encode and decode round trip for every kind, a golden record
-  matches its bytes, and one changed byte fails the chain check.
+  `CommandResult` and encoding. The record writer and reader with the hash chain were
+  moved to `t1-cx-runtime-hostrecord` in T55b and deleted in #753.
+  Accepted when encode and decode round trip for every kind.
 - T55b, done. The provider interface and the `host` and `memory` providers for file
   kinds, with every file opcode going through `ProgramHostProvider` over the
   T31 backings. Accepted when the execution records and
