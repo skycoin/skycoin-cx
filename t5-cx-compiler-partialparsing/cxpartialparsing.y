@@ -106,10 +106,11 @@
 %token  <ui64>          UNSIGNED_LONG_LITERAL
 %token  <f32>           FLOAT_LITERAL
 %token  <f64>           DOUBLE_LITERAL
-%token  <identifier>    IDENTIFIER
-%token  <importPath>    STRING_LITERAL
 %token                  FUNC OP LPAREN RPAREN LBRACE RBRACE LBRACK RBRACK
-                        VAR GLOBAL COMMA PERIOD COMMENT PACKAGE IF ELSE FOR TYPSTRUCT STRUCT
+%token  <identifier>    IDENTIFIER
+%token                  VAR GLOBAL COMMA PERIOD COMMENT
+%token  <importPath>    STRING_LITERAL
+%token                  PACKAGE IF ELSE FOR TYPSTRUCT STRUCT
                         SEMICOLON NEWLINE
                         ASSIGN CASSIGN IMPORT RETURN GOTO GT_OP LT_OP GTEQ_OP LTEQ_OP EQUAL COLON NEW
                         EQUALWORD GTHANWORD LTHANWORD
