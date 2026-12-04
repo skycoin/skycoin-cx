@@ -20,6 +20,8 @@ const (
 	CXRuntimeInvalidCast
 	CXRuntimeLibraryDisabled
 	CXRuntimeStepLimit
+	// CXRuntimeStopped is a run its host stopped, see CXProgram.ProgramStopRequest.
+	CXRuntimeStopped
 )
 
 // RuntimeErrorLineText is a line a run prints for a runtime error, the

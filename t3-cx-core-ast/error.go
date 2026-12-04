@@ -157,7 +157,7 @@ func RuntimeFaultStackOverflowRaise(prgrm *CXProgram) {
 	if prgrm.RuntimeError.RuntimeErrorRecordRaised {
 		return
 	}
-	runtimeErrorRecordSet(prgrm, RuntimeStackOverflow{}, prgrm.Stack.Pointer <= opcodetable.StackSize, valuetypes.CXRuntimeStackOverflowError)
+	runtimeErrorRecordSet(prgrm, RuntimeStackOverflow{}, prgrm.Stack.Pointer <= prgrm.ProgramStackSizeOf(), valuetypes.CXRuntimeStackOverflowError)
 }
 
 // RuntimeFaultRaised is true once a runtime error ended the run of prgrm.

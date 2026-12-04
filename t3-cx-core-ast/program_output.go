@@ -39,3 +39,21 @@ func (prgrm *CXProgram) ProgramExitHalt(exitCode int32) bool {
 	prgrm.ProgramHalted = true
 	return true
 }
+
+// ProgramStopRequest asks the run of prgrm to stop. It may be called from
+// any goroutine. The old loop stops before its next step and vm at its next
+// backward jump, and the run ends with valuetypes.CXRuntimeStopped.
+func (prgrm *CXProgram) ProgramStopRequest() {
+	prgrm.ProgramStopRequested.Store(true)
+}
+
+// ProgramStopCheck reports whether the host asked prgrm to stop. When it
+// did, it halts the old loop and sets ProgramStopped.
+func (prgrm *CXProgram) ProgramStopCheck() bool {
+	if !prgrm.ProgramStopRequested.Load() {
+		return false
+	}
+	prgrm.ProgramStopped = true
+	prgrm.ProgramHalted = true
+	return true
+}

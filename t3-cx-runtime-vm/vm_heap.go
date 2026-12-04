@@ -71,7 +71,7 @@ func (machine *Machine) heapAllocate(size valuetypes.Pointer, kept valuetypes.Po
 			machine.MachineHeapRequest = uint64(size)
 			return 0, false
 		}
-		grown := max(free, valuetypes.F32ToPtrCast(float32(free)/(1.0-opcodetable.MinHeapFreeRatio)))
+		grown := max(free, valuetypes.F32ToPtrCast(float32(free)/(1.0-machine.MachineHeapFreeRatioMinimum)))
 		end := uint64(machine.machineDataEnd) + uint64(free)
 		machine.heapResize(grown, true, end-uint64(kept), end)
 	}
@@ -91,11 +91,11 @@ func (machine *Machine) heapCollect() {
 	machine.MachineHeapPointer = machine.MachineHeapCollector(machine)
 	used := machine.MachineHeapPointer
 	free := 1.0 - float32(used)/float32(machine.MachineHeapSize)
-	if free < opcodetable.MinHeapFreeRatio {
-		machine.heapResize(valuetypes.F32ToPtrCast(float32(used)/(1.0-opcodetable.MinHeapFreeRatio)), true, 0, 0)
+	if free < machine.MachineHeapFreeRatioMinimum {
+		machine.heapResize(valuetypes.F32ToPtrCast(float32(used)/(1.0-machine.MachineHeapFreeRatioMinimum)), true, 0, 0)
 	}
-	if free > opcodetable.MaxHeapFreeRatio {
-		size := valuetypes.F32ToPtrCast(float32(used) / (1.0 - opcodetable.MaxHeapFreeRatio))
+	if free > machine.MachineHeapFreeRatioMaximum {
+		size := valuetypes.F32ToPtrCast(float32(used) / (1.0 - machine.MachineHeapFreeRatioMaximum))
 		if size > valuetypes.Pointer(machine.MachineImage.ImageHeapSizeInit) {
 			machine.heapResize(size, false, 0, 0)
 		}

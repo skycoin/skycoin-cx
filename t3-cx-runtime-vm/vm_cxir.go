@@ -35,6 +35,9 @@ func ImageRunnerNew(store *ir.ImageStore, operations *opcodetable.OpcodeSet) *Im
 	runner.imageRunnerMemory = make([]byte, ImageRunMemoryMax+ir.ImageCheckTailSize)
 	runner.imageRunnerLabels = make([]uint64, store.ImageStoreRoom.ImageStoreRoomInstructions/64+1)
 	runner.imageRunnerMachine.MachineOutput = make([]byte, 0, MachineOutputMin)
+	runner.imageRunnerMachine.MachineHeapFreeRatioMinimum = opcodetable.MinHeapFreeRatio
+	runner.imageRunnerMachine.MachineHeapFreeRatioMaximum = opcodetable.MaxHeapFreeRatio
+	runner.imageRunnerMachine.MachineStopRequested = &runner.imageRunnerMachine.machineStopRequestedNever
 	return runner
 }
 
@@ -156,6 +159,7 @@ func (machine *Machine) cxirRun() Stop {
 		return stopSlow
 	}
 	child := &runner.imageRunnerMachine
+	child.MachineStopRequested = machine.MachineStopRequested
 	child.MachineOutput = machine.MachineOutput
 	stop, done, code := runner.imageRunnerResume()
 	machine.MachineOutput = child.MachineOutput

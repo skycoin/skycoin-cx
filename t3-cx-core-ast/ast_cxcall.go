@@ -285,7 +285,7 @@ func stepCallRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator, callee *CXFunct
 // callPushCheck is false, with a stack overflow raised, when a call of
 // operator does not fit in the call stack or the stack. The caller stays the current call.
 func callPushCheck(prgrm *CXProgram, operator *CXFunction) bool {
-	if prgrm.CallStackTop+1 >= opcodetable.CallStackSize || prgrm.Stack.Pointer+operator.Size > opcodetable.StackSize {
+	if prgrm.CallStackTop+1 >= opcodetable.CallStackSize || prgrm.Stack.Pointer+operator.Size > prgrm.ProgramStackSizeOf() {
 		RuntimeFaultStackOverflowRaise(prgrm)
 		return false
 	}

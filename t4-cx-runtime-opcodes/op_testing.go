@@ -10,14 +10,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// VIOLATION: state outside State. Owner: t4-cx-runtime-opcodes; moves to TestMng in phase 2.
-var assertSuccess = true
-
-// AssertFailed ...
-func AssertFailed() bool {
-	return !assertSuccess
-}
-
 // TODO: Rework
 func assert(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) (same bool) {
 	var byts1, byts2 []byte
@@ -80,7 +72,7 @@ func assert(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) (
 		assertFailurePrint(prgrm, inputs[2].StrBytesGet(prgrm))
 	}
 
-	assertSuccess = assertSuccess && same
+	prgrm.ProgramAssertFailed = prgrm.ProgramAssertFailed || !same
 	return same
 }
 

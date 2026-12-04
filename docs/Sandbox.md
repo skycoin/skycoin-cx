@@ -436,7 +436,8 @@ provider of the run and hands every command, its result and its time to a
 `TraceSink`. For a file the run creates or writes it reads the content
 before the open and after the close, so a viewer can show the change. The
 osproc library hands each `osproc.Run` and `osproc.RunOutputSplit` to the
-same sink through `fileopcodes.OsprocLibrary.OsprocLibraryTraceSink`.
+same sink through `CXProgram.ProgramOsprocTraceSink`, so each program
+of the process traces to its own sink.
 
 `cx --trace=FILE` installs both and appends the text form of
 `hosttrace.TraceTextHeader` to FILE, one line per entry, fields separated

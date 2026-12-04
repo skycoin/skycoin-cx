@@ -10,7 +10,6 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
-	"github.com/skycoin/skycoin-cx/t4-cx-runtime-opcodes" // thin: only AssertFailed; no depth gain
 
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t1-cx-runtime-profiling"
@@ -119,9 +118,9 @@ func compileSourceStrings(fileNames []string, sources []string) error {
 }
 
 // optionTokenize checks if the user wants to use CX to generate the lexer tokens
-func printTokenize(options cxCmdFlags, fileNames []string) {
+func printTokenize(options cxCmdFlags, fileNames []string, stdout io.Writer) {
 	var r *os.File
-	var w *os.File
+	w := stdout
 	var err error
 	var lines []string
 	var sourceFilename string
@@ -150,16 +149,15 @@ func printTokenize(options cxCmdFlags, fileNames []string) {
 		lines = strings.Split(file_content, "\n")
 	}
 
-	if options.lexerOutput == "" {
-		w = os.Stdout
-	} else {
+	if options.lexerOutput != "" {
 		tokenFilename := options.lexerOutput
-		w, err = filelog.Create(tokenFilename)
+		tokenFile, err := filelog.Create(tokenFilename)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "ProgramError writing:", tokenFilename, err)
 			return
 		}
-		defer w.Close()
+		defer tokenFile.Close()
+		w = tokenFile
 	}
 
 	fullparsing.Tokenize(r, w, lines, sourceFilename)
@@ -179,7 +177,7 @@ func printProgramAST(options cxCmdFlags, cxArgs []string, sourceCode []*os.File)
 	// Print CX program.
 	astbuild.AST.ProgramPrint()
 
-	if opcodes.AssertFailed() {
+	if astbuild.AST.ProgramAssertFailed {
 		return valuetypes.CXAssert
 	}
 	return valuetypes.CXSuccess

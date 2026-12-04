@@ -1,11 +1,13 @@
 package cx
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"os"
 	"runtime"
 	"strings"
+	"sync"
 
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
@@ -51,20 +53,99 @@ type ProgramRunOptions struct {
 	// ProgramRunOptionsOsprocCommandRun answers osproc.Run in place of a
 	// started process. Nil starts a process, as cx does.
 	ProgramRunOptionsOsprocCommandRun ast.OsprocCommandRunFunction
+	// ProgramRunOptionsStopContext stops the run when it is done, even a run
+	// that makes no host calls. The old loop stops before its next step and
+	// vm at its next backward jump. The run prints no error and ProgramRun
+	// returns valuetypes.CXRuntimeStopped. Nil never stops the run.
+	ProgramRunOptionsStopContext context.Context
+
+	// programRunStateRelease ends the part of the run that holds
+	// programRunStateLock. ProgramRun sets it.
+	programRunStateRelease func()
 }
+
+// programRunStateLock is held while a ProgramRun reads or writes the state
+// the compiler, the flags of cx and the system libraries share in the
+// process: astbuild.AST and the parser, the heap and stack flags in
+// opcodetable, the opcode and library switches and the library tables. A run
+// lets it go once its program is ready to run, unless the program calls a
+// library other than osproc, which holds it until the run ends.
+// VIOLATION: state outside State. Owner: t11-cx-command-cx; goes when the compiler and the libraries keep their state per program.
+var programRunStateLock sync.Mutex
 
 // ProgramRun compiles and runs the source files of args, which take the
 // flags of cx, inside the calling process, and returns the exit code cx would
 // end with. Unlike cx it does not lock the OS thread, set GOMAXPROCS, take
-// the terminal or start the REPL, and os.Exit in the program ends only the
-// program. The program, the libraries and the flags of cx live in globals,
-// so one ProgramRun runs at a time.
+// the terminal, profile or start the REPL, and os.Exit in the program ends
+// only the program.
+//
+// ProgramRun may be called from several goroutines at once. The compiles
+// take turns, and so do the runs of programs that call a system library
+// other than osproc. The other runs, those of programs that use only the
+// core and osproc, run at the same time. A run in the graphics build is not
+// supported.
 func ProgramRun(args []string, options ProgramRunOptions) int {
+	programRunStateLock.Lock()
+	memoryLimits := programRunMemoryLimitsOf()
+	options.programRunStateRelease = sync.OnceFunc(func() {
+		astbuild.AST = nil
+		networkbatch.NetRunStop()
+		programRunMemoryLimitsSet(memoryLimits)
+		programRunStateLock.Unlock()
+	})
+	defer options.programRunStateRelease()
 	compileropcodes.LibraryCompilerSet(embedding.Compiler{})
-	defer func() { astbuild.AST = nil }()
-	defer networkbatch.NetRunStop()
 	// parseFlags rewrites args in place.
 	return runMain(append([]string(nil), args...), &options)
+}
+
+// programRunMemoryLimits are the heap and stack sizes of opcodetable, which
+// the flags of a ProgramRun change for its own program only.
+type programRunMemoryLimits struct {
+	programRunMemoryLimitsHeapInitialSize      valuetypes.Pointer
+	programRunMemoryLimitsHeapMaximumSize      valuetypes.Pointer
+	programRunMemoryLimitsStackSize            valuetypes.Pointer
+	programRunMemoryLimitsHeapFreeRatioMinimum float32
+	programRunMemoryLimitsHeapFreeRatioMaximum float32
+}
+
+func programRunMemoryLimitsOf() programRunMemoryLimits {
+	return programRunMemoryLimits{opcodetable.HeapSizeInit, opcodetable.MaxHeapSize, opcodetable.StackSize, opcodetable.MinHeapFreeRatio, opcodetable.MaxHeapFreeRatio}
+}
+
+// programRunMemoryLimitsSet puts limits back into opcodetable. It writes only
+// what differs, so a run that reads opcodetable races with nothing when the
+// flags set none.
+func programRunMemoryLimitsSet(limits programRunMemoryLimits) {
+	if programRunMemoryLimitsOf() == limits {
+		return
+	}
+	opcodetable.HeapSizeInit = limits.programRunMemoryLimitsHeapInitialSize
+	opcodetable.MaxHeapSize = limits.programRunMemoryLimitsHeapMaximumSize
+	opcodetable.StackSize = limits.programRunMemoryLimitsStackSize
+	opcodetable.MinHeapFreeRatio = limits.programRunMemoryLimitsHeapFreeRatioMinimum
+	opcodetable.MaxHeapFreeRatio = limits.programRunMemoryLimitsHeapFreeRatioMaximum
+}
+
+// programRunStateShared reports whether prgrm calls a system library whose
+// state the process shares, any library but osproc, so its run holds
+// programRunStateLock to its end.
+func programRunStateShared(prgrm *ast.CXProgram) bool {
+	for library, used := range prgrm.ProgramLibrariesUsed {
+		if used && library != opcodetable.LibraryNumberOsproc {
+			return true
+		}
+	}
+	return false
+}
+
+// programRunStopWatch stops prgrm when the stop context of host is done, and
+// returns what ends the watch.
+func programRunStopWatch(prgrm *ast.CXProgram, host *ProgramRunOptions) func() bool {
+	if host == nil || host.ProgramRunOptionsStopContext == nil {
+		return func() bool { return true }
+	}
+	return context.AfterFunc(host.ProgramRunOptionsStopContext, prgrm.ProgramStopRequest)
 }
 
 // programRunHostApply gives prgrm the writers, the osproc runner and the
@@ -121,13 +202,13 @@ func runMain(args []string, host *ProgramRunOptions) int {
 	}
 
 	if options.tokenizeMode {
-		printTokenize(options, fileNames)
+		printTokenize(options, fileNames, programRunStdoutWriterOf(host))
 		return valuetypes.CXSuccess
 	}
 
 	//if strings.Contains(args[0], "tokenize") {
 	if checktokenizeMode(args) {
-		printTokenize(options, fileNames)
+		printTokenize(options, fileNames, programRunStdoutWriterOf(host))
 		return valuetypes.CXSuccess
 	}
 
@@ -171,9 +252,10 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 		astbuild.AST.ProgramStdinInit(stdin)
 	}
 
-	profiling.ProfileStart("run")
-
-	defer profiling.ProfileStop("run")
+	if host == nil {
+		profiling.ProfileStart("run")
+		defer profiling.ProfileStop("run")
+	}
 
 	executor := ast.CompileTargetExecutorName(options.executor)
 	if executor != core.ExecutorAuto && executor != core.ExecutorOld && executor != core.ExecutorVm {
@@ -186,9 +268,19 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 		return valuetypes.CXSuccess
 	}
 
-	code := core.ExecutorRun(astbuild.AST, executor, cxArgs)
-	// A program that ends in raw mode leaves the terminal as it found it.
-	terminal.ScreenRawSet(false)
+	prgrm := astbuild.AST
+	stopWatchEnd := programRunStopWatch(prgrm, host)
+	defer stopWatchEnd()
+	plan := core.ExecutorRunPlanBuild(prgrm, executor)
+	if host != nil && !programRunStateShared(prgrm) {
+		// From here the run reads only prgrm, so other runs may start.
+		host.programRunStateRelease()
+	}
+	code := core.ExecutorRunPlanRun(prgrm, &plan, cxArgs)
+	if host == nil {
+		// A program that ends in raw mode leaves the terminal as it found it.
+		terminal.ScreenRawSet(false)
+	}
 	return int(code)
 }
 
@@ -244,7 +336,7 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 		$cx -v
 	*/
 	if options.printVersion {
-		printVersion()
+		printVersion(programRunStdoutWriterOf(host))
 		return options, nil, nil, nil, false, valuetypes.CXSuccess
 	}
 
@@ -254,7 +346,7 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 		$cx version
 	*/
 	if checkversion(args) {
-		printVersion()
+		printVersion(programRunStdoutWriterOf(host))
 		return options, nil, nil, nil, false, valuetypes.CXSuccess
 	}
 
@@ -264,7 +356,7 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 		$cx --env
 	*/
 	if options.printEnv {
-		printEnv()
+		printEnv(programRunStdoutWriterOf(host))
 		return options, nil, nil, nil, false, valuetypes.CXSuccess
 	}
 
@@ -274,7 +366,7 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 		$cx env
 	*/
 	if checkenv(args) {
-		printEnv()
+		printEnv(programRunStdoutWriterOf(host))
 		return options, nil, nil, nil, false, valuetypes.CXSuccess
 	}
 

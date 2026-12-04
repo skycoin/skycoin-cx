@@ -18,7 +18,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-library-reflectopcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-serializeopcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-interpreter"
-	"github.com/skycoin/skycoin-cx/t4-cx-runtime-opcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"
 )
 
@@ -103,6 +102,9 @@ func ExecutorVmRunMachine(prgrm *ast.CXProgram, machine *vm.Machine) int32 {
 	image := machine.MachineImage
 	machine.Reset()
 	machine.MachineHostProvider = prgrm.ProgramHostProviderOf()
+	machine.MachineStopRequested = &prgrm.ProgramStopRequested
+	machine.MachineHeapFreeRatioMinimum = prgrm.ProgramHeapFreeRatioMinimumOf()
+	machine.MachineHeapFreeRatioMaximum = prgrm.ProgramHeapFreeRatioMaximumOf()
 	if machine.MachineProgramRun == nil {
 		machine.MachineProgramRun = vm.ProgramRunner(prgrm.ProgramOsprocRun)
 	}
@@ -170,6 +172,8 @@ func executorVmRunEntry(prgrm *ast.CXProgram, machine *vm.Machine, writer *outpu
 			return valuetypes.CXSuccess, false
 		case stop == vm.StopProgramExit:
 			return machine.MachineExitCode, true
+		case stop == vm.StopProgramStopped:
+			return valuetypes.CXRuntimeStopped, true
 		case stop == vm.StopTestFailed:
 			printer.VmTestFailureWrite(prgrm.ProgramStdoutWriterOf(), machine)
 		case !vm.Resumable(stop):
@@ -193,49 +197,70 @@ func (stdout *executorStdout) Write(text []byte) (int, error) {
 	return stdout.executorStdoutProgram.ProgramStdoutWriterOf().Write(text)
 }
 
-// VIOLATION: state outside State. Owner: t5-cx-runtime-core; moves to the run state in phase 1.
-var (
-	executorWriters [output.ModeCount]*output.Writer
-	executorStdouts [output.ModeCount]executorStdout
-)
-
 // executorWriter returns the writer of mode for a run of prgrm, made at the
-// first run in mode, so a run allocates nothing (decision D142).
+// first run of prgrm in mode, so a run allocates nothing (decision D142).
 func executorWriter(prgrm *ast.CXProgram, mode output.Mode) *output.Writer {
-	executorStdouts[mode].executorStdoutProgram = prgrm
-	if executorWriters[mode] == nil {
-		executorWriters[mode] = output.WriterNew(&executorStdouts[mode], mode)
+	if prgrm.ProgramVmOutputWriters[mode] == nil {
+		prgrm.ProgramVmOutputWriters[mode] = output.WriterNew(&executorStdout{executorStdoutProgram: prgrm}, mode)
 	}
-	return executorWriters[mode]
+	return prgrm.ProgramVmOutputWriters[mode]
 }
 
 // ExecutorMemoryLimitsClamp keeps the heap and stack sizes below
-// constants.EscapeOffsetFlag, after the flags of cx have set them.
+// constants.EscapeOffsetFlag, after the flags of cx have set them. It
+// writes only a size it changes, so a run on another goroutine that reads
+// them races with nothing when no flag set them.
 func ExecutorMemoryLimitsClamp() {
-	opcodetable.MaxHeapSize = min(opcodetable.MaxHeapSize, opcodetable.EscapeOffsetFlag/2)
-	opcodetable.HeapSizeInit = min(opcodetable.HeapSizeInit, opcodetable.MaxHeapSize)
-	opcodetable.StackSize = min(opcodetable.StackSize, opcodetable.EscapeOffsetFlag/4)
+	if size := min(opcodetable.MaxHeapSize, opcodetable.EscapeOffsetFlag/2); size != opcodetable.MaxHeapSize {
+		opcodetable.MaxHeapSize = size
+	}
+	if size := min(opcodetable.HeapSizeInit, opcodetable.MaxHeapSize); size != opcodetable.HeapSizeInit {
+		opcodetable.HeapSizeInit = size
+	}
+	if size := min(opcodetable.StackSize, opcodetable.EscapeOffsetFlag/4); size != opcodetable.StackSize {
+		opcodetable.StackSize = size
+	}
+}
+
+// ExecutorRunPlan is a program ExecutorRunPlanBuild made ready to run, and
+// ExecutorRunPlanRun runs it. ExecutorRunPlanEnded is a program that ended
+// before it ran, with ExecutorRunPlanExitCode. ExecutorRunPlanVm runs
+// ExecutorRunPlanImage on vm, and otherwise the program runs on the old
+// loop.
+type ExecutorRunPlan struct {
+	ExecutorRunPlanImage    ir.Image
+	ExecutorRunPlanVm       bool
+	ExecutorRunPlanEnded    bool
+	ExecutorRunPlanExitCode int32
 }
 
 // ExecutorRun runs the compiled or deserialized prgrm with executor, one of
 // ExecutorAuto, ExecutorOld and ExecutorVm, and cxArgs as os.Args. It
 // returns the exit code, after printing any runtime error.
 func ExecutorRun(prgrm *ast.CXProgram, executor ast.CompileTargetExecutorName, cxArgs []string) int32 {
+	plan := ExecutorRunPlanBuild(prgrm, executor)
+	return ExecutorRunPlanRun(prgrm, &plan, cxArgs)
+}
+
+// ExecutorRunPlanBuild does the part of ExecutorRun before the run: it
+// resolves the libraries, lowers prgrm and gives the libraries their tables.
+// It writes the state the libraries share in the process, so a host that
+// runs several programs at once builds one plan at a time.
+func ExecutorRunPlanBuild(prgrm *ast.CXProgram, executor ast.CompileTargetExecutorName) ExecutorRunPlan {
 	LibrariesEnabledResolve(prgrm)
 	if code := OperationRefused(prgrm); code != 0 {
 		fmt.Fprintln(prgrm.ProgramStdoutWriterOf(), OperationRefusalLine(prgrm, code))
-		return valuetypes.CXRuntimeLibraryDisabled
+		return ExecutorRunPlan{ExecutorRunPlanEnded: true, ExecutorRunPlanExitCode: valuetypes.CXRuntimeLibraryDisabled}
 	}
 	if LibrariesActive(prgrm)[opcodetable.LibraryNumberNet] {
 		if err := executorNetRunStart(); err != nil {
 			fmt.Fprintf(prgrm.ProgramStderrWriterOf(), "library %s: %s\n", opcodetable.LibraryNameOf(opcodetable.LibraryNumberNet), err)
-			return valuetypes.CXInternalError
+			return ExecutorRunPlan{ExecutorRunPlanEnded: true, ExecutorRunPlanExitCode: valuetypes.CXInternalError}
 		}
 	}
 	prgrm.CxIrState.CxIrStateMngGrowBoundary()
 	prgrm.CxIrState.StringPool.StringPoolFreeze()
-	compilerActive := LibrariesActive(prgrm)[opcodetable.LibraryNumberCompiler]
-	if compilerActive {
+	if LibrariesActive(prgrm)[opcodetable.LibraryNumberCompiler] {
 		// vm passes its type table and image store to every call (D152).
 		compileropcodes.LibraryPrepare(&prgrm.ProgramOperationsEnabled, prgrm.ProgramOutputMode, nil, nil)
 	}
@@ -244,15 +269,28 @@ func ExecutorRun(prgrm *ast.CXProgram, executor ast.CompileTargetExecutorName, c
 		image, _, outside := ExecutorLower(prgrm)
 		switch {
 		case outside == "":
-			return ExecutorVmRun(prgrm, &image, cxArgs)
+			return ExecutorRunPlan{ExecutorRunPlanImage: image, ExecutorRunPlanVm: true}
 		case executor == ExecutorVm:
 			fmt.Fprintf(prgrm.ProgramStderrWriterOf(), "cannot run on vm: %s\n", outside)
-			return valuetypes.CXRuntimeNotImplemented
+			return ExecutorRunPlan{ExecutorRunPlanEnded: true, ExecutorRunPlanExitCode: valuetypes.CXRuntimeNotImplemented}
 		}
 	}
 
 	LibrariesPrepare(prgrm)
 	interpreter.RunPrepare(prgrm)
+	return ExecutorRunPlan{}
+}
+
+// ExecutorRunPlanRun runs prgrm as plan says and returns the exit code, see
+// ExecutorRun. A run that ExecutorRunPlanBuild prepared reads no state of the
+// process apart from the system libraries the program calls.
+func ExecutorRunPlanRun(prgrm *ast.CXProgram, plan *ExecutorRunPlan, cxArgs []string) int32 {
+	switch {
+	case plan.ExecutorRunPlanEnded:
+		return plan.ExecutorRunPlanExitCode
+	case plan.ExecutorRunPlanVm:
+		return ExecutorVmRun(prgrm, &plan.ExecutorRunPlanImage, cxArgs)
+	}
 	if err := interpreter.RunCompiled(prgrm, 0, cxArgs); err != nil {
 		fmt.Fprintln(prgrm.ProgramStderrWriterOf(), "error:", err)
 		return valuetypes.CXInternalError
@@ -260,10 +298,13 @@ func ExecutorRun(prgrm *ast.CXProgram, executor ast.CompileTargetExecutorName, c
 	if prgrm.ProgramExitCalled {
 		return prgrm.ProgramExitCode
 	}
+	if prgrm.ProgramStopped {
+		return valuetypes.CXRuntimeStopped
+	}
 	if prgrm.RuntimeError.RuntimeErrorRecordRaised {
 		return int32(printer.RuntimeErrorPrint(prgrm))
 	}
-	if opcodes.AssertFailed() {
+	if prgrm.ProgramAssertFailed {
 		return valuetypes.CXAssert
 	}
 	return valuetypes.CXSuccess

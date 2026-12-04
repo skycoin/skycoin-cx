@@ -4,7 +4,6 @@ import (
 	"errors"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. The old loop runs opcodes that
 	// allocate, which adds to the GC pressure, see docs/GarbageCollector.md.
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -33,11 +32,11 @@ func runLoop(cxprogram *ast.CXProgram, untilEnd bool, maxOps int, untilCall valu
 	// Only a frame set up before the loop can pass the stack, as callPush
 	// checks every push in it, so the stack is checked once here (#417).
 	if !cxprogram.ProgramHalted && (untilEnd || maxOps > 0) && (!untilCall.Valid() || cxprogram.CallStackTop > untilCall) &&
-		cxprogram.Stack.Pointer > opcodetable.StackSize {
+		cxprogram.Stack.Pointer > cxprogram.ProgramStackSizeOf() {
 		ast.RuntimeFaultStackOverflowRaise(cxprogram)
 		return nil
 	}
-	for !cxprogram.ProgramHalted && (untilEnd || (opCount < maxOps)) && (!untilCall.Valid() || cxprogram.CallStackTop > untilCall) {
+	for !cxprogram.ProgramHalted && !cxprogram.ProgramStopCheck() && (untilEnd || (opCount < maxOps)) && (!untilCall.Valid() || cxprogram.CallStackTop > untilCall) {
 		call := &cxprogram.CallStack[cxprogram.CallStackTop]
 		if call.Function != fnGid {
 			fnGid = call.Function
@@ -86,7 +85,7 @@ func sysInitRun(cxprogram *ast.CXProgram, mod *ast.CXPackage) error {
 	cxprogram.CallStack[0] = mainCall
 	cxprogram.Stack.Pointer = fn.Size
 
-	for !cxprogram.ProgramHalted {
+	for !cxprogram.ProgramHalted && !cxprogram.ProgramStopCheck() {
 		call := &cxprogram.CallStack[cxprogram.CallStackTop]
 		err = call.Call(cxprogram, cxprogram.CxIrState.CXFunctionMng.CXFunctionGet(call.Function), &cxprogram.ProgramInputValues, &cxprogram.ProgramOutputValues)
 		if err != nil {
@@ -165,7 +164,7 @@ func RunCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
 		if err != nil {
 			return err
 		}
-		if cxprogram.RuntimeError.RuntimeErrorRecordRaised || cxprogram.ProgramExitCalled {
+		if cxprogram.RuntimeError.RuntimeErrorRecordRaised || cxprogram.ProgramExitCalled || cxprogram.ProgramStopped {
 			return nil
 		}
 

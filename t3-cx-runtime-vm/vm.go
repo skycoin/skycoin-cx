@@ -8,6 +8,7 @@ package vm
 
 import (
 	"strconv"
+	"sync/atomic"
 	"unsafe"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
@@ -66,6 +67,9 @@ const (
 	// StopProgramExit is os.Exit. MachineExitCode holds its code, which the host
 	// exits with once the output is written.
 	StopProgramExit
+	// StopProgramStopped is a run its host stopped through MachineStopRequested,
+	// seen at a backward jump. It prints nothing.
+	StopProgramStopped
 	// StopCount is one past the last Stop.
 	StopCount
 )
@@ -93,6 +97,7 @@ var StopExitCodes = [StopCount]int32{
 	StopHeapExhausted:            valuetypes.CXRuntimeHeapExhaustedError,
 	StopStrParseInvalid:          valuetypes.CXRuntimeError,
 	StopProgramExit:              valuetypes.CXSuccess,
+	StopProgramStopped:           valuetypes.CXRuntimeStopped,
 }
 
 // StopDescriptionText is what vm prints after the error string for a stop.
@@ -184,6 +189,15 @@ type Machine struct {
 	MachineHeapPressureLimit valuetypes.Pointer
 	MachineHeapRequest       uint64
 	MachineHeapCollector     HeapCollector
+	// MachineHeapFreeRatioMinimum and MachineHeapFreeRatioMaximum keep the
+	// free part of the heap between them after a collection, as the old loop
+	// does with the ratios of its program.
+	MachineHeapFreeRatioMinimum float32
+	MachineHeapFreeRatioMaximum float32
+	// MachineStopRequested stops the run with StopProgramStopped at the next
+	// backward jump once another goroutine sets it. It is never nil.
+	MachineStopRequested      *atomic.Bool
+	machineStopRequestedNever atomic.Bool
 	// MachineExitCode is the code of the os.Exit that stopped the run with
 	// StopProgramExit.
 	MachineExitCode int32
@@ -217,6 +231,9 @@ func MachineNew(image *ir.Image, outputSize int) *Machine {
 	machine := &Machine{MachineImage: image}
 	machine.machineDataEnd = ir.ImageDataEnd(image)
 	machine.MachineHostProvider = machineHostProviderDefault()
+	machine.MachineHeapFreeRatioMinimum = opcodetable.MinHeapFreeRatio
+	machine.MachineHeapFreeRatioMaximum = opcodetable.MaxHeapFreeRatio
+	machine.MachineStopRequested = &machine.machineStopRequestedNever
 	machine.machineHeapEnd = machine.machineDataEnd + image.ImageHeapSize
 	machine.MachineMemory = make([]byte, int(ir.ImageScratchStart(image))+int(image.ImageScratchSize)+ir.ImageCheckTailSize)
 	machine.MachineOutput = make([]byte, 0, max(outputSize, MachineOutputMin))

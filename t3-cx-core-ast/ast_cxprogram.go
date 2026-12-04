@@ -809,9 +809,11 @@ func (cxprogram *CXProgram) GetFramePointer() int {
 //                             `CXProgram` Debugging
 
 // ProgramPrint prints the abstract syntax tree of a CX program in a
-// human-readable format.
+// human-readable format, to its standard output.
 func (cxprogram *CXProgram) ProgramPrint() {
-	fmt.Println(ToString(cxprogram))
+	if _, err := fmt.Fprintln(cxprogram.ProgramStdoutWriterOf(), ToString(cxprogram)); err != nil {
+		return
+	}
 }
 
 // ProgramStdinInit makes reader the input of read() and of the terminal

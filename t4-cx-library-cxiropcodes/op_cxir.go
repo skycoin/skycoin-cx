@@ -6,8 +6,6 @@
 package cxiropcodes
 
 import (
-	"os"
-
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -47,11 +45,14 @@ func cxValueBytes(prgrm *ast.CXProgram, cxValue *ast.CXValue) []byte {
 	return prgrm.Memory[cxValue.Offset:end]
 }
 
-// outputWrite writes the output of an image the old loop runs. A failed
-// write is ignored, as the prints of the old loop ignore it.
-func outputWrite(text []byte) {
-	if _, err := os.Stdout.Write(text); err != nil {
-		return
+// outputWriterOf returns what writes the output of an image the old loop
+// runs for prgrm to its standard output. A failed write is ignored, as the
+// prints of the old loop ignore it.
+func outputWriterOf(prgrm *ast.CXProgram) func(text []byte) {
+	return func(text []byte) {
+		if _, err := prgrm.ProgramStdoutWriterOf().Write(text); err != nil {
+			return
+		}
 	}
 }
 
@@ -117,7 +118,7 @@ func OpCxProgramImageFileDecode(prgrm *ast.CXProgram, inputs []ast.CXValue, outp
 // OpCxProgramImageRun runs the image to its end, its prints after the
 // prints of the program so far.
 func OpCxProgramImageRun(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, Library.LibraryImageRunner.ImageRunnerRun(current(), inputs[0].I64Get(prgrm), outputWrite))
+	outputs[0].I32Set(prgrm, Library.LibraryImageRunner.ImageRunnerRun(current(), inputs[0].I64Get(prgrm), outputWriterOf(prgrm)))
 }
 
 func OpCxProgramFunctionNameGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {

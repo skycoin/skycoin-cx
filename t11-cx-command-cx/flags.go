@@ -156,8 +156,8 @@ func flagsDefine(commandLine *flag.FlagSet, options *cxCmdFlags) {
 	}
 }
 
-func printVersion() {
-	fmt.Printf("CX version %v %v/%v\n", buildversion.Version(), runtime.GOOS, runtime.GOARCH)
+func printVersion(stdout io.Writer) {
+	fmt.Fprintf(stdout, "CX version %v %v/%v\n", buildversion.Version(), runtime.GOOS, runtime.GOARCH)
 }
 
 func checkHelp(args []string) bool {
@@ -195,16 +195,16 @@ func checktokenizeMode(args []string) bool {
 	return false
 }
 
-func printEnv() {
+func printEnv(stdout io.Writer) {
 	ex, _ := os.Executable()
 
-	fmt.Println("GOROOT: ", runtime.GOROOT())
-	fmt.Println("GOPATH: ", build.Default.GOPATH)
-	fmt.Println("GOBIN: ", os.Getenv("GOBIN"))
-	fmt.Println("GO version: ", runtime.Version())
-	fmt.Println("Operating system: ", runtime.GOOS)
-	fmt.Println("CX version: ", buildversion.Version())
-	fmt.Println("CX binary location: ", filepath.Dir(ex))
+	fmt.Fprintln(stdout, "GOROOT: ", runtime.GOROOT())
+	fmt.Fprintln(stdout, "GOPATH: ", build.Default.GOPATH)
+	fmt.Fprintln(stdout, "GOBIN: ", os.Getenv("GOBIN"))
+	fmt.Fprintln(stdout, "GO version: ", runtime.Version())
+	fmt.Fprintln(stdout, "Operating system: ", runtime.GOOS)
+	fmt.Fprintln(stdout, "CX version: ", buildversion.Version())
+	fmt.Fprintln(stdout, "CX binary location: ", filepath.Dir(ex))
 }
 
 // command reports whether arg names the subcommand, with or without leading

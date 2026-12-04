@@ -12,7 +12,6 @@ import (
 
 	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-runtime-hosttrace"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
-	fileopcodes "github.com/skycoin/skycoin-cx/t5-cx-library-fileopcodes"
 )
 
 // Without --trace nothing wraps the provider or watches osproc, so a run
@@ -21,8 +20,8 @@ func TestTraceOffWrapsNothing(t *testing.T) {
 	prgrm := &ast.CXProgram{}
 	stop, problem := traceStart(prgrm, "")
 	defer stop()
-	if problem != "" || prgrm.ProgramHostProvider != nil || fileopcodes.OsprocLibrary.OsprocLibraryTraceSink != nil {
-		t.Fatalf("traceStart without a file: problem %q, provider %T, osproc sink %T", problem, prgrm.ProgramHostProvider, fileopcodes.OsprocLibrary.OsprocLibraryTraceSink)
+	if problem != "" || prgrm.ProgramHostProvider != nil || prgrm.ProgramOsprocTraceSink != nil {
+		t.Fatalf("traceStart without a file: problem %q, provider %T, osproc sink %T", problem, prgrm.ProgramHostProvider, prgrm.ProgramOsprocTraceSink)
 	}
 }
 
@@ -32,11 +31,11 @@ func TestTraceOnWrapsTheProvider(t *testing.T) {
 	if problem != "" {
 		t.Fatal(problem)
 	}
-	if _, wrapped := prgrm.ProgramHostProvider.(*hosttrace.TraceProvider); !wrapped || fileopcodes.OsprocLibrary.OsprocLibraryTraceSink == nil {
-		t.Fatalf("traceStart with a file: provider %T, osproc sink %T", prgrm.ProgramHostProvider, fileopcodes.OsprocLibrary.OsprocLibraryTraceSink)
+	if _, wrapped := prgrm.ProgramHostProvider.(*hosttrace.TraceProvider); !wrapped || prgrm.ProgramOsprocTraceSink == nil {
+		t.Fatalf("traceStart with a file: provider %T, osproc sink %T", prgrm.ProgramHostProvider, prgrm.ProgramOsprocTraceSink)
 	}
 	stop()
-	if fileopcodes.OsprocLibrary.OsprocLibraryTraceSink != nil {
+	if prgrm.ProgramOsprocTraceSink != nil {
 		t.Fatal("the osproc sink is still set after the trace stopped")
 	}
 }

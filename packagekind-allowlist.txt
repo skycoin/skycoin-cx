@@ -1,1 +1,0 @@
-t4-cx-library-cxiropcodes os language: cxir writes text straight to os.Stdout instead of the terminal output, to move to TerminalOutputWrite

@@ -195,7 +195,7 @@ func Program(prgrm *ast.CXProgram) (ir.Image, []Failure) {
 		heapCap := pointerToUint32(min(ast.HeapCap(prgrm), opcodetable.EscapeOffsetFlag/2))
 		image, failures, _ = programLower(prgrm, heapCap)
 		image.ImageHeapSize = heapCap
-		image.ImageHeapSizeInit = pointerToUint32(min(opcodetable.HeapSizeInit, opcodetable.EscapeOffsetFlag/2))
+		image.ImageHeapSizeInit = pointerToUint32(min(prgrm.ProgramHeapInitialSizeOf(), opcodetable.EscapeOffsetFlag/2))
 	}
 	return image, failures
 }

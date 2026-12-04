@@ -126,6 +126,7 @@ var ErrorStrings = map[int]CXErrorCodeName{
 	valuetypes.CXRuntimeInvalidCast:          "CX_RUNTIME_INVALID_CAST",
 	valuetypes.CXRuntimeLibraryDisabled:      "CX_RUNTIME_LIBRARY_DISABLED",
 	valuetypes.CXRuntimeStepLimit:            "CX_RUNTIME_STEP_LIMIT",
+	valuetypes.CXRuntimeStopped:              "CX_RUNTIME_STOPPED",
 }
 
 const (

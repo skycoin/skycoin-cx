@@ -45,7 +45,7 @@ func (cxprogram *CXProgram) EnsureMinimumHeapSize() {
 	heap.Max = min(HeapCap(cxprogram), opcodetable.EscapeOffsetFlag/2)
 	heapMemoryReserve(cxprogram)
 	currHeapSize := valuetypes.IntToPtrCast(len(cxprogram.Memory)) - heap.StartsAt
-	if minHeapSize := MinHeapSizeOf(heap.Max); currHeapSize < minHeapSize {
+	if minHeapSize := max(min(cxprogram.ProgramHeapInitialSizeOf(), heap.Max), opcodetable.NullHeapAddressOffset); currHeapSize < minHeapSize {
 		length := len(cxprogram.Memory)
 		cxprogram.Memory = cxprogram.Memory[:heap.StartsAt+minHeapSize]
 		clear(cxprogram.Memory[length:])
@@ -174,7 +174,7 @@ func SequenceAllocate(prgrm *CXProgram, size valuetypes.Pointer) valuetypes.Poin
 		}
 		// Growing to leave MinHeapFreeRatio free keeps the next
 		// allocations from growing it again before the next collection.
-		grown := max(free, valuetypes.F32ToPtrCast(float32(free)/(1.0-opcodetable.MinHeapFreeRatio)))
+		grown := max(free, valuetypes.F32ToPtrCast(float32(free)/(1.0-prgrm.ProgramHeapFreeRatioMinimumOf())))
 		MemoryResize(prgrm, grown, true)
 	}
 	prgrm.Heap.Pointer = free
@@ -241,4 +241,48 @@ func heapPressureLimit(prgrm *CXProgram) valuetypes.Pointer {
 	heap := &prgrm.Heap
 	room := HeapCap(prgrm) - min(heap.Pointer, HeapCap(prgrm))
 	return min(heap.Size-heap.Pointer, room/2)
+}
+
+// ProgramMemoryLimitsCopy gives prgrm the heap sizes and ratios of
+// opcodetable, which the flags of cx set before the program is made.
+func (prgrm *CXProgram) ProgramMemoryLimitsCopy() {
+	prgrm.ProgramHeapInitialSize = opcodetable.HeapSizeInit
+	prgrm.ProgramHeapFreeRatioMinimum = opcodetable.MinHeapFreeRatio
+	prgrm.ProgramHeapFreeRatioMaximum = opcodetable.MaxHeapFreeRatio
+}
+
+// ProgramHeapInitialSizeOf returns the first heap size of prgrm, or
+// opcodetable.HeapSizeInit for a program made without ProgramMemoryLimitsCopy.
+func (prgrm *CXProgram) ProgramHeapInitialSizeOf() valuetypes.Pointer {
+	if prgrm.ProgramHeapInitialSize == 0 {
+		return opcodetable.HeapSizeInit
+	}
+	return prgrm.ProgramHeapInitialSize
+}
+
+// ProgramHeapFreeRatioMinimumOf returns the free part of the heap below
+// which prgrm grows it, or opcodetable.MinHeapFreeRatio when it has none.
+func (prgrm *CXProgram) ProgramHeapFreeRatioMinimumOf() float32 {
+	if prgrm.ProgramHeapFreeRatioMinimum == 0 {
+		return opcodetable.MinHeapFreeRatio
+	}
+	return prgrm.ProgramHeapFreeRatioMinimum
+}
+
+// ProgramHeapFreeRatioMaximumOf returns the free part of the heap above
+// which prgrm shrinks it, or opcodetable.MaxHeapFreeRatio when it has none.
+func (prgrm *CXProgram) ProgramHeapFreeRatioMaximumOf() float32 {
+	if prgrm.ProgramHeapFreeRatioMaximum == 0 {
+		return opcodetable.MaxHeapFreeRatio
+	}
+	return prgrm.ProgramHeapFreeRatioMaximum
+}
+
+// ProgramStackSizeOf returns the stack size of prgrm, Stack.Size, or
+// opcodetable.StackSize for a program that has none.
+func (prgrm *CXProgram) ProgramStackSizeOf() valuetypes.Pointer {
+	if prgrm.Stack.Size == 0 {
+		return opcodetable.StackSize
+	}
+	return prgrm.Stack.Size
 }
