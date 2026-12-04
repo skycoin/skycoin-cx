@@ -10,29 +10,29 @@ import (
 	vm "github.com/skycoin/skycoin-cx/t3-cx-runtime-vm"
 )
 
-// VmStopMessage is what vm prints after the error string for stop.
-func VmStopMessage(stop vm.Stop) string {
-	return string(vm.StopDescriptions[stop])
+// VmStopDescription is what vm prints after the error string for stop.
+func VmStopDescription(stop vm.Stop) vm.StopDescriptionText {
+	return vm.StopDescriptions[stop]
 }
 
 // printerVmStopLine returns the file and line of the instruction machine
 // stopped at, "" and 0 when it has none, as PreviousCXLineGet gives them.
-func printerVmStopLine(machine *vm.Machine) (string, int) {
+func printerVmStopLine(machine *vm.Machine) (ast.CXSourceFilePathText, int) {
 	image := machine.MachineImage
 	line, found := ir.LineAt(image, machine.MachineFunction, machine.MachinePc)
 	if !found {
 		return "", 0
 	}
-	return string(image.ImageFileNames[line.LineFile]), int(line.LineNumber)
+	return ast.CXSourceFilePathText(image.ImageFileNames[line.LineFile]), int(line.LineNumber)
 }
 
 // VmTestFailurePrint prints a failed test as assert in t4-cx-runtime-opcodes
 // does.
 func VmTestFailurePrint(machine *vm.Machine) {
 	fileName, lineNumber := printerVmStopLine(machine)
-	message := machine.TestDescriptionBytes()
-	if len(message) > 0 {
-		fmt.Printf("%s: %d: result was not equal to the expected value; %s\n", fileName, lineNumber, message)
+	testDescription := machine.TestDescriptionBytes()
+	if len(testDescription) > 0 {
+		fmt.Printf("%s: %d: result was not equal to the expected value; %s\n", fileName, lineNumber, testDescription)
 	} else {
 		fmt.Printf("%s: %d: result was not equal to the expected value\n", fileName, lineNumber)
 	}
@@ -45,11 +45,11 @@ func VmErrorPrint(prgrm *ast.CXProgram, machine *vm.Machine, stop vm.Stop) {
 	image := machine.MachineImage
 	fileName, lineNumber := printerVmStopLine(machine)
 	code := int(vm.StopExitCodes[stop])
-	message := vm.StopDescriptions[stop]
+	stopDescription := vm.StopDescriptions[stop]
 	if stop == vm.StopHeapExhausted {
-		message = vm.StopDescriptionText(ast.RuntimeOutOfMemory{RuntimeOutOfMemoryRequest: machine.MachineHeapRequest, RuntimeOutOfMemoryTaken: machine.MachineHeapPointer, RuntimeOutOfMemoryCap: valuetypes.Pointer(image.ImageHeapSize)}.Error())
+		stopDescription = vm.StopDescriptionText(ast.RuntimeOutOfMemory{RuntimeOutOfMemoryRequest: machine.MachineHeapRequest, RuntimeOutOfMemoryTaken: machine.MachineHeapPointer, RuntimeOutOfMemoryCap: valuetypes.Pointer(image.ImageHeapSize)}.Error())
 	}
-	fmt.Printf("%s, %s, %v", ErrorHeader(fileName, lineNumber), ast.ErrorString(code), message)
+	fmt.Printf("%s, %s, %v", ErrorHeader(fileName, lineNumber), ast.ErrorString(code), stopDescription)
 
 	end := ir.ImageDataEnd(image)
 	if image.ImageHeapSize != 0 {

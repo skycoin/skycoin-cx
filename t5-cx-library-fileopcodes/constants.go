@@ -2,6 +2,8 @@
 
 package fileopcodes
 
+import opcodetable "github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
+
 // The constant codes of the os.* constants. The six codes before the first
 // were the os.RUN_* constants, which are the osproc.RUN_* constants of
 // osproc_constants.go since 2611290003 (decision D170).
@@ -32,7 +34,7 @@ const (
 // actions.ConstI32Add in cx. Taking it as an argument keeps the compiler out
 // of this package, so the cx build core can link the file library. It also
 // registers the osproc.RUN_* constants.
-func ConstantsInit(constantAdd func(code int, name string, value int32)) {
+func ConstantsInit(constantAdd func(code int, constantName opcodetable.CXBuiltinName, constantI32 int32)) {
 	// os.FileModes (FIXME: these are uint32 in Go, with _DIR & _TYPE exceeding math.MaxInt32)
 	//cxcore.ConstI32Add(CONST_OS_FILEMODE_DIR, "os.ModeDir", 2147483648)
 	//cxcore.ConstI32Add(CONST_OS_FILEMODE_TYPE, "os.ModeType", 2399666176)

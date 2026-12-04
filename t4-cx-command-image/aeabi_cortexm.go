@@ -15,19 +15,19 @@ import (
 
 //export __aeabi_uread4
 func aeabiUnalignedRead4(address unsafe.Pointer) int32 {
-	var value uint32
+	var word uint32
 	for i := uintptr(0); i < 4; i++ {
-		value |= uint32(volatile.LoadUint8((*uint8)(unsafe.Add(address, i)))) << (8 * i)
+		word |= uint32(volatile.LoadUint8((*uint8)(unsafe.Add(address, i)))) << (8 * i)
 	}
-	return int32(value)
+	return int32(word)
 }
 
 //export __aeabi_uwrite4
-func aeabiUnalignedWrite4(value int32, address unsafe.Pointer) int32 {
+func aeabiUnalignedWrite4(word int32, address unsafe.Pointer) int32 {
 	for i := uintptr(0); i < 4; i++ {
-		volatile.StoreUint8((*uint8)(unsafe.Add(address, i)), uint8(uint32(value)>>(8*i)))
+		volatile.StoreUint8((*uint8)(unsafe.Add(address, i)), uint8(uint32(word)>>(8*i)))
 	}
-	return value
+	return word
 }
 
 //export __aeabi_uread8
@@ -36,8 +36,8 @@ func aeabiUnalignedRead8(address unsafe.Pointer) int64 {
 }
 
 //export __aeabi_uwrite8
-func aeabiUnalignedWrite8(value int64, address unsafe.Pointer) int64 {
-	aeabiUnalignedWrite4(int32(uint32(value)), address)
-	aeabiUnalignedWrite4(int32(uint32(uint64(value)>>32)), unsafe.Add(address, 4))
-	return value
+func aeabiUnalignedWrite8(doubleWord int64, address unsafe.Pointer) int64 {
+	aeabiUnalignedWrite4(int32(uint32(doubleWord)), address)
+	aeabiUnalignedWrite4(int32(uint32(uint64(doubleWord)>>32)), unsafe.Add(address, 4))
+	return doubleWord
 }

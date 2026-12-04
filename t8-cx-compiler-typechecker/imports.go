@@ -17,7 +17,7 @@ func ImportsParse(imports []declarationextractor.ImportDeclaration) error {
 		}
 
 		// Get Package
-		pkgNameGid := astbuild.AST.CXProgramNameIntern(imprt.ImportName)
+		pkgNameGid := astbuild.AST.CXProgramNameIntern(ast.CXNameText(imprt.ImportName))
 		pkg, err := astbuild.AST.PackageGet(pkgNameGid)
 
 		// If package not in AST
@@ -45,7 +45,7 @@ func ImportsParse(imports []declarationextractor.ImportDeclaration) error {
 	for _, imprt := range imports {
 
 		// Get Package
-		pkgNameGid := astbuild.AST.CXProgramNameIntern(imprt.PackageID)
+		pkgNameGid := astbuild.AST.CXProgramNameIntern(ast.CXNameText(imprt.PackageID))
 		pkg, err := astbuild.AST.PackageGet(pkgNameGid)
 
 		// If package not in AST
@@ -70,7 +70,7 @@ func ImportsParse(imports []declarationextractor.ImportDeclaration) error {
 
 		astbuild.AST.SelectPackage(pkgNameGid)
 
-		astbuild.ImportDeclare(astbuild.AST, imprt.ImportName, astbuild.AST.CXProgramSourceFileIntern(imprt.FileID), imprt.LineNumber)
+		astbuild.ImportDeclare(astbuild.AST, syspackages.PackageImportPathText(imprt.ImportName), astbuild.AST.CXProgramSourceFileIntern(ast.CXSourceFilePathText(imprt.FileID)), imprt.LineNumber)
 
 	}
 

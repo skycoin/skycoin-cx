@@ -5,13 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
-	"strings"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
-	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
+	opcodetable "github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
-	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
+	ast "github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
 // SymbolTableKey names a symbol of a scope by its package name and its name.
@@ -54,7 +53,7 @@ type SymbolTable struct {
 //				   it's called on as the first argument.
 //	 nameLine, nameColumn - the position of the name, which tells a second
 //				   declaration of the name from the first, 0 when unknown.
-func FunctionHeader(prgrm *ast.CXProgram, fnName string, receiver []*ast.CXArgument, method bool, nameLine int, nameColumn int) ast.CXFunctionGid {
+func FunctionHeader(prgrm *ast.CXProgram, fnName ast.CXNameText, receiver []*ast.CXArgument, method bool, nameLine int, nameColumn int) ast.CXFunctionGid {
 	if method {
 		receiver = MethodReceiver(prgrm, receiver)
 		if pkg, err := prgrm.CurrentPackageGet(); err == nil {
@@ -76,7 +75,7 @@ func FunctionHeader(prgrm *ast.CXProgram, fnName string, receiver []*ast.CXArgum
 				return fnIdx
 			}
 		} else {
-			CompileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementFailureAdd(prgrm, err)
 			return ast.CXFunctionGidNil
 		}
 	} else {
@@ -94,7 +93,7 @@ func FunctionHeader(prgrm *ast.CXProgram, fnName string, receiver []*ast.CXArgum
 				return fnIdx
 			}
 		} else {
-			CompileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementFailureAdd(prgrm, err)
 			return ast.CXFunctionGidNil
 		}
 	}
@@ -122,15 +121,15 @@ func MethodReceiverName(prgrm *ast.CXProgram, receiver *ast.CXArgument, file ast
 		return receiver.StructType.NameGid
 	}
 	if receiver.Type != valuetypes.INVALID {
-		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeMethodReceiverType, receiver.ArgDetails, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(string(ast.ArgumentFormattedType(prgrm, receiver)))})
+		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeMethodReceiverType, receiver.ArgDetails, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, ast.ArgumentFormattedType(prgrm, receiver))})
 	}
-	return prgrm.CXProgramNameIntern(fmt.Sprintf("*receiver%d:%d:%d", file, line, column))
+	return prgrm.CxIrState.StringPool.StringPoolIntern(fmt.Appendf(nil, "*receiver%d:%d:%d", file, line, column))
 }
 
 // literalElementTypeCode is the error code of a literal element of the wrong
 // type, written to the element variable name.
-func literalElementTypeCode(prgrm *ast.CXProgram, name stringpool.StringGid) ast.CompileErrorCode {
-	if bytes.HasPrefix(prgrm.CXProgramNameBytes(name), []byte(opcodetable.ArrayElementPrefix)) {
+func literalElementTypeCode(prgrm *ast.CXProgram, elementName stringpool.StringGid) ast.CompileErrorCode {
+	if bytes.HasPrefix(prgrm.CXProgramNameBytes(elementName), []byte(opcodetable.ArrayElementPrefix)) {
 		return ast.CompileErrorCodeArrayLiteralElementType
 	}
 	return ast.CompileErrorCodeSliceLiteralElementType
@@ -138,32 +137,32 @@ func literalElementTypeCode(prgrm *ast.CXProgram, name stringpool.StringGid) ast
 
 // assignValueTypeError is the error of a value of type inputType written to
 // target of type outputType. The unnamed result of func f() T is a return.
-func assignValueTypeError(prgrm *ast.CXProgram, inputType string, target stringpool.StringGid, outputType string) (ast.CompileErrorCode, ast.CompileErrorOperands) {
-	if strings.HasPrefix(prgrm.CXProgramNameText(target), opcodetable.ResultName) {
-		return ast.CompileErrorCodeReturnValueType, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(inputType), prgrm.CXProgramCompileErrorText(outputType)}
+func assignValueTypeError(prgrm *ast.CXProgram, inputType valuetypes.CXTypeName, target stringpool.StringGid, outputType valuetypes.CXTypeName) (ast.CompileErrorCode, ast.CompileErrorOperands) {
+	if bytes.HasPrefix(prgrm.CXProgramNameBytes(target), []byte(opcodetable.ResultName)) {
+		return ast.CompileErrorCodeReturnValueType, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, inputType), ast.CompileErrorOperandIntern(prgrm, outputType)}
 	}
-	return ast.CompileErrorCodeAssignValueType, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(inputType), int64(target), prgrm.CXProgramCompileErrorText(outputType)}
+	return ast.CompileErrorCodeAssignValueType, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, inputType), int64(target), ast.CompileErrorOperandIntern(prgrm, outputType)}
 }
 
 // FunctionResultUnnamed makes the result list of func f() T. The result
 // gets a name no identifier can spell, so the body cannot refer to it.
-func FunctionResultUnnamed(prgrm *ast.CXProgram, result *ast.CXArgument) []*ast.CXArgument {
-	return FunctionResultsUnnamed(prgrm, []*ast.CXArgument{result})
+func FunctionResultUnnamed(prgrm *ast.CXProgram, resultArgument *ast.CXArgument) []*ast.CXArgument {
+	return FunctionResultsUnnamed(prgrm, []*ast.CXArgument{resultArgument})
 }
 
 // FunctionResultsUnnamed names the results of func f() (T, U) as
 // FunctionResultUnnamed does, the first *result and the next *result1 on.
 func FunctionResultsUnnamed(prgrm *ast.CXProgram, results []*ast.CXArgument) []*ast.CXArgument {
 	pkg, err := prgrm.CurrentPackageGet()
-	for i, result := range results {
+	for i, resultArgument := range results {
 		if err == nil {
-			result.Package = ast.CXPackageIndex(pkg.Index)
+			resultArgument.Package = ast.CXPackageIndex(pkg.Index)
 		}
-		name := opcodetable.ResultName
+		resultName := ast.CXNameText(opcodetable.ResultName)
 		if i > 0 {
-			name += strconv.Itoa(i)
+			resultName += ast.CXNameText(strconv.Itoa(i))
 		}
-		result.NameGid = prgrm.CXProgramNameIntern(name)
+		resultArgument.NameGid = prgrm.CXProgramNameIntern(resultName)
 	}
 	return results
 }
@@ -212,7 +211,7 @@ func parseOperator(prgrm *ast.CXProgram, expr *ast.CXExpression) bool {
 	// Now an arena getter, site S0728.
 	exprAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return false
 	}
 	exprAtomicOpOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(exprAtomicOp.Callee)
@@ -230,7 +229,7 @@ func UndValidTypesCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, currInde
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(prgrm.CXAtomicOps[expressionIdx].Callee)
 	if expressionOperator != nil && ast.OpcodeOperator(expressionOperator.Opcode) && !ArgsAllBasicTypes(prgrm, &exprs[currIndex]) {
 		file, line := expressionLine(prgrm, exprs, currIndex)
-		prgrm.CXProgramCompileErrorAddLine(ast.CompileErrorCodeOperatorArgumentTypes, file, line, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(string(opcodetable.OpcodeNameOf(expressionOperator.Opcode)))})
+		prgrm.CXProgramCompileErrorAddLine(ast.CompileErrorCodeOperatorArgumentTypes, file, line, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, opcodetable.OpcodeNameOf(expressionOperator.Opcode))})
 	}
 }
 
@@ -310,7 +309,7 @@ func FunctionDeclaration(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, inputs, 
 
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 
@@ -336,7 +335,7 @@ func FunctionDeclaration(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, inputs, 
 		// Now an arena getter, site S0736.
 		exprAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 		if err != nil {
-			CompileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementFailureAdd(prgrm, err)
 			return
 		}
 
@@ -420,7 +419,7 @@ func TypedOperatorResolve(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIn
 	// Now an arena getter, site S0737.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 
@@ -435,7 +434,7 @@ func TypedOperatorResolve(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIn
 		if typedOp == 0 {
 			if !opcodetable.OpcodeHandled(expressionOperator.Opcode) {
 				file, line := expressionLine(prgrm, exprs, currIndex)
-				prgrm.CXProgramCompileErrorAddLine(ast.CompileErrorCodeOperatorArgumentTypes, file, line, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(string(opcodetable.OpcodeNameOf(expressionOperator.Opcode)))})
+				prgrm.CXProgramCompileErrorAddLine(ast.CompileErrorCodeOperatorArgumentTypes, file, line, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, opcodetable.OpcodeNameOf(expressionOperator.Opcode))})
 			}
 			return
 		}
@@ -498,7 +497,11 @@ func pointerIndexedBeforeDeref(specs []int) bool {
 	return false
 }
 
-var operatorSymbols = map[int]string{
+// CXOperatorSymbolText is how CX source spells an operator, such as +, <=
+// or the := and += of an assignment.
+type CXOperatorSymbolText string
+
+var operatorSymbols = map[int]CXOperatorSymbolText{
 	opcodetable.OpEqual:    "==",
 	opcodetable.OpUnequal:  "!=",
 	opcodetable.OpLt:       "<",
@@ -524,7 +527,7 @@ var operatorSymbols = map[int]string{
 func checkOperatorOperands(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) {
 	expression, err := prgrm.CXAtomicOpFromExpressionsGet(exprs, currIndex)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee)
@@ -566,7 +569,7 @@ func checkOperatorOperands(prgrm *ast.CXProgram, exprs []ast.CXExpression, currI
 			file, line, column = sigFile, sigLine, sigColumn
 		}
 	}
-	prgrm.CXProgramCompileErrorAddPosition(code, file, line, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(sym)})
+	prgrm.CXProgramCompileErrorAddPosition(code, file, line, column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, sym)})
 }
 
 // checkOperatorResultType rejects an arithmetic or bitwise result stored in
@@ -574,7 +577,7 @@ func checkOperatorOperands(prgrm *ast.CXProgram, exprs []ast.CXExpression, currI
 func checkOperatorResultType(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) {
 	expression, err := prgrm.CXAtomicOpFromExpressionsGet(exprs, currIndex)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee)
@@ -594,8 +597,8 @@ func checkOperatorResultType(prgrm *ast.CXProgram, exprs []ast.CXExpression, cur
 	if typeSignatureUndefined(prgrm, inputTypeSig) || opcodetable.OpcodeOperatorOf(operatorOperandType(prgrm, inputs[0]), expressionOperator.Opcode) == 0 {
 		return
 	}
-	inputType := string(ast.FormattedTypeGet(prgrm, inputTypeSig))
-	outputType := string(ast.FormattedTypeGet(prgrm, outputTypeSig))
+	inputType := ast.FormattedTypeGet(prgrm, inputTypeSig)
+	outputType := ast.FormattedTypeGet(prgrm, outputTypeSig)
 	if inputType == outputType {
 		return
 	}
@@ -632,7 +635,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 	// Now an arena getter, site S0743.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee)
@@ -655,7 +658,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 		// Now an arena getter, site S0749.
 		opPkg, err := prgrm.PackageFromArrayGet(opPkgIdx)
 		if err != nil {
-			CompileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementFailureAdd(prgrm, err)
 			return nil
 		}
 
@@ -663,7 +666,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 			expression.Callee = prgrm.CXProgramFunctionGid(op)
 		} else if fieldless {
 			// then it's not a possible method call
-			prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeText, CurrentFile, LineNo, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(err.Error())})
+			prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeText, CurrentFile, LineNo, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, err.Error())})
 			expression.Callee = invalidFunctionIndex(prgrm, opPkgIdx, opName)
 		} else {
 			// The receiver names the method as its last field and is the first input.
@@ -701,7 +704,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 		// Now an arena getter, site S0750.
 		inpExprAtomicOp, err := prgrm.CXAtomicOpGet(inpExpr.Index)
 		if err != nil {
-			CompileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementFailureAdd(prgrm, err)
 			return nil
 		}
 		inpExprAtomicOpOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(inpExprAtomicOp.Callee)
@@ -852,7 +855,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 							// Now an arena getter, site S0768.
 							inpExprPkg, err := prgrm.PackageFromArrayGet(inpExprAtomicOp.Package)
 							if err != nil {
-								CompileErrorStatementAdd(prgrm, err.Error())
+								CompileErrorStatementFailureAdd(prgrm, err)
 								return nil
 							}
 							if strct, err := inpExprPkg.StructGet(prgrm, inpExprAtomicOpOperatorOutputArg.StructType.NameGid); err == nil {
@@ -925,7 +928,7 @@ func checkSameNativeType(prgrm *ast.CXProgram, expr *ast.CXExpression) error {
 	// Now an arena getter, site S0776.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 
@@ -986,7 +989,7 @@ func OperatorExpressionOutputsSize(prgrm *ast.CXProgram, expr *ast.CXExpression)
 	// Now an arena getter, site S0781.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee)
@@ -1084,7 +1087,7 @@ func PointerStructsResolve(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 	// Now an arena getter, site S0788.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 
@@ -1198,7 +1201,7 @@ func testExpressionResolve(prgrm *ast.CXProgram, exprs []ast.CXExpression, currI
 	// Now an arena getter, site S0795.
 	expression, err := prgrm.CXAtomicOpGet(exprs[currIndex].Index)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 
@@ -1207,20 +1210,20 @@ func testExpressionResolve(prgrm *ast.CXProgram, exprs []ast.CXExpression, currI
 	if expressionOperator != nil {
 		opCode := expressionOperator.Opcode
 		if (opCode == opcodetable.OpAssert || opCode == opcodetable.OpTest || opCode == opcodetable.OpPanic) && len(expression.InputsGet(prgrm)) >= 2 {
-			var inp1Type, inp2Type string
+			var inp1Type, inp2Type valuetypes.CXTypeName
 
 			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 			// Now an arena getter, site S0797.
 			expressionInputFirstTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[0])
-			inp1Type = string(ast.FormattedTypeGet(prgrm, expressionInputFirstTypeSig))
+			inp1Type = ast.FormattedTypeGet(prgrm, expressionInputFirstTypeSig)
 
 			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 			// Now an arena getter, site S0798.
 			expressionInputSecondTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[1])
-			inp2Type = string(ast.FormattedTypeGet(prgrm, expressionInputSecondTypeSig))
+			inp2Type = ast.FormattedTypeGet(prgrm, expressionInputSecondTypeSig)
 			if inp1Type != inp2Type {
 				file, line := expressionLine(prgrm, exprs, currIndex)
-				prgrm.CXProgramCompileErrorAddLine(ast.CompileErrorCodeInputTypesNotEqual, file, line, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(string(opcodetable.OpcodeNameOf(expressionOperator.Opcode))), prgrm.CXProgramCompileErrorText(inp1Type), prgrm.CXProgramCompileErrorText(inp2Type)})
+				prgrm.CXProgramCompileErrorAddLine(ast.CompileErrorCodeInputTypesNotEqual, file, line, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, opcodetable.OpcodeNameOf(expressionOperator.Opcode)), ast.CompileErrorOperandIntern(prgrm, inp1Type), ast.CompileErrorOperandIntern(prgrm, inp2Type)})
 			}
 		}
 	}
@@ -1231,11 +1234,11 @@ func checkIndexType(prgrm *ast.CXProgram, idxIdx ast.CXTypeSignatureIndex) {
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 	// Now an arena getter, site S0799.
 	idxTypeSig := prgrm.CXTypeSignatureFromArrayGet(idxIdx)
-	var idxType string
+	var idxType valuetypes.CXTypeName
 
-	idxType = string(ast.FormattedTypeGet(prgrm, idxTypeSig))
+	idxType = ast.FormattedTypeGet(prgrm, idxTypeSig)
 	if idxType != "i32" && idxType != "i64" {
-		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeIndexType, idxTypeSig.ArgDetails, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(idxType)})
+		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeIndexType, idxTypeSig.ArgDetails, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, idxType)})
 	}
 }
 
@@ -1466,7 +1469,7 @@ func RedeclaredCheck(prgrm *ast.CXProgram, symbolTable *SymbolTable, expr *ast.C
 	// Now an arena getter, site S0811.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee)
@@ -1482,7 +1485,7 @@ func RedeclaredCheck(prgrm *ast.CXProgram, symbolTable *SymbolTable, expr *ast.C
 		// Now an arena getter, site S0813.
 		symPkg, err := prgrm.PackageFromArrayGet(typeSig.Package)
 		if err != nil {
-			CompileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementFailureAdd(prgrm, err)
 			return
 		}
 
@@ -1519,7 +1522,7 @@ func GoTosResolve(prgrm *ast.CXProgram, exprs []ast.CXExpression) {
 	for i, expr := range exprs {
 		expression, _, err := prgrm.OperationGet(&expr)
 		if err != nil {
-			CompileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementFailureAdd(prgrm, err)
 			return
 		}
 		expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee)
@@ -1537,7 +1540,7 @@ func GoTosResolve(prgrm *ast.CXProgram, exprs []ast.CXExpression) {
 			for j, e := range exprs {
 				expressionToGoTo, _, err := prgrm.OperationGet(&e)
 				if err != nil {
-					CompileErrorStatementAdd(prgrm, err.Error())
+					CompileErrorStatementFailureAdd(prgrm, err)
 					return
 				}
 
@@ -1549,7 +1552,7 @@ func GoTosResolve(prgrm *ast.CXProgram, exprs []ast.CXExpression) {
 				}
 			}
 			// A return jumps past the end with a generated label and no target.
-			if !labelFound && !strings.HasPrefix(prgrm.CXProgramNameText(expression.Label), opcodetable.LabelPrefix) {
+			if !labelFound && !bytes.HasPrefix(prgrm.CXProgramNameBytes(expression.Label), []byte(opcodetable.LabelPrefix)) {
 				file, line := expressionLine(prgrm, exprs, i)
 				prgrm.CXProgramCompileErrorAddLine(ast.CompileErrorCodeGotoLabelMissing, file, line, ast.CompileErrorOperands{int64(expression.Label)})
 			}
@@ -1566,11 +1569,11 @@ func FunctionExpressionsAdd(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, exprs
 }
 
 // expressionOperatorName is the name of a built-in operator or a function.
-func expressionOperatorName(prgrm *ast.CXProgram, operator *ast.CXFunction) string {
+func expressionOperatorName(prgrm *ast.CXProgram, operator *ast.CXFunction) ast.CXOperatorName {
 	if operator.BuiltIn() {
-		return string(operator.BuiltInName())
+		return ast.CXOperatorName(operator.BuiltInName())
 	}
-	return prgrm.CXProgramNameText(operator.NameGid)
+	return ast.CXOperatorName(prgrm.CXProgramNameText(operator.NameGid))
 }
 
 func checkMatchParamTypes(prgrm *ast.CXProgram, expr *ast.CXExpression, expected, received []ast.CXTypeSignatureIndex, inputsChecked bool) {
@@ -1578,13 +1581,13 @@ func checkMatchParamTypes(prgrm *ast.CXProgram, expr *ast.CXExpression, expected
 	// Now an arena getter, site S0816.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee)
 
 	for i, expectedTypeSigIdx := range expected {
-		var receivedType, expectedType string
+		var receivedType, expectedType valuetypes.CXTypeName
 
 		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 		// Now an arena getter, site S0818.
@@ -1603,41 +1606,43 @@ func checkMatchParamTypes(prgrm *ast.CXProgram, expr *ast.CXExpression, expected
 				continue
 			}
 		}
-		expectedType = string(ast.FormattedTypeGet(prgrm, expectedTypeSig))
+		expectedType = ast.FormattedTypeGet(prgrm, expectedTypeSig)
 
 		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 		// Now an arena getter, site S0821.
 		receivedTypeSig := prgrm.CXTypeSignatureFromArrayGet(received[i])
-		receivedType = string(ast.FormattedTypeGet(prgrm, receivedTypeSig))
+		receivedType = ast.FormattedTypeGet(prgrm, receivedTypeSig)
 		if inputsChecked && !(expr.TypeMethodCall() && i == 0) {
 			receivedType = valueFormattedType(prgrm, receivedTypeSig)
 		}
 
 		// MethodCallResolve passes a receiver by reference to a pointer receiver.
-		if inputsChecked && expr.TypeMethodCall() && i == 0 && (expectedPointer || expectedTypeSig.Type == ast.TypePointerStruct) && !strings.HasPrefix(receivedType, "*") {
-			expectedType = strings.TrimPrefix(expectedType, "*")
+		if inputsChecked && expr.TypeMethodCall() && i == 0 && (expectedPointer || expectedTypeSig.Type == ast.TypePointerStruct) && (receivedType == "" || receivedType[0] != '*') {
+			if expectedType != "" && expectedType[0] == '*' {
+				expectedType = expectedType[1:]
+			}
 		}
 
 		// A pointer where append and the other []T built-ins take a slice (skycoin-cx#52).
-		if inputsChecked && expectedSlice && strings.HasPrefix(receivedType, "*") {
-			prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeSliceArgumentType, receivedTypeSig.ArgDetails, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(expressionOperatorName(prgrm, expressionOperator)), prgrm.CXProgramCompileErrorText(receivedType)})
+		if inputsChecked && expectedSlice && receivedType != "" && receivedType[0] == '*' {
+			prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeSliceArgumentType, receivedTypeSig.ArgDetails, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, expressionOperatorName(prgrm, expressionOperator)), ast.CompileErrorOperandIntern(prgrm, receivedType)})
 		}
 
 		if expectedType != receivedType && !expectedUndefined {
 			opName := expressionOperatorName(prgrm, expressionOperator)
 
 			if inputsChecked {
-				prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeFunctionInputType, receivedTypeSig.ArgDetails, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(opName), prgrm.CXProgramCompileErrorText(expectedType), prgrm.CXProgramCompileErrorText(receivedType)})
+				prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeFunctionInputType, receivedTypeSig.ArgDetails, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, opName), ast.CompileErrorOperandIntern(prgrm, expectedType), ast.CompileErrorOperandIntern(prgrm, receivedType)})
 			} else {
 				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 				// Now an arena getter, site S0822.
 				expressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.OutputsGet(prgrm)[i])
 				// A call element of a []T literal writes its result to the element.
 				if bytes.HasPrefix(prgrm.CXProgramNameBytes(expressionOutputTypeSig.NameGid), []byte(opcodetable.ElementPrefix)) {
-					prgrm.CXProgramCompileErrorAddDebug(literalElementTypeCode(prgrm, expressionOutputTypeSig.NameGid), expressionOutputTypeSig.ArgDetails, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(expectedType), prgrm.CXProgramCompileErrorText(receivedType)})
+					prgrm.CXProgramCompileErrorAddDebug(literalElementTypeCode(prgrm, expressionOutputTypeSig.NameGid), expressionOutputTypeSig.ArgDetails, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, expectedType), ast.CompileErrorOperandIntern(prgrm, receivedType)})
 					continue
 				}
-				prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeFunctionReceiverType, expressionOutputTypeSig.ArgDetails, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(opName), prgrm.CXProgramCompileErrorText(expectedType), prgrm.CXProgramCompileErrorText(receivedType)})
+				prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeFunctionReceiverType, expressionOutputTypeSig.ArgDetails, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, opName), ast.CompileErrorOperandIntern(prgrm, expectedType), ast.CompileErrorOperandIntern(prgrm, receivedType)})
 
 			}
 
@@ -1654,7 +1659,7 @@ func checkMatchParamTypes(prgrm *ast.CXProgram, expr *ast.CXExpression, expected
 		// These temporary variables' types are not properly being set. That's why we use !cxcore.TemporaryVariable to
 		// exclude these cases for now.
 		if expressionOperator.Opcode == opcodetable.OpIdentity && !TemporaryVariable(prgrm, expressionOutputTypeSig.NameGid) {
-			var outType, inpType string
+			var outType, inpType valuetypes.CXTypeName
 
 			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 			// Now an arena getter, site S0824.
@@ -1678,7 +1683,7 @@ func checkMatchParamTypes(prgrm *ast.CXProgram, expr *ast.CXExpression, expected
 				targetName := StripNameNumber(prgrm, expressionOutputTypeSigName)
 				if bytes.HasPrefix(prgrm.CXProgramNameBytes(targetName), []byte(opcodetable.ElementPrefix)) {
 					// The element of a []T literal is at the element start.
-					prgrm.CXProgramCompileErrorAddDebug(literalElementTypeCode(prgrm, targetName), expressionOutputTypeSig.ArgDetails, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(inpType), prgrm.CXProgramCompileErrorText(outType)})
+					prgrm.CXProgramCompileErrorAddDebug(literalElementTypeCode(prgrm, targetName), expressionOutputTypeSig.ArgDetails, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, inpType), ast.CompileErrorOperandIntern(prgrm, outType)})
 				} else {
 					code, operands := assignValueTypeError(prgrm, inpType, targetName, outType)
 					prgrm.CXProgramCompileErrorAddDebug(code, expressionInputTypeSig.ArgDetails, operands)
@@ -1722,7 +1727,7 @@ func expressionInputCountCheck(prgrm *ast.CXProgram, expression *ast.CXAtomicOpe
 	}
 
 	// then we need to be strict in the number of inputs
-	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeOperatorInputCount, exprCXLine.FileName, exprCXLine.LineNumber, exprCXLine.LineColumn, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(string(expression.OperatorNameGet(prgrm))), int64(len(expressionOperatorInputs)), int64(len(expression.InputsGet(prgrm)))})
+	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeOperatorInputCount, exprCXLine.FileName, exprCXLine.LineNumber, exprCXLine.LineColumn, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, expression.OperatorNameGet(prgrm)), int64(len(expressionOperatorInputs)), int64(len(expression.InputsGet(prgrm)))})
 	return false
 }
 
@@ -1731,7 +1736,7 @@ func expressionInputCountCheck(prgrm *ast.CXProgram, expression *ast.CXAtomicOpe
 func expressionOutputCountCheck(prgrm *ast.CXProgram, expression *ast.CXAtomicOperator, expressionOperatorOutputs []ast.CXTypeSignatureIndex, exprCXLine *ast.CXLine) bool {
 	// checking if number of outputs is not the same as the required number of outputs
 	if len(expression.OutputsGet(prgrm)) != len(expressionOperatorOutputs) {
-		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeOperatorOutputCount, exprCXLine.FileName, exprCXLine.LineNumber, exprCXLine.LineColumn, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(string(expression.OperatorNameGet(prgrm))), int64(len(expressionOperatorOutputs)), int64(len(expression.OutputsGet(prgrm)))})
+		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeOperatorOutputCount, exprCXLine.FileName, exprCXLine.LineNumber, exprCXLine.LineColumn, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, expression.OperatorNameGet(prgrm)), int64(len(expressionOperatorOutputs)), int64(len(expression.OutputsGet(prgrm)))})
 		return false
 	}
 	return true
@@ -1743,7 +1748,7 @@ func expressionOutputCountCheck(prgrm *ast.CXProgram, expression *ast.CXAtomicOp
 func TypesCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) bool {
 	expression, err := prgrm.CXAtomicOpFromExpressionsGet(exprs, currIndex)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return false
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee)
@@ -1761,8 +1766,8 @@ func TypesCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) b
 
 	if expressionOperator != nil && expressionOperator.BuiltIn() && expressionOperator.Opcode == opcodetable.OpIdentity {
 		for i := range expression.InputsGet(prgrm) {
-			var expectedType string
-			var receivedType string
+			var expectedType valuetypes.CXTypeName
+			var receivedType valuetypes.CXTypeName
 
 			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 			// Now an arena getter, site S0830.
@@ -1774,18 +1779,18 @@ func TypesCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) b
 
 				if expressionInputArg.AssignmentElementGet(prgrm).StructType != nil {
 					// then it's custom type
-					receivedType = prgrm.CXProgramNameText(expressionInputArg.AssignmentElementGet(prgrm).StructType.NameGid)
+					receivedType = valuetypes.CXTypeName(prgrm.CXProgramNameText(expressionInputArg.AssignmentElementGet(prgrm).StructType.NameGid))
 				} else {
 					// then it's native type
-					receivedType = string(expressionInputArg.AssignmentElementGet(prgrm).Type.TypeName())
+					receivedType = expressionInputArg.AssignmentElementGet(prgrm).Type.TypeName()
 
 					if expressionInputArg.AssignmentElementGet(prgrm).Type == valuetypes.POINTER {
-						receivedType = string(expressionInputArg.AssignmentElementGet(prgrm).PointerTargetType.TypeName())
+						receivedType = expressionInputArg.AssignmentElementGet(prgrm).PointerTargetType.TypeName()
 					}
 				}
 
 			} else {
-				receivedType = string(expressionInputTypeSig.TypeStringGet(prgrm))
+				receivedType = expressionInputTypeSig.TypeStringGet(prgrm)
 			}
 
 			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
@@ -1803,27 +1808,27 @@ func TypesCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) b
 
 				if expressionOutputArg.StructType != nil {
 					// then it's custom type
-					expectedType = prgrm.CXProgramNameText(expressionOutputArg.StructType.NameGid)
+					expectedType = valuetypes.CXTypeName(prgrm.CXProgramNameText(expressionOutputArg.StructType.NameGid))
 				} else {
 					// then it's native type
-					expectedType = string(expressionOutputArg.Type.TypeName())
+					expectedType = expressionOutputArg.Type.TypeName()
 
 					if expressionOutputArg.Type == valuetypes.POINTER {
-						expectedType = string(expressionOutputArg.PointerTargetType.TypeName())
+						expectedType = expressionOutputArg.PointerTargetType.TypeName()
 					}
 				}
 			} else {
-				expectedType = string(expressionOutputTypeSig.TypeStringGet(prgrm))
+				expectedType = expressionOutputTypeSig.TypeStringGet(prgrm)
 			}
 
 			if receivedType != expectedType {
 				if exprs[currIndex].TypeStructLiteral() && baseOutputArg != nil && baseOutputArg.StructType != nil && len(baseOutputArg.Fields) > 0 {
 					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 					// Now an arena getter, site S0835.
-					prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeStructLiteralFieldType, expressionOutputTypeSig.ArgDetails, ast.CompileErrorOperands{int64(prgrm.CXArgFromArrayGet(baseOutputArg.Fields[len(baseOutputArg.Fields)-1]).NameGid), int64(baseOutputArg.StructType.NameGid), prgrm.CXProgramCompileErrorText(expectedType), prgrm.CXProgramCompileErrorText(receivedType)})
+					prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeStructLiteralFieldType, expressionOutputTypeSig.ArgDetails, ast.CompileErrorOperands{int64(prgrm.CXArgFromArrayGet(baseOutputArg.Fields[len(baseOutputArg.Fields)-1]).NameGid), int64(baseOutputArg.StructType.NameGid), ast.CompileErrorOperandIntern(prgrm, expectedType), ast.CompileErrorOperandIntern(prgrm, receivedType)})
 				} else if TemporaryVariable(prgrm, expressionOutputTypeSig.NameGid) || ShortCircuitJumpCheck(prgrm, exprs, currIndex) {
 					// Otherwise checkMatchParamTypes reports the full types below.
-					prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeAssignSymbolType, expressionOutputTypeSig.ArgDetails, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(receivedType), int64(expressionOutputTypeSig.NameGid), prgrm.CXProgramCompileErrorText(expectedType)})
+					prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeAssignSymbolType, expressionOutputTypeSig.ArgDetails, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, receivedType), int64(expressionOutputTypeSig.NameGid), ast.CompileErrorOperandIntern(prgrm, expectedType)})
 				}
 			}
 
@@ -1847,7 +1852,7 @@ func StringAssignmentPassBySet(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 	// Now an arena getter, site S0836.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee)
@@ -1926,7 +1931,7 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 	// Now an arena getter, site S0842.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 
@@ -2171,7 +2176,7 @@ func SliceAssignmentComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 	// Now an arena getter, site S0861.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee)
@@ -2264,7 +2269,7 @@ func lookupSymbol(prgrm *ast.CXProgram, pkgName stringpool.StringGid, ident stri
 		return nil, err
 	}
 
-	notFound := errors.New("identifier '" + prgrm.CXProgramNameText(ident) + "' does not exist")
+	notFound := fmt.Errorf("identifier '%s' does not exist", prgrm.CXProgramNameBytes(ident))
 	// We're not checking for that error
 	fn, err := pkg.FunctionGet(prgrm, ident)
 	if err != nil {
@@ -2314,7 +2319,7 @@ func SymbolsTableUpdate(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSigI
 		// Now an arena getter, site S0879.
 		typeSigPkg, err := prgrm.PackageFromArrayGet(typeSig.Package)
 		if err != nil {
-			CompileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementFailureAdd(prgrm, err)
 			return
 		}
 
@@ -2354,14 +2359,14 @@ func SymbolsTableUpdate(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSigI
 			// We remove it from local var array since it is already added to the symbols
 			err := currFn.LocalVariableFromArrayRemove(typeSig.NameGid)
 			if err != nil {
-				CompileErrorStatementAdd(prgrm, err.Error())
+				CompileErrorStatementFailureAdd(prgrm, err)
 				return
 			}
 
 			if !TemporaryVariable(prgrm, typeSig.NameGid) {
 				scopeShadowCheck(prgrm, symbolTable, typeSigPkg, typeSig)
 				// Change name to n:varname format
-				typeSig.NameGid = prgrm.CXProgramNameIntern(fmt.Sprintf("%v:%s", symbolTable.varCount, prgrm.CXProgramNameText(typeSig.NameGid)))
+				typeSig.NameGid = prgrm.CxIrState.StringPool.StringPoolIntern(fmt.Appendf(nil, "%v:%s", symbolTable.varCount, prgrm.CXProgramNameBytes(typeSig.NameGid)))
 				symbolTable.varCount++
 			}
 
@@ -2409,7 +2414,7 @@ func MethodCallResolve(prgrm *ast.CXProgram, expr *ast.CXExpression, symbolTable
 	receiver := prgrm.CXArgGet(ast.CXArgumentIndex(receiverTypeSig.Meta))
 	receiverPkg, err := prgrm.PackageFromArrayGet(receiver.Package)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return false
 	}
 
@@ -2447,15 +2452,15 @@ func MethodCallResolve(prgrm *ast.CXProgram, expr *ast.CXExpression, symbolTable
 		return false
 	}
 	if strct == nil {
-		typeText := string(ast.FormattedTypeGet(prgrm, typeSig))
-		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodePrimitiveFieldAccess, receiver.ArgDetails, ast.CompileErrorOperands{int64(StripNameNumber(prgrm, symbolTypeSig.NameGid)), prgrm.CXProgramCompileErrorText(typeText)})
+		typeText := ast.FormattedTypeGet(prgrm, typeSig)
+		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodePrimitiveFieldAccess, receiver.ArgDetails, ast.CompileErrorOperands{int64(StripNameNumber(prgrm, symbolTypeSig.NameGid)), ast.CompileErrorOperandIntern(prgrm, typeText)})
 		methodCallInvalidate(prgrm, expression)
 		return false
 	}
 
 	strctPkg, err := prgrm.PackageFromArrayGet(strct.Package)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return false
 	}
 	method := prgrm.CXArgFromArrayGet(methodIdx)
@@ -2508,12 +2513,12 @@ func methodCallReceiverValue(prgrm *ast.CXProgram, receiver *ast.CXArgument, rec
 func methodCallInvalidate(prgrm *ast.CXProgram, expression *ast.CXAtomicOperator) {
 	for _, resultIdx := range expression.OutputsGet(prgrm) {
 		resultTypeSig := prgrm.CXTypeSignatureFromArrayGet(resultIdx)
-		if resultTypeSig.Type != ast.TypeCXArgumentDeprecate || !strings.HasPrefix(prgrm.CXProgramNameText(resultTypeSig.NameGid), opcodetable.MethodResultPrefix) {
+		if resultTypeSig.Type != ast.TypeCXArgumentDeprecate || !bytes.HasPrefix(prgrm.CXProgramNameBytes(resultTypeSig.NameGid), []byte(opcodetable.MethodResultPrefix)) {
 			continue
 		}
-		result := prgrm.CXArgGet(ast.CXArgumentIndex(resultTypeSig.Meta))
-		if result.Type == valuetypes.UNDEFINED {
-			result.Type, result.Size = valuetypes.INVALID, 0
+		resultArgument := prgrm.CXArgGet(ast.CXArgumentIndex(resultTypeSig.Meta))
+		if resultArgument.Type == valuetypes.UNDEFINED {
+			resultArgument.Type, resultArgument.Size = valuetypes.INVALID, 0
 		}
 	}
 }
@@ -2536,11 +2541,11 @@ func methodCallResultsType(prgrm *ast.CXProgram, expression *ast.CXAtomicOperato
 	methodOutputs := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee).OutputsGet(prgrm)
 	for i, resultIdx := range expression.OutputsGet(prgrm) {
 		resultTypeSig := prgrm.CXTypeSignatureFromArrayGet(resultIdx)
-		if resultTypeSig.Type != ast.TypeCXArgumentDeprecate || !strings.HasPrefix(prgrm.CXProgramNameText(resultTypeSig.NameGid), opcodetable.MethodResultPrefix) {
+		if resultTypeSig.Type != ast.TypeCXArgumentDeprecate || !bytes.HasPrefix(prgrm.CXProgramNameBytes(resultTypeSig.NameGid), []byte(opcodetable.MethodResultPrefix)) {
 			continue
 		}
-		result := prgrm.CXArgGet(ast.CXArgumentIndex(resultTypeSig.Meta))
-		if result.Type != valuetypes.UNDEFINED {
+		resultArgument := prgrm.CXArgGet(ast.CXArgumentIndex(resultTypeSig.Meta))
+		if resultArgument.Type != valuetypes.UNDEFINED {
 			continue
 		}
 		if i >= len(methodOutputs) {
@@ -2551,24 +2556,24 @@ func methodCallResultsType(prgrm *ast.CXProgram, expression *ast.CXAtomicOperato
 
 		outputTypeSig := prgrm.CXTypeSignatureFromArrayGet(methodOutputs[i])
 		if outputTypeSig.Type != ast.TypeCXArgumentDeprecate {
-			name, pkg, details := resultTypeSig.NameGid, resultTypeSig.Package, resultTypeSig.ArgDetails
+			resultName, pkg, details := resultTypeSig.NameGid, resultTypeSig.Package, resultTypeSig.ArgDetails
 			index := resultTypeSig.Index
 			*resultTypeSig = *outputTypeSig
-			resultTypeSig.Index, resultTypeSig.NameGid, resultTypeSig.Package, resultTypeSig.ArgDetails = index, name, pkg, details
+			resultTypeSig.Index, resultTypeSig.NameGid, resultTypeSig.Package, resultTypeSig.ArgDetails = index, resultName, pkg, details
 			continue
 		}
 
 		output := prgrm.CXArgGet(ast.CXArgumentIndex(outputTypeSig.Meta))
-		result.TypeSet(output.Type)
-		result.DeclarationSpecifiers = output.DeclarationSpecifiers
-		result.Lengths = output.Lengths
-		result.StructType = output.StructType
-		result.Size = output.Size
+		resultArgument.TypeSet(output.Type)
+		resultArgument.DeclarationSpecifiers = output.DeclarationSpecifiers
+		resultArgument.Lengths = output.Lengths
+		resultArgument.StructType = output.StructType
+		resultArgument.Size = output.Size
 		if output.StructType != nil {
-			result.Size = output.StructType.StructSizeGet(prgrm)
+			resultArgument.Size = output.StructType.StructSizeGet(prgrm)
 		}
-		result.PointerTargetType = output.PointerTargetType
-		result.PassBy = output.PassBy
+		resultArgument.PointerTargetType = output.PointerTargetType
+		resultArgument.PassBy = output.PassBy
 	}
 	return true
 }
@@ -2584,7 +2589,7 @@ func GiveOffset(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSigIdx ast.C
 		// Now an arena getter, site S0926.
 		symPkg, err := prgrm.PackageFromArrayGet(symTypeSig.Package)
 		if err != nil {
-			CompileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementFailureAdd(prgrm, err)
 			return
 		}
 
@@ -2616,7 +2621,7 @@ func TemporaryVariableComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 	// Now an arena getter, site S0927.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee)
@@ -3270,7 +3275,7 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 		// Now an arena getter, site S0967.
 		strctPkg, err := prgrm.PackageFromArrayGet(strct.Package)
 		if err != nil {
-			CompileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementFailureAdd(prgrm, err)
 			return
 		}
 
@@ -3311,7 +3316,7 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 						field.Type = methodOutputTypeSig.TypeGet(prgrm)
 					}
 				} else {
-					prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeText, field.ArgDetails, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(err.Error())})
+					prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeText, field.ArgDetails, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, err.Error())})
 					// The field has no type, so its uses report nothing more.
 					field.Type = valuetypes.INVALID
 				}
@@ -3520,7 +3525,7 @@ func LoopJumpsOutsideLoopReport(prgrm *ast.CXProgram, exprs []ast.CXExpression) 
 		if expr.Type == ast.CXOperationTypeLine {
 			continue
 		}
-		var keyword string
+		var keyword ast.CXNameText
 		if expr.BreakOperator(prgrm) {
 			keyword = "break"
 		} else if expr.ContinueOperator(prgrm) {
@@ -3557,7 +3562,7 @@ func symbolFieldAccessPrimitiveCheck(prgrm *ast.CXProgram, symTypeSignature, arg
 	if len(sym.Fields) == 0 {
 		return
 	}
-	prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodePrimitiveFieldAccess, symTypeSignature.ArgDetails, ast.CompileErrorOperands{int64(symTypeSignature.NameGid), prgrm.CXProgramCompileErrorText(string(ast.FormattedTypeGet(prgrm, argTypeSignature)))})
+	prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodePrimitiveFieldAccess, symTypeSignature.ArgDetails, ast.CompileErrorOperands{int64(symTypeSignature.NameGid), ast.CompileErrorOperandIntern(prgrm, ast.FormattedTypeGet(prgrm, argTypeSignature))})
 }
 
 // checkSliceBuiltinTypes checks the element and result types of append,
@@ -3565,7 +3570,7 @@ func symbolFieldAccessPrimitiveCheck(prgrm *ast.CXProgram, symTypeSignature, arg
 func checkSliceBuiltinTypes(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) {
 	expression, err := prgrm.CXAtomicOpFromExpressionsGet(exprs, currIndex)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee)
@@ -3589,18 +3594,18 @@ func checkSliceBuiltinTypes(prgrm *ast.CXProgram, exprs []ast.CXExpression, curr
 		return
 	}
 	sliceTypeSig := prgrm.CXTypeSignatureFromArrayGet(inputs[0])
-	sliceType := string(ast.FormattedTypeGet(prgrm, sliceTypeSig))
-	if !strings.HasPrefix(sliceType, "[]") {
+	sliceType := ast.FormattedTypeGet(prgrm, sliceTypeSig)
+	if len(sliceType) < len("[]") || sliceType[:len("[]")] != "[]" {
 		return
 	}
-	literal := opcode == opcodetable.OpAppend && strings.HasPrefix(prgrm.CXProgramNameText(sliceTypeSig.NameGid), opcodetable.SliceLiteralPrefix)
-	operandTypeCheck := func(typeSigIdx ast.CXTypeSignatureIndex, expectedType string) {
+	literal := opcode == opcodetable.OpAppend && bytes.HasPrefix(prgrm.CXProgramNameBytes(sliceTypeSig.NameGid), []byte(opcodetable.SliceLiteralPrefix))
+	operandTypeCheck := func(typeSigIdx ast.CXTypeSignatureIndex, expectedType valuetypes.CXTypeName) {
 		typeSig := prgrm.CXTypeSignatureFromArrayGet(typeSigIdx)
 		if typeSignatureUndefined(prgrm, typeSig) {
 			return
 		}
 		temporary := TemporaryVariable(prgrm, typeSig.NameGid)
-		receivedType := string(ast.FormattedTypeGet(prgrm, typeSig))
+		receivedType := ast.FormattedTypeGet(prgrm, typeSig)
 		if receivedType == expectedType {
 			return
 		}
@@ -3611,13 +3616,13 @@ func checkSliceBuiltinTypes(prgrm *ast.CXProgram, exprs []ast.CXExpression, curr
 			if sliceFile, sliceLine, sliceColumn := ast.CXArgumentDebugPosition(prgrm, sliceTypeSig.ArgDetails); sliceLine > 0 {
 				file, line, column = sliceFile, sliceLine, sliceColumn
 			}
-			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeSliceLiteralElementType, file, line, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(receivedType), prgrm.CXProgramCompileErrorText(expectedType)})
+			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeSliceLiteralElementType, file, line, column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, receivedType), ast.CompileErrorOperandIntern(prgrm, expectedType)})
 			return
 		}
 		if sigFile, sigLine, sigColumn := ast.CXArgumentDebugPosition(prgrm, typeSig.ArgDetails); sigLine > 0 && !temporary {
 			file, line, column = sigFile, sigLine, sigColumn
 		}
-		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeSliceElementType, file, line, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(string(opcodetable.OpcodeNameOf(opcode))), prgrm.CXProgramCompileErrorText(expectedType), prgrm.CXProgramCompileErrorText(receivedType)})
+		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeSliceElementType, file, line, column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, opcodetable.OpcodeNameOf(opcode)), ast.CompileErrorOperandIntern(prgrm, expectedType), ast.CompileErrorOperandIntern(prgrm, receivedType)})
 	}
 	if elementInput > 0 && elementInput < len(inputs) {
 		operandTypeCheck(inputs[elementInput], sliceType[len("[]"):])
@@ -3699,7 +3704,7 @@ func checkOperatorSameType(prgrm *ast.CXProgram, exprs []ast.CXExpression, currI
 	}
 	if err := checkSameNativeType(prgrm, &exprs[currIndex]); err != nil {
 		file, line := expressionLine(prgrm, exprs, currIndex)
-		prgrm.CXProgramCompileErrorAddLine(ast.CompileErrorCodeText, file, line, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(err.Error())})
+		prgrm.CXProgramCompileErrorAddLine(ast.CompileErrorCodeText, file, line, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, err.Error())})
 	}
 }
 
@@ -3872,7 +3877,7 @@ func shortDeclarationPointerSet(arg *ast.CXArgument) {
 
 // assignmentTargetFormattedType is the type of the target of x = v. The
 // target takes the PassBy of &v, which says how to copy, not its type.
-func assignmentTargetFormattedType(prgrm *ast.CXProgram, sig *ast.CXTypeSignature) string {
+func assignmentTargetFormattedType(prgrm *ast.CXProgram, sig *ast.CXTypeSignature) valuetypes.CXTypeName {
 	sigPassBy := sig.PassBy
 	sig.PassBy = opcodetable.PassByValue
 	defer func() { sig.PassBy = sigPassBy }()
@@ -3882,7 +3887,7 @@ func assignmentTargetFormattedType(prgrm *ast.CXProgram, sig *ast.CXTypeSignatur
 		arg.PassBy = opcodetable.PassByValue
 		defer func() { arg.PassBy = argPassBy }()
 	}
-	return string(ast.FormattedTypeGet(prgrm, sig))
+	return ast.FormattedTypeGet(prgrm, sig)
 }
 
 // pointerTypeOfLastField reports whether arg, an access such as a[i].p or
@@ -4029,7 +4034,7 @@ func shortDeclarationCollectionSet(prgrm *ast.CXProgram, decl, assign *ast.CXAto
 
 	fn, err := prgrm.CurrentFunctionGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return false
 	}
 	var sym *ast.CXArgument
@@ -4082,8 +4087,8 @@ func expressionOperandInvalid(prgrm *ast.CXProgram, expression *ast.CXAtomicOper
 // invalidFunctionIndex adds a function that stands for the missing function
 // name, so that its call is typed. It takes any inputs and returns one
 // types.INVALID result, and the type checks skip its calls.
-func invalidFunctionIndex(prgrm *ast.CXProgram, pkgIdx ast.CXPackageIndex, name stringpool.StringGid) ast.CXFunctionGid {
-	gid, fn := ast.FunctionMake(prgrm, name, CurrentFile, LineNo)
+func invalidFunctionIndex(prgrm *ast.CXProgram, pkgIdx ast.CXPackageIndex, functionName stringpool.StringGid) ast.CXFunctionGid {
+	gid, fn := ast.FunctionMake(prgrm, functionName, CurrentFile, LineNo)
 	fn.Package = pkgIdx
 	_, input := ast.ArgumentMake(prgrm, prgrm.CXProgramNameIntern("input"), CurrentFile, LineNo)
 	fn.InputAdd(prgrm, input.TypeSet(valuetypes.UNDEFINED))
@@ -4131,7 +4136,7 @@ func dereferenceNonPointer(prgrm *ast.CXProgram, sym *ast.CXTypeSignature, decla
 		case opcodetable.DeclarationDeref:
 			depth--
 			if depth < 0 {
-				prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeDereferenceNonPointer, use.ArgDetails, ast.CompileErrorOperands{int64(StripNameNumber(prgrm, use.NameGid)), prgrm.CXProgramCompileErrorText(string(ast.FormattedTypeGet(prgrm, declared)))})
+				prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeDereferenceNonPointer, use.ArgDetails, ast.CompileErrorOperands{int64(StripNameNumber(prgrm, use.NameGid)), ast.CompileErrorOperandIntern(prgrm, ast.FormattedTypeGet(prgrm, declared))})
 				use.Type, use.Size = valuetypes.INVALID, 0
 				return true
 			}
@@ -4180,7 +4185,7 @@ func copyArgFieldsDeclarationSite(prgrm *ast.CXProgram, sym *ast.CXArgument, arg
 // fields after it then have no type, so their uses report nothing more.
 func symbolFieldsAfterNonStruct(prgrm *ast.CXProgram, field *ast.CXArgument, inFld *ast.CXTypeSignature, after []ast.CXArgumentIndex) {
 	if !typeSignatureInvalid(prgrm, inFld) {
-		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodePrimitiveFieldAccess, prgrm.CXArgFromArrayGet(after[0]).ArgDetails, ast.CompileErrorOperands{int64(field.NameGid), prgrm.CXProgramCompileErrorText(string(ast.FormattedTypeGet(prgrm, inFld)))})
+		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodePrimitiveFieldAccess, prgrm.CXArgFromArrayGet(after[0]).ArgDetails, ast.CompileErrorOperands{int64(field.NameGid), ast.CompileErrorOperandIntern(prgrm, ast.FormattedTypeGet(prgrm, inFld))})
 	}
 	for _, fieldIdx := range after {
 		prgrm.CXArgFromArrayGet(fieldIdx).Type = valuetypes.INVALID
@@ -4191,11 +4196,11 @@ func symbolFieldsAfterNonStruct(prgrm *ast.CXProgram, field *ast.CXArgument, inF
 // it is a variable of a pointer type, as p of a *str, **i32, *[]T or *T is,
 // or &v of such a variable.
 func shortDeclarationPointerType(prgrm *ast.CXProgram, sig *ast.CXTypeSignature) (shortDeclarationType, bool) {
-	var value ast.CXArgument
+	var targetArgument ast.CXArgument
 	switch sig.Type {
 	case ast.TypePointerAtomic, ast.TypePointerStruct, ast.TypePointerArrayAtomic, ast.TypePointerSliceAtomic:
 		var ok bool
-		if value, ok = typeSignatureArgument(prgrm, sig); !ok {
+		if targetArgument, ok = typeSignatureArgument(prgrm, sig); !ok {
 			return shortDeclarationType{}, false
 		}
 	case ast.TypeCXArgumentDeprecate:
@@ -4204,16 +4209,16 @@ func shortDeclarationPointerType(prgrm *ast.CXProgram, sig *ast.CXTypeSignature)
 		if len(arg.Indexes) > 0 || len(arg.Fields) > 0 || len(arg.DereferenceOperations) > 0 || len(specs) < 2 || specs[len(specs)-1] != opcodetable.DeclarationPointer {
 			return shortDeclarationType{}, false
 		}
-		argumentTypeCopy(&value, arg)
+		argumentTypeCopy(&targetArgument, arg)
 		// &v of an argument has the pointer in its specifiers already.
-		return shortDeclarationTypeOf(&value), true
+		return shortDeclarationTypeOf(&targetArgument), true
 	default:
 		return shortDeclarationType{}, false
 	}
 	if ast.CXTypeSignaturePassBy(prgrm, sig) == opcodetable.PassByReference {
-		DeclarationSpecifiers(&value, nil, opcodetable.DeclarationPointer)
+		DeclarationSpecifiers(&targetArgument, nil, opcodetable.DeclarationPointer)
 	}
-	return shortDeclarationTypeOf(&value), true
+	return shortDeclarationTypeOf(&targetArgument), true
 }
 
 // shortDeclarationTypeOf returns the type of arg.
@@ -4367,15 +4372,18 @@ func valueCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, single bool) {
 			outputlessCallInvalidate(prgrm, expression, operator, file, line)
 			return
 		}
-		list := make([]string, len(results))
-		for r, result := range results {
-			sig := prgrm.CXTypeSignatureFromArrayGet(result)
-			list[r] = string(ast.FormattedTypeGet(prgrm, sig))
-			if name := prgrm.CXProgramNameText(StripNameNumber(prgrm, sig.NameGid)); name != "" {
-				list[r] = name + " " + list[r]
+		var resultsText ast.CompileErrorDescriptionText
+		for resultIndex, resultSignature := range results {
+			if resultIndex > 0 {
+				resultsText += ", "
 			}
+			sig := prgrm.CXTypeSignatureFromArrayGet(resultSignature)
+			if resultName := prgrm.CXProgramNameText(StripNameNumber(prgrm, sig.NameGid)); resultName != "" {
+				resultsText += ast.CompileErrorDescriptionText(resultName) + " "
+			}
+			resultsText += ast.CompileErrorDescriptionText(ast.FormattedTypeGet(prgrm, sig))
 		}
-		prgrm.CXProgramCompileErrorAddLine(ast.CompileErrorCodeMultipleValueSingle, file, line, ast.CompileErrorOperands{int64(operator.NameGid), prgrm.CXProgramCompileErrorText(strings.Join(list, ", "))})
+		prgrm.CXProgramCompileErrorAddLine(ast.CompileErrorCodeMultipleValueSingle, file, line, ast.CompileErrorOperands{int64(operator.NameGid), ast.CompileErrorOperandIntern(prgrm, resultsText)})
 		expression.Callee = invalidFunctionIndex(prgrm, expression.Package, operator.NameGid)
 		return
 	}
@@ -4383,8 +4391,8 @@ func valueCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, single bool) {
 
 // valueFormattedType is the type of the value sig gives, which is &p, a
 // pointer to the pointer p, when sig is a pointer variable read by reference.
-func valueFormattedType(prgrm *ast.CXProgram, sig *ast.CXTypeSignature) string {
-	typ := string(ast.FormattedTypeGet(prgrm, sig))
+func valueFormattedType(prgrm *ast.CXProgram, sig *ast.CXTypeSignature) valuetypes.CXTypeName {
+	typ := ast.FormattedTypeGet(prgrm, sig)
 	if sig.PassBy != opcodetable.PassByReference || sig.Deref {
 		return typ
 	}

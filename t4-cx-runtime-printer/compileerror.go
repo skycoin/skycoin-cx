@@ -10,6 +10,10 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
+// printerCompileErrorTemplateText is the text of a compile error with the
+// verbs that printerCompileErrorFormat lists.
+type printerCompileErrorTemplateText string
+
 // printerCompileErrorFormat is the text of one compile error code. In
 // Format, %H is the "error: file:line:column" header, without a column of 0,
 // %s the next operand as a StringGid and %d the next as an integer. %P is
@@ -19,7 +23,7 @@ import (
 // Stdout sends the text to stdout instead of stderr. Warning makes %H
 // "warning: " for a record that does not fail the build.
 type printerCompileErrorFormat struct {
-	Format  string
+	Format  printerCompileErrorTemplateText
 	Stdout  bool
 	Warning bool
 }

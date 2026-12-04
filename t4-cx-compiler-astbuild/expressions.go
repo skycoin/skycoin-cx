@@ -42,7 +42,7 @@ func IterationExpressions(prgrm *ast.CXProgram,
 
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 
@@ -202,7 +202,7 @@ func IterationExpressions(prgrm *ast.CXProgram,
 func trueJmpExpressions(prgrm *ast.CXProgram, opcode int) []ast.CXExpression {
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 
@@ -260,7 +260,7 @@ func SelectionExpressions(prgrm *ast.CXProgram, conditionExprs []ast.CXExpressio
 	jmpFn := ast.NativeFunctionOf(prgrm, opcodetable.OpJmp)
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 
@@ -357,7 +357,7 @@ func resolveTypeForUnd(prgrm *ast.CXProgram, expr *ast.CXExpression) valuetypes.
 	// Now an arena getter, site S0639.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return 0
 	}
 
@@ -448,8 +448,8 @@ func resolveTypeForUnd(prgrm *ast.CXProgram, expr *ast.CXExpression) valuetypes.
 // TemporaryVariable ...
 // TODO: Delete this function; only called by next function
 func TemporaryVariable(prgrm *ast.CXProgram, nameGid stringpool.StringGid) bool {
-	name := prgrm.CXProgramNameText(nameGid)
-	if len(name) >= len(opcodetable.LocalPrefix) && name[:len(opcodetable.LocalPrefix)] == opcodetable.LocalPrefix {
+	variableNameText := prgrm.CXProgramNameText(nameGid)
+	if len(variableNameText) >= len(opcodetable.LocalPrefix) && variableNameText[:len(opcodetable.LocalPrefix)] == opcodetable.LocalPrefix {
 		return true
 	}
 	return false
@@ -471,7 +471,7 @@ func OperatorExpression(prgrm *ast.CXProgram, leftExprs []ast.CXExpression, righ
 	}
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 
@@ -662,7 +662,7 @@ func shortCircuitExpressions(prgrm *ast.CXProgram, exprs []ast.CXExpression, lef
 	}
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 
@@ -720,7 +720,7 @@ func shortCircuitOperandSame(prgrm *ast.CXProgram, jmpSig ast.CXTypeSignatureInd
 func shortCircuitOperandExpression(prgrm *ast.CXProgram, exprIdx int) *ast.CXFunction {
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 	operandOp := &prgrm.CXAtomicOps[exprIdx]
@@ -814,13 +814,13 @@ func ShortCircuitJumpsResolve(prgrm *ast.CXProgram, exprs []ast.CXExpression) {
 //		prgrm - a CXProgram that contains all the data and arrays of the program.
 //	 op - the unary operator, '*', '&', '!', and '-'.
 //	 prevExprs - the array of expressions the unary expression belongs.
-func UnaryExpression(prgrm *ast.CXProgram, op string, prevExprs []ast.CXExpression) []ast.CXExpression {
+func UnaryExpression(prgrm *ast.CXProgram, op CXOperatorSymbolText, prevExprs []ast.CXExpression) []ast.CXExpression {
 	if len(prevExprs) == 0 {
 		return nil
 	}
 	lastPrevExpression, err := prgrm.CXAtomicOpFromExpressionsGet(prevExprs, len(prevExprs)-1)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 
@@ -833,7 +833,7 @@ func UnaryExpression(prgrm *ast.CXProgram, op string, prevExprs []ast.CXExpressi
 	if len(lastPrevExpression.OutputsGet(prgrm)) == 0 {
 		prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeInvalidIndirection, CurrentFile, LineNo, ast.CompileErrorOperands{})
 		// A stand in typed types.INVALID calls the operand, so its uses report nothing more.
-		lastPrevExpression.Callee = invalidFunctionIndex(prgrm, lastPrevExpression.Package, prgrm.CXProgramNameIntern(op))
+		lastPrevExpression.Callee = invalidFunctionIndex(prgrm, lastPrevExpression.Package, prgrm.CXProgramNameIntern(ast.CXNameText(op)))
 		return prevExprs
 	}
 
@@ -868,7 +868,7 @@ func UnaryExpression(prgrm *ast.CXProgram, op string, prevExprs []ast.CXExpressi
 				// Now an arena getter, site S0684.
 				expression, err := prgrm.CXAtomicOpGet(expr.Index)
 				if err != nil {
-					CompileErrorStatementAdd(prgrm, err.Error())
+					CompileErrorStatementFailureAdd(prgrm, err)
 					return nil
 				}
 				expression.Package = ast.CXPackageIndex(pkg.Index)
@@ -881,7 +881,7 @@ func UnaryExpression(prgrm *ast.CXProgram, op string, prevExprs []ast.CXExpressi
 				// Now an object copy, site S0687.
 				prevExprs[len(prevExprs)-1] = *expr
 			} else {
-				CompileErrorStatementAdd(prgrm, err.Error())
+				CompileErrorStatementFailureAdd(prgrm, err)
 				return nil
 			}
 		case "-", "^":
@@ -893,7 +893,7 @@ func UnaryExpression(prgrm *ast.CXProgram, op string, prevExprs []ast.CXExpressi
 				// Now an arena getter, site S0689.
 				expression, err := prgrm.CXAtomicOpGet(expr.Index)
 				if err != nil {
-					CompileErrorStatementAdd(prgrm, err.Error())
+					CompileErrorStatementFailureAdd(prgrm, err)
 					return nil
 				}
 				expression.Package = ast.CXPackageIndex(pkg.Index)
@@ -905,7 +905,7 @@ func UnaryExpression(prgrm *ast.CXProgram, op string, prevExprs []ast.CXExpressi
 				// Now an object copy, site S0692.
 				prevExprs[len(prevExprs)-1] = *expr
 			} else {
-				CompileErrorStatementAdd(prgrm, err.Error())
+				CompileErrorStatementFailureAdd(prgrm, err)
 				return nil
 			}
 		}
@@ -929,7 +929,7 @@ func UnaryExpression(prgrm *ast.CXProgram, op string, prevExprs []ast.CXExpressi
 				// Now an arena getter, site S0694.
 				expression, err := prgrm.CXAtomicOpGet(expr.Index)
 				if err != nil {
-					CompileErrorStatementAdd(prgrm, err.Error())
+					CompileErrorStatementFailureAdd(prgrm, err)
 					return nil
 				}
 				expression.Package = ast.CXPackageIndex(pkg.Index)
@@ -940,7 +940,7 @@ func UnaryExpression(prgrm *ast.CXProgram, op string, prevExprs []ast.CXExpressi
 				// Now an object copy, site S0695.
 				prevExprs[len(prevExprs)-1] = *expr
 			} else {
-				CompileErrorStatementAdd(prgrm, err.Error())
+				CompileErrorStatementFailureAdd(prgrm, err)
 				return nil
 			}
 		case "-", "^":
@@ -952,7 +952,7 @@ func UnaryExpression(prgrm *ast.CXProgram, op string, prevExprs []ast.CXExpressi
 				// Now an arena getter, site S0697.
 				expression, err := prgrm.CXAtomicOpGet(expr.Index)
 				if err != nil {
-					CompileErrorStatementAdd(prgrm, err.Error())
+					CompileErrorStatementFailureAdd(prgrm, err)
 					return nil
 				}
 				expression.Package = ast.CXPackageIndex(pkg.Index)
@@ -963,7 +963,7 @@ func UnaryExpression(prgrm *ast.CXProgram, op string, prevExprs []ast.CXExpressi
 				// Now an object copy, site S0698.
 				prevExprs[len(prevExprs)-1] = *expr
 			} else {
-				CompileErrorStatementAdd(prgrm, err.Error())
+				CompileErrorStatementFailureAdd(prgrm, err)
 				return nil
 			}
 		}
@@ -992,13 +992,13 @@ func AssociateReturnExpressions(prgrm *ast.CXProgram, idx int, retExprs []ast.CX
 
 	pkg, err = prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 
 	fn, err = pkg.CurrentFunctionGet(prgrm)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 
@@ -1100,7 +1100,7 @@ func AssociateReturnExpressions(prgrm *ast.CXProgram, idx int, retExprs []ast.CX
 	// Now an arena getter, site S0713.
 	lastExpression, err := prgrm.CXAtomicOpGet(lastExpr.Index)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 
@@ -1140,7 +1140,7 @@ func AssociateReturnExpressions(prgrm *ast.CXProgram, idx int, retExprs []ast.CX
 		// Now an arena getter, site S0718.
 		expression, err := prgrm.CXAtomicOpGet(expr.Index)
 		if err != nil {
-			CompileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementFailureAdd(prgrm, err)
 			return nil
 		}
 
@@ -1168,13 +1168,13 @@ func ReturnExpressionsJmpAdd(prgrm *ast.CXProgram, exprs ReturnExpressions) []as
 
 	pkg, err = prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 
 	fn, err = pkg.CurrentFunctionGet(prgrm)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 
@@ -1204,7 +1204,7 @@ func ReturnExpressionsJmpAdd(prgrm *ast.CXProgram, exprs ReturnExpressions) []as
 	// Now an arena getter, site S0721.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 
@@ -1259,7 +1259,7 @@ func ShortCircuitStrip(prgrm *ast.CXProgram, exprs []ast.CXExpression) []ast.CXE
 
 // unaryOperatorOnValue applies - or ! to a call, an operator result or a
 // struct field read. It reports false for the operands UnaryExpression handles.
-func unaryOperatorOnValue(prgrm *ast.CXProgram, op string, prevExprs []ast.CXExpression) ([]ast.CXExpression, bool) {
+func unaryOperatorOnValue(prgrm *ast.CXProgram, op CXOperatorSymbolText, prevExprs []ast.CXExpression) ([]ast.CXExpression, bool) {
 	lastIdx := prevExprs[len(prevExprs)-1].Index
 	operator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(prgrm.CXAtomicOps[lastIdx].Callee)
 	operand := prevExprs
@@ -1270,7 +1270,7 @@ func unaryOperatorOnValue(prgrm *ast.CXProgram, op string, prevExprs []ast.CXExp
 			}
 			pkg, err := prgrm.CurrentPackageGet()
 			if err != nil {
-				CompileErrorStatementAdd(prgrm, err.Error())
+				CompileErrorStatementFailureAdd(prgrm, err)
 				return nil, false
 			}
 			operandResultOutputAdd(prgrm, pkg, prevExprs, operator)
@@ -1290,7 +1290,7 @@ func unaryOperatorOnValue(prgrm *ast.CXProgram, op string, prevExprs []ast.CXExp
 
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil, false
 	}
 	opcode := unaryArithmeticOpcode(op)
@@ -1315,7 +1315,7 @@ func invalidPlaceholderTypeSignature(prgrm *ast.CXProgram, pkgIdx ast.CXPackageI
 
 // unaryArithmeticOpcode is the untyped opcode of the unary operator op, - or
 // ^, which the type checker makes typed.
-func unaryArithmeticOpcode(op string) int {
+func unaryArithmeticOpcode(op CXOperatorSymbolText) int {
 	if op == "^" {
 		return opcodetable.OpBitnot
 	}

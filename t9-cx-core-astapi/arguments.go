@@ -52,7 +52,7 @@ func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionNam
 		return err
 	}
 
-	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(inputName), inputType, ast.SourceFileGidNil, -1)
+	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(ast.CXNameText(inputName)), inputType, ast.SourceFileGidNil, -1)
 	arg.TypeSet(valuetypes.Code(inputType))
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 	argIdx := ast.CXArgumentIndex(arg.Index)
@@ -158,7 +158,7 @@ func ExpressionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionNa
 		return err
 	}
 
-	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(outputName), outputType, ast.SourceFileGidNil, -1)
+	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(ast.CXNameText(outputName)), outputType, ast.SourceFileGidNil, -1)
 	arg.TypeSet(valuetypes.Code(outputType))
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 	argIdx := ast.CXArgumentIndex(arg.Index)

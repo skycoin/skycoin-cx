@@ -43,7 +43,7 @@ func FunctionNativeExpressionAdd(cxprogram *ast.CXProgram, functionName string, 
 	}
 
 	callee := cxprogram.CxIrState.CxIrStateFunctionGetOrNil(cxAtomicOp.Callee)
-	callee.NameGid = cxprogram.CXProgramNameIntern(string(ast.NativeNames.NativeNameIndexCodeText(expressionType)))
+	callee.NameGid = cxprogram.CXProgramNameIntern(ast.CXNameText(ast.NativeNames.NativeNameIndexCodeText(expressionType)))
 
 	fn, err := FunctionFind(cxprogram, functionName)
 	if err != nil {
@@ -133,7 +133,7 @@ func FunctionNativeExpressionAddAtLine(cxprogram *ast.CXProgram, functionName st
 	}
 
 	callee := cxprogram.CxIrState.CxIrStateFunctionGetOrNil(cxAtomicOp.Callee)
-	callee.NameGid = cxprogram.CXProgramNameIntern(string(ast.NativeNames.NativeNameIndexCodeText(expressionType)))
+	callee.NameGid = cxprogram.CXProgramNameIntern(ast.CXNameText(ast.NativeNames.NativeNameIndexCodeText(expressionType)))
 	fn, err := FunctionFind(cxprogram, functionName)
 	if err != nil {
 		return err

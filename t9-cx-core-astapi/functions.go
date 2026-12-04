@@ -33,7 +33,7 @@ func PackageEmptyFunctionAdd(cxprogram *ast.CXProgram, packageName, functionName
 		return err
 	}
 
-	_, fn := ast.FunctionMake(cxprogram, cxprogram.CXProgramNameIntern(functionName), ast.SourceFileGidNil, -1)
+	_, fn := ast.FunctionMake(cxprogram, cxprogram.CXProgramNameIntern(ast.CXNameText(functionName)), ast.SourceFileGidNil, -1)
 
 	pkg.FunctionAdd(cxprogram, fn)
 
@@ -67,7 +67,7 @@ func PackageFunctionRemove(cxprogram *ast.CXProgram, packageName, functionName s
 	if err != nil {
 		return err
 	}
-	if functionNameGid, found := cxprogram.CXProgramNameFind(functionName); found {
+	if functionNameGid, found := cxprogram.CXProgramNameFind(ast.CXNameText(functionName)); found {
 		pkg.FunctionRemove(cxprogram, functionNameGid)
 	}
 
@@ -115,7 +115,7 @@ func FunctionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionName,
 		return err
 	}
 
-	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(inputName), inputType, ast.SourceFileGidNil, -1)
+	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(ast.CXNameText(inputName)), inputType, ast.SourceFileGidNil, -1)
 	arg.TypeSet(valuetypes.Code(inputType))
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 	fn.InputAdd(cxprogram, arg)
@@ -194,7 +194,7 @@ func FunctionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionName
 	if err != nil {
 		return err
 	}
-	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(outputName), outputType, ast.SourceFileGidNil, -1)
+	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(ast.CXNameText(outputName)), outputType, ast.SourceFileGidNil, -1)
 	arg.TypeSet(valuetypes.Code(outputType))
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 	fn.OutputAdd(cxprogram, arg)

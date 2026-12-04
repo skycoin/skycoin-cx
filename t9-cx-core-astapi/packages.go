@@ -27,7 +27,7 @@ func PackagesNameListGet(cxprogram *ast.CXProgram) (list []string) {
 			continue
 		}
 
-		list = append(list, cxprogram.CXProgramNameText(pkg.NameGid))
+		list = append(list, string(cxprogram.CXProgramNameText(pkg.NameGid)))
 	}
 	return list
 }
@@ -48,7 +48,7 @@ func PackagesNameListGet(cxprogram *ast.CXProgram) (list []string) {
 func EmptyPackageAdd(cxprogram *ast.CXProgram, pkgName string) error {
 	// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
 	// Now a constructor call, site S1611.
-	pkg := ast.PackageMake(cxprogram.CXProgramNameIntern(pkgName))
+	pkg := ast.PackageMake(cxprogram.CXProgramNameIntern(ast.CXNameText(pkgName)))
 	// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
 	// Now an arena insert, site S1612.
 	cxprogram.PackageAdd(pkg)

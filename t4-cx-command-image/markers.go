@@ -15,10 +15,10 @@ func coreImageMarkerBegin() {
 }
 
 func coreImageMarkerExit(code int32) {
-	coreImageWrite(os.Stdout, "\n"+coreImageMarkerExitPrefix+strconv.Itoa(int(code))+"\n")
+	coreImageWrite(os.Stdout, "\n"+coreImageMarkerExitPrefix+coreImageOutputText(strconv.Itoa(int(code)))+"\n")
 }
 
 const (
-	coreImageMarkerBeginLine  = "cx-core-image-begin"
-	coreImageMarkerExitPrefix = "cx-core-image-exit "
+	coreImageMarkerBeginLine  coreImageOutputText = "cx-core-image-begin"
+	coreImageMarkerExitPrefix coreImageOutputText = "cx-core-image-exit "
 )

@@ -69,11 +69,11 @@ func escapeAnalyze(prgrm *ast.CXProgram, params []escapeParam, results []*ast.CX
 		}
 		state.escapePointsAdd(key, map[escapeKey]bool{{escapeKeyName: param.escapeParamName, escapeKeyPointee: true}: true})
 	}
-	for _, result := range results {
-		name := StripNameNumber(prgrm, result.NameGid)
-		state.escapeStateResults[name] = true
-		state.escapeStateLocals[name] = result.DeclarationSpecifiers
-		state.escapeStateStructs[name] = result.StructType
+	for _, resultArgument := range results {
+		resultName := StripNameNumber(prgrm, resultArgument.NameGid)
+		state.escapeStateResults[resultName] = true
+		state.escapeStateLocals[resultName] = resultArgument.DeclarationSpecifiers
+		state.escapeStateStructs[resultName] = resultArgument.StructType
 	}
 	for i := range exprs {
 		op := escapeAtomicOp(prgrm, &exprs[i])
@@ -86,11 +86,11 @@ func escapeAnalyze(prgrm *ast.CXProgram, params []escapeParam, results []*ast.CX
 		}
 		for _, outputIdx := range op.OutputsGet(prgrm) {
 			sig := prgrm.CXTypeSignatureFromArrayGet(outputIdx)
-			name := StripNameNumber(prgrm, sig.NameGid)
-			if !state.escapeStateResults[name] {
-				state.escapeStateLocals[name] = escapeSignatureSpecifiers(prgrm, sig)
-				state.escapeStateDeclared[name] = append(state.escapeStateDeclared[name], i)
-				state.escapeStateStructs[name] = sig.StructTypeGet(prgrm)
+			variableName := StripNameNumber(prgrm, sig.NameGid)
+			if !state.escapeStateResults[variableName] {
+				state.escapeStateLocals[variableName] = escapeSignatureSpecifiers(prgrm, sig)
+				state.escapeStateDeclared[variableName] = append(state.escapeStateDeclared[variableName], i)
+				state.escapeStateStructs[variableName] = sig.StructTypeGet(prgrm)
 			}
 		}
 	}
@@ -100,8 +100,8 @@ func escapeAnalyze(prgrm *ast.CXProgram, params []escapeParam, results []*ast.CX
 		for i := range exprs {
 			state.escapeExpression(&exprs[i])
 		}
-		for name := range state.escapeStateResults {
-			for held := range state.escapeHeld(escapeKey{escapeKeyName: name}) {
+		for resultName := range state.escapeStateResults {
+			for held := range state.escapeHeld(escapeKey{escapeKeyName: resultName}) {
 				if !held.escapeKeyPointee {
 					state.escapeAdd(map[escapeKey]bool{held: true})
 				}
@@ -128,8 +128,8 @@ func escapeAnalyze(prgrm *ast.CXProgram, params []escapeParam, results []*ast.CX
 			leaks[i] = ast.CXFunctionEscapeHeap
 			continue
 		}
-		for _, result := range results {
-			if state.escapeClosure(escapeKey{escapeKeyName: StripNameNumber(prgrm, result.NameGid)})[pointee] {
+		for _, resultArgument := range results {
+			if state.escapeClosure(escapeKey{escapeKeyName: StripNameNumber(prgrm, resultArgument.NameGid)})[pointee] {
 				leaks[i] = ast.CXFunctionEscapeResult
 			}
 		}
@@ -275,13 +275,13 @@ func (state *escapeState) escapeSources(sigIdx ast.CXTypeSignatureIndex) map[esc
 	if ast.CXTypeSignaturePassBy(prgrm, sig) == opcodetable.PassByReference {
 		return state.escapeAddressSources(sigIdx)
 	}
-	name := StripNameNumber(prgrm, sig.NameGid)
-	if _, found := state.escapeStateLocals[name]; !found {
+	variableName := StripNameNumber(prgrm, sig.NameGid)
+	if _, found := state.escapeStateLocals[variableName]; !found {
 		return escapeUnknownSources()
 	}
-	key := escapeKey{escapeKeyName: name}
-	if escapeAccessInside(prgrm, state.escapeStateLocals[name], state.escapeStateStructs[name], sig) {
-		if state.escapeStructLiteralTemporary(name, sig) {
+	key := escapeKey{escapeKeyName: variableName}
+	if escapeAccessInside(prgrm, state.escapeStateLocals[variableName], state.escapeStateStructs[variableName], sig) {
+		if state.escapeStructLiteralTemporary(variableName, sig) {
 			return map[escapeKey]bool{key: true}
 		}
 		return state.escapeHeld(key)
@@ -303,13 +303,13 @@ func (state *escapeState) escapeSources(sigIdx ast.CXTypeSignatureIndex) map[esc
 func (state *escapeState) escapeAddressSources(sigIdx ast.CXTypeSignatureIndex) map[escapeKey]bool {
 	prgrm := state.escapeStateProgram
 	sig := prgrm.CXTypeSignatureFromArrayGet(sigIdx)
-	name := StripNameNumber(prgrm, sig.NameGid)
-	specs, found := state.escapeStateLocals[name]
+	variableName := StripNameNumber(prgrm, sig.NameGid)
+	specs, found := state.escapeStateLocals[variableName]
 	if !found {
 		return escapeUnknownSources()
 	}
-	key := escapeKey{escapeKeyName: name}
-	if escapeAccessInside(prgrm, specs, state.escapeStateStructs[name], sig) {
+	key := escapeKey{escapeKeyName: variableName}
+	if escapeAccessInside(prgrm, specs, state.escapeStateStructs[variableName], sig) {
 		return map[escapeKey]bool{key: true}
 	}
 	sources := state.escapeClosure(key)
@@ -325,14 +325,14 @@ func (state *escapeState) escapeStore(outputIdx ast.CXTypeSignatureIndex, source
 	}
 	prgrm := state.escapeStateProgram
 	sig := prgrm.CXTypeSignatureFromArrayGet(outputIdx)
-	name := StripNameNumber(prgrm, sig.NameGid)
-	specs, found := state.escapeStateLocals[name]
+	variableName := StripNameNumber(prgrm, sig.NameGid)
+	specs, found := state.escapeStateLocals[variableName]
 	if !found {
 		state.escapeAdd(sources)
 		return
 	}
-	key := escapeKey{escapeKeyName: name}
-	if escapeAccessInside(prgrm, specs, state.escapeStateStructs[name], sig) {
+	key := escapeKey{escapeKeyName: variableName}
+	if escapeAccessInside(prgrm, specs, state.escapeStateStructs[variableName], sig) {
 		state.escapePointsAdd(key, sources)
 		return
 	}
@@ -494,7 +494,7 @@ const escapeSlotSize = valuetypes.PointerSize
 
 // escapeInputPrefix starts the new name of an escaped input. The body then
 // declares the old name as a local, a copy of the input, which can escape.
-const escapeInputPrefix = "*esc_"
+const escapeInputPrefix ast.CXNameText = "*esc_"
 
 // escapePrologue renames each escaped input and returns exprs after the
 // declarations that copy them.
@@ -608,10 +608,10 @@ func (state *escapeState) escapeStoreUnknown(outputs []ast.CXTypeSignatureIndex)
 
 // escapeStructLiteralTemporary reports whether sig reads the temporary of a
 // &T{...}, a *T that StructLiteralAssignment declares to hold the T itself.
-func (state *escapeState) escapeStructLiteralTemporary(name stringpool.StringGid, sig *ast.CXTypeSignature) bool {
+func (state *escapeState) escapeStructLiteralTemporary(temporaryName stringpool.StringGid, sig *ast.CXTypeSignature) bool {
 	prgrm := state.escapeStateProgram
-	specs := state.escapeStateLocals[name]
-	if !TemporaryVariable(prgrm, name) || state.escapeStateStructs[name] == nil || len(specs) == 0 || specs[len(specs)-1] != opcodetable.DeclarationPointer {
+	specs := state.escapeStateLocals[temporaryName]
+	if !TemporaryVariable(prgrm, temporaryName) || state.escapeStateStructs[temporaryName] == nil || len(specs) == 0 || specs[len(specs)-1] != opcodetable.DeclarationPointer {
 		return false
 	}
 	if sig.Type != ast.TypeCXArgumentDeprecate {

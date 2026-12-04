@@ -153,7 +153,7 @@ func TestASTAPI_Arguments(t *testing.T) {
 		got := map[string]bool{}
 		for _, arg := range args {
 			t.Logf("Arg (name,type)=(%v,%v)\n", cxprogram.CXProgramNameText(arg.NameGid), valuetypes.Code(arg.Meta))
-			got[cxprogram.CXProgramNameText(arg.NameGid)] = true
+			got[string(cxprogram.CXProgramNameText(arg.NameGid))] = true
 		}
 		for _, want := range []string{"testGlobal", "y"} {
 			if !got[want] {

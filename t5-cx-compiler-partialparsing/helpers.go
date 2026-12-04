@@ -28,7 +28,7 @@ func (yylex Lexer) Error(e string) {
 		unexpected, _, _ := strings.Cut(text, ", expected ")
 		text = unexpected + ", composite literal in condition must be parenthesized"
 	}
-	Program.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeSyntax, CurrentFile, yylex.tok.line, yylex.tok.column, ast.CompileErrorOperands{Program.CXProgramCompileErrorText(text)})
+	Program.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeSyntax, CurrentFile, yylex.tok.line, yylex.tok.column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(Program, text)})
 	yylex.stop()
 }
 
@@ -56,7 +56,7 @@ func LexerNew(rdr io.Reader) *Lexer {
 		if ast.InREPL {
 			panic(fmt.Sprintf("[%d:%d] %s\n", l, c, msg))
 		}
-		Program.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, CurrentFile, l, c, ast.CompileErrorOperands{Program.CXProgramCompileErrorText(msg)})
+		Program.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, CurrentFile, l, c, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(Program, msg)})
 	})
 	return lx
 }

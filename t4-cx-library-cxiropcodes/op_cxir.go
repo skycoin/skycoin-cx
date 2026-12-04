@@ -37,14 +37,14 @@ func LibraryPrepare(current *ir.Image, operations *opcodetable.OpcodeSet) {
 	Library = LibraryState{LibraryImageStore: store, LibraryImageRunner: vm.ImageRunnerNew(store, operations), LibraryImageCurrent: current}
 }
 
-// valueBytes returns the memory of a value or buffer input, nil when it
+// cxValueBytes returns the memory of a value or buffer input, nil when it
 // lies outside memory.
-func valueBytes(prgrm *ast.CXProgram, value *ast.CXValue) []byte {
-	end := uint64(value.Offset) + uint64(value.Size)
+func cxValueBytes(prgrm *ast.CXProgram, cxValue *ast.CXValue) []byte {
+	end := uint64(cxValue.Offset) + uint64(cxValue.Size)
 	if end > uint64(len(prgrm.Memory)) {
 		return nil
 	}
-	return prgrm.Memory[value.Offset:end]
+	return prgrm.Memory[cxValue.Offset:end]
 }
 
 // outputWrite writes the output of an image the old loop runs. A failed
@@ -92,21 +92,21 @@ func OpCxProgramImageDataStartGet(prgrm *ast.CXProgram, inputs []ast.CXValue, ou
 }
 
 func OpCxProgramImageDataRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, store().ImageStoreSegmentRead(current(), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), valueBytes(prgrm, &inputs[2])))
+	outputs[0].I32Set(prgrm, store().ImageStoreSegmentRead(current(), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), cxValueBytes(prgrm, &inputs[2])))
 }
 
 func OpCxProgramImageDataWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, store().ImageStoreSegmentWrite(inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), valueBytes(prgrm, &inputs[2])))
+	outputs[0].I32Set(prgrm, store().ImageStoreSegmentWrite(inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), cxValueBytes(prgrm, &inputs[2])))
 }
 
 func OpCxProgramImageFileEncode(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, store().ImageStoreFileEncode(current(), inputs[0].I64Get(prgrm), valueBytes(prgrm, &inputs[1])))
+	outputs[0].I32Set(prgrm, store().ImageStoreFileEncode(current(), inputs[0].I64Get(prgrm), cxValueBytes(prgrm, &inputs[1])))
 }
 
 // OpCxProgramImageFileDecode decodes the first length bytes of the buffer,
 // -1 when length is outside it.
 func OpCxProgramImageFileDecode(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	buffer, length := valueBytes(prgrm, &inputs[0]), inputs[1].I32Get(prgrm)
+	buffer, length := cxValueBytes(prgrm, &inputs[0]), inputs[1].I32Get(prgrm)
 	if length < 0 || int(length) > len(buffer) {
 		outputs[0].I64Set(prgrm, -1)
 		return
@@ -133,7 +133,7 @@ func OpCxProgramFunctionInputCountGet(prgrm *ast.CXProgram, inputs []ast.CXValue
 }
 
 func OpCxProgramFunctionInputSlotRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, store().ImageStoreFunctionInputSlotRead(current(), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm), valueBytes(prgrm, &inputs[3])))
+	outputs[0].I32Set(prgrm, store().ImageStoreFunctionInputSlotRead(current(), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm), cxValueBytes(prgrm, &inputs[3])))
 }
 
 func OpCxProgramFunctionOutputCountGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -141,7 +141,7 @@ func OpCxProgramFunctionOutputCountGet(prgrm *ast.CXProgram, inputs []ast.CXValu
 }
 
 func OpCxProgramFunctionOutputSlotRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, store().ImageStoreFunctionOutputSlotRead(current(), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm), valueBytes(prgrm, &inputs[3])))
+	outputs[0].I32Set(prgrm, store().ImageStoreFunctionOutputSlotRead(current(), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm), cxValueBytes(prgrm, &inputs[3])))
 }
 
 func OpCxProgramFunctionLocalCountGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -149,7 +149,7 @@ func OpCxProgramFunctionLocalCountGet(prgrm *ast.CXProgram, inputs []ast.CXValue
 }
 
 func OpCxProgramFunctionLocalRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, store().ImageStoreFunctionLocalRead(current(), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm), valueBytes(prgrm, &inputs[3])))
+	outputs[0].I32Set(prgrm, store().ImageStoreFunctionLocalRead(current(), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm), cxValueBytes(prgrm, &inputs[3])))
 }
 
 func OpCxProgramFunctionAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -161,15 +161,15 @@ func OpCxProgramFunctionInstructionCountGet(prgrm *ast.CXProgram, inputs []ast.C
 }
 
 func OpCxProgramFunctionInstructionRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, store().ImageStoreFunctionInstructionRead(current(), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm), valueBytes(prgrm, &inputs[3])))
+	outputs[0].I32Set(prgrm, store().ImageStoreFunctionInstructionRead(current(), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm), cxValueBytes(prgrm, &inputs[3])))
 }
 
 func OpCxProgramFunctionInstructionWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, store().ImageStoreFunctionInstructionWrite(inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm), valueBytes(prgrm, &inputs[3])))
+	outputs[0].I32Set(prgrm, store().ImageStoreFunctionInstructionWrite(inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm), cxValueBytes(prgrm, &inputs[3])))
 }
 
 func OpCxProgramFunctionInstructionAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, store().ImageStoreFunctionInstructionAppend(inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), valueBytes(prgrm, &inputs[2])))
+	outputs[0].I32Set(prgrm, store().ImageStoreFunctionInstructionAppend(inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), cxValueBytes(prgrm, &inputs[2])))
 }
 
 func OpCxOpcodeNameGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -185,7 +185,7 @@ func OpCxOpcodeLibraryRequiredGet(prgrm *ast.CXProgram, inputs []ast.CXValue, ou
 }
 
 func OpCxSourceLineAtProgramCounterRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, store().ImageStoreSourceLineAtProgramCounterRead(current(), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm), valueBytes(prgrm, &inputs[3])))
+	outputs[0].I32Set(prgrm, store().ImageStoreSourceLineAtProgramCounterRead(current(), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm), cxValueBytes(prgrm, &inputs[3])))
 }
 
 func OpCxSourceFileNameGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -203,7 +203,7 @@ func OpCxProgramLocalNameGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs
 // OpCxStringPoolTextAppend names the first length bytes of the buffer, 0
 // when length is outside it.
 func OpCxStringPoolTextAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	buffer, length := valueBytes(prgrm, &inputs[0]), inputs[1].I32Get(prgrm)
+	buffer, length := cxValueBytes(prgrm, &inputs[0]), inputs[1].I32Get(prgrm)
 	if length < 0 || int(length) > len(buffer) {
 		outputs[0].I64Set(prgrm, 0)
 		return
@@ -212,7 +212,7 @@ func OpCxStringPoolTextAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, output
 }
 
 func OpCxStringPoolTextRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, store().ImageStoreStringPoolTextRead(inputs[0].I64Get(prgrm), valueBytes(prgrm, &inputs[1])))
+	outputs[0].I32Set(prgrm, store().ImageStoreStringPoolTextRead(inputs[0].I64Get(prgrm), cxValueBytes(prgrm, &inputs[1])))
 }
 
 // OpCxProgramImageRelease frees a writable image for the next create,

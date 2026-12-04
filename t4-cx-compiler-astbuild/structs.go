@@ -20,12 +20,12 @@ import (
 //	 file, line, column - the position of the name. Both passes declare each
 //				   struct, and a struct of the package declared at another
 //				   position is a redeclaration.
-func StructDeclare(prgrm *ast.CXProgram, structName string, structFields []*ast.CXArgument, file ast.SourceFileGid, line int, column int) {
+func StructDeclare(prgrm *ast.CXProgram, structName ast.CXNameText, structFields []*ast.CXArgument, file ast.SourceFileGid, line int, column int) {
 	// Make sure we are inside a package.
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
 		// FIXME: Should give a relevant error message
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 
@@ -33,7 +33,7 @@ func StructDeclare(prgrm *ast.CXProgram, structName string, structFields []*ast.
 	strct, err := prgrm.StructGet(prgrm.CXProgramNameIntern(structName), pkg.NameGid)
 	if err != nil {
 		// FIXME: Should give a relevant error message
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 
@@ -103,10 +103,10 @@ func declareStructContains(prgrm *ast.CXProgram, strct *ast.CXStruct, target *as
 
 // packageDeclaration is the name and position of a type, function or global.
 type packageDeclaration struct {
-	name   stringpool.StringGid
-	file   ast.SourceFileGid
-	line   int
-	column int
+	packageName stringpool.StringGid
+	file        ast.SourceFileGid
+	line        int
+	column      int
 }
 
 // PackageRedeclarationCheck records each name that pkg declares as two of a
@@ -148,13 +148,13 @@ func PackageRedeclarationCheck(prgrm *ast.CXProgram, pkg *ast.CXPackage) {
 		if declaration.line <= 0 {
 			continue
 		}
-		other, ok := first[declaration.name]
+		other, ok := first[declaration.packageName]
 		if !ok {
-			first[declaration.name] = index
+			first[declaration.packageName] = index
 			continue
 		}
 		prev := &declarations[other]
-		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeRedeclaredBlock, declaration.file, declaration.line, declaration.column, ast.CompileErrorOperands{int64(declaration.name), int64(prev.file), int64(prev.line), int64(prev.column)})
+		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeRedeclaredBlock, declaration.file, declaration.line, declaration.column, ast.CompileErrorOperands{int64(declaration.packageName), int64(prev.file), int64(prev.line), int64(prev.column)})
 	}
 }
 

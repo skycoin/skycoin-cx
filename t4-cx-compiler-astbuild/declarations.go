@@ -70,11 +70,11 @@ func DeclarationSpecifiersBasic(prgrm *ast.CXProgram, typeCode valuetypes.Code) 
 // DeclarationSpecifiersStruct() declares a struct. The errors of a missing
 // struct or package are at currentFile, lineNo and column, where the type
 // name starts, or at the token the parser is at for a column of 0.
-func DeclarationSpecifiersStruct(prgrm *ast.CXProgram, ident string, pkgName string,
+func DeclarationSpecifiersStruct(prgrm *ast.CXProgram, ident ast.CXNameText, pkgName ast.CXNameText,
 	external bool, currentFile ast.SourceFileGid, lineNo int, column int) *ast.CXArgument {
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 	if column == 0 {
@@ -87,7 +87,7 @@ func DeclarationSpecifiersStruct(prgrm *ast.CXProgram, ident string, pkgName str
 		// custom type in an imported package
 		imp, err := pkg.ImportGet(prgrm, prgrm.CXProgramNameIntern(pkgName))
 		if err != nil {
-			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, currentFile, lineNo, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(err.Error())})
+			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, currentFile, lineNo, column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, err.Error())})
 
 			return declarationSpecifiersMissing(prgrm, currentFile, lineNo)
 		}
@@ -99,7 +99,7 @@ func DeclarationSpecifiersStruct(prgrm *ast.CXProgram, ident string, pkgName str
 			if prgrm.CXProgramImportFailed(imp.NameGid) {
 				return declarationSpecifiersMissing(prgrm, currentFile, lineNo)
 			}
-			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, currentFile, lineNo, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(err.Error())})
+			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, currentFile, lineNo, column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, err.Error())})
 
 			return declarationSpecifiersMissing(prgrm, currentFile, lineNo)
 		}
@@ -112,7 +112,7 @@ func DeclarationSpecifiersStruct(prgrm *ast.CXProgram, ident string, pkgName str
 			}
 		}
 		if err != nil {
-			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, currentFile, lineNo, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(err.Error())})
+			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, currentFile, lineNo, column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, err.Error())})
 
 			return declarationSpecifiersMissing(prgrm, currentFile, lineNo)
 		}

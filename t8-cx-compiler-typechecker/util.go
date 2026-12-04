@@ -23,7 +23,7 @@ func ParameterDeclarationParse(prgrm *ast.CXProgram, parameterString []byte, pkg
 
 	// Check if the tokenized result is empty
 	if parameterDeclarationTokens == nil || len(parameterDeclarationTokens[0]) == 0 {
-		return nil, fmt.Errorf("%s: %d: parameter declaration error", filepath.Base(prgrm.CXProgramSourceFileText(fileName)), lineno)
+		return nil, fmt.Errorf("%s: %d: parameter declaration error", filepath.Base(string(prgrm.CXProgramSourceFileText(fileName))), lineno)
 	}
 
 	// Set the declarator or the name of the param
@@ -79,18 +79,18 @@ func DeclarationSpecifierParse(prgrm *ast.CXProgram, declarationSpecifierByte []
 			}
 
 			// Structs
-			newDeclarationSpecifierArg := astbuild.DeclarationSpecifiersStruct(astbuild.AST, string(typeWordParts[0]), "", false, fileName, lineno, 0)
+			newDeclarationSpecifierArg := astbuild.DeclarationSpecifiersStruct(astbuild.AST, ast.CXNameText(typeWordParts[0]), "", false, fileName, lineno, 0)
 			return DeclarationSpecifierParse(prgrm, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
 		}
 
 		// External types
 		if val, ok := TypesMap[string(typeWordParts[0])]; ok {
-			newDeclarationSpecifierArg := astbuild.DeclarationSpecifiersStruct(astbuild.AST, string(typeWordParts[1]), string(val.TypeName()), true, fileName, lineno, 0)
+			newDeclarationSpecifierArg := astbuild.DeclarationSpecifiersStruct(astbuild.AST, ast.CXNameText(typeWordParts[1]), ast.CXNameText(val.TypeName()), true, fileName, lineno, 0)
 			return DeclarationSpecifierParse(prgrm, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
 		}
 
 		// External structs
-		newDeclarationSpecifierArg := astbuild.DeclarationSpecifiersStruct(astbuild.AST, string(typeWordParts[1]), string(typeWordParts[0]), true, fileName, lineno, 0)
+		newDeclarationSpecifierArg := astbuild.DeclarationSpecifiersStruct(astbuild.AST, ast.CXNameText(typeWordParts[1]), ast.CXNameText(typeWordParts[0]), true, fileName, lineno, 0)
 		return DeclarationSpecifierParse(prgrm, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
 	}
 

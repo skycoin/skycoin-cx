@@ -58,7 +58,7 @@ func ExecutorLower(prgrm *ast.CXProgram) (image ir.Image, failures []lower.Failu
 
 // executorFailureDescribe names the reason and function of a failure.
 func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.Failure) string {
-	description := lower.ReasonNames[failure.FailureReason]
+	description := string(lower.ReasonNames[failure.FailureReason])
 	if failure.FailureReason == lower.ReasonOperationRefused {
 		return description + ", " + string(opcodetable.LibraryOperationName(int(failure.FailureOpcode)))
 	}
@@ -67,7 +67,7 @@ func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.Failure) string
 			description += " " + string(row.BuiltinName)
 		}
 	}
-	return description + " in " + prgrm.CXProgramNameText(prgrm.CxIrState.CXFunctionMng.CXFunctionGet(prgrm.CXProgramFunctionSlotGid(failure.FailureFunction)).NameGid)
+	return description + " in " + string(prgrm.CXProgramNameText(prgrm.CxIrState.CXFunctionMng.CXFunctionGet(prgrm.CXProgramFunctionSlotGid(failure.FailureFunction)).NameGid))
 }
 
 // ExecutorVmRun runs image on vm as execute.RunCompiled and runProgram run

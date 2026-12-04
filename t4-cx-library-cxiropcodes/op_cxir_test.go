@@ -15,8 +15,8 @@ func TestStructSizes(t *testing.T) {
 		for _, field := range declaration.structDeclarationFields {
 			size += int(field.structFieldType.Size())
 		}
-		if size != sizes[declaration.structDeclarationName] {
-			t.Errorf("%s is %d bytes, the store uses %d", declaration.structDeclarationName, size, sizes[declaration.structDeclarationName])
+		if size != sizes[string(declaration.structDeclarationName)] {
+			t.Errorf("%s is %d bytes, the store uses %d", declaration.structDeclarationName, size, sizes[string(declaration.structDeclarationName)])
 		}
 	}
 }

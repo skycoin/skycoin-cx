@@ -10,7 +10,7 @@ import (
 )
 
 // printerStackValueBadIndex is printed for a value whose index is out of range.
-const printerStackValueBadIndex = "<index out of range>"
+var printerStackValueBadIndex = []byte("<index out of range>")
 
 // printerStackHeader starts the dump.
 var printerStackHeader = []byte("\n===Callstack===\n")
@@ -18,14 +18,14 @@ var printerStackHeader = []byte("\n===Callstack===\n")
 // printerStackValueLine appends "\tfile:line : name() : value\n" for the
 // value of argTypeSig in the frame at fp. A value whose index is bad, often
 // the one that failed, prints as a placeholder instead of panicking again.
-func printerStackValueLine(dst []byte, prgrm *ast.CXProgram, fp valuetypes.Pointer, argTypeSig *ast.CXTypeSignature, name []byte) []byte {
+func printerStackValueLine(dst []byte, prgrm *ast.CXProgram, fp valuetypes.Pointer, argTypeSig *ast.CXTypeSignature, variableName []byte) []byte {
 	fileName, fileLine := ast.CXArgumentDebugFileLine(prgrm, argTypeSig.ArgDetails)
 	dst = append(dst, '\t')
 	dst = append(dst, fileName...)
 	dst = append(dst, ':')
 	dst = strconv.AppendInt(dst, int64(fileLine), 10)
 	dst = append(dst, " : "...)
-	dst = append(dst, name...)
+	dst = append(dst, variableName...)
 	dst = append(dst, "() : "...)
 	if offset, valid := ast.FinalOffsetChecked(prgrm, fp, argTypeSig); !valid || int(offset) >= len(prgrm.Memory) {
 		dst = append(dst, printerStackValueBadIndex...)

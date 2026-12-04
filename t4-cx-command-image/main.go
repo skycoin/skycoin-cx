@@ -19,6 +19,10 @@ import (
 // a microcontroller has little memory, and the run drains it when full.
 const coreImageOutputSize = 1024
 
+// coreImageOutputText is a line cx-core-image writes to stdout or stderr
+// itself, a problem, a test failure, an error or a marker.
+type coreImageOutputText string
+
 func main() {
 	coreImageMarkerBegin()
 	code := coreImageRun()
@@ -36,7 +40,7 @@ func coreImageRun() int32 {
 	}
 	image, fileProblem := ir.ImageFileDecode(file)
 	if fileProblem != ir.ImageFileProblemNone {
-		coreImageWrite(os.Stderr, "cx-core-image: "+string(ir.ImageFileProblemMessages[fileProblem])+"\n")
+		coreImageWrite(os.Stderr, "cx-core-image: "+coreImageOutputText(ir.ImageFileProblemMessages[fileProblem])+"\n")
 		return valuetypes.CXCompilationError
 	}
 	checkProblem := ir.ImageCheck(&image, make([]uint64, ir.ImageCheckLabelWords(&image)))
@@ -44,13 +48,13 @@ func coreImageRun() int32 {
 		checkProblem = ir.ImageCheckNames(&image)
 	}
 	if checkProblem != ir.ImageCheckProblemNone {
-		coreImageWrite(os.Stderr, "cx-core-image: "+string(ir.ImageCheckProblemMessages[checkProblem])+"\n")
+		coreImageWrite(os.Stderr, "cx-core-image: "+coreImageOutputText(ir.ImageCheckProblemMessages[checkProblem])+"\n")
 		return valuetypes.CXCompilationError
 	}
 	terminal.ArgsSet(args)
 	for _, unlinked := range coreImageLibrariesUnlinked {
 		if coreImageOpcodesEnabled(&image.ImageOperationsEnabled, unlinked.coreImageLibraryOpcodeFirst, unlinked.coreImageLibraryOpcodeLast) {
-			coreImageWrite(os.Stderr, "cx-core-image: the image enables the "+string(opcodetable.LibraryTable[unlinked.coreImageLibraryNumber-1].LibraryName)+" library, which cx-core-image does not link\n")
+			coreImageWrite(os.Stderr, "cx-core-image: the image enables the "+coreImageOutputText(opcodetable.LibraryTable[unlinked.coreImageLibraryNumber-1].LibraryName)+" library, which cx-core-image does not link\n")
 			return valuetypes.CXRuntimeLibraryDisabled
 		}
 	}
@@ -107,13 +111,13 @@ func coreImageEntryRun(machine *vm.Machine, writer *output.Writer, entry uint32,
 
 // coreImageStopLine returns the file and line of the instruction the
 // machine stopped at, "" and 0 when it has none.
-func coreImageStopLine(machine *vm.Machine) (string, string) {
+func coreImageStopLine(machine *vm.Machine) (coreImageOutputText, coreImageOutputText) {
 	image := machine.MachineImage
 	line, found := ir.LineAt(image, machine.MachineFunction, machine.MachinePc)
 	if !found {
 		return "", "0"
 	}
-	return string(image.ImageFileNames[line.LineFile]), strconv.FormatUint(uint64(line.LineNumber), 10)
+	return coreImageOutputText(image.ImageFileNames[line.LineFile]), coreImageOutputText(strconv.FormatUint(uint64(line.LineNumber), 10))
 }
 
 // coreImageTestFailurePrint prints a failed test as
@@ -121,8 +125,8 @@ func coreImageStopLine(machine *vm.Machine) (string, string) {
 func coreImageTestFailurePrint(machine *vm.Machine) {
 	fileName, lineNumber := coreImageStopLine(machine)
 	text := fileName + ": " + lineNumber + ": result was not equal to the expected value"
-	if message := machine.TestDescriptionBytes(); len(message) > 0 {
-		text += "; " + string(message)
+	if testDescription := machine.TestDescriptionBytes(); len(testDescription) > 0 {
+		text += "; " + coreImageOutputText(testDescription)
 	}
 	coreImageWrite(os.Stdout, text+"\n")
 }
@@ -135,7 +139,7 @@ func coreImageErrorPrint(machine *vm.Machine, stop vm.Stop) {
 	if !found {
 		errorString = opcodetable.ErrorStrings[valuetypes.CXRuntimeError]
 	}
-	coreImageWrite(os.Stdout, "error: "+fileName+":"+lineNumber+", "+string(errorString)+", "+string(vm.StopDescriptions[stop])+"\n")
+	coreImageWrite(os.Stdout, "error: "+fileName+":"+lineNumber+", "+coreImageOutputText(errorString)+", "+coreImageOutputText(vm.StopDescriptions[stop])+"\n")
 }
 
 // coreImageLibrary is a system library and the range of its opcodes.
@@ -170,8 +174,8 @@ func coreImageOpcodesEnabled(set *opcodetable.OpcodeSet, first int, last int) bo
 
 // coreImageWrite writes text to file. A failed write is dropped, as cx
 // drops a failed write to stdout.
-func coreImageWrite(file *os.File, text string) {
-	if _, err := file.WriteString(text); err != nil {
+func coreImageWrite(file *os.File, text coreImageOutputText) {
+	if _, err := file.WriteString(string(text)); err != nil {
 		return
 	}
 }

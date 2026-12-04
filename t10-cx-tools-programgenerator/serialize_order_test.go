@@ -42,10 +42,10 @@ func packageFunctions(prgrm *ast.CXProgram) map[string][]string {
 		}
 		fns := []string{}
 		for fnName := range pkg.Functions {
-			fns = append(fns, prgrm.CXProgramNameText(fnName))
+			fns = append(fns, string(prgrm.CXProgramNameText(fnName)))
 		}
 		sort.Strings(fns)
-		got[prgrm.CXProgramNameText(name)] = fns
+		got[string(prgrm.CXProgramNameText(name))] = fns
 	}
 	return got
 }

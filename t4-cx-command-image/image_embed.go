@@ -18,6 +18,6 @@ var coreImageEmbedded string
 // coreImageFileRead returns the embedded image. Nothing writes the bytes:
 // ImageFileDecode only reads them and Machine.Reset copies the data. Every
 // argument is a program argument.
-func coreImageFileRead() ([]byte, []string, string) {
+func coreImageFileRead() ([]byte, []string, coreImageOutputText) {
 	return unsafe.Slice(unsafe.StringData(coreImageEmbedded), len(coreImageEmbedded)), os.Args[1:], ""
 }

@@ -20,7 +20,7 @@ func GlobalsParse(files []*packageloader.File, globals []declarationextractor.Gl
 	for _, global := range globals {
 
 		// Get Package
-		pkgNameGid := astbuild.AST.CXProgramNameIntern(global.PackageID)
+		pkgNameGid := astbuild.AST.CXProgramNameIntern(ast.CXNameText(global.PackageID))
 		pkg, err := astbuild.AST.PackageGet(pkgNameGid)
 
 		// If package not in AST
@@ -57,7 +57,7 @@ func GlobalsParse(files []*packageloader.File, globals []declarationextractor.Gl
 		globalTokens := reGlobalDeclaration.FindSubmatch(globalDeclaration)
 
 		// add Global as CX Argument to CX Package
-		_, globalArg := ast.ArgumentMake(prgrm, prgrm.CXProgramNameIntern(global.GlobalVariableName), prgrm.CXProgramSourceFileIntern(global.FileID), global.LineNumber)
+		_, globalArg := ast.ArgumentMake(prgrm, prgrm.CXProgramNameIntern(ast.CXNameText(global.GlobalVariableName)), prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(global.FileID)), global.LineNumber)
 		globalArg.Offset = valuetypes.InvalidPointer
 		globalArg.Package = ast.CXPackageIndex(pkg.Index)
 		globalArgIdx := ast.CXArgumentIndex(globalArg.Index)
@@ -66,7 +66,7 @@ func GlobalsParse(files []*packageloader.File, globals []declarationextractor.Gl
 
 		var declarationSpecifier *ast.CXArgument
 
-		declarationSpecifier, err = DeclarationSpecifierParse(prgrm, globalTokens[2], prgrm.CXProgramSourceFileIntern(global.FileID), global.LineNumber, declarationSpecifier)
+		declarationSpecifier, err = DeclarationSpecifierParse(prgrm, globalTokens[2], prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(global.FileID)), global.LineNumber, declarationSpecifier)
 		if err != nil {
 			return err
 		}

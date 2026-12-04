@@ -79,7 +79,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 		var err error
 		pkg, err = prgrm.CurrentPackageGet()
 		if err != nil {
-			CompileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementFailureAdd(prgrm, err)
 			return
 		}
 	}
@@ -306,7 +306,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 func localInitializationResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, initializer *[]ast.CXExpression, localVarIdx ast.CXTypeSignatureIndex, declSpecIdx ast.CXArgumentIndex) {
 	initializerExpression, err := prgrm.CXAtomicOpFromExpressionsGet(*initializer, len(*initializer)-1)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 
@@ -373,7 +373,7 @@ func localInitializationResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, initia
 		// Now an arena getter, site S1237.
 		cxExprAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 		if err != nil {
-			CompileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementFailureAdd(prgrm, err)
 			return
 		}
 
@@ -419,7 +419,7 @@ func LocalDeclare(prgrm *ast.CXProgram, declarator *ast.CXArgument, declarationS
 
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 
@@ -542,15 +542,15 @@ func GlobalsDeclare(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.CXA
 		initialized = false
 		if spec == nil {
 			// The names are invalid, so their uses report nothing more.
-			for _, name := range names {
-				if !GlobalRedeclarationCheck(prgrm, name) {
-					GlobalInPackageDeclare(prgrm, nil, name, DeclarationSpecifiersBasic(prgrm, valuetypes.INVALID), nil, false)
+			for _, globalArgument := range names {
+				if !GlobalRedeclarationCheck(prgrm, globalArgument) {
+					GlobalInPackageDeclare(prgrm, nil, globalArgument, DeclarationSpecifiersBasic(prgrm, valuetypes.INVALID), nil, false)
 				}
 			}
 			return
 		}
 	}
-	for i, name := range names {
+	for i, globalArgument := range names {
 		nameSpec := spec
 		if spec != nil && i < len(names)-1 {
 			nameSpec = argumentCopy(prgrm, spec)
@@ -558,35 +558,35 @@ func GlobalsDeclare(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.CXA
 		if nameSpec == nil && passOneValues != nil {
 			code := passOneValues[i].GlobalValueType
 			if code == valuetypes.UNDEFINED {
-				if !GlobalRedeclarationCheck(prgrm, name) {
-					globalDeferredAdd(prgrm, name, passOneValues[i], 0, 0)
+				if !GlobalRedeclarationCheck(prgrm, globalArgument) {
+					globalDeferredAdd(prgrm, globalArgument, passOneValues[i], 0, 0)
 				}
 				continue
 			}
 			nameSpec = DeclarationSpecifiersBasic(prgrm, code)
 		} else if nameSpec == nil {
-			glbl := globalDeclared(prgrm, name)
+			glbl := globalDeclared(prgrm, globalArgument)
 			if glbl == nil {
-				file, line, column := ast.CXArgumentDebugPosition(prgrm, name.ArgDetails)
-				prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeGlobalTypeUnknown, file, line, column, ast.CompileErrorOperands{int64(name.NameGid)})
+				file, line, column := ast.CXArgumentDebugPosition(prgrm, globalArgument.ArgDetails)
+				prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeGlobalTypeUnknown, file, line, column, ast.CompileErrorOperands{int64(globalArgument.NameGid)})
 				// Its uses report nothing more.
 				nameSpec = DeclarationSpecifiersBasic(prgrm, valuetypes.INVALID)
 			} else {
-				if !GlobalRedeclarationCheck(prgrm, name) && initialized && values[i] != nil {
+				if !GlobalRedeclarationCheck(prgrm, globalArgument) && initialized && values[i] != nil {
 					globalInitializerResolve(prgrm, values[i], glbl.Index)
 				}
-				prgrm.CXArgBuilderRelease(name)
+				prgrm.CXArgBuilderRelease(globalArgument)
 				continue
 			}
 		}
-		if GlobalRedeclarationCheck(prgrm, name) {
+		if GlobalRedeclarationCheck(prgrm, globalArgument) {
 			continue
 		}
 		var initializer []ast.CXExpression
 		if initialized && values != nil {
 			initializer = values[i]
 		}
-		GlobalInPackageDeclare(prgrm, nil, name, nameSpec, initializer, initialized && values != nil)
+		GlobalInPackageDeclare(prgrm, nil, globalArgument, nameSpec, initializer, initialized && values != nil)
 	}
 }
 
@@ -596,42 +596,42 @@ func GlobalsDeclare(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.CXA
 // call write every global, which the count of its results checks.
 func globalsDeclareResults(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.CXArgument, values [][]ast.CXExpression, passOneValues []GlobalValue) {
 	if passOneValues != nil {
-		for i, name := range names {
-			if GlobalRedeclarationCheck(prgrm, name) {
+		for i, globalArgument := range names {
+			if GlobalRedeclarationCheck(prgrm, globalArgument) {
 				continue
 			}
 			if spec == nil {
-				globalDeferredAdd(prgrm, name, passOneValues[0], i, len(names))
+				globalDeferredAdd(prgrm, globalArgument, passOneValues[0], i, len(names))
 				continue
 			}
 			nameSpec := spec
 			if i < len(names)-1 {
 				nameSpec = argumentCopy(prgrm, spec)
 			}
-			GlobalInPackageDeclare(prgrm, nil, name, nameSpec, nil, false)
+			GlobalInPackageDeclare(prgrm, nil, globalArgument, nameSpec, nil, false)
 		}
 		return
 	}
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
 	var globalIdxs []ast.CXTypeSignatureIndex
 	var others []stringpool.StringGid
-	for i, name := range names {
-		glbl, err := pkg.GlobalGet(prgrm, name.NameGid)
+	for i, globalArgument := range names {
+		glbl, err := pkg.GlobalGet(prgrm, globalArgument.NameGid)
 		if err != nil || typeSignatureInvalid(prgrm, glbl) {
 			// The global has its error, so the value reports nothing more.
 			return
 		}
 		globalIdxs = append(globalIdxs, glbl.Index)
 		if i > 0 {
-			others = append(others, name.NameGid)
+			others = append(others, globalArgument.NameGid)
 		}
 	}
-	value := values[0]
-	call := &prgrm.CXAtomicOps[value[len(value)-1].Index]
+	globalValue := values[0]
+	call := &prgrm.CXAtomicOps[globalValue[len(globalValue)-1].Index]
 	operator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(call.Callee)
 	results := 1
 	if operator != nil && len(call.OutputsGet(prgrm)) == 0 {
@@ -647,44 +647,44 @@ func globalsDeclareResults(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *
 	for _, glblIdx := range globalIdxs {
 		call.OutputAdd(prgrm, glblIdx)
 	}
-	prgrm.SysInitExpressions = append(prgrm.SysInitExpressions, value...)
+	prgrm.SysInitExpressions = append(prgrm.SysInitExpressions, globalValue...)
 	prgrm.CXProgramGlobalInitializerAdd(prgrm.CurrentPackage, names[0].NameGid, start, others...)
-	for _, name := range names {
-		prgrm.CXArgBuilderRelease(name)
+	for _, globalArgument := range names {
+		prgrm.CXArgBuilderRelease(globalArgument)
 	}
 }
 
 // globalDeferredAdd records the global name of var name = value, whose value
 // is not a literal, for the inference pass of t9-cx-compiler-parsing. The global of
 // var a, b = f() takes the result at result of f, which has results.
-func globalDeferredAdd(prgrm *ast.CXProgram, name *ast.CXArgument, value GlobalValue, result int, results int) {
+func globalDeferredAdd(prgrm *ast.CXProgram, globalArgument *ast.CXArgument, globalValue GlobalValue, resultIndex int, results int) {
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return
 	}
-	file, _, _ := ast.CXArgumentDebugPosition(prgrm, name.ArgDetails)
+	file, _, _ := ast.CXArgumentDebugPosition(prgrm, globalArgument.ArgDetails)
 	prgrm.CXProgramGlobalDeferredAdd(ast.GlobalDeferred{
-		GlobalDeferredDeclarator:  ast.CXArgumentIndex(name.Index),
+		GlobalDeferredDeclarator:  ast.CXArgumentIndex(globalArgument.Index),
 		GlobalDeferredPackage:     ast.CXPackageIndex(pkg.Index),
 		GlobalDeferredFile:        file,
-		GlobalDeferredStartLine:   value.GlobalValueStartLine,
-		GlobalDeferredStartColumn: value.GlobalValueStartColumn,
-		GlobalDeferredEndLine:     value.GlobalValueEndLine,
-		GlobalDeferredEndColumn:   value.GlobalValueEndColumn,
-		GlobalDeferredResult:      result,
+		GlobalDeferredStartLine:   globalValue.GlobalValueStartLine,
+		GlobalDeferredStartColumn: globalValue.GlobalValueStartColumn,
+		GlobalDeferredEndLine:     globalValue.GlobalValueEndLine,
+		GlobalDeferredEndColumn:   globalValue.GlobalValueEndColumn,
+		GlobalDeferredResult:      resultIndex,
 		GlobalDeferredResults:     results,
 	})
 }
 
 // globalDeclared is the global of the current package that name names when
 // an earlier pass gave it its type, or nil.
-func globalDeclared(prgrm *ast.CXProgram, name *ast.CXArgument) *ast.CXTypeSignature {
+func globalDeclared(prgrm *ast.CXProgram, globalArgument *ast.CXArgument) *ast.CXTypeSignature {
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
 		return nil
 	}
-	glbl, err := pkg.GlobalGet(prgrm, name.NameGid)
+	glbl, err := pkg.GlobalGet(prgrm, globalArgument.NameGid)
 	if err != nil {
 		return nil
 	}

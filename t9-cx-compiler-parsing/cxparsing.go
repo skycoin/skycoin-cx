@@ -127,12 +127,12 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []string) error {
 
 		astbuild.CurrentFile = ast.SourceFileGidNil
 		if len(fileNames) > 0 {
-			astbuild.CurrentFile = astbuild.AST.CXProgramSourceFileIntern(fileNames[i])
+			astbuild.CurrentFile = astbuild.AST.CXProgramSourceFileIntern(ast.CXSourceFilePathText(fileNames[i]))
 		}
 
 		profiling.ProfileStart(profiling.ProfileStageName(astbuild.AST.CXProgramSourceFileText(astbuild.CurrentFile)))
 
-		astbuild.ImportScopedDirectivesRead(astbuild.CurrentFile, source)
+		astbuild.ImportScopedDirectivesRead(astbuild.CurrentFile, b.Bytes())
 		parseErrors += Passtwo(b)
 
 		profiling.ProfileStop(profiling.ProfileStageName(astbuild.AST.CXProgramSourceFileText(astbuild.CurrentFile)))
@@ -169,7 +169,7 @@ func sourcesWithPackageClause(prgrm *ast.CXProgram, sources []string, names []st
 		}
 		file := ast.SourceFileGidNil
 		if len(names) > i {
-			file = prgrm.CXProgramSourceFileIntern(names[i])
+			file = prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(names[i]))
 		}
 		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeNoPackageDefined, file, 1, 1, ast.CompileErrorOperands{})
 	}

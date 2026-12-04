@@ -73,7 +73,7 @@ func TestLibraryStateStub(t *testing.T) {
 		Library.AstPackageFunctionCountGet(first, 0)
 		Library.AstPackageStructCountGet(first, 0)
 		Library.ErrorCountGet()
-		Library.ErrorMessageRead(0, buffer)
+		Library.ErrorDescriptionRead(0, buffer)
 		Library.ErrorSourceLineGet(0)
 	})
 	if allocs != 0 {

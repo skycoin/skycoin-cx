@@ -180,7 +180,7 @@ func functionSizeCalculate(prgrm *ast.CXProgram, fn *ast.CXFunction) valuetypes.
 
 // newSlot adds an atomic type signature for the slot of expression exprPos.
 func newSlot(prgrm *ast.CXProgram, fn *ast.CXFunction, exprPos int, typ valuetypes.Code) ast.CXTypeSignatureIndex {
-	_, arg := ast.FieldMake(prgrm, prgrm.CXProgramNameIntern(strconv.Itoa(exprPos)), typ, ast.SourceFileGidNil, -1)
+	_, arg := ast.FieldMake(prgrm, prgrm.CXProgramNameIntern(ast.CXNameText(strconv.Itoa(exprPos))), typ, ast.SourceFileGidNil, -1)
 	arg.TypeSet(typ)
 	arg.Package = fn.Package
 	arg.Offset = slotOffset(prgrm, fn, exprPos)

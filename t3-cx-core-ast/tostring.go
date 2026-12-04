@@ -168,7 +168,7 @@ func buildStrFunctions(prgrm *CXProgram, pkg *CXPackage, tree *strings.Builder) 
 				fmt.Fprintf(tree, "\t\t\t%d.- Line: %v: %s\n",
 					k,
 					cxLine.LineNumber,
-					strings.TrimSpace(prgrm.CXProgramNameText(cxLine.LineStr)))
+					bytes.TrimSpace(prgrm.CXProgramNameBytes(cxLine.LineStr)))
 			} else if callee != nil {
 				var assignOp SyntaxTreeText
 				if outs.Len() > 0 {
@@ -576,7 +576,7 @@ func formattedTypeCXArgGet(prgrm *CXProgram, arg *CXArgument) valuetypes.CXTypeN
 					// Now an arena getter, site S0510.
 					pkg, err := prgrm.PackageFromArrayGet(arg.Package)
 					if err != nil {
-						prgrm.CXProgramCompileErrorAddDebug(CompileErrorCodeText, elt.ArgDetails, CompileErrorOperands{prgrm.CXProgramCompileErrorText(err.Error())})
+						prgrm.CXProgramCompileErrorAddDebug(CompileErrorCodeText, elt.ArgDetails, CompileErrorOperands{CompileErrorOperandIntern(prgrm, err.Error())})
 						return typ
 					}
 

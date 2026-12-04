@@ -1,14 +1,12 @@
 package astbuild
 
 import (
-	"strings"
-
-	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages" // thin: only IsDefaultPackage, SysPrefix; no depth gain
-	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	syspackages "github.com/skycoin/skycoin-cx/t0-cx-core-syspackages" // thin: only IsDefaultPackage, SysPrefix; no depth gain
+	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
-	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
+	opcodetable "github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
-	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
+	ast "github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
 // PostfixExpressionArray handles the postfix expression arrays.
@@ -135,7 +133,7 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 
 	prevExpression, err := prgrm.CXAtomicOpFromExpressionsGet(prevExprs, len(prevExprs)-1)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
@@ -323,14 +321,14 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 //		typeCode - type code of the native expression.
 //	 opStrCode - name of the function to be called that belongs to the native
 //					expression.
-func PostfixExpressionNative(prgrm *ast.CXProgram, typeCode valuetypes.Code, opStrCode string) []ast.CXExpression {
+func PostfixExpressionNative(prgrm *ast.CXProgram, typeCode valuetypes.Code, opStrCode ast.CXNameText) []ast.CXExpression {
 	// these will always be native functions
-	native, ok := prgrm.CXProgramNativeFind(&ast.NativeNames, prgrm.CXProgramNameIntern(string(typeCode.TypeName())), stringpool.StringGidNil, prgrm.CXProgramNameIntern(opStrCode))
-	opName := ""
+	native, ok := prgrm.CXProgramNativeFind(&ast.NativeNames, prgrm.CXProgramNameIntern(ast.CXNameText(typeCode.TypeName())), stringpool.StringGidNil, prgrm.CXProgramNameIntern(opStrCode))
+	var builtinName opcodetable.CXBuiltinName
 	if !ok {
-		opName = string(typeCode.TypeName()) + "." + opStrCode
-		if !renamedOpcodeRecord(prgrm, CurrentFile, LineNo, opName) {
-			prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeFunctionMissing, CurrentFile, LineNo, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(opName)})
+		builtinName = opcodetable.CXBuiltinName(typeCode.TypeName()) + "." + opcodetable.CXBuiltinName(opStrCode)
+		if !renamedOpcodeRecord(prgrm, CurrentFile, LineNo, builtinName) {
+			prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeFunctionMissing, CurrentFile, LineNo, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, builtinName)})
 		}
 	}
 
@@ -350,18 +348,18 @@ func PostfixExpressionNative(prgrm *ast.CXProgram, typeCode valuetypes.Code, opS
 	// Now an arena getter, site S1146.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 	expression.Package = ast.CXPackageIndex(pkg.Index)
 	if !ok {
-		expression.Callee = invalidFunctionIndex(prgrm, expression.Package, prgrm.CXProgramNameIntern(opName))
+		expression.Callee = invalidFunctionIndex(prgrm, expression.Package, prgrm.CXProgramNameIntern(ast.CXNameText(builtinName)))
 	}
 	// OBJMODEL: state.CXExpressionMng (manager storage) or []CXExpressionGid, phase 4 #346.
 	// Now a slice of objects, site S1147.
@@ -381,7 +379,7 @@ func PostfixExpressionEmptyFunCall(prgrm *ast.CXProgram, prevExprs []ast.CXExpre
 	}
 	prevExpression, err := prgrm.CXAtomicOpFromExpressionsGet(prevExprs, len(prevExprs)-1)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 
@@ -450,7 +448,7 @@ func PostfixExpressionFunCall(prgrm *ast.CXProgram, prevExprs []ast.CXExpression
 
 	lastPrevExpression, err := prgrm.CXAtomicOpFromExpressionsGet(prevExprs, len(prevExprs)-1)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 	lastPrevExpressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(lastPrevExpression.Callee)
@@ -509,7 +507,7 @@ func PostfixExpressionFunCall(prgrm *ast.CXProgram, prevExprs []ast.CXExpression
 func PostfixExpressionIncDec(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, increment bool) []ast.CXExpression {
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 
@@ -529,7 +527,7 @@ func PostfixExpressionIncDec(prgrm *ast.CXProgram, prevExprs []ast.CXExpression,
 
 	lastPrevExpression, err := prgrm.CXAtomicOpFromExpressionsGet(prevExprs, len(prevExprs)-1)
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 	if len(lastPrevExpression.OutputsGet(prgrm)) == 0 {
@@ -561,7 +559,7 @@ func PostfixExpressionIncDec(prgrm *ast.CXProgram, prevExprs []ast.CXExpression,
 //		prevExprs - the previous expressions that compose the left expression
 //					i.e. 'foo' in the example above.
 //	 ident - field name or the identifier after the dot notation.
-func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, ident string) []ast.CXExpression {
+func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, ident ast.CXNameText) []ast.CXExpression {
 	prevExprs = MethodCallValue(prgrm, prevExprs)
 	if len(prevExprs) == 0 {
 		CompileErrorStatementAdd(prgrm, "field of an expression without a value")
@@ -626,7 +624,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 			// Now an arena getter, site S1173.
 			expression, err := prgrm.CXAtomicOpGet(expr.Index)
 			if err != nil {
-				CompileErrorStatementAdd(prgrm, err.Error())
+				CompileErrorStatementFailureAdd(prgrm, err)
 				return nil
 			}
 
@@ -654,7 +652,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 	// let's check if left is a package
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
 
@@ -666,7 +664,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 		if syspackages.PackageDefault(syspackages.PackageName(prgrm.CXProgramNameText(leftExprOutputTypeSig.NameGid))) {
 			if constantName, ok := prgrm.CXProgramNativeFind(&ConstNames, leftExprOutputTypeSig.NameGid, stringpool.StringGidNil, identGid); ok {
 				constant := Constants[constantName.NativeNameEntryCode]
-				valArg := PrimaryWrite(prgrm, constant.Type, constant.Value, false)
+				valArg := PrimaryWrite(prgrm, constant.Type, constant.ConstantBytes, false)
 
 				// TODO: to be removed and implemented with correct process to change the index
 				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
@@ -704,7 +702,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 				// then it's a native
 				// TODO: we'd be referring to the function itself, not a function call
 				// (functions as first-class objects)
-				leftExprOutputTypeSigName := prgrm.CXProgramNameIntern(string(native.NativeNameEntryText))
+				leftExprOutputTypeSigName := prgrm.CXProgramNameIntern(ast.CXNameText(native.NativeNameEntryText))
 				leftExprOutputTypeSig.NameGid = leftExprOutputTypeSigName
 				if leftExprOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
 					leftExprIdx := leftExprOutputTypeSig.Meta
@@ -808,12 +806,12 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 			if details := leftExprOutputTypeSig.ArgDetails; details != ast.CXArgumentDebugGidNil {
 				file, line, column = ast.CXArgumentDebugPosition(prgrm, details)
 			}
-			name := prgrm.CXProgramNameText(imp.NameGid) + "." + ident
+			memberName := prgrm.CXProgramNameText(imp.NameGid) + "." + ident
 			// A package whose import failed has no members, and its import is the error.
-			if !prgrm.CXProgramImportFailed(imp.NameGid) && !renamedOpcodeRecord(prgrm, file, line, name) {
-				prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodePackageIdentifierMissing, file, line, column, ast.CompileErrorOperands{int64(imp.NameGid), prgrm.CXProgramCompileErrorText(ident)})
+			if !prgrm.CXProgramImportFailed(imp.NameGid) && !renamedOpcodeRecord(prgrm, file, line, opcodetable.CXBuiltinName(memberName)) {
+				prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodePackageIdentifierMissing, file, line, column, ast.CompileErrorOperands{int64(imp.NameGid), ast.CompileErrorOperandIntern(prgrm, ident)})
 			}
-			return postfixFieldInvalidate(prgrm, prevExprs, lastExpressionIdx, name)
+			return postfixFieldInvalidate(prgrm, prevExprs, lastExpressionIdx, memberName)
 		}
 	} else {
 		// then left is not a package name
@@ -828,7 +826,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 		// Now an arena getter, site S1200.
 		leftPkg, err := prgrm.PackageFromArrayGet(leftExprOutputTypeSig.Package)
 		if err != nil {
-			CompileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementFailureAdd(prgrm, err)
 			return nil
 		}
 		leftExprField.TypeSet(valuetypes.IDENTIFIER)
@@ -876,20 +874,31 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 
 // renamedOpcodeRecord records the compile error for name at file and line
 // when it is a former opcode name, see constants.OpcodeRenameTable.
-func renamedOpcodeRecord(prgrm *ast.CXProgram, file ast.SourceFileGid, line int, name string) bool {
-	rename, found := opcodetable.OpcodeRenamed(opcodetable.CXBuiltinName(name))
+func renamedOpcodeRecord(prgrm *ast.CXProgram, file ast.SourceFileGid, line int, builtinName opcodetable.CXBuiltinName) bool {
+	rename, found := opcodetable.OpcodeRenamed(builtinName)
 	if !found {
 		return false
 	}
-	operands := ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(name), prgrm.CXProgramCompileErrorText(string(rename.BuiltinNameNew)), rename.Version}
-	oldPkg, _, _ := strings.Cut(name, ".")
-	if pkg, _, cut := strings.Cut(string(rename.BuiltinNameNew), "."); cut && pkg != oldPkg && syspackages.PackageDefault(syspackages.PackageName(pkg)) {
-		operands[3] = prgrm.CXProgramCompileErrorText(pkg)
+	operands := ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, builtinName), ast.CompileErrorOperandIntern(prgrm, rename.BuiltinNameNew), rename.Version}
+	oldPkg, _ := builtinNamePackage(builtinName)
+	if pkg, cut := builtinNamePackage(rename.BuiltinNameNew); cut && pkg != oldPkg && syspackages.PackageDefault(pkg) {
+		operands[3] = ast.CompileErrorOperandIntern(prgrm, pkg)
 		prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeOpcodeRenamedImport, file, line, operands)
 		return true
 	}
 	prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeOpcodeRenamed, file, line, operands)
 	return true
+}
+
+// builtinNamePackage returns the part of builtinName before its first dot,
+// and true, or all of builtinName and false when it has no dot.
+func builtinNamePackage(builtinName opcodetable.CXBuiltinName) (syspackages.PackageName, bool) {
+	for index := 0; index < len(builtinName); index++ {
+		if builtinName[index] == '.' {
+			return syspackages.PackageName(builtinName[:index]), true
+		}
+	}
+	return syspackages.PackageName(builtinName), false
 }
 
 // MethodCallValue gives the method call that ends exprs a result variable,
@@ -910,7 +919,7 @@ func MethodCallValue(prgrm *ast.CXProgram, exprs []ast.CXExpression) []ast.CXExp
 func methodCallResultAdd(prgrm *ast.CXProgram, callOp *ast.CXAtomicOperator) stringpool.StringGid {
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return 0
 	}
 
@@ -918,15 +927,15 @@ func methodCallResultAdd(prgrm *ast.CXProgram, callOp *ast.CXAtomicOperator) str
 	// A local name, so the result is declared even when typed by a signature.
 	fn, err := prgrm.CurrentFunctionGet()
 	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementFailureAdd(prgrm, err)
 		return 0
 	}
 	fn.LocalVariableNameAdd(resultName)
-	_, result := ast.ArgumentMake(prgrm, resultName, CurrentFile, LineNo)
-	result.Type = valuetypes.UNDEFINED
-	result.Package = ast.CXPackageIndex(pkg.Index)
-	result.PreviouslyDeclared = true
-	callOp.OutputAdd(prgrm, ast.CXTypeSignatureOfCXArgDeprecateAlloc(prgrm, result))
+	_, resultArgument := ast.ArgumentMake(prgrm, resultName, CurrentFile, LineNo)
+	resultArgument.Type = valuetypes.UNDEFINED
+	resultArgument.Package = ast.CXPackageIndex(pkg.Index)
+	resultArgument.PreviouslyDeclared = true
+	callOp.OutputAdd(prgrm, ast.CXTypeSignatureOfCXArgDeprecateAlloc(prgrm, resultArgument))
 	return resultName
 }
 
@@ -953,7 +962,7 @@ func MethodCallStatement(prgrm *ast.CXProgram, exprs []ast.CXExpression) []ast.C
 	callOp.Outputs = nil
 	if fn, err := prgrm.CurrentFunctionGet(); err == nil {
 		if err := fn.LocalVariableFromArrayRemove(resultTypeSig.NameGid); err != nil {
-			CompileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementFailureAdd(prgrm, err)
 			return nil
 		}
 	}
@@ -1045,11 +1054,11 @@ func postfixCallResultArgument(prgrm *ast.CXProgram, sig *ast.CXTypeSignature) *
 // postfixFieldInvalidate makes the expression at lastExpressionIdx, a
 // pkg.name that does not exist, a call of a stand in for name, see
 // invalidFunctionIndex, so its uses report nothing more.
-func postfixFieldInvalidate(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, lastExpressionIdx int, name string) []ast.CXExpression {
+func postfixFieldInvalidate(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, lastExpressionIdx int, memberName ast.CXNameText) []ast.CXExpression {
 	expression := &prgrm.CXAtomicOps[lastExpressionIdx]
 	expression.Outputs = nil
 	expression.Inputs = nil
-	expression.Callee = invalidFunctionIndex(prgrm, expression.Package, prgrm.CXProgramNameIntern(name))
+	expression.Callee = invalidFunctionIndex(prgrm, expression.Package, prgrm.CXProgramNameIntern(memberName))
 	return prevExprs
 }
 

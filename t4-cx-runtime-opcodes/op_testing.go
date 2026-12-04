@@ -88,16 +88,16 @@ func assert(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) (
 // assertFailurePrint writes "file: line: result was not equal to the expected
 // value", then "; message" when message is not empty, in one write as
 // fmt.Printf did. It appends to the format buffer, so it builds no string.
-func assertFailurePrint(prgrm *ast.CXProgram, message []byte) {
+func assertFailurePrint(prgrm *ast.CXProgram, testDescription []byte) {
 	call := prgrm.CurrentCallGet()
 	cxLine, _ := prgrm.PreviousCXLineGet(prgrm.CxIrState.CXFunctionMng.CXFunctionGet(call.Function).Expressions, call.ExpressionIndex)
 	line := append(formatBuffer(prgrm), prgrm.CXProgramSourceFileBytes(cxLine.FileName)...)
 	line = append(line, ": "...)
 	line = strconv.AppendInt(line, int64(cxLine.LineNumber), 10)
 	line = append(line, ": result was not equal to the expected value"...)
-	if len(message) != 0 {
+	if len(testDescription) != 0 {
 		line = append(line, "; "...)
-		line = append(line, message...)
+		line = append(line, testDescription...)
 	}
 	line = append(line, '\n')
 	os.Stdout.Write(line)

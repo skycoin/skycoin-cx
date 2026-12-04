@@ -16,7 +16,7 @@ func StructsParse(files []*packageloader.File, structs []declarationextractor.St
 	// Get Package
 	for _, strct := range structs {
 
-		pkgNameGid := astbuild.AST.CXProgramNameIntern(strct.PackageID)
+		pkgNameGid := astbuild.AST.CXProgramNameIntern(ast.CXNameText(strct.PackageID))
 		pkg, err := astbuild.AST.PackageGet(pkgNameGid)
 
 		// If package is not found
@@ -45,7 +45,7 @@ func StructsParse(files []*packageloader.File, structs []declarationextractor.St
 
 		// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
 		// Now a constructor call, site S1525.
-		structCX := ast.StructMake(astbuild.AST.CXProgramNameIntern(strct.StructName))
+		structCX := ast.StructMake(astbuild.AST.CXProgramNameIntern(ast.CXNameText(strct.StructName)))
 		structCX.Package = ast.CXPackageIndex(pkg.Index)
 
 		pkg = pkg.StructAdd(astbuild.AST, structCX)
@@ -61,7 +61,7 @@ func StructsParse(files []*packageloader.File, structs []declarationextractor.St
 
 			structFieldLine := src[strctFieldDec.StartOffset : strctFieldDec.StartOffset+strctFieldDec.Length]
 
-			structFieldSpecifier, err := ParameterDeclarationParse(prgrm, structFieldLine, pkg, prgrm.CXProgramSourceFileIntern(strct.FileID), strctFieldDec.LineNumber)
+			structFieldSpecifier, err := ParameterDeclarationParse(prgrm, structFieldLine, pkg, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(strct.FileID)), strctFieldDec.LineNumber)
 			if err != nil {
 				return err
 			}
@@ -69,7 +69,7 @@ func StructsParse(files []*packageloader.File, structs []declarationextractor.St
 			structFields = append(structFields, structFieldSpecifier)
 		}
 
-		astbuild.StructDeclare(astbuild.AST, strct.StructName, structFields, prgrm.CXProgramSourceFileIntern(strct.FileID), strct.LineNumber, 0)
+		astbuild.StructDeclare(astbuild.AST, ast.CXNameText(strct.StructName), structFields, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(strct.FileID)), strct.LineNumber, 0)
 
 	}
 	return nil

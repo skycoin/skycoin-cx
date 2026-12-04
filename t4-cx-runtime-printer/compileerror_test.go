@@ -14,7 +14,7 @@ func TestPrinterCompileErrorAppend(t *testing.T) {
 	state.CxIrStateInit()
 	prgrm := &ast.CXProgram{CxIrState: state}
 	file := prgrm.CXProgramSourceFileIntern("a.cx")
-	text := prgrm.CXProgramCompileErrorText
+	text := func(operand string) int64 { return ast.CompileErrorOperandIntern(prgrm, operand) }
 	header := "error: a.cx:7"
 
 	cases := []struct {

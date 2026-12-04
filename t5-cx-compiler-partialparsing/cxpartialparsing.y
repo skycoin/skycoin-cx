@@ -5,6 +5,7 @@
 	    "github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	    "github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	    "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	    "github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 	    stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 		"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	)
@@ -265,7 +266,7 @@ var_values:
 struct_declaration:
                 TYPE IDENTIFIER STRUCT struct_fields
                 {
-			astbuild.StructDeclare(Program,$2, $4, CurrentFile, $<line>2, $<column>2)
+			astbuild.StructDeclare(Program,ast.CXNameText($2), $4, CurrentFile, $<line>2, $<column>2)
                 }
                 ;
 
@@ -294,32 +295,32 @@ fields:         parameter_declaration
 package_declaration:
                 PACKAGE IDENTIFIER SEMICOLON
                 {
-			astbuild.PackageDeclare(Program,$2)
+			astbuild.PackageDeclare(Program,ast.CXNameText($2))
                 }
                 ;
 
 import_declaration:
                 IMPORT STRING_LITERAL SEMICOLON
                 {
-			astbuild.ImportDeclareAt(Program,$2, CurrentFile, lineNo, $<column>2)
+			astbuild.ImportDeclareAt(Program,syspackages.PackageImportPathText($2), CurrentFile, lineNo, $<column>2)
                 }
         // The imports into scope of #487: import . "p", import file . "p",
         // import (a, b) "p" and import file (a, b) "p".
         |       IMPORT PERIOD STRING_LITERAL SEMICOLON
                 {
-			astbuild.ImportScopedDeclare(Program, $3, "", 0, 0, nil, CurrentFile, $<line>3, $<column>3)
+			astbuild.ImportScopedDeclare(Program, syspackages.PackageImportPathText($3), "", 0, 0, nil, CurrentFile, $<line>3, $<column>3)
                 }
         |       IMPORT IDENTIFIER PERIOD STRING_LITERAL SEMICOLON
                 {
-			astbuild.ImportScopedDeclare(Program, $4, $2, $<line>2, $<column>2, nil, CurrentFile, $<line>4, $<column>4)
+			astbuild.ImportScopedDeclare(Program, syspackages.PackageImportPathText($4), astbuild.ImportScopeName($2), $<line>2, $<column>2, nil, CurrentFile, $<line>4, $<column>4)
                 }
         |       IMPORT LPAREN import_names RPAREN STRING_LITERAL SEMICOLON
                 {
-			astbuild.ImportScopedDeclare(Program, $5, "", 0, 0, astbuild.ImportScopedNamesTake(), CurrentFile, $<line>5, $<column>5)
+			astbuild.ImportScopedDeclare(Program, syspackages.PackageImportPathText($5), "", 0, 0, astbuild.ImportScopedNamesTake(), CurrentFile, $<line>5, $<column>5)
                 }
         |       IMPORT IDENTIFIER LPAREN import_names RPAREN STRING_LITERAL SEMICOLON
                 {
-			astbuild.ImportScopedDeclare(Program, $6, $2, $<line>2, $<column>2, astbuild.ImportScopedNamesTake(), CurrentFile, $<line>6, $<column>6)
+			astbuild.ImportScopedDeclare(Program, syspackages.PackageImportPathText($6), astbuild.ImportScopeName($2), $<line>2, $<column>2, astbuild.ImportScopedNamesTake(), CurrentFile, $<line>6, $<column>6)
                 }
                 ;
 
@@ -327,11 +328,11 @@ import_names:
                 IDENTIFIER
                 {
 			astbuild.ImportScopedNamesTake()
-			astbuild.ImportScopedNamesAdd($1, $<line>1, $<column>1)
+			astbuild.ImportScopedNamesAdd(ast.CXNameText($1), $<line>1, $<column>1)
                 }
         |       import_names COMMA IDENTIFIER
                 {
-			astbuild.ImportScopedNamesAdd($3, $<line>3, $<column>3)
+			astbuild.ImportScopedNamesAdd(ast.CXNameText($3), $<line>3, $<column>3)
                 }
                 ;
 
@@ -339,14 +340,14 @@ function_header:
                 FUNC IDENTIFIER
                 {
 			if pkg, err := Program.CurrentPackageGet(); err == nil {
-				_, fn := ast.FunctionMake(Program, Program.CXProgramNameIntern($2), CurrentFile, $<line>2)
+				_, fn := ast.FunctionMake(Program, Program.CXProgramNameIntern(ast.CXNameText($2)), CurrentFile, $<line>2)
 				fn.FileColumn = $<column>2
 				_,fnIdx:=pkg.FunctionAdd(Program,fn)
                                 pkg.CurrentFunction=fnIdx
 
                                 $$ = fnIdx
 			} else {
-				astbuild.CompileErrorStatementAdd(Program, err.Error())
+				astbuild.CompileErrorStatementFailureAdd(Program, err)
 				$$ = ast.CXFunctionGidNil
 			}
                 }
@@ -355,7 +356,7 @@ function_header:
 			receiver := astbuild.MethodReceiver(Program, $3)
 
 			receiverName := astbuild.MethodReceiverName(Program, receiver[0], CurrentFile, $<line>5, $<column>5)
-			methodName := Program.CXProgramNameIntern($5)
+			methodName := Program.CXProgramNameIntern(ast.CXNameText($5))
 
 			if pkg, err := Program.CurrentPackageGet(); err == nil {
 				_, fn := ast.FunctionMake(Program, Program.CXProgramMethodNameIntern(receiverName, methodName), CurrentFile, $<line>5)
@@ -368,7 +369,7 @@ function_header:
 
                                 $$ = fnIdx
 			} else {
-				astbuild.CompileErrorStatementAdd(Program, err.Error())
+				astbuild.CompileErrorStatementFailureAdd(Program, err)
 				$$ = ast.CXFunctionGidNil
 			}
                 }
@@ -461,11 +462,11 @@ direct_declarator:
                 IDENTIFIER
                 {
 			if _, err := Program.CurrentPackageGet(); err != nil {
-				astbuild.CompileErrorStatementAdd(Program, err.Error())
+				astbuild.CompileErrorStatementFailureAdd(Program, err)
 			}
 			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, CurrentFile, lineNo)
 			arg.TypeSet(valuetypes.UNDEFINED)
-			arg.NameGid = Program.CXProgramNameIntern($1)
+			arg.NameGid = Program.CXProgramNameIntern(ast.CXNameText($1))
 			arg.Package = Program.CurrentPackage
 			$$ = arg
                 }
@@ -475,7 +476,7 @@ direct_declarator:
 
 id_list:	IDENTIFIER
 		{
-			arg := astbuild.DeclarationSpecifiersStruct(Program,$1, "", false, CurrentFile, $<line>1, $<column>1)
+			arg := astbuild.DeclarationSpecifiersStruct(Program,ast.CXNameText($1), "", false, CurrentFile, $<line>1, $<column>1)
 			// OBJMODEL: state.CXArgumentMng (manager storage) or []CXArgumentGid, phase 4 #326.
 			// Now a slice of objects, site S1405.
 			$$ = []*ast.CXArgument{arg}
@@ -489,7 +490,7 @@ id_list:	IDENTIFIER
 		}
 	|	id_list COMMA IDENTIFIER
 		{
-			arg := astbuild.DeclarationSpecifiersStruct(Program,$3, "", false, CurrentFile, $<line>3, $<column>3)
+			arg := astbuild.DeclarationSpecifiersStruct(Program,ast.CXNameText($3), "", false, CurrentFile, $<line>3, $<column>3)
 			$$ = append($1, arg)
 		}
 	|	id_list COMMA type_specifier
@@ -545,15 +546,15 @@ element_specifiers:
                 }
         |       IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(Program,$1, "", false, CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(Program,ast.CXNameText($1), "", false, CurrentFile, $<line>1, $<column>1)
                 }
         |       IDENTIFIER PERIOD IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(Program,$3, $1, true, CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(Program,ast.CXNameText($3), ast.CXNameText($1), true, CurrentFile, $<line>1, $<column>1)
                 }
 	|       type_specifier PERIOD IDENTIFIER
 		{
-			$$ = astbuild.DeclarationSpecifiersStruct(Program,$3, string(valuetypes.Code($1).TypeName()), true, CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(Program,ast.CXNameText($3), ast.CXNameText(valuetypes.Code($1).TypeName()), true, CurrentFile, $<line>1, $<column>1)
 		}
                 ;
 
@@ -566,15 +567,15 @@ array_element:
                 }
         |       IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(Program,$1, "", false, CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(Program,ast.CXNameText($1), "", false, CurrentFile, $<line>1, $<column>1)
                 }
         |       IDENTIFIER PERIOD IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(Program,$3, $1, true, CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(Program,ast.CXNameText($3), ast.CXNameText($1), true, CurrentFile, $<line>1, $<column>1)
                 }
         |       type_specifier PERIOD IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(Program,$3, string(valuetypes.Code($1).TypeName()), true, CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(Program,ast.CXNameText($3), ast.CXNameText(valuetypes.Code($1).TypeName()), true, CurrentFile, $<line>1, $<column>1)
                 }
         |       MUL_OP declaration_specifiers
                 {

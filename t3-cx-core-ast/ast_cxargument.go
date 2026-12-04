@@ -199,12 +199,12 @@ func PointerMake(arg *CXArgument) *CXArgument {
 // OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
 // Now a constructor, site S0072.
 func StructParameterMake(prgrm *CXProgram, pkgName syspackages.PackageName, strctName opcodetable.CXStructName, argName opcodetable.CXParameterName) *CXArgument {
-	pkg, err := prgrm.PackageGet(prgrm.CXProgramNameIntern(string(pkgName)))
+	pkg, err := prgrm.PackageGet(prgrm.CXProgramNameIntern(CXNameText(pkgName)))
 	if err != nil {
 		panic(err)
 	}
 
-	strct, err := pkg.StructGet(prgrm, prgrm.CXProgramNameIntern(string(strctName)))
+	strct, err := pkg.StructGet(prgrm, prgrm.CXProgramNameIntern(CXNameText(strctName)))
 	if err != nil {
 		panic(err)
 	}
@@ -212,7 +212,7 @@ func StructParameterMake(prgrm *CXProgram, pkgName syspackages.PackageName, strc
 	// Native function arguments are shared by every program, so this argument belongs to none.
 	// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
 	// Now a constructor call, site S0073.
-	arg := nativeArgument(prgrm.CXProgramNameIntern(string(argName))).TypeSet(valuetypes.STRUCT)
+	arg := nativeArgument(prgrm.CXProgramNameIntern(CXNameText(argName))).TypeSet(valuetypes.STRUCT)
 	// arg.DeclarationSpecifiers = append(arg.DeclarationSpecifiers, constants.DeclarationStruct)
 	arg.Size = strct.StructSizeGet(prgrm)
 	arg.StructType = strct

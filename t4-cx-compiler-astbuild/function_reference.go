@@ -24,7 +24,7 @@ func functionReferenceInputsResolve(prgrm *ast.CXProgram, expression *ast.CXAtom
 		receivedTypeSig := prgrm.CXTypeSignatureFromArrayGet(received[i])
 		function, found := functionReferenceTarget(prgrm, receivedTypeSig)
 		if !found && !functionReferenceUnresolved(prgrm, receivedTypeSig) {
-			prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeFunctionReferenceInput, receivedTypeSig.ArgDetails, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(expressionOperatorName(prgrm, operator)), int64(i + 1), prgrm.CXProgramCompileErrorText(valueFormattedType(prgrm, receivedTypeSig))})
+			prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeFunctionReferenceInput, receivedTypeSig.ArgDetails, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, expressionOperatorName(prgrm, operator)), int64(i + 1), ast.CompileErrorOperandIntern(prgrm, valueFormattedType(prgrm, receivedTypeSig))})
 			continue
 		}
 		if !found {

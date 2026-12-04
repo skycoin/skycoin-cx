@@ -31,7 +31,7 @@ func TestConstantsHaveTheirOwnCodes(t *testing.T) {
 			t.Errorf("%s is not registered", name)
 			continue
 		}
-		if got := valuetypes.I32Read(Constants[code].Value, 0); got != value {
+		if got := valuetypes.I32Read(Constants[code].ConstantBytes, 0); got != value {
 			t.Errorf("%s = %d, want %d", name, got, value)
 		}
 	}

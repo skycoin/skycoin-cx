@@ -27,7 +27,7 @@ func affordanceCompile(t *testing.T, source string) []string {
 	for _, record := range astbuild.AST.CxIrState.CompileErrorList.CompileErrorListRecords {
 		text := fmt.Sprintf("%d", record.CompileErrorRecordCode)
 		if record.CompileErrorRecordCode == ast.CompileErrorCodeAffordanceInvalid || record.CompileErrorRecordCode == ast.CompileErrorCodeSyntax {
-			text = astbuild.AST.CXProgramNameText(stringpool.StringGid(record.CompileErrorRecordOperands[0]))
+			text = string(astbuild.AST.CXProgramNameText(stringpool.StringGid(record.CompileErrorRecordOperands[0])))
 		}
 		errors = append(errors, fmt.Sprintf("%d:%d %s", record.CompileErrorRecordLine, record.CompileErrorRecordColumn, text))
 	}
@@ -77,12 +77,12 @@ func TestAffordanceLiteralParse(t *testing.T) {
 			case ast.AffordanceKindMemory:
 				got.item = string(ast.AffordanceMemoryNames[value.AffordanceValueTarget])
 			case ast.AffordanceKindFunction, ast.AffordanceKindLocal:
-				got.item = prgrm.CXProgramNameText(prgrm.CXProgramFunctionSlotLive(int(value.AffordanceValueTarget)).NameGid)
+				got.item = string(prgrm.CXProgramNameText(prgrm.CXProgramFunctionSlotLive(int(value.AffordanceValueTarget)).NameGid))
 			case ast.AffordanceKindStruct:
-				got.item = prgrm.CXProgramNameText(prgrm.CXStructs[value.AffordanceValueTarget].NameGid)
+				got.item = string(prgrm.CXProgramNameText(prgrm.CXStructs[value.AffordanceValueTarget].NameGid))
 			}
 			if value.AffordanceValueVariable >= 0 {
-				got.variable = prgrm.CXProgramNameText(astbuild.StripNameNumber(prgrm, prgrm.CXTypeSignatureFromArrayGet(value.AffordanceValueVariable).NameGid))
+				got.variable = string(prgrm.CXProgramNameText(astbuild.StripNameNumber(prgrm, prgrm.CXTypeSignatureFromArrayGet(value.AffordanceValueVariable).NameGid)))
 			}
 			if got != test.want {
 				t.Fatalf("value %+v, want %+v", got, test.want)

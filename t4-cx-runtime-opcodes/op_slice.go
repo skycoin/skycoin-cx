@@ -546,8 +546,8 @@ func OpSliceCopy(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 
 // opcodeIndexRead returns the i32 value as an index or length. A negative
 // value raises CXRuntimeInvalidCast, as the cast to a pointer did, and is false.
-func opcodeIndexRead(prgrm *ast.CXProgram, value ast.CXValue) (valuetypes.Pointer, bool) {
-	index := value.I32Get(prgrm)
+func opcodeIndexRead(prgrm *ast.CXProgram, cxValue ast.CXValue) (valuetypes.Pointer, bool) {
+	index := cxValue.I32Get(prgrm)
 	if index < 0 {
 		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeInvalidCast)
 		return 0, false

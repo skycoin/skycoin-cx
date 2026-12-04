@@ -171,7 +171,7 @@ func TestRunCompilerErrors(t *testing.T) {
 	}
 	buffer := make([]byte, 256)
 	for i, w := range want {
-		size := state.ErrorMessageRead(int32(i), buffer)
+		size := state.ErrorDescriptionRead(int32(i), buffer)
 		if got := string(buffer[:max(size, 0)]); got != w.text || state.ErrorSourceLineGet(int32(i)) != w.line {
 			t.Errorf("error %d at line %d: %q, want line %d: %q", i, state.ErrorSourceLineGet(int32(i)), got, w.line, w.text)
 		}
@@ -184,7 +184,7 @@ func TestRunCompilerErrors(t *testing.T) {
 	if got := state.SourceParse(store); got != -1 || state.ErrorCountGet() != 1 || state.ErrorSourceLineGet(0) != 2 {
 		t.Errorf("a syntax error parses to %#x with %d errors at line %d", got, state.ErrorCountGet(), state.ErrorSourceLineGet(0))
 	}
-	size := state.ErrorMessageRead(0, buffer)
+	size := state.ErrorDescriptionRead(0, buffer)
 	if got := string(buffer[:max(size, 0)]); got != "error: errors.cx:2:12 syntax error: unexpected {, expected ( or ) or name" {
 		t.Errorf("syntax error text %q", got)
 	}

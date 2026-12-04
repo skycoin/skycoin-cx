@@ -50,7 +50,7 @@ func buildLlvmOptions() llvm.Options {
 	for stop, vmStop := range buildLlvmStops {
 		code := vm.StopExitCodes[vmStop]
 		options.StopCodes[stop] = code
-		options.StopLines[stop] = llvm.StopLineText(string(ast.ErrorString(int(code))) + ", " + printer.VmStopMessage(vmStop))
+		options.StopLines[stop] = llvm.StopLineText(ast.ErrorString(int(code))) + ", " + llvm.StopLineText(printer.VmStopDescription(vmStop))
 	}
 	return options
 }

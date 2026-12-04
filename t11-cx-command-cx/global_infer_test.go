@@ -52,7 +52,7 @@ func globalTypeDescription(prgrm *ast.CXProgram, glbl *ast.CXTypeSignature) stri
 		arg := prgrm.CXArgGet(ast.CXArgumentIndex(glbl.Meta))
 		structName := ""
 		if arg.StructType != nil {
-			structName = prgrm.CXProgramNameText(arg.StructType.NameGid)
+			structName = string(prgrm.CXProgramNameText(arg.StructType.NameGid))
 		}
 		text += fmt.Sprintf(" argument type %d target %d struct %q size %d lengths %v specifiers %v pass by %d", arg.Type, arg.PointerTargetType, structName, arg.Size, arg.Lengths, slices.Clone(arg.DeclarationSpecifiers), arg.PassBy)
 	}
