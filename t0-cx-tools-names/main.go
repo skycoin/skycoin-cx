@@ -3,6 +3,8 @@
 // AGENTS.md. Usage: go run ./t0-cx-tools-names [-out file.csv] repo...
 // With -check allowlist it fails on a Go name that breaks the Naming rules
 // and is not in the allowlist, or on an allowlist entry that is fixed.
+// With -references names or -references-file file it lists every definition
+// and use of each name, as text or with -format csv.
 package main
 
 import (
@@ -12,6 +14,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -93,53 +96,84 @@ type NameRow struct {
 var NameRowHeader = []string{"repository", "language", "module_or_package", "file", "line", "column", "name", "kind", "parent", "exported", "test_file"}
 
 func main() {
-	outPath := flag.String("out", "", "CSV file to write, standard output when empty")
-	allowlistPath := flag.String("check", "", "allowlist file, check the Go names against it instead of writing CSV")
-	flag.Parse()
-	if flag.NArg() == 0 {
-		fmt.Fprintln(os.Stderr, "usage: t0-cx-tools-names [-out file.csv] repository...")
-		os.Exit(2)
+	os.Exit(NamesCommandRun(os.Args[1:], os.Stdout, os.Stderr))
+}
+
+// NamesCommandRun runs the command with its arguments and returns the exit
+// code, so a test runs it as a user does.
+func NamesCommandRun(arguments []string, output, errorOutput io.Writer) int {
+	flags := flag.NewFlagSet("t0-cx-tools-names", flag.ContinueOnError)
+	flags.SetOutput(errorOutput)
+	outPath := flags.String("out", "", "file to write, standard output when empty")
+	allowlistPath := flags.String("check", "", "allowlist file, check the Go names against it instead of writing CSV")
+	referenceNames := flags.String("references", "", "comma separated names, list every definition and use of each")
+	referenceNamesFile := flags.String("references-file", "", "file of names, allowlist keys or check output lines, list every definition and use of each name")
+	referenceFormat := flags.String("format", string(NameReferenceFormatText), "references output format, text or csv")
+	if err := flags.Parse(arguments); err != nil {
+		return 2
+	}
+	if flags.NArg() == 0 {
+		fmt.Fprintln(errorOutput, "usage: t0-cx-tools-names [-out file] [-check allowlist | -references names | -references-file file [-format text|csv]] repository...")
+		return 2
 	}
 	var rows []NameRow
-	for _, repositoryPath := range flag.Args() {
+	for _, repositoryPath := range flags.Args() {
 		repositoryRows, err := RepositoryNames(repositoryPath)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
+			fmt.Fprintln(errorOutput, err)
+			return 1
 		}
 		rows = append(rows, repositoryRows...)
 	}
 	NameRowsSort(rows)
 	if *allowlistPath != "" {
-		os.Exit(NameCheckRun(rows, *allowlistPath))
+		clean, err := NameCheckRun(rows, *allowlistPath, output)
+		if err != nil {
+			fmt.Fprintln(errorOutput, err)
+		}
+		if err != nil || !clean {
+			return 1
+		}
+		return 0
 	}
-	output := io.Writer(os.Stdout)
+	format := NameReferenceFormatName(*referenceFormat)
+	if format != NameReferenceFormatText && format != NameReferenceFormatCSV {
+		fmt.Fprintln(errorOutput, "unknown -format", format, "want text or csv")
+		return 2
+	}
 	if *outPath != "" {
 		file, err := os.Create(*outPath)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
+			fmt.Fprintln(errorOutput, err)
+			return 1
 		}
 		defer file.Close()
 		output = file
 	}
-	if err := NameRowsWrite(output, rows); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+	if *referenceNames != "" || *referenceNamesFile != "" {
+		names, err := NameReferenceNamesRead(*referenceNames, *referenceNamesFile)
+		if err != nil {
+			fmt.Fprintln(errorOutput, err)
+			return 1
+		}
+		if err := NameReferencesRun(names, flags.Args(), rows, format, output); err != nil {
+			fmt.Fprintln(errorOutput, err)
+			return 1
+		}
+		return 0
 	}
+	if err := NameRowsWrite(output, rows); err != nil {
+		fmt.Fprintln(errorOutput, err)
+		return 1
+	}
+	return 0
 }
 
-// RepositoryNames walks one repository and returns the names of its Go and
-// CX files. Hidden directories, vendor, testdata and node_modules are skipped.
-func RepositoryNames(repositoryPath string) ([]NameRow, error) {
-	absolutePath, err := filepath.Abs(repositoryPath)
-	if err != nil {
-		return nil, err
-	}
-	repository := NameRepositoryName(filepath.Base(absolutePath))
-	goFiles := map[string][]NameFilePathText{}
-	var rows []NameRow
-	err = filepath.WalkDir(absolutePath, func(path string, entry fs.DirEntry, err error) error {
+// RepositorySourceFilesWalk calls visit with the slash separated relative
+// path and the full path of every Go and CX file of a repository. Hidden
+// directories, vendor, testdata and node_modules are skipped.
+func RepositorySourceFilesWalk(absolutePath string, visit func(relativePath NameFilePathText, fullPath string) error) error {
+	return filepath.WalkDir(absolutePath, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -150,22 +184,38 @@ func RepositoryNames(repositoryPath string) ([]NameRow, error) {
 			}
 			return nil
 		}
+		if extension := filepath.Ext(base); extension != ".go" && extension != ".cx" {
+			return nil
+		}
 		relativePath, err := filepath.Rel(absolutePath, path)
 		if err != nil {
 			return err
 		}
-		relativePath = filepath.ToSlash(relativePath)
-		switch filepath.Ext(base) {
-		case ".go":
-			directory := filepath.Dir(relativePath)
-			goFiles[directory] = append(goFiles[directory], NameFilePathText(relativePath))
-		case ".cx":
-			source, err := os.ReadFile(path)
-			if err != nil {
-				return err
-			}
-			rows = append(rows, CXFileNames(repository, NameFilePathText(relativePath), source)...)
+		return visit(NameFilePathText(filepath.ToSlash(relativePath)), path)
+	})
+}
+
+// RepositoryNames walks one repository and returns the names of its Go and
+// CX files.
+func RepositoryNames(repositoryPath string) ([]NameRow, error) {
+	absolutePath, err := filepath.Abs(repositoryPath)
+	if err != nil {
+		return nil, err
+	}
+	repository := NameRepositoryName(filepath.Base(absolutePath))
+	goFiles := map[string][]NameFilePathText{}
+	var rows []NameRow
+	err = RepositorySourceFilesWalk(absolutePath, func(relativePath NameFilePathText, fullPath string) error {
+		if path.Ext(string(relativePath)) == ".go" {
+			directory := path.Dir(string(relativePath))
+			goFiles[directory] = append(goFiles[directory], relativePath)
+			return nil
 		}
+		source, err := os.ReadFile(fullPath)
+		if err != nil {
+			return err
+		}
+		rows = append(rows, CXFileNames(repository, relativePath, source)...)
 		return nil
 	})
 	if err != nil {

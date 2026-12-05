@@ -55,10 +55,15 @@ awk -F, 'NR>1 && $7 ~ /Info|Data|Message/' bin/names.csv
 
 `make check-names` checks every Go name outside tests against the rules that
 a tool can decide. These are the noise words, the bare `Value`, `Result`,
-`Object`, `Tool` and `Name`, the `is` and `has` prefixes, verb first exported
-functions, the package name repeated, underscores and short abbreviations at
-package level, and the package folder pattern. Another repository runs the
-same checker with its own allowlist.
+`Object`, `Tool` and `Name`, the bare `Get`, the `is` and `has` prefixes, verb
+first exported functions, the package name repeated, underscores and short
+abbreviations at package level, and the package folder pattern. For R6 it
+reports a type, field, variable, constant, parameter or result whose last
+word is a representation outside the closed list, such as `Str`, `String`,
+`Id`, `Uri`, `Json`, `Num`, `Number`, `Len`, `Length`, `Size`, `Ms` and
+`Sec`, or a time quantity with no unit, such as `Timeout`, `Duration`,
+`Delay` and `Interval`. Another repository runs the same checker with its
+own allowlist.
 
 ```
 make check-names
@@ -73,22 +78,29 @@ allowlist only shrinks. Never add a new name to it. Rename the name instead.
 
 The tool cannot decide meaning. R3 (one word per concept), R7 (the kind and
 the owner) and R8 (every word in the glossary) are checked by a person, using
-the three questions in the procedure of NamingStandard.md.
+the three questions in the procedure of NamingStandard.md. The tool also does
+not know types, so whether a value name that ends in another word needs a
+representation word is a person's check too.
 
 ## Usage and call stack
 
-Before a name changes, every use of it has to be known. The checker records
-declarations only, so usage and callers are found as follows.
+Before a name changes, every use of it has to be known. `-references` lists
+every definition and use of each name in the Go and CX files of the scanned
+repositories, with the function or `Type.Method` each use is in.
 
-- Because names are unique (R9), a word bounded search finds the uses of one
-  name. Run `git grep -nw <name>` for Go and CX alike.
-- The parent column of the CSV gives the type or function a field, parameter
-  or local belongs to.
-- There is no command yet that writes references and callers as CSV. The next
-  step is a `-references` mode for `t0-cx-tools-names`. It would write one row
-  for each use of a name with the enclosing function, from Go type information
-  and from the CX tokenizer the checker already has, so a call stack can be
-  read from the rows.
+```
+go run ./t0-cx-tools-names -references CXProgramRun,CXProgramStep .
+go run ./t0-cx-tools-names -check names-allowlist.txt . > bin/findings.txt
+go run ./t0-cx-tools-names -references-file bin/findings.txt -format csv -out bin/references.csv .
+```
+
+The file takes one name per line, an allowlist key, or a line that
+`-check` prints. Text output gives `path:line:column`, then `definition`
+with the declaration kind and parent, or `use` with where it is. The CSV
+columns are `repository, language, file, line, column, name, role, kind,
+parent, enclosing, test_file`. Comments and string literals are skipped.
+The match is by token, so a local name such as `size` is listed wherever it
+is declared, and the enclosing column picks the one to rename.
 
 ## Normalize
 

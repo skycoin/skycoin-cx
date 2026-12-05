@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"path"
 	"regexp"
@@ -51,7 +52,8 @@ func NameWords(identifierName NameDeclaredIdentifier) []NameWordText {
 }
 
 // NameFinding returns why a Go name breaks the Naming rules, or "" when it
-// does not.
+// does not. The R6 representation check comes last, so a name keeps the
+// finding it had before that rule was checked.
 func NameFinding(row NameRow) NameFindingText {
 	words := NameWords(row.DeclaredName)
 	if len(words) > 1 && (words[0] == "is" || words[0] == "has") {
@@ -65,9 +67,20 @@ func NameFinding(row NameRow) NameFindingText {
 	if word := NameCheckUnqualifiedWord(words); word != "" {
 		return NameFindingText("unqualified " + word)
 	}
-	if !NameCheckPackageLevel(row) {
-		return ""
+	if NameCheckPackageLevel(row) {
+		if finding := NameCheckPackageLevelFinding(row, words); finding != "" {
+			return finding
+		}
 	}
+	if NameCheckGenericNames[row.DeclaredName] {
+		return NameFindingText("generic name " + string(row.DeclaredName))
+	}
+	return NameCheckRepresentationFinding(row, words)
+}
+
+// NameCheckPackageLevelFinding returns why a package level name breaks the
+// Naming rules that apply only there, or "".
+func NameCheckPackageLevelFinding(row NameRow, words []NameWordText) NameFindingText {
 	if len([]rune(row.DeclaredName)) == 1 {
 		return "single letter"
 	}
@@ -158,26 +171,26 @@ func NameCheckCompare(findings map[NameCheckKeyText]NameFindingText, allowed map
 	return added, fixed
 }
 
-// NameCheckRun prints the new and the fixed findings and returns the exit
-// code, 1 when either list is not empty.
-func NameCheckRun(rows []NameRow, allowlistPath string) int {
+// NameCheckRun prints the new and the fixed findings and reports whether
+// both lists are empty.
+func NameCheckRun(rows []NameRow, allowlistPath string, output io.Writer) (bool, error) {
 	allowed, err := NameCheckAllowlistRead(allowlistPath)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
+		return false, err
 	}
 	added, fixed := NameCheckCompare(NameCheckFindings(rows), allowed)
+	var report strings.Builder
 	for _, key := range added {
-		fmt.Println("name breaks the Naming section of AGENTS.md, rename it:", key)
+		report.WriteString("name breaks the Naming section of AGENTS.md, rename it: " + string(key) + "\n")
 	}
 	for _, key := range fixed {
-		fmt.Printf("fixed, remove from %s: %s\n", allowlistPath, key)
+		report.WriteString("fixed, remove from " + allowlistPath + ": " + string(key) + "\n")
 	}
-	fmt.Println(len(allowed), "allowlisted names")
-	if len(added) > 0 || len(fixed) > 0 {
-		return 1
+	report.WriteString(fmt.Sprintln(len(allowed), "allowlisted names"))
+	if _, err := io.WriteString(output, report.String()); err != nil {
+		return false, err
 	}
-	return 0
+	return len(added) == 0 && len(fixed) == 0, nil
 }
 
 // NameCheckVerbs are the verbs that may not lead an exported function or
@@ -283,4 +296,45 @@ func NameCheckUnqualifiedWord(words []NameWordText) NameWordText {
 		}
 	}
 	return qualified
+}
+
+// NameCheckGenericNames are whole names that AGENTS.md lists as not saying
+// what they are. The Naming section, "A name that does not say what it is".
+var NameCheckGenericNames = map[NameDeclaredIdentifier]bool{"Get": true, "get": true}
+
+// NameCheckRepresentationKinds are the kinds that hold a value, whose last
+// word names its representation (docs/NamingWorkflow.md, Names by kind).
+var NameCheckRepresentationKinds = map[NameKindName]bool{
+	"type": true, "field": true, "global_variable": true, "constant": true,
+	"local_variable": true, "local_constant": true, "loop_variable": true,
+	"parameter": true, "result": true,
+}
+
+// NameCheckRepresentationWords are last words that name a representation or
+// a quantity outside the closed list of rule R6 in docs/NamingStandard.md,
+// each with the list word that replaces it.
+var NameCheckRepresentationWords = map[NameWordText]NameWordText{
+	"str": "Text", "string": "Text", "txt": "Text",
+	"id": "Identifier", "ids": "Identifier",
+	"uri": "Url", "json": "JsonText",
+	"num": "Count or Index", "number": "Count or Index",
+	"len": "Count or Bytes", "length": "Count or Bytes", "size": "Count or Bytes",
+	"ms": "Milliseconds", "msec": "Milliseconds", "millis": "Milliseconds", "millisecond": "Milliseconds",
+	"sec": "Seconds", "secs": "Seconds",
+	"timeout": "a unit, Seconds or Milliseconds", "duration": "a unit, Seconds or Milliseconds",
+	"delay": "a unit, Seconds or Milliseconds", "interval": "a unit, Seconds or Milliseconds",
+}
+
+// NameCheckRepresentationFinding returns why the last word of a value name
+// is a representation outside the R6 list, or "".
+func NameCheckRepresentationFinding(row NameRow, words []NameWordText) NameFindingText {
+	if !NameCheckRepresentationKinds[row.Kind] || len(words) == 0 {
+		return ""
+	}
+	last := words[len(words)-1]
+	replacement, found := NameCheckRepresentationWords[last]
+	if !found {
+		return ""
+	}
+	return NameFindingText("representation " + string(last) + ", R6 takes " + string(replacement))
 }
