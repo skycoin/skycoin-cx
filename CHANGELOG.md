@@ -2,6 +2,10 @@
 
 ### Unreleased
 
+#### CI
+
+- Collect chain state hashes, step counts, refusal results and regenerated command-record heads in the existing native, 386 and Go wasm jobs, and compare all six lanes strictly. TinyGo reports its separate capabilities. See [DeterminismCI.md](docs/DeterminismCI.md) (#704).
+
 #### Language
 
 - Language version 2612020001. The compile-time `#if COND { } #else if COND { } #else { }` chooses at compile time which imports, declarations and statements exist, apart from the runtime `if`, which is unchanged. COND is a constant expression of literals, package-level consts, operators and the built-ins `cx.OS`, `cx.ARCH`, `cx.Executor`, `cx.ChainMode`, `cx.LibraryEnabled("name")` and `cx.Version`. Only the branch it keeps is type checked and compiled, so the others may name functions or libraries that are not there. The directives and the other branches are read as spaces, so positions hold and the serialized program is the one the taken branches written plainly give. Chain mode refuses `cx.OS`, `cx.ARCH` and `cx.Executor`. See the Compile-time if section of the language guide

@@ -1,4 +1,16 @@
 .DEFAULT_GOAL := help
+.PHONY: determinism-evidence determinism-compare
+
+# Evidence belongs to one run and executor profile. Destinations must be new.
+DETERMINISM_DIR ?= bin/determinism/$(DETERMINISM_LANE)
+DETERMINISM_LANE ?= ubuntu-latest
+DETERMINISM_TARGET ?= native
+
+determinism-evidence: ## Export chain states, steps, refusals and regenerated record heads for one CI lane
+	go run ./t0-cx-tools-determinism -collect="$(DETERMINISM_DIR)" -lane="$(DETERMINISM_LANE)" -target="$(DETERMINISM_TARGET)" -tags="$(TAGS)"
+
+determinism-compare: ## Strictly compare evidence of all six required CI lanes under DETERMINISM_DIR
+	go run ./t0-cx-tools-determinism -compare="$(DETERMINISM_DIR)" -tags="$(TAGS)"
 .PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-vmsize check-strhot check-strhot-gui test-gui generate-objmodel generate-gidtags check-gidtags names-csv check build-parser bench-compare clean help
 
 CXEXE := cx

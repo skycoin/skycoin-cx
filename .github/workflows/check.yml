@@ -33,6 +33,22 @@ jobs:
         with:
           go-version-file: go.mod
       - run: make check
+      - name: collect native and 386 determinism evidence
+        if: ${{ always() && !cancelled() }}
+        env:
+          CX_DETERMINISM_PRODUCER_STATUS: ${{ job.status }}
+        run: |
+          make determinism-evidence DETERMINISM_LANE=${{ matrix.os }}
+          if [ "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = linux/amd64 ]; then
+            make determinism-evidence DETERMINISM_LANE=linux-386 DETERMINISM_TARGET=386
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ always() && !cancelled() }}
+        with:
+          name: cx-determinism-${{ github.run_attempt }}-${{ matrix.os }}
+          path: bin/determinism/
+          if-no-files-found: error
+          retention-days: 14
 
   lint:
     runs-on: ubuntu-latest
@@ -89,6 +105,41 @@ jobs:
           go-version-file: go.mod
       - run: make build-wasm
       - run: make test-wasm
+      - name: collect Go wasm determinism evidence
+        if: ${{ always() && !cancelled() }}
+        env:
+          CX_DETERMINISM_PRODUCER_STATUS: ${{ job.status }}
+        run: make determinism-evidence DETERMINISM_LANE=go-wasm DETERMINISM_TARGET=wasm
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ always() && !cancelled() }}
+        with:
+          name: cx-determinism-${{ github.run_attempt }}-go-wasm
+          path: bin/determinism/
+          if-no-files-found: error
+          retention-days: 14
+
+  determinism:
+    needs: [check, build-wasm]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: cx-determinism-${{ github.run_attempt }}-*
+          path: bin/determinism-artifacts
+      - run: make determinism-compare DETERMINISM_DIR=bin/determinism-artifacts
+      - name: require successful producer jobs
+        if: ${{ always() }}
+        env:
+          NATIVE_RESULT: ${{ needs.check.result }}
+          WASM_RESULT: ${{ needs.build-wasm.result }}
+        run: test "$NATIVE_RESULT" = success && test "$WASM_RESULT" = success
 
   # The TinyGo builds are an alternative to the Go builds, see
   # docs/Microcontrollers.md. This job builds them with the 0magnet TinyGo fork
@@ -126,3 +177,20 @@ jobs:
           ./bin/cx-tinygo --version
           ./bin/cx-tinygo --help
           ./bin/cx-tinygo tests/examples/hello-world.cx | grep -qx "Hello World!"
+      - name: describe TinyGo coverage separately from chain equality
+        run: |
+          mkdir -p bin
+          {
+            printf 'schema 1\nsource %s\nrun %s\nattempt %s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+            tinygo version
+            printf 'coverage digest-sandbox-tests llvm-linker-tests cortex-m3-image-vm-smoke pico-build native-cx-build wasm-cx-build tinygo-cli-version-help-hello-smoke\n'
+            printf 'chain-evidence unsupported: MCU uses the image VM; TinyGo wasm lacks the argument/file bridge\n'
+            printf 'chain-equality not-claimed\n'
+          } > bin/tinygo-capabilities.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ always() && !cancelled() }}
+        with:
+          name: cx-tinygo-capabilities-${{ github.run_attempt }}
+          path: bin/tinygo-capabilities.txt
+          if-no-files-found: error
+          retention-days: 14
