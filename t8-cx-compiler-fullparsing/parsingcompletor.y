@@ -20,7 +20,7 @@ build-parser: ## Generate lexer and parser for CX grammar
 - t8-cx-compiler-fullparsing/parsingcompletor.y is input
 */
         
-	// var astbuild.AST = ProgramMake(CallStackSize, StackSize, HeapSizeInit)
+	// var astbuild.AST = ProgramMake(CallStackFrameCount, StackSizeBytes, HeapSizeInit)
 	
 	func Parse (lexer *Lexer) int {
 		yyErrorVerbose = true

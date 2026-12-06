@@ -83,7 +83,7 @@ func main() {
 }
 `, terminalScreenKeyCount)
 	compileRunSources(t, []string{"screen.cx"}, []string{source})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryNumberTerminal] = true
+	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeTerminal] = true
 	var code int32
 	printed := captureStdout(t, func() { code = core.ExecutorRun(astbuild.AST, core.ExecutorOld, nil) })
 

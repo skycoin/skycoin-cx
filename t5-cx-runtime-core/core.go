@@ -118,7 +118,7 @@ func OpcodesMissingListJoin(prgrm *ast.CXProgram) OpcodesMissingListText {
 // constants.OpcodeLifecycleTable, or "opcode" and the number for a number
 // without a live row, which only a damaged program holds.
 func OpcodeName(code int) opcodetable.CXBuiltinName {
-	row, found := opcodetable.OpcodeLifecycleLiveByNumber(code)
+	row, found := opcodetable.OpcodeLifecycleLiveByCode(code)
 	if !found {
 		return "opcode " + opcodetable.CXBuiltinName(strconv.Itoa(code))
 	}

@@ -973,7 +973,7 @@ type CXBuiltinName string
 
 // OpcodeLifecycle is one row of OpcodeLifecycleTable.
 type OpcodeLifecycle struct {
-	Number              int
+	Code                int
 	BuiltinName         CXBuiltinName
 	VersionAdded        int64
 	VersionDeprecated   int64
@@ -990,10 +990,10 @@ func OpcodeLifecycleLiveByName(builtinName CXBuiltinName) (OpcodeLifecycle, bool
 	return OpcodeLifecycle{}, false
 }
 
-// OpcodeLifecycleLiveByNumber returns the live row numbered number.
-func OpcodeLifecycleLiveByNumber(number int) (OpcodeLifecycle, bool) {
+// OpcodeLifecycleLiveByCode returns the live row of opcode code.
+func OpcodeLifecycleLiveByCode(code int) (OpcodeLifecycle, bool) {
 	for _, row := range OpcodeLifecycleTable {
-		if row.Number == number && row.VersionDeprecated == 0 {
+		if row.Code == code && row.VersionDeprecated == 0 {
 			return row, true
 		}
 	}
@@ -1036,7 +1036,7 @@ var OpcodeRenameTable = [...]OpcodeRename{
 
 // OpcodeRename is one row of OpcodeRenameTable.
 type OpcodeRename struct {
-	Number         int
+	Code           int
 	BuiltinNameOld CXBuiltinName
 	BuiltinNameNew CXBuiltinName
 	Version        int64
@@ -1048,7 +1048,7 @@ func OpcodeRenamed(old CXBuiltinName) (OpcodeRename, bool) {
 	var last OpcodeRename
 	found := false
 	for _, rename := range OpcodeRenameTable {
-		if rename.BuiltinNameOld == old || (found && rename.BuiltinNameOld == last.BuiltinNameNew && rename.Number == last.Number) {
+		if rename.BuiltinNameOld == old || (found && rename.BuiltinNameOld == last.BuiltinNameNew && rename.Code == last.Code) {
 			last, found = rename, true
 		}
 	}
@@ -1059,7 +1059,7 @@ func OpcodeRenamed(old CXBuiltinName) (OpcodeRename, bool) {
 func opcodeRenamesOf(row OpcodeLifecycle) []OpcodeRename {
 	var renames []OpcodeRename
 	for _, rename := range OpcodeRenameTable {
-		if rename.Number == row.Number && rename.Version > row.VersionAdded && (row.VersionDeprecated == 0 || rename.Version <= row.VersionDeprecated) {
+		if rename.Code == row.Code && rename.Version > row.VersionAdded && (row.VersionDeprecated == 0 || rename.Version <= row.VersionDeprecated) {
 			renames = append(renames, rename)
 		}
 	}

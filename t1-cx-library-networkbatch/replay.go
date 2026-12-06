@@ -37,8 +37,8 @@ func (record *netRecordWriter) recordOpen(path string) error {
 	}
 	record.recordFile = file
 	record.recordWriter = bufio.NewWriterSize(file, 64<<10)
-	record.recordLine = make([]byte, 0, 4*NetRingSize+256)
-	record.recordPayload = make([]byte, NetRingSize)
+	record.recordLine = make([]byte, 0, 4*NetRingSizeBytes+256)
+	record.recordPayload = make([]byte, NetRingSizeBytes)
 	fmt.Fprintf(record.recordWriter, "# CX net replay record, see docs/Networking.md.\n[format] version\n%d\n\n[updates] kind fields\n", NetReplayFormatVersion)
 	return record.recordWriter.Flush()
 }
@@ -53,10 +53,10 @@ func (record *netRecordWriter) recordClose() {
 	*record = netRecordWriter{}
 }
 
-// recordUpdate writes update number with its clock reading and entries.
-func (record *netRecordWriter) recordUpdate(number int64, clock int64, entries []NetEntry) {
+// recordUpdate writes update updateCount with its clock reading and entries.
+func (record *netRecordWriter) recordUpdate(updateCount int64, clock int64, entries []NetEntry) {
 	line := append(record.recordLine[:0], "u "...)
-	line = strconv.AppendInt(line, number, 10)
+	line = strconv.AppendInt(line, updateCount, 10)
 	line = append(line, ' ')
 	line = strconv.AppendInt(line, clock, 10)
 	line = append(line, '\n')
@@ -77,7 +77,7 @@ func (record *netRecordWriter) recordUpdate(number int64, clock int64, entries [
 		}
 		line = append(line, ' ')
 		if entry.EntryTrigger == NetTriggerData {
-			payload := record.recordPayload[:entry.entryLength]
+			payload := record.recordPayload[:entry.entrySizeBytes]
 			netRingCopy(payload, entry.entrySocket.socketRing, int(entry.entryOffset))
 			line = netPayloadQuote(line, payload)
 		} else {
@@ -155,9 +155,9 @@ func (replay *netReplay) replayLoad(path string) error {
 		fields := strings.SplitN(string(line.TextSectionEntryText), " ", 6)
 		switch {
 		case fields[0] == "u" && len(fields) == 3:
-			number, numberErr := strconv.Atoi(fields[1])
+			updateCount, numberErr := strconv.Atoi(fields[1])
 			clock, clockErr := strconv.ParseInt(fields[2], 10, 64)
-			if numberErr != nil || clockErr != nil || number != len(replay.replayUpdates)+1 {
+			if numberErr != nil || clockErr != nil || updateCount != len(replay.replayUpdates)+1 {
 				return fail("bad update line")
 			}
 			replay.replayUpdates = append(replay.replayUpdates, netReplayUpdate{updateClock: clock, updateFirst: len(replay.replayEntries)})
@@ -188,7 +188,7 @@ func (replay *netReplay) replayLoad(path string) error {
 					return fail("bad payload")
 				}
 				entry.entryPayload = []byte(payload)
-				entry.entryLength = int32(len(payload))
+				entry.entrySizeBytes = int32(len(payload))
 			}
 			if entry.EntryTrigger == NetTriggerAccepted {
 				accepted++

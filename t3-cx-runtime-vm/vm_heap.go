@@ -116,7 +116,7 @@ func (machine *Machine) sliceLength(heapObjectAddress uint64) (uint64, bool) {
 	if heapObjectAddress == 0 || heapObjectAddress == uint64(valuetypes.InvalidPointer) {
 		return 0, true
 	}
-	if !machine.heapObjectValid(heapObjectAddress, uint64(valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSize)) {
+	if !machine.heapObjectValid(heapObjectAddress, uint64(valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSizeBytes)) {
 		return 0, false
 	}
 	return rPointer(machine.MachineMemory, uint32(heapObjectAddress)+uint32(valuetypes.ObjectHeaderSizeBytes+valuetypes.PointerSizeBytes)), true
@@ -138,7 +138,7 @@ func (machine *Machine) sliceIndex(slot uint32, b uint32, c uint32, n uint32) St
 	if uint64(index) >= length {
 		return machine.slowStop(StopIndexOutOfRange)
 	}
-	wUI32(mem, c, uint32(heapObjectAddress)+uint32(valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSize)+uint32(index)*n)
+	wUI32(mem, c, uint32(heapObjectAddress)+uint32(valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSizeBytes)+uint32(index)*n)
 	return stopSlow
 }
 
@@ -147,14 +147,14 @@ func (machine *Machine) sliceIndex(slot uint32, b uint32, c uint32, n uint32) St
 // cap is StopHeapExhausted.
 func (machine *Machine) sliceCapacityGrow(capacity valuetypes.Pointer, length valuetypes.Pointer, elementSize valuetypes.Pointer) (valuetypes.Pointer, bool) {
 	var limit valuetypes.Pointer
-	if heapCap := valuetypes.Pointer(machine.MachineImage.ImageHeapSize); heapCap > valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSize {
-		limit = heapCap - valuetypes.ObjectHeaderSizeBytes - opcodetable.SliceHeaderSize
+	if heapCap := valuetypes.Pointer(machine.MachineImage.ImageHeapSize); heapCap > valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSizeBytes {
+		limit = heapCap - valuetypes.ObjectHeaderSizeBytes - opcodetable.SliceHeaderSizeBytes
 	}
 	if elementSize > 1 {
 		limit /= elementSize
 	}
 	if length > limit {
-		machine.MachineHeapRequest = uint64(valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSize) + uint64(length)*uint64(elementSize)
+		machine.MachineHeapRequest = uint64(valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSizeBytes) + uint64(length)*uint64(elementSize)
 		return 0, false
 	}
 	grown := limit
@@ -198,7 +198,7 @@ func (machine *Machine) sliceAppendBytes(input uint64, elementSize uint32, count
 		if !fits {
 			return 0, machine.slowStop(StopHeapExhausted)
 		}
-		size := valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSize + grown*valuetypes.Pointer(elementSize)
+		size := valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSizeBytes + grown*valuetypes.Pointer(elementSize)
 		heapObjectAddress, allocated := machine.heapAllocate(size, 0)
 		if !allocated {
 			return 0, machine.slowStop(StopHeapExhausted)
@@ -208,9 +208,9 @@ func (machine *Machine) sliceAppendBytes(input uint64, elementSize uint32, count
 		output = heapObjectAddress
 	}
 	wPointer(mem, output+header+machinePointerSize, uint32(length))
-	at := output + header + uint32(opcodetable.SliceHeaderSize)
+	at := output + header + uint32(opcodetable.SliceHeaderSizeBytes)
 	if uint64(output) != input && inputLength > 0 {
-		from := uint32(input) + header + uint32(opcodetable.SliceHeaderSize)
+		from := uint32(input) + header + uint32(opcodetable.SliceHeaderSizeBytes)
 		copy(mem[at:at+uint32(inputLength)*elementSize], mem[from:])
 	}
 	at += uint32(inputLength) * elementSize

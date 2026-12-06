@@ -241,10 +241,10 @@ func fileStructFromFile(file *os.File) (File, error) {
 	fileHash := blake2b.Sum512(fileBytes)
 
 	fileStruct := File{
-		FileName:   fileName,
-		Length:     uint32(len(fileBytes)),
-		Content:    fileBytes,
-		Blake2Hash: Blake2HashHexText(fmt.Sprintf("%x", fileHash[:])),
+		FileName:         fileName,
+		ContentSizeBytes: uint32(len(fileBytes)),
+		Content:          fileBytes,
+		Blake2Hash:       Blake2HashHexText(fmt.Sprintf("%x", fileHash[:])),
 	}
 
 	return fileStruct, nil

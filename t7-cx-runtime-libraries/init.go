@@ -3,7 +3,7 @@ package libraries
 import (
 	"sync"
 
-	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable" // thin: only CallStackSize, NullHeapAddressOffset, StackSize; no depth gain
+	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable" // thin: only CallStackFrameCount, NullHeapAddressOffset, StackSizeBytes; no depth gain
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-cipher"           // thin: only PackageRegister, CipherOpcodeDispatch; registration list and opcode switch, keep
@@ -62,20 +62,20 @@ func ProgramMake() *ast.CXProgram {
 		CurrentPackage: -1,
 		// OBJMODEL: state.CXCallMng (manager storage) or []CXCallGid, phase 4 #366.
 		// Now a slice of objects, site S1463.
-		CallStack: make([]ast.CXCall, opcodetable.CallStackSize),
-		Memory:    make([]byte, opcodetable.StackSize+minHeapSize),
+		CallStack: make([]ast.CXCall, opcodetable.CallStackFrameCount),
+		Memory:    make([]byte, opcodetable.StackSizeBytes+minHeapSize),
 		Stack: ast.StackSegmentStruct{
-			Size: opcodetable.StackSize,
+			Size: opcodetable.StackSizeBytes,
 		},
 		Data: ast.DataSegmentStruct{
-			StartsAt: opcodetable.StackSize,
+			StartsAt: opcodetable.StackSizeBytes,
 		},
 		// The heap starts at the end of the data, which is empty until
 		// PrimaryWrite adds to it.
 		Heap: ast.HeapSegmentStruct{
-			StartsAt: opcodetable.StackSize,
+			StartsAt: opcodetable.StackSizeBytes,
 			Size:     minHeapSize,
-			Max:      opcodetable.MaxHeapSize,
+			Max:      opcodetable.HeapSizeMaxBytes,
 			Pointer:  opcodetable.NullHeapAddressOffset, // We can start adding objects to the heap after the NULL (nil) bytes.
 		},
 		Version:   opcodetable.LanguageVersionCurrent,

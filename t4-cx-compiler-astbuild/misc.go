@@ -55,9 +55,9 @@ func PrimaryWrite(prgrm *ast.CXProgram, typeCode valuetypes.Code, byts []byte, s
 		}
 	}
 
-	// A CX program allocates min(HeapSizeInit, MaxHeapSize) bytes
+	// A CX program allocates min(HeapSizeInit, HeapSizeMaxBytes) bytes
 	// after the stack segment. These bytes are used to allocate the data segment
-	// at compile time. If the data segment is bigger than min(HeapSizeInit, MaxHeapSize),
+	// at compile time. If the data segment is bigger than min(HeapSizeInit, HeapSizeMaxBytes),
 	// we'll start appending the bytes to prgrm.Memory.
 	// After compilation, we calculate how many bytes we need to add to have a heap segment
 	// equal to `minHeapSize()` that is allocated after the data segment.

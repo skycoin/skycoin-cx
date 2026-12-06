@@ -269,7 +269,7 @@ func (walk *serializeWalk) serializeSlice(valueMemory []byte, element int32, dep
 	memory := walk.walkMemory
 	address := uint64(valuetypes.PtrRead(valueMemory, 0))
 	const lengthAt = uint64(valuetypes.ObjectHeaderSizeBytes) + uint64(valuetypes.PointerSizeBytes)
-	const elementsAt = uint64(valuetypes.ObjectHeaderSizeBytes) + uint64(opcodetable.SliceHeaderSize)
+	const elementsAt = uint64(valuetypes.ObjectHeaderSizeBytes) + uint64(opcodetable.SliceHeaderSizeBytes)
 	capacity, length := uint64(0), uint64(0)
 	if address != 0 {
 		if !serializeObjectValid(memory, address) || address+elementsAt > uint64(len(memory)) {

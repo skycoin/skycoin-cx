@@ -32,15 +32,15 @@ var coreLibraryRegisters []func(prgrm *ast.CXProgram)
 // coreLibraryOpcodesLinked marks the libraries whose functions are opcodes
 // that this core links, by the same build tags (decision D119).
 var coreLibraryOpcodesLinked = [opcodetable.LibraryCount]bool{
-	opcodetable.LibraryNumberCipher:    coreLibraryCipherLinked,
-	opcodetable.LibraryNumberNet:       coreLibraryNetLinked,
-	opcodetable.LibraryNumberFile:      coreLibraryFileLinked,
-	opcodetable.LibraryNumberOsproc:    coreLibraryOsprocLinked,
-	opcodetable.LibraryNumberTerminal:  true,
-	opcodetable.LibraryNumberReflect:   true,
-	opcodetable.LibraryNumberSerialize: true,
-	opcodetable.LibraryNumberMeta:      true,
-	opcodetable.LibraryNumberCxir:      true,
+	opcodetable.LibraryCodeCipher:    coreLibraryCipherLinked,
+	opcodetable.LibraryCodeNet:       coreLibraryNetLinked,
+	opcodetable.LibraryCodeFile:      coreLibraryFileLinked,
+	opcodetable.LibraryCodeOsproc:    coreLibraryOsprocLinked,
+	opcodetable.LibraryCodeTerminal:  true,
+	opcodetable.LibraryCodeReflect:   true,
+	opcodetable.LibraryCodeSerialize: true,
+	opcodetable.LibraryCodeMeta:      true,
+	opcodetable.LibraryCodeCxir:      true,
 }
 
 // coreOpcodeDispatch is the opcode switch of this core, the switch of
@@ -86,7 +86,7 @@ func coreRun(args []string) int32 {
 		fmt.Fprintf(os.Stderr, "cx-core: the program enables system libraries this core does not link: %s\n", strings.Join(missingNames, ", "))
 		return valuetypes.CXCompilationError
 	}
-	if core.LibrariesActive(prgrm)[opcodetable.LibraryNumberFile] {
+	if core.LibrariesActive(prgrm)[opcodetable.LibraryCodeFile] {
 		// The file library resolves paths in the working directory, as cx
 		// does without --sandbox. The core has no flags to name another.
 		fileSystem, fileError := sandbox.FileSystemOpen("", "")

@@ -399,7 +399,7 @@ func lowerCompareChild(t *testing.T, program string) {
 				Reason:   string(lower.ReasonNames[failure.FailureReason]),
 			}
 			if failure.FailureReason == lower.ReasonOpcodeOutsideSubset {
-				row, _ := opcodetable.OpcodeLifecycleLiveByNumber(int(failure.FailureOpcode))
+				row, _ := opcodetable.OpcodeLifecycleLiveByCode(int(failure.FailureOpcode))
 				entry.Opcode = string(row.BuiltinName)
 			}
 			result.Failures = append(result.Failures, entry)

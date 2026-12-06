@@ -63,9 +63,9 @@ func (p StoredPackage) Imports() ([]syspackages.PackageImportPathText, error) {
 		if err != nil {
 			return nil, fmt.Errorf("file %s: %w", file.FileName, err)
 		}
-		for _, importString := range fileImports {
-			if !Contains(imports, importString) {
-				imports = append(imports, importString)
+		for _, importPathText := range fileImports {
+			if !Contains(imports, importPathText) {
+				imports = append(imports, importPathText)
 			}
 		}
 	}

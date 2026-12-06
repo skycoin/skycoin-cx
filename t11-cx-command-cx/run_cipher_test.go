@@ -118,7 +118,7 @@ func runCipherPrograms(tb testing.TB) []runBenchProgram {
 // it to run.
 func runCipherCompile(tb testing.TB, p runBenchProgram) *ast.CXProgram {
 	compileRunProgram(tb, p)
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryNumberCipher] = true
+	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeCipher] = true
 	core.LibrariesEnabledResolve(astbuild.AST)
 	interpreter.RunPrepare(astbuild.AST)
 	return astbuild.AST
@@ -216,7 +216,7 @@ func TestFunctionalRunVmCipherAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	compileRunProgram(t, runBenchProgram{name: "cipher", source: runCipherHashStateVmSource})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryNumberCipher] = true
+	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeCipher] = true
 	core.LibrariesEnabledResolve(astbuild.AST)
 	image, _, outside := core.ExecutorLower(astbuild.AST)
 	if outside != "" {

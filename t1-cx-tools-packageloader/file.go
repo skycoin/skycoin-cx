@@ -18,10 +18,10 @@ type Blake2HashHexText string
 type SourceFileName string
 
 type File struct {
-	FileName   SourceFileName
-	Length     uint32
-	Content    []byte
-	Blake2Hash Blake2HashHexText
+	FileName         SourceFileName
+	ContentSizeBytes uint32
+	Content          []byte
+	Blake2Hash       Blake2HashHexText
 }
 
 // MarshalBinary returns f in the text form, a [file] section with the length,
@@ -29,7 +29,7 @@ type File struct {
 func (f File) MarshalBinary() ([]byte, error) {
 	return textFormEncode([]textsections.TextSection{
 		{TextSectionName: "file", TextSectionColumns: []textsections.TextSectionColumnName{"length", "blake2-hash", "name"},
-			TextSectionEntries: textFormEntries([]string{strconv.FormatUint(uint64(f.Length), 10), fmt.Sprintf("%q", f.Blake2Hash), fmt.Sprintf("%q", f.FileName)})},
+			TextSectionEntries: textFormEntries([]string{strconv.FormatUint(uint64(f.ContentSizeBytes), 10), fmt.Sprintf("%q", f.Blake2Hash), fmt.Sprintf("%q", f.FileName)})},
 		{TextSectionName: "content", TextSectionColumns: []textsections.TextSectionColumnName{"quoted"},
 			TextSectionEntries: textFormEntries([]string{fmt.Sprintf("%q", f.Content)})},
 	})
@@ -52,12 +52,12 @@ func (f *File) UnmarshalBinary(encoded []byte) error {
 	if len(header) != 1 || len(content) != 1 {
 		return fmt.Errorf("want one file and one content entry, got %d and %d", len(header), len(content))
 	}
-	length, err := strconv.ParseUint(header[0][0], 10, 32)
+	contentSizeBytes, err := strconv.ParseUint(header[0][0], 10, 32)
 	if err != nil {
 		return fmt.Errorf("file length: %w", err)
 	}
 	var decoded File
-	decoded.Length = uint32(length)
+	decoded.ContentSizeBytes = uint32(contentSizeBytes)
 	hash, err := textFormUnquote(header[0][1])
 	if err != nil {
 		return err

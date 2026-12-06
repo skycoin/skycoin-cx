@@ -117,7 +117,7 @@ func TestFunctionalCompileTimeIfChainLibraryEnabled(t *testing.T) {
 	astbuild.AST = libraries.ProgramMake()
 	libraries.PackagesRegister(astbuild.AST)
 	astbuild.AST.CxIrState.CxIrStateCompileTarget = ast.CompileTarget{CompileTargetChain: true}
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryNumberCipher] = true
+	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeCipher] = true
 	astbuild.TemporaryVariableCounter = 0
 	source := "package main\nfunc main() {\n#if cx.LibraryEnabled(\"cipher\") { i32.print(1) } #else { i32.print(2) }\n}\n"
 	if err := compileSourceStrings([]string{"main.cx"}, []string{source}); err != nil {

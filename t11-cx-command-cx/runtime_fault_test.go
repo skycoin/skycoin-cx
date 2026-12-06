@@ -49,11 +49,11 @@ func TestFunctionalRuntimeFaultRaised(t *testing.T) {
 		}
 		t.Run(p.name, func(t *testing.T) {
 			discardStdout(t)
-			heapCap := opcodetable.MaxHeapSize
+			heapCap := opcodetable.HeapSizeMaxBytes
 			if p.heapCap != 0 {
-				opcodetable.MaxHeapSize = p.heapCap
+				opcodetable.HeapSizeMaxBytes = p.heapCap
 			}
-			defer func() { opcodetable.MaxHeapSize = heapCap }()
+			defer func() { opcodetable.HeapSizeMaxBytes = heapCap }()
 			compileRunSources(t, []string{p.name + ".cx"}, []string{p.source})
 			prgrm := astbuild.AST
 			if err := interpreter.RunCompiled(prgrm, 0, nil); err != nil {

@@ -61,9 +61,9 @@ func main() {
 // libraries enabled.
 func runMetaCompile(tb testing.TB, source string) *ast.CXProgram {
 	compileRunProgram(tb, runBenchProgram{name: "meta", source: source})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryNumberReflect] = true
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryNumberSerialize] = true
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryNumberMeta] = true
+	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeReflect] = true
+	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeSerialize] = true
+	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeMeta] = true
 	core.LibrariesEnabledResolve(astbuild.AST)
 	return astbuild.AST
 }

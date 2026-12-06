@@ -203,7 +203,7 @@ func main() {
 		astbuild.AST = libraries.ProgramMake()
 		libraries.PackagesRegister(astbuild.AST)
 		astbuild.AST.CxIrState.CxIrStateCompileTarget = test.target
-		astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryNumberCipher] = test.cipher
+		astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeCipher] = test.cipher
 		if err := compileSourceStrings([]string{"main.cx"}, []string{source}); err != nil {
 			t.Fatalf("%+v: %v", test.target, err)
 		}

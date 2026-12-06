@@ -94,7 +94,7 @@ func buildLlvm(options buildOptions) int {
 		fmt.Fprintf(os.Stderr, "cx build: cannot run on vm: %s\n", outside)
 		return valuetypes.CXRuntimeNotImplemented
 	}
-	if tinygoLink && image.ImageOperationsEnabled.OpcodeSetLibraryAny(opcodetable.LibraryNumberNet) {
+	if tinygoLink && image.ImageOperationsEnabled.OpcodeSetLibraryAny(opcodetable.LibraryCodeNet) {
 		return buildFail("the program uses the net library, which --llvm-linker=tinygo leaves out")
 	}
 	if buildLlvmOpcodeUsed(&image, ir.OpcodeCompiler) {

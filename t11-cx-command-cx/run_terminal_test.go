@@ -53,7 +53,7 @@ func main() {
 	printf("%d %v\n", os.TerminalKeyRead(), os.TerminalRawSet(false))
 }
 `})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryNumberTerminal] = true
+	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeTerminal] = true
 	var code int32
 	printed := captureStdout(t, func() { code = core.ExecutorRun(astbuild.AST, core.ExecutorOld, nil) })
 	if want := "100 30 true\nkey 256\nkey 259\n-1 true\n"; code != 0 || printed != want || screen.terminalScreenTestRaw {

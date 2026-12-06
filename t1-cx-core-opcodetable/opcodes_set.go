@@ -24,8 +24,8 @@ func (set *OpcodeSet) OpcodeSetContains(code int) bool {
 // OpcodeSetLibraryAdd adds every opcode of library to set.
 func (set *OpcodeSet) OpcodeSetLibraryAdd(library int) {
 	for _, row := range OpcodeDefinitionTable {
-		if OpcodeLibraryOf(row.Number) == library {
-			set.OpcodeSetAdd(row.Number)
+		if OpcodeLibraryOf(row.Code) == library {
+			set.OpcodeSetAdd(row.Code)
 		}
 	}
 }
@@ -33,7 +33,7 @@ func (set *OpcodeSet) OpcodeSetLibraryAdd(library int) {
 // OpcodeSetLibraryAny reports whether set holds an opcode of library.
 func (set *OpcodeSet) OpcodeSetLibraryAny(library int) bool {
 	for _, row := range OpcodeDefinitionTable {
-		if OpcodeLibraryOf(row.Number) == library && set.OpcodeSetContains(row.Number) {
+		if OpcodeLibraryOf(row.Code) == library && set.OpcodeSetContains(row.Code) {
 			return true
 		}
 	}
@@ -65,8 +65,8 @@ func LibraryOperationName(code int) LibraryOperationEnableName {
 // LibraryOperationName is enableName.
 func LibraryOperationByName(enableName LibraryOperationEnableName) (int, bool) {
 	for _, row := range OpcodeDefinitionTable {
-		if OpcodeLibraryOf(row.Number) != 0 && LibraryOperationName(row.Number) == enableName {
-			return row.Number, true
+		if OpcodeLibraryOf(row.Code) != 0 && LibraryOperationName(row.Code) == enableName {
+			return row.Code, true
 		}
 	}
 	return 0, false
@@ -75,8 +75,8 @@ func LibraryOperationByName(enableName LibraryOperationEnableName) (int, bool) {
 // OpcodeSetLibraryRemove removes every opcode of library from set.
 func (set *OpcodeSet) OpcodeSetLibraryRemove(library int) {
 	for _, row := range OpcodeDefinitionTable {
-		if OpcodeLibraryOf(row.Number) == library {
-			set[row.Number>>6] &^= 1 << (uint(row.Number) & 63)
+		if OpcodeLibraryOf(row.Code) == library {
+			set[row.Code>>6] &^= 1 << (uint(row.Code) & 63)
 		}
 	}
 }

@@ -183,15 +183,15 @@ func generate() (*generated, error) {
 	defined := map[int]bool{}
 	previous := 0
 	for _, row := range opcodetable.OpcodeDefinitionTable {
-		live, found := opcodetable.OpcodeLifecycleLiveByNumber(row.Number)
+		live, found := opcodetable.OpcodeLifecycleLiveByCode(row.Code)
 		if !found || live.BuiltinName != row.BuiltinName {
-			return nil, fmt.Errorf("definition %d %q is not a live row of OpcodeLifecycleTable", row.Number, row.BuiltinName)
+			return nil, fmt.Errorf("definition %d %q is not a live row of OpcodeLifecycleTable", row.Code, row.BuiltinName)
 		}
-		if row.Number <= previous {
-			return nil, fmt.Errorf("definition %d %q is out of number order", row.Number, row.BuiltinName)
+		if row.Code <= previous {
+			return nil, fmt.Errorf("definition %d %q is out of number order", row.Code, row.BuiltinName)
 		}
-		previous = row.Number
-		defined[row.Number] = true
+		previous = row.Code
+		defined[row.Code] = true
 		signature := opcodetable.OpcodeSignature{OpcodeSignatureGroup: opcodetable.OpcodeGroupCore}
 		if row.GoFunction != "" {
 			_, function, ok := goFunctionSplit(row.GoFunction)
@@ -217,32 +217,32 @@ func generate() (*generated, error) {
 		}
 		signature.OpcodeSignatureInputCount = uint8(inputs)
 		signature.OpcodeSignatureOutputCount = uint8(outputs)
-		gen.signatures[row.Number] = signature
+		gen.signatures[row.Code] = signature
 		if row.Operator != "" {
 			if err := gen.operatorAdd(codes, row); err != nil {
 				return nil, err
 			}
 		}
-		gen.size = row.Number + 1
+		gen.size = row.Code + 1
 	}
 	for index, row := range opcodetable.OpcodeLifecycleTable {
 		if row.VersionDeprecated != 0 {
 			continue
 		}
-		if !defined[row.Number] && row.Number != opcodetable.OpLibraryCall {
-			return nil, fmt.Errorf("live opcode %d %q has no definition row", row.Number, row.BuiltinName)
+		if !defined[row.Code] && row.Code != opcodetable.OpLibraryCall {
+			return nil, fmt.Errorf("live opcode %d %q has no definition row", row.Code, row.BuiltinName)
 		}
-		gen.nameRows[row.Number] = index + 1
-		if row.Number >= gen.size {
-			gen.size = row.Number + 1
+		gen.nameRows[row.Code] = index + 1
+		if row.Code >= gen.size {
+			gen.size = row.Code + 1
 		}
-		if defined[row.Number] {
-			gen.names = append(gen.names, opcodetable.NativeName{NativeNameText: row.BuiltinName, NativeNameCode: row.Number})
+		if defined[row.Code] {
+			gen.names = append(gen.names, opcodetable.NativeName{NativeNameText: row.BuiltinName, NativeNameCode: row.Code})
 		}
 	}
 	for _, row := range opcodetable.LibraryFunctionLifecycleTable {
 		if row.VersionDeprecated == 0 {
-			gen.names = append(gen.names, opcodetable.NativeName{NativeNameText: row.BuiltinName, NativeNameCode: opcodetable.LibraryFunctionKey(row.LibraryNumber, row.Number)})
+			gen.names = append(gen.names, opcodetable.NativeName{NativeNameText: row.BuiltinName, NativeNameCode: opcodetable.LibraryFunctionKey(row.LibraryCode, row.FunctionCode)})
 		}
 	}
 	sort.Slice(gen.names, func(left int, right int) bool {
@@ -303,16 +303,16 @@ func (gen *generated) operatorAdd(codes map[valuetypes.CXTypeName]valuetypes.Cod
 	typeName, operatorName, ok := strings.Cut(string(row.Operator), " ")
 	code, known := codes[valuetypes.CXTypeName(typeName)]
 	operator, found := opcodetable.OpcodeLifecycleLiveByName(opcodetable.CXBuiltinName(operatorName))
-	if !ok || !known || !found || operator.Number <= opcodetable.StartOfOperators || operator.Number >= opcodetable.EndOfOperators {
+	if !ok || !known || !found || operator.Code <= opcodetable.StartOfOperators || operator.Code >= opcodetable.EndOfOperators {
 		return fmt.Errorf("definition %q: operator %q is not a type and an untyped operator", row.BuiltinName, row.Operator)
 	}
 	if gen.operators[code] == nil {
 		gen.operators[code] = map[int]int{}
 	}
-	if other, taken := gen.operators[code][operator.Number]; taken {
+	if other, taken := gen.operators[code][operator.Code]; taken {
 		return fmt.Errorf("definition %q: operator %q is also opcode %d", row.BuiltinName, row.Operator, other)
 	}
-	gen.operators[code][operator.Number] = row.Number
+	gen.operators[code][operator.Code] = row.Code
 	return nil
 }
 
@@ -413,7 +413,7 @@ func (gen *generated) signaturesFile() []byte {
 func definitionGroup(row opcodetable.OpcodeDefinition) (opcodetable.OpcodeGroup, bool) {
 	pkg, _, _ := goFunctionSplit(row.GoFunction)
 	group, known := goFunctionPackages[pkg]
-	if group == opcodetable.OpcodeGroupFile && opcodetable.OpcodeOsprocOf(row.Number) {
+	if group == opcodetable.OpcodeGroupFile && opcodetable.OpcodeOsprocOf(row.Code) {
 		group = opcodetable.OpcodeGroupOsproc
 	}
 	return group, known

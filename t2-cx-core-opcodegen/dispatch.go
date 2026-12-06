@@ -63,7 +63,7 @@ func (gen *generated) dispatchFiles() map[generatedFilePathText][]byte {
 	for _, row := range opcodetable.OpcodeDefinitionTable {
 		pkg, function, _ := goFunctionSplit(row.GoFunction)
 		if goFunctionPackages[pkg] == opcodetable.OpcodeGroupCore && row.GoFunction != "" {
-			fmt.Fprintf(&b, "\tcase %d:\n\t\t%s.%s(prgrm, inputs, outputs)\n", row.Number, pkg, function)
+			fmt.Fprintf(&b, "\tcase %d:\n\t\t%s.%s(prgrm, inputs, outputs)\n", row.Code, pkg, function)
 		}
 	}
 	for _, group := range dispatchGroups[:3] {
@@ -92,7 +92,7 @@ func (gen *generated) groupNumbers(group opcodetable.OpcodeGroup) []int {
 	var numbers []int
 	for _, row := range opcodetable.OpcodeDefinitionTable {
 		if rowGroup, _ := definitionGroup(row); row.GoFunction != "" && rowGroup == group {
-			numbers = append(numbers, row.Number)
+			numbers = append(numbers, row.Code)
 		}
 	}
 	return numbers
@@ -111,14 +111,14 @@ func (gen *generated) dispatchGroupFile(group dispatchGroup) []byte {
 			body, _ := inlineCase(row, function)
 			inlinePackages(function, importsUsed)
 			valueTypesUsed = true
-			fmt.Fprintf(&cases, "\tcase %d:\n\t\t%s\n", row.Number, body)
+			fmt.Fprintf(&cases, "\tcase %d:\n\t\t%s\n", row.Code, body)
 			continue
 		}
 		call := function
 		if group.importName != "" {
 			call = goFunctionText(group.importName) + "." + function
 		}
-		fmt.Fprintf(&cases, "\tcase %d:\n\t\t%s(prgrm, inputs, outputs)\n", row.Number, call)
+		fmt.Fprintf(&cases, "\tcase %d:\n\t\t%s(prgrm, inputs, outputs)\n", row.Code, call)
 	}
 	var b bytes.Buffer
 	if group.tag != "" {

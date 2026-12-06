@@ -222,8 +222,8 @@ func programLower(prgrm *ast.CXProgram, heapSize uint32) (ir.Image, []Failure, i
 	s.stateSliceOfStr = opcodeNumber("string.BytesOfString")
 	s.stateI32Str = opcodeNumber("i32.str")
 	s.stateI64Str = opcodeNumber("i64.str")
-	if row, found := opcodetable.LibraryFunctionLiveByName(opcodetable.LibraryNumberOsproc, "osproc.Run"); found {
-		s.stateOsprocRun = row.Number
+	if row, found := opcodetable.LibraryFunctionLiveByName(opcodetable.LibraryCodeOsproc, "osproc.Run"); found {
+		s.stateOsprocRun = row.FunctionCode
 	}
 
 	image := &s.stateImage
@@ -280,7 +280,7 @@ func programLower(prgrm *ast.CXProgram, heapSize uint32) (ir.Image, []Failure, i
 func opcodeNumber(builtinName opcodetable.CXBuiltinName) int {
 	row, found := opcodetable.OpcodeLifecycleLiveByName(builtinName)
 	assert.InvariantTrue(found, "lower: opcode "+assert.ViolationText(builtinName)+" is not live")
-	return row.Number
+	return row.Code
 }
 
 // function lowers fn into stateImage.ImageFuncs[functionIndex].
@@ -522,7 +522,7 @@ func (s *state) builtIn(code []ir.Instr, line int, cxAtomicOp *ast.CXAtomicOpera
 	case opcodetable.OpLibraryCall:
 		// osproc.Run, the one function still called through LibraryCall, runs
 		// on the host through MachineProgramRun.
-		if operator.LibraryNumber != opcodetable.LibraryNumberOsproc || operator.LibraryFunctionNumber != s.stateOsprocRun || !s.stateProgram.ProgramLibrariesEnabled[opcodetable.LibraryNumberOsproc] {
+		if operator.LibraryNumber != opcodetable.LibraryCodeOsproc || operator.LibraryFunctionNumber != s.stateOsprocRun || !s.stateProgram.ProgramLibrariesEnabled[opcodetable.LibraryCodeOsproc] {
 			return code, noFixup, false, ReasonLibraryFunctionOutsideSubset, 0
 		}
 		code, reason := s.libraryCall(code, cxAtomicOp, operator, ir.Instr{InstrOpcode: ir.OpcodeOsprocRun})

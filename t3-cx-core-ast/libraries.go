@@ -39,7 +39,7 @@ func (fn *CXFunction) BuiltInName() opcodetable.CXBuiltinName {
 	if fn.Opcode == opcodetable.OpLibraryCall {
 		// A binary that does not link the library, such as a cx build core,
 		// has no NativeNames entry for it.
-		row, _ := opcodetable.LibraryFunctionLiveByNumber(fn.LibraryNumber, fn.LibraryFunctionNumber)
+		row, _ := opcodetable.LibraryFunctionLiveByCode(fn.LibraryNumber, fn.LibraryFunctionNumber)
 		return row.BuiltinName
 	}
 	return opcodetable.OpcodeNameOf(fn.Opcode)

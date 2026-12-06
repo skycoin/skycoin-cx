@@ -31,19 +31,19 @@ const (
 	// one listening or connected entry, one timeout and one dropped entry per
 	// socket.
 	NetBatchCountMax = NetArrivalCountMax + 3*NetSocketCountMax
-	// NetRingSize is the receive ring of a socket. A full ring stops the TCP
+	// NetRingSizeBytes is the receive ring of a socket. A full ring stops the TCP
 	// reader until the next update frees the bytes of the batch before it.
-	NetRingSize = 16 << 10
-	// NetSendSize is what a program may write to one socket between two
+	NetRingSizeBytes = 16 << 10
+	// NetSendSizeBytes is what a program may write to one socket between two
 	// updates.
-	NetSendSize = 16 << 10
+	NetSendSizeBytes = 16 << 10
 	// NetDatagramSizeMax is the largest UDP datagram a socket receives whole.
 	NetDatagramSizeMax = 64 << 10
 	// NetPeerCountMax sizes the UDP peer table. Peers are 1 to
 	// NetPeerCountMax-1, and 0 is no peer.
 	NetPeerCountMax = 1024
-	// netDialTimeout bounds a TCP dial, which then posts an error entry.
-	netDialTimeout = 30 * time.Second
+	// netDialTimeoutSeconds bounds a TCP dial, which then posts an error entry.
+	netDialTimeoutSeconds = 30
 )
 
 // NetTrigger says why an entry is in the batch. The numbers are part of the
@@ -133,10 +133,10 @@ const (
 type netSocket struct {
 	socketKind  netSocketKind
 	socketIndex int32
-	// socketAddress holds the address a TCP socket dials, socketAddressLength
-	// bytes of it, for the dial goroutine.
-	socketAddress       [NetAddressLengthMaximum]byte
-	socketAddressLength int
+	// socketAddress holds the address a TCP socket dials, the first
+	// socketAddressSizeBytes of it, for the dial goroutine.
+	socketAddress          [NetAddressLengthMaximum]byte
+	socketAddressSizeBytes int
 
 	socketStream   net.Conn
 	socketListener net.Listener
@@ -168,14 +168,14 @@ type netSocket struct {
 
 	// The program writes socketSend and the writer goroutine socketFlush.
 	// An update swaps them when the writer holds the idle token.
-	socketSend        []byte
-	socketSendLength  int
-	socketFlush       []byte
-	socketWriterWake  chan struct{}
-	socketWriterIdle  chan struct{}
-	socketWriterStart bool
-	socketClosing     bool
-	socketSendPending bool
+	socketSend          []byte
+	socketSendSizeBytes int
+	socketFlush         []byte
+	socketWriterWake    chan struct{}
+	socketWriterIdle    chan struct{}
+	socketWriterStart   bool
+	socketClosing       bool
+	socketSendPending   bool
 
 	// socketConnectedVisible is set when the program has seen the socket
 	// connected, accepted or bound. Writes before it are refused.
@@ -185,13 +185,13 @@ type netSocket struct {
 
 // netArrival is one event a goroutine posts.
 type netArrival struct {
-	arrivalSocket   *netSocket
-	arrivalTrigger  NetTrigger
-	arrivalDetail   int32
-	arrivalOffset   int32
-	arrivalLength   int32
-	arrivalPeer     netip.AddrPort
-	arrivalAccepted *netSocket
+	arrivalSocket    *netSocket
+	arrivalTrigger   NetTrigger
+	arrivalDetail    int32
+	arrivalOffset    int32
+	arrivalSizeBytes int32
+	arrivalPeer      netip.AddrPort
+	arrivalAccepted  *netSocket
 }
 
 // NetEntry is one entry of the visible batch.
@@ -202,11 +202,11 @@ type NetEntry struct {
 	// EntryPeer is the UDP peer of a data entry, 0 otherwise.
 	EntryPeer int32
 
-	entrySocket  *netSocket
-	entryOffset  int32
-	entryLength  int32
-	entryPayload []byte
-	entryAddress netip.AddrPort
+	entrySocket    *netSocket
+	entryOffset    int32
+	entrySizeBytes int32
+	entryPayload   []byte
+	entryAddress   netip.AddrPort
 }
 
 // NetState is the whole net runtime. One exists per process.
@@ -234,7 +234,7 @@ type NetState struct {
 
 	netClockStart        time.Time
 	netClockMilliseconds int64
-	netUpdateNumber      int64
+	netUpdateCount       int64
 	netWaitTimer         *time.Timer
 
 	netTimers NetTimerWheel
@@ -306,7 +306,7 @@ func NetRunStop() {
 	s.netReplay = netReplay{}
 	s.netLocalCount, s.netBatchCount, s.netBatchNext = 0, 0, 0
 	s.netTouchedCount, s.netDroppedCount, s.netSendCount = 0, 0, 0
-	s.netClockMilliseconds, s.netUpdateNumber = 0, 0
+	s.netClockMilliseconds, s.netUpdateCount = 0, 0
 	s.netTimers.timerWheelClear()
 	s.netPeers.peerTableClear()
 	s.netMode = NetModeLive
@@ -335,10 +335,10 @@ func netSocketNew(kind netSocketKind) *netSocket {
 	if netState.netMode == NetModeReplay || kind == netSocketKindTCPListener {
 		return socket
 	}
-	socket.socketRing = make([]byte, NetRingSize)
+	socket.socketRing = make([]byte, NetRingSizeBytes)
 	socket.socketSpaceReady = make(chan struct{}, 1)
-	socket.socketSend = make([]byte, 0, NetSendSize)
-	socket.socketFlush = make([]byte, 0, NetSendSize)
+	socket.socketSend = make([]byte, 0, NetSendSizeBytes)
+	socket.socketFlush = make([]byte, 0, NetSendSizeBytes)
 	socket.socketWriterWake = make(chan struct{}, 1)
 	socket.socketWriterIdle = make(chan struct{}, 1)
 	if kind == netSocketKindUDP {
@@ -425,7 +425,7 @@ func netPayloadEntry(socketIndex int32, entryIndex int32) *NetEntry {
 // offset at or past the end of the payload.
 func NetRead(socketIndex int32, entryIndex int32, destination []byte, offset int32) int32 {
 	entry := netPayloadEntry(socketIndex, entryIndex)
-	if entry == nil || offset < 0 || offset >= entry.entryLength {
+	if entry == nil || offset < 0 || offset >= entry.entrySizeBytes {
 		return 0
 	}
 	if entry.entryPayload != nil {
@@ -433,7 +433,7 @@ func NetRead(socketIndex int32, entryIndex int32, destination []byte, offset int
 	}
 	ring := entry.entrySocket.socketRing
 	start := (int(entry.entryOffset) + int(offset)) % len(ring)
-	remaining := int(entry.entryLength - offset)
+	remaining := int(entry.entrySizeBytes - offset)
 	copied := copy(destination[:min(len(destination), remaining)], ring[start:min(len(ring), start+remaining)])
 	if copied < remaining && copied < len(destination) {
 		copied += copy(destination[copied:min(len(destination), remaining)], ring)
@@ -466,11 +466,11 @@ func NetWrite(socketIndex int32, source []byte) int32 {
 	if socket.socketKind == netSocketKindUDP {
 		return netDatagramQueue(socket, netip.AddrPort{}, source)
 	}
-	queued := min(len(source), NetSendSize-socket.socketSendLength)
+	queued := min(len(source), NetSendSizeBytes-socket.socketSendSizeBytes)
 	if socket.socketSend != nil {
 		socket.socketSend = append(socket.socketSend, source[:queued]...)
 	}
-	socket.socketSendLength += queued
+	socket.socketSendSizeBytes += queued
 	netSendMark(socketIndex, socket)
 	return int32(queued)
 }
@@ -490,25 +490,25 @@ func NetUDPWriteTo(socketIndex int32, peer int32, source []byte) int32 {
 	return netDatagramQueue(socket, address, source)
 }
 
-// netDatagramHeaderSize frames a queued datagram: the 16 byte address, the
+// netDatagramHeaderSizeBytes frames a queued datagram: the 16 byte address, the
 // port and the length.
-const netDatagramHeaderSize = 16 + 2 + 2
+const netDatagramHeaderSizeBytes = 16 + 2 + 2
 
 // netDatagramQueue frames source to address, the zero address for the peer
 // of a dialed socket.
 func netDatagramQueue(socket *netSocket, address netip.AddrPort, source []byte) int32 {
-	if len(source) > NetDatagramSizeMax-1 || socket.socketSendLength+netDatagramHeaderSize+len(source) > NetSendSize {
+	if len(source) > NetDatagramSizeMax-1 || socket.socketSendSizeBytes+netDatagramHeaderSizeBytes+len(source) > NetSendSizeBytes {
 		return 0
 	}
 	if socket.socketSend != nil {
-		var header [netDatagramHeaderSize]byte
+		var header [netDatagramHeaderSizeBytes]byte
 		addressBytes := address.Addr().As16()
 		copy(header[:16], addressBytes[:])
 		header[16], header[17] = byte(address.Port()>>8), byte(address.Port())
 		header[18], header[19] = byte(len(source)>>8), byte(len(source))
 		socket.socketSend = append(append(socket.socketSend, header[:]...), source...)
 	}
-	socket.socketSendLength += netDatagramHeaderSize + len(source)
+	socket.socketSendSizeBytes += netDatagramHeaderSizeBytes + len(source)
 	netSendMark(socket.socketIndex, socket)
 	return int32(len(source))
 }
@@ -592,7 +592,7 @@ func NetTimeoutSet(socketIndex int32, milliseconds int32) bool {
 // and in arrival order within a socket. It returns the entry count.
 func NetUpdate(waitMilliseconds int32) int32 {
 	s := &netState
-	s.netUpdateNumber++
+	s.netUpdateCount++
 	if s.netMode == NetModeReplay {
 		return s.netReplay.replayUpdate()
 	}
@@ -638,7 +638,7 @@ func NetUpdate(waitMilliseconds int32) int32 {
 	s.netTimers.TimerAdvance(s.netClockMilliseconds, netTimeoutFire)
 	netBatchFinish()
 	if s.netMode == NetModeRecord {
-		s.netRecord.recordUpdate(s.netUpdateNumber, s.netClockMilliseconds, s.netBatch[:s.netBatchCount])
+		s.netRecord.recordUpdate(s.netUpdateCount, s.netClockMilliseconds, s.netBatch[:s.netBatchCount])
 	}
 	return int32(s.netBatchCount)
 }
@@ -692,13 +692,13 @@ func netArrivalAdd(arrival netArrival) {
 		EntryDetail:      arrival.arrivalDetail,
 		entrySocket:      socket,
 		entryOffset:      arrival.arrivalOffset,
-		entryLength:      arrival.arrivalLength,
+		entrySizeBytes:   arrival.arrivalSizeBytes,
 		entryAddress:     arrival.arrivalPeer,
 	}
 	switch arrival.arrivalTrigger {
 	case NetTriggerData:
-		entry.EntryDetail = arrival.arrivalLength
-		socket.socketVisibleBytes += int(arrival.arrivalLength)
+		entry.EntryDetail = arrival.arrivalSizeBytes
+		socket.socketVisibleBytes += int(arrival.arrivalSizeBytes)
 		if !socket.socketTouched {
 			socket.socketTouched = true
 			netState.netTouched[netState.netTouchedCount] = socket
@@ -797,7 +797,7 @@ func netSendFlush() {
 		if s.netMode != NetModeReplay {
 			netWriterHandoff(socket, false)
 		}
-		socket.socketSendLength = 0
+		socket.socketSendSizeBytes = 0
 	}
 	s.NetUpdateWork += int64(s.netSendCount)
 	s.netSendCount = 0
@@ -813,7 +813,7 @@ func netTimeoutFire(socketIndex int32) {
 
 // NetUpdateNumber returns the number of the last update, counted from 1.
 func NetUpdateNumber() int64 {
-	return netState.netUpdateNumber
+	return netState.netUpdateCount
 }
 
 // NetArrivalsPending returns how many events wait on the arrival channel for

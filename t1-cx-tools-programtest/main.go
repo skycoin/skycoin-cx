@@ -404,18 +404,18 @@ func runTestCases(t *testrunner.TestRunner) {
 		"1\nerror: test-array-index-negative.cx:7, CX_RUNTIME_INVALID_CAST, 11\n===Callstack===\n>>> store()\n",
 		"\ttest-array-index-negative.cx:7 : identity() : <index out of range>\n\n>>> main()\n",
 	)
-	for _, length := range []string{"128", "100"} {
+	for _, elementCountText := range []string{"128", "100"} {
 		for _, scope := range []string{"local", "global"} {
 			var line, after testrunner.OutputMatchText = "7", ""
 			if scope == "global" {
 				line, after = "11", "0\n"
 			}
-			programBase := testrunner.CommandLineText("test-array-bounds-" + scope + "-" + length)
-			t.RunWant(programBase+"-end.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, testrunner.TestDescriptionText("an index at the length of a "+scope+" ["+length+"]i32 is a runtime error"),
+			programBase := testrunner.CommandLineText("test-array-bounds-" + scope + "-" + elementCountText)
+			t.RunWant(programBase+"-end.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, testrunner.TestDescriptionText("an index at the length of a "+scope+" ["+elementCountText+"]i32 is a runtime error"),
 				"5\n"+after+"error: "+testrunner.OutputMatchText(programBase)+"-end.cx:"+line+", CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE, 9\n")
-			t.RunWant(programBase+"-negative.cx", valuetypes.CXRuntimeInvalidCast, testrunner.TestDescriptionText("a negative index of a "+scope+" ["+length+"]i32 is a runtime error"),
+			t.RunWant(programBase+"-negative.cx", valuetypes.CXRuntimeInvalidCast, testrunner.TestDescriptionText("a negative index of a "+scope+" ["+elementCountText+"]i32 is a runtime error"),
 				"5\n"+after+"error: "+testrunner.OutputMatchText(programBase)+"-negative.cx:"+line+", CX_RUNTIME_INVALID_CAST, 11\n")
-			if length == "100" {
+			if elementCountText == "100" {
 				t.RunWant(programBase+"-gap.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, testrunner.TestDescriptionText("index 127 of a "+scope+" [100]i32, below the next power of two, is a runtime error"),
 					"5\n"+after+"error: "+testrunner.OutputMatchText(programBase)+"-gap.cx:"+line+", CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE, 9\n")
 			}

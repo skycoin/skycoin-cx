@@ -82,8 +82,8 @@ func main() {
 // libraries enabled.
 func runSerializeCompile(tb testing.TB, source string) *ast.CXProgram {
 	compileRunProgram(tb, runBenchProgram{name: "serialize", source: source})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryNumberReflect] = true
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryNumberSerialize] = true
+	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeReflect] = true
+	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeSerialize] = true
 	core.LibrariesEnabledResolve(astbuild.AST)
 	return astbuild.AST
 }

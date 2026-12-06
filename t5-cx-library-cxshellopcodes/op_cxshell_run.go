@@ -39,5 +39,5 @@ func OpCxshellRun(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVa
 // PackageRegister links cxshell.Run, the one function of the cxshell
 // library.
 func PackageRegister(prgrm *ast.CXProgram) {
-	opcodes.LibraryLink(opcodetable.LibraryNumberCxshell, LibraryCxshellDispatch)
+	opcodes.LibraryLink(opcodetable.LibraryCodeCxshell, LibraryCxshellDispatch)
 }

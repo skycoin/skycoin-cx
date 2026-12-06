@@ -21,5 +21,5 @@ func LibraryOsprocRegister(prgrm *ast.CXProgram) {
 	prgrm.ProgramOsprocRun = func(command []byte, maxSize int32, timeoutMs int32, directory []byte) (int32, int32, []byte) {
 		return OsprocProgramCommandRun(prgrm, command, maxSize, timeoutMs, directory)
 	}
-	opcodes.LibraryLink(opcodetable.LibraryNumberOsproc, LibraryOsprocDispatch)
+	opcodes.LibraryLink(opcodetable.LibraryCodeOsproc, LibraryOsprocDispatch)
 }

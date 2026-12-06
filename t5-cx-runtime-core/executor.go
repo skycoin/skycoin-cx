@@ -69,7 +69,7 @@ func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.Failure) Execut
 		return description + ", " + ExecutorVmRefusalText(opcodetable.LibraryOperationName(int(failure.FailureOpcode)))
 	}
 	if failure.FailureReason == lower.ReasonOpcodeOutsideSubset {
-		if row, found := opcodetable.OpcodeLifecycleLiveByNumber(int(failure.FailureOpcode)); found {
+		if row, found := opcodetable.OpcodeLifecycleLiveByCode(int(failure.FailureOpcode)); found {
 			description += " " + ExecutorVmRefusalText(row.BuiltinName)
 		}
 	}
@@ -211,14 +211,14 @@ func executorWriter(prgrm *ast.CXProgram, mode output.Mode) *output.Writer {
 // writes only a size it changes, so a run on another goroutine that reads
 // them races with nothing when no flag set them.
 func ExecutorMemoryLimitsClamp() {
-	if size := min(opcodetable.MaxHeapSize, opcodetable.EscapeOffsetFlag/2); size != opcodetable.MaxHeapSize {
-		opcodetable.MaxHeapSize = size
+	if size := min(opcodetable.HeapSizeMaxBytes, opcodetable.EscapeOffsetFlag/2); size != opcodetable.HeapSizeMaxBytes {
+		opcodetable.HeapSizeMaxBytes = size
 	}
-	if size := min(opcodetable.HeapSizeInit, opcodetable.MaxHeapSize); size != opcodetable.HeapSizeInit {
+	if size := min(opcodetable.HeapSizeInit, opcodetable.HeapSizeMaxBytes); size != opcodetable.HeapSizeInit {
 		opcodetable.HeapSizeInit = size
 	}
-	if size := min(opcodetable.StackSize, opcodetable.EscapeOffsetFlag/4); size != opcodetable.StackSize {
-		opcodetable.StackSize = size
+	if size := min(opcodetable.StackSizeBytes, opcodetable.EscapeOffsetFlag/4); size != opcodetable.StackSizeBytes {
+		opcodetable.StackSizeBytes = size
 	}
 }
 
@@ -252,15 +252,15 @@ func ExecutorRunPlanBuild(prgrm *ast.CXProgram, executor ast.CompileTargetExecut
 		fmt.Fprintln(prgrm.ProgramStdoutWriterOf(), OperationRefusalLine(prgrm, code))
 		return ExecutorRunPlan{ExecutorRunPlanEnded: true, ExecutorRunPlanExitCode: valuetypes.CXRuntimeLibraryDisabled}
 	}
-	if LibrariesActive(prgrm)[opcodetable.LibraryNumberNet] {
+	if LibrariesActive(prgrm)[opcodetable.LibraryCodeNet] {
 		if err := executorNetRunStart(); err != nil {
-			fmt.Fprintf(prgrm.ProgramStderrWriterOf(), "library %s: %s\n", opcodetable.LibraryNameOf(opcodetable.LibraryNumberNet), err)
+			fmt.Fprintf(prgrm.ProgramStderrWriterOf(), "library %s: %s\n", opcodetable.LibraryNameOf(opcodetable.LibraryCodeNet), err)
 			return ExecutorRunPlan{ExecutorRunPlanEnded: true, ExecutorRunPlanExitCode: valuetypes.CXInternalError}
 		}
 	}
 	prgrm.CxIrState.CxIrStateMngGrowBoundary()
 	prgrm.CxIrState.StringPool.StringPoolFreeze()
-	if LibrariesActive(prgrm)[opcodetable.LibraryNumberCompiler] {
+	if LibrariesActive(prgrm)[opcodetable.LibraryCodeCompiler] {
 		// vm passes its type table and image store to every call (D152).
 		compileropcodes.LibraryPrepare(&prgrm.ProgramOperationsEnabled, prgrm.ProgramOutputMode, nil, nil)
 	}
@@ -345,11 +345,11 @@ func ExecutorImageBuild(prgrm *ast.CXProgram) (image ir.Image, problem ExecutorI
 // libraries the tables of prgrm, which the old loop reads. A host that runs
 // prgrm on the old loop without ExecutorRun calls it before the run.
 func LibrariesPrepare(prgrm *ast.CXProgram) {
-	compilerActive := LibrariesActive(prgrm)[opcodetable.LibraryNumberCompiler]
+	compilerActive := LibrariesActive(prgrm)[opcodetable.LibraryCodeCompiler]
 	reflectopcodes.LibraryPrepare(prgrm)
 	serializeopcodes.LibraryPrepare(reflectopcodes.Library.LibraryTypeTable)
 	metaopcodes.LibraryPrepare(reflectopcodes.Library.LibraryTypeTable)
-	if LibrariesActive(prgrm)[opcodetable.LibraryNumberCxir] || compilerActive {
+	if LibrariesActive(prgrm)[opcodetable.LibraryCodeCxir] || compilerActive {
 		// The old loop reads the image vm would run, lowered once here (D153).
 		var current *ir.Image
 		if image, _, outside := ExecutorLower(prgrm); outside == "" {

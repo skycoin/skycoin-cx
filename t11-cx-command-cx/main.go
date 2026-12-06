@@ -110,7 +110,7 @@ type programRunMemoryLimits struct {
 }
 
 func programRunMemoryLimitsOf() programRunMemoryLimits {
-	return programRunMemoryLimits{opcodetable.HeapSizeInit, opcodetable.MaxHeapSize, opcodetable.StackSize, opcodetable.MinHeapFreeRatio, opcodetable.MaxHeapFreeRatio}
+	return programRunMemoryLimits{opcodetable.HeapSizeInit, opcodetable.HeapSizeMaxBytes, opcodetable.StackSizeBytes, opcodetable.MinHeapFreeRatio, opcodetable.MaxHeapFreeRatio}
 }
 
 // programRunMemoryLimitsSet puts limits back into opcodetable. It writes only
@@ -121,8 +121,8 @@ func programRunMemoryLimitsSet(limits programRunMemoryLimits) {
 		return
 	}
 	opcodetable.HeapSizeInit = limits.programRunMemoryLimitsHeapInitialSize
-	opcodetable.MaxHeapSize = limits.programRunMemoryLimitsHeapMaximumSize
-	opcodetable.StackSize = limits.programRunMemoryLimitsStackSize
+	opcodetable.HeapSizeMaxBytes = limits.programRunMemoryLimitsHeapMaximumSize
+	opcodetable.StackSizeBytes = limits.programRunMemoryLimitsStackSize
 	opcodetable.MinHeapFreeRatio = limits.programRunMemoryLimitsHeapFreeRatioMinimum
 	opcodetable.MaxHeapFreeRatio = limits.programRunMemoryLimitsHeapFreeRatioMaximum
 }
@@ -132,7 +132,7 @@ func programRunMemoryLimitsSet(limits programRunMemoryLimits) {
 // programRunStateLock to its end.
 func programRunStateShared(prgrm *ast.CXProgram) bool {
 	for library, used := range prgrm.ProgramLibrariesUsed {
-		if used && library != opcodetable.LibraryNumberOsproc {
+		if used && library != opcodetable.LibraryCodeOsproc {
 			return true
 		}
 	}
@@ -392,15 +392,15 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 		$cx --maxHeap
 	*/
 	if options.maxHeap != "" {
-		opcodetable.MaxHeapSize = parseMemoryString(options.maxHeap)
-		if opcodetable.MaxHeapSize < opcodetable.HeapSizeInit {
-			// Then MaxHeapSize overrides HeapSizeInit's value.
-			opcodetable.HeapSizeInit = opcodetable.MaxHeapSize
+		opcodetable.HeapSizeMaxBytes = parseMemoryString(options.maxHeap)
+		if opcodetable.HeapSizeMaxBytes < opcodetable.HeapSizeInit {
+			// Then HeapSizeMaxBytes overrides HeapSizeInit's value.
+			opcodetable.HeapSizeInit = opcodetable.HeapSizeMaxBytes
 		}
 	}
 
 	if options.stackSize != "" {
-		opcodetable.StackSize = parseMemoryString(options.stackSize)
+		opcodetable.StackSizeBytes = parseMemoryString(options.stackSize)
 	}
 	// Memory stays below constants.EscapeOffsetFlag.
 	core.ExecutorMemoryLimitsClamp()

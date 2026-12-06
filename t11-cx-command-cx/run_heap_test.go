@@ -27,9 +27,9 @@ type runHeapProgram struct {
 // initial heap of 0 bytes, test-gc.cx at the default heap, and a live heap
 // grown near a heap cap of 512K that collects there.
 func runHeapPrograms() []runHeapProgram {
-	programs := []runHeapProgram{{"test-gc.cx", opcodetable.HeapSizeInit, opcodetable.MaxHeapSize}}
+	programs := []runHeapProgram{{"test-gc.cx", opcodetable.HeapSizeInit, opcodetable.HeapSizeMaxBytes}}
 	for _, path := range append(gcBenchPrograms, "test-gc.cx", "test-gc-slice-resize.cx", "test-gc-array-of-slices.cx") {
-		programs = append(programs, runHeapProgram{path, 0, opcodetable.MaxHeapSize})
+		programs = append(programs, runHeapProgram{path, 0, opcodetable.HeapSizeMaxBytes})
 	}
 	return append(programs, runHeapProgram{"test-heap-cap-near.cx", opcodetable.HeapSizeInit, 512 << 10})
 }
@@ -41,9 +41,9 @@ func runHeapCompile(tb testing.TB, path string, initHeap valuetypes.Pointer, hea
 	if err != nil {
 		tb.Fatal(err)
 	}
-	initSize, maxSize := opcodetable.HeapSizeInit, opcodetable.MaxHeapSize
-	opcodetable.HeapSizeInit, opcodetable.MaxHeapSize = initHeap, heapCap
-	defer func() { opcodetable.HeapSizeInit, opcodetable.MaxHeapSize = initSize, maxSize }()
+	initSize, maxSize := opcodetable.HeapSizeInit, opcodetable.HeapSizeMaxBytes
+	opcodetable.HeapSizeInit, opcodetable.HeapSizeMaxBytes = initHeap, heapCap
+	defer func() { opcodetable.HeapSizeInit, opcodetable.HeapSizeMaxBytes = initSize, maxSize }()
 	compileRunProgram(tb, runBenchProgram{name: path, source: string(source)})
 	interpreter.RunPrepare(astbuild.AST)
 }
@@ -107,7 +107,7 @@ func TestFunctionalRunHeapCapExceeded(t *testing.T) {
 		t.Fatalf("runtime error %v code %d, want CX_RUNTIME_HEAP_EXHAUSTED_ERROR", record.RuntimeErrorRecordRaised, record.RuntimeErrorRecordCode)
 	}
 	outOfMemory, ok := record.RuntimeErrorRecordPanicValue.(ast.RuntimeOutOfMemory)
-	want := uint64(valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSize) + 20000*4
+	want := uint64(valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSizeBytes) + 20000*4
 	if !ok || outOfMemory.RuntimeOutOfMemoryCap != heapCap || outOfMemory.RuntimeOutOfMemoryRequest != want {
 		t.Fatalf("panic value %#v, want a request of %d bytes and a cap of %d", record.RuntimeErrorRecordPanicValue, want, heapCap)
 	}

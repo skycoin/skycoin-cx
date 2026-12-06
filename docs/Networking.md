@@ -160,8 +160,8 @@ registers or when a socket opens.
 | Limit | Size |
 | --- | --- |
 | handles | 1023, `NetSocketCountMax` |
-| receive ring per socket | 16 KiB, `NetRingSize` |
-| written per socket between two updates | 16 KiB, `NetSendSize` |
+| receive ring per socket | 16 KiB, `NetRingSizeBytes` |
+| written per socket between two updates | 16 KiB, `NetSendSizeBytes` |
 | arrival channel | 4096 events, `NetArrivalCountMax` |
 | UDP peers | 1023, `NetPeerCountMax` |
 

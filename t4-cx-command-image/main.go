@@ -155,10 +155,10 @@ type coreImageLibrary struct {
 // keep the opcode tables of t1-cx-core-opcodetable, 36 KB, out of a microcontroller.
 // The compiler library drives the Go compiler, which no image runner links.
 var coreImageLibrariesUnlinked = [...]coreImageLibrary{
-	{opcodetable.LibraryNumberFile, opcodetable.OpcodeFileGetWorkingDirectory, opcodetable.OpcodeFileRemove},
-	{opcodetable.LibraryNumberFile, opcodetable.OpcodeFileDirectoryCreate, opcodetable.OpcodeFileDirectoryList},
-	{opcodetable.LibraryNumberNet, opcodetable.OpcodeNetUpdate, opcodetable.OpcodeNetUDPPeerResolve},
-	{opcodetable.LibraryNumberCompiler, opcodetable.OpcodeCompilerCxCompilerSourceFileAppend, opcodetable.OpcodeCompilerCxCompilerAstRelease},
+	{opcodetable.LibraryCodeFile, opcodetable.OpcodeFileGetWorkingDirectory, opcodetable.OpcodeFileRemove},
+	{opcodetable.LibraryCodeFile, opcodetable.OpcodeFileDirectoryCreate, opcodetable.OpcodeFileDirectoryList},
+	{opcodetable.LibraryCodeNet, opcodetable.OpcodeNetUpdate, opcodetable.OpcodeNetUDPPeerResolve},
+	{opcodetable.LibraryCodeCompiler, opcodetable.OpcodeCompilerCxCompilerSourceFileAppend, opcodetable.OpcodeCompilerCxCompilerAstRelease},
 }
 
 // coreImageOpcodesEnabled reports whether set holds an opcode from first to

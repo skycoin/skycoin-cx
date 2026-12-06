@@ -432,7 +432,7 @@ func finalOffsetSliceIndexes(prgrm *CXProgram, fp valuetypes.Pointer, offset val
 		baseOffset := offset
 
 		offset += valuetypes.ObjectHeaderSizeBytes
-		offset += opcodetable.SliceHeaderSize
+		offset += opcodetable.SliceHeaderSizeBytes
 
 		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 		// Now an arena getter, site S0378.
@@ -458,7 +458,7 @@ func DereferenceSliceCalculate(prgrm *CXProgram, drfsStruct *DereferenceStruct) 
 	drfsStruct.baseOffset = drfsStruct.finalOffset
 
 	drfsStruct.finalOffset += valuetypes.ObjectHeaderSizeBytes
-	drfsStruct.finalOffset += opcodetable.SliceHeaderSize
+	drfsStruct.finalOffset += opcodetable.SliceHeaderSizeBytes
 
 	//TODO: delete
 	sizeToUse := DerefSizeGet(prgrm, drfsStruct.arg, drfsStruct.indexCounter, drfsStruct.derefPointer, false) //TODO: is always arg.Size unless arg.StructType != nil
@@ -564,7 +564,7 @@ func calculateDereferencesCompute(prgrm *CXProgram, arg *CXArgument, finalOffset
 		// An element of a slice, as ps[i] is, is not the slice. The Lengths of
 		// an arg with fields, as in gp.s, are those of its last field.
 		if drfsStruct.arg.SliceTyped() && !drfsStruct.sliceIndexed && len(drfsStruct.arg.Fields) == 0 {
-			drfsStruct.finalOffset += opcodetable.SliceHeaderSize
+			drfsStruct.finalOffset += opcodetable.SliceHeaderSizeBytes
 			offsetSliceIndexCheck(SliceIndexValid(prgrm, drfsStruct.baseOffset, drfsStruct.finalOffset, drfsStruct.sizeofElement), drfsStruct.fault)
 		}
 	}

@@ -9,9 +9,9 @@ import (
 )
 
 // MinHeapSize is the initial heap of a program with the heap cap
-// MaxHeapSize, see MinHeapSizeOf.
+// HeapSizeMaxBytes, see MinHeapSizeOf.
 func MinHeapSize() valuetypes.Pointer {
-	return MinHeapSizeOf(opcodetable.MaxHeapSize)
+	return MinHeapSizeOf(opcodetable.HeapSizeMaxBytes)
 }
 
 // MinHeapSizeOf is the initial heap of a program with the heap cap heapCap:
@@ -21,11 +21,11 @@ func MinHeapSizeOf(heapCap valuetypes.Pointer) valuetypes.Pointer {
 	return max(min(opcodetable.HeapSizeInit, heapCap), opcodetable.NullHeapAddressOffset)
 }
 
-// HeapCap returns the heap cap of prgrm, Heap.Max, or MaxHeapSize for a
+// HeapCap returns the heap cap of prgrm, Heap.Max, or HeapSizeMaxBytes for a
 // program that has none.
 func HeapCap(prgrm *CXProgram) valuetypes.Pointer {
 	if prgrm.Heap.Max == 0 {
-		return opcodetable.MaxHeapSize
+		return opcodetable.HeapSizeMaxBytes
 	}
 	return prgrm.Heap.Max
 }
@@ -282,7 +282,7 @@ func (prgrm *CXProgram) ProgramHeapFreeRatioMaximumOf() float32 {
 // opcodetable.StackSize for a program that has none.
 func (prgrm *CXProgram) ProgramStackSizeOf() valuetypes.Pointer {
 	if prgrm.Stack.Size == 0 {
-		return opcodetable.StackSize
+		return opcodetable.StackSizeBytes
 	}
 	return prgrm.Stack.Size
 }

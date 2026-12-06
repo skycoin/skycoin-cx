@@ -19,7 +19,7 @@ func (s *state) reflectTableAppend() {
 	s.stateReflectTypes = table.ReflectTableTypes
 	s.stateImage.ImageData = append(s.stateImage.ImageData, table.ReflectTableBytes...)
 	s.stateDataEnd += uint32(len(table.ReflectTableBytes))
-	if used := &s.stateProgram.ProgramLibrariesUsed; !used[opcodetable.LibraryNumberMeta] && !used[opcodetable.LibraryNumberCompiler] {
+	if used := &s.stateProgram.ProgramLibrariesUsed; !used[opcodetable.LibraryCodeMeta] && !used[opcodetable.LibraryCodeCompiler] {
 		s.stateReadOnly = append(s.stateReadOnly, ir.Span{SpanStart: s.stateReflectTable, SpanEnd: s.stateDataEnd})
 	}
 }

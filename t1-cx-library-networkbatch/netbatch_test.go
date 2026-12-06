@@ -32,7 +32,7 @@ func testUpdate(t *testing.T, waitMilliseconds int32) []testEntry {
 		t.Fatalf("ready count %d after an update of %d entries", NetReadyCount(), count)
 	}
 	var entries []testEntry
-	var buffer [NetRingSize]byte
+	var buffer [NetRingSizeBytes]byte
 	for {
 		handle, trigger, messageID, detail := NetReadyNext()
 		if trigger == NetTriggerNone {
@@ -237,8 +237,8 @@ func TestIntegrationNetUDPDropped(t *testing.T) {
 			dropped += int(entry.detail)
 		}
 	}
-	if received != NetRingSize/len(datagram) || dropped == 0 || received+dropped > sent {
-		t.Fatalf("received %d, dropped %d of %d datagrams of %d bytes into a %d byte ring", received, dropped, sent, len(datagram), NetRingSize)
+	if received != NetRingSizeBytes/len(datagram) || dropped == 0 || received+dropped > sent {
+		t.Fatalf("received %d, dropped %d of %d datagrams of %d bytes into a %d byte ring", received, dropped, sent, len(datagram), NetRingSizeBytes)
 	}
 }
 
@@ -346,7 +346,7 @@ func testRecordReplay(t *testing.T, request string, reply string) {
 	path := filepath.Join(t.TempDir(), "echo.netreplay")
 	testRunStart(t, NetModeRecord, path)
 	live := testEchoPayloads(t, request, reply)
-	updates := netState.netUpdateNumber
+	updates := netState.netUpdateCount
 	NetRunStop()
 
 	testRunStart(t, NetModeReplay, path)

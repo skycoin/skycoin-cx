@@ -58,7 +58,7 @@ func NetTCPDial(address []byte) int32 {
 		netLocalPost(netArrival{arrivalSocket: socket, arrivalTrigger: NetTriggerError, arrivalDetail: int32(NetErrorAddress)})
 		return socketIndex
 	}
-	socket.socketAddressLength = copy(socket.socketAddress[:], address)
+	socket.socketAddressSizeBytes = copy(socket.socketAddress[:], address)
 	go netTCPDialRun(socket)
 	return socketIndex
 }
@@ -168,7 +168,7 @@ func netErrorOf(err error) NetError {
 // the connected entry is posted, so it runs when the program can write.
 // VIOLATION STRHOT-347: B, net.Dialer.Dial takes the address as a string, a view of the socket's address bytes, in the dial goroutine, #508.
 func netTCPDialRun(socket *netSocket) {
-	stream, err := netTCPStreamOpen(unsafe.String(&socket.socketAddress[0], socket.socketAddressLength))
+	stream, err := netTCPStreamOpen(unsafe.String(&socket.socketAddress[0], socket.socketAddressSizeBytes))
 	if err != nil {
 		netArrivalSend(socket, netArrival{arrivalSocket: socket, arrivalTrigger: NetTriggerError, arrivalDetail: int32(netErrorOf(err))})
 		return
@@ -236,7 +236,7 @@ func netTCPReadLoop(socket *netSocket) {
 			socket.socketRingUsed += read
 			s.netMutex.Unlock()
 			socket.socketRingWrite = (start + read) % len(socket.socketRing)
-			if !netArrivalSend(socket, netArrival{arrivalSocket: socket, arrivalTrigger: NetTriggerData, arrivalOffset: int32(start), arrivalLength: int32(read)}) {
+			if !netArrivalSend(socket, netArrival{arrivalSocket: socket, arrivalTrigger: NetTriggerData, arrivalOffset: int32(start), arrivalSizeBytes: int32(read)}) {
 				return
 			}
 		}
@@ -285,7 +285,7 @@ func netUDPReadLoop(socket *netSocket) {
 		copy(ring, socket.socketDatagram[copied:read])
 		socket.socketRingUsed += read
 		s.netMutex.Unlock()
-		arrival := netArrival{arrivalSocket: socket, arrivalTrigger: NetTriggerData, arrivalOffset: int32(start), arrivalLength: int32(read), arrivalPeer: netip.AddrPortFrom(peer.Addr().Unmap(), peer.Port())}
+		arrival := netArrival{arrivalSocket: socket, arrivalTrigger: NetTriggerData, arrivalOffset: int32(start), arrivalSizeBytes: int32(read), arrivalPeer: netip.AddrPortFrom(peer.Addr().Unmap(), peer.Port())}
 		select {
 		case s.netArrivals <- arrival:
 			socket.socketRingWrite = (start + read) % len(ring)
@@ -368,10 +368,10 @@ func netWriteLoop(socket *netSocket) {
 
 // netDatagramsWrite sends the datagrams netDatagramQueue framed.
 func netDatagramsWrite(packet *net.UDPConn, frames []byte) error {
-	for len(frames) >= netDatagramHeaderSize {
+	for len(frames) >= netDatagramHeaderSizeBytes {
 		address := netip.AddrPortFrom(netip.AddrFrom16([16]byte(frames[:16])).Unmap(), uint16(frames[16])<<8|uint16(frames[17]))
-		length := int(frames[18])<<8 | int(frames[19])
-		payload := frames[netDatagramHeaderSize : netDatagramHeaderSize+length]
+		payloadSizeBytes := int(frames[18])<<8 | int(frames[19])
+		payload := frames[netDatagramHeaderSizeBytes : netDatagramHeaderSizeBytes+payloadSizeBytes]
 		var err error
 		if address.Port() == 0 {
 			_, err = packet.Write(payload)
@@ -381,7 +381,7 @@ func netDatagramsWrite(packet *net.UDPConn, frames []byte) error {
 		if err != nil {
 			return err
 		}
-		frames = frames[netDatagramHeaderSize+length:]
+		frames = frames[netDatagramHeaderSizeBytes+payloadSizeBytes:]
 	}
 	return nil
 }

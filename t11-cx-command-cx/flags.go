@@ -220,7 +220,7 @@ func command(arg, name string) bool {
 // D119).
 func librariesEnabledParse(list string) (enabled [opcodetable.LibraryCount]bool, operations opcodetable.OpcodeSet, problem string) {
 	for _, library := range opcodetable.LibraryTable {
-		enabled[library.LibraryNumber] = library.LibraryEnabledDefault
+		enabled[library.LibraryCode] = library.LibraryEnabledDefault
 	}
 	for _, name := range strings.Split(list, ",") {
 		name = strings.TrimSpace(name)
@@ -228,7 +228,7 @@ func librariesEnabledParse(list string) (enabled [opcodetable.LibraryCount]bool,
 			continue
 		}
 		if library, found := opcodetable.LibraryByName(syspackages.PackageLibraryName(name)); found {
-			enabled[library.LibraryNumber] = true
+			enabled[library.LibraryCode] = true
 			continue
 		}
 		if code, found := opcodetable.LibraryOperationByName(opcodetable.LibraryOperationEnableName(name)); found {
@@ -266,8 +266,8 @@ func librariesDisabledApply(list string, enabled *[opcodetable.LibraryCount]bool
 			continue
 		}
 		if library, found := opcodetable.LibraryByName(syspackages.PackageLibraryName(name)); found {
-			enabled[library.LibraryNumber] = false
-			operations.OpcodeSetLibraryRemove(library.LibraryNumber)
+			enabled[library.LibraryCode] = false
+			operations.OpcodeSetLibraryRemove(library.LibraryCode)
 			continue
 		}
 		if code, found := opcodetable.LibraryOperationByName(opcodetable.LibraryOperationEnableName(name)); found {

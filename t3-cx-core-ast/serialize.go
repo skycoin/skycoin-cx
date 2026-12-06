@@ -485,7 +485,7 @@ func deserializeProgramFields(prgrm *CXProgram, decoder *serializeDecoder) []ser
 	if decoder.serializeDecoderError != nil {
 		return nil
 	}
-	if stackLength > uint64(opcodetable.CallStackSize) || used > stackLength || used > uint64(decoder.serializeDecoderRemaining()/3) {
+	if stackLength > uint64(opcodetable.CallStackFrameCount) || used > stackLength || used > uint64(decoder.serializeDecoderRemaining()/3) {
 		decoder.serializeDecoderFailWith(serializeFailureCallStack, stackLength, used)
 		return nil
 	}

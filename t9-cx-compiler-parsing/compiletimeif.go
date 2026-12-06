@@ -560,7 +560,7 @@ func (reader *compileTimeIfReader) builtinRead(name string) (compileTimeIfValue,
 			return argument, fmt.Sprintf("cx.LibraryEnabled(%q) names no library", argument.valueText)
 		}
 		prgrm := reader.pass.program
-		enabled := !target.CompileTargetChain && (prgrm.ProgramLibrariesEnabled[library.LibraryNumber] || prgrm.ProgramOperationsEnabled.OpcodeSetLibraryAny(library.LibraryNumber))
+		enabled := !target.CompileTargetChain && (prgrm.ProgramLibrariesEnabled[library.LibraryCode] || prgrm.ProgramOperationsEnabled.OpcodeSetLibraryAny(library.LibraryCode))
 		return compileTimeIfValue{valueKind: compileTimeIfKindBool, valueTruth: enabled}, ""
 	}
 	return compileTimeIfValue{}, "cx." + name + " is not a built-in constant"

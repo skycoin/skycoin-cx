@@ -15,25 +15,25 @@ package opcodetable
 // OpcodeDefinitionTable. Read only.
 var LibraryFunctionDefinitionTable = [...]LibraryFunctionDefinition{
 	// library, number, name, handler, inputs, outputs
-	{LibraryNumberOsproc, 1, "osproc.Run", "fileopcodes.OpOsprocRun", "str i32 i32 str", "i32 i32 str"},
-	{LibraryNumberCxshell, 1, "cxshell.Run", "cxshellopcodes.OpCxshellRun", "str", "i32 str str"},
+	{LibraryCodeOsproc, 1, "osproc.Run", "fileopcodes.OpOsprocRun", "str i32 i32 str", "i32 i32 str"},
+	{LibraryCodeCxshell, 1, "cxshell.Run", "cxshellopcodes.OpCxshellRun", "str", "i32 str str"},
 }
 
 // LibraryFunctionDefinition is one row of LibraryFunctionDefinitionTable.
 type LibraryFunctionDefinition struct {
-	LibraryNumber int
-	Number        int
-	BuiltinName   CXBuiltinName
-	GoFunction    DefinitionGoFunctionText
-	Inputs        DefinitionParameterTypesText
-	Outputs       DefinitionParameterTypesText
+	LibraryCode  int
+	FunctionCode int
+	BuiltinName  CXBuiltinName
+	GoFunction   DefinitionGoFunctionText
+	Inputs       DefinitionParameterTypesText
+	Outputs      DefinitionParameterTypesText
 }
 
 // LibraryFunctionCallDefined reports whether library has a function called
 // through OpLibraryCall, which runs only while the whole library is enabled.
 func LibraryFunctionCallDefined(library int) bool {
 	for _, row := range LibraryFunctionDefinitionTable {
-		if row.LibraryNumber == library {
+		if row.LibraryCode == library {
 			return true
 		}
 	}

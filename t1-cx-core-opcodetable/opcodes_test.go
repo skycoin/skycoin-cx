@@ -16,11 +16,11 @@ func TestFunctionalOpcodeLifecycleTableConsistent(t *testing.T) {
 	byNumber := map[int][]OpcodeLifecycle{}
 	previous := 0
 	for _, row := range OpcodeLifecycleTable {
-		if row.Number <= 0 || row.Number < previous || row.BuiltinName == "" {
+		if row.Code <= 0 || row.Code < previous || row.BuiltinName == "" {
 			t.Errorf("row %+v: numbers must be positive and in order", row)
 		}
-		previous = row.Number
-		byNumber[row.Number] = append(byNumber[row.Number], row)
+		previous = row.Code
+		byNumber[row.Code] = append(byNumber[row.Code], row)
 		if row.VersionAdded != 0 && (!LanguageVersionValid(row.VersionAdded) || row.VersionAdded > LanguageVersionCurrent) {
 			t.Errorf("row %+v: bad version added", row)
 		}
@@ -31,7 +31,7 @@ func TestFunctionalOpcodeLifecycleTableConsistent(t *testing.T) {
 			if other, found := live[row.BuiltinName]; found {
 				t.Errorf("row %+v: name is also live on %d", row, other)
 			}
-			live[row.BuiltinName] = row.Number
+			live[row.BuiltinName] = row.Code
 			continue
 		}
 		if !LanguageVersionValid(row.VersionDeprecated) || row.VersionDeprecated > LanguageVersionCurrent || row.VersionDeprecated < row.VersionAdded {
@@ -60,7 +60,7 @@ func opcodeLifecycleTableCSV() string {
 		for _, rename := range opcodeRenamesOf(row) {
 			former = append(former, fmt.Sprintf("%s@%d", rename.BuiltinNameOld, rename.Version))
 		}
-		fmt.Fprintf(&b, "%d,%s,%d,%d,%d,%s\n", row.Number, row.BuiltinName, row.VersionAdded, row.VersionDeprecated, row.VersionReassignable, strings.Join(former, ";"))
+		fmt.Fprintf(&b, "%d,%s,%d,%d,%d,%s\n", row.Code, row.BuiltinName, row.VersionAdded, row.VersionDeprecated, row.VersionReassignable, strings.Join(former, ";"))
 	}
 	return b.String()
 }
@@ -85,16 +85,16 @@ func TestFunctionalOpcodeLifecycleHistoryMatchesTable(t *testing.T) {
 	var want []string
 	for _, row := range OpcodeLifecycleTable {
 		if row.VersionAdded != 0 {
-			want = append(want, fmt.Sprintf("%010d 0 assigned %d %s", row.VersionAdded, row.Number, OpcodeNameAt(row, row.VersionAdded)))
+			want = append(want, fmt.Sprintf("%010d 0 assigned %d %s", row.VersionAdded, row.Code, OpcodeNameAt(row, row.VersionAdded)))
 		}
 		if row.VersionDeprecated != 0 {
 			name := OpcodeNameAt(row, row.VersionDeprecated)
-			want = append(want, fmt.Sprintf("%010d 1 deprecated %d %s", row.VersionDeprecated, row.Number, name))
-			want = append(want, fmt.Sprintf("%010d 2 reassignable %d %s", row.VersionReassignable, row.Number, name))
+			want = append(want, fmt.Sprintf("%010d 1 deprecated %d %s", row.VersionDeprecated, row.Code, name))
+			want = append(want, fmt.Sprintf("%010d 2 reassignable %d %s", row.VersionReassignable, row.Code, name))
 		}
 	}
 	for _, rename := range OpcodeRenameTable {
-		want = append(want, fmt.Sprintf("%010d 3 renamed %d %s %s", rename.Version, rename.Number, rename.BuiltinNameOld, rename.BuiltinNameNew))
+		want = append(want, fmt.Sprintf("%010d 3 renamed %d %s %s", rename.Version, rename.Code, rename.BuiltinNameOld, rename.BuiltinNameNew))
 	}
 	sort.Strings(want)
 	order := map[string]string{"assigned": "0", "deprecated": "1", "reassignable": "2", "renamed": "3"}
@@ -180,14 +180,14 @@ func TestFunctionalOpcodeRenameTableConsistent(t *testing.T) {
 		}
 	}
 	for _, rename := range OpcodeRenameTable {
-		if row, found := OpcodeLifecycleLiveByNumber(rename.Number); !found || len(opcodeRenamesOf(row)) == 0 {
-			t.Errorf("rename %+v: no row of number %d takes it", rename, rename.Number)
+		if row, found := OpcodeLifecycleLiveByCode(rename.Code); !found || len(opcodeRenamesOf(row)) == 0 {
+			t.Errorf("rename %+v: no row of number %d takes it", rename, rename.Code)
 		}
 	}
 	if rename, found := OpcodeRenamed("str.concat"); !found || rename.BuiltinNameNew != "string.Concatenation" {
 		t.Errorf("OpcodeRenamed(str.concat) = %+v, %v", rename, found)
 	}
-	if row, found := OpcodeLifecycleLiveByNumber(586); !found || OpcodeNameAt(row, 2611200001) != "str.equal_by_value" || OpcodeNameAt(row, LanguageVersionCurrent) != "string.EqualityByByteValue" {
+	if row, found := OpcodeLifecycleLiveByCode(586); !found || OpcodeNameAt(row, 2611200001) != "str.equal_by_value" || OpcodeNameAt(row, LanguageVersionCurrent) != "string.EqualityByByteValue" {
 		t.Errorf("OpcodeNameAt of 586 is wrong")
 	}
 }
@@ -195,7 +195,7 @@ func TestFunctionalOpcodeRenameTableConsistent(t *testing.T) {
 func TestFunctionalParseOpsBoundTheConversions(t *testing.T) {
 	first, _ := OpcodeLifecycleLiveByName("i8.str")
 	last, _ := OpcodeLifecycleLiveByName("f64.f32")
-	if StartParseOps != first.Number-1 || EndParseOps != last.Number+1 {
-		t.Errorf("START_PARSE_OPS %d and END_PARSE_OPS %d do not bound i8.str %d to f64.f32 %d", StartParseOps, EndParseOps, first.Number, last.Number)
+	if StartParseOps != first.Code-1 || EndParseOps != last.Code+1 {
+		t.Errorf("START_PARSE_OPS %d and END_PARSE_OPS %d do not bound i8.str %d to f64.f32 %d", StartParseOps, EndParseOps, first.Code, last.Code)
 	}
 }

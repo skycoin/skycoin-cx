@@ -85,7 +85,7 @@ func buildRun(command *cobra.Command, args []string) int {
 	if !parseProgram(compileOptions, fileNames, sourceCode) {
 		return valuetypes.CXCompilationError
 	}
-	if astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryNumberCxshell] {
+	if astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryCodeCxshell] {
 		return buildFail(buildCxshellRefusal)
 	}
 	if options.buildOptionsTarget == buildTargetImage {
@@ -94,7 +94,7 @@ func buildRun(command *cobra.Command, args []string) int {
 	if options.buildOptionsTarget == buildTargetLlvm {
 		return buildLlvm(options)
 	}
-	if astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryNumberCompiler] {
+	if astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryCodeCompiler] {
 		return buildFail(buildCoreCompilerRefusal)
 	}
 

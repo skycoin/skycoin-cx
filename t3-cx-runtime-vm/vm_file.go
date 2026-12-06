@@ -101,7 +101,7 @@ func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32
 		}
 		written := false
 		if length > 0 {
-			elements := uint32(heapObjectAddress) + uint32(valuetypes.ObjectHeaderSizeBytes) + uint32(opcodetable.SliceHeaderSize)
+			elements := uint32(heapObjectAddress) + uint32(valuetypes.ObjectHeaderSizeBytes) + uint32(opcodetable.SliceHeaderSizeBytes)
 			*command = hostcommand.CommandFileWriteMake(resource, memory[elements:elements+uint32(length)])
 			machine.MachineHostProvider.ProviderCommandRun(command, commandResult)
 			written = commandResult.CommandResultCode == 0

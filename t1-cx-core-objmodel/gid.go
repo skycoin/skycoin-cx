@@ -114,9 +114,9 @@ func GidGetFailureReport(gid int64, typeTag TypeTag, capacity int, live []bool, 
 // STRHOT REPORTER: builds the assert text from the integers, #412.
 //
 //go:noinline
-func GidMngInitFailureReport(typeTag TypeTag, length int, capacity int) {
-	if length != 0 {
-		assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("%sMngInit on a manager holding %d objects", GidTypeTagNameTable[typeTag], length)))
+func GidMngInitFailureReport(typeTag TypeTag, objectCount int, capacity int) {
+	if objectCount != 0 {
+		assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("%sMngInit on a manager holding %d objects", GidTypeTagNameTable[typeTag], objectCount)))
 	}
 	assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("%sMngInit capacity %d outside 0 to %d", GidTypeTagNameTable[typeTag], capacity, GidCapMax)))
 }

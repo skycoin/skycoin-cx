@@ -169,7 +169,7 @@ func main() {
 // runCxirCompile compiles source with the cxir library enabled.
 func runCxirCompile(tb testing.TB, source string) *ast.CXProgram {
 	compileRunProgram(tb, runBenchProgram{name: "cxir", source: source})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryNumberCxir] = true
+	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeCxir] = true
 	core.LibrariesEnabledResolve(astbuild.AST)
 	return astbuild.AST
 }

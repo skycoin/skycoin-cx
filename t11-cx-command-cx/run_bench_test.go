@@ -320,8 +320,8 @@ func TestFunctionalRunVmLibraryCallAllocs(t *testing.T) {
 	initProgram()
 	for _, enabled := range []bool{true, false} {
 		compileRunProgram(t, runBenchProgram{name: "library", source: runLibraryCallSource})
-		astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryNumberFile] = enabled
-		astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryNumberNet] = enabled
+		astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeFile] = enabled
+		astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeNet] = enabled
 		core.LibrariesEnabledResolve(astbuild.AST)
 		if refused := core.OperationRefused(astbuild.AST) != 0; refused == enabled {
 			t.Fatalf("enabled %v: refused %v", enabled, refused)

@@ -20,8 +20,8 @@ type libraryDispatch struct {
 }
 
 var libraryDispatches = []libraryDispatch{
-	{opcodetable.LibraryNumberOsproc, "t5-cx-library-fileopcodes/library_osproc_dispatch_gen.go", "fileopcodes", "LibraryOsprocDispatch", "!nocxos"},
-	{opcodetable.LibraryNumberCxshell, "t5-cx-library-cxshellopcodes/library_cxshell_dispatch_gen.go", "cxshellopcodes", "LibraryCxshellDispatch", ""},
+	{opcodetable.LibraryCodeOsproc, "t5-cx-library-fileopcodes/library_osproc_dispatch_gen.go", "fileopcodes", "LibraryOsprocDispatch", "!nocxos"},
+	{opcodetable.LibraryCodeCxshell, "t5-cx-library-cxshellopcodes/library_cxshell_dispatch_gen.go", "cxshellopcodes", "LibraryCxshellDispatch", ""},
 }
 
 // librariesGenerated is everything opcodegen derives from
@@ -43,18 +43,18 @@ func librariesGenerate() (*librariesGenerated, error) {
 	}
 	previous := [2]int{}
 	for _, row := range opcodetable.LibraryFunctionDefinitionTable {
-		live, found := opcodetable.LibraryFunctionLiveByNumber(row.LibraryNumber, row.Number)
+		live, found := opcodetable.LibraryFunctionLiveByCode(row.LibraryCode, row.FunctionCode)
 		if !found || live.BuiltinName != row.BuiltinName {
-			return nil, fmt.Errorf("library definition %d %d %q is not a live row of LibraryFunctionLifecycleTable", row.LibraryNumber, row.Number, row.BuiltinName)
+			return nil, fmt.Errorf("library definition %d %d %q is not a live row of LibraryFunctionLifecycleTable", row.LibraryCode, row.FunctionCode, row.BuiltinName)
 		}
-		if order := [2]int{row.LibraryNumber, row.Number}; order[0] < previous[0] || (order[0] == previous[0] && order[1] <= previous[1]) {
+		if order := [2]int{row.LibraryCode, row.FunctionCode}; order[0] < previous[0] || (order[0] == previous[0] && order[1] <= previous[1]) {
 			return nil, fmt.Errorf("library definition %q is out of library and number order", row.BuiltinName)
 		} else {
 			previous = order
 		}
 		pkg, function, ok := goFunctionSplit(row.GoFunction)
-		if !ok || pkg != packages[row.LibraryNumber] || function == "" || function[0] < 'A' || function[0] > 'Z' {
-			return nil, fmt.Errorf("library definition %q: handler %q is not an exported function of package %s", row.BuiltinName, row.GoFunction, packages[row.LibraryNumber])
+		if !ok || pkg != packages[row.LibraryCode] || function == "" || function[0] < 'A' || function[0] > 'Z' {
+			return nil, fmt.Errorf("library definition %q: handler %q is not an exported function of package %s", row.BuiltinName, row.GoFunction, packages[row.LibraryCode])
 		}
 		signature := opcodetable.LibraryFunctionSignature{
 			LibraryFunctionSignatureDefined:        true,
@@ -70,18 +70,18 @@ func librariesGenerate() (*librariesGenerated, error) {
 		}
 		signature.LibraryFunctionSignatureInputCount = uint8(inputs)
 		signature.LibraryFunctionSignatureOutputCount = uint8(outputs)
-		if gen.signatures[row.LibraryNumber] == nil {
-			gen.signatures[row.LibraryNumber] = map[int]opcodetable.LibraryFunctionSignature{}
+		if gen.signatures[row.LibraryCode] == nil {
+			gen.signatures[row.LibraryCode] = map[int]opcodetable.LibraryFunctionSignature{}
 		}
-		gen.signatures[row.LibraryNumber][row.Number] = signature
-		gen.size = max(gen.size, row.Number+1)
+		gen.signatures[row.LibraryCode][row.FunctionCode] = signature
+		gen.size = max(gen.size, row.FunctionCode+1)
 	}
 	for _, row := range opcodetable.LibraryFunctionLifecycleTable {
 		if row.VersionDeprecated != 0 {
 			continue
 		}
-		if _, defined := gen.signatures[row.LibraryNumber][row.Number]; !defined {
-			return nil, fmt.Errorf("live library function %d %d %q has no definition row", row.LibraryNumber, row.Number, row.BuiltinName)
+		if _, defined := gen.signatures[row.LibraryCode][row.FunctionCode]; !defined {
+			return nil, fmt.Errorf("live library function %d %d %q has no definition row", row.LibraryCode, row.FunctionCode, row.BuiltinName)
 		}
 	}
 	return gen, nil
@@ -108,17 +108,17 @@ func (gen *librariesGenerated) parametersParse(codes map[valuetypes.CXTypeName]v
 }
 
 var libraryConstants = map[int]goConstantName{
-	opcodetable.LibraryNumberFile:      "LibraryNumberFile",
-	opcodetable.LibraryNumberNet:       "LibraryNumberNet",
-	opcodetable.LibraryNumberOsproc:    "LibraryNumberOsproc",
-	opcodetable.LibraryNumberCipher:    "LibraryNumberCipher",
-	opcodetable.LibraryNumberTerminal:  "LibraryNumberTerminal",
-	opcodetable.LibraryNumberReflect:   "LibraryNumberReflect",
-	opcodetable.LibraryNumberSerialize: "LibraryNumberSerialize",
-	opcodetable.LibraryNumberMeta:      "LibraryNumberMeta",
-	opcodetable.LibraryNumberCxir:      "LibraryNumberCxir",
-	opcodetable.LibraryNumberCompiler:  "LibraryNumberCompiler",
-	opcodetable.LibraryNumberCxshell:   "LibraryNumberCxshell",
+	opcodetable.LibraryCodeFile:      "LibraryCodeFile",
+	opcodetable.LibraryCodeNet:       "LibraryCodeNet",
+	opcodetable.LibraryCodeOsproc:    "LibraryCodeOsproc",
+	opcodetable.LibraryCodeCipher:    "LibraryCodeCipher",
+	opcodetable.LibraryCodeTerminal:  "LibraryCodeTerminal",
+	opcodetable.LibraryCodeReflect:   "LibraryCodeReflect",
+	opcodetable.LibraryCodeSerialize: "LibraryCodeSerialize",
+	opcodetable.LibraryCodeMeta:      "LibraryCodeMeta",
+	opcodetable.LibraryCodeCxir:      "LibraryCodeCxir",
+	opcodetable.LibraryCodeCompiler:  "LibraryCodeCompiler",
+	opcodetable.LibraryCodeCxshell:   "LibraryCodeCxshell",
 }
 
 const librariesHeader goSourceText = "// Code generated by t2-cx-core-opcodegen from LibraryFunctionDefinitionTable. DO NOT EDIT.\n\n"
@@ -169,9 +169,9 @@ func (gen *librariesGenerated) dispatchFiles() map[generatedFilePathText][]byte 
 		fmt.Fprintf(&b, "// %s runs function of the %s library on its\n// operands, the handler of its row of\n// opcodetable.LibraryFunctionDefinitionTable, and reports false for a number\n// without one (decision D96).\n", dispatch.function, libraryName)
 		fmt.Fprintf(&b, "func %s%s {\n\tswitch function {\n", dispatch.function, libraryDispatchParameters)
 		for _, row := range opcodetable.LibraryFunctionDefinitionTable {
-			if row.LibraryNumber == dispatch.library {
+			if row.LibraryCode == dispatch.library {
 				_, goFunction, _ := goFunctionSplit(row.GoFunction)
-				fmt.Fprintf(&b, "\tcase %d:\n\t\t%s(prgrm, inputs, outputs)\n", row.Number, goFunction)
+				fmt.Fprintf(&b, "\tcase %d:\n\t\t%s(prgrm, inputs, outputs)\n", row.FunctionCode, goFunction)
 			}
 		}
 		b.WriteString("\tdefault:\n\t\treturn false\n\t}\n\treturn true\n}\n")

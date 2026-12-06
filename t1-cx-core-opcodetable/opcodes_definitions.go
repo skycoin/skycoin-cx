@@ -880,7 +880,7 @@ type DefinitionOperatorText string
 
 // OpcodeDefinition is one row of OpcodeDefinitionTable.
 type OpcodeDefinition struct {
-	Number      int
+	Code        int
 	BuiltinName CXBuiltinName
 	GoFunction  DefinitionGoFunctionText
 	Inputs      DefinitionParameterTypesText

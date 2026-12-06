@@ -39,7 +39,7 @@ type reflectTableBuilder struct {
 // the type table, reflect, serialize, meta or compiler.
 func ReflectTableUsed(prgrm *CXProgram) bool {
 	used := &prgrm.ProgramLibrariesUsed
-	return used[opcodetable.LibraryNumberReflect] || used[opcodetable.LibraryNumberSerialize] || used[opcodetable.LibraryNumberMeta] || used[opcodetable.LibraryNumberCompiler]
+	return used[opcodetable.LibraryCodeReflect] || used[opcodetable.LibraryCodeSerialize] || used[opcodetable.LibraryCodeMeta] || used[opcodetable.LibraryCodeCompiler]
 }
 
 // ReflectTableBuild builds the type table of prgrm from the values its
@@ -56,7 +56,7 @@ func ReflectTableBuild(prgrm *CXProgram) ReflectTable {
 		composites: map[reflectTableComposite]int32{},
 		functions:  map[*CXFunction]int32{},
 	}
-	rb.builder.BuilderMetaRoom = prgrm.ProgramLibrariesUsed[opcodetable.LibraryNumberMeta] || prgrm.ProgramLibrariesUsed[opcodetable.LibraryNumberCompiler]
+	rb.builder.BuilderMetaRoom = prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeMeta] || prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeCompiler]
 	table := ReflectTable{ReflectTableTypes: map[CXTypeSignatureIndex]int32{}}
 	for index := 0; index < prgrm.CXProgramFunctionSlotCount(); index++ {
 		fn := prgrm.CXProgramFunctionSlotLive(index)

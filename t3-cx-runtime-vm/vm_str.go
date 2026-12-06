@@ -79,7 +79,7 @@ func (machine *Machine) sliceOfStr(a uint32, c uint32) Stop {
 		return machine.slowStop(StopHeapExhausted)
 	}
 	const header = uint32(valuetypes.ObjectHeaderSizeBytes)
-	size := valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSize + count
+	size := valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSizeBytes + count
 	heapObjectAddress, allocated := machine.heapAllocate(size, 0)
 	if !allocated {
 		return machine.slowStop(StopHeapExhausted)
@@ -87,7 +87,7 @@ func (machine *Machine) sliceOfStr(a uint32, c uint32) Stop {
 	valuetypes.ObjectSizeWrite(mem, valuetypes.Pointer(heapObjectAddress), size)
 	wPointer(mem, heapObjectAddress+header, uint32(count))
 	wPointer(mem, heapObjectAddress+header+machinePointerSize, uint32(count))
-	copy(mem[heapObjectAddress+header+uint32(opcodetable.SliceHeaderSize):], str)
+	copy(mem[heapObjectAddress+header+uint32(opcodetable.SliceHeaderSizeBytes):], str)
 	wPointer(mem, c, heapObjectAddress)
 	return stopSlow
 }

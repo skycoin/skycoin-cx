@@ -89,7 +89,7 @@ func constantValueRefusal(prgrm *ast.CXProgram, constantExpressions []ast.CXExpr
 			}
 			builtinName := opcodetable.CXBuiltinName(prgrm.CXProgramNameText(operator.NameGid))
 			if code := operator.Opcode; code > 0 {
-				if row, found := opcodetable.OpcodeLifecycleLiveByNumber(code); found {
+				if row, found := opcodetable.OpcodeLifecycleLiveByCode(code); found {
 					builtinName = row.BuiltinName
 				}
 			}

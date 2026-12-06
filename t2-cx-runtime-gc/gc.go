@@ -369,7 +369,7 @@ func (collection *gcCollection) gcVisit(pointer valuetypes.Pointer, t *Type) {
 		return
 	}
 	heapObjectAddress, _ := collection.gcObjectContaining(pointer)
-	elements := pointer + valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSize
+	elements := pointer + valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSizeBytes
 	end := heapObjectAddress + valuetypes.ObjectSizeRead(collection.memory, heapObjectAddress)
 	if elements > end || t.TypeElementSize == 0 {
 		return

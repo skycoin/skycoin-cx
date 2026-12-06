@@ -203,16 +203,16 @@ var opcodeGroupLinked = [OpcodeGroupCount]bool{
 // opcodeGroupLibrary is the system library of each group whose opcodes are
 // the functions of a library, 0 for the other groups.
 var opcodeGroupLibrary = [OpcodeGroupCount]int{
-	OpcodeGroupCipher:    LibraryNumberCipher,
-	OpcodeGroupNet:       LibraryNumberNet,
-	OpcodeGroupFile:      LibraryNumberFile,
-	OpcodeGroupTerminal:  LibraryNumberTerminal,
-	OpcodeGroupReflect:   LibraryNumberReflect,
-	OpcodeGroupSerialize: LibraryNumberSerialize,
-	OpcodeGroupMeta:      LibraryNumberMeta,
-	OpcodeGroupCxir:      LibraryNumberCxir,
-	OpcodeGroupCompiler:  LibraryNumberCompiler,
-	OpcodeGroupOsproc:    LibraryNumberOsproc,
+	OpcodeGroupCipher:    LibraryCodeCipher,
+	OpcodeGroupNet:       LibraryCodeNet,
+	OpcodeGroupFile:      LibraryCodeFile,
+	OpcodeGroupTerminal:  LibraryCodeTerminal,
+	OpcodeGroupReflect:   LibraryCodeReflect,
+	OpcodeGroupSerialize: LibraryCodeSerialize,
+	OpcodeGroupMeta:      LibraryCodeMeta,
+	OpcodeGroupCxir:      LibraryCodeCxir,
+	OpcodeGroupCompiler:  LibraryCodeCompiler,
+	OpcodeGroupOsproc:    LibraryCodeOsproc,
 }
 
 // OpcodeLibraryOf returns the system library whose function opcode code is,
@@ -225,8 +225,8 @@ func OpcodeLibraryOf(code int) int {
 // LibraryOpcodeGroup returns the opcode group that holds the functions of
 // library, OpcodeGroupNone for a library called through OpLibraryCall.
 func LibraryOpcodeGroup(library int) OpcodeGroup {
-	for group, number := range opcodeGroupLibrary {
-		if number == library && number != 0 {
+	for group, libraryCode := range opcodeGroupLibrary {
+		if libraryCode == library && libraryCode != 0 {
 			return OpcodeGroup(group)
 		}
 	}

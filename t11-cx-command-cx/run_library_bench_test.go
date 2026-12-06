@@ -36,7 +36,7 @@ func main() {
 // libraries enabled.
 func runLibraryCallLoopCompile(tb testing.TB) {
 	compileRunProgram(tb, runBenchProgram{name: "library-loop", source: runLibraryCallLoopSource})
-	for _, library := range []int{opcodetable.LibraryNumberFile, opcodetable.LibraryNumberNet, opcodetable.LibraryNumberCipher} {
+	for _, library := range []int{opcodetable.LibraryCodeFile, opcodetable.LibraryCodeNet, opcodetable.LibraryCodeCipher} {
 		astbuild.AST.ProgramLibrariesEnabled[library] = true
 	}
 	core.LibrariesEnabledResolve(astbuild.AST)

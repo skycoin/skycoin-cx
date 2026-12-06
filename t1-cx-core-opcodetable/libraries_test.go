@@ -11,7 +11,7 @@ import (
 func TestFunctionalLibraryTablesConsistent(t *testing.T) {
 	names := map[syspackages.PackageLibraryName]bool{}
 	for i, library := range LibraryTable {
-		if library.LibraryNumber != i+1 || library.LibraryNumber >= LibraryCount || library.LibraryName == "" || names[library.LibraryName] {
+		if library.LibraryCode != i+1 || library.LibraryCode >= LibraryCount || library.LibraryName == "" || names[library.LibraryName] {
 			t.Errorf("library %+v: numbers must start at 1 and be dense below LibraryCount, names unique", library)
 		}
 		names[library.LibraryName] = true
@@ -26,16 +26,16 @@ func TestFunctionalLibraryTablesConsistent(t *testing.T) {
 	live := map[CXBuiltinName]bool{}
 	previousLibrary, previousNumber := 0, 0
 	for _, row := range LibraryFunctionLifecycleTable {
-		if row.LibraryNumber != previousLibrary {
-			if row.LibraryNumber < previousLibrary {
+		if row.LibraryCode != previousLibrary {
+			if row.LibraryCode < previousLibrary {
 				t.Errorf("row %+v: libraries out of order", row)
 			}
-			previousLibrary, previousNumber = row.LibraryNumber, 0
+			previousLibrary, previousNumber = row.LibraryCode, 0
 		}
-		if LibraryNameOf(row.LibraryNumber) == "" || row.Number <= 0 || row.Number < previousNumber || row.BuiltinName == "" {
+		if LibraryNameOf(row.LibraryCode) == "" || row.FunctionCode <= 0 || row.FunctionCode < previousNumber || row.BuiltinName == "" {
 			t.Errorf("row %+v: unknown library, or numbers not positive and in order", row)
 		}
-		previousNumber = row.Number
+		previousNumber = row.FunctionCode
 		if !LanguageVersionValid(row.VersionAdded) || row.VersionAdded > LanguageVersionCurrent {
 			t.Errorf("row %+v: bad version added", row)
 		}
@@ -45,7 +45,7 @@ func TestFunctionalLibraryTablesConsistent(t *testing.T) {
 			}
 			live[row.BuiltinName] = true
 			if opcode, found := OpcodeLifecycleLiveByName(row.BuiltinName); found {
-				t.Errorf("row %+v: name is also the live opcode %d", row, opcode.Number)
+				t.Errorf("row %+v: name is also the live opcode %d", row, opcode.Code)
 			}
 			continue
 		}

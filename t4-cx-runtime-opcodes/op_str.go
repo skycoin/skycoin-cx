@@ -168,7 +168,7 @@ func OpStrBytesOfString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 		return
 	}
 	if count > ast.SliceElementLimit(prgrm, 1) {
-		ast.HeapOutOfMemory(prgrm, uint64(valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSize)+uint64(count))
+		ast.HeapOutOfMemory(prgrm, uint64(valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSizeBytes)+uint64(count))
 		return
 	}
 	slice := ast.SliceResizeEx(prgrm, 0, count, 1)

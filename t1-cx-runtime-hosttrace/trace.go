@@ -94,10 +94,10 @@ func (provider *TraceProvider) ProviderCommandRun(command *hostcommand.Command, 
 	}
 	start := time.Now()
 	provider.traceProviderInner.ProviderCommandRun(command, commandResult)
-	duration := time.Since(start)
+	elapsedNanoseconds := time.Since(start).Nanoseconds()
 
 	entry := &provider.traceProviderEntry
-	*entry = TraceEntry{TraceEntryStartNano: start.UnixNano(), TraceEntryDurationNano: int64(duration), TraceEntryCommand: command, TraceEntryResult: commandResult}
+	*entry = TraceEntry{TraceEntryStartNano: start.UnixNano(), TraceEntryDurationNano: elapsedNanoseconds, TraceEntryCommand: command, TraceEntryResult: commandResult}
 	switch command.CommandKind {
 	case hostcommand.CommandKindFileOpen:
 		entry.TraceEntryPath = command.CommandBytes

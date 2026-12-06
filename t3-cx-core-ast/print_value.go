@@ -78,9 +78,9 @@ func appendValueAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, typ va
 			return append(dst, printValueInvalid...)
 		}
 		sliceOffset := valuetypes.PtrRead(prgrm.Memory, addr)
-		addr = sliceOffset + valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSize
+		addr = sliceOffset + valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSizeBytes
 		if sliceOffset != 0 {
-			if !printMemoryFits(prgrm.Memory, sliceOffset, valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSize) {
+			if !printMemoryFits(prgrm.Memory, sliceOffset, valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSizeBytes) {
 				return append(dst, printValueInvalid...)
 			}
 			n = SliceLenGet(prgrm, sliceOffset)

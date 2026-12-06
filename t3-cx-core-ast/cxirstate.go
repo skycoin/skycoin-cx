@@ -92,7 +92,7 @@ func (state *CxIrState) CxIrStateInit() {
 	state.CXTypeSignatureMng.CXTypeSignatureMngInit(8192, true)
 	state.CXTypeSignatureArrayMng.CXTypeSignatureArrayMngInit(1024, true)
 	state.CXTypeSignatureStructMng.CXTypeSignatureStructMngInit(256, true)
-	state.CXCallMng.CXCallMngInit(int(opcodetable.CallStackSize), false)
+	state.CXCallMng.CXCallMngInit(int(opcodetable.CallStackFrameCount), false)
 }
 
 // CxIrStateTeardown1 releases the program. Releasing every object the

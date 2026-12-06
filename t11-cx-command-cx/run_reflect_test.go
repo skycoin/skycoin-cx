@@ -52,7 +52,7 @@ func main() {
 // enabled.
 func runReflectCompile(tb testing.TB) *ast.CXProgram {
 	compileRunProgram(tb, runBenchProgram{name: "reflect", source: runReflectSource})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryNumberReflect] = true
+	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeReflect] = true
 	core.LibrariesEnabledResolve(astbuild.AST)
 	return astbuild.AST
 }

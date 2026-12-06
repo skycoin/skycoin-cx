@@ -9,6 +9,7 @@ import (
 	"sync"
 	"syscall"
 	"syscall/js"
+	"time"
 )
 
 // On js/wasm Go's own network is a loopback inside one wasm instance. A page
@@ -101,7 +102,7 @@ func netTCPStreamOpen(address string) (net.Conn, error) {
 	page := netVnetPage()
 	port, loopback := netVnetPortLoopback(address)
 	if !page.Truthy() || !loopback || port == 0 {
-		dialer := net.Dialer{Timeout: netDialTimeout}
+		dialer := net.Dialer{Timeout: netDialTimeoutSeconds * time.Second}
 		return dialer.Dial("tcp", address)
 	}
 	connection := page.Call("dial", port, netVnetOwner).Int()

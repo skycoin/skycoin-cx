@@ -41,7 +41,7 @@ func ProgramNew() *ast.CXProgram {
 // enables none, as cx without --enable.
 func LibrariesDefault() (enabled [opcodetable.LibraryCount]bool) {
 	for _, library := range opcodetable.LibraryTable {
-		enabled[library.LibraryNumber] = library.LibraryEnabledDefault
+		enabled[library.LibraryCode] = library.LibraryEnabledDefault
 	}
 	return enabled
 }

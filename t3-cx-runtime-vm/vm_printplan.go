@@ -141,7 +141,7 @@ func (machine *Machine) printPlanNode(sink *printPlanSink, plan []byte, at uint3
 			return
 		}
 		heapObjectAddress := rPointer(mem, uint32(address))
-		const headers = uint64(valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSize)
+		const headers = uint64(valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSizeBytes)
 		count := uint64(0)
 		if heapObjectAddress != 0 {
 			if !machine.printPlanFits(heapObjectAddress, headers) {

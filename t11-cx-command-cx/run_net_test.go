@@ -131,7 +131,7 @@ func TestFunctionalRunNetAllocs(t *testing.T) {
 	var compiled []*ast.CXProgram
 	for i := 0; i <= runs; i++ {
 		compileRunProgram(t, runBenchProgram{name: "net", source: runNetSource})
-		astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryNumberNet] = true
+		astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeNet] = true
 		core.LibrariesEnabledResolve(astbuild.AST)
 		interpreter.RunPrepare(astbuild.AST)
 		compiled = append(compiled, astbuild.AST)
@@ -157,7 +157,7 @@ func TestFunctionalRunVmNetAllocs(t *testing.T) {
 	initProgram()
 	peers := runNetPeers(t, 4)
 	compileRunProgram(t, runBenchProgram{name: "net", source: runNetSource})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryNumberNet] = true
+	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeNet] = true
 	core.LibrariesEnabledResolve(astbuild.AST)
 	image, _, outside := core.ExecutorLower(astbuild.AST)
 	if outside != "" {

@@ -424,44 +424,10 @@ t9-cx-tools-tokenfuzzer/main.go|local_variable|randomString|result
 # of skycoin-cx#756 rename the lowest tier first.
 
 # t1
-t1-cx-core-objmodel/gid.go|parameter|GidMngInitFailureReport|length
-t1-cx-core-opcodetable/constants.go|constant||CallStackSize
-t1-cx-core-opcodetable/constants.go|constant||SliceHeaderSize
-t1-cx-core-opcodetable/constants.go|global_variable||MaxHeapSize
-t1-cx-core-opcodetable/constants.go|global_variable||StackSize
-t1-cx-core-opcodetable/libraries_definitions.go|field|LibraryFunctionDefinition|LibraryNumber
-t1-cx-core-opcodetable/libraries_definitions.go|field|LibraryFunctionDefinition|Number
-t1-cx-core-opcodetable/libraries.go|field|LibraryFunctionLifecycle|LibraryNumber
-t1-cx-core-opcodetable/libraries.go|field|LibraryFunctionLifecycle|Number
-t1-cx-core-opcodetable/libraries.go|field|Library|LibraryNumber
-t1-cx-core-opcodetable/libraries.go|parameter|LibraryFunctionLiveByNumber|number
-t1-cx-core-opcodetable/libraries.go|parameter|LibraryFunctionLiveNameBytes|number
-t1-cx-core-opcodetable/libraries.go|parameter|LibraryLinkedEveryCoreOf|number
-t1-cx-core-opcodetable/libraries.go|parameter|LibraryNameOf|number
-t1-cx-core-opcodetable/opcodes_definitions.go|field|OpcodeDefinition|Number
+# OpcodeFileReadStr and OpcodeFileWriteStr spell the CX functions os.ReadStr
+# and os.WriteStr that they number, as the other opcode constants do.
 t1-cx-core-opcodetable/opcodes.go|constant||OpcodeFileReadStr
 t1-cx-core-opcodetable/opcodes.go|constant||OpcodeFileWriteStr
-t1-cx-core-opcodetable/opcodes.go|field|OpcodeLifecycle|Number
-t1-cx-core-opcodetable/opcodes.go|field|OpcodeRename|Number
-t1-cx-core-opcodetable/opcodes.go|parameter|OpcodeLifecycleLiveByNumber|number
-t1-cx-core-opcodetable/opcodes_signatures.go|loop_variable|LibraryOpcodeGroup|number
-t1-cx-library-networkbatch/netbatch.go|constant||netDatagramHeaderSize
-t1-cx-library-networkbatch/netbatch.go|constant||netDialTimeout
-t1-cx-library-networkbatch/netbatch.go|constant||NetRingSize
-t1-cx-library-networkbatch/netbatch.go|constant||NetSendSize
-t1-cx-library-networkbatch/netbatch.go|field|netArrival|arrivalLength
-t1-cx-library-networkbatch/netbatch.go|field|NetEntry|entryLength
-t1-cx-library-networkbatch/netbatch.go|field|netSocket|socketAddressLength
-t1-cx-library-networkbatch/netbatch.go|field|netSocket|socketSendLength
-t1-cx-library-networkbatch/netbatch.go|field|NetState|netUpdateNumber
-t1-cx-library-networkbatch/replay.go|local_variable|netReplay.replayLoad|number
-t1-cx-library-networkbatch/replay.go|parameter|netRecordWriter.recordUpdate|number
-t1-cx-library-networkbatch/socket.go|local_variable|netDatagramsWrite|length
-t1-cx-runtime-hosttrace/trace.go|local_variable|TraceProvider.ProviderCommandRun|duration
-t1-cx-tools-packageloader/file.go|field|File|Length
-t1-cx-tools-packageloader/file.go|local_variable|File.UnmarshalBinary|length
-t1-cx-tools-packageloader/read.go|loop_variable|StoredPackage.Imports|importString
-t1-cx-tools-programtest/main.go|loop_variable|runTestCases|length
 
 # t2
 t2-cx-core-opcodegen/dispatch.go|loop_variable|generated.dispatchFiles|number
