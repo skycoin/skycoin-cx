@@ -151,11 +151,11 @@ func StructLiteralAssignment(prgrm *ast.CXProgram, toExprs []ast.CXExpression, f
 		// otherwise we'd be trying to assign the fields to a nil value.
 		outField := lastFromExpressionOutputArg
 		auxName := temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
-		_, aux := ast.ArgumentMake(prgrm, auxName, lastFromCXLine.FileName, lastFromCXLine.LineNumber)
+		_, aux := ast.ArgumentMake(prgrm, auxName, lastFromCXLine.FileName, lastFromCXLine.LineSourceIndex)
 		aux.TypeSet(outField.Type)
 		aux.DeclarationSpecifiers = append(aux.DeclarationSpecifiers, opcodetable.DeclarationPointer)
 		aux.StructType = outField.StructType
-		aux.Size = outField.Size
+		aux.SizeBytes = outField.SizeBytes
 		aux.PreviouslyDeclared = true
 		aux.Package = lastFromExpression.Package
 
@@ -163,7 +163,7 @@ func StructLiteralAssignment(prgrm *ast.CXProgram, toExprs []ast.CXExpression, f
 
 		// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 		// Now a constructor call, site S0524.
-		declExprCXLine := ast.CXLineExpressionMake(prgrm, lastFromCXLine.FileName, lastFromCXLine.LineNumber, lastFromCXLine.LineStr)
+		declExprCXLine := ast.CXLineExpressionMake(prgrm, lastFromCXLine.FileName, lastFromCXLine.LineSourceIndex, lastFromCXLine.LineSourceTextGid)
 		// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 		// Now a constructor call, site S0525.
 		declExpr := ast.AtomicOperatorExpressionMake(prgrm, nil)
@@ -172,13 +172,13 @@ func StructLiteralAssignment(prgrm *ast.CXProgram, toExprs []ast.CXExpression, f
 		prgrm.CXAtomicOps[declExpressionIdx].Package = lastFromExpression.Package
 		prgrm.CXAtomicOps[declExpressionIdx].OutputAdd(prgrm, auxTypeSigIdx)
 
-		_, out := ast.ArgumentMake(prgrm, toExpressionOutputTypeSig.NameGid, lastFromCXLine.FileName, lastFromCXLine.LineNumber)
+		_, out := ast.ArgumentMake(prgrm, toExpressionOutputTypeSig.NameGid, lastFromCXLine.FileName, lastFromCXLine.LineSourceIndex)
 		out.Package = lastFromExpression.Package
 		outTypeSigIdx := ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, out)
 
 		// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 		// Now a constructor call, site S0528.
-		assignExprCXLine := ast.CXLineExpressionMake(prgrm, lastFromCXLine.FileName, lastFromCXLine.LineNumber, lastFromCXLine.LineStr)
+		assignExprCXLine := ast.CXLineExpressionMake(prgrm, lastFromCXLine.FileName, lastFromCXLine.LineSourceIndex, lastFromCXLine.LineSourceTextGid)
 		// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 		// Now a constructor call, site S0529.
 		assignExpr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpIdentity))
@@ -443,11 +443,11 @@ func shortDeclarationAssignment(prgrm *ast.CXProgram, pkg *ast.CXPackage, toExpr
 			sym.TypeSet(fromExpressionOutputArg.Type)
 			if len(fromExpressionOutputArg.Fields) > 0 {
 				// x := f().y, which ShortDeclarationComplete types from the field.
-				sym.Type, sym.Size = valuetypes.IDENTIFIER, valuetypes.IDENTIFIER.Size()
+				sym.Type, sym.SizeBytes = valuetypes.IDENTIFIER, valuetypes.IDENTIFIER.Size()
 			} else if fromExpressionOutputArg.Type == valuetypes.STRUCT && fromExpressionOutputArg.StructType != nil {
 				// A struct literal value.
 				shortDeclarationStructTypeSet(sym, valuetypes.STRUCT, fromExpressionOutputArg.StructType)
-				sym.Size = fromExpressionOutputArg.Size
+				sym.SizeBytes = fromExpressionOutputArg.SizeBytes
 				if fromExpressionOutputArg.PassBy == opcodetable.PassByReference {
 					// &T{...}
 					shortDeclarationPointerSet(sym)
@@ -460,7 +460,7 @@ func shortDeclarationAssignment(prgrm *ast.CXProgram, pkg *ast.CXPackage, toExpr
 		} else if t, ok := shortDeclarationPointerType(prgrm, fromExpressionOutputTypeSig); ok && fromExpressionOutputTypeSig.PassBy == opcodetable.PassByReference {
 			// x := &p of a pointer p is a pointer to a pointer.
 			_, sym = ast.ArgumentMake(prgrm, toExpressionOutputTypeSig.NameGid, CurrentFile, LineNo)
-			sym.Type, sym.PointerTargetType, sym.Size, sym.StructType = t.typeCode, t.pointerTargetType, t.size, t.structType
+			sym.Type, sym.PointerTargetType, sym.SizeBytes, sym.StructType = t.typeCode, t.pointerTargetType, t.size, t.structType
 			sym.DeclarationSpecifiers, sym.Lengths = t.specs, t.lengths
 			sym.Package = ast.CXPackageIndex(pkg.Index)
 			sym.PreviouslyDeclared = true
@@ -497,7 +497,7 @@ func shortDeclarationAssignment(prgrm *ast.CXProgram, pkg *ast.CXPackage, toExpr
 			if outType == valuetypes.UNDEFINED && shortDeclarationOperatorChained(prgrm, fromExprs) {
 				// x := a + b + c, which ShortDeclarationComplete types from the
 				// operand a + b once that has its type.
-				sym.Type, sym.Size = valuetypes.IDENTIFIER, valuetypes.IDENTIFIER.Size()
+				sym.Type, sym.SizeBytes = valuetypes.IDENTIFIER, valuetypes.IDENTIFIER.Size()
 			}
 
 			if fromExprs[lastFromExpressionIdx].TypeArrayLiteral() {
@@ -515,7 +515,7 @@ func shortDeclarationAssignment(prgrm *ast.CXProgram, pkg *ast.CXPackage, toExpr
 				}
 
 				fromCXAtomicOpInputs := fromExpressionInputArg
-				sym.Size = fromCXAtomicOpInputs.Size
+				sym.SizeBytes = fromCXAtomicOpInputs.SizeBytes
 				sym.Lengths = fromCXAtomicOpInputs.Lengths
 			}
 			resultTyped := shortDeclarationResultTyped(fromExprs[lastFromExpressionIdx], fromExpressionOperator, outTypeArg) || fromExprs[lastFromExpressionIdx].TypeArrayLiteral() && literalTypeCompound(outTypeArg)
@@ -540,7 +540,7 @@ func shortDeclarationAssignment(prgrm *ast.CXProgram, pkg *ast.CXPackage, toExpr
 			}
 			if !resultTyped && outType == valuetypes.STRUCT && outTypeArg.StructType != nil {
 				sym.StructType = outTypeArg.StructType
-				sym.Size = outTypeArg.StructType.StructSizeGet(prgrm)
+				sym.SizeBytes = outTypeArg.StructType.StructSizeGet(prgrm)
 			}
 
 			sym.Package = ast.CXPackageIndex(pkg.Index)
@@ -582,7 +582,7 @@ func shortDeclarationAssignment(prgrm *ast.CXProgram, pkg *ast.CXPackage, toExpr
 	if sym != nil {
 		symType = sym.Type
 		symPointerTargetType = sym.PointerTargetType
-		symSize = sym.Size
+		symSize = sym.SizeBytes
 		prgrm.CXArgUnlessNamedRelease(sym, typeSigIdx)
 	}
 
@@ -621,7 +621,7 @@ func shortDeclarationAssignment(prgrm *ast.CXProgram, pkg *ast.CXPackage, toExpr
 		prgrm.CXArgGet(ast.CXArgumentIndex(toExprAtomicOpOutputIdx)).PointerTargetType = symPointerTargetType
 		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 		// Now an arena getter, site S1644.
-		prgrm.CXArgGet(ast.CXArgumentIndex(toExprAtomicOpOutputIdx)).Size = symSize
+		prgrm.CXArgGet(ast.CXArgumentIndex(toExprAtomicOpOutputIdx)).SizeBytes = symSize
 	}
 
 	// OBJMODEL: state.CXExpressionMng (manager storage) or []CXExpressionGid, phase 4 #346.
@@ -667,7 +667,7 @@ func assignmentResolve(prgrm *ast.CXProgram, toExprs []ast.CXExpression, fromExp
 
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S1645.
-			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Size = fromExpressionOutputArg.Size
+			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).SizeBytes = fromExpressionOutputArg.SizeBytes
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S1646.
 			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = fromExpressionOutputArg.Type
@@ -683,14 +683,14 @@ func assignmentResolve(prgrm *ast.CXProgram, toExprs []ast.CXExpression, fromExp
 		} else if fromExpressionOutputTypeSig.Type == ast.TypeAtomic {
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S1650.
-			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Size = valuetypes.Code(fromExpressionOutputTypeSig.Meta).Size()
+			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).SizeBytes = valuetypes.Code(fromExpressionOutputTypeSig.Meta).Size()
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S1651.
 			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.Code(fromExpressionOutputTypeSig.Meta)
 		} else if fromExpressionOutputTypeSig.Type == ast.TypePointerAtomic {
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S1652.
-			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Size = valuetypes.Code(fromExpressionOutputTypeSig.Meta).Size()
+			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).SizeBytes = valuetypes.Code(fromExpressionOutputTypeSig.Meta).Size()
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S1653.
 			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.POINTER
@@ -700,7 +700,7 @@ func assignmentResolve(prgrm *ast.CXProgram, toExprs []ast.CXExpression, fromExp
 		} else if fromExpressionOutputTypeSig.Type == ast.TypeSliceAtomic {
 			// f()[i] on a slice result reads an element.
 			eltType := valuetypes.Code(prgrm.CXTypeSignatureArrayFromArrayGet(fromExpressionOutputTypeSig.Meta).Meta)
-			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Size = eltType.Size()
+			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).SizeBytes = eltType.Size()
 			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = eltType
 		} else {
 			CompileErrorStatementAdd(prgrm, "type is not known")
@@ -737,7 +737,7 @@ func assignmentResolve(prgrm *ast.CXProgram, toExprs []ast.CXExpression, fromExp
 						// it's a short variable declaration
 						// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 						// Now an arena getter, site S1655.
-						prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Size = fromCXAtomicOpOperatorOutput.Size
+						prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).SizeBytes = fromCXAtomicOpOperatorOutput.SizeBytes
 						// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 						// Now an arena getter, site S1656.
 						prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = fromCXAtomicOpOperatorOutput.Type
@@ -757,7 +757,7 @@ func assignmentResolve(prgrm *ast.CXProgram, toExprs []ast.CXExpression, fromExp
 					// only assigning as if the operator had only one output defined
 					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 					// Now an arena getter, site S1660.
-					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Size = fromCXAtomicOpOperatorOutput.Size
+					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).SizeBytes = fromCXAtomicOpOperatorOutput.SizeBytes
 					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 					// Now an arena getter, site S1661.
 					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = fromCXAtomicOpOperatorOutput.Type
@@ -1220,7 +1220,7 @@ func assignmentPointerStructTarget(prgrm *ast.CXProgram, target *ast.CXArgument,
 	target.Type = valuetypes.POINTER
 	target.PointerTargetType = valuetypes.STRUCT
 	target.StructType = prgrm.CXTypeSignatureStructFromArrayGet(sig.Meta).StructType
-	target.Size = valuetypes.PointerSizeBytes
+	target.SizeBytes = valuetypes.PointerSizeBytes
 }
 
 // expressionsCount returns the number of expressions in exprs that are not
@@ -1276,7 +1276,7 @@ func shortDeclarationResultTyped(from ast.CXExpression, operator *ast.CXFunction
 
 // argumentTypeCopy gives dst the type of src, with its own slices.
 func argumentTypeCopy(dst, src *ast.CXArgument) {
-	dst.Type, dst.PointerTargetType, dst.Size = src.Type, src.PointerTargetType, src.Size
+	dst.Type, dst.PointerTargetType, dst.SizeBytes = src.Type, src.PointerTargetType, src.SizeBytes
 	dst.Lengths = append([]valuetypes.Pointer(nil), src.Lengths...)
 	dst.DeclarationSpecifiers = append([]int(nil), src.DeclarationSpecifiers...)
 	dst.StructType, dst.PassBy = src.StructType, src.PassBy

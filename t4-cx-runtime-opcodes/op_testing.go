@@ -84,7 +84,7 @@ func assertFailurePrint(prgrm *ast.CXProgram, testDescription []byte) {
 	cxLine, _ := prgrm.PreviousCXLineGet(prgrm.CxIrState.CXFunctionMng.CXFunctionGet(call.Function).Expressions, call.ExpressionIndex)
 	line := append(formatBuffer(prgrm), prgrm.CXProgramSourceFileBytes(cxLine.FileName)...)
 	line = append(line, ": "...)
-	line = strconv.AppendInt(line, int64(cxLine.LineNumber), 10)
+	line = strconv.AppendInt(line, int64(cxLine.LineSourceIndex), 10)
 	line = append(line, ": result was not equal to the expected value"...)
 	if len(testDescription) != 0 {
 		line = append(line, "; "...)

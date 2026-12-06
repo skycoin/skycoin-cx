@@ -47,7 +47,7 @@ func runCallbackPrepare(t testing.TB) (*ast.CXProgram, *ast.CXFunction, [][]byte
 	mainFn := runCallbackFunction(t, prgrm, "main")
 	prgrm.CallStack[0] = interpreter.CallMake(prgrm, prgrm.CXProgramFunctionGid(mainFn))
 	prgrm.CallStackTop = 0
-	prgrm.Stack.Pointer = mainFn.Size
+	prgrm.Stack.Pointer = mainFn.FrameSizeBytes
 	inputs := [][]byte{make([]byte, 4), make([]byte, 4)}
 	binary.LittleEndian.PutUint32(inputs[0], 3)
 	binary.LittleEndian.PutUint32(inputs[1], 1)

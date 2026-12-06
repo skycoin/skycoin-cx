@@ -167,8 +167,8 @@ func buildStrFunctions(prgrm *CXProgram, pkg *CXPackage, tree *strings.Builder) 
 				cxLine, _ := prgrm.CXLineGet(expr.Index)
 				fmt.Fprintf(tree, "\t\t\t%d.- Line: %v: %s\n",
 					k,
-					cxLine.LineNumber,
-					bytes.TrimSpace(prgrm.CXProgramNameBytes(cxLine.LineStr)))
+					cxLine.LineSourceIndex,
+					bytes.TrimSpace(prgrm.CXProgramNameBytes(cxLine.LineSourceTextGid)))
 			} else if callee != nil {
 				var assignOp SyntaxTreeText
 				if outs.Len() > 0 {
@@ -328,7 +328,7 @@ func getFormattedDerefs(prgrm *CXProgram, arg *CXArgument, includePkg bool, pkg 
 		// Checking if the value is in data segment.
 		// If this is the case, we can safely display it.
 		var indexAccess CXArgumentAccessText
-		if idx.Offset > prgrm.Stack.Size {
+		if idx.Offset > prgrm.Stack.SizeBytes {
 			// Then it's a literal.
 			idxI32 := valuetypes.PtrRead(prgrm.Memory, idx.Offset)
 			indexAccess = CXArgumentAccessText(fmt.Sprintf("%d", idxI32))
@@ -411,8 +411,8 @@ func FormattedTypeGet(prgrm *CXProgram, typeSig *CXTypeSignature) valuetypes.CXT
 		// Now an arena getter, site S0502.
 		arraySignature := prgrm.CXTypeSignatureArrayFromArrayGet(typeSig.Meta)
 
-		arrLen := len(arraySignature.Lengths) - len(arraySignature.Indexes)
-		if arrLen != 0 {
+		dimensionCount := len(arraySignature.Lengths) - len(arraySignature.Indexes)
+		if dimensionCount != 0 {
 			dims := arraySignature.Lengths[len(arraySignature.Indexes):]
 			for i := len(dims) - 1; i >= 0; i-- {
 				typ = valuetypes.CXTypeName(fmt.Sprintf("[%d]%s", dims[i], typ))
@@ -428,8 +428,8 @@ func FormattedTypeGet(prgrm *CXProgram, typeSig *CXTypeSignature) valuetypes.CXT
 		// Now an arena getter, site S0503.
 		arraySignature := prgrm.CXTypeSignatureArrayFromArrayGet(typeSig.Meta)
 
-		arrLen := len(arraySignature.Lengths) - len(arraySignature.Indexes)
-		if arrLen != 0 {
+		dimensionCount := len(arraySignature.Lengths) - len(arraySignature.Indexes)
+		if dimensionCount != 0 {
 			dims := arraySignature.Lengths[len(arraySignature.Indexes):]
 			for i := len(dims) - 1; i >= 0; i-- {
 				typ = valuetypes.CXTypeName(fmt.Sprintf("[%d]%s", dims[i], typ))
@@ -446,8 +446,8 @@ func FormattedTypeGet(prgrm *CXProgram, typeSig *CXTypeSignature) valuetypes.CXT
 		// Now an arena getter, site S0504.
 		arraySignature := prgrm.CXTypeSignatureArrayFromArrayGet(typeSig.Meta)
 
-		arrLen := len(arraySignature.Lengths) - len(arraySignature.Indexes)
-		if arrLen != 0 {
+		dimensionCount := len(arraySignature.Lengths) - len(arraySignature.Indexes)
+		if dimensionCount != 0 {
 			for i := 0; i < len(arraySignature.Lengths[len(arraySignature.Indexes):]); i++ {
 				typ = "[]" + typ
 			}
@@ -462,8 +462,8 @@ func FormattedTypeGet(prgrm *CXProgram, typeSig *CXTypeSignature) valuetypes.CXT
 		// Now an arena getter, site S0505.
 		arraySignature := prgrm.CXTypeSignatureArrayFromArrayGet(typeSig.Meta)
 
-		arrLen := len(arraySignature.Lengths) - len(arraySignature.Indexes)
-		if arrLen != 0 {
+		dimensionCount := len(arraySignature.Lengths) - len(arraySignature.Indexes)
+		if dimensionCount != 0 {
 			for i := 0; i < len(arraySignature.Lengths[len(arraySignature.Indexes):]); i++ {
 				typ = "[]" + typ
 			}

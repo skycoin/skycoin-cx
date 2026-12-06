@@ -255,7 +255,7 @@ func (plan *printPlan) argument(element *ast.CXArgument) bool {
 		plan.leaf(ir.PrintPlanKindPointer)
 		return true
 	}
-	return plan.typeNodeAdd(typ, element.Size, element.StructType, dimensions, len(dimensions) > 1)
+	return plan.typeNodeAdd(typ, element.SizeBytes, element.StructType, dimensions, len(dimensions) > 1)
 }
 
 // printPlanSpecifiers is printSpecifiers of t3-cx-core-ast: the specifiers

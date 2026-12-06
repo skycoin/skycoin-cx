@@ -38,8 +38,8 @@ CXAtomicOperator have the following fields:
 CXLine is a NOP(No operation). Only used for information about the expression.
 CXLine have the following fields:
 * FileName - Used for debugging.
-* LineNumber - Used for debugging.
-* LineStr - Complete string line of the expression.
+* LineSourceIndex - Used for debugging, counted from 1.
+* LineSourceTextGid - The string pool Gid of the complete source line of the expression.
 
 Note that in CXArgument, its line and filename fields are removed so for error handling, walk program backward to last CXLine to get line number and file name.
 

@@ -594,7 +594,7 @@ func operandResultOutputAdd(prgrm *ast.CXProgram, pkg *ast.CXPackage, exprs []as
 
 		_, out := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), CurrentFile, LineNo)
 		out.TypeSet(resolveTypeForUnd(prgrm, &exprs[len(exprs)-1]))
-		out.Size = resultArg.Size
+		out.SizeBytes = resultArg.SizeBytes
 		out.Type = resultArg.Type
 		out.PointerTargetType = resultArg.PointerTargetType
 		out.Package = ast.CXPackageIndex(pkg.Index)
@@ -1187,7 +1187,7 @@ func ReturnExpressionsJmpAdd(prgrm *ast.CXProgram, exprs ReturnExpressions) []as
 		} else {
 			file, line := CurrentFile, LineNo
 			if lastExprCXLine, err := prgrm.PreviousCXLineGet(retExprs, len(retExprs)-1); err == nil {
-				file, line = lastExprCXLine.FileName, lastExprCXLine.LineNumber
+				file, line = lastExprCXLine.FileName, lastExprCXLine.LineSourceIndex
 			}
 			prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeFunctionReturnCount, file, line, operands)
 		}

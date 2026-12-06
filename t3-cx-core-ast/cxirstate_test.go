@@ -52,7 +52,7 @@ func TestCxIrState(t *testing.T) {
 	}
 	seen := map[objmodel.TypeTag]bool{}
 	for _, managerLen := range lens {
-		if seen[managerLen.TypeTag] || managerLen.Len != 0 || objmodel.GidTypeTagNameTable[managerLen.TypeTag] == "" {
+		if seen[managerLen.TypeTag] || managerLen.LiveCount != 0 || objmodel.GidTypeTagNameTable[managerLen.TypeTag] == "" {
 			t.Fatalf("manager of tag %#x repeated, not empty or unnamed", managerLen.TypeTag)
 		}
 		seen[managerLen.TypeTag] = true
@@ -69,8 +69,8 @@ func TestCxIrState(t *testing.T) {
 	state.CXArgumentMng.CXArgumentRelease(argument)
 	state.CxIrStateTeardown2()
 	for _, managerLen := range state.CxIrStateMngLens() {
-		if managerLen.Len != 0 {
-			t.Fatalf("manager %s has Len %d after teardown", objmodel.GidTypeTagNameTable[managerLen.TypeTag], managerLen.Len)
+		if managerLen.LiveCount != 0 {
+			t.Fatalf("manager %s has Len %d after teardown", objmodel.GidTypeTagNameTable[managerLen.TypeTag], managerLen.LiveCount)
 		}
 	}
 	if state.CXProgramMng.CXProgramCap() != 0 || state.CXCallMng.CXCallCap() != 0 {

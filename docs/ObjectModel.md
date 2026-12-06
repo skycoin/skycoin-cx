@@ -425,7 +425,7 @@ func (state *CxIrState) CxIrStateMngLens() []CxIrStateMngLen
 
 type CxIrStateMngLen struct {
 	Name string
-	Len  int
+	LiveCount int
 }
 ```
 
@@ -516,7 +516,7 @@ Gid. A program has few files, so it scans the slots instead of keeping a
 map.
 
 `CXLine.FileName`, `CXArgumentDebug.FileName` and `CXFunction.FileName`
-are `SourceFileGid`, and `CXLine.LineStr` is a `StringGid`. The parsers
+are `SourceFileGid`, and `CXLine.LineSourceTextGid` is a `StringGid`. The parsers
 register a file once when they start it. Diagnostics, lowering, the
 serializer and the REPL take the path as text through
 `CXProgramSourceFileText`, and `StackPrint` appends its bytes from

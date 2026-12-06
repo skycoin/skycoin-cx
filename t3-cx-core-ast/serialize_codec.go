@@ -36,12 +36,12 @@ func (encoder *serializeEncoder) serializeEncoderPointer(encoded valuetypes.Poin
 
 // serializeEncoderLength writes the length of a slice or map, -1 for nil, so
 // that nil and empty stay apart.
-func (encoder *serializeEncoder) serializeEncoderLength(length int, nilValue bool) {
+func (encoder *serializeEncoder) serializeEncoderLength(elementCount int, nilValue bool) {
 	if nilValue {
 		encoder.serializeEncoderInt(-1)
 		return
 	}
-	encoder.serializeEncoderInt(int64(length))
+	encoder.serializeEncoderInt(int64(elementCount))
 }
 
 func (encoder *serializeEncoder) serializeEncoderByteSlice(encoded []byte) {
@@ -182,37 +182,37 @@ func (decoder *serializeDecoder) serializeDecoderPointer() valuetypes.Pointer {
 }
 
 // serializeDecoderLength reads a length written by serializeEncoderLength and
-// returns -1 for nil. Each element takes at least elementSize bytes, so a
+// returns -1 for nil. Each element takes at least elementSizeMinBytes bytes, so a
 // length the remaining bytes cannot hold fails before anything is allocated.
-func (decoder *serializeDecoder) serializeDecoderLength(elementSize int) int {
-	length := decoder.serializeDecoderInt()
+func (decoder *serializeDecoder) serializeDecoderLength(elementSizeMinBytes int) int {
+	elementCount := decoder.serializeDecoderInt()
 	if decoder.serializeDecoderError != nil {
 		return 0
 	}
-	if length < -1 || length > int64(decoder.serializeDecoderRemaining()/elementSize) {
-		decoder.serializeDecoderFailWith(serializeFailureLength, length, decoder.serializeDecoderRemaining())
+	if elementCount < -1 || elementCount > int64(decoder.serializeDecoderRemaining()/elementSizeMinBytes) {
+		decoder.serializeDecoderFailWith(serializeFailureLength, elementCount, decoder.serializeDecoderRemaining())
 		return 0
 	}
-	return int(length)
+	return int(elementCount)
 }
 
 func (decoder *serializeDecoder) serializeDecoderByteSlice() []byte {
-	length := decoder.serializeDecoderLength(1)
-	if length < 0 {
+	elementCount := decoder.serializeDecoderLength(1)
+	if elementCount < 0 {
 		return nil
 	}
-	decoded := make([]byte, length)
+	decoded := make([]byte, elementCount)
 	copy(decoded, decoder.serializeDecoderBytes[decoder.serializeDecoderPosition:])
-	decoder.serializeDecoderPosition += length
+	decoder.serializeDecoderPosition += elementCount
 	return decoded
 }
 
 func (decoder *serializeDecoder) serializeDecoderInts() []int {
-	length := decoder.serializeDecoderLength(1)
-	if length < 0 {
+	elementCount := decoder.serializeDecoderLength(1)
+	if elementCount < 0 {
 		return nil
 	}
-	values := make([]int, length)
+	values := make([]int, elementCount)
 	for i := range values {
 		values[i] = decoder.serializeDecoderIntValue()
 	}
@@ -220,11 +220,11 @@ func (decoder *serializeDecoder) serializeDecoderInts() []int {
 }
 
 func (decoder *serializeDecoder) serializeDecoderPointers() []valuetypes.Pointer {
-	length := decoder.serializeDecoderLength(1)
-	if length < 0 {
+	elementCount := decoder.serializeDecoderLength(1)
+	if elementCount < 0 {
 		return nil
 	}
-	values := make([]valuetypes.Pointer, length)
+	values := make([]valuetypes.Pointer, elementCount)
 	for i := range values {
 		values[i] = decoder.serializeDecoderPointer()
 	}
@@ -234,15 +234,15 @@ func (decoder *serializeDecoder) serializeDecoderPointers() []valuetypes.Pointer
 // serializeDecoderSection reads one section written by serializeEncoderSection
 // with body, which must read all of it.
 func (decoder *serializeDecoder) serializeDecoderSection(subject serializeName, body func(section *serializeDecoder)) {
-	length := decoder.serializeDecoderUint()
+	sectionSizeBytes := decoder.serializeDecoderUint()
 	if decoder.serializeDecoderError != nil {
 		return
 	}
-	if length > uint64(decoder.serializeDecoderRemaining()) {
+	if sectionSizeBytes > uint64(decoder.serializeDecoderRemaining()) {
 		decoder.serializeDecoderFail(errSerializeTruncated)
 		return
 	}
-	end := decoder.serializeDecoderPosition + int(length)
+	end := decoder.serializeDecoderPosition + int(sectionSizeBytes)
 	section := serializeDecoder{serializeDecoderBytes: decoder.serializeDecoderBytes[decoder.serializeDecoderPosition:end]}
 	body(&section)
 	decoder.serializeDecoderPosition = end

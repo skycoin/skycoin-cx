@@ -37,10 +37,10 @@ const heapStartsAtNoDataOutput = "0\n0\n0\n0\n4\n"
 // because only PrimaryWrite set Heap.StartsAt (D213).
 func TestFunctionalHeapStartsAtDataEndWithoutData(t *testing.T) {
 	prgrm := serializeCompile(t, "nodata.cx", heapStartsAtNoDataSource)
-	if prgrm.Data.Size != 0 {
-		t.Fatalf("the program has %d bytes of data, want none", prgrm.Data.Size)
+	if prgrm.Data.SizeBytes != 0 {
+		t.Fatalf("the program has %d bytes of data, want none", prgrm.Data.SizeBytes)
 	}
-	if want := prgrm.Data.StartsAt + prgrm.Data.Size; prgrm.Heap.StartsAt != want {
+	if want := prgrm.Data.StartsAt + prgrm.Data.SizeBytes; prgrm.Heap.StartsAt != want {
 		t.Fatalf("Heap.StartsAt = %d, want the data end %d", prgrm.Heap.StartsAt, want)
 	}
 	out := lowerCompareCaptureStdout(t, func() {

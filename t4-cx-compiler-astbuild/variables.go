@@ -85,7 +85,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 	}
 	declaration_specifiers.Package = ast.CXPackageIndex(pkg.Index)
 
-	totalSize := declaration_specifiers.Size
+	totalSize := declaration_specifiers.SizeBytes
 	for _, decl := range declaration_specifiers.DeclarationSpecifiers {
 		switch decl {
 		case opcodetable.DeclarationPointer, opcodetable.DeclarationSlice:
@@ -94,7 +94,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 			totalSize = declaration_specifiers.ArraySize()
 		}
 	}
-	if size, fits := declarationArgSize(declaration_specifiers); !fits || !declarationSizeSumFits(prgrm.Data.StartsAt+prgrm.Data.Size, size) {
+	if size, fits := declarationArgSize(declaration_specifiers); !fits || !declarationSizeSumFits(prgrm.Data.StartsAt+prgrm.Data.SizeBytes, size) {
 		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeDeclarationTooLarge, declarator.ArgDetails, ast.CompileErrorOperands{int64(declarator.NameGid)})
 		totalSize = 0
 	}
@@ -218,7 +218,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 				return
 			}
 
-			if glblCXArg.Size == 0 || totalSize == 0 {
+			if glblCXArg.SizeBytes == 0 || totalSize == 0 {
 				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 				// Now an arena getter, site S1763.
 				prgrm.CXArgGet(ast.CXArgumentIndex(glblIdx)).Offset = glblArgOffset
@@ -281,7 +281,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 		declaratorDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(declaration_specifiers.ArgDetails)
 		declaratorDetails.FileName, declaratorDetails.FileLine, declaratorDetails.FileColumn = declaratorFile, declaratorLine, declaratorColumn
 		declaration_specifiers.Offset = glblArg.Offset
-		declaration_specifiers.Size = glblArg.Size
+		declaration_specifiers.SizeBytes = glblArg.SizeBytes
 		prgrm.CXArgBuilderRelease(glblArg)
 		declaration_specifiers.Package = ast.CXPackageIndex(pkg.Index)
 

@@ -33,7 +33,7 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 
 		// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 		// Now a constructor call, site S1095.
-		useExprCXLine := ast.CXLineExpressionMake(prgrm, prevExprCXLine.FileName, prevExprCXLine.LineNumber, prevExprCXLine.LineStr)
+		useExprCXLine := ast.CXLineExpressionMake(prgrm, prevExprCXLine.FileName, prevExprCXLine.LineSourceIndex, prevExprCXLine.LineSourceTextGid)
 		// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 		// Now a constructor call, site S1096.
 		useExpr := ast.AtomicOperatorExpressionMake(prgrm, nil)
@@ -50,12 +50,12 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 			prevExpressionOperatorOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(prevExpressionOperatorOutputTypeSig.Meta))
 
 			prevExpressionOperatorOutput := prevExpressionOperatorOutputArg
-			_, out := ast.ArgumentMake(prgrm, genName, prevExprCXLine.FileName, prevExprCXLine.LineNumber-1)
+			_, out := ast.ArgumentMake(prgrm, genName, prevExprCXLine.FileName, prevExprCXLine.LineSourceIndex-1)
 			out.TypeSet(prevExpressionOperatorOutput.Type)
 
 			out.DeclarationSpecifiers = prevExpressionOperatorOutput.DeclarationSpecifiers
 			out.StructType = prevExpressionOperatorOutput.StructType
-			out.Size = prevExpressionOperatorOutput.Size
+			out.SizeBytes = prevExpressionOperatorOutput.SizeBytes
 			out.Lengths = prevExpressionOperatorOutput.Lengths
 			out.PreviouslyDeclared = true
 			out.Package = prevExpressionOperatorOutput.Package
@@ -63,12 +63,12 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 			typeSigIdx := ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, out)
 			prgrm.CXAtomicOps[prevExpressionIdx].OutputAdd(prgrm, typeSigIdx)
 
-			_, inp := ast.ArgumentMake(prgrm, genName, prevExprCXLine.FileName, prevExprCXLine.LineNumber)
+			_, inp := ast.ArgumentMake(prgrm, genName, prevExprCXLine.FileName, prevExprCXLine.LineSourceIndex)
 			inp.TypeSet(prevExpressionOperatorOutput.Type)
 
 			inp.DeclarationSpecifiers = prevExpressionOperatorOutput.DeclarationSpecifiers
 			inp.StructType = prevExpressionOperatorOutput.StructType
-			inp.Size = prevExpressionOperatorOutput.Size
+			inp.SizeBytes = prevExpressionOperatorOutput.SizeBytes
 			inp.Lengths = prevExpressionOperatorOutput.Lengths
 			inp.PreviouslyDeclared = true
 
@@ -92,7 +92,7 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 			argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAlloc()
 			argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(argDetailsGid)
 			argDetails.FileName = prevExprCXLine.FileName
-			argDetails.FileLine = prevExprCXLine.LineNumber - 1
+			argDetails.FileLine = prevExprCXLine.LineSourceIndex - 1
 			argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
 			_, newTypeSig := prgrm.CXTypeSignatureAlloc()
 			newTypeSig.ArgDetails = argDetailsGid
@@ -113,7 +113,7 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 			inpArgDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAlloc()
 			inpArgDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(inpArgDetailsGid)
 			inpArgDetails.FileName = prevExprCXLine.FileName
-			inpArgDetails.FileLine = prevExprCXLine.LineNumber - 1
+			inpArgDetails.FileLine = prevExprCXLine.LineSourceIndex - 1
 			inpArgDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(inpArgDetails.FileName, inpArgDetails.FileLine)
 			_, inpNewTypeSig := prgrm.CXTypeSignatureAlloc()
 			inpNewTypeSig.ArgDetails = inpArgDetailsGid
@@ -243,7 +243,7 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 				postExpressionOperatorOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(postExpressionOperatorOutputTypeSig.Meta))
 				_, idxSym := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), CurrentFile, LineNo)
 				idxSym.TypeSet(postExpressionOperatorOutputArg.Type)
-				idxSym.Size = postExpressionOperatorOutputArg.Size
+				idxSym.SizeBytes = postExpressionOperatorOutputArg.SizeBytes
 
 				idxSym.Package = prgrm.CXAtomicOps[postExpressionIdx].Package
 				idxSym.PreviouslyDeclared = true
@@ -590,11 +590,11 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 			opOut := postfixCallResultArgument(prgrm, lastExpressionOperatorOutputTypeSig)
 
 			// we associate the result of the function call to the aux variable
-			_, out := ast.ArgumentMake(prgrm, symName, lastExprCXLine.FileName, lastExprCXLine.LineNumber)
+			_, out := ast.ArgumentMake(prgrm, symName, lastExprCXLine.FileName, lastExprCXLine.LineSourceIndex)
 			out.TypeSet(opOut.Type)
 			out.DeclarationSpecifiers = opOut.DeclarationSpecifiers
 			out.StructType = opOut.StructType
-			out.Size = opOut.Size
+			out.SizeBytes = opOut.SizeBytes
 			// out.IsArray = opOut.IsArray
 			// out.IsReference = opOut.IsReference
 			out.Lengths = opOut.Lengths
@@ -606,16 +606,16 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 
 			// we need to create an expression to hold all the modifications
 			// that will take place after this if statement
-			_, inp := ast.ArgumentMake(prgrm, symName, lastExprCXLine.FileName, lastExprCXLine.LineNumber)
+			_, inp := ast.ArgumentMake(prgrm, symName, lastExprCXLine.FileName, lastExprCXLine.LineSourceIndex)
 			inp.TypeSet(opOut.Type)
 			inp.DeclarationSpecifiers = opOut.DeclarationSpecifiers
 			inp.StructType = opOut.StructType
-			inp.Size = opOut.Size
+			inp.SizeBytes = opOut.SizeBytes
 			inp.Package = prgrm.CXAtomicOps[lastExpressionIdx].Package
 
 			// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 			// Now a constructor call, site S1171.
-			exprCXLine := ast.CXLineExpressionMake(prgrm, lastExprCXLine.FileName, lastExprCXLine.LineNumber, lastExprCXLine.LineStr)
+			exprCXLine := ast.CXLineExpressionMake(prgrm, lastExprCXLine.FileName, lastExprCXLine.LineSourceIndex, lastExprCXLine.LineSourceTextGid)
 			// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 			// Now a constructor call, site S1172.
 			expr := ast.AtomicOperatorExpressionMake(prgrm, nil)
@@ -747,7 +747,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 
 					lastExpressionOutputArg.Type = glblArg.Type
 					lastExpressionOutputArg.StructType = glblArg.StructType
-					lastExpressionOutputArg.Size = glblArg.Size
+					lastExpressionOutputArg.SizeBytes = glblArg.SizeBytes
 					lastExpressionOutputArg.PointerTargetType = glblArg.PointerTargetType
 					lastExpressionOutputArg.Package = glblArg.Package
 				} else if lastExpressionOutputTypeSig.Type == ast.TypeAtomic || lastExpressionOutputTypeSig.Type == ast.TypePointerAtomic {
@@ -1043,9 +1043,9 @@ func postfixCallResultArgument(prgrm *ast.CXProgram, sig *ast.CXTypeSignature) *
 		return prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(sig.Meta))
 	}
 	strct := prgrm.CXTypeSignatureStructFromArrayGet(sig.Meta).StructType
-	arg := &ast.CXArgument{Type: valuetypes.STRUCT, StructType: strct, Size: strct.StructSizeGet(prgrm), DeclarationSpecifiers: []int{opcodetable.DeclarationStruct}}
+	arg := &ast.CXArgument{Type: valuetypes.STRUCT, StructType: strct, SizeBytes: strct.StructSizeGet(prgrm), DeclarationSpecifiers: []int{opcodetable.DeclarationStruct}}
 	if sig.Type == ast.TypePointerStruct {
-		arg.Type, arg.PointerTargetType, arg.Size = valuetypes.POINTER, valuetypes.STRUCT, valuetypes.PointerSizeBytes
+		arg.Type, arg.PointerTargetType, arg.SizeBytes = valuetypes.POINTER, valuetypes.STRUCT, valuetypes.PointerSizeBytes
 		arg.DeclarationSpecifiers = append(arg.DeclarationSpecifiers, opcodetable.DeclarationPointer)
 	}
 	return arg

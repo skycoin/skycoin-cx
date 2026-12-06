@@ -68,8 +68,8 @@ func TestFunctionalSerialize(t *testing.T) {
 			}
 
 			if tc.includeDataMemory || tc.useCompression {
-				wantDataSegmentMemory := program.Memory[program.Data.StartsAt : program.Data.StartsAt+program.Data.Size]
-				gotDataSegmentMemory := deserializedCXProgram.Memory[deserializedCXProgram.Data.StartsAt : deserializedCXProgram.Data.StartsAt+deserializedCXProgram.Data.Size]
+				wantDataSegmentMemory := program.Memory[program.Data.StartsAt : program.Data.StartsAt+program.Data.SizeBytes]
+				gotDataSegmentMemory := deserializedCXProgram.Memory[deserializedCXProgram.Data.StartsAt : deserializedCXProgram.Data.StartsAt+deserializedCXProgram.Data.SizeBytes]
 				if !reflect.DeepEqual(wantDataSegmentMemory, gotDataSegmentMemory) {
 					t.Errorf("want %v, got %v", wantDataSegmentMemory, gotDataSegmentMemory)
 				}

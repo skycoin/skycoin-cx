@@ -297,13 +297,13 @@ func AtomicOperatorExpressionMake(prgrm *CXProgram, op *CXNativeFunction) *CXExp
 // CXLineExpressionMake ...
 // OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 // Now a constructor, site S0153.
-func CXLineExpressionMake(prgrm *CXProgram, fileName SourceFileGid, lineNo int, lineStr stringpool.StringGid) *CXExpression {
+func CXLineExpressionMake(prgrm *CXProgram, fileName SourceFileGid, lineNo int, lineSourceTextGid stringpool.StringGid) *CXExpression {
 	lineGid := prgrm.CxIrState.CXLineMng.CXLineAlloc()
 	line := prgrm.CxIrState.CXLineMng.CXLineGet(lineGid)
 	line.FileName = fileName
-	line.LineNumber = lineNo
+	line.LineSourceIndex = lineNo
 	line.LineColumn = prgrm.CXProgramCompileErrorColumn(fileName, lineNo)
-	line.LineStr = lineStr
+	line.LineSourceTextGid = lineSourceTextGid
 	index := int(objmodel.GidIndex(int64(lineGid)))
 
 	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.

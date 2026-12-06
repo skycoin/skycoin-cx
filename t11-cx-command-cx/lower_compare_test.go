@@ -480,8 +480,8 @@ func lowerCompareDiff(prgrm *ast.CXProgram, machine *vm.Machine) string {
 	}
 	// The heap up to the heap pointer, garbage included, as both allocate at
 	// the same addresses and collect at the same expressions.
-	if prgrm.Heap.Pointer != machine.MachineHeapPointer || prgrm.Heap.Size != machine.MachineHeapSize {
-		return fmt.Sprintf("the old heap pointer and size are %d and %d, vm %d and %d", prgrm.Heap.Pointer, prgrm.Heap.Size, machine.MachineHeapPointer, machine.MachineHeapSize)
+	if prgrm.Heap.Pointer != machine.MachineHeapPointer || prgrm.Heap.SizeBytes != machine.MachineHeapSize {
+		return fmt.Sprintf("the old heap pointer and size are %d and %d, vm %d and %d", prgrm.Heap.Pointer, prgrm.Heap.SizeBytes, machine.MachineHeapPointer, machine.MachineHeapSize)
 	}
 	start, end := prgrm.Heap.StartsAt, prgrm.Heap.StartsAt+prgrm.Heap.Pointer
 	if i := bytes.Compare(oldMemory[start:end], machine.MachineMemory[start:end]); i != 0 {

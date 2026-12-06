@@ -439,7 +439,7 @@ func globalSpecStruct(prgrm *ast.CXProgram, strct *ast.CXStruct) *ast.CXArgument
 	_, arg := ast.ArgumentMake(prgrm, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
 	arg.Type = valuetypes.STRUCT
 	arg.StructType = strct
-	arg.Size = strct.StructSizeGet(prgrm)
+	arg.SizeBytes = strct.StructSizeGet(prgrm)
 	arg.Package = prgrm.CurrentPackage
 	arg.DeclarationSpecifiers = append(arg.DeclarationSpecifiers, opcodetable.DeclarationStruct)
 	return arg

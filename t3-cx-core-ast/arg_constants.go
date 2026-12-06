@@ -43,9 +43,9 @@ var ConstCXArgF64 = Param(valuetypes.F64)
 // VIOLATION: state outside State. Owner: t3-cx-core-ast; moves to CXArgumentMng in phase 1.
 var ConstCXArgBool = Param(valuetypes.BOOL)
 
-// ConstCXArgStr Default str parameter
+// ConstCXArgStrType Default str parameter
 // VIOLATION: state outside State. Owner: t3-cx-core-ast; moves to CXArgumentMng in phase 1.
-var ConstCXArgStr = Param(valuetypes.STR)
+var ConstCXArgStrType = Param(valuetypes.STR)
 
 // ConstCXArgUndType Default und parameter
 // VIOLATION: state outside State. Owner: t3-cx-core-ast; moves to CXArgumentMng in phase 1.

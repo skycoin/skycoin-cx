@@ -44,9 +44,9 @@ func ArgSizeGet(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
 			}
 			if len(arg.Indexes) < len(arg.Lengths) {
 				// r[1] of a [2][3]i32 is a [3]i32.
-				return ValueSizeOfLengths(arg.Lengths[len(arg.Indexes):], arg.Size)
+				return ValueSizeOfLengths(arg.Lengths[len(arg.Indexes):], arg.SizeBytes)
 			}
-			return arg.Size
+			return arg.SizeBytes
 		case opcodetable.DerefPointer:
 			return arg.Type.Size()
 		}
@@ -58,7 +58,7 @@ func ArgSizeGet(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
 		case opcodetable.DeclarationArray:
 			return arg.ArraySize()
 		case opcodetable.DeclarationPointer:
-			return arg.Size
+			return arg.SizeBytes
 		case opcodetable.DeclarationSlice:
 			return valuetypes.PointerSizeBytes
 		}
@@ -68,7 +68,7 @@ func ArgSizeGet(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
 		return arg.StructType.StructSizeGet(prgrm)
 	}
 
-	return arg.Size
+	return arg.SizeBytes
 }
 
 func NativeSizeGet(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
@@ -77,7 +77,7 @@ func NativeSizeGet(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
 		deref := arg.DereferenceOperations[derefCount-1]
 		switch deref {
 		case opcodetable.DerefSlice, opcodetable.DerefArray:
-			return arg.Size
+			return arg.SizeBytes
 		case opcodetable.DerefPointer:
 			return arg.Type.Size()
 		}
@@ -89,7 +89,7 @@ func NativeSizeGet(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
 		case opcodetable.DeclarationArray:
 			return arg.ArraySize()
 		case opcodetable.DeclarationPointer:
-			return arg.Size
+			return arg.SizeBytes
 		case opcodetable.DeclarationSlice:
 			return valuetypes.PointerSizeBytes
 		}
@@ -99,7 +99,7 @@ func NativeSizeGet(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
 		return arg.StructType.StructSizeGet(prgrm)
 	}
 
-	return arg.Size
+	return arg.SizeBytes
 }
 
 // DerefSizeGet ...
@@ -136,7 +136,7 @@ func getDerefElementSize(prgrm *CXProgram, arg *CXArgument, derefPointer bool) v
 		}
 		return arg.Type.Size()
 	}
-	return arg.Size
+	return arg.SizeBytes
 }
 
 // DerefSizeSliceGet returns the element size of the slice typeSignature names.
@@ -149,8 +149,8 @@ func DerefSizeSliceGet(prgrm *CXProgram, typeSignature *CXTypeSignature) valuety
 	} else if typeSignature.Type == TypeStruct || typeSignature.Type == TypePointerStruct {
 		// A field access such as t.s, sized by its last field, not by the slice header.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(typeSignature.Meta)
-		if fldLen := len(structDetails.Fields); fldLen > 0 {
-			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[fldLen-1])
+		if fieldCount := len(structDetails.Fields); fieldCount > 0 {
+			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[fieldCount-1])
 			return derefSizeSliceOfArg(prgrm, fld.AssignmentElementGet(prgrm))
 		}
 	} else if typeSignature.Type == TypeSliceAtomic {
@@ -211,11 +211,11 @@ func offsetFaultSet(fault *int, code int) {
 	}
 }
 
-// offsetArrayIndex is value as an index of an array dimension of length
-// elements. Outside it, it records its CX error in *fault. Length 0
+// offsetArrayIndex is value as an index of an array dimension of elementCount
+// elements. Outside it, it records its CX error in *fault. An elementCount of 0
 // is a slice field, which the slice check after it checks.
-func offsetArrayIndex(requestedIndex int32, length valuetypes.Pointer, fault *int) valuetypes.Pointer {
-	if valuetypes.Pointer(uint32(requestedIndex)) < length || (length == 0 && requestedIndex >= 0) {
+func offsetArrayIndex(requestedIndex int32, elementCount valuetypes.Pointer, fault *int) valuetypes.Pointer {
+	if valuetypes.Pointer(uint32(requestedIndex)) < elementCount || (elementCount == 0 && requestedIndex >= 0) {
 		return valuetypes.Pointer(requestedIndex)
 	}
 	if requestedIndex < 0 {
@@ -260,7 +260,7 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 		}
 
 		//Todo: find way to eliminate this check
-		if finalOffset < prgrm.Stack.Size {
+		if finalOffset < prgrm.Stack.SizeBytes {
 			// Then it's in the stack, not in data or heap and we need to consider the frame pointer.
 			finalOffset += fp
 		}
@@ -277,16 +277,16 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
 		// Now an arena getter, site S0373.
 		arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(argTypeSig.Meta)
-		indexesLen := len(arrDetails.Indexes)
+		indexCount := len(arrDetails.Indexes)
 
-		for i := 0; i < indexesLen; i++ {
-			var subSize = valuetypes.Pointer(1)
-			for _, len := range arrDetails.Lengths[i+1:] {
-				subSize *= len
+		for i := 0; i < indexCount; i++ {
+			var subarrayElementCount = valuetypes.Pointer(1)
+			for _, elementCount := range arrDetails.Lengths[i+1:] {
+				subarrayElementCount *= elementCount
 			}
 
 			sizeToUse := valuetypes.Code(arrDetails.Meta).Size()
-			sizeOfElement := subSize * sizeToUse
+			sizeOfElement := subarrayElementCount * sizeToUse
 			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 			// Now an arena getter, site S0374.
 			argTypeSigOffset += offsetArrayIndex(valuetypes.I32Read(prgrm.Memory, finalOffsetCompute(prgrm, fp, nil, prgrm.CXTypeSignatureFromArrayGet(arrDetails.Indexes[i]), fault)), arrDetails.Lengths[i], fault) * sizeOfElement
@@ -302,16 +302,16 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 			// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
 			// Now an arena getter, site S0375.
 			arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(argTypeSig.Meta)
-			indexesLen := len(arrDetails.Indexes)
+			indexCount := len(arrDetails.Indexes)
 
-			for i := 0; i < indexesLen; i++ {
-				var subSize = valuetypes.Pointer(1)
-				for _, len := range arrDetails.Lengths[i+1:] {
-					subSize *= len
+			for i := 0; i < indexCount; i++ {
+				var subarrayElementCount = valuetypes.Pointer(1)
+				for _, elementCount := range arrDetails.Lengths[i+1:] {
+					subarrayElementCount *= elementCount
 				}
 
 				sizeToUse := valuetypes.Code(arrDetails.Meta).Size()
-				sizeOfElement := subSize * sizeToUse
+				sizeOfElement := subarrayElementCount * sizeToUse
 				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 				// Now an arena getter, site S0376.
 				finalOffset += offsetArrayIndex(valuetypes.I32Read(prgrm.Memory, finalOffsetCompute(prgrm, fp, nil, prgrm.CXTypeSignatureFromArrayGet(arrDetails.Indexes[i]), fault)), arrDetails.Lengths[i], fault) * sizeOfElement
@@ -390,7 +390,7 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 
 	if arg == nil {
 		// A signature of another type has no offset or dereferences of its own.
-		if prgrm.Stack.Size > 0 {
+		if prgrm.Stack.SizeBytes > 0 {
 			return fp
 		}
 		return 0
@@ -420,10 +420,10 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 // finalOffsetSliceIndexes applies the indexes of sliceDetails to the slice
 // variable at offset and returns the address of the element.
 func finalOffsetSliceIndexes(prgrm *CXProgram, fp valuetypes.Pointer, offset valuetypes.Pointer, sliceDetails *CXTypeSignatureArray, fault *int) valuetypes.Pointer {
-	eltSize := valuetypes.Code(sliceDetails.Meta).Size()
+	elementSizeBytes := valuetypes.Code(sliceDetails.Meta).Size()
 	for i := 0; i < len(sliceDetails.Indexes); i++ {
 		// The elements of an outer slice are pointers to the inner slices.
-		sizeToUse := eltSize
+		sizeToUse := elementSizeBytes
 		if i+1 < len(sliceDetails.Lengths) {
 			sizeToUse = valuetypes.PointerSizeBytes
 		}
@@ -481,19 +481,19 @@ func DereferenceArrayCalculate(prgrm *CXProgram, drfsStruct *DereferenceStruct) 
 		offsetFaultSet(drfsStruct.fault, valuetypes.CXRuntimeSliceIndexOutOfRange)
 		return
 	}
-	var subSize = valuetypes.Pointer(1)
+	var subarrayElementCount = valuetypes.Pointer(1)
 	elementSlice := false
 	lengths := drfsStruct.arg.Lengths[drfsStruct.indexCounter+1:]
 	if direct, behind := drfsStruct.arg.DirectDimensions(); behind && drfsStruct.indexCounter < direct {
 		lengths = drfsStruct.arg.Lengths[drfsStruct.indexCounter+1 : direct]
 	}
-	for _, len := range lengths {
-		if len == 0 {
+	for _, elementCount := range lengths {
+		if elementCount == 0 {
 			// The elements of [N][]T are slices.
 			elementSlice = true
 			break
 		}
-		subSize *= len
+		subarrayElementCount *= elementCount
 	}
 
 	//TODO: Delete
@@ -503,7 +503,7 @@ func DereferenceArrayCalculate(prgrm *CXProgram, drfsStruct *DereferenceStruct) 
 	}
 	drfsStruct.derefPointer = false
 	drfsStruct.baseOffset = drfsStruct.finalOffset
-	drfsStruct.sizeofElement = subSize * sizeToUse
+	drfsStruct.sizeofElement = subarrayElementCount * sizeToUse
 
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 	// Now an arena getter, site S0385.
@@ -588,7 +588,7 @@ func derefSizeSliceElement(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer
 	if arg.StructType != nil && !cxArgumentElementPointer(arg) {
 		return arg.StructType.StructSizeGet(prgrm)
 	}
-	return arg.Size
+	return arg.SizeBytes
 }
 
 // cxArgumentElementPointer reports whether the elements of the array or slice arg are

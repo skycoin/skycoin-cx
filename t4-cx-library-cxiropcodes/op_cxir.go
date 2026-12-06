@@ -38,7 +38,7 @@ func LibraryPrepare(current *ir.Image, operations *opcodetable.OpcodeSet) {
 // cxValueBytes returns the memory of a value or buffer input, nil when it
 // lies outside memory.
 func cxValueBytes(prgrm *ast.CXProgram, cxValue *ast.CXValue) []byte {
-	end := uint64(cxValue.Offset) + uint64(cxValue.Size)
+	end := uint64(cxValue.Offset) + uint64(cxValue.SizeBytes)
 	if end > uint64(len(prgrm.Memory)) {
 		return nil
 	}

@@ -44,12 +44,12 @@ func (cxprogram *CXProgram) EnsureMinimumHeapSize() {
 	heap := &cxprogram.Heap
 	heap.Max = min(HeapCap(cxprogram), opcodetable.EscapeOffsetFlag/2)
 	heapMemoryReserve(cxprogram)
-	currHeapSize := valuetypes.IntToPtrCast(len(cxprogram.Memory)) - heap.StartsAt
-	if minHeapSize := max(min(cxprogram.ProgramHeapInitialSizeOf(), heap.Max), opcodetable.NullHeapAddressOffset); currHeapSize < minHeapSize {
-		length := len(cxprogram.Memory)
-		cxprogram.Memory = cxprogram.Memory[:heap.StartsAt+minHeapSize]
-		clear(cxprogram.Memory[length:])
-		heap.Size = minHeapSize
+	heapSizeBytes := valuetypes.IntToPtrCast(len(cxprogram.Memory)) - heap.StartsAt
+	if heapSizeMinBytes := max(min(cxprogram.ProgramHeapInitialSizeOf(), heap.Max), opcodetable.NullHeapAddressOffset); heapSizeBytes < heapSizeMinBytes {
+		memorySizeBytes := len(cxprogram.Memory)
+		cxprogram.Memory = cxprogram.Memory[:heap.StartsAt+heapSizeMinBytes]
+		clear(cxprogram.Memory[memorySizeBytes:])
+		heap.SizeBytes = heapSizeMinBytes
 	}
 	GarbageCollectorPrepare(cxprogram)
 	heap.Pressure = 0
@@ -61,11 +61,11 @@ func (cxprogram *CXProgram) EnsureMinimumHeapSize() {
 // the memory a released program left in the reserve when it is big enough.
 // The heap clears what it grows into, so the reserved bytes are not cleared.
 func heapMemoryReserve(prgrm *CXProgram) {
-	size := max(prgrm.Heap.StartsAt+HeapCap(prgrm), valuetypes.IntToPtrCast(len(prgrm.Memory)))
-	if valuetypes.IntToPtrCast(cap(prgrm.Memory)) < size {
-		memory := memoryReserveTake(prgrm, size)
+	memoryCapacityBytes := max(prgrm.Heap.StartsAt+HeapCap(prgrm), valuetypes.IntToPtrCast(len(prgrm.Memory)))
+	if valuetypes.IntToPtrCast(cap(prgrm.Memory)) < memoryCapacityBytes {
+		memory := memoryReserveTake(prgrm, memoryCapacityBytes)
 		if memory == nil {
-			memory = make([]byte, 0, size)
+			memory = make([]byte, 0, memoryCapacityBytes)
 		}
 		prgrm.Memory = append(memory, prgrm.Memory...)
 	}
@@ -82,11 +82,11 @@ type memoryReserve struct {
 
 var programMemoryReserve memoryReserve
 
-// memoryReserveTake returns the reserved memory, emptied, when it holds size
-// bytes, or nil. It gives prgrm the reserved collector scratch when prgrm has
-// none.
+// memoryReserveTake returns the reserved memory, emptied, when it holds
+// memoryCapacityBytes bytes, or nil. It gives prgrm the reserved collector
+// scratch when prgrm has none.
 // GCREACH: hands over the collector scratch, see docs/GarbageCollector.md.
-func memoryReserveTake(prgrm *CXProgram, size valuetypes.Pointer) []byte {
+func memoryReserveTake(prgrm *CXProgram, memoryCapacityBytes valuetypes.Pointer) []byte {
 	reserve := &programMemoryReserve
 	reserve.memoryReserveLock.Lock()
 	defer reserve.memoryReserveLock.Unlock()
@@ -95,7 +95,7 @@ func memoryReserveTake(prgrm *CXProgram, size valuetypes.Pointer) []byte {
 		reserve.memoryReserveCollector = gc.State{}
 	}
 	memory := reserve.memoryReserveMemory
-	if valuetypes.IntToPtrCast(cap(memory)) < size {
+	if valuetypes.IntToPtrCast(cap(memory)) < memoryCapacityBytes {
 		return nil
 	}
 	reserve.memoryReserveMemory = nil
@@ -127,49 +127,49 @@ func ProgramMemoryRelease(prgrm *CXProgram) {
 	prgrm.Heap.Collector = gc.State{}
 }
 
-// MemoryResize sets the heap of prgrm to newMemSize bytes, at most its cap.
+// MemoryResize sets the heap of prgrm to heapSizeBytes bytes, at most its cap.
 // The heap grows into the capacity of prgrm.Memory, which zeroes the new
 // bytes, and shrinks by reslicing.
-func MemoryResize(prgrm *CXProgram, newMemSize valuetypes.Pointer, expand bool) {
+func MemoryResize(prgrm *CXProgram, heapSizeBytes valuetypes.Pointer, expand bool) {
 	heapCap := HeapCap(prgrm)
-	if newMemSize > heapCap {
-		newMemSize = heapCap
+	if heapSizeBytes > heapCap {
+		heapSizeBytes = heapCap
 	}
 
-	if newMemSize == prgrm.Heap.Size {
+	if heapSizeBytes == prgrm.Heap.SizeBytes {
 		// Then we're at the limit; we can't expand anymore.
 		// We can only hope that the free memory is enough for the CX program to continue running.
 		return
 	}
 
-	end := prgrm.Heap.StartsAt + newMemSize
+	end := prgrm.Heap.StartsAt + heapSizeBytes
 	if expand {
 		if valuetypes.IntToPtrCast(cap(prgrm.Memory)) < end {
 			// A program that EnsureMinimumHeapSize did not size.
 			heapMemoryReserve(prgrm)
 		}
-		length := len(prgrm.Memory)
+		memorySizeBytes := len(prgrm.Memory)
 		prgrm.Memory = prgrm.Memory[:end]
-		clear(prgrm.Memory[length:])
+		clear(prgrm.Memory[memorySizeBytes:])
 	} else {
 		prgrm.Memory = prgrm.Memory[:end]
 	}
-	prgrm.Heap.Size = newMemSize
+	prgrm.Heap.SizeBytes = heapSizeBytes
 }
 
-// SequenceAllocate allocates size bytes on the heap and returns their address.
+// SequenceAllocate allocates sizeBytes bytes on the heap and returns their address.
 // It never collects. When the heap is full it grows it, up to the heap
 // cap, and past that raises RuntimeOutOfMemory and returns 0, and the
 // caller writes nothing. The bytes count toward
 // Heap.Pressure, which the next GarbageCollectorCheck reads.
 // GCREACH: grows the heap and adds to the GC pressure,
 // see docs/GarbageCollector.md.
-func SequenceAllocate(prgrm *CXProgram, size valuetypes.Pointer) valuetypes.Pointer {
+func SequenceAllocate(prgrm *CXProgram, sizeBytes valuetypes.Pointer) valuetypes.Pointer {
 	address := prgrm.Heap.Pointer
-	free := address + size
-	if free > prgrm.Heap.Size {
+	free := address + sizeBytes
+	if free > prgrm.Heap.SizeBytes {
 		if free > HeapCap(prgrm) || free < address {
-			HeapOutOfMemory(prgrm, uint64(size))
+			HeapOutOfMemory(prgrm, uint64(sizeBytes))
 			return 0
 		}
 		// Growing to leave MinHeapFreeRatio free keeps the next
@@ -178,7 +178,7 @@ func SequenceAllocate(prgrm *CXProgram, size valuetypes.Pointer) valuetypes.Poin
 		MemoryResize(prgrm, grown, true)
 	}
 	prgrm.Heap.Pointer = free
-	prgrm.Heap.Pressure += size
+	prgrm.Heap.Pressure += sizeBytes
 	return address + prgrm.Heap.StartsAt
 }
 
@@ -194,13 +194,13 @@ func HeapOutOfMemory(prgrm *CXProgram, request uint64) {
 // see docs/GarbageCollector.md.
 // VIOLATION STRHOT-281: B, only the boundary opcodes use Go strings, #412.
 func StrAllocate(prgrm *CXProgram, text valuetypes.StrText) valuetypes.Pointer {
-	size := valuetypes.ObjectHeaderSizeBytes + valuetypes.IntToPtrCast(len(text))
-	heapObjectAddress := SequenceAllocate(prgrm, size)
+	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + valuetypes.IntToPtrCast(len(text))
+	heapObjectAddress := SequenceAllocate(prgrm, objectSizeBytes)
 	if heapObjectAddress == 0 {
 		return 0
 	}
-	valuetypes.ObjectSizeWrite(prgrm.Memory, heapObjectAddress, size)
-	copy(prgrm.Memory[heapObjectAddress+valuetypes.ObjectHeaderSizeBytes:heapObjectAddress+size], text)
+	valuetypes.ObjectSizeWrite(prgrm.Memory, heapObjectAddress, objectSizeBytes)
+	copy(prgrm.Memory[heapObjectAddress+valuetypes.ObjectHeaderSizeBytes:heapObjectAddress+objectSizeBytes], text)
 	return heapObjectAddress
 }
 
@@ -221,13 +221,13 @@ func StrAllocateAt(prgrm *CXProgram, address valuetypes.Pointer, text valuetypes
 // GCREACH: allocates through SequenceAllocate, which adds to the GC pressure,
 // see docs/GarbageCollector.md.
 func StrBytesAllocateAt(prgrm *CXProgram, address valuetypes.Pointer, first []byte, second []byte) {
-	size := valuetypes.ObjectHeaderSizeBytes + valuetypes.IntToPtrCast(len(first)+len(second))
-	heapObjectAddress := SequenceAllocate(prgrm, size)
+	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + valuetypes.IntToPtrCast(len(first)+len(second))
+	heapObjectAddress := SequenceAllocate(prgrm, objectSizeBytes)
 	if heapObjectAddress == 0 {
 		return
 	}
-	valuetypes.ObjectSizeWrite(prgrm.Memory, heapObjectAddress, size)
-	payload := prgrm.Memory[heapObjectAddress+valuetypes.ObjectHeaderSizeBytes : heapObjectAddress+size]
+	valuetypes.ObjectSizeWrite(prgrm.Memory, heapObjectAddress, objectSizeBytes)
+	payload := prgrm.Memory[heapObjectAddress+valuetypes.ObjectHeaderSizeBytes : heapObjectAddress+objectSizeBytes]
 	copy(payload[copy(payload, first):], second)
 	valuetypes.PtrWrite(prgrm.Memory, address, heapObjectAddress)
 }
@@ -240,13 +240,13 @@ func StrBytesAllocateAt(prgrm *CXProgram, address valuetypes.Pointer, first []by
 func heapPressureLimit(prgrm *CXProgram) valuetypes.Pointer {
 	heap := &prgrm.Heap
 	room := HeapCap(prgrm) - min(heap.Pointer, HeapCap(prgrm))
-	return min(heap.Size-heap.Pointer, room/2)
+	return min(heap.SizeBytes-heap.Pointer, room/2)
 }
 
 // ProgramMemoryLimitsCopy gives prgrm the heap sizes and ratios of
 // opcodetable, which the flags of cx set before the program is made.
 func (prgrm *CXProgram) ProgramMemoryLimitsCopy() {
-	prgrm.ProgramHeapInitialSize = opcodetable.HeapSizeInit
+	prgrm.ProgramHeapSizeInitialBytes = opcodetable.HeapSizeInit
 	prgrm.ProgramHeapFreeRatioMinimum = opcodetable.MinHeapFreeRatio
 	prgrm.ProgramHeapFreeRatioMaximum = opcodetable.MaxHeapFreeRatio
 }
@@ -254,10 +254,10 @@ func (prgrm *CXProgram) ProgramMemoryLimitsCopy() {
 // ProgramHeapInitialSizeOf returns the first heap size of prgrm, or
 // opcodetable.HeapSizeInit for a program made without ProgramMemoryLimitsCopy.
 func (prgrm *CXProgram) ProgramHeapInitialSizeOf() valuetypes.Pointer {
-	if prgrm.ProgramHeapInitialSize == 0 {
+	if prgrm.ProgramHeapSizeInitialBytes == 0 {
 		return opcodetable.HeapSizeInit
 	}
-	return prgrm.ProgramHeapInitialSize
+	return prgrm.ProgramHeapSizeInitialBytes
 }
 
 // ProgramHeapFreeRatioMinimumOf returns the free part of the heap below
@@ -281,8 +281,8 @@ func (prgrm *CXProgram) ProgramHeapFreeRatioMaximumOf() float32 {
 // ProgramStackSizeOf returns the stack size of prgrm, Stack.Size, or
 // opcodetable.StackSize for a program that has none.
 func (prgrm *CXProgram) ProgramStackSizeOf() valuetypes.Pointer {
-	if prgrm.Stack.Size == 0 {
+	if prgrm.Stack.SizeBytes == 0 {
 		return opcodetable.StackSizeBytes
 	}
-	return prgrm.Stack.Size
+	return prgrm.Stack.SizeBytes
 }

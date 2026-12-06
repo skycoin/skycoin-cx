@@ -25,10 +25,10 @@ func RunFunctionCall(cxprogram *ast.CXProgram, gid ast.CXFunctionGid, inputs [][
 	}
 	call := CallMake(cxprogram, gid)
 	call.FramePointer = cxprogram.Stack.Pointer
-	clear(cxprogram.Memory[call.FramePointer : call.FramePointer+fn.Size])
+	clear(cxprogram.Memory[call.FramePointer : call.FramePointer+fn.FrameSizeBytes])
 	cxprogram.CallStackTop = 0
 	cxprogram.CallStack[0] = call
-	cxprogram.Stack.Pointer += fn.Size
+	cxprogram.Stack.Pointer += fn.FrameSizeBytes
 	for index, input := range inputs {
 		typeSignature := cxprogram.CXTypeSignatureFromArrayGet(fnInputs[index])
 		valuetypes.SliceByteWrite(cxprogram.Memory, ast.FinalOffsetGet(cxprogram, call.FramePointer, nil, typeSignature), input)

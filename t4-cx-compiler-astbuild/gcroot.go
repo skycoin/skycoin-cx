@@ -15,7 +15,7 @@ func gcRootsDeclare(prgrm *ast.CXProgram, fn *ast.CXFunction, typeSig *ast.CXTyp
 		offset = sym.Offset
 		specs, typ, strct, lengths = ast.CXArgumentGCDeclaration(sym)
 	}
-	if offset >= prgrm.Stack.Size && !ast.OffsetEscaped(offset) {
+	if offset >= prgrm.Stack.SizeBytes && !ast.OffsetEscaped(offset) {
 		return
 	}
 	if !gcValueReferences(prgrm, specs, typ, strct, 0) {

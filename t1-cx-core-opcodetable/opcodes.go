@@ -1134,8 +1134,8 @@ const (
 	OpBoolNot         = 133
 	EndOfNamedOpcodes = 134
 
-	// OpLibraryCall calls function CXFunction.LibraryFunctionNumber of system
-	// library CXFunction.LibraryNumber, see libraries.go.
+	// OpLibraryCall calls function CXFunction.LibraryFunctionCode of system
+	// library CXFunction.LibraryCode, see libraries.go.
 	OpLibraryCall = 795
 
 	// The cipher library, decision D119. Each function is its own opcode,

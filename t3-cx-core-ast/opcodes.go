@@ -57,11 +57,11 @@ func NativeFunctionOf(prgrm *CXProgram, code int) *CXNativeFunction {
 		// OBJMODEL: state.CXNativeFunctionMng.CXNativeFunctionAlloc(), phase 4 #356.
 		// Now a heap literal, site S1789.
 		return &CXNativeFunction{
-			Opcode:                opcodetable.OpLibraryCall,
-			LibraryNumber:         library,
-			LibraryFunctionNumber: function,
-			Inputs:                NativeParameters(prgrm, librarySignature.LibraryFunctionSignatureInputs()),
-			Outputs:               NativeParameters(prgrm, librarySignature.LibraryFunctionSignatureOutputs()),
+			Opcode:              opcodetable.OpLibraryCall,
+			LibraryCode:         library,
+			LibraryFunctionCode: function,
+			Inputs:              NativeParameters(prgrm, librarySignature.LibraryFunctionSignatureInputs()),
+			Outputs:             NativeParameters(prgrm, librarySignature.LibraryFunctionSignatureOutputs()),
 		}
 	}
 	signature := opcodetable.OpcodeSignatureOf(code)

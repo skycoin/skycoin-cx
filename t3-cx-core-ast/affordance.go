@@ -146,7 +146,7 @@ func AffordanceSerialize(prgrm *CXProgram, affordance AffordanceValue) ([]byte, 
 		var first, last valuetypes.Pointer
 		switch AffordanceMemory(affordance.AffordanceValueTarget) {
 		case AffordanceMemoryData:
-			first, last = prgrm.Data.StartsAt, prgrm.Data.StartsAt+prgrm.Data.Size
+			first, last = prgrm.Data.StartsAt, prgrm.Data.StartsAt+prgrm.Data.SizeBytes
 		case AffordanceMemoryStack:
 			first, last = prgrm.Stack.StartsAt, prgrm.Stack.Pointer
 		case AffordanceMemoryHeap:

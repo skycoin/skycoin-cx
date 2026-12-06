@@ -66,7 +66,7 @@ func stepDeclarationRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator) error {
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 	// Now an arena getter, site S0101.
 	cxAtomicOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(cxAtomicOpOutputs[0])
-	size := cxAtomicOutputTypeSig.SizeGet(prgrm, false)
+	outputSizeBytes := cxAtomicOutputTypeSig.SizeGet(prgrm, false)
 	var offset valuetypes.Pointer
 	if cxAtomicOutputTypeSig.Type == TypeCXArgumentDeprecate {
 		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
@@ -97,7 +97,7 @@ func stepDeclarationRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator) error {
 		EscapedAllocate(prgrm, newFP, offset, escapedSize(prgrm, cxAtomicOutputTypeSig))
 		return nil
 	}
-	for c := valuetypes.Pointer(0); c < size; c++ {
+	for c := valuetypes.Pointer(0); c < outputSizeBytes; c++ {
 		prgrm.Memory[newFP+offset+c] = 0
 	}
 
@@ -131,11 +131,11 @@ func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOpe
 		if inputTypeSignature.Type == TypeAtomic {
 			// What SizeGet, FinalOffsetGet and TypeGet give an atomic operand (#417).
 			code := valuetypes.Code(inputTypeSignature.Meta)
-			inputValue.Size = code.Size()
+			inputValue.SizeBytes = code.Size()
 			inputValue.Offset = frameAddress(prgrm, fp, inputTypeSignature.Offset)
 			inputValue.Type = code
 		} else {
-			inputValue.Size = inputTypeSignature.SizeGet(prgrm, false)
+			inputValue.SizeBytes = inputTypeSignature.SizeGet(prgrm, false)
 			offset := FinalOffsetGet(prgrm, fp, nil, inputTypeSignature)
 			inputValue.Offset = offset
 
@@ -169,11 +169,11 @@ func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOpe
 		if outputTypeSignature.Type == TypeAtomic {
 			// What SizeGet, FinalOffsetGet and TypeGet give an atomic operand (#417).
 			code := valuetypes.Code(outputTypeSignature.Meta)
-			inputValue.Size = code.Size()
+			inputValue.SizeBytes = code.Size()
 			inputValue.Offset = frameAddress(prgrm, fp, outputTypeSignature.Offset)
 			inputValue.Type = code
 		} else {
-			inputValue.Size = outputTypeSignature.SizeGet(prgrm, false)
+			inputValue.SizeBytes = outputTypeSignature.SizeGet(prgrm, false)
 			offset := FinalOffsetGet(prgrm, fp, nil, outputTypeSignature)
 			inputValue.Offset = offset
 
@@ -231,7 +231,7 @@ func stepCallRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator, callee *CXFunct
 
 	// The inputs are copied before the push, so an error in one stops the
 	// caller, as it does on vm.
-	for c := valuetypes.Pointer(0); c < callee.Size; c++ {
+	for c := valuetypes.Pointer(0); c < callee.FrameSizeBytes; c++ {
 		prgrm.Memory[newFP+c] = 0
 	}
 
@@ -258,8 +258,8 @@ func stepCallRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator, callee *CXFunct
 			byts = finalOffsetB[:]
 
 		} else {
-			size := input.SizeGet(prgrm, false)
-			byts = prgrm.Memory[finalOffset : finalOffset+size]
+			inputSizeBytes := input.SizeGet(prgrm, false)
+			byts = prgrm.Memory[finalOffset : finalOffset+inputSizeBytes]
 		}
 
 		if prgrm.RuntimeFaultRaised() {
@@ -285,7 +285,7 @@ func stepCallRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator, callee *CXFunct
 // callPushCheck is false, with a stack overflow raised, when a call of
 // operator does not fit in the call stack or the stack. The caller stays the current call.
 func callPushCheck(prgrm *CXProgram, operator *CXFunction) bool {
-	if prgrm.CallStackTop+1 >= opcodetable.CallStackFrameCount || prgrm.Stack.Pointer+operator.Size > prgrm.ProgramStackSizeOf() {
+	if prgrm.CallStackTop+1 >= opcodetable.CallStackFrameCount || prgrm.Stack.Pointer+operator.FrameSizeBytes > prgrm.ProgramStackSizeOf() {
 		RuntimeFaultStackOverflowRaise(prgrm)
 		return false
 	}
@@ -303,7 +303,7 @@ func callPush(prgrm *CXProgram, gid CXFunctionGid, operator *CXFunction) {
 	newCall.Function = gid
 	newCall.ExpressionIndex = 0
 	newCall.FramePointer = prgrm.Stack.Pointer
-	prgrm.Stack.Pointer += operator.Size
+	prgrm.Stack.Pointer += operator.FrameSizeBytes
 }
 
 // Call runs the next step of call, whose function fn is, the pointer the run
@@ -391,7 +391,7 @@ func (call *CXCall) Call(prgrm *CXProgram, fn *CXFunction, inputScratch *[]CXVal
 // prgrm.CallStack = CallStackMake(0)
 // OBJMODEL: state.CXCallMng.CXCallAlloc(), phase 4 #366.
 // Now a constructor, site S0118.
-func CallStackMake(size int) []CXCall {
+func CallStackMake(callCount int) []CXCall {
 	// OBJMODEL: state.CXCallMng (manager storage) or []CXCallGid, phase 4 #366.
 	// Now a slice of objects, site S0119.
 	return make([]CXCall, 0)

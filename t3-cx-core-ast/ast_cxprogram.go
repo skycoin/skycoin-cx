@@ -14,20 +14,20 @@ import (
 )
 
 type StackSegmentStruct struct {
-	Size     valuetypes.Pointer // This field stores the size of a CX program's stack
-	StartsAt valuetypes.Pointer // Offset at which the stack segment starts in a CX program's memory
-	Pointer  valuetypes.Pointer // At what byte the current stack frame is
+	SizeBytes valuetypes.Pointer // This field stores the size of a CX program's stack
+	StartsAt  valuetypes.Pointer // Offset at which the stack segment starts in a CX program's memory
+	Pointer   valuetypes.Pointer // At what byte the current stack frame is
 }
 
 type DataSegmentStruct struct {
-	Size     valuetypes.Pointer // This field stores the size of a CX program's data segment size
-	StartsAt valuetypes.Pointer // Offset at which the data segment starts in a CX program's memory
+	SizeBytes valuetypes.Pointer // This field stores the size of a CX program's data segment size
+	StartsAt  valuetypes.Pointer // Offset at which the data segment starts in a CX program's memory
 }
 
 type HeapSegmentStruct struct {
-	Size     valuetypes.Pointer // This field stores the size of a CX program's heap
-	StartsAt valuetypes.Pointer // Offset at which the heap starts in a CX program's memory (normally the stack size)
-	Pointer  valuetypes.Pointer // At what offset a CX program can insert a new object to the heap
+	SizeBytes valuetypes.Pointer // This field stores the size of a CX program's heap
+	StartsAt  valuetypes.Pointer // Offset at which the heap starts in a CX program's memory (normally the stack size)
+	Pointer   valuetypes.Pointer // At what offset a CX program can insert a new object to the heap
 	// Max is the heap cap, the most bytes the heap grows to (D42). It is
 	// set when the program is compiled from -heap-max and stored in a built
 	// program. EnsureMinimumHeapSize allocates memory for it once.
@@ -194,14 +194,14 @@ func nativeArgCopy(arg *CXArgument) *CXArgument {
 // calls, and returns its Gid.
 func (cxprogram *CXProgram) NativeFunctionInArrayAdd(fn *CXNativeFunction) CXFunctionGid {
 	if fn.Opcode == opcodetable.OpLibraryCall {
-		cxprogram.ProgramLibrariesUsed[fn.LibraryNumber] = true
+		cxprogram.ProgramLibrariesUsed[fn.LibraryCode] = true
 	} else if library := opcodetable.OpcodeLibraryOf(fn.Opcode); library != 0 {
 		cxprogram.ProgramLibrariesUsed[library] = true
 	}
 	gid, fnNative := cxprogram.CXProgramFunctionAlloc()
 	fnNative.Opcode = fn.Opcode
-	fnNative.LibraryNumber = fn.LibraryNumber
-	fnNative.LibraryFunctionNumber = fn.LibraryFunctionNumber
+	fnNative.LibraryCode = fn.LibraryCode
+	fnNative.LibraryFunctionCode = fn.LibraryFunctionCode
 	// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
 	// Now a heap literal, site S0195.
 	fnNative.Inputs = &CXStruct{}

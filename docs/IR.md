@@ -92,7 +92,7 @@ A function is finished by `actions.FunctionHeader`, which adds the
 * type checks each expression (`TypesCheck`, `checkOperatorOperands`) and
   replaces untyped operators with typed ones in `TypedOperatorResolve`,
   so `+` on `i32` becomes `i32.add`,
-* sets `CXFunction.ExpressionCount = len(fn.Expressions)` and `CXFunction.Size`
+* sets `CXFunction.ExpressionCount = len(fn.Expressions)` and `CXFunction.FrameSizeBytes`
   to the frame size.
 
 ## The program
@@ -154,7 +154,7 @@ in `CXPackages`, and three name maps, `Imports` (to `CXPackageIndex`),
 * `Index`, `Name` and `Package`,
 * `Opcode`, the opcode number, 0 for a user function.
   `CXFunction.BuiltIn` is `Opcode != 0`,
-* `LibraryNumber` and `LibraryFunctionNumber`, the system library function
+* `LibraryCode` and `LibraryFunctionCode`, the system library function
   that an `Opcode` of `constants.OP_LIBRARY_CALL` (795) calls, 0
   otherwise,
 * `Inputs` and `Outputs`, each a `*CXStruct` whose `Fields` are
@@ -206,8 +206,8 @@ open and close a symbol scope in `FunctionDeclaration`.
 ### Line markers
 
 A `CX_LINE` expression points at an `ast.CXLine`
-(`t3-cx-core-ast/cxline_def.go`) with `FileName`, `LineNumber`, `LineColumn` and
-`LineStr`. `ast.CXLineExpressionMake` creates them. The parser puts one before each
+(`t3-cx-core-ast/cxline_def.go`) with `FileName`, `LineSourceIndex`, `LineColumn` and
+`LineSourceTextGid`. `ast.CXLineExpressionMake` creates them. The parser puts one before each
 statement, and error messages use the nearest preceding marker. The VM
 skips them, but they take a slot in `Expressions`, so jump distances
 count them.
@@ -235,9 +235,9 @@ A `CX_ATOMIC_OPERATOR` expression points at an `ast.CXAtomicOperator`
   operation and `ast.OpcodeDispatch` runs `Opcode` through the generated
   switch.
   For `OP_LIBRARY_CALL` the loop first checks
-  `CXProgram.ProgramLibrariesEnabled[LibraryNumber]`, one indexed load and
+  `CXProgram.ProgramLibrariesEnabled[LibraryCode]`, one indexed load and
   compare, then calls the generated switch of the library,
-  `ast.LibraryDispatches[LibraryNumber]`, with `LibraryFunctionNumber`.
+  `ast.LibraryDispatches[LibraryCode]`, with `LibraryFunctionCode`.
 * A `CXFunction` with `Opcode == 0`. The expression calls that user
   function.
 
@@ -373,7 +373,7 @@ to 1048576 and `INIT_HEAP_SIZE` to 2097152, and `-stack-size`,
 `Memory` the capacity of the stack, the data and the cap once before the
 run, so the heap grows without a Go allocation (D42). `Stack.StartsAt` stays 0.
 
-* Stack. Each call gets a frame of `CXFunction.Size` bytes at
+* Stack. Each call gets a frame of `CXFunction.FrameSizeBytes` bytes at
   `CXCall.FramePointer`. Parameters, then outputs, then locals and
   temporaries get offsets from 0 in declaration order. A local's
   `Offset` is relative to the frame.
@@ -610,7 +610,7 @@ serializations of the same program are byte for byte equal
 | strings | every string pool slot in order, whether the pool is frozen, the four `CxIrStateName*` Gids and `SourceFileMng` |
 | packages | `CXPackages`, with imports, functions, structs and methods by name Gid, and the globals struct |
 | structs | `CXStructs` |
-| functions | `CXFunctionMng`, its slots and each live function with `Opcode`, `LibraryNumber`, `LibraryFunctionNumber`, inputs, outputs, expressions, local variables, `ListOfPointers`, `EscapeInputs` and `ListOfSlots` |
+| functions | `CXFunctionMng`, its slots and each live function with `Opcode`, `LibraryCode`, `LibraryFunctionCode`, inputs, outputs, expressions, local variables, `ListOfPointers`, `EscapeInputs` and `ListOfSlots` |
 | expressions | `CXAtomicOps` and `CXLineMng` |
 | arguments | `CXArgumentMng` and `CXArgumentDebugMng` |
 | type signatures | `CXTypeSignatureMng`, `CXTypeSignatureArrayMng` and `CXTypeSignatureStructMng` |
@@ -1091,7 +1091,7 @@ field or the program runs on vm.
 | VMSIZE-006 | open | `CXStruct.Fields`, the operand list |
 | VMSIZE-008, 009 | open | `CXFunction.Inputs`, `Outputs`, `Expressions` |
 | VMSIZE-010, 021, 024 | off the run path | `CXFunction.LocalVariables`, `CXArgument.DeclarationSpecifiers`, `Inputs`, `Outputs` |
-| VMSIZE-011, 036 | fixed | file names are `SourceFileGid`, `CXLine.LineStr` a `StringGid` |
+| VMSIZE-011, 036 | fixed | file names are `SourceFileGid`, `CXLine.LineSourceTextGid` a `StringGid` |
 | VMSIZE-012 | open | `CXFunction.ListOfPointers`, `ListOfSlots`, the GC roots |
 | VMSIZE-014, 015 | open | `CXTypeSignatureArray.Lengths`, `Indexes` |
 | VMSIZE-016, 017 | open | `CXTypeSignatureStruct.Fields`, `StructType` |

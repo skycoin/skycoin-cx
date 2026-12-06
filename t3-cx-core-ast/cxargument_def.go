@@ -85,7 +85,7 @@ type CXArgument struct {
 	// the `CXArgument` is of type `TypeStruct` (i.e. a
 	// user-defined type or struct) and the size of the struct
 	// representing the struct type is 10 bytes, then `Size == 10`.
-	Size valuetypes.Pointer
+	SizeBytes valuetypes.Pointer
 
 	// Offset defines a relative memory offset (used in
 	// conjunction with the frame pointer), in the case of local

@@ -398,7 +398,7 @@ func getSlice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 
 		inpType = inp1.Type
 		inpIsSlice = (inp1.AssignmentElementGet(prgrm)).SliceTyped()
-		inpSize = (inp1.AssignmentElementGet(prgrm)).Size
+		inpSize = (inp1.AssignmentElementGet(prgrm)).SizeBytes
 	} else if inputs[1].TypeSignature.Type == ast.TypeSliceAtomic {
 		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
 		// Now an arena getter, site S1389.

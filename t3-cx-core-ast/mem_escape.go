@@ -24,7 +24,7 @@ func frameAddress(prgrm *CXProgram, fp valuetypes.Pointer, offset valuetypes.Poi
 	if OffsetEscaped(offset) {
 		return valuetypes.PtrRead(prgrm.Memory, fp+OffsetEscapedSlot(offset)) + valuetypes.ObjectHeaderSizeBytes
 	}
-	if offset < prgrm.Stack.Size {
+	if offset < prgrm.Stack.SizeBytes {
 		return offset + fp
 	}
 	return offset
@@ -49,12 +49,12 @@ func finalOffsetEscapedPointer(prgrm *CXProgram, fp valuetypes.Pointer, argTypeS
 }
 
 // EscapedAllocate gives the escaped local at offset in the frame at fp a new
-// zeroed heap object of size bytes, as its declaration runs.
+// zeroed heap object of payloadSizeBytes bytes, as its declaration runs.
 // GCREACH: allocates the object of an escaped local, which adds to
 // the GC pressure, see docs/GarbageCollector.md.
-func EscapedAllocate(prgrm *CXProgram, fp valuetypes.Pointer, offset valuetypes.Pointer, size valuetypes.Pointer) {
-	objectSize := valuetypes.ObjectHeaderSizeBytes + size
-	heapObjectAddress := SequenceAllocate(prgrm, objectSize)
+func EscapedAllocate(prgrm *CXProgram, fp valuetypes.Pointer, offset valuetypes.Pointer, payloadSizeBytes valuetypes.Pointer) {
+	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + payloadSizeBytes
+	heapObjectAddress := SequenceAllocate(prgrm, objectSizeBytes)
 	if heapObjectAddress == 0 {
 		return
 	}
@@ -62,8 +62,8 @@ func EscapedAllocate(prgrm *CXProgram, fp valuetypes.Pointer, offset valuetypes.
 	for c := range header {
 		header[c] = 0
 	}
-	valuetypes.ObjectSizeWrite(prgrm.Memory, heapObjectAddress, objectSize)
-	payload := valuetypes.ObjectPayloadGet(prgrm.Memory, heapObjectAddress, size)
+	valuetypes.ObjectSizeWrite(prgrm.Memory, heapObjectAddress, objectSizeBytes)
+	payload := valuetypes.ObjectPayloadGet(prgrm.Memory, heapObjectAddress, payloadSizeBytes)
 	for c := range payload {
 		payload[c] = 0
 	}

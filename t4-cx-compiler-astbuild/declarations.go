@@ -24,7 +24,7 @@ func DeclarationSpecifiers(declSpec *ast.CXArgument, arrayLengths []valuetypes.P
 	switch opTyp {
 	case opcodetable.DeclarationPointer:
 		declSpec.DeclarationSpecifiers = append(declSpec.DeclarationSpecifiers, opcodetable.DeclarationPointer)
-		declSpec.Size = valuetypes.PointerSizeBytes
+		declSpec.SizeBytes = valuetypes.PointerSizeBytes
 
 		if declSpec.Type == valuetypes.STR || declSpec.StructType != nil {
 			declSpec.PointerTargetType = declSpec.Type
@@ -121,7 +121,7 @@ func DeclarationSpecifiersStruct(prgrm *ast.CXProgram, ident ast.CXNameText, pkg
 	_, arg := ast.ArgumentMake(prgrm, stringpool.StringGidNil, currentFile, lineNo)
 	arg.Type = valuetypes.STRUCT
 	arg.StructType = strct
-	arg.Size = strct.StructSizeGet(prgrm)
+	arg.SizeBytes = strct.StructSizeGet(prgrm)
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 	arg.DeclarationSpecifiers = append(arg.DeclarationSpecifiers, opcodetable.DeclarationStruct)
 
@@ -142,7 +142,7 @@ func declarationSpecifiersMissing(prgrm *ast.CXProgram, currentFile ast.SourceFi
 func declarationSpecifiersPlaceholder(prgrm *ast.CXProgram, currentFile ast.SourceFileGid, lineNo int) *ast.CXArgument {
 	_, arg := ast.ArgumentMake(prgrm, stringpool.StringGidNil, currentFile, lineNo)
 	arg.TypeSet(valuetypes.UNDEFINED)
-	arg.Size = 0
+	arg.SizeBytes = 0
 	return arg
 }
 
@@ -157,7 +157,7 @@ func declarationArgSize(arg *ast.CXArgument) (valuetypes.Pointer, bool) {
 	for i := len(arg.DeclarationSpecifiers) - 1; i >= 0; i-- {
 		switch arg.DeclarationSpecifiers[i] {
 		case opcodetable.DeclarationArray:
-			total, lengths := uint64(arg.Size), arg.Lengths
+			total, lengths := uint64(arg.SizeBytes), arg.Lengths
 			if direct, behind := arg.DirectDimensions(); behind {
 				total, lengths = uint64(valuetypes.PointerSizeBytes), lengths[:direct]
 			} else if dims := arg.ArraySliceDimensions(); dims > 0 {
@@ -172,12 +172,12 @@ func declarationArgSize(arg *ast.CXArgument) (valuetypes.Pointer, bool) {
 			}
 			return valuetypes.Pointer(total), true
 		case opcodetable.DeclarationPointer:
-			return arg.Size, true
+			return arg.SizeBytes, true
 		case opcodetable.DeclarationSlice:
 			return valuetypes.PointerSizeBytes, true
 		}
 	}
-	return arg.Size, uint64(arg.Size) <= declarationSizeLimit
+	return arg.SizeBytes, uint64(arg.SizeBytes) <= declarationSizeLimit
 }
 
 // declarationSizeSumFits reports whether size bytes more after used stay

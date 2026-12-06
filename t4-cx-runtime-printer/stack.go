@@ -111,7 +111,7 @@ func StackPrint(cxprogram *ast.CXProgram) {
 
 	for c := cxprogram.CallStackTop; c != valuetypes.InvalidPointer; c-- {
 		op := cxprogram.CxIrState.CXFunctionMng.CXFunctionGet(cxprogram.CallStack[c].Function)
-		fp -= op.Size
+		fp -= op.FrameSizeBytes
 		opName := cxprogram.CXProgramNameBytes(op.NameGid)
 
 		text := cxprogram.ProgramFormatBuffer[:0]

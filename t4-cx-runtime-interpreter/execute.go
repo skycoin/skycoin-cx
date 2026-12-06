@@ -83,7 +83,7 @@ func sysInitRun(cxprogram *ast.CXProgram, mod *ast.CXPackage) error {
 	// Now a constructor call, site S1249.
 	mainCall := CallMake(cxprogram, cxprogram.CXProgramFunctionGid(fn))
 	cxprogram.CallStack[0] = mainCall
-	cxprogram.Stack.Pointer = fn.Size
+	cxprogram.Stack.Pointer = fn.FrameSizeBytes
 
 	for !cxprogram.ProgramHalted && !cxprogram.ProgramStopCheck() {
 		call := &cxprogram.CallStack[cxprogram.CallStackTop]
@@ -186,7 +186,7 @@ func RunCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
 		cxprogram.CallStack[0] = mainCall
 
 		// cxprogram.Stacks = append(cxprogram.Stacks, MakeStack(1024))
-		cxprogram.Stack.Pointer += fn.Size
+		cxprogram.Stack.Pointer += fn.FrameSizeBytes
 
 		// feeding os.Args
 		err = osArgsWrite(cxprogram, args)

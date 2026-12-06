@@ -8,9 +8,9 @@ const serializeMagic = "CXPROGRM"
 // It changes whenever a field is added, removed or reordered.
 const serializeFormatVersion uint32 = 9
 
-// serializeHeaderSize is serializeMagic, the format version, the pointer size
+// serializeHeaderSizeBytes is serializeMagic, the format version, the pointer size
 // and the language version, all fixed width little endian.
-const serializeHeaderSize = len(serializeMagic) + 4 + 4 + 8
+const serializeHeaderSizeBytes = len(serializeMagic) + 4 + 4 + 8
 
 // SerializedSizes is the byte size of each part of a serialized program.
 // The parts add up to the whole, and each section counts its length prefix.

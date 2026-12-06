@@ -92,7 +92,7 @@ func OpCxPackageDefinitionNameGet(prgrm *ast.CXProgram, inputs []ast.CXValue, ou
 func OpCxStringPoolTextAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	length := inputs[1].I32Get(prgrm)
 	end := uint64(inputs[0].Offset) + uint64(length)
-	if length < 0 || uint32(length) > uint32(inputs[0].Size) || end > uint64(len(prgrm.Memory)) {
+	if length < 0 || uint32(length) > uint32(inputs[0].SizeBytes) || end > uint64(len(prgrm.Memory)) {
 		outputs[0].I64Set(prgrm, 0)
 		return
 	}

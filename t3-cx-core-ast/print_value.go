@@ -18,10 +18,10 @@ const printSpecifiersMax = 16
 // memory, such as a local the call stack prints before its declaration ran.
 const printValueInvalid = "<invalid address>"
 
-// printMemoryFits reports whether size bytes at addr are inside memory.
-func printMemoryFits(memory []byte, addr, size valuetypes.Pointer) bool {
-	length := valuetypes.IntToPtrCast(len(memory))
-	return addr <= length && size <= length-addr
+// printMemoryFits reports whether sizeBytes bytes at addr are inside memory.
+func printMemoryFits(memory []byte, addr, sizeBytes valuetypes.Pointer) bool {
+	memorySizeBytes := valuetypes.IntToPtrCast(len(memory))
+	return addr <= memorySizeBytes && sizeBytes <= memorySizeBytes-addr
 }
 
 // appendPointerAt appends the pointer stored at addr as appendPointer does.
@@ -42,17 +42,17 @@ func appendStrAt(dst []byte, memory []byte, addr valuetypes.Pointer) []byte {
 	if !printMemoryFits(memory, obj, valuetypes.ObjectHeaderSizeBytes) {
 		return append(dst, printValueInvalid...)
 	}
-	size := valuetypes.ObjectSizeRead(memory, obj)
-	if size < valuetypes.ObjectHeaderSizeBytes || !printMemoryFits(memory, obj, size) {
+	objectSizeBytes := valuetypes.ObjectSizeRead(memory, obj)
+	if objectSizeBytes < valuetypes.ObjectHeaderSizeBytes || !printMemoryFits(memory, obj, objectSizeBytes) {
 		return append(dst, printValueInvalid...)
 	}
-	return append(dst, memory[obj+valuetypes.ObjectHeaderSizeBytes:obj+size]...)
+	return append(dst, memory[obj+valuetypes.ObjectHeaderSizeBytes:obj+objectSizeBytes]...)
 }
 
 // appendValueAt appends the value of type typ with dimensions dims at addr. A
 // zero dimension is a slice, which holds a pointer to its object. The
 // elements of a multi dimensional collection are separated by spaces.
-func appendValueAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, typ valuetypes.Code, size valuetypes.Pointer, structType *CXStruct, dims []valuetypes.Pointer, spaced bool) []byte {
+func appendValueAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, typ valuetypes.Code, elementSizeBytes valuetypes.Pointer, structType *CXStruct, dims []valuetypes.Pointer, spaced bool) []byte {
 	if len(dims) == 0 {
 		if typ == valuetypes.POINTER {
 			return appendPointerAt(dst, prgrm.Memory, addr)
@@ -63,7 +63,7 @@ func appendValueAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, typ va
 		return appendAtomic(dst, prgrm.Memory, typ, addr)
 	}
 
-	stride := size
+	stride := elementSizeBytes
 	for i := len(dims) - 1; i > 0; i-- {
 		if dims[i] == 0 {
 			stride = valuetypes.PointerSizeBytes
@@ -98,7 +98,7 @@ func appendValueAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, typ va
 				dst = append(dst, ',', ' ')
 			}
 		}
-		dst = appendValueAt(dst, prgrm, addr+c*stride, typ, size, structType, dims[1:], spaced)
+		dst = appendValueAt(dst, prgrm, addr+c*stride, typ, elementSizeBytes, structType, dims[1:], spaced)
 	}
 	return append(dst, ']')
 }
@@ -267,7 +267,7 @@ func appendArgValueAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, elt
 	if len(dims) == 0 && len(specs) > 2 && specs[len(specs)-1] == opcodetable.DeclarationPointer {
 		return appendPointerAt(dst, prgrm.Memory, addr)
 	}
-	return appendValueAt(dst, prgrm, addr, typ, elt.Size, elt.StructType, dims, len(dims) > 1)
+	return appendValueAt(dst, prgrm, addr, typ, elt.SizeBytes, elt.StructType, dims, len(dims) > 1)
 }
 
 // PrintableValueAppend appends the value of argTypeSig in the frame at fp to

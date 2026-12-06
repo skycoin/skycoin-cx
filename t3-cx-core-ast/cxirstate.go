@@ -59,11 +59,11 @@ type CxIrState struct {
 	CxIrStateCompileTarget CompileTarget
 }
 
-// CxIrStateMngLen is the type tag of one manager's objects and its Len,
+// CxIrStateMngLen is the type tag of one manager's objects and its LiveCount,
 // for the teardown test. objmodel.GidTypeTagNameTable names the tag.
 type CxIrStateMngLen struct {
-	TypeTag objmodel.TypeTag
-	Len     int
+	TypeTag   objmodel.TypeTag
+	LiveCount int
 }
 
 // CxIrStateInit sets up every manager. One state holds one program, and the
@@ -157,7 +157,7 @@ func cxIrStateGrowWarn(mngName cxIrStateMngName, grow func() (int, int)) {
 	}
 }
 
-// CxIrStateMngLens returns the type tag and Len of each manager.
+// CxIrStateMngLens returns the type tag and LiveCount of each manager.
 func (state *CxIrState) CxIrStateMngLens() []CxIrStateMngLen {
 	return []CxIrStateMngLen{
 		{CXProgramGidTypeTag, state.CXProgramMng.CXProgramLen()},

@@ -206,12 +206,12 @@ func programLower(prgrm *ast.CXProgram, heapSize uint32) (ir.Image, []Failure, i
 	s := &state{
 		stateProgram:    prgrm,
 		stateHeapSize:   heapSize,
-		stateStackSize:  pointerToUint32(prgrm.Stack.Size),
+		stateStackSize:  pointerToUint32(prgrm.Stack.SizeBytes),
 		stateDataStart:  pointerToUint32(prgrm.Data.StartsAt),
 		stateFiles:      map[ast.SourceFileGid]uint32{},
 		stateLocalNames: map[ir.ImageNameText]uint32{},
 	}
-	s.stateDataEnd = s.stateDataStart + pointerToUint32(prgrm.Data.Size)
+	s.stateDataEnd = s.stateDataStart + pointerToUint32(prgrm.Data.SizeBytes)
 	opcodeTableBuild(&s.stateTable)
 	s.statePrintf = opcodeNumber("printf")
 	s.statePrintLine = opcodeNumber("string.PrintLine")
@@ -287,7 +287,7 @@ func opcodeNumber(builtinName opcodetable.CXBuiltinName) int {
 func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (Failure, bool) {
 	s.stateLocals = s.stateLocals[:0]
 	failure := Failure{FailureFunction: functionIndex}
-	lowered := ir.Func{FuncFrameSizeBytes: pointerToUint32(fn.Size)}
+	lowered := ir.Func{FuncFrameSizeBytes: pointerToUint32(fn.FrameSizeBytes)}
 	s.stateFrameSize = lowered.FuncFrameSizeBytes
 
 	var reason ReasonCode
@@ -328,7 +328,7 @@ func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (Failure, boo
 			lines = append(lines, ir.Line{
 				LinePc:          uint32(len(code)),
 				LineFile:        s.file(cxLine.FileName),
-				LineSourceIndex: uint32(cxLine.LineNumber),
+				LineSourceIndex: uint32(cxLine.LineSourceIndex),
 			})
 			continue
 		case ast.CXOperationTypeAtomicOperator:
@@ -522,7 +522,7 @@ func (s *state) builtIn(code []ir.Instr, line int, cxAtomicOp *ast.CXAtomicOpera
 	case opcodetable.OpLibraryCall:
 		// osproc.Run, the one function still called through LibraryCall, runs
 		// on the host through MachineProgramRun.
-		if operator.LibraryNumber != opcodetable.LibraryCodeOsproc || operator.LibraryFunctionNumber != s.stateOsprocRun || !s.stateProgram.ProgramLibrariesEnabled[opcodetable.LibraryCodeOsproc] {
+		if operator.LibraryCode != opcodetable.LibraryCodeOsproc || operator.LibraryFunctionCode != s.stateOsprocRun || !s.stateProgram.ProgramLibrariesEnabled[opcodetable.LibraryCodeOsproc] {
 			return code, noFixup, false, ReasonLibraryFunctionOutsideSubset, 0
 		}
 		code, reason := s.libraryCall(code, cxAtomicOp, operator, ir.Instr{InstrOpcode: ir.OpcodeOsprocRun})
@@ -710,7 +710,7 @@ func (s *state) call(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator, callee *
 		return code, ReasonOperandCount
 	}
 
-	calleeFrameSize := pointerToUint32(callee.Size)
+	calleeFrameSize := pointerToUint32(callee.FrameSizeBytes)
 	code = append(code, ir.Instr{InstrOpcode: ir.OpcodeCallFrame, InstrN: calleeFrameSize})
 	for i, signatureIndex := range inputs {
 		destination, reason := s.slot(calleeInputs[i], calleeFrameSize)

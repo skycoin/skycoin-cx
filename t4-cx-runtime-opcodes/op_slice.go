@@ -473,7 +473,7 @@ func OpSliceCopy(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 		dstElem := dstInput.AssignmentElementGet(prgrm)
 
 		dstType = dstInput.Type
-		dstSize = dstElem.Size
+		dstSize = dstElem.SizeBytes
 		dstIsSlice = dstElem.SliceTyped()
 	} else if inputs[0].TypeSignature.Type == ast.TypeSliceAtomic {
 		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
@@ -498,7 +498,7 @@ func OpSliceCopy(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 		srcElem := srcInput.AssignmentElementGet(prgrm)
 
 		srcType = srcInput.Type
-		srcSize = srcElem.Size
+		srcSize = srcElem.SizeBytes
 		srcIsSlice = srcElem.SliceTyped()
 	} else if inputs[1].TypeSignature.Type == ast.TypeSliceAtomic {
 		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.

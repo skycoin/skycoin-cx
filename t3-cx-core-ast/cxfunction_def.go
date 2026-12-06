@@ -13,10 +13,10 @@ type CXFunction struct {
 	Package CXPackageIndex       // The package it's a member of
 	Opcode  int
 
-	// LibraryNumber and LibraryFunctionNumber name the system library function
+	// LibraryCode and LibraryFunctionCode name the system library function
 	// an Opcode of constants.OpLibraryCall calls, and are 0 otherwise.
-	LibraryNumber         int
-	LibraryFunctionNumber int
+	LibraryCode         int
+	LibraryFunctionCode int
 
 	// Contents
 	// OBJMODEL: CXStructGid, phase 5 #337.
@@ -41,7 +41,7 @@ type CXFunction struct {
 	ExpressionCount int // number of expressions, pre-computed for performance
 
 	//TODO: Better Comment for this
-	Size valuetypes.Pointer // automatic memory size
+	FrameSizeBytes valuetypes.Pointer // automatic memory size
 
 	// Debugging
 	FileName   SourceFileGid

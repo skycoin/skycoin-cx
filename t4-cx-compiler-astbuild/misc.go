@@ -45,11 +45,11 @@ func PrimaryWrite(prgrm *ast.CXProgram, typeCode valuetypes.Code, byts []byte, s
 
 	size := valuetypes.IntToPtrCast(len(byts))
 
-	arg.Size = typeCode.Size()
-	arg.Offset = prgrm.Data.Size + prgrm.Data.StartsAt
+	arg.SizeBytes = typeCode.Size()
+	arg.Offset = prgrm.Data.SizeBytes + prgrm.Data.StartsAt
 
 	if arg.Type == valuetypes.STR {
-		arg.Size = valuetypes.PointerSizeBytes
+		arg.SizeBytes = valuetypes.PointerSizeBytes
 		if !storage {
 			valuetypes.PtrWrite(byts, 0, arg.Offset)
 		}
@@ -62,22 +62,22 @@ func PrimaryWrite(prgrm *ast.CXProgram, typeCode valuetypes.Code, byts []byte, s
 	// After compilation, we calculate how many bytes we need to add to have a heap segment
 	// equal to `minHeapSize()` that is allocated after the data segment.
 	memSize := valuetypes.IntToPtrCast(len(prgrm.Memory))
-	if (size + prgrm.Data.Size + prgrm.Data.StartsAt) > memSize {
+	if (size + prgrm.Data.SizeBytes + prgrm.Data.StartsAt) > memSize {
 		var i valuetypes.Pointer
 		// First we need to fill the remaining free bytes in
 		// the current `prgrm.Memory` slice.
-		for i = valuetypes.Pointer(0); i < memSize-(prgrm.Data.Size+prgrm.Data.StartsAt); i++ {
-			prgrm.Memory[prgrm.Data.Size+prgrm.Data.StartsAt+i] = byts[i]
+		for i = valuetypes.Pointer(0); i < memSize-(prgrm.Data.SizeBytes+prgrm.Data.StartsAt); i++ {
+			prgrm.Memory[prgrm.Data.SizeBytes+prgrm.Data.StartsAt+i] = byts[i]
 		}
 		// Then we append the bytes that didn't fit.
 		prgrm.Memory = append(prgrm.Memory, byts[i:]...)
 	} else {
 		for i, byt := range byts {
-			prgrm.Memory[prgrm.Data.Size+prgrm.Data.StartsAt+valuetypes.IntToPtrCast(i)] = byt
+			prgrm.Memory[prgrm.Data.SizeBytes+prgrm.Data.StartsAt+valuetypes.IntToPtrCast(i)] = byt
 		}
 	}
-	prgrm.Data.Size += size
-	prgrm.Heap.StartsAt = prgrm.Data.Size + prgrm.Data.StartsAt
+	prgrm.Data.SizeBytes += size
+	prgrm.Heap.StartsAt = prgrm.Data.SizeBytes + prgrm.Data.StartsAt
 
 	return arg
 }

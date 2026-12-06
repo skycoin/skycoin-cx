@@ -102,10 +102,10 @@ type CXProgram struct {
 	ProgramStopRequested atomic.Bool
 	ProgramStopped       bool
 
-	// ProgramHeapInitialSize, ProgramHeapFreeRatioMinimum and
+	// ProgramHeapSizeInitialBytes, ProgramHeapFreeRatioMinimum and
 	// ProgramHeapFreeRatioMaximum size the heap of this run, so two programs in
 	// one process keep their own. ProgramMake copies them from opcodetable.
-	ProgramHeapInitialSize      valuetypes.Pointer
+	ProgramHeapSizeInitialBytes valuetypes.Pointer
 	ProgramHeapFreeRatioMinimum float32
 	ProgramHeapFreeRatioMaximum float32
 

@@ -85,7 +85,7 @@ func RandomExpressionsGenerate(prgrm *ast.CXProgram, inputFn *ast.CXFunction, in
 	}
 
 	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
-	fn.Size = functionSizeCalculate(prgrm, fn)
+	fn.FrameSizeBytes = functionSizeCalculate(prgrm, fn)
 	fn.ExpressionCount = len(fn.Expressions)
 }
 

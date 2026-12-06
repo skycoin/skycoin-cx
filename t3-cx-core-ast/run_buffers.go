@@ -1,8 +1,8 @@
 package ast
 
-// ProgramFormatBufferSize is the capacity ProgramFormatBuffer starts with. A
+// ProgramFormatBufferSizeBytes is the capacity ProgramFormatBuffer starts with. A
 // longer print grows it once, and the program keeps the larger buffer.
-const ProgramFormatBufferSize = 4096
+const ProgramFormatBufferSizeBytes = 4096
 
 // CXCallbackValues holds the operands of the native opcodes a nested loop of
 // Callback runs. The outer loop is in the middle of an opcode with its own.
@@ -14,7 +14,7 @@ type CXCallbackValues struct {
 // RunBuffersPrepare sizes the buffers the old loop reuses, before the run,
 // so the run does not allocate them (#407). The operand buffers of the run
 // and of a Callback loop take the largest arity of an expression, and the
-// format buffer ProgramFormatBufferSize bytes.
+// format buffer ProgramFormatBufferSizeBytes bytes.
 func (cxprogram *CXProgram) RunBuffersPrepare() {
 	inputCount, outputCount := cxprogram.runBuffersArity()
 	if len(cxprogram.ProgramInputValues) < inputCount {
@@ -27,8 +27,8 @@ func (cxprogram *CXProgram) RunBuffersPrepare() {
 		cxprogram.ProgramCallbackValues = make([]CXCallbackValues, 1)
 	}
 	cxprogram.ProgramCallbackValues[0].callbackValuesSize(inputCount, outputCount)
-	if cap(cxprogram.ProgramFormatBuffer) < ProgramFormatBufferSize {
-		cxprogram.ProgramFormatBuffer = make([]byte, 0, ProgramFormatBufferSize)
+	if cap(cxprogram.ProgramFormatBuffer) < ProgramFormatBufferSizeBytes {
+		cxprogram.ProgramFormatBuffer = make([]byte, 0, ProgramFormatBufferSizeBytes)
 	}
 }
 

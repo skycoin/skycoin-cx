@@ -224,7 +224,7 @@ func structArgSizeResolve(prgrm *ast.CXProgram, arg *ast.CXArgument, resolved ma
 	}
 	structSizeResolve(prgrm, arg.StructType, resolved)
 	if resolved[arg.StructType] {
-		arg.Size = arg.StructType.StructSizeGet(prgrm)
+		arg.SizeBytes = arg.StructType.StructSizeGet(prgrm)
 	}
 }
 
@@ -245,7 +245,7 @@ func structGlobalStorageResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, glbl *
 	if needed <= given {
 		return
 	}
-	if !fits || !declarationSizeSumFits(prgrm.Data.StartsAt+prgrm.Data.Size, needed) {
+	if !fits || !declarationSizeSumFits(prgrm.Data.StartsAt+prgrm.Data.SizeBytes, needed) {
 		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeDeclarationTooLarge, arg.ArgDetails, ast.CompileErrorOperands{int64(arg.NameGid)})
 		return
 	}

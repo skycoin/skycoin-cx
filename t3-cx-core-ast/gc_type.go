@@ -17,8 +17,8 @@ type GCTypeCache struct {
 	// GCTypeCacheGlobalCount globals.
 	GCTypeCacheGlobals     []gc.Root
 	GCTypeCacheGlobalCount int
-	// GCTypeCacheStr is the Type of a str.
-	GCTypeCacheStr *gc.Type
+	// GCTypeCacheStrType is the Type of a str.
+	GCTypeCacheStrType *gc.Type
 	// GCTypeCacheFunctions is the number of functions whose roots
 	// GarbageCollectorPrepare built.
 	GCTypeCacheFunctions int
@@ -37,7 +37,7 @@ func gcTypeCache(prgrm *CXProgram) *GCTypeCache {
 		prgrm.Heap.Types = &GCTypeCache{
 			GCTypeCacheStructs: map[*CXStruct]*gc.Type{},
 			GCTypeCacheFrames:  map[*CXFunction]*GCFrameRoots{},
-			GCTypeCacheStr:     &gc.Type{TypeKind: gc.KindStr},
+			GCTypeCacheStrType: &gc.Type{TypeKind: gc.KindStr},
 		}
 	}
 	return prgrm.Heap.Types
@@ -146,7 +146,7 @@ func GCTypeOf(prgrm *CXProgram, specs []int, typ valuetypes.Code, strct *CXStruc
 func (cache *GCTypeCache) gcBaseType(prgrm *CXProgram, typ valuetypes.Code, strct *CXStruct) *gc.Type {
 	if strct == nil {
 		if typ == valuetypes.STR {
-			return cache.GCTypeCacheStr
+			return cache.GCTypeCacheStrType
 		}
 		return nil
 	}

@@ -160,7 +160,7 @@ func (arg *CXArgument) SizeGet() valuetypes.Pointer {
 		return arg.Type.Size()
 	}
 
-	return arg.Size
+	return arg.SizeBytes
 }
 
 // ----------------------------------------------------------------
@@ -175,8 +175,8 @@ func (arg *CXArgument) PackageSet(pkg *CXPackage) *CXArgument {
 // TypeSet ...
 func (arg *CXArgument) TypeSet(typeCode valuetypes.Code) *CXArgument {
 	arg.Type = typeCode
-	size := typeCode.Size()
-	arg.Size = size
+	sizeBytes := typeCode.Size()
+	arg.SizeBytes = sizeBytes
 	arg.DeclarationSpecifiers = append(arg.DeclarationSpecifiers, opcodetable.DeclarationBasic)
 	return arg
 }
@@ -188,7 +188,7 @@ func PointerMake(arg *CXArgument) *CXArgument {
 	arg.DeclarationSpecifiers = append(arg.DeclarationSpecifiers, opcodetable.DeclarationPointer)
 	arg.PointerTargetType = arg.Type
 	arg.Type = valuetypes.POINTER
-	arg.Size = valuetypes.PointerSizeBytes
+	arg.SizeBytes = valuetypes.PointerSizeBytes
 
 	return arg
 }
@@ -214,7 +214,7 @@ func StructParameterMake(prgrm *CXProgram, pkgName syspackages.PackageName, strc
 	// Now a constructor call, site S0073.
 	arg := nativeArgument(prgrm.CXProgramNameIntern(CXNameText(argName))).TypeSet(valuetypes.STRUCT)
 	// arg.DeclarationSpecifiers = append(arg.DeclarationSpecifiers, constants.DeclarationStruct)
-	arg.Size = strct.StructSizeGet(prgrm)
+	arg.SizeBytes = strct.StructSizeGet(prgrm)
 	arg.StructType = strct
 
 	return arg
@@ -296,9 +296,9 @@ func FieldMake(prgrm *CXProgram, fieldName stringpool.StringGid, typeCode valuet
 // it the next offset in the heap segment.
 func GlobalMake(prgrm *CXProgram, globalName stringpool.StringGid, typeCode valuetypes.Code, fileName SourceFileGid, fileLine int) (CXArgumentGid, *CXArgument) {
 	gid, global := FieldMake(prgrm, globalName, typeCode, fileName, fileLine)
-	global.Size = typeCode.Size()
+	global.SizeBytes = typeCode.Size()
 	global.Offset = prgrm.Heap.GlobalsOffset
-	prgrm.Heap.GlobalsOffset += global.Size
+	prgrm.Heap.GlobalsOffset += global.SizeBytes
 	return gid, global
 }
 
@@ -452,8 +452,8 @@ func cxArgumentPointerField(arg *CXArgument) bool {
 // ArraySliceDimensions returns the number of array dimensions of an array
 // of slices, 1 for [N][]T, and 0 for any other type.
 func (arg CXArgument) ArraySliceDimensions() int {
-	for i, length := range arg.Lengths {
-		if length == 0 {
+	for i, elementCount := range arg.Lengths {
+		if elementCount == 0 {
 			return i
 		}
 	}
@@ -469,8 +469,8 @@ func (arg CXArgument) ArraySliceMixed() bool {
 // SliceArrayDimensions returns the number of slice dimensions of a slice of
 // arrays, 1 for [][N]T, and 0 for any other type.
 func (arg CXArgument) SliceArrayDimensions() int {
-	for i, length := range arg.Lengths {
-		if length != 0 {
+	for i, elementCount := range arg.Lengths {
+		if elementCount != 0 {
 			return i
 		}
 	}
@@ -480,15 +480,15 @@ func (arg CXArgument) SliceArrayDimensions() int {
 // ValueSizeOfLengths returns the size of a value of the array and slice
 // lengths, outermost first, whose innermost elements take elem bytes.
 func ValueSizeOfLengths(lengths []valuetypes.Pointer, elem valuetypes.Pointer) valuetypes.Pointer {
-	size := elem
+	valueSizeBytes := elem
 	for i := len(lengths) - 1; i >= 0; i-- {
 		if lengths[i] == 0 {
-			size = valuetypes.PointerSizeBytes
+			valueSizeBytes = valuetypes.PointerSizeBytes
 		} else {
-			size *= lengths[i]
+			valueSizeBytes *= lengths[i]
 		}
 	}
-	return size
+	return valueSizeBytes
 }
 
 // ArraySize returns the size in bytes of the array arg, whose elements are
@@ -500,7 +500,7 @@ func (arg CXArgument) ArraySize() valuetypes.Pointer {
 	if dims := arg.ArraySliceDimensions(); dims > 0 {
 		return valuetypes.PointerSizeBytes * valuetypes.TotalLength(arg.Lengths[:dims])
 	}
-	return arg.Size * valuetypes.TotalLength(arg.Lengths)
+	return arg.SizeBytes * valuetypes.TotalLength(arg.Lengths)
 }
 
 // DirectDimensions returns how many dimensions of Lengths, outermost first,

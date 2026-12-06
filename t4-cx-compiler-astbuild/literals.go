@@ -24,7 +24,7 @@ func SliceLiteralExpression(prgrm *ast.CXProgram, typeCode valuetypes.Code, expr
 func sliceLiteralSetType(prgrm *ast.CXProgram, arg *ast.CXArgument, typeCode valuetypes.Code, strct *ast.CXStruct, template *ast.CXArgument, declaration bool) {
 	if template != nil {
 		arg.Type, arg.PointerTargetType = template.Type, template.PointerTargetType
-		arg.StructType, arg.Size = template.StructType, template.Size
+		arg.StructType, arg.SizeBytes = template.StructType, template.SizeBytes
 		if declaration {
 			arg.DeclarationSpecifiers = append(arg.DeclarationSpecifiers, template.DeclarationSpecifiers...)
 			arg.Lengths = append(arg.Lengths, template.Lengths...)
@@ -40,7 +40,7 @@ func sliceLiteralSetType(prgrm *ast.CXProgram, arg *ast.CXArgument, typeCode val
 	}
 	arg.Type = valuetypes.STRUCT
 	arg.StructType = strct
-	arg.Size = strct.StructSizeGet(prgrm)
+	arg.SizeBytes = strct.StructSizeGet(prgrm)
 	if declaration {
 		arg.DeclarationSpecifiers = append(arg.DeclarationSpecifiers, opcodetable.DeclarationStruct)
 	}
@@ -109,9 +109,9 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 			symInp.Package = ast.CXPackageIndex(pkg.Index)
 			// The slice the element is appended to is at the element, where the type
 			// errors of the append print.
-			if exprCXLine.LineNumber > 0 && symInp.ArgDetails != ast.CXArgumentDebugGidNil {
+			if exprCXLine.LineSourceIndex > 0 && symInp.ArgDetails != ast.CXArgumentDebugGidNil {
 				details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(symInp.ArgDetails)
-				details.FileName, details.FileLine, details.FileColumn = exprCXLine.FileName, exprCXLine.LineNumber, exprCXLine.LineColumn
+				details.FileName, details.FileLine, details.FileColumn = exprCXLine.FileName, exprCXLine.LineSourceIndex, exprCXLine.LineColumn
 			}
 
 			_, symOut := ast.ArgumentMake(prgrm, symName, CurrentFile, LineNo)
@@ -146,7 +146,7 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 				// nested expressions. Then use that variable as part of the slice literal.
 
 				if len(exprAtomicOp.OutputsGet(prgrm)) == 0 && len(exprAtomicOpOperator.OutputsGet(prgrm)) == 0 {
-					outputlessCallInvalidate(prgrm, exprAtomicOp, exprAtomicOpOperator, exprCXLine.FileName, exprCXLine.LineNumber)
+					outputlessCallInvalidate(prgrm, exprAtomicOp, exprAtomicOpOperator, exprCXLine.FileName, exprCXLine.LineSourceIndex)
 				}
 				outTypeSig := getOutputType(prgrm, &expr)
 				if outputs := exprAtomicOp.OutputsGet(prgrm); len(outputs) > 0 {
@@ -160,13 +160,13 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 					// Now an arena getter, site S0993.
 					outArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(outTypeSig.Meta))
 
-					_, out := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), exprCXLine.FileName, exprCXLine.LineNumber)
+					_, out := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), exprCXLine.FileName, exprCXLine.LineSourceIndex)
 					out.TypeSet(outArg.Type)
 					out.DeclarationSpecifiers = append(out.DeclarationSpecifiers[:0], outArg.DeclarationSpecifiers...)
 					out.Lengths = outArg.Lengths
 					out.PointerTargetType = outArg.PointerTargetType
 					out.StructType = outArg.StructType
-					out.Size = outArg.Size
+					out.SizeBytes = outArg.SizeBytes
 					out.PreviouslyDeclared = true
 					out.Package = ast.CXPackageIndex(pkg.Index)
 
@@ -178,7 +178,7 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 					outTypeSigIdx = newTypeSig.Index
 				} else if outTypeSig.Type == ast.TypeSliceAtomic {
 					arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(outTypeSig.Meta)
-					_, out := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), exprCXLine.FileName, exprCXLine.LineNumber)
+					_, out := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), exprCXLine.FileName, exprCXLine.LineSourceIndex)
 					out.TypeSet(valuetypes.Code(arrDetails.Meta))
 					out.DeclarationSpecifiers = declarationSpecifiersSlice(len(arrDetails.Lengths))
 					out.Lengths = arrDetails.Lengths
@@ -188,7 +188,7 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 				} else if outTypeSig.Type == ast.TypeArrayAtomic {
 					// An array literal element of a slice of arrays, as in [][2]i32{{1, 2}}.
 					arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(outTypeSig.Meta)
-					_, out := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), exprCXLine.FileName, exprCXLine.LineNumber)
+					_, out := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), exprCXLine.FileName, exprCXLine.LineSourceIndex)
 					out.TypeSet(valuetypes.Code(arrDetails.Meta))
 					out = DeclarationSpecifiers(out, arrDetails.Lengths, opcodetable.DeclarationArray)
 					out.PreviouslyDeclared = true
@@ -350,10 +350,10 @@ func sliceLiteralStructElement(prgrm *ast.CXProgram, strct *ast.CXStruct, elemen
 	// The element written is at the element start, for the type error.
 	elementAt := func() ast.CXTypeSignatureIndex {
 		output := elementArg(false)
-		if elementCXLine, _ := prgrm.PreviousCXLineGet(element, last); elementCXLine != nil && elementCXLine.LineNumber > 0 {
+		if elementCXLine, _ := prgrm.PreviousCXLineGet(element, last); elementCXLine != nil && elementCXLine.LineSourceIndex > 0 {
 			if details := prgrm.CXTypeSignatureFromArrayGet(output).ArgDetails; details != ast.CXArgumentDebugGidNil {
 				debug := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(details)
-				debug.FileName, debug.FileLine, debug.FileColumn = elementCXLine.FileName, elementCXLine.LineNumber, elementCXLine.LineColumn
+				debug.FileName, debug.FileLine, debug.FileColumn = elementCXLine.FileName, elementCXLine.LineSourceIndex, elementCXLine.LineColumn
 			}
 		}
 		return output
@@ -479,7 +479,7 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName ast.CXNameText,
 
 					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 					// Now an arena getter, site S1747.
-					prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).Size = strct.StructSizeGet(prgrm)
+					prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).SizeBytes = strct.StructSizeGet(prgrm)
 					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 					// Now an arena getter, site S1748.
 					prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).NameGid = outputName
@@ -504,7 +504,7 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName ast.CXNameText,
 					newCXArg.Offset = cxAtomicOpOutputTypeSig.Offset
 
 					newCXArg.StructType = strct
-					newCXArg.Size = strct.StructSizeGet(prgrm)
+					newCXArg.SizeBytes = strct.StructSizeGet(prgrm)
 					newCXArg.NameGid = outputName
 
 					_, field := ast.ArgumentMake(prgrm, cxAtomicOpOutputTypeSig.NameGid, CurrentFile, LineNo)
@@ -535,7 +535,7 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName ast.CXNameText,
 					newCXArg.DeclarationSpecifiers = []int{opcodetable.DeclarationBasic, opcodetable.DerefPointer}
 
 					newCXArg.StructType = strct
-					newCXArg.Size = strct.StructSizeGet(prgrm)
+					newCXArg.SizeBytes = strct.StructSizeGet(prgrm)
 					newCXArg.NameGid = outputName
 
 					_, field := ast.ArgumentMake(prgrm, cxAtomicOpOutputTypeSig.NameGid, CurrentFile, LineNo)
@@ -634,7 +634,7 @@ func primaryStructLiteralExternalWrites(prgrm *ast.CXProgram, importName ast.CXN
 						prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).StructType = strct
 						// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 						// Now an arena getter, site S1753.
-						prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).Size = strct.StructSizeGet(prgrm)
+						prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).SizeBytes = strct.StructSizeGet(prgrm)
 						// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 						// Now an arena getter, site S1754.
 						prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).NameGid = outputName

@@ -210,11 +210,11 @@ func (typeSignature *CXTypeSignature) TypeGet(prgrm *CXProgram) valuetypes.Code 
 		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
 		// Now an arena getter, site S0288.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(typeSignature.Meta)
-		fldLen := len(structDetails.Fields)
-		if fldLen > 0 {
+		fieldCount := len(structDetails.Fields)
+		if fieldCount > 0 {
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S0289.
-			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[fldLen-1])
+			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[fieldCount-1])
 			fld = fld.AssignmentElementGet(prgrm)
 
 			atomicType = fld.Type
@@ -228,11 +228,11 @@ func (typeSignature *CXTypeSignature) TypeGet(prgrm *CXProgram) valuetypes.Code 
 		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
 		// Now an arena getter, site S0290.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(typeSignature.Meta)
-		fldLen := len(structDetails.Fields)
-		if fldLen > 0 {
+		fieldCount := len(structDetails.Fields)
+		if fieldCount > 0 {
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S0291.
-			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[fldLen-1])
+			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[fieldCount-1])
 			fld = fld.AssignmentElementGet(prgrm)
 
 			atomicType = fld.Type
@@ -262,13 +262,13 @@ func (typeSignature *CXTypeSignature) typeNameOf(prgrm *CXProgram) (code valuety
 		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
 		// Now an arena getter, sites S0295 S0297.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(typeSignature.Meta)
-		fldsLen := len(structDetails.Fields)
-		if fldsLen == 0 {
+		fieldCount := len(structDetails.Fields)
+		if fieldCount == 0 {
 			return valuetypes.UNDEFINED, structDetails.StructType.NameGid, true
 		}
 		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 		// Now an arena getter, sites S0296 S0298.
-		elt := prgrm.CXArgFromArrayGet(structDetails.Fields[fldsLen-1]).AssignmentElementGet(prgrm)
+		elt := prgrm.CXArgFromArrayGet(structDetails.Fields[fieldCount-1]).AssignmentElementGet(prgrm)
 		return argumentTypeNameOf(elt)
 	}
 	panic("type is not known")
@@ -340,7 +340,7 @@ func (typeSignature *CXTypeSignature) CXArgFormatGet(prgrm *CXProgram) *CXArgume
 	if typeSignature.Type == TypeAtomic {
 		arg.Type = valuetypes.Code(typeSignature.Meta)
 		arg.StructType = nil
-		arg.Size = typeSignature.SizeGet(prgrm, false)
+		arg.SizeBytes = typeSignature.SizeGet(prgrm, false)
 
 		// TODO: this should not be needed.
 		if len(arg.DeclarationSpecifiers) > 0 {
@@ -353,7 +353,7 @@ func (typeSignature *CXTypeSignature) CXArgFormatGet(prgrm *CXProgram) *CXArgume
 		arg.Type = valuetypes.POINTER
 		arg.PointerTargetType = valuetypes.Code(typeSignature.Meta)
 		arg.StructType = nil
-		arg.Size = valuetypes.POINTER.Size()
+		arg.SizeBytes = valuetypes.POINTER.Size()
 
 		// TODO: this should not be needed.
 		if len(arg.DeclarationSpecifiers) > 0 {
@@ -367,7 +367,7 @@ func (typeSignature *CXTypeSignature) CXArgFormatGet(prgrm *CXProgram) *CXArgume
 		typeSignatureArray := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
 		arg.Type = valuetypes.Code(typeSignatureArray.Meta)
 		arg.StructType = nil
-		arg.Size = typeSignature.SizeGet(prgrm, false)
+		arg.SizeBytes = typeSignature.SizeGet(prgrm, false)
 		arg.Lengths = typeSignatureArray.Lengths
 		arg.Indexes = typeSignatureArray.Indexes
 
@@ -384,7 +384,7 @@ func (typeSignature *CXTypeSignature) CXArgFormatGet(prgrm *CXProgram) *CXArgume
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
 		arg.Type = valuetypes.Code(sliceDetails.Meta)
 		arg.StructType = nil
-		arg.Size = valuetypes.Code(sliceDetails.Meta).Size()
+		arg.SizeBytes = valuetypes.Code(sliceDetails.Meta).Size()
 		arg.Lengths = sliceDetails.Lengths
 
 		// TODO: this should not be needed.

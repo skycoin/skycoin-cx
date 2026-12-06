@@ -20,8 +20,8 @@ func GarbageCollectorCheck(prgrm *CXProgram) bool {
 // GCREACH: builds the root table and the collector scratch,
 // see docs/GarbageCollector.md.
 func GarbageCollectorPrepare(prgrm *CXProgram) {
-	memorySize := valuetypes.IntToPtrCast(cap(prgrm.Memory))
-	GarbageCollectorRootsPrepare(prgrm, memorySize-prgrm.Heap.StartsAt, memorySize)
+	memorySizeBytes := valuetypes.IntToPtrCast(cap(prgrm.Memory))
+	GarbageCollectorRootsPrepare(prgrm, memorySizeBytes-prgrm.Heap.StartsAt, memorySizeBytes)
 }
 
 // GarbageCollectorTrigger collects the heap at a safe point of the old loop,
@@ -35,7 +35,7 @@ func GarbageCollectorTrigger(prgrm *CXProgram) {
 	heap := &prgrm.Heap
 	roots := &heap.Roots
 	roots.RootTableGlobals = gcGlobalRoots(prgrm)
-	roots.RootTableStackSizeBytes = prgrm.Stack.Size
+	roots.RootTableStackSizeBytes = prgrm.Stack.SizeBytes
 	frames := roots.RootTableFrames[:0]
 	// After the last return CallStackTop is invalid and no frame is live.
 	for c := valuetypes.Pointer(0); prgrm.CallStackTop.Valid() && c <= prgrm.CallStackTop; c++ {
@@ -58,29 +58,29 @@ func GarbageCollectorTrigger(prgrm *CXProgram) {
 // MaxHeapFreeRatio is.
 func heapFreeRatioKeep(prgrm *CXProgram) {
 	used := prgrm.Heap.Pointer
-	free := 1.0 - float32(used)/float32(prgrm.Heap.Size)
+	free := 1.0 - float32(used)/float32(prgrm.Heap.SizeBytes)
 	if free < prgrm.ProgramHeapFreeRatioMinimumOf() {
 		// GCREACH: grows the heap after a collection,
 		// see docs/GarbageCollector.md.
 		MemoryResize(prgrm, valuetypes.F32ToPtrCast(float32(used)/(1.0-prgrm.ProgramHeapFreeRatioMinimumOf())), true)
 	}
 	if free > prgrm.ProgramHeapFreeRatioMaximumOf() {
-		size := valuetypes.F32ToPtrCast(float32(used) / (1.0 - prgrm.ProgramHeapFreeRatioMaximumOf()))
-		if size > prgrm.ProgramHeapInitialSizeOf() {
+		heapSizeBytes := valuetypes.F32ToPtrCast(float32(used) / (1.0 - prgrm.ProgramHeapFreeRatioMaximumOf()))
+		if heapSizeBytes > prgrm.ProgramHeapInitialSizeOf() {
 			// GCREACH: shrinks the heap after a collection,
 			// see docs/GarbageCollector.md.
-			MemoryResize(prgrm, size, false)
+			MemoryResize(prgrm, heapSizeBytes, false)
 		}
 	}
 }
 
 // GarbageCollectorRootsPrepare builds the roots of the globals and of every
 // function and the collector scratch for a run of prgrm, on the old loop or
-// vm, whose memory holds memorySize bytes and whose heap grows to heapCap,
+// vm, whose memory holds memorySizeBytes bytes and whose heap grows to heapCap,
 // before the run.
 // GCREACH: builds the roots and the collector scratch,
 // see docs/GarbageCollector.md "The vm".
-func GarbageCollectorRootsPrepare(prgrm *CXProgram, heapCap valuetypes.Pointer, memorySize valuetypes.Pointer) {
+func GarbageCollectorRootsPrepare(prgrm *CXProgram, heapCap valuetypes.Pointer, memorySizeBytes valuetypes.Pointer) {
 	heap := &prgrm.Heap
 	cache := gcTypeCache(prgrm)
 	gcGlobalRoots(prgrm)
@@ -95,7 +95,7 @@ func GarbageCollectorRootsPrepare(prgrm *CXProgram, heapCap valuetypes.Pointer, 
 	if cap(heap.Roots.RootTableFrames) < len(prgrm.CallStack) {
 		heap.Roots.RootTableFrames = make([]gc.RootFrame, 0, len(prgrm.CallStack))
 	}
-	gc.StatePrepare(&heap.Collector, heapCap, memorySize)
+	gc.StatePrepare(&heap.Collector, heapCap, memorySizeBytes)
 }
 
 // GarbageCollectorVmCollect collects the heap of a vm run, from heapStartsAt
@@ -109,7 +109,7 @@ func GarbageCollectorVmCollect(prgrm *CXProgram, memory []byte, heapStartsAt val
 	heap := &prgrm.Heap
 	roots := &heap.Roots
 	roots.RootTableGlobals = gcGlobalRoots(prgrm)
-	roots.RootTableStackSizeBytes = prgrm.Stack.Size
+	roots.RootTableStackSizeBytes = prgrm.Stack.SizeBytes
 	frames := roots.RootTableFrames[:0]
 	for i := 0; i < frameCount; i++ {
 		function, framePointer := frameAt(i)

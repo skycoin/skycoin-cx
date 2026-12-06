@@ -18,11 +18,11 @@ func Callback(cxprogram *ast.CXProgram, gid ast.CXFunctionGid, inputs [][]byte) 
 	newCall.Function = gid
 	newCall.ExpressionIndex = 0
 	newCall.FramePointer = cxprogram.Stack.Pointer
-	cxprogram.Stack.Pointer += fn.Size
+	cxprogram.Stack.Pointer += fn.FrameSizeBytes
 	newFP := newCall.FramePointer
 
 	// wiping next mem frame (removing garbage)
-	for c := valuetypes.Pointer(0); c < fn.Size; c++ {
+	for c := valuetypes.Pointer(0); c < fn.FrameSizeBytes; c++ {
 		cxprogram.Memory[newFP+c] = 0
 	}
 

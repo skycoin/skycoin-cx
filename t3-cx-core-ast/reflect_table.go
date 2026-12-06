@@ -19,9 +19,9 @@ type ReflectTable struct {
 // reflectTableComposite names an array, slice or pointer type by its kind,
 // element and length.
 type reflectTableComposite struct {
-	reflectTableCompositeKind    int32
-	reflectTableCompositeElement int32
-	reflectTableCompositeLength  int32
+	reflectTableCompositeKind         int32
+	reflectTableCompositeElement      int32
+	reflectTableCompositeElementCount int32
 }
 
 // reflectTableBuilder holds the type numbers given so far, so each type has
@@ -180,9 +180,9 @@ func (rb *reflectTableBuilder) scalarType(typ valuetypes.Code) int32 {
 	if index, found := rb.scalars[typ]; found {
 		return index
 	}
-	kind, size := reflecttable.KindScalar, int32(0)
+	kind, sizeBytes := reflecttable.KindScalar, int32(0)
 	if typ > valuetypes.UNUSED && typ < valuetypes.COUNT && typ.Size() != valuetypes.InvalidPointer {
-		size = int32(typ.Size())
+		sizeBytes = int32(typ.Size())
 	}
 	if typ == valuetypes.FUNC {
 		kind = reflecttable.KindFunction
@@ -192,28 +192,28 @@ func (rb *reflectTableBuilder) scalarType(typ valuetypes.Code) int32 {
 		typeNameIndex = rb.builder.BuilderTypeNames.NamePoolIntern(reflecttable.CXReflectionName(typ.TypeName()))
 	}
 	index := rb.builder.BuilderTypeAdd(reflecttable.Type{
-		TypeKind: kind, TypeSizeBytes: size, TypeAlignment: max(size, 1), TypeName: typeNameIndex,
+		TypeKind: kind, TypeSizeBytes: sizeBytes, TypeAlignment: max(sizeBytes, 1), TypeName: typeNameIndex,
 		TypeElement: -1, TypeElementCount: -1, TypeFunction: -1,
 	})
 	rb.scalars[typ] = index
 	return index
 }
 
-func (rb *reflectTableBuilder) compositeType(kind int32, element int32, length int32) int32 {
-	key := reflectTableComposite{kind, element, length}
+func (rb *reflectTableBuilder) compositeType(kind int32, element int32, elementCount int32) int32 {
+	key := reflectTableComposite{kind, element, elementCount}
 	if index, found := rb.composites[key]; found {
 		return index
 	}
 	elementRecord := rb.builder.BuilderTypes[element]
-	size, alignment := int32(valuetypes.PointerSizeBytes), int32(valuetypes.PointerSizeBytes)
+	sizeBytes, alignment := int32(valuetypes.PointerSizeBytes), int32(valuetypes.PointerSizeBytes)
 	if kind == reflecttable.KindArray {
-		size, alignment = length*elementRecord.TypeSizeBytes, elementRecord.TypeAlignment
+		sizeBytes, alignment = elementCount*elementRecord.TypeSizeBytes, elementRecord.TypeAlignment
 	} else {
-		length = -1
+		elementCount = -1
 	}
 	index := rb.builder.BuilderTypeAdd(reflecttable.Type{
-		TypeKind: kind, TypeSizeBytes: size, TypeAlignment: alignment, TypeName: -1,
-		TypeElement: element, TypeElementCount: length, TypeFunction: -1,
+		TypeKind: kind, TypeSizeBytes: sizeBytes, TypeAlignment: alignment, TypeName: -1,
+		TypeElement: element, TypeElementCount: elementCount, TypeFunction: -1,
 	})
 	rb.composites[key] = index
 	return index

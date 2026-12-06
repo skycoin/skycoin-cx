@@ -15,7 +15,7 @@ type CXValue struct {
 	Expression   *CXExpression
 	Type         valuetypes.Code
 	Offset       valuetypes.Pointer
-	Size         valuetypes.Pointer
+	SizeBytes    valuetypes.Pointer
 	FramePointer valuetypes.Pointer // TODO:PTR remove FramePointer
 }
 
@@ -68,7 +68,7 @@ func (cxValue *CXValue) PtrGet(prgrm *CXProgram) valuetypes.Pointer {
 }
 
 func (cxValue *CXValue) BytesGet(prgrm *CXProgram) []byte {
-	return valuetypes.SliceByteGet(prgrm.Memory, cxValue.Offset, cxValue.Size)
+	return valuetypes.SliceByteGet(prgrm.Memory, cxValue.Offset, cxValue.SizeBytes)
 }
 
 // VIOLATION STRHOT-029: B, only the boundary opcodes use Go strings, #412.
@@ -84,8 +84,8 @@ func (cxValue *CXValue) StrGet(prgrm *CXProgram) valuetypes.StrText {
 // str outside program memory raises RuntimeAddressInvalid and returns nil.
 func (cxValue *CXValue) StrBytesGet(prgrm *CXProgram) []byte {
 	memory := prgrm.Memory
-	length := uint64(len(memory))
-	if uint64(cxValue.Offset)+uint64(valuetypes.PointerSizeBytes) > length {
+	memorySizeBytes := uint64(len(memory))
+	if uint64(cxValue.Offset)+uint64(valuetypes.PointerSizeBytes) > memorySizeBytes {
 		RuntimeFaultRaise(prgrm, RuntimeAddressInvalid{})
 		return nil
 	}
@@ -93,16 +93,16 @@ func (cxValue *CXValue) StrBytesGet(prgrm *CXProgram) []byte {
 	if heapObjectAddress == 0 || !heapObjectAddress.Valid() {
 		return nil
 	}
-	if uint64(heapObjectAddress)+uint64(valuetypes.ObjectHeaderSizeBytes) > length {
+	if uint64(heapObjectAddress)+uint64(valuetypes.ObjectHeaderSizeBytes) > memorySizeBytes {
 		RuntimeFaultRaise(prgrm, RuntimeAddressInvalid{})
 		return nil
 	}
-	size := valuetypes.ObjectSizeRead(memory, heapObjectAddress)
-	if size < valuetypes.ObjectHeaderSizeBytes || uint64(heapObjectAddress)+uint64(size) > length {
+	objectSizeBytes := valuetypes.ObjectSizeRead(memory, heapObjectAddress)
+	if objectSizeBytes < valuetypes.ObjectHeaderSizeBytes || uint64(heapObjectAddress)+uint64(objectSizeBytes) > memorySizeBytes {
 		RuntimeFaultRaise(prgrm, RuntimeAddressInvalid{})
 		return nil
 	}
-	return memory[heapObjectAddress+valuetypes.ObjectHeaderSizeBytes : heapObjectAddress+size]
+	return memory[heapObjectAddress+valuetypes.ObjectHeaderSizeBytes : heapObjectAddress+objectSizeBytes]
 }
 
 func (cxValue *CXValue) SliceI8Get(prgrm *CXProgram) []int8 {
@@ -177,11 +177,11 @@ func (cxValue *CXValue) SliceF64Get(prgrm *CXProgram) []float64 {
 
 // SliceBytesGet returns the bytes of the elements of the slice value.
 func (cxValue *CXValue) SliceBytesGet(prgrm *CXProgram) []byte {
-	eltSize := cxValue.Size
+	elementSizeBytes := cxValue.SizeBytes
 	if cxValue.TypeSignature != nil {
-		eltSize = DerefSizeSliceGet(prgrm, cxValue.TypeSignature)
+		elementSizeBytes = DerefSizeSliceGet(prgrm, cxValue.TypeSignature)
 	}
-	return SliceElementsGet(prgrm, valuetypes.PtrRead(prgrm.Memory, cxValue.Offset), eltSize)
+	return SliceElementsGet(prgrm, valuetypes.PtrRead(prgrm.Memory, cxValue.Offset), elementSizeBytes)
 }
 
 func (cxValue *CXValue) BoolSet(prgrm *CXProgram, newValue bool) {

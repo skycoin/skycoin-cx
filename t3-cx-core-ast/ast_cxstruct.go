@@ -154,15 +154,15 @@ func (strct *CXStruct) FieldGlobalsCXAtomicOpsAdd(prgrm *CXProgram, cxArgIdx CXA
 // }
 
 func (strct *CXStruct) StructSizeGet(prgrm *CXProgram) valuetypes.Pointer {
-	var structSize valuetypes.Pointer
+	var structSizeBytes valuetypes.Pointer
 	for _, typeSignatureIdx := range strct.Fields {
 		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 		// Now an arena getter, site S0270.
 		typeSignature := prgrm.CXTypeSignatureFromArrayGet(typeSignatureIdx)
-		structSize += typeSignature.SizeGet(prgrm, false)
+		structSizeBytes += typeSignature.SizeGet(prgrm, false)
 	}
 
-	return structSize
+	return structSizeBytes
 }
 
 // StructFieldOffset returns the offset of field index of strct. The

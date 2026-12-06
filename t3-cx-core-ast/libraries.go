@@ -39,7 +39,7 @@ func (fn *CXFunction) BuiltInName() opcodetable.CXBuiltinName {
 	if fn.Opcode == opcodetable.OpLibraryCall {
 		// A binary that does not link the library, such as a cx build core,
 		// has no NativeNames entry for it.
-		row, _ := opcodetable.LibraryFunctionLiveByCode(fn.LibraryNumber, fn.LibraryFunctionNumber)
+		row, _ := opcodetable.LibraryFunctionLiveByCode(fn.LibraryCode, fn.LibraryFunctionCode)
 		return row.BuiltinName
 	}
 	return opcodetable.OpcodeNameOf(fn.Opcode)
@@ -49,7 +49,7 @@ func (fn *CXFunction) BuiltInName() opcodetable.CXBuiltinName {
 // string, for printing on the run path. The caller must not write to them.
 func (fn *CXFunction) BuiltInNameBytes() []byte {
 	if fn.Opcode == opcodetable.OpLibraryCall {
-		return opcodetable.LibraryFunctionLiveNameBytes(fn.LibraryNumber, fn.LibraryFunctionNumber)
+		return opcodetable.LibraryFunctionLiveNameBytes(fn.LibraryCode, fn.LibraryFunctionCode)
 	}
 	return opcodetable.OpcodeNameBytesOf(fn.Opcode)
 }
@@ -75,12 +75,12 @@ func RuntimeLibraryDisabledText(library int) RuntimeErrorDescriptionText {
 // libraryCall runs library function fn through the switch of its library
 // after the sandbox check, one indexed load and compare.
 func libraryCall(prgrm *CXProgram, fn *CXFunction, inputs []CXValue, outputs []CXValue) {
-	if !prgrm.ProgramLibrariesEnabled[fn.LibraryNumber] {
-		RuntimeFaultRaise(prgrm, RuntimeLibraryDisabled{fn.LibraryNumber})
+	if !prgrm.ProgramLibrariesEnabled[fn.LibraryCode] {
+		RuntimeFaultRaise(prgrm, RuntimeLibraryDisabled{fn.LibraryCode})
 		return
 	}
-	dispatch := LibraryDispatches[fn.LibraryNumber]
-	if dispatch == nil || !dispatch(prgrm, fn.LibraryFunctionNumber, inputs, outputs) {
+	dispatch := LibraryDispatches[fn.LibraryCode]
+	if dispatch == nil || !dispatch(prgrm, fn.LibraryFunctionCode, inputs, outputs) {
 		RuntimeFaultRaise(prgrm, RuntimeOpcodeUnlinked(opcodetable.OpLibraryCall))
 	}
 }

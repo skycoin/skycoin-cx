@@ -5,10 +5,10 @@ type CXNativeFunction struct {
 	// Metadata
 	Opcode int
 
-	// LibraryNumber and LibraryFunctionNumber name the system library function
+	// LibraryCode and LibraryFunctionCode name the system library function
 	// an Opcode of constants.OpLibraryCall calls, and are 0 otherwise.
-	LibraryNumber         int
-	LibraryFunctionNumber int
+	LibraryCode         int
+	LibraryFunctionCode int
 
 	// Contents
 	// OBJMODEL: CXArgumentGid, phase 5 #327.

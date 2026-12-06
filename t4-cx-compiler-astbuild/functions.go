@@ -389,7 +389,7 @@ func FunctionDeclaration(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, inputs, 
 		gcRootAddEscapeSlot(fn, slot.escapeSlotOffset)
 	}
 	fn.ExpressionCount = len(fn.Expressions)
-	fn.Size = offset
+	fn.FrameSizeBytes = offset
 
 	releaseFunctionSymbols(prgrm, symbolTable)
 	scopeGlobalsEnd(prgrm)
@@ -712,7 +712,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 		inpExprCXLine, err := prgrm.PreviousCXLineGet(args, i)
 		if err != nil {
 			// An argument such as -1 has no line of its own.
-			inpExprCXLine = &ast.CXLine{LineNumber: LineNo}
+			inpExprCXLine = &ast.CXLine{LineSourceIndex: LineNo}
 		}
 		if inpExprAtomicOpOperator == nil && !argumentLast[i] && !inpExpr.TypeMethodCall() {
 			// A declaration inside an argument, such as the variable of a literal.
@@ -754,7 +754,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 			// then it's a function call
 			outputGiven := len(inpExprAtomicOp.OutputsGet(prgrm)) > 0
 			if !outputGiven && len(inpExprAtomicOpOperator.OutputsGet(prgrm)) == 0 {
-				inpExprAtomicOpOperator = outputlessCallInvalidate(prgrm, inpExprAtomicOp, inpExprAtomicOpOperator, CurrentFile, inpExprCXLine.LineNumber)
+				inpExprAtomicOpOperator = outputlessCallInvalidate(prgrm, inpExprAtomicOp, inpExprAtomicOpOperator, CurrentFile, inpExprCXLine.LineSourceIndex)
 			}
 			if len(inpExprAtomicOp.OutputsGet(prgrm)) < 1 {
 				var out *ast.CXArgument
@@ -783,11 +783,11 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 							// Now an arena getter, site S0758.
 							inpExprAtomicOpInputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(inpExprAtomicOpInputTypeSig.Meta))
 
-							_, out = ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), CurrentFile, inpExprCXLine.LineNumber)
+							_, out = ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), CurrentFile, inpExprCXLine.LineSourceIndex)
 							if len(inpExprAtomicOpInputArg.Fields) == 0 {
 								out.TypeSet(inpExprAtomicOpInputArg.Type)
 								out.StructType = inpExprAtomicOpInputArg.StructType
-								out.Size = inpExprAtomicOpInputArg.Size
+								out.SizeBytes = inpExprAtomicOpInputArg.SizeBytes
 								out.Type = inpExprAtomicOpInputArg.Type
 								out.PointerTargetType = inpExprAtomicOpInputArg.PointerTargetType
 							} else {
@@ -803,7 +803,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 							argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAlloc()
 							argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(argDetailsGid)
 							argDetails.FileName = CurrentFile
-							argDetails.FileLine = inpExprCXLine.LineNumber
+							argDetails.FileLine = inpExprCXLine.LineSourceIndex
 							argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
 							_, outTypeSig := prgrm.CXTypeSignatureAlloc()
 							outTypeSig.ArgDetails = argDetailsGid
@@ -822,7 +822,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 							argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAlloc()
 							argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(argDetailsGid)
 							argDetails.FileName = CurrentFile
-							argDetails.FileLine = inpExprCXLine.LineNumber
+							argDetails.FileLine = inpExprCXLine.LineSourceIndex
 							argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
 							_, outTypeSig := prgrm.CXTypeSignatureAlloc()
 							outTypeSig.ArgDetails = argDetailsGid
@@ -846,7 +846,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 						}
 
 					} else {
-						_, out = ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), CurrentFile, inpExprCXLine.LineNumber)
+						_, out = ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), CurrentFile, inpExprCXLine.LineSourceIndex)
 						argumentTypeCopy(out, inpExprAtomicOpOperatorOutputArg)
 						out.PassBy = opcodetable.PassByValue
 
@@ -859,7 +859,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 								return nil
 							}
 							if strct, err := inpExprPkg.StructGet(prgrm, inpExprAtomicOpOperatorOutputArg.StructType.NameGid); err == nil {
-								out.Size = strct.StructSizeGet(prgrm)
+								out.SizeBytes = strct.StructSizeGet(prgrm)
 							}
 						}
 						out.PreviouslyDeclared = true
@@ -879,7 +879,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 						argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAlloc()
 						argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(argDetailsGid)
 						argDetails.FileName = CurrentFile
-						argDetails.FileLine = inpExprCXLine.LineNumber
+						argDetails.FileLine = inpExprCXLine.LineSourceIndex
 						argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
 						newTypeSig.ArgDetails = argDetailsGid
 					}
@@ -1026,7 +1026,7 @@ func OperatorExpressionOutputsSize(prgrm *ast.CXProgram, expr *ast.CXExpression)
 					}
 				}
 
-				out.Size = size
+				out.SizeBytes = size
 			} else if output.Type == ast.TypeAtomic || output.Type == ast.TypePointerAtomic {
 				continue
 			} else if output.Type == ast.TypeStruct {
@@ -1069,7 +1069,7 @@ func sliceResultTemporaryTypeAdopt(prgrm *ast.CXProgram, expression *ast.CXAtomi
 		return
 	}
 	out := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(output.Meta))
-	out.Type, out.PointerTargetType, out.Size, out.StructType = t.typeCode, t.pointerTargetType, t.size, t.structType
+	out.Type, out.PointerTargetType, out.SizeBytes, out.StructType = t.typeCode, t.pointerTargetType, t.size, t.structType
 	out.DeclarationSpecifiers, out.Lengths = t.specs, t.lengths
 	out.PassBy = opcodetable.PassByValue
 }
@@ -1383,7 +1383,7 @@ func PointerAdd(prgrm *ast.CXProgram, fn *ast.CXFunction, typeSigIdx ast.CXTypeS
 	}
 
 	// Ignore if it's a global variable.
-	if sym.Offset >= prgrm.Stack.Size && !ast.OffsetEscaped(sym.Offset) {
+	if sym.Offset >= prgrm.Stack.SizeBytes && !ast.OffsetEscaped(sym.Offset) {
 		return
 	}
 	// We first need to check if we're going to add `sym` with fields.
@@ -1727,7 +1727,7 @@ func expressionInputCountCheck(prgrm *ast.CXProgram, expression *ast.CXAtomicOpe
 	}
 
 	// then we need to be strict in the number of inputs
-	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeOperatorInputCount, exprCXLine.FileName, exprCXLine.LineNumber, exprCXLine.LineColumn, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, expression.OperatorNameGet(prgrm)), int64(len(expressionOperatorInputs)), int64(len(expression.InputsGet(prgrm)))})
+	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeOperatorInputCount, exprCXLine.FileName, exprCXLine.LineSourceIndex, exprCXLine.LineColumn, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, expression.OperatorNameGet(prgrm)), int64(len(expressionOperatorInputs)), int64(len(expression.InputsGet(prgrm)))})
 	return false
 }
 
@@ -1736,7 +1736,7 @@ func expressionInputCountCheck(prgrm *ast.CXProgram, expression *ast.CXAtomicOpe
 func expressionOutputCountCheck(prgrm *ast.CXProgram, expression *ast.CXAtomicOperator, expressionOperatorOutputs []ast.CXTypeSignatureIndex, exprCXLine *ast.CXLine) bool {
 	// checking if number of outputs is not the same as the required number of outputs
 	if len(expression.OutputsGet(prgrm)) != len(expressionOperatorOutputs) {
-		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeOperatorOutputCount, exprCXLine.FileName, exprCXLine.LineNumber, exprCXLine.LineColumn, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, expression.OperatorNameGet(prgrm)), int64(len(expressionOperatorOutputs)), int64(len(expression.OutputsGet(prgrm)))})
+		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeOperatorOutputCount, exprCXLine.FileName, exprCXLine.LineSourceIndex, exprCXLine.LineColumn, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, expression.OperatorNameGet(prgrm)), int64(len(expressionOperatorOutputs)), int64(len(expression.OutputsGet(prgrm)))})
 		return false
 	}
 	return true
@@ -1983,7 +1983,7 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 				expressionOperatorOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionOperatorOutputTypeSig.Meta))
 				argType = expressionOperatorOutputArg.Type
 				argPointerTargetType = expressionOperatorOutputArg.PointerTargetType
-				argSize = expressionOperatorOutputArg.Size
+				argSize = expressionOperatorOutputArg.SizeBytes
 			} else if expressionOperatorOutputTypeSig.Type == ast.TypeAtomic {
 				argType = valuetypes.Code(expressionOperatorOutputTypeSig.Meta)
 				argSize = valuetypes.Code(expressionOperatorOutputTypeSig.Meta).Size()
@@ -2010,7 +2010,7 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 				expressionInputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionInputTypeSig.Meta))
 				argType = expressionInputArg.Type
 				argPointerTargetType = expressionInputArg.PointerTargetType
-				argSize = expressionInputArg.Size
+				argSize = expressionInputArg.SizeBytes
 				// A variable declared from a struct literal has the type of a field.
 				if expressionInputArg.StructType != nil && len(expressionInputArg.Fields) == 0 && len(expressionInputArg.Lengths) == 0 && expressionInputArg.Type != valuetypes.POINTER {
 					argType, argSize, argStructType = valuetypes.STRUCT, expressionInputArg.StructType.StructSizeGet(prgrm), expressionInputArg.StructType
@@ -2062,7 +2062,7 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 			prgrm.CXArgGet(ast.CXArgumentIndex(prevExpressionOutputIdx)).PointerTargetType = argPointerTargetType
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S1684.
-			prgrm.CXArgGet(ast.CXArgumentIndex(prevExpressionOutputIdx)).Size = argSize
+			prgrm.CXArgGet(ast.CXArgumentIndex(prevExpressionOutputIdx)).SizeBytes = argSize
 			shortDeclarationStructTypeSet(prgrm.CXArgGet(prevExpressionOutputIdx), argType, argStructType)
 			if reference {
 				shortDeclarationPointerSet(prgrm.CXArgGet(prevExpressionOutputIdx))
@@ -2109,7 +2109,7 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 			prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).PointerTargetType = argPointerTargetType
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S1687.
-			prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).Size = argSize
+			prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).SizeBytes = argSize
 			shortDeclarationStructTypeSet(prgrm.CXArgGet(expressionOutputIdx), argType, argStructType)
 			if reference {
 				shortDeclarationPointerSet(prgrm.CXArgGet(expressionOutputIdx))
@@ -2518,7 +2518,7 @@ func methodCallInvalidate(prgrm *ast.CXProgram, expression *ast.CXAtomicOperator
 		}
 		resultArgument := prgrm.CXArgGet(ast.CXArgumentIndex(resultTypeSig.Meta))
 		if resultArgument.Type == valuetypes.UNDEFINED {
-			resultArgument.Type, resultArgument.Size = valuetypes.INVALID, 0
+			resultArgument.Type, resultArgument.SizeBytes = valuetypes.INVALID, 0
 		}
 	}
 }
@@ -2568,9 +2568,9 @@ func methodCallResultsType(prgrm *ast.CXProgram, expression *ast.CXAtomicOperato
 		resultArgument.DeclarationSpecifiers = output.DeclarationSpecifiers
 		resultArgument.Lengths = output.Lengths
 		resultArgument.StructType = output.StructType
-		resultArgument.Size = output.Size
+		resultArgument.SizeBytes = output.SizeBytes
 		if output.StructType != nil {
-			resultArgument.Size = output.StructType.StructSizeGet(prgrm)
+			resultArgument.SizeBytes = output.StructType.StructSizeGet(prgrm)
 		}
 		resultArgument.PointerTargetType = output.PointerTargetType
 		resultArgument.PassBy = output.PassBy
@@ -2663,7 +2663,7 @@ func TemporaryVariableComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).PointerTargetType = expressionInput.PointerTargetType
 					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 					// Now an arena getter, site S1730.
-					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).Size = expressionInput.Size
+					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).SizeBytes = expressionInput.SizeBytes
 					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 					// Now an arena getter, site S1731.
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).PreviouslyDeclared = true
@@ -2673,14 +2673,14 @@ func TemporaryVariableComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).Type = expressionInputTypeSig.TypeGet(prgrm)
 					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 					// Now an arena getter, site S1733.
-					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).Size = valuetypes.Code(expressionInputTypeSig.Meta).Size()
+					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).SizeBytes = valuetypes.Code(expressionInputTypeSig.Meta).Size()
 				} else if expressionInputTypeSig.Type == ast.TypePointerAtomic {
 					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 					// Now an arena getter, site S1734.
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).Type = expressionInputTypeSig.TypeGet(prgrm)
 					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 					// Now an arena getter, site S1735.
-					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).Size = valuetypes.Code(expressionInputTypeSig.Meta).Size()
+					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).SizeBytes = valuetypes.Code(expressionInputTypeSig.Meta).Size()
 				} else if expressionInputTypeSig.Type == ast.TypeArrayAtomic || expressionInputTypeSig.Type == ast.TypeSliceAtomic || expressionInputTypeSig.Type == ast.TypePointerArrayAtomic || expressionInputTypeSig.Type == ast.TypePointerSliceAtomic {
 					// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
 					// Now an arena getter, site S0932.
@@ -2690,14 +2690,14 @@ func TemporaryVariableComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).Type = expressionInputTypeSig.TypeGet(prgrm)
 					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 					// Now an arena getter, site S1737.
-					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).Size = valuetypes.Code(arrDetails.Meta).Size()
+					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).SizeBytes = valuetypes.Code(arrDetails.Meta).Size()
 				} else if expressionInputTypeSig.Type == ast.TypeStruct || expressionInputTypeSig.Type == ast.TypePointerStruct {
 					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 					// Now an arena getter, site S1738.
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).Type = expressionInputTypeSig.TypeGet(prgrm)
 					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 					// Now an arena getter, site S1739.
-					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).Size = expressionInputTypeSig.SizeGet(prgrm, false)
+					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).SizeBytes = expressionInputTypeSig.SizeGet(prgrm, false)
 				} else {
 					CompileErrorStatementAdd(prgrm, "type is not known")
 					return
@@ -3141,11 +3141,11 @@ func ArgFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *ast
 
 	// sym.Lengths = arg.Lengths
 	sym.Package = arg.Package
-	sym.Size = arg.Size
+	sym.SizeBytes = arg.SizeBytes
 	elementStruct := pointerArrayElementStruct(sym, arg)
 	if elementStruct {
 		// (*parr)[i] is a T, while parr has the size of a pointer.
-		sym.Size = arg.StructType.StructSizeGet(prgrm)
+		sym.SizeBytes = arg.StructType.StructSizeGet(prgrm)
 	}
 
 	// Checking if it's a slice struct field. We'll do the same process as
@@ -3361,7 +3361,7 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 				} else if nameField.NameGid == typeSignature.NameGid && typeSignature.Type == ast.TypeAtomic {
 					nameField.Type = valuetypes.Code(typeSignature.Meta)
 					nameField.StructType = nil
-					nameField.Size = typeSignature.SizeGet(prgrm, false)
+					nameField.SizeBytes = typeSignature.SizeGet(prgrm, false)
 
 					// TODO: this should not be needed.
 					if len(nameField.DeclarationSpecifiers) > 0 {
@@ -3374,7 +3374,7 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 				} else if nameField.NameGid == typeSignature.NameGid && typeSignature.Type == ast.TypePointerAtomic {
 					nameField.Type = valuetypes.Code(typeSignature.Meta)
 					nameField.StructType = nil
-					nameField.Size = valuetypes.PointerSizeBytes
+					nameField.SizeBytes = valuetypes.PointerSizeBytes
 					specs := []int{opcodetable.DeclarationBasic, opcodetable.DeclarationPointer}
 					if len(nameField.DeclarationSpecifiers) > 0 {
 						specs = append(specs, nameField.DeclarationSpecifiers[1:]...)
@@ -3388,7 +3388,7 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 					typeSignatureArray := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
 					nameField.Type = valuetypes.Code(typeSignatureArray.Meta)
 					nameField.StructType = nil
-					nameField.Size = valuetypes.Code(typeSignatureArray.Meta).Size()
+					nameField.SizeBytes = valuetypes.Code(typeSignatureArray.Meta).Size()
 					nameField.Lengths = typeSignatureArray.Lengths
 					if sym != nil {
 						sym.Lengths = typeSignatureArray.Lengths
@@ -3407,7 +3407,7 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 					sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
 					nameField.Type = valuetypes.Code(sliceDetails.Meta)
 					nameField.StructType = nil
-					nameField.Size = nameField.Type.Size()
+					nameField.SizeBytes = nameField.Type.Size()
 					nameField.Lengths = sliceDetails.Lengths
 					if sym != nil {
 						sym.Lengths = sliceDetails.Lengths
@@ -3437,7 +3437,7 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 					// Now an arena getter, site S0978.
 					structDetails := prgrm.CXTypeSignatureStructFromArrayGet(typeSignature.Meta)
 					nameField.Type = valuetypes.STRUCT
-					nameField.Size = typeSignature.SizeGet(prgrm, false)
+					nameField.SizeBytes = typeSignature.SizeGet(prgrm, false)
 					nameField.StructType = structDetails.StructType
 					if nameField.StructType != nil {
 						strct = nameField.StructType
@@ -3456,7 +3456,7 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 					// Now an arena getter, site S0979.
 					structDetails := prgrm.CXTypeSignatureStructFromArrayGet(typeSignature.Meta)
 					nameField.Type = valuetypes.POINTER
-					nameField.Size = typeSignature.SizeGet(prgrm, false)
+					nameField.SizeBytes = typeSignature.SizeGet(prgrm, false)
 					nameField.StructType = structDetails.StructType
 					if nameField.StructType != nil {
 						strct = nameField.StructType
@@ -3496,8 +3496,8 @@ func GlobalSymbolGet(prgrm *ast.CXProgram, symbolTable *SymbolTable, symPkg *ast
 // expressionLine returns the file and line of the CXOperationTypeLine marker before exprs[currIndex].
 // It falls back to the parser position, which is the end of the function once the body is parsed.
 func expressionLine(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) (ast.SourceFileGid, int) {
-	if cxLine, err := prgrm.PreviousCXLineGet(exprs, currIndex); err == nil && cxLine.LineNumber > 0 {
-		return cxLine.FileName, cxLine.LineNumber
+	if cxLine, err := prgrm.PreviousCXLineGet(exprs, currIndex); err == nil && cxLine.LineSourceIndex > 0 {
+		return cxLine.FileName, cxLine.LineSourceIndex
 	}
 	return CurrentFile, LineNo
 }
@@ -3536,7 +3536,7 @@ func LoopJumpsOutsideLoopReport(prgrm *ast.CXProgram, exprs []ast.CXExpression) 
 		file, line := CurrentFile, LineNo
 		if i > 0 && exprs[i-1].Type == ast.CXOperationTypeLine {
 			if cxLine, err := prgrm.CXLineGet(exprs[i-1].Index); err == nil {
-				file, line = cxLine.FileName, cxLine.LineNumber
+				file, line = cxLine.FileName, cxLine.LineSourceIndex
 			}
 		}
 		prgrm.CXProgramCompileErrorAddLine(ast.CompileErrorCodeLoopJumpOutsideLoop, file, line, ast.CompileErrorOperands{int64(prgrm.CXProgramNameIntern(keyword))})
@@ -3872,7 +3872,7 @@ func shortDeclarationPointerSet(arg *ast.CXArgument) {
 		arg.Type = valuetypes.POINTER
 	}
 	arg.DeclarationSpecifiers = []int{base, opcodetable.DeclarationPointer}
-	arg.Size = valuetypes.PointerSizeBytes
+	arg.SizeBytes = valuetypes.PointerSizeBytes
 }
 
 // assignmentTargetFormattedType is the type of the target of x = v. The
@@ -4007,7 +4007,7 @@ func shortDeclarationElementType(elt *ast.CXArgument, reference bool) (shortDecl
 	return shortDeclarationType{
 		typeCode:          elt.Type,
 		pointerTargetType: elt.PointerTargetType,
-		size:              elt.Size,
+		size:              elt.SizeBytes,
 		specs:             append([]int{}, specs...),
 		lengths:           append([]valuetypes.Pointer{}, elt.Lengths[len(elt.Lengths)-dims:]...),
 		structType:        elt.StructType,
@@ -4024,7 +4024,7 @@ func shortDeclarationCollectionSet(prgrm *ast.CXProgram, decl, assign *ast.CXAto
 	}
 	declArg := prgrm.CXArgGet(ast.CXArgumentIndex(declSig.Meta))
 	reserved := ast.ArgSizeGet(prgrm, declArg)
-	declArg.Type, declArg.PointerTargetType, declArg.Size = t.typeCode, t.pointerTargetType, t.size
+	declArg.Type, declArg.PointerTargetType, declArg.SizeBytes = t.typeCode, t.pointerTargetType, t.size
 	declArg.DeclarationSpecifiers, declArg.Lengths, declArg.StructType = t.specs, t.lengths, t.structType
 	if size := ast.ArgSizeGet(prgrm, declArg); size > reserved {
 		declArg.Offset = *offset
@@ -4137,7 +4137,7 @@ func dereferenceNonPointer(prgrm *ast.CXProgram, sym *ast.CXTypeSignature, decla
 			depth--
 			if depth < 0 {
 				prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeDereferenceNonPointer, use.ArgDetails, ast.CompileErrorOperands{int64(StripNameNumber(prgrm, use.NameGid)), ast.CompileErrorOperandIntern(prgrm, ast.FormattedTypeGet(prgrm, declared))})
-				use.Type, use.Size = valuetypes.INVALID, 0
+				use.Type, use.SizeBytes = valuetypes.INVALID, 0
 				return true
 			}
 		default:
@@ -4226,7 +4226,7 @@ func shortDeclarationTypeOf(arg *ast.CXArgument) shortDeclarationType {
 	return shortDeclarationType{
 		typeCode:          arg.Type,
 		pointerTargetType: arg.PointerTargetType,
-		size:              arg.Size,
+		size:              arg.SizeBytes,
 		specs:             arg.DeclarationSpecifiers,
 		lengths:           arg.Lengths,
 		structType:        arg.StructType,
@@ -4243,21 +4243,21 @@ func typeSignatureArgument(prgrm *ast.CXProgram, sig *ast.CXTypeSignature) (ast.
 	}
 	switch sig.Type {
 	case ast.TypeAtomic, ast.TypePointerAtomic:
-		arg.Type, arg.Size = valuetypes.Code(sig.Meta), valuetypes.Code(sig.Meta).Size()
+		arg.Type, arg.SizeBytes = valuetypes.Code(sig.Meta), valuetypes.Code(sig.Meta).Size()
 		arg.DeclarationSpecifiers = []int{opcodetable.DeclarationBasic}
 	case ast.TypeStruct, ast.TypePointerStruct:
 		details := prgrm.CXTypeSignatureStructFromArrayGet(sig.Meta)
 		if len(details.Fields) > 0 || details.StructType == nil {
 			return arg, false
 		}
-		arg.Type, arg.StructType, arg.Size = valuetypes.STRUCT, details.StructType, details.StructType.StructSizeGet(prgrm)
+		arg.Type, arg.StructType, arg.SizeBytes = valuetypes.STRUCT, details.StructType, details.StructType.StructSizeGet(prgrm)
 		arg.DeclarationSpecifiers = []int{opcodetable.DeclarationStruct}
 	case ast.TypeArrayAtomic, ast.TypePointerArrayAtomic, ast.TypeSliceAtomic, ast.TypePointerSliceAtomic:
 		details := prgrm.CXTypeSignatureArrayFromArrayGet(sig.Meta)
 		if len(details.Indexes) > 0 {
 			return arg, false
 		}
-		arg.Type, arg.Size = valuetypes.Code(details.Meta), valuetypes.Code(details.Meta).Size()
+		arg.Type, arg.SizeBytes = valuetypes.Code(details.Meta), valuetypes.Code(details.Meta).Size()
 		arg.DeclarationSpecifiers = []int{opcodetable.DeclarationBasic}
 		slice := sig.Type == ast.TypeSliceAtomic || sig.Type == ast.TypePointerSliceAtomic
 		for range details.Lengths {
@@ -4285,7 +4285,7 @@ func typeSignatureArgument(prgrm *ast.CXProgram, sig *ast.CXTypeSignature) (ast.
 func symbolFieldTypeSet(nameField *ast.CXArgument, field *ast.CXArgument, sym *ast.CXArgument) {
 	nameField.Type = field.Type
 	nameField.Lengths = field.Lengths
-	nameField.Size = field.Size
+	nameField.SizeBytes = field.SizeBytes
 	nameField.PointerTargetType = field.PointerTargetType
 	nameField.StructType = field.StructType
 
@@ -4365,8 +4365,8 @@ func valueCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, single bool) {
 			return
 		}
 		file, line := CurrentFile, LineNo
-		if cxLine, err := prgrm.PreviousCXLineGet(exprs, i); err == nil && cxLine.LineNumber > 0 {
-			file, line = cxLine.FileName, cxLine.LineNumber
+		if cxLine, err := prgrm.PreviousCXLineGet(exprs, i); err == nil && cxLine.LineSourceIndex > 0 {
+			file, line = cxLine.FileName, cxLine.LineSourceIndex
 		}
 		if len(results) == 0 {
 			outputlessCallInvalidate(prgrm, expression, operator, file, line)

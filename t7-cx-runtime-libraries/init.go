@@ -65,7 +65,7 @@ func ProgramMake() *ast.CXProgram {
 		CallStack: make([]ast.CXCall, opcodetable.CallStackFrameCount),
 		Memory:    make([]byte, opcodetable.StackSizeBytes+minHeapSize),
 		Stack: ast.StackSegmentStruct{
-			Size: opcodetable.StackSizeBytes,
+			SizeBytes: opcodetable.StackSizeBytes,
 		},
 		Data: ast.DataSegmentStruct{
 			StartsAt: opcodetable.StackSizeBytes,
@@ -73,10 +73,10 @@ func ProgramMake() *ast.CXProgram {
 		// The heap starts at the end of the data, which is empty until
 		// PrimaryWrite adds to it.
 		Heap: ast.HeapSegmentStruct{
-			StartsAt: opcodetable.StackSizeBytes,
-			Size:     minHeapSize,
-			Max:      opcodetable.HeapSizeMaxBytes,
-			Pointer:  opcodetable.NullHeapAddressOffset, // We can start adding objects to the heap after the NULL (nil) bytes.
+			StartsAt:  opcodetable.StackSizeBytes,
+			SizeBytes: minHeapSize,
+			Max:       opcodetable.HeapSizeMaxBytes,
+			Pointer:   opcodetable.NullHeapAddressOffset, // We can start adding objects to the heap after the NULL (nil) bytes.
 		},
 		Version:   opcodetable.LanguageVersionCurrent,
 		CxIrState: state,
