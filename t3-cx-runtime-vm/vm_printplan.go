@@ -123,7 +123,7 @@ func (machine *Machine) printPlanNode(sink *printPlanSink, plan []byte, at uint3
 		}
 		machine.printPlanAtomic(sink, valuetypes.Code(node[0]), address)
 	case ir.PrintPlanKindPointer:
-		if !machine.printPlanFits(address, uint64(valuetypes.PointerSize)) {
+		if !machine.printPlanFits(address, uint64(valuetypes.PointerSizeBytes)) {
 			sink.write(printPlanTextInvalid)
 			return
 		}
@@ -136,25 +136,25 @@ func (machine *Machine) printPlanNode(sink *printPlanSink, plan []byte, at uint3
 	case ir.PrintPlanKindArray:
 		machine.printPlanElements(sink, plan, at+5+9, address, uint64(word(0)), uint64(word(4)), len(node) > 8 && node[8] == 1, depth)
 	case ir.PrintPlanKindSlice:
-		if !machine.printPlanFits(address, uint64(valuetypes.PointerSize)) {
+		if !machine.printPlanFits(address, uint64(valuetypes.PointerSizeBytes)) {
 			sink.write(printPlanTextInvalid)
 			return
 		}
 		heapObjectAddress := rPointer(mem, uint32(address))
-		const headers = uint64(valuetypes.ObjectHeaderSize + opcodetable.SliceHeaderSize)
+		const headers = uint64(valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSize)
 		count := uint64(0)
 		if heapObjectAddress != 0 {
 			if !machine.printPlanFits(heapObjectAddress, headers) {
 				sink.write(printPlanTextInvalid)
 				return
 			}
-			count = rPointer(mem, uint32(heapObjectAddress)+uint32(valuetypes.ObjectHeaderSize+valuetypes.PointerSize))
+			count = rPointer(mem, uint32(heapObjectAddress)+uint32(valuetypes.ObjectHeaderSizeBytes+valuetypes.PointerSizeBytes))
 		}
 		machine.printPlanElements(sink, plan, at+5+5, heapObjectAddress+headers, count, uint64(word(0)), len(node) > 4 && node[4] == 1, depth)
 	case ir.PrintPlanKindStruct:
 		machine.printPlanStruct(sink, plan, at, address, depth)
 	case ir.PrintPlanKindStructPointer:
-		if !machine.printPlanFits(address, uint64(valuetypes.PointerSize)) {
+		if !machine.printPlanFits(address, uint64(valuetypes.PointerSizeBytes)) {
 			sink.write(printPlanTextInvalid)
 			return
 		}
@@ -164,7 +164,7 @@ func (machine *Machine) printPlanNode(sink *printPlanSink, plan []byte, at uint3
 			return
 		}
 		if pointer >= uint64(machine.machineDataEnd) {
-			pointer += uint64(valuetypes.ObjectHeaderSize)
+			pointer += uint64(valuetypes.ObjectHeaderSizeBytes)
 		}
 		if !machine.printPlanFits(pointer, uint64(word(0))) {
 			sink.write(printPlanTextInvalid)
@@ -271,14 +271,14 @@ func (machine *Machine) printPlanAtomic(sink *printPlanSink, typ valuetypes.Code
 	if heapObjectAddress == 0 {
 		return
 	}
-	if !machine.printPlanFits(heapObjectAddress, uint64(valuetypes.ObjectHeaderSize)) {
+	if !machine.printPlanFits(heapObjectAddress, uint64(valuetypes.ObjectHeaderSizeBytes)) {
 		sink.write(printPlanTextInvalid)
 		return
 	}
 	size := uint64(valuetypes.ObjectSizeRead(mem, valuetypes.Pointer(heapObjectAddress)))
-	if size < uint64(valuetypes.ObjectHeaderSize) || !machine.printPlanFits(heapObjectAddress, size) {
+	if size < uint64(valuetypes.ObjectHeaderSizeBytes) || !machine.printPlanFits(heapObjectAddress, size) {
 		sink.write(printPlanTextInvalid)
 		return
 	}
-	sink.write(mem[heapObjectAddress+uint64(valuetypes.ObjectHeaderSize) : heapObjectAddress+size])
+	sink.write(mem[heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) : heapObjectAddress+size])
 }

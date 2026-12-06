@@ -979,7 +979,7 @@ collect after every expression that allocates.
   old loop. Several elements are copied to one scratch block first.
 * `OpcodeHeapEscapedAllocate` is `EscapedAllocate`. The operand of an
   escaped local is a dereference of its frame slot.
-* A dereference of a pointer into the heap adds `ObjectHeaderSize`, and
+* A dereference of a pointer into the heap adds `ObjectHeaderSizeBytes`, and
   taking the address of a value in a heap object takes the header off, as
   `PointerOfAddress` does. `OpcodeAddressPointer` does that when its `N` is
   set.

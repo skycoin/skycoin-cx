@@ -419,7 +419,7 @@ func reporterCheck(sig *types.Signature, body *ast.BlockStmt) reporterProblemTex
 					case "Exit", "Unreachable", "RuntimeFaultRaise":
 						return ""
 					case "PreconditionTrue", "InvariantTrue", "PostconditionTrue":
-						if id, ok := call.Args[0].(*ast.Ident); ok && id.Name == "false" {
+						if identifierNode, ok := call.Args[0].(*ast.Ident); ok && identifierNode.Name == "false" {
 							return ""
 						}
 					}
@@ -643,7 +643,7 @@ func failing(typeFacts *types.Info, stmt ast.Stmt) bool {
 	case *ast.ReturnStmt:
 		for _, r := range s.Results {
 			if t := typeFacts.TypeOf(r); t != nil && t.String() == "error" {
-				if id, ok := r.(*ast.Ident); !ok || id.Name != "nil" {
+				if identifierNode, ok := r.(*ast.Ident); !ok || identifierNode.Name != "nil" {
 					return true
 				}
 			}
@@ -799,6 +799,6 @@ func chain(functions map[functionQualifiedName]*function, functionName functionQ
 
 // identOf returns the identifier a call expression names, or nil.
 func identOf(fun ast.Expr) *ast.Ident {
-	id, _ := ast.Unparen(fun).(*ast.Ident)
-	return id
+	identifierNode, _ := ast.Unparen(fun).(*ast.Ident)
+	return identifierNode
 }

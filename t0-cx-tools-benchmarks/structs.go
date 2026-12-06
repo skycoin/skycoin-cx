@@ -1,10 +1,10 @@
 package main
 
-const compareStructsSize = 100000
+const compareStructsElementCount = 100000
 
 type compareStructsArrays struct {
-	int32s [compareStructsSize]int32
-	int64s [compareStructsSize]int64
+	int32s [compareStructsElementCount]int32
+	int64s [compareStructsElementCount]int64
 }
 
 var compareStructsBenchmark compareStructsArrays
@@ -16,12 +16,12 @@ func compareStructs() (uint64, bool) {
 	pass := true
 	arrays := &compareStructsBenchmark
 	for round := int32(0); round < 60; round++ {
-		for c := int32(0); c < compareStructsSize; c++ {
+		for c := int32(0); c < compareStructsElementCount; c++ {
 			arrays.int32s[c] = c + round
 			arrays.int64s[c] = int64(c) * 3
 		}
 		sum := int64(0)
-		for c := int32(0); c < compareStructsSize; c++ {
+		for c := int32(0); c < compareStructsElementCount; c++ {
 			sum = sum + int64(arrays.int32s[c]) + arrays.int64s[c]
 		}
 		hash = compareFnv(hash, uint64(sum))

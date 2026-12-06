@@ -143,7 +143,7 @@ const MachineOutputMin = 512
 const machinePrintMax = 336
 
 // machinePointerSize is the size of a pointer in memory.
-const machinePointerSize = uint32(valuetypes.PointerSize)
+const machinePointerSize = uint32(valuetypes.PointerSizeBytes)
 
 // Machine runs one image. MachineFrames[:MachineDepth] are the callers of
 // MachineFunction. After a stop, MachineFunction, MachinePc,
@@ -308,18 +308,18 @@ func (machine *Machine) TestDescriptionBytes() []byte {
 // one outside memory.
 func memoryStr(mem []byte, address uint32) []byte {
 	size := uint64(len(mem))
-	if uint64(address)+uint64(valuetypes.PointerSize) > size {
+	if uint64(address)+uint64(valuetypes.PointerSizeBytes) > size {
 		return nil
 	}
 	heapObjectAddress := uint64(valuetypes.PtrRead(mem, valuetypes.Pointer(address)))
-	if heapObjectAddress == 0 || heapObjectAddress+uint64(valuetypes.ObjectHeaderSize) > size {
+	if heapObjectAddress == 0 || heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) > size {
 		return nil
 	}
 	objectSize := uint64(valuetypes.ObjectSizeRead(mem, valuetypes.Pointer(heapObjectAddress)))
-	if objectSize < uint64(valuetypes.ObjectHeaderSize) || heapObjectAddress+objectSize > size {
+	if objectSize < uint64(valuetypes.ObjectHeaderSizeBytes) || heapObjectAddress+objectSize > size {
 		return nil
 	}
-	return mem[heapObjectAddress+uint64(valuetypes.ObjectHeaderSize) : heapObjectAddress+objectSize]
+	return mem[heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) : heapObjectAddress+objectSize]
 }
 
 // stopAt saves where the loop stopped. pc is one past the instruction, and

@@ -871,10 +871,10 @@ func (machine *Machine) slow() Stop {
 		wPointer(mem, c, a)
 	case ir.OpcodeAddressPointer:
 		address := rUI32(mem, a) + in.InstrM
-		if in.InstrN != 0 && address >= machine.machineDataEnd+uint32(valuetypes.ObjectHeaderSize) && address < machine.machineHeapEnd {
+		if in.InstrN != 0 && address >= machine.machineDataEnd+uint32(valuetypes.ObjectHeaderSizeBytes) && address < machine.machineHeapEnd {
 			// A pointer into a heap object is the address less the header, as
 			// PointerOfAddress makes it.
-			address -= uint32(valuetypes.ObjectHeaderSize)
+			address -= uint32(valuetypes.ObjectHeaderSizeBytes)
 		}
 		wPointer(mem, c, address)
 	case ir.OpcodePrintText:
@@ -1090,14 +1090,14 @@ func (machine *Machine) slowStop(stop Stop) Stop {
 
 // pointerAddress returns the address a dereference of pointer reads. A
 // pointer to a heap object points to its header, so the value starts
-// ObjectHeaderSize bytes on, as DereferencePointerCalculate adds. A pointer
+// ObjectHeaderSizeBytes on, as DereferencePointerCalculate adds. A pointer
 // past the heap is not valid.
 func (machine *Machine) pointerAddress(pointer uint64) (uint32, bool) {
 	if pointer >= uint64(machine.machineHeapEnd) {
 		return 0, false
 	}
 	if pointer >= uint64(machine.machineDataEnd) {
-		pointer += uint64(valuetypes.ObjectHeaderSize)
+		pointer += uint64(valuetypes.ObjectHeaderSizeBytes)
 	}
 	return uint32(pointer), true
 }

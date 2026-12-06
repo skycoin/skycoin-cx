@@ -175,7 +175,7 @@ func (decoder *serializeDecoder) serializeDecoderBool() bool {
 func (decoder *serializeDecoder) serializeDecoderPointer() valuetypes.Pointer {
 	decoded := decoder.serializeDecoderUint()
 	if decoded > uint64(valuetypes.InvalidPointer) {
-		decoder.serializeDecoderFailWith(serializeFailurePointer, decoded, valuetypes.PointerSize)
+		decoder.serializeDecoderFailWith(serializeFailurePointer, decoded, valuetypes.PointerSizeBytes)
 		return 0
 	}
 	return valuetypes.Pointer(decoded)

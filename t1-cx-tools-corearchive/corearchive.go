@@ -106,7 +106,7 @@ func SumsParse(sums []byte) (map[EntryFileName]EntryHashHexText, error) {
 	hashes := map[EntryFileName]EntryHashHexText{}
 	for _, line := range bytes.Split(bytes.TrimSuffix(sums, []byte("\n")), []byte("\n")) {
 		hash, coreFileName, found := bytes.Cut(line, []byte("  "))
-		if !found || len(hash) != 2*digest.CxHashSize || len(coreFileName) == 0 {
+		if !found || len(hash) != 2*digest.CxHashSizeBytes || len(coreFileName) == 0 {
 			return nil, fmt.Errorf("%s: bad line %q", SumsFileName, line)
 		}
 		hashes[EntryFileName(coreFileName)] = EntryHashHexText(hash)

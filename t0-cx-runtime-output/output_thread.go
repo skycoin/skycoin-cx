@@ -12,14 +12,14 @@ import (
 const ThreadAvailable = true
 
 // ringSize is the size of the ring of ModeThread, a power of two.
-const ringSize = 1 << 16
+const ringSizeBytes = 1 << 16
 
 // ring is the shared buffer of ModeThread. The program thread copies into it
 // and advances ringWritten with an atomic store, and the writing thread
 // writes up to it and advances ringDrained. A push waits only when the ring
 // is full.
 type ring struct {
-	ringBuffer  [ringSize]byte
+	ringBuffer  [ringSizeBytes]byte
 	ringWritten atomic.Uint64
 	ringDrained atomic.Uint64
 	ringWake    chan struct{}
@@ -49,14 +49,14 @@ func ringSignal(channel chan struct{}) {
 func (r *ring) ringPush(bytes []byte) {
 	written := r.ringWritten.Load()
 	for len(bytes) > 0 {
-		free := ringSize - int(written-r.ringDrained.Load())
+		free := ringSizeBytes - int(written-r.ringDrained.Load())
 		if free == 0 {
 			ringSignal(r.ringWake)
 			<-r.ringSpace
 			continue
 		}
 		count := min(free, len(bytes))
-		start := int(written % ringSize)
+		start := int(written % ringSizeBytes)
 		first := copy(r.ringBuffer[start:], bytes[:count])
 		copy(r.ringBuffer[:], bytes[first:count])
 		written += uint64(count)
@@ -92,8 +92,8 @@ func (r *ring) ringDrain() {
 		if drained == written {
 			return
 		}
-		start := drained % ringSize
-		count := min(written-drained, ringSize-start)
+		start := drained % ringSizeBytes
+		count := min(written-drained, ringSizeBytes-start)
 		outWrite(r.ringOut, r.ringBuffer[start:start+count])
 		r.ringDrained.Store(drained + count)
 		ringSignal(r.ringSpace)

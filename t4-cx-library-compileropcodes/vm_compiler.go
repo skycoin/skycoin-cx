@@ -28,8 +28,8 @@ func (block *vmBlock) i32() int32 {
 // when it lies outside memory.
 func (block *vmBlock) bytes() []byte {
 	address := uint64(valuetypes.PtrRead(block.memory, valuetypes.Pointer(block.at)))
-	size := uint64(valuetypes.PtrRead(block.memory, valuetypes.Pointer(block.at+uint32(valuetypes.PointerSize))))
-	block.at += 2 * uint32(valuetypes.PointerSize)
+	size := uint64(valuetypes.PtrRead(block.memory, valuetypes.Pointer(block.at+uint32(valuetypes.PointerSizeBytes))))
+	block.at += 2 * uint32(valuetypes.PointerSizeBytes)
 	if address+size > uint64(len(block.memory)) {
 		return nil
 	}

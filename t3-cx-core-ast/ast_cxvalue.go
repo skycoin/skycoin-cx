@@ -85,7 +85,7 @@ func (cxValue *CXValue) StrGet(prgrm *CXProgram) valuetypes.StrText {
 func (cxValue *CXValue) StrBytesGet(prgrm *CXProgram) []byte {
 	memory := prgrm.Memory
 	length := uint64(len(memory))
-	if uint64(cxValue.Offset)+uint64(valuetypes.PointerSize) > length {
+	if uint64(cxValue.Offset)+uint64(valuetypes.PointerSizeBytes) > length {
 		RuntimeFaultRaise(prgrm, RuntimeAddressInvalid{})
 		return nil
 	}
@@ -93,16 +93,16 @@ func (cxValue *CXValue) StrBytesGet(prgrm *CXProgram) []byte {
 	if heapObjectAddress == 0 || !heapObjectAddress.Valid() {
 		return nil
 	}
-	if uint64(heapObjectAddress)+uint64(valuetypes.ObjectHeaderSize) > length {
+	if uint64(heapObjectAddress)+uint64(valuetypes.ObjectHeaderSizeBytes) > length {
 		RuntimeFaultRaise(prgrm, RuntimeAddressInvalid{})
 		return nil
 	}
 	size := valuetypes.ObjectSizeRead(memory, heapObjectAddress)
-	if size < valuetypes.ObjectHeaderSize || uint64(heapObjectAddress)+uint64(size) > length {
+	if size < valuetypes.ObjectHeaderSizeBytes || uint64(heapObjectAddress)+uint64(size) > length {
 		RuntimeFaultRaise(prgrm, RuntimeAddressInvalid{})
 		return nil
 	}
-	return memory[heapObjectAddress+valuetypes.ObjectHeaderSize : heapObjectAddress+size]
+	return memory[heapObjectAddress+valuetypes.ObjectHeaderSizeBytes : heapObjectAddress+size]
 }
 
 func (cxValue *CXValue) SliceI8Get(prgrm *CXProgram) []int8 {

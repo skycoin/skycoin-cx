@@ -25,7 +25,7 @@ func TestFunctionalCxConstants(t *testing.T) {
 	want := fmt.Sprintf("%d %d %d %d %d %d\n%d %d %d %d %d\n%d\n",
 		valuetypes.CXSuccess, valuetypes.CXCompilationError, valuetypes.CXPanic, valuetypes.CXInternalError, valuetypes.CXAssert, valuetypes.CXRuntimeError,
 		valuetypes.CXRuntimeStackOverflowError, valuetypes.CXRuntimeHeapExhaustedError, valuetypes.CXRuntimeInvalidArgument, valuetypes.CXRuntimeSliceIndexOutOfRange, valuetypes.CXRuntimeNotImplemented,
-		valuetypes.PointerSize)
+		valuetypes.PointerSizeBytes)
 	if problems != nil || printed != want {
 		t.Errorf("printed %q, errors %q, want %q", printed, problems, want)
 	}

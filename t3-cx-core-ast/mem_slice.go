@@ -13,7 +13,7 @@ import (
 func SliceIndexValid(prgrm *CXProgram, offset valuetypes.Pointer, index valuetypes.Pointer, sizeofElement valuetypes.Pointer) bool {
 	sliceLen := SliceLenGet(prgrm, offset)
 	bytesLen := sliceLen * sizeofElement
-	index -= valuetypes.ObjectHeaderSize + opcodetable.SliceHeaderSize + offset
+	index -= valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSize + offset
 	// An index before the data wraps to a large value and fails index < bytesLen.
 	if index < bytesLen && (index%sizeofElement) == 0 {
 		return true
@@ -49,7 +49,7 @@ func SliceOffsetGet(prgrm *CXProgram, fp valuetypes.Pointer, argTypeSig *CXTypeS
 // SliceHeaderGet ...
 func SliceHeaderGet(prgrm *CXProgram, offset valuetypes.Pointer) []byte {
 	if offset > 0 && offset.Valid() {
-		return prgrm.Memory[offset+valuetypes.ObjectHeaderSize : offset+valuetypes.ObjectHeaderSize+opcodetable.SliceHeaderSize]
+		return prgrm.Memory[offset+valuetypes.ObjectHeaderSizeBytes : offset+valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSize]
 	}
 	return nil
 }
@@ -58,7 +58,7 @@ func SliceHeaderGet(prgrm *CXProgram, offset valuetypes.Pointer) []byte {
 func SliceLenGet(prgrm *CXProgram, offset valuetypes.Pointer) valuetypes.Pointer {
 	if offset > 0 && offset.Valid() {
 		sliceHeader := SliceHeaderGet(prgrm, offset)
-		return valuetypes.PtrRead(sliceHeader, valuetypes.PointerSize)
+		return valuetypes.PtrRead(sliceHeader, valuetypes.PointerSizeBytes)
 	}
 	return 0
 }
@@ -68,8 +68,8 @@ func SliceGet(prgrm *CXProgram, offset valuetypes.Pointer, sizeofElement valuety
 	if offset > 0 && offset.Valid() {
 		sliceLen := SliceLenGet(prgrm, offset)
 		if sliceLen > 0 && sliceLen.Valid() {
-			elementsOffset := offset + valuetypes.ObjectHeaderSize + opcodetable.SliceHeaderSize - valuetypes.PointerSize
-			elementsLen := valuetypes.PointerSize + sliceLen*sizeofElement
+			elementsOffset := offset + valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSize - valuetypes.PointerSizeBytes
+			elementsLen := valuetypes.PointerSizeBytes + sliceLen*sizeofElement
 			return prgrm.Memory[elementsOffset : elementsOffset+elementsLen]
 		}
 	}
@@ -79,7 +79,7 @@ func SliceGet(prgrm *CXProgram, offset valuetypes.Pointer, sizeofElement valuety
 // SliceElementsGet ...
 func SliceElementsGet(prgrm *CXProgram, offset valuetypes.Pointer, sizeofElement valuetypes.Pointer) []byte {
 	if slice := SliceGet(prgrm, offset, sizeofElement); slice != nil {
-		return slice[valuetypes.PointerSize:]
+		return slice[valuetypes.PointerSizeBytes:]
 	}
 	return nil
 }
@@ -103,20 +103,20 @@ func SliceResizeEx(prgrm *CXProgram, outputSliceOffset valuetypes.Pointer, count
 		if prgrm.RuntimeFaultRaised() {
 			return outputSliceOffset
 		}
-		var outputObjectSize = valuetypes.ObjectHeaderSize + opcodetable.SliceHeaderSize + newCap*sizeofElement
+		var outputObjectSize = valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSize + newCap*sizeofElement
 		heapObjectAddress := SequenceAllocate(prgrm, outputObjectSize)
 		if heapObjectAddress == 0 {
 			return outputSliceOffset
 		}
 		outputSliceOffset = heapObjectAddress
-		valuetypes.PtrWrite(valuetypes.ObjectHeaderGet(prgrm.Memory, outputSliceOffset), valuetypes.ObjectGCHeaderSize, outputObjectSize)
+		valuetypes.PtrWrite(valuetypes.ObjectHeaderGet(prgrm.Memory, outputSliceOffset), valuetypes.ObjectGCHeaderSizeBytes, outputObjectSize)
 
 		outputSliceHeader = SliceHeaderGet(prgrm, outputSliceOffset)
 		valuetypes.PtrWrite(outputSliceHeader, 0, newCap)
 	}
 
 	if outputSliceHeader != nil {
-		valuetypes.PtrWrite(outputSliceHeader, valuetypes.PointerSize, newLen)
+		valuetypes.PtrWrite(outputSliceHeader, valuetypes.PointerSizeBytes, newLen)
 	}
 	return outputSliceOffset
 }
@@ -125,8 +125,8 @@ func SliceResizeEx(prgrm *CXProgram, outputSliceOffset valuetypes.Pointer, count
 // slice object can hold within the heap cap of prgrm.
 func SliceElementLimit(prgrm *CXProgram, sizeofElement valuetypes.Pointer) valuetypes.Pointer {
 	var limit valuetypes.Pointer
-	if heapCap := HeapCap(prgrm); heapCap > valuetypes.ObjectHeaderSize+opcodetable.SliceHeaderSize {
-		limit = heapCap - valuetypes.ObjectHeaderSize - opcodetable.SliceHeaderSize
+	if heapCap := HeapCap(prgrm); heapCap > valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSize {
+		limit = heapCap - valuetypes.ObjectHeaderSizeBytes - opcodetable.SliceHeaderSize
 	}
 	if sizeofElement > 1 {
 		limit /= sizeofElement
@@ -139,7 +139,7 @@ func SliceElementLimit(prgrm *CXProgram, sizeofElement valuetypes.Pointer) value
 func sliceCapacityGrow(prgrm *CXProgram, capacity valuetypes.Pointer, newLen valuetypes.Pointer, sizeofElement valuetypes.Pointer) valuetypes.Pointer {
 	limit := SliceElementLimit(prgrm, sizeofElement)
 	if newLen > limit {
-		HeapOutOfMemory(prgrm, uint64(valuetypes.ObjectHeaderSize+opcodetable.SliceHeaderSize)+uint64(newLen)*uint64(sizeofElement))
+		HeapOutOfMemory(prgrm, uint64(valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSize)+uint64(newLen)*uint64(sizeofElement))
 		return newLen
 	}
 	grown := limit
@@ -278,7 +278,7 @@ func SliceRemove(prgrm *CXProgram, fp valuetypes.Pointer, inp *CXTypeSignature, 
 
 	sliceElements := SliceElementsGet(prgrm, inputSliceOffset, sizeofElement)
 	copy(sliceElements[index*sizeofElement:], sliceElements[(index+1)*sizeofElement:])
-	valuetypes.PtrWrite(SliceHeaderGet(prgrm, inputSliceOffset), valuetypes.PointerSize, inputSliceLen-1)
+	valuetypes.PtrWrite(SliceHeaderGet(prgrm, inputSliceOffset), valuetypes.PointerSizeBytes, inputSliceLen-1)
 	return inputSliceOffset
 }
 

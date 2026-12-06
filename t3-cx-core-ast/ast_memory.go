@@ -194,13 +194,13 @@ func HeapOutOfMemory(prgrm *CXProgram, request uint64) {
 // see docs/GarbageCollector.md.
 // VIOLATION STRHOT-281: B, only the boundary opcodes use Go strings, #412.
 func StrAllocate(prgrm *CXProgram, text valuetypes.StrText) valuetypes.Pointer {
-	size := valuetypes.ObjectHeaderSize + valuetypes.IntToPtrCast(len(text))
+	size := valuetypes.ObjectHeaderSizeBytes + valuetypes.IntToPtrCast(len(text))
 	heapObjectAddress := SequenceAllocate(prgrm, size)
 	if heapObjectAddress == 0 {
 		return 0
 	}
 	valuetypes.ObjectSizeWrite(prgrm.Memory, heapObjectAddress, size)
-	copy(prgrm.Memory[heapObjectAddress+valuetypes.ObjectHeaderSize:heapObjectAddress+size], text)
+	copy(prgrm.Memory[heapObjectAddress+valuetypes.ObjectHeaderSizeBytes:heapObjectAddress+size], text)
 	return heapObjectAddress
 }
 
@@ -221,13 +221,13 @@ func StrAllocateAt(prgrm *CXProgram, address valuetypes.Pointer, text valuetypes
 // GCREACH: allocates through SequenceAllocate, which adds to the GC pressure,
 // see docs/GarbageCollector.md.
 func StrBytesAllocateAt(prgrm *CXProgram, address valuetypes.Pointer, first []byte, second []byte) {
-	size := valuetypes.ObjectHeaderSize + valuetypes.IntToPtrCast(len(first)+len(second))
+	size := valuetypes.ObjectHeaderSizeBytes + valuetypes.IntToPtrCast(len(first)+len(second))
 	heapObjectAddress := SequenceAllocate(prgrm, size)
 	if heapObjectAddress == 0 {
 		return
 	}
 	valuetypes.ObjectSizeWrite(prgrm.Memory, heapObjectAddress, size)
-	payload := prgrm.Memory[heapObjectAddress+valuetypes.ObjectHeaderSize : heapObjectAddress+size]
+	payload := prgrm.Memory[heapObjectAddress+valuetypes.ObjectHeaderSizeBytes : heapObjectAddress+size]
 	copy(payload[copy(payload, first):], second)
 	valuetypes.PtrWrite(prgrm.Memory, address, heapObjectAddress)
 }

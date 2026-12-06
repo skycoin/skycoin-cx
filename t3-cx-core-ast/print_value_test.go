@@ -15,9 +15,9 @@ func TestPrintValueInvalidAddress(t *testing.T) {
 	memory := prgrm.Memory
 
 	// A str with an object of "ab" at 64, and slices at 128.
-	valuetypes.ObjectPayloadWrite(memory, 64, valuetypes.ObjectHeaderSize+2, []byte("ab"))
+	valuetypes.ObjectPayloadWrite(memory, 64, valuetypes.ObjectHeaderSizeBytes+2, []byte("ab"))
 	sliceObject := valuetypes.Pointer(128)
-	valuetypes.PtrWrite(memory, sliceObject+valuetypes.ObjectHeaderSize+valuetypes.PointerSize, 1<<20)
+	valuetypes.PtrWrite(memory, sliceObject+valuetypes.ObjectHeaderSizeBytes+valuetypes.PointerSizeBytes, 1<<20)
 
 	cases := []struct {
 		name  string
@@ -33,16 +33,16 @@ func TestPrintValueInvalidAddress(t *testing.T) {
 		{"i64 past memory", 0, func(dst []byte) []byte { return appendAtomic(dst, memory, valuetypes.I64, memorySize-4) }, printValueInvalid},
 		{"pointer past memory", 0, func(dst []byte) []byte { return appendPointerAt(dst, memory, memorySize) }, printValueInvalid},
 		{"slice past memory", 100000000, func(dst []byte) []byte {
-			return appendValueAt(dst, prgrm, 0, valuetypes.I32, valuetypes.I32Size, nil, []valuetypes.Pointer{0}, false)
+			return appendValueAt(dst, prgrm, 0, valuetypes.I32, valuetypes.I32SizeBytes, nil, []valuetypes.Pointer{0}, false)
 		}, printValueInvalid},
 		{"slice too long", sliceObject, func(dst []byte) []byte {
-			return appendValueAt(dst, prgrm, 0, valuetypes.I32, valuetypes.I32Size, nil, []valuetypes.Pointer{0}, false)
+			return appendValueAt(dst, prgrm, 0, valuetypes.I32, valuetypes.I32SizeBytes, nil, []valuetypes.Pointer{0}, false)
 		}, printValueInvalid},
 		{"array of str", 100000000, func(dst []byte) []byte {
-			return appendValueAt(dst, prgrm, 0, valuetypes.STR, valuetypes.StrSize, nil, []valuetypes.Pointer{2}, false)
+			return appendValueAt(dst, prgrm, 0, valuetypes.STR, valuetypes.StrSizeBytes, nil, []valuetypes.Pointer{2}, false)
 		}, "[" + printValueInvalid + ", ]"},
 		{"array past memory", 0, func(dst []byte) []byte {
-			return appendValueAt(dst, prgrm, memorySize-8, valuetypes.I32, valuetypes.I32Size, nil, []valuetypes.Pointer{4}, false)
+			return appendValueAt(dst, prgrm, memorySize-8, valuetypes.I32, valuetypes.I32SizeBytes, nil, []valuetypes.Pointer{4}, false)
 		}, printValueInvalid},
 	}
 	dst := make([]byte, 0, 256)

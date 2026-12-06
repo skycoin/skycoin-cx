@@ -253,7 +253,7 @@ func stepCallRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator, callee *CXFunct
 		finalOffset := FinalOffsetGet(prgrm, fp, nil, input)
 		if input.PassBy == opcodetable.PassByReference || inpPassBy == opcodetable.PassByReference {
 			finalOffset = PointerOfAddress(prgrm, finalOffset)
-			var finalOffsetB [valuetypes.PointerSize]byte
+			var finalOffsetB [valuetypes.PointerSizeBytes]byte
 			valuetypes.PtrWrite(finalOffsetB[:], 0, finalOffset)
 			byts = finalOffsetB[:]
 

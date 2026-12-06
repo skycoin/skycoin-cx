@@ -271,7 +271,7 @@ func (collection *gcCollection) gcMarkValue(address valuetypes.Pointer, t *Type)
 // slot read before is skipped: CX gives a memory location one type, so the
 // first read queued all it refers to.
 func (collection *gcCollection) gcMarkReference(slot valuetypes.Pointer, t *Type) {
-	if uint64(slot)+uint64(valuetypes.PointerSize) > uint64(len(collection.memory)) {
+	if uint64(slot)+uint64(valuetypes.PointerSizeBytes) > uint64(len(collection.memory)) {
 		return
 	}
 	pointer := valuetypes.PtrRead(collection.memory, slot)
@@ -365,16 +365,16 @@ func (collection *gcCollection) gcMarkQueuesDrain() {
 // to the heap is the address of the value less the object header.
 func (collection *gcCollection) gcVisit(pointer valuetypes.Pointer, t *Type) {
 	if t.TypeKind == KindPointer {
-		collection.gcMarkValue(pointer+valuetypes.ObjectHeaderSize, t.TypeElement)
+		collection.gcMarkValue(pointer+valuetypes.ObjectHeaderSizeBytes, t.TypeElement)
 		return
 	}
 	heapObjectAddress, _ := collection.gcObjectContaining(pointer)
-	elements := pointer + valuetypes.ObjectHeaderSize + opcodetable.SliceHeaderSize
+	elements := pointer + valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSize
 	end := heapObjectAddress + valuetypes.ObjectSizeRead(collection.memory, heapObjectAddress)
 	if elements > end || t.TypeElementSize == 0 {
 		return
 	}
-	length := valuetypes.PtrRead(collection.memory, pointer+valuetypes.ObjectHeaderSize+valuetypes.PointerSize)
+	length := valuetypes.PtrRead(collection.memory, pointer+valuetypes.ObjectHeaderSizeBytes+valuetypes.PointerSizeBytes)
 	length = min(length, (end-elements)/t.TypeElementSize)
 	for i := valuetypes.Pointer(0); i < length; i++ {
 		collection.gcMarkValue(elements+i*t.TypeElementSize, t.TypeElement)
@@ -395,7 +395,7 @@ func (collection *gcCollection) gcFrameAddress(roots *RootTable, framePointer va
 	if heapObjectAddress < collection.heapStartsAt+opcodetable.NullHeapAddressOffset || heapObjectAddress >= collection.heapStartsAt+collection.heapPointer {
 		return 0, false
 	}
-	return heapObjectAddress + valuetypes.ObjectHeaderSize, true
+	return heapObjectAddress + valuetypes.ObjectHeaderSizeBytes, true
 }
 
 // gcObjectStartsBuild sets the bit of each heap object in StateStarts and

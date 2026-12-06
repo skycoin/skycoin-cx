@@ -4,7 +4,7 @@ package valuetypes
 
 type Pointer uint32
 
-const PointerSize = UI32Size
+const PointerSizeBytes = UI32SizeBytes
 const InvalidPointer = Pointer(MaxUint32)
 
 func PtrToIntCast(pointer Pointer) int {

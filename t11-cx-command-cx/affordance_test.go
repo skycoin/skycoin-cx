@@ -67,7 +67,7 @@ func TestFunctionalAffordanceLiteralParse(t *testing.T) {
 				t.Fatalf("compile errors %q", errors)
 			}
 			prgrm := astbuild.AST
-			value := ast.AffordanceValueRead(prgrm.Memory, prgrm.Data.StartsAt+prgrm.Data.Size-valuetypes.AffSize)
+			value := ast.AffordanceValueRead(prgrm.Memory, prgrm.Data.StartsAt+prgrm.Data.Size-valuetypes.AffSizeBytes)
 			pkg, err := prgrm.PackageGet(prgrm.CxIrState.CxIrStateNameMain)
 			if err != nil {
 				t.Fatal(err)
@@ -152,7 +152,7 @@ func TestFunctionalAffordanceSerializeDeclarations(t *testing.T) {
 				t.Fatalf("compile errors %q", errors)
 			}
 			prgrm := astbuild.AST
-			value := ast.AffordanceValueRead(prgrm.Memory, prgrm.Data.StartsAt+prgrm.Data.Size-valuetypes.AffSize)
+			value := ast.AffordanceValueRead(prgrm.Memory, prgrm.Data.StartsAt+prgrm.Data.Size-valuetypes.AffSizeBytes)
 			b, ok := ast.AffordanceSerialize(prgrm, value)
 			if !ok {
 				t.Fatal("SerializeAffordance failed")

@@ -22,13 +22,13 @@ func (machine *Machine) strConcatenate(a uint32, b uint32, c uint32) Stop {
 	if !valid {
 		return machine.slowStop(StopAddressInvalid)
 	}
-	size := valuetypes.ObjectHeaderSize + valuetypes.IntToPtrCast(len(first)+len(second))
+	size := valuetypes.ObjectHeaderSizeBytes + valuetypes.IntToPtrCast(len(first)+len(second))
 	heapObjectAddress, allocated := machine.heapAllocate(size, 0)
 	if !allocated {
 		return machine.slowStop(StopHeapExhausted)
 	}
 	valuetypes.ObjectSizeWrite(mem, valuetypes.Pointer(heapObjectAddress), size)
-	payload := mem[heapObjectAddress+uint32(valuetypes.ObjectHeaderSize) : heapObjectAddress+uint32(size)]
+	payload := mem[heapObjectAddress+uint32(valuetypes.ObjectHeaderSizeBytes) : heapObjectAddress+uint32(size)]
 	copy(payload[copy(payload, first):], second)
 	wPointer(mem, c, heapObjectAddress)
 	return stopSlow
@@ -39,7 +39,7 @@ func (machine *Machine) strConcatenate(a uint32, b uint32, c uint32) Stop {
 // allocates the str around them without a copy. Bytes past the heap cap
 // are counted and not written, and that allocation then fails.
 func (machine *Machine) formatAppend(text []byte) {
-	at := uint64(machine.machineDataEnd) + uint64(machine.MachineHeapPointer) + uint64(valuetypes.ObjectHeaderSize) + uint64(machine.machineFormatLength)
+	at := uint64(machine.machineDataEnd) + uint64(machine.MachineHeapPointer) + uint64(valuetypes.ObjectHeaderSizeBytes) + uint64(machine.machineFormatLength)
 	if at+uint64(len(text)) <= uint64(machine.machineHeapEnd) {
 		copy(machine.MachineMemory[at:], text)
 	}
@@ -51,7 +51,7 @@ func (machine *Machine) formatAppend(text []byte) {
 func (machine *Machine) strOfFormat(c uint32) Stop {
 	length := machine.machineFormatLength
 	machine.machineFormatLength = 0
-	size := valuetypes.ObjectHeaderSize + valuetypes.Pointer(length)
+	size := valuetypes.ObjectHeaderSizeBytes + valuetypes.Pointer(length)
 	heapObjectAddress, allocated := machine.heapAllocate(size, valuetypes.Pointer(length))
 	if !allocated {
 		return machine.slowStop(StopHeapExhausted)
@@ -78,8 +78,8 @@ func (machine *Machine) sliceOfStr(a uint32, c uint32) Stop {
 	if !fits {
 		return machine.slowStop(StopHeapExhausted)
 	}
-	const header = uint32(valuetypes.ObjectHeaderSize)
-	size := valuetypes.ObjectHeaderSize + opcodetable.SliceHeaderSize + count
+	const header = uint32(valuetypes.ObjectHeaderSizeBytes)
+	size := valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSize + count
 	heapObjectAddress, allocated := machine.heapAllocate(size, 0)
 	if !allocated {
 		return machine.slowStop(StopHeapExhausted)

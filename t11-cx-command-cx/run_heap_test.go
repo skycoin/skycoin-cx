@@ -107,7 +107,7 @@ func TestFunctionalRunHeapCapExceeded(t *testing.T) {
 		t.Fatalf("runtime error %v code %d, want CX_RUNTIME_HEAP_EXHAUSTED_ERROR", record.RuntimeErrorRecordRaised, record.RuntimeErrorRecordCode)
 	}
 	outOfMemory, ok := record.RuntimeErrorRecordPanicValue.(ast.RuntimeOutOfMemory)
-	want := uint64(valuetypes.ObjectHeaderSize+opcodetable.SliceHeaderSize) + 20000*4
+	want := uint64(valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSize) + 20000*4
 	if !ok || outOfMemory.RuntimeOutOfMemoryCap != heapCap || outOfMemory.RuntimeOutOfMemoryRequest != want {
 		t.Fatalf("panic value %#v, want a request of %d bytes and a cap of %d", record.RuntimeErrorRecordPanicValue, want, heapCap)
 	}

@@ -119,7 +119,7 @@ func osArgsWrite(cxprogram *ast.CXProgram, args []string) error {
 			for _, arg := range args {
 				argOffset := ast.StrAllocate(cxprogram, valuetypes.StrText(arg))
 
-				var argOffsetBytes [valuetypes.PointerSize]byte
+				var argOffsetBytes [valuetypes.PointerSizeBytes]byte
 				valuetypes.PtrWrite(argOffsetBytes[:], 0, argOffset)
 				argsOffset = ast.SliceWrite(cxprogram, argsOffset, argOffsetBytes[:])
 			}

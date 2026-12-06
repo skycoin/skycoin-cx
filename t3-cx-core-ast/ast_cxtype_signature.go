@@ -89,7 +89,7 @@ func (typeSignature *CXTypeSignature) SizeGet(prgrm *CXProgram, forSymbolsTableU
 			return valuetypes.Code(sliceDetails.Meta).Size()
 		}
 
-		return valuetypes.PointerSize
+		return valuetypes.PointerSizeBytes
 	case TypePointerSliceAtomic:
 
 		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.

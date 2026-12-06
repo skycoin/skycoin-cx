@@ -22,7 +22,7 @@ func OffsetEscapedSlot(offset valuetypes.Pointer) valuetypes.Pointer {
 // fp. An offset outside the stack is an address already.
 func frameAddress(prgrm *CXProgram, fp valuetypes.Pointer, offset valuetypes.Pointer) valuetypes.Pointer {
 	if OffsetEscaped(offset) {
-		return valuetypes.PtrRead(prgrm.Memory, fp+OffsetEscapedSlot(offset)) + valuetypes.ObjectHeaderSize
+		return valuetypes.PtrRead(prgrm.Memory, fp+OffsetEscapedSlot(offset)) + valuetypes.ObjectHeaderSizeBytes
 	}
 	if offset < prgrm.Stack.Size {
 		return offset + fp
@@ -43,7 +43,7 @@ func finalOffsetEscapedPointer(prgrm *CXProgram, fp valuetypes.Pointer, argTypeS
 	}
 	finalOffset = valuetypes.PtrRead(prgrm.Memory, finalOffset)
 	if finalOffset.Valid() && finalOffset >= prgrm.Heap.StartsAt {
-		finalOffset += valuetypes.ObjectHeaderSize
+		finalOffset += valuetypes.ObjectHeaderSizeBytes
 	}
 	return finalOffset
 }
@@ -53,7 +53,7 @@ func finalOffsetEscapedPointer(prgrm *CXProgram, fp valuetypes.Pointer, argTypeS
 // GCREACH: allocates the object of an escaped local, which adds to
 // the GC pressure, see docs/GarbageCollector.md.
 func EscapedAllocate(prgrm *CXProgram, fp valuetypes.Pointer, offset valuetypes.Pointer, size valuetypes.Pointer) {
-	objectSize := valuetypes.ObjectHeaderSize + size
+	objectSize := valuetypes.ObjectHeaderSizeBytes + size
 	heapObjectAddress := SequenceAllocate(prgrm, objectSize)
 	if heapObjectAddress == 0 {
 		return
@@ -73,8 +73,8 @@ func EscapedAllocate(prgrm *CXProgram, fp valuetypes.Pointer, offset valuetypes.
 // PointerOfAddress returns the pointer to the value at address. A pointer to
 // the heap is the address less the object header, which a dereference adds.
 func PointerOfAddress(prgrm *CXProgram, address valuetypes.Pointer) valuetypes.Pointer {
-	if address.Valid() && address >= prgrm.Heap.StartsAt+valuetypes.ObjectHeaderSize {
-		return address - valuetypes.ObjectHeaderSize
+	if address.Valid() && address >= prgrm.Heap.StartsAt+valuetypes.ObjectHeaderSizeBytes {
+		return address - valuetypes.ObjectHeaderSizeBytes
 	}
 	return address
 }

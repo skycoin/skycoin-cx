@@ -37,7 +37,7 @@ func packageSourceWrite(t *testing.T, files map[string]string) string {
 // at path, which the command keeps as an LZ4 block.
 func packageStoreText(t *testing.T, key string) string {
 	t.Helper()
-	block, err := packagestore.Get(packagestore.BucketKeyText(key))
+	block, err := packagestore.BucketValueGet(packagestore.BucketKeyText(key))
 	if err != nil {
 		t.Fatalf("key %s: %v", key, err)
 	}

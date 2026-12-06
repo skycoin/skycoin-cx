@@ -31,11 +31,11 @@ type TestDescriptionText string
 type OutputMatchText string
 
 type Config struct {
-	CxPath         ExecutablePathText
-	WorkingDir     DirectoryPathText
-	TestsMask      Bits
-	LogMask        Bits
-	DefaultTimeout time.Duration
+	CxPath                ExecutablePathText
+	WorkingDir            DirectoryPathText
+	TestsMask             Bits
+	LogMask               Bits
+	TimeoutDefaultSeconds int
 }
 
 type TestRunner struct {
@@ -53,36 +53,36 @@ func TestRunnerNew(cfg *Config) *TestRunner {
 }
 
 func (t *TestRunner) Run(args CommandLineText, exitCode int, desc TestDescriptionText) {
-	t.RunEx(args, exitCode, desc, TestStable, t.cfg.DefaultTimeout)
+	t.RunEx(args, exitCode, desc, TestStable, t.cfg.TimeoutDefaultSeconds)
 }
 
 // RunWant is Run that also requires each of want to appear in the output.
 func (t *TestRunner) RunWant(args CommandLineText, exitCode int, desc TestDescriptionText, want ...OutputMatchText) {
-	t.runEx(args, "", exitCode, desc, TestStable, t.cfg.DefaultTimeout, want, nil)
+	t.runEx(args, "", exitCode, desc, TestStable, t.cfg.TimeoutDefaultSeconds, want, nil)
 }
 
 // RunWantInput is RunWant with input piped to the program's stdin.
 func (t *TestRunner) RunWantInput(args CommandLineText, input StandardInputText, exitCode int, desc TestDescriptionText, want ...OutputMatchText) {
-	t.runEx(args, input, exitCode, desc, TestStable, t.cfg.DefaultTimeout, want, nil)
+	t.runEx(args, input, exitCode, desc, TestStable, t.cfg.TimeoutDefaultSeconds, want, nil)
 }
 
 // RunMissing is Run that also requires none of missing to appear in the output.
 func (t *TestRunner) RunMissing(args CommandLineText, exitCode int, desc TestDescriptionText, missing ...OutputMatchText) {
-	t.runEx(args, "", exitCode, desc, TestStable, t.cfg.DefaultTimeout, nil, missing)
+	t.runEx(args, "", exitCode, desc, TestStable, t.cfg.TimeoutDefaultSeconds, nil, missing)
 }
 
 // RunWantEx is RunWant for the test sets in filter.
 func (t *TestRunner) RunWantEx(args CommandLineText, exitCode int, desc TestDescriptionText, filter Bits, want ...OutputMatchText) {
-	t.runEx(args, "", exitCode, desc, filter, t.cfg.DefaultTimeout, want, nil)
+	t.runEx(args, "", exitCode, desc, filter, t.cfg.TimeoutDefaultSeconds, want, nil)
 }
 
-func (t *TestRunner) RunEx(args CommandLineText, exitCode int, desc TestDescriptionText, filter Bits, timeout time.Duration) {
-	t.runEx(args, "", exitCode, desc, filter, timeout, nil, nil)
+func (t *TestRunner) RunEx(args CommandLineText, exitCode int, desc TestDescriptionText, filter Bits, timeoutSeconds int) {
+	t.runEx(args, "", exitCode, desc, filter, timeoutSeconds, nil, nil)
 }
 
-func (t *TestRunner) runEx(args CommandLineText, input StandardInputText, exitCode int, desc TestDescriptionText, filter Bits, timeout time.Duration, want []OutputMatchText, missing []OutputMatchText) {
-	if timeout == 0 {
-		timeout = t.cfg.DefaultTimeout
+func (t *TestRunner) runEx(args CommandLineText, input StandardInputText, exitCode int, desc TestDescriptionText, filter Bits, timeoutSeconds int, want []OutputMatchText, missing []OutputMatchText) {
+	if timeoutSeconds == 0 {
+		timeoutSeconds = t.cfg.TimeoutDefaultSeconds
 	}
 
 	// A test runs only when every set it belongs to is enabled.
@@ -97,7 +97,7 @@ func (t *TestRunner) runEx(args CommandLineText, input StandardInputText, exitCo
 
 	start := time.Now().Unix()
 	argumentTexts := strings.Split(string(args), " ")
-	out, stderr, err := runCmd(t.cfg.CxPath, argumentTexts, input, ProgramDirectoryPathFind(t.cfg.WorkingDir, argumentTexts), timeout)
+	out, stderr, err := runCmd(t.cfg.CxPath, argumentTexts, input, ProgramDirectoryPathFind(t.cfg.WorkingDir, argumentTexts), timeoutSeconds)
 	end := time.Now().Unix()
 
 	timing := "na"
@@ -167,8 +167,8 @@ func (t *TestRunner) runEx(args CommandLineText, input StandardInputText, exitCo
 	t.TestSuccess += 1
 }
 
-func runCmd(path ExecutablePathText, args []string, input StandardInputText, dir DirectoryPathText, timeout time.Duration) (stdout []byte, stderr []byte, err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+func runCmd(path ExecutablePathText, args []string, input StandardInputText, dir DirectoryPathText, timeoutSeconds int) (stdout []byte, stderr []byte, err error) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(timeoutSeconds)*time.Second)
 	defer cancel()
 
 	cmd := exec.CommandContext(ctx, string(path), args...)

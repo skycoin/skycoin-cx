@@ -13,14 +13,14 @@ import (
 // assembly of lukechampine.com/blake3. TestFunctionalCipherHashMatchesBlake3Vectors
 // checks it through a TinyGo cx.
 type cxHashPortable struct {
-	cxHashPortableChunk    cxHashPortableChunk
-	cxHashPortableStack    [54][8]uint32
-	cxHashPortableStackLen int
+	cxHashPortableChunk      cxHashPortableChunk
+	cxHashPortableStack      [54][8]uint32
+	cxHashPortableStackCount int
 }
 
 const (
-	cxHashPortableBlockSize = 64
-	cxHashPortableChunkSize = 1024
+	cxHashPortableBlockSizeBytes = 64
+	cxHashPortableChunkSizeBytes = 1024
 
 	cxHashPortableFlagChunkStart = 1 << 0
 	cxHashPortableFlagChunkEnd   = 1 << 1
@@ -45,11 +45,11 @@ func cxHashPortableMix(state *[16]uint32, a, b, c, d int, x, y uint32) {
 
 // cxHashPortableCompress returns the 16 word state after compressing block
 // into cv, section 2.2.
-func cxHashPortableCompress(cv [8]uint32, block [16]uint32, counter uint64, blockLen uint32, flags uint32) [16]uint32 {
+func cxHashPortableCompress(cv [8]uint32, block [16]uint32, counter uint64, blockUsedBytes uint32, flags uint32) [16]uint32 {
 	state := [16]uint32{
 		cv[0], cv[1], cv[2], cv[3], cv[4], cv[5], cv[6], cv[7],
 		cxHashPortableIv[0], cxHashPortableIv[1], cxHashPortableIv[2], cxHashPortableIv[3],
-		uint32(counter), uint32(counter >> 32), blockLen, flags,
+		uint32(counter), uint32(counter >> 32), blockUsedBytes, flags,
 	}
 	blockWords := block
 	for round := 0; round < 7; round++ {
@@ -74,7 +74,7 @@ func cxHashPortableCompress(cv [8]uint32, block [16]uint32, counter uint64, bloc
 	return state
 }
 
-func cxHashPortableWords(block [cxHashPortableBlockSize]byte) [16]uint32 {
+func cxHashPortableWords(block [cxHashPortableBlockSizeBytes]byte) [16]uint32 {
 	var words [16]uint32
 	for i := range words {
 		words[i] = binary.LittleEndian.Uint32(block[4*i:])
@@ -85,20 +85,20 @@ func cxHashPortableWords(block [cxHashPortableBlockSize]byte) [16]uint32 {
 // cxHashPortableNode is the input of the last compression of a chunk or a
 // parent, which gives either its chaining value or the root output.
 type cxHashPortableNode struct {
-	cxHashPortableNodeCv       [8]uint32
-	cxHashPortableNodeBlock    [16]uint32
-	cxHashPortableNodeCounter  uint64
-	cxHashPortableNodeBlockLen uint32
-	cxHashPortableNodeFlags    uint32
+	cxHashPortableNodeCv             [8]uint32
+	cxHashPortableNodeBlock          [16]uint32
+	cxHashPortableNodeCounter        uint64
+	cxHashPortableNodeBlockUsedBytes uint32
+	cxHashPortableNodeFlags          uint32
 }
 
 func (node cxHashPortableNode) chainingValue() [8]uint32 {
-	state := cxHashPortableCompress(node.cxHashPortableNodeCv, node.cxHashPortableNodeBlock, node.cxHashPortableNodeCounter, node.cxHashPortableNodeBlockLen, node.cxHashPortableNodeFlags)
+	state := cxHashPortableCompress(node.cxHashPortableNodeCv, node.cxHashPortableNodeBlock, node.cxHashPortableNodeCounter, node.cxHashPortableNodeBlockUsedBytes, node.cxHashPortableNodeFlags)
 	return [8]uint32(state[:8])
 }
 
 func cxHashPortableParent(left, right [8]uint32) cxHashPortableNode {
-	node := cxHashPortableNode{cxHashPortableNodeCv: cxHashPortableIv, cxHashPortableNodeBlockLen: cxHashPortableBlockSize, cxHashPortableNodeFlags: cxHashPortableFlagParent}
+	node := cxHashPortableNode{cxHashPortableNodeCv: cxHashPortableIv, cxHashPortableNodeBlockUsedBytes: cxHashPortableBlockSizeBytes, cxHashPortableNodeFlags: cxHashPortableFlagParent}
 	for i := 0; i < 8; i++ {
 		node.cxHashPortableNodeBlock[i], node.cxHashPortableNodeBlock[i+8] = left[i], right[i]
 	}
@@ -109,8 +109,8 @@ func cxHashPortableParent(left, right [8]uint32) cxHashPortableNode {
 type cxHashPortableChunk struct {
 	cxHashPortableChunkCv               [8]uint32
 	cxHashPortableChunkCounter          uint64
-	cxHashPortableChunkBlock            [cxHashPortableBlockSize]byte
-	cxHashPortableChunkBlockLen         int
+	cxHashPortableChunkBlock            [cxHashPortableBlockSizeBytes]byte
+	cxHashPortableChunkBlockUsedBytes   int
 	cxHashPortableChunkBlocksCompressed int
 }
 
@@ -119,7 +119,7 @@ func cxHashPortableChunkNew(counter uint64) cxHashPortableChunk {
 }
 
 func (chunk *cxHashPortableChunk) length() int {
-	return cxHashPortableBlockSize*chunk.cxHashPortableChunkBlocksCompressed + chunk.cxHashPortableChunkBlockLen
+	return cxHashPortableBlockSizeBytes*chunk.cxHashPortableChunkBlocksCompressed + chunk.cxHashPortableChunkBlockUsedBytes
 }
 
 func (chunk *cxHashPortableChunk) startFlag() uint32 {
@@ -131,27 +131,27 @@ func (chunk *cxHashPortableChunk) startFlag() uint32 {
 
 func (chunk *cxHashPortableChunk) update(input []byte) {
 	for len(input) > 0 {
-		if chunk.cxHashPortableChunkBlockLen == cxHashPortableBlockSize {
+		if chunk.cxHashPortableChunkBlockUsedBytes == cxHashPortableBlockSizeBytes {
 			words := cxHashPortableWords(chunk.cxHashPortableChunkBlock)
-			state := cxHashPortableCompress(chunk.cxHashPortableChunkCv, words, chunk.cxHashPortableChunkCounter, cxHashPortableBlockSize, chunk.startFlag())
+			state := cxHashPortableCompress(chunk.cxHashPortableChunkCv, words, chunk.cxHashPortableChunkCounter, cxHashPortableBlockSizeBytes, chunk.startFlag())
 			chunk.cxHashPortableChunkCv = [8]uint32(state[:8])
 			chunk.cxHashPortableChunkBlocksCompressed++
-			chunk.cxHashPortableChunkBlock = [cxHashPortableBlockSize]byte{}
-			chunk.cxHashPortableChunkBlockLen = 0
+			chunk.cxHashPortableChunkBlock = [cxHashPortableBlockSizeBytes]byte{}
+			chunk.cxHashPortableChunkBlockUsedBytes = 0
 		}
-		taken := copy(chunk.cxHashPortableChunkBlock[chunk.cxHashPortableChunkBlockLen:], input)
-		chunk.cxHashPortableChunkBlockLen += taken
+		taken := copy(chunk.cxHashPortableChunkBlock[chunk.cxHashPortableChunkBlockUsedBytes:], input)
+		chunk.cxHashPortableChunkBlockUsedBytes += taken
 		input = input[taken:]
 	}
 }
 
 func (chunk *cxHashPortableChunk) output() cxHashPortableNode {
 	return cxHashPortableNode{
-		cxHashPortableNodeCv:       chunk.cxHashPortableChunkCv,
-		cxHashPortableNodeBlock:    cxHashPortableWords(chunk.cxHashPortableChunkBlock),
-		cxHashPortableNodeCounter:  chunk.cxHashPortableChunkCounter,
-		cxHashPortableNodeBlockLen: uint32(chunk.cxHashPortableChunkBlockLen),
-		cxHashPortableNodeFlags:    chunk.startFlag() | cxHashPortableFlagChunkEnd,
+		cxHashPortableNodeCv:             chunk.cxHashPortableChunkCv,
+		cxHashPortableNodeBlock:          cxHashPortableWords(chunk.cxHashPortableChunkBlock),
+		cxHashPortableNodeCounter:        chunk.cxHashPortableChunkCounter,
+		cxHashPortableNodeBlockUsedBytes: uint32(chunk.cxHashPortableChunkBlockUsedBytes),
+		cxHashPortableNodeFlags:          chunk.startFlag() | cxHashPortableFlagChunkEnd,
 	}
 }
 
@@ -163,21 +163,21 @@ func cxHashPortableNew() *cxHashPortable {
 func (hasher *cxHashPortable) Write(input []byte) (int, error) {
 	written := len(input)
 	for len(input) > 0 {
-		if hasher.cxHashPortableChunk.length() == cxHashPortableChunkSize {
+		if hasher.cxHashPortableChunk.length() == cxHashPortableChunkSizeBytes {
 			node := hasher.cxHashPortableChunk.output()
 			cv := node.chainingValue()
 			total := hasher.cxHashPortableChunk.cxHashPortableChunkCounter + 1
 			for total&1 == 0 {
-				hasher.cxHashPortableStackLen--
-				parent := cxHashPortableParent(hasher.cxHashPortableStack[hasher.cxHashPortableStackLen], cv)
+				hasher.cxHashPortableStackCount--
+				parent := cxHashPortableParent(hasher.cxHashPortableStack[hasher.cxHashPortableStackCount], cv)
 				cv = parent.chainingValue()
 				total >>= 1
 			}
-			hasher.cxHashPortableStack[hasher.cxHashPortableStackLen] = cv
-			hasher.cxHashPortableStackLen++
+			hasher.cxHashPortableStack[hasher.cxHashPortableStackCount] = cv
+			hasher.cxHashPortableStackCount++
 			hasher.cxHashPortableChunk = cxHashPortableChunkNew(hasher.cxHashPortableChunk.cxHashPortableChunkCounter + 1)
 		}
-		taken := min(cxHashPortableChunkSize-hasher.cxHashPortableChunk.length(), len(input))
+		taken := min(cxHashPortableChunkSizeBytes-hasher.cxHashPortableChunk.length(), len(input))
 		hasher.cxHashPortableChunk.update(input[:taken])
 		input = input[taken:]
 	}
@@ -187,10 +187,10 @@ func (hasher *cxHashPortable) Write(input []byte) (int, error) {
 // Sum appends the 32 byte digest to b and leaves the hash as it was.
 func (hasher *cxHashPortable) Sum(b []byte) []byte {
 	node := hasher.cxHashPortableChunk.output()
-	for i := hasher.cxHashPortableStackLen - 1; i >= 0; i-- {
+	for i := hasher.cxHashPortableStackCount - 1; i >= 0; i-- {
 		node = cxHashPortableParent(hasher.cxHashPortableStack[i], node.chainingValue())
 	}
-	state := cxHashPortableCompress(node.cxHashPortableNodeCv, node.cxHashPortableNodeBlock, 0, node.cxHashPortableNodeBlockLen, node.cxHashPortableNodeFlags|cxHashPortableFlagRoot)
+	state := cxHashPortableCompress(node.cxHashPortableNodeCv, node.cxHashPortableNodeBlock, 0, node.cxHashPortableNodeBlockUsedBytes, node.cxHashPortableNodeFlags|cxHashPortableFlagRoot)
 	for i := 0; i < 8; i++ {
 		b = binary.LittleEndian.AppendUint32(b, state[i])
 	}
@@ -204,12 +204,12 @@ func (hasher *cxHashPortable) Reset() {
 
 // Size is the digest size, 32 bytes.
 func (hasher *cxHashPortable) Size() int {
-	return CxHashSize
+	return CxHashSizeBytes
 }
 
 // BlockSize is the BLAKE3 block size, 64 bytes.
 func (hasher *cxHashPortable) BlockSize() int {
-	return cxHashPortableBlockSize
+	return cxHashPortableBlockSizeBytes
 }
 
 // cxHashPortableSubtree returns the last node of the subtree over input,
@@ -218,22 +218,22 @@ func (hasher *cxHashPortable) BlockSize() int {
 // specification, section 5.1.2). The recursion needs no chaining value
 // stack, which TinyGo would allocate on the heap.
 func cxHashPortableSubtree(input []byte, counter uint64) cxHashPortableNode {
-	if len(input) <= cxHashPortableChunkSize {
+	if len(input) <= cxHashPortableChunkSizeBytes {
 		chunk := cxHashPortableChunkNew(counter)
 		chunk.update(input)
 		return chunk.output()
 	}
-	leftLen := cxHashPortableChunkSize << (bits.Len64(uint64((len(input)-1)/cxHashPortableChunkSize)) - 1)
-	left := cxHashPortableSubtree(input[:leftLen], counter).chainingValue()
-	right := cxHashPortableSubtree(input[leftLen:], counter+uint64(leftLen/cxHashPortableChunkSize)).chainingValue()
+	leftInputBytes := cxHashPortableChunkSizeBytes << (bits.Len64(uint64((len(input)-1)/cxHashPortableChunkSizeBytes)) - 1)
+	left := cxHashPortableSubtree(input[:leftInputBytes], counter).chainingValue()
+	right := cxHashPortableSubtree(input[leftInputBytes:], counter+uint64(leftInputBytes/cxHashPortableChunkSizeBytes)).chainingValue()
 	return cxHashPortableParent(left, right)
 }
 
 // cxHashPortableOfBytes returns the digest of input. It allocates nothing.
-func cxHashPortableOfBytes(input []byte) [CxHashSize]byte {
+func cxHashPortableOfBytes(input []byte) [CxHashSizeBytes]byte {
 	node := cxHashPortableSubtree(input, 0)
-	state := cxHashPortableCompress(node.cxHashPortableNodeCv, node.cxHashPortableNodeBlock, 0, node.cxHashPortableNodeBlockLen, node.cxHashPortableNodeFlags|cxHashPortableFlagRoot)
-	var digest [CxHashSize]byte
+	state := cxHashPortableCompress(node.cxHashPortableNodeCv, node.cxHashPortableNodeBlock, 0, node.cxHashPortableNodeBlockUsedBytes, node.cxHashPortableNodeFlags|cxHashPortableFlagRoot)
+	var digest [CxHashSizeBytes]byte
 	for i := 0; i < 8; i++ {
 		binary.LittleEndian.PutUint32(digest[4*i:], state[i])
 	}

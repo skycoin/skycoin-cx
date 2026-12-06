@@ -7,5 +7,5 @@ package digest
 // CxHashName names the hash, as the execution records file names it.
 const CxHashName = "BLAKE3-256"
 
-// CxHashSize is the size of a digest in bytes.
-const CxHashSize = 32
+// CxHashSizeBytes is the size of a digest in bytes.
+const CxHashSizeBytes = 32

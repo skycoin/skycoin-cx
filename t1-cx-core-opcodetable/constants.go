@@ -1,7 +1,7 @@
 package opcodetable
 
 import (
-	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes" // thin: only PointerSize, Pointer; core types, keep
+	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes" // thin: only PointerSizeBytes, Pointer; core types, keep
 )
 
 // var COREPATH = ""
@@ -60,13 +60,13 @@ var MinHeapFreeRatio float32 = 0.4
 // VIOLATION: state outside State. Owner: t1-cx-core-opcodetable; moves to ConfigMng in phase 2.
 var MaxHeapFreeRatio float32 = 0.7
 
-const NullHeapAddressOffset = valuetypes.PointerSize
+const NullHeapAddressOffset = valuetypes.PointerSizeBytes
 
 // EscapeOffsetFlag marks the offset of a local that lives in a heap object.
 // Memory stays below it, see ast.OffsetEscaped.
 const EscapeOffsetFlag valuetypes.Pointer = 1 << 31
 const NullHeapAddress = valuetypes.Pointer(0)
-const SliceHeaderSize = 2 * valuetypes.PointerSize
+const SliceHeaderSize = 2 * valuetypes.PointerSizeBytes
 
 //VERY WEIRD
 //gives error, "cx" not found, even if it exists when changed

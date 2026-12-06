@@ -3,38 +3,38 @@ package valuetypes
 //"fmt"
 
 // TODO: rewrite api
-// TODO: cleanup object size mess: object size == object data size + ObjectHeaderSize.
+// TODO: cleanup object size mess: object size == object data size + ObjectHeaderSizeBytes.
 
-const MarkSize = Pointer(1)
-const ForwardingAddressSize = PointerSize
-const ObjectGCHeaderSize = MarkSize + ForwardingAddressSize
+const MarkSizeBytes = Pointer(1)
+const ForwardingAddressSizeBytes = PointerSizeBytes
+const ObjectGCHeaderSizeBytes = MarkSizeBytes + ForwardingAddressSizeBytes
 
-const ObjectSize = PointerSize
-const ObjectHeaderSize = ObjectGCHeaderSize + ObjectSize
+const ObjectSizeFieldBytes = PointerSizeBytes
+const ObjectHeaderSizeBytes = ObjectGCHeaderSizeBytes + ObjectSizeFieldBytes
 
 func ObjectHeaderGet(memory []byte, offset Pointer) []byte {
-	return memory[offset : offset+ObjectHeaderSize]
+	return memory[offset : offset+ObjectHeaderSizeBytes]
 }
 
-func ObjectPayloadGet(memory []byte, offset Pointer, size Pointer) []byte {
-	offset += ObjectHeaderSize
-	return memory[offset : offset+size]
+func ObjectPayloadGet(memory []byte, offset Pointer, sizeBytes Pointer) []byte {
+	offset += ObjectHeaderSizeBytes
+	return memory[offset : offset+sizeBytes]
 }
 
 func ObjectSizeCompute(payload []byte) Pointer {
-	return IntToPtrCast(len(payload)) + ObjectHeaderSize
+	return IntToPtrCast(len(payload)) + ObjectHeaderSizeBytes
 }
 
 func ObjectForwardingAddressRead(memory []byte, offset Pointer) Pointer {
-	return PtrRead(memory, offset+MarkSize)
+	return PtrRead(memory, offset+MarkSizeBytes)
 }
 
 func ObjectSizeRead(memory []byte, offset Pointer) Pointer {
-	return PtrRead(memory, offset+ObjectHeaderSize-ObjectSize)
+	return PtrRead(memory, offset+ObjectHeaderSizeBytes-ObjectSizeFieldBytes)
 }
 
-func ObjectSizeWrite(memory []byte, offset Pointer, size Pointer) {
-	PtrWrite(memory, offset+ObjectHeaderSize-ObjectSize, size)
+func ObjectSizeWrite(memory []byte, offset Pointer, sizeBytes Pointer) {
+	PtrWrite(memory, offset+ObjectHeaderSizeBytes-ObjectSizeFieldBytes, sizeBytes)
 }
 
 func ObjectMarkWrite(memory []byte, offset Pointer, mark byte) {
@@ -42,27 +42,27 @@ func ObjectMarkWrite(memory []byte, offset Pointer, mark byte) {
 }
 
 func ObjectForwardingAddressWrite(memory []byte, offset Pointer, address Pointer) {
-	PtrWrite(memory, offset+MarkSize, address)
+	PtrWrite(memory, offset+MarkSizeBytes, address)
 }
 
 func ObjectMake(payload []byte) []byte {
-	size := ObjectSizeCompute(payload)
-	obj := make([]byte, size)
+	objectSizeBytes := ObjectSizeCompute(payload)
+	obj := make([]byte, objectSizeBytes)
 	//fmt.Printf("MAKE_OBJ SIZE %d, LEN_DATA %d, LEN_OBJ %d\n", size, len(data), len(obj))
-	ObjectPayloadWrite(obj, 0, size, payload)
+	ObjectPayloadWrite(obj, 0, objectSizeBytes, payload)
 	return obj
 }
 
-func ObjectPayloadWrite(memory []byte, offset Pointer, size Pointer, obj []byte) {
+func ObjectPayloadWrite(memory []byte, offset Pointer, sizeBytes Pointer, obj []byte) {
 	//size := IntToPtrCast(len(obj))
-	ObjectSizeWrite(memory, offset, size)
-	SliceByteWrite(memory, offset+ObjectHeaderSize, obj)
+	ObjectSizeWrite(memory, offset, sizeBytes)
+	SliceByteWrite(memory, offset+ObjectHeaderSizeBytes, obj)
 }
 
 func ObjectPayloadRead(memory []byte, offset Pointer) []byte {
-	size := ObjectSizeRead(memory, offset)
-	size -= ObjectHeaderSize
-	obj := SliceByteGet(memory, offset+ObjectHeaderSize, size)
+	sizeBytes := ObjectSizeRead(memory, offset)
+	sizeBytes -= ObjectHeaderSizeBytes
+	obj := SliceByteGet(memory, offset+ObjectHeaderSizeBytes, sizeBytes)
 	return obj
 }
 

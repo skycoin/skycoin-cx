@@ -79,7 +79,7 @@ func memoryZero(mem []byte, offset uint32, size uint32) {
 
 // rPointer reads a pointer of types.PointerSize bytes.
 func rPointer(mem []byte, offset uint32) uint64 {
-	if valuetypes.PointerSize == 4 {
+	if valuetypes.PointerSizeBytes == 4 {
 		return uint64(rUI32(mem, offset))
 	}
 	return rUI64(mem, offset)
@@ -87,7 +87,7 @@ func rPointer(mem []byte, offset uint32) uint64 {
 
 // wPointer writes address as a pointer of types.PointerSize bytes.
 func wPointer(mem []byte, offset uint32, address uint32) {
-	if valuetypes.PointerSize == 4 {
+	if valuetypes.PointerSizeBytes == 4 {
 		wUI32(mem, offset, address)
 		return
 	}
@@ -103,12 +103,12 @@ func memoryStrRead(mem []byte, address uint32, end uint32) ([]byte, bool) {
 	if heapObjectAddress == 0 || heapObjectAddress == uint64(valuetypes.InvalidPointer) {
 		return nil, true
 	}
-	if heapObjectAddress+uint64(valuetypes.ObjectHeaderSize) > uint64(end) {
+	if heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) > uint64(end) {
 		return nil, false
 	}
 	objectSize := uint64(valuetypes.ObjectSizeRead(mem, valuetypes.Pointer(heapObjectAddress)))
-	if objectSize < uint64(valuetypes.ObjectHeaderSize) || heapObjectAddress+objectSize > uint64(end) {
+	if objectSize < uint64(valuetypes.ObjectHeaderSizeBytes) || heapObjectAddress+objectSize > uint64(end) {
 		return nil, false
 	}
-	return mem[heapObjectAddress+uint64(valuetypes.ObjectHeaderSize) : heapObjectAddress+objectSize], true
+	return mem[heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) : heapObjectAddress+objectSize], true
 }

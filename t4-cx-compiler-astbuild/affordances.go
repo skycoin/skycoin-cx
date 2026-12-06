@@ -46,7 +46,7 @@ func AffordanceLiteral(prgrm *ast.CXProgram, clauses []AffordanceClauseParsed, l
 	}
 	literal.AffordanceLiteralOffset = prgrm.Data.StartsAt + prgrm.Data.Size
 	prgrm.CXProgramAffordanceLiteralAdd(literal)
-	return PrimaryExpressionsWrite(prgrm, valuetypes.AFF, make([]byte, valuetypes.AffSize), false)
+	return PrimaryExpressionsWrite(prgrm, valuetypes.AFF, make([]byte, valuetypes.AffSizeBytes), false)
 }
 
 // AffordanceLiteralsResolve writes the value of each aff literal compiled

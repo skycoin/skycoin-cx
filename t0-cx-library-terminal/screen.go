@@ -134,8 +134,8 @@ func ScreenKeyRead() int32 {
 	if len(screenInput) == 0 {
 		return KeyNone
 	}
-	key, length := screenKeyDecode(screenInput)
-	screenInput = screenInput[:copy(screenInput, screenInput[length:])]
+	key, keyBytes := screenKeyDecode(screenInput)
+	screenInput = screenInput[:copy(screenInput, screenInput[keyBytes:])]
 	return key
 }
 
@@ -153,18 +153,18 @@ func screenKeyDecode(input []byte) (int32, int) {
 	if key, found := screenKeyLetter(input[2]); found {
 		return key, 3
 	}
-	number := 0
+	parameterCode := 0
 	for index := 2; index < len(input) && index < 8; index++ {
 		switch character := input[index]; {
 		case character >= '0' && character <= '9':
-			number = number*10 + int(character-'0')
+			parameterCode = parameterCode*10 + int(character-'0')
 		case character == '~':
-			if key, found := screenKeyTilde(number); found {
+			if key, found := screenKeyTilde(parameterCode); found {
 				return key, index + 1
 			}
 			return 0x1b, 1
 		case character == ';':
-			number = 0
+			parameterCode = 0
 		default:
 			if key, found := screenKeyLetter(character); found {
 				return key, index + 1
@@ -196,9 +196,9 @@ func screenKeyLetter(letter byte) (int32, bool) {
 	return 0, false
 }
 
-// screenKeyTilde is the key of ESC [ number ~.
-func screenKeyTilde(number int) (int32, bool) {
-	switch number {
+// screenKeyTilde is the key of ESC [ parameterCode ~.
+func screenKeyTilde(parameterCode int) (int32, bool) {
+	switch parameterCode {
 	case 1, 7:
 		return KeyHome, true
 	case 2:
@@ -214,9 +214,9 @@ func screenKeyTilde(number int) (int32, bool) {
 	case 15:
 		return KeyFunction1 + 4, true
 	case 17, 18, 19, 20, 21:
-		return KeyFunction1 + 5 + int32(number-17), true
+		return KeyFunction1 + 5 + int32(parameterCode-17), true
 	case 23, 24:
-		return KeyFunction1 + 10 + int32(number-23), true
+		return KeyFunction1 + 10 + int32(parameterCode-23), true
 	}
 	return 0, false
 }

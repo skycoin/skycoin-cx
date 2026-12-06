@@ -188,7 +188,7 @@ func PointerMake(arg *CXArgument) *CXArgument {
 	arg.DeclarationSpecifiers = append(arg.DeclarationSpecifiers, opcodetable.DeclarationPointer)
 	arg.PointerTargetType = arg.Type
 	arg.Type = valuetypes.POINTER
-	arg.Size = valuetypes.PointerSize
+	arg.Size = valuetypes.PointerSizeBytes
 
 	return arg
 }
@@ -483,7 +483,7 @@ func ValueSizeOfLengths(lengths []valuetypes.Pointer, elem valuetypes.Pointer) v
 	size := elem
 	for i := len(lengths) - 1; i >= 0; i-- {
 		if lengths[i] == 0 {
-			size = valuetypes.PointerSize
+			size = valuetypes.PointerSizeBytes
 		} else {
 			size *= lengths[i]
 		}
@@ -495,10 +495,10 @@ func ValueSizeOfLengths(lengths []valuetypes.Pointer, elem valuetypes.Pointer) v
 // slice headers when it is an array of slices.
 func (arg CXArgument) ArraySize() valuetypes.Pointer {
 	if direct, behind := arg.DirectDimensions(); behind {
-		return valuetypes.PointerSize * valuetypes.TotalLength(arg.Lengths[:direct])
+		return valuetypes.PointerSizeBytes * valuetypes.TotalLength(arg.Lengths[:direct])
 	}
 	if dims := arg.ArraySliceDimensions(); dims > 0 {
-		return valuetypes.PointerSize * valuetypes.TotalLength(arg.Lengths[:dims])
+		return valuetypes.PointerSizeBytes * valuetypes.TotalLength(arg.Lengths[:dims])
 	}
 	return arg.Size * valuetypes.TotalLength(arg.Lengths)
 }

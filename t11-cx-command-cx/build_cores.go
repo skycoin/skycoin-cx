@@ -279,7 +279,7 @@ func coresBuild(goTool string, version string, cache string) (directory string, 
 	for _, libraries := range corearchive.LibrarySets {
 		name := buildCoreFileName(libraries)
 		tags := append([]string{"netgo", "osusergo", "cxcore"}, corearchive.LibraryTags(libraries)...)
-		if valuetypes.PointerSize == 8 {
+		if valuetypes.PointerSizeBytes == 8 {
 			tags = append(tags, "ptr64")
 		}
 		arguments := append(append([]string{"build"}, coresBuildFlags...), "-tags="+strings.Join(tags, " "), "-o", filepath.Join(scratch, string(name)), "./t6-cx-command-core")

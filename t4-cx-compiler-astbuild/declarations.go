@@ -24,7 +24,7 @@ func DeclarationSpecifiers(declSpec *ast.CXArgument, arrayLengths []valuetypes.P
 	switch opTyp {
 	case opcodetable.DeclarationPointer:
 		declSpec.DeclarationSpecifiers = append(declSpec.DeclarationSpecifiers, opcodetable.DeclarationPointer)
-		declSpec.Size = valuetypes.PointerSize
+		declSpec.Size = valuetypes.PointerSizeBytes
 
 		if declSpec.Type == valuetypes.STR || declSpec.StructType != nil {
 			declSpec.PointerTargetType = declSpec.Type
@@ -159,9 +159,9 @@ func declarationArgSize(arg *ast.CXArgument) (valuetypes.Pointer, bool) {
 		case opcodetable.DeclarationArray:
 			total, lengths := uint64(arg.Size), arg.Lengths
 			if direct, behind := arg.DirectDimensions(); behind {
-				total, lengths = uint64(valuetypes.PointerSize), lengths[:direct]
+				total, lengths = uint64(valuetypes.PointerSizeBytes), lengths[:direct]
 			} else if dims := arg.ArraySliceDimensions(); dims > 0 {
-				total, lengths = uint64(valuetypes.PointerSize), lengths[:dims]
+				total, lengths = uint64(valuetypes.PointerSizeBytes), lengths[:dims]
 			}
 			for _, length := range lengths {
 				high, low := bits.Mul64(total, uint64(length))
@@ -174,7 +174,7 @@ func declarationArgSize(arg *ast.CXArgument) (valuetypes.Pointer, bool) {
 		case opcodetable.DeclarationPointer:
 			return arg.Size, true
 		case opcodetable.DeclarationSlice:
-			return valuetypes.PointerSize, true
+			return valuetypes.PointerSizeBytes, true
 		}
 	}
 	return arg.Size, uint64(arg.Size) <= declarationSizeLimit

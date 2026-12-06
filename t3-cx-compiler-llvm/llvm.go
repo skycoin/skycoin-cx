@@ -39,7 +39,7 @@ var RuntimeC []byte
 // RuntimeFileName is the name the runtime source is written under.
 const RuntimeFileName = "cx_runtime.c"
 
-const pointerSize = uint32(valuetypes.PointerSize)
+const pointerSize = uint32(valuetypes.PointerSizeBytes)
 
 // SymbolName is the name of an LLVM global symbol without its @, a runtime
 // function such as cx_rt_net_read or an intrinsic such as llvm.memcpy.

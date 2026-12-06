@@ -295,7 +295,7 @@ func compositeTypeCreate(table []byte, kind int32, element int64, length int32) 
 	if !found || length < -1 {
 		return 0
 	}
-	size, alignment := int64(valuetypes.PointerSize), int32(valuetypes.PointerSize)
+	size, alignment := int64(valuetypes.PointerSizeBytes), int32(valuetypes.PointerSizeBytes)
 	if kind == KindArray {
 		size = int64(length) * int64(record(table, HeaderTypesOffset, elementIndex, TypeWordCount, TypeSize))
 		alignment = record(table, HeaderTypesOffset, elementIndex, TypeWordCount, TypeAlignment)

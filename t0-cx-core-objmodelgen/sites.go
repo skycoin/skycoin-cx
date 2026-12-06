@@ -233,11 +233,11 @@ func objmodelgenSitesCodeCheck(root string, csvPath objmodelgenFilePathText) ([]
 			}
 			for _, match := range objmodelgenSiteComment.FindAllStringSubmatch(line[at:], -1) {
 				for _, idText := range strings.Fields(match[1]) {
-					id := objmodelgenSiteIdentifier(idText)
-					if commented[id] == nil {
-						commented[id] = map[objmodelgenFilePathText]bool{}
+					siteIdentifier := objmodelgenSiteIdentifier(idText)
+					if commented[siteIdentifier] == nil {
+						commented[siteIdentifier] = map[objmodelgenFilePathText]bool{}
 					}
-					commented[id][file] = true
+					commented[siteIdentifier][file] = true
 				}
 			}
 		}
@@ -249,22 +249,22 @@ func objmodelgenSitesCodeCheck(root string, csvPath objmodelgenFilePathText) ([]
 	var problems []objmodelgenProblemText
 	listed := map[objmodelgenSiteIdentifier]bool{}
 	for _, row := range rows[1:] {
-		id, file := objmodelgenSiteIdentifier(row[0]), objmodelgenFilePathText(row[3])
-		if listed[id] {
-			problems = append(problems, objmodelgenProblemText(fmt.Sprintf("%s: site %s has two rows", csvPath, id)))
+		siteIdentifier, file := objmodelgenSiteIdentifier(row[0]), objmodelgenFilePathText(row[3])
+		if listed[siteIdentifier] {
+			problems = append(problems, objmodelgenProblemText(fmt.Sprintf("%s: site %s has two rows", csvPath, siteIdentifier)))
 		}
-		listed[id] = true
-		switch files := commented[id]; {
+		listed[siteIdentifier] = true
+		switch files := commented[siteIdentifier]; {
 		case files == nil:
-			problems = append(problems, objmodelgenProblemText(fmt.Sprintf("%s: site %s is named by no comment, remove the row", csvPath, id)))
+			problems = append(problems, objmodelgenProblemText(fmt.Sprintf("%s: site %s is named by no comment, remove the row", csvPath, siteIdentifier)))
 		case !files[file]:
-			problems = append(problems, objmodelgenProblemText(fmt.Sprintf("%s: site %s is not in %s", csvPath, id, file)))
+			problems = append(problems, objmodelgenProblemText(fmt.Sprintf("%s: site %s is not in %s", csvPath, siteIdentifier, file)))
 		}
 	}
-	for id, files := range commented {
-		if !listed[id] {
+	for siteIdentifier, files := range commented {
+		if !listed[siteIdentifier] {
 			for file := range files {
-				problems = append(problems, objmodelgenProblemText(fmt.Sprintf("%s: site %s has no row in %s", file, id, csvPath)))
+				problems = append(problems, objmodelgenProblemText(fmt.Sprintf("%s: site %s has no row in %s", file, siteIdentifier, csvPath)))
 			}
 		}
 	}

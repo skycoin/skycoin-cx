@@ -142,14 +142,14 @@ func (s *state) printfFormat(signatureIndex ast.CXTypeSignatureIndex) ([]byte, R
 		return nil, ReasonPrintfFormat
 	}
 	heapObjectAddress := uint64(valuetypes.PtrRead(prgrm.Memory, valuetypes.Pointer(p.placeOffset)))
-	if heapObjectAddress < uint64(s.stateDataStart) || heapObjectAddress+uint64(valuetypes.ObjectHeaderSize) > uint64(s.stateDataEnd) {
+	if heapObjectAddress < uint64(s.stateDataStart) || heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) > uint64(s.stateDataEnd) {
 		return nil, ReasonPrintfFormat
 	}
 	objectSize := uint64(valuetypes.ObjectSizeRead(prgrm.Memory, valuetypes.Pointer(heapObjectAddress)))
-	if objectSize < uint64(valuetypes.ObjectHeaderSize) || heapObjectAddress+objectSize > uint64(s.stateDataEnd) {
+	if objectSize < uint64(valuetypes.ObjectHeaderSizeBytes) || heapObjectAddress+objectSize > uint64(s.stateDataEnd) {
 		return nil, ReasonPrintfFormat
 	}
-	return prgrm.Memory[heapObjectAddress+uint64(valuetypes.ObjectHeaderSize) : heapObjectAddress+objectSize], ReasonNone
+	return prgrm.Memory[heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) : heapObjectAddress+objectSize], ReasonNone
 }
 
 // printfSteps walks format as buildString does and returns the pieces to

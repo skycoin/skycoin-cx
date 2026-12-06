@@ -120,8 +120,8 @@ func main() {
 	for c := 0; c < 100000; c++ {
 		encoder.Serialize(testArrays)
 	}
-	duration := time.Since(start)
-	fmt.Println("s\t", duration)
+	elapsedNanoseconds := time.Since(start).Nanoseconds()
+	fmt.Println("s\t", time.Duration(elapsedNanoseconds))
 
 	// serialization + write
 	start = time.Now()
@@ -129,8 +129,8 @@ func main() {
 		//byts := encoder.Serialize(testArrays)
 		mustWrite(fileName, encoder.Serialize(testArrays))
 	}
-	duration = time.Since(start)
-	fmt.Println("s+w\t", duration)
+	elapsedNanoseconds = time.Since(start).Nanoseconds()
+	fmt.Println("s+w\t", time.Duration(elapsedNanoseconds))
 
 	// write only
 	byts := encoder.Serialize(testArrays)
@@ -138,8 +138,8 @@ func main() {
 	for c := 0; c < 100; c++ {
 		mustWrite(fileName, byts)
 	}
-	duration = time.Since(start)
-	fmt.Println("w\t", duration)
+	elapsedNanoseconds = time.Since(start).Nanoseconds()
+	fmt.Println("w\t", time.Duration(elapsedNanoseconds))
 
 	// /*
 	//     Structs

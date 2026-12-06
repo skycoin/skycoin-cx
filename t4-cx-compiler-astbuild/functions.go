@@ -3374,7 +3374,7 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 				} else if nameField.NameGid == typeSignature.NameGid && typeSignature.Type == ast.TypePointerAtomic {
 					nameField.Type = valuetypes.Code(typeSignature.Meta)
 					nameField.StructType = nil
-					nameField.Size = valuetypes.PointerSize
+					nameField.Size = valuetypes.PointerSizeBytes
 					specs := []int{opcodetable.DeclarationBasic, opcodetable.DeclarationPointer}
 					if len(nameField.DeclarationSpecifiers) > 0 {
 						specs = append(specs, nameField.DeclarationSpecifiers[1:]...)
@@ -3872,7 +3872,7 @@ func shortDeclarationPointerSet(arg *ast.CXArgument) {
 		arg.Type = valuetypes.POINTER
 	}
 	arg.DeclarationSpecifiers = []int{base, opcodetable.DeclarationPointer}
-	arg.Size = valuetypes.PointerSize
+	arg.Size = valuetypes.PointerSizeBytes
 }
 
 // assignmentTargetFormattedType is the type of the target of x = v. The
@@ -3934,7 +3934,7 @@ func shortDeclarationCollectionType(prgrm *ast.CXProgram, sig *ast.CXTypeSignatu
 		return t, ok
 	}
 	t.specs = append(t.specs, opcodetable.DeclarationPointer)
-	t.size = valuetypes.PointerSize
+	t.size = valuetypes.PointerSizeBytes
 	if t.typeCode == valuetypes.STR || (t.structType != nil && t.typeCode != valuetypes.POINTER) {
 		t.pointerTargetType, t.typeCode = t.typeCode, valuetypes.POINTER
 	}

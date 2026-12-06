@@ -79,7 +79,7 @@ func Add(key BucketKeyText, programBytes []byte) error {
 }
 
 // Get returns a copy of the value stored under key. A missing key is an error.
-func Get(key BucketKeyText) ([]byte, error) {
+func BucketValueGet(key BucketKeyText) ([]byte, error) {
 	if key == "" {
 		return nil, errors.New("bolt: get: empty key")
 	}

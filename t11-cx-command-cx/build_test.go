@@ -30,7 +30,7 @@ func buildTestCore(t *testing.T, dir string, libraries ...syspackages.PackageLib
 	t.Helper()
 	path := filepath.Join(dir, string(buildCoreFileName(libraries)))
 	tags := []string{"cxcore"}
-	if valuetypes.PointerSize == 8 {
+	if valuetypes.PointerSizeBytes == 8 {
 		tags = append(tags, "ptr64")
 	}
 	for _, library := range libraries {

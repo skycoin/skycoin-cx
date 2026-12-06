@@ -121,11 +121,11 @@ func Execute(c *cli.Command) error {
 
 	testCxPath = testrunner.CommandLineText(cxPath)
 	tester := testrunner.TestRunnerNew(&testrunner.Config{
-		CxPath:         cxPath,
-		WorkingDir:     workingDir,
-		TestsMask:      testsMask,
-		LogMask:        logMask,
-		DefaultTimeout: 300 * time.Second,
+		CxPath:                cxPath,
+		WorkingDir:            workingDir,
+		TestsMask:             testsMask,
+		LogMask:               logMask,
+		TimeoutDefaultSeconds: 300,
 	})
 
 	var start = time.Now().Unix()

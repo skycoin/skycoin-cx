@@ -1220,7 +1220,7 @@ func assignmentPointerStructTarget(prgrm *ast.CXProgram, target *ast.CXArgument,
 	target.Type = valuetypes.POINTER
 	target.PointerTargetType = valuetypes.STRUCT
 	target.StructType = prgrm.CXTypeSignatureStructFromArrayGet(sig.Meta).StructType
-	target.Size = valuetypes.PointerSize
+	target.Size = valuetypes.PointerSizeBytes
 }
 
 // expressionsCount returns the number of expressions in exprs that are not

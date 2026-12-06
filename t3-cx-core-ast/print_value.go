@@ -26,7 +26,7 @@ func printMemoryFits(memory []byte, addr, size valuetypes.Pointer) bool {
 
 // appendPointerAt appends the pointer stored at addr as appendPointer does.
 func appendPointerAt(dst []byte, memory []byte, addr valuetypes.Pointer) []byte {
-	if !printMemoryFits(memory, addr, valuetypes.PointerSize) {
+	if !printMemoryFits(memory, addr, valuetypes.PointerSizeBytes) {
 		return append(dst, printValueInvalid...)
 	}
 	return appendPointer(dst, valuetypes.PtrRead(memory, addr))
@@ -39,14 +39,14 @@ func appendStrAt(dst []byte, memory []byte, addr valuetypes.Pointer) []byte {
 	if obj == 0 {
 		return dst
 	}
-	if !printMemoryFits(memory, obj, valuetypes.ObjectHeaderSize) {
+	if !printMemoryFits(memory, obj, valuetypes.ObjectHeaderSizeBytes) {
 		return append(dst, printValueInvalid...)
 	}
 	size := valuetypes.ObjectSizeRead(memory, obj)
-	if size < valuetypes.ObjectHeaderSize || !printMemoryFits(memory, obj, size) {
+	if size < valuetypes.ObjectHeaderSizeBytes || !printMemoryFits(memory, obj, size) {
 		return append(dst, printValueInvalid...)
 	}
-	return append(dst, memory[obj+valuetypes.ObjectHeaderSize:obj+size]...)
+	return append(dst, memory[obj+valuetypes.ObjectHeaderSizeBytes:obj+size]...)
 }
 
 // appendValueAt appends the value of type typ with dimensions dims at addr. A
@@ -66,7 +66,7 @@ func appendValueAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, typ va
 	stride := size
 	for i := len(dims) - 1; i > 0; i-- {
 		if dims[i] == 0 {
-			stride = valuetypes.PointerSize
+			stride = valuetypes.PointerSizeBytes
 		} else {
 			stride *= dims[i]
 		}
@@ -74,13 +74,13 @@ func appendValueAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, typ va
 
 	n := dims[0]
 	if n == 0 {
-		if !printMemoryFits(prgrm.Memory, addr, valuetypes.PointerSize) {
+		if !printMemoryFits(prgrm.Memory, addr, valuetypes.PointerSizeBytes) {
 			return append(dst, printValueInvalid...)
 		}
 		sliceOffset := valuetypes.PtrRead(prgrm.Memory, addr)
-		addr = sliceOffset + valuetypes.ObjectHeaderSize + opcodetable.SliceHeaderSize
+		addr = sliceOffset + valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSize
 		if sliceOffset != 0 {
-			if !printMemoryFits(prgrm.Memory, sliceOffset, valuetypes.ObjectHeaderSize+opcodetable.SliceHeaderSize) {
+			if !printMemoryFits(prgrm.Memory, sliceOffset, valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSize) {
 				return append(dst, printValueInvalid...)
 			}
 			n = SliceLenGet(prgrm, sliceOffset)
@@ -164,7 +164,7 @@ func appendPointer(dst []byte, p valuetypes.Pointer) []byte {
 // appendStructPointerAt appends the pointer to a struct strct stored at addr
 // as Go prints a pointer to a struct that it is given, &{...}, or <nil>.
 func appendStructPointerAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, strct *CXStruct) []byte {
-	if !printMemoryFits(prgrm.Memory, addr, valuetypes.PointerSize) {
+	if !printMemoryFits(prgrm.Memory, addr, valuetypes.PointerSizeBytes) {
 		return append(dst, printValueInvalid...)
 	}
 	p := valuetypes.PtrRead(prgrm.Memory, addr)
@@ -172,7 +172,7 @@ func appendStructPointerAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer
 		return appendPointer(dst, p)
 	}
 	if p >= prgrm.Heap.StartsAt {
-		p += valuetypes.ObjectHeaderSize
+		p += valuetypes.ObjectHeaderSizeBytes
 	}
 	if !printMemoryFits(prgrm.Memory, p, strct.StructSizeGet(prgrm)) {
 		return append(dst, printValueInvalid...)
@@ -255,14 +255,14 @@ func appendArgValueAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, elt
 	if direct, behind := elt.DirectDimensions(); behind && len(elt.Indexes) <= direct {
 		// The elements of [N]*[M]T are pointers.
 		dims = elt.Lengths[len(elt.Indexes):direct]
-		return appendValueAt(dst, prgrm, addr, valuetypes.POINTER, valuetypes.PointerSize, nil, dims, len(dims) > 1)
+		return appendValueAt(dst, prgrm, addr, valuetypes.POINTER, valuetypes.PointerSizeBytes, nil, dims, len(dims) > 1)
 	}
 	if len(specs) > 1 && specs[1] == opcodetable.DeclarationPointer && (len(dims) > 0 || len(specs) == 2) {
 		if len(dims) == 0 && elt.StructType != nil {
 			return appendStructPointerAt(dst, prgrm, addr, elt.StructType)
 		}
 		// A pointer, or an array or slice of pointers, prints addresses.
-		return appendValueAt(dst, prgrm, addr, valuetypes.POINTER, valuetypes.PointerSize, nil, dims, len(dims) > 1)
+		return appendValueAt(dst, prgrm, addr, valuetypes.POINTER, valuetypes.PointerSizeBytes, nil, dims, len(dims) > 1)
 	}
 	if len(dims) == 0 && len(specs) > 2 && specs[len(specs)-1] == opcodetable.DeclarationPointer {
 		return appendPointerAt(dst, prgrm.Memory, addr)

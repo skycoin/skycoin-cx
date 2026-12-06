@@ -1045,7 +1045,7 @@ func postfixCallResultArgument(prgrm *ast.CXProgram, sig *ast.CXTypeSignature) *
 	strct := prgrm.CXTypeSignatureStructFromArrayGet(sig.Meta).StructType
 	arg := &ast.CXArgument{Type: valuetypes.STRUCT, StructType: strct, Size: strct.StructSizeGet(prgrm), DeclarationSpecifiers: []int{opcodetable.DeclarationStruct}}
 	if sig.Type == ast.TypePointerStruct {
-		arg.Type, arg.PointerTargetType, arg.Size = valuetypes.POINTER, valuetypes.STRUCT, valuetypes.PointerSize
+		arg.Type, arg.PointerTargetType, arg.Size = valuetypes.POINTER, valuetypes.STRUCT, valuetypes.PointerSizeBytes
 		arg.DeclarationSpecifiers = append(arg.DeclarationSpecifiers, opcodetable.DeclarationPointer)
 	}
 	return arg

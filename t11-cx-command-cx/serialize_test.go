@@ -96,7 +96,7 @@ func TestFunctionalSerializeHeaderMismatch(t *testing.T) {
 		want   string
 	}{
 		{8, 1, "format 1"},
-		{12, uint32(16 - valuetypes.PointerSize), "byte pointers"},
+		{12, uint32(16 - valuetypes.PointerSizeBytes), "byte pointers"},
 		{16, 1, "language version"},
 	}
 	for _, tc := range cases {

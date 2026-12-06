@@ -49,7 +49,7 @@ func PrimaryWrite(prgrm *ast.CXProgram, typeCode valuetypes.Code, byts []byte, s
 	arg.Offset = prgrm.Data.Size + prgrm.Data.StartsAt
 
 	if arg.Type == valuetypes.STR {
-		arg.Size = valuetypes.PointerSize
+		arg.Size = valuetypes.PointerSizeBytes
 		if !storage {
 			valuetypes.PtrWrite(byts, 0, arg.Offset)
 		}

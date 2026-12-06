@@ -21,7 +21,7 @@ func ProgramRead(programKey packagestore.BucketKeyText) ([]StoredPackage, error)
 		return nil, errors.New("read program: empty program name")
 	}
 	var packageList PackageList
-	listBytes, err := packagestore.Get(programKey)
+	listBytes, err := packagestore.BucketValueGet(programKey)
 	if err != nil {
 		return nil, err
 	}
@@ -32,7 +32,7 @@ func ProgramRead(programKey packagestore.BucketKeyText) ([]StoredPackage, error)
 	packages := make([]StoredPackage, 0, len(packageList.Packages))
 	for _, packageKey := range packageList.Packages {
 		var stored StoredPackage
-		packageBytes, err := packagestore.Get(packageKey)
+		packageBytes, err := packagestore.BucketValueGet(packageKey)
 		if err != nil {
 			return nil, err
 		}
@@ -41,7 +41,7 @@ func ProgramRead(programKey packagestore.BucketKeyText) ([]StoredPackage, error)
 		}
 		for _, fileKey := range stored.Package.Files {
 			var file File
-			fileBytes, err := packagestore.Get(packagestore.BucketKeyText(fileKey))
+			fileBytes, err := packagestore.BucketValueGet(packagestore.BucketKeyText(fileKey))
 			if err != nil {
 				return nil, err
 			}

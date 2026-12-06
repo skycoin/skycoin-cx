@@ -12,6 +12,6 @@ func CxHashNew() hash.Hash {
 }
 
 // CxHashOfBytes returns the digest of input. It allocates nothing.
-func CxHashOfBytes(input []byte) [CxHashSize]byte {
+func CxHashOfBytes(input []byte) [CxHashSizeBytes]byte {
 	return cxHashPortableOfBytes(input)
 }

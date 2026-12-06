@@ -89,7 +89,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 	for _, decl := range declaration_specifiers.DeclarationSpecifiers {
 		switch decl {
 		case opcodetable.DeclarationPointer, opcodetable.DeclarationSlice:
-			totalSize = valuetypes.PointerSize
+			totalSize = valuetypes.PointerSizeBytes
 		case opcodetable.DeclarationArray:
 			totalSize = declaration_specifiers.ArraySize()
 		}
@@ -116,7 +116,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 			var glblArg *ast.CXArgument
 			if declaration_specifiers.SliceTyped() { // TODO:PTR move branch in WritePrimary
 				glblArg = PrimaryWrite(prgrm, declaration_specifiers.Type,
-					make([]byte, valuetypes.PointerSize), true)
+					make([]byte, valuetypes.PointerSizeBytes), true)
 			} else {
 				glblArg = PrimaryWrite(prgrm, declaration_specifiers.Type,
 					make([]byte, totalSize), true)
@@ -270,7 +270,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 		// then it hasn't been defined
 		var glblArg *ast.CXArgument
 		if declaration_specifiers.SliceTyped() { // TODO:PTR move branch in WritePrimary
-			glblArg = PrimaryWrite(prgrm, declaration_specifiers.Type, make([]byte, valuetypes.PointerSize), true)
+			glblArg = PrimaryWrite(prgrm, declaration_specifiers.Type, make([]byte, valuetypes.PointerSizeBytes), true)
 		} else {
 			glblArg = PrimaryWrite(prgrm, declaration_specifiers.Type, make([]byte, totalSize), true)
 		}

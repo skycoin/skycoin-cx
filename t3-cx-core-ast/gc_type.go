@@ -187,7 +187,7 @@ func gcValueSize(prgrm *CXProgram, specs []int, typ valuetypes.Code, strct *CXSt
 	}
 	switch specs[len(specs)-1] {
 	case opcodetable.DeclarationPointer, opcodetable.DeclarationSlice:
-		return valuetypes.PointerSize
+		return valuetypes.PointerSizeBytes
 	case opcodetable.DeclarationArray:
 		if len(lengths) == 0 {
 			return 0

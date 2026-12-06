@@ -633,7 +633,7 @@ func (s *state) identity(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, out
 }
 
 // machinePointerSize is the size of a pointer in memory.
-const machinePointerSize = uint32(valuetypes.PointerSize)
+const machinePointerSize = uint32(valuetypes.PointerSizeBytes)
 
 // addressOf returns an instruction that writes the address of p as a
 // pointer, its output operand still to set. A pointer value of the program
@@ -1141,7 +1141,7 @@ func (s *state) placeDereferences(code []ir.Instr, p *place, arg *ast.CXArgument
 			elements := valuetypes.Pointer(1)
 			for _, length := range lengths {
 				if length == 0 {
-					elementSize = valuetypes.PointerSize
+					elementSize = valuetypes.PointerSizeBytes
 					break
 				}
 				elements *= length

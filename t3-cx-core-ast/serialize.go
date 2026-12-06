@@ -102,8 +102,8 @@ func SerializedHeaderCheck(b []byte) error {
 	if format := binary.LittleEndian.Uint32(b[position:]); format != serializeFormatVersion {
 		return serializeHeaderError{serializeFailureHeaderFormat, []interface{}{format, serializeFormatVersion}}
 	}
-	if pointerSize := binary.LittleEndian.Uint32(b[position+4:]); pointerSize != uint32(valuetypes.PointerSize) {
-		return serializeHeaderError{serializeFailureHeaderPointerSize, []interface{}{pointerSize, valuetypes.PointerSize}}
+	if pointerSize := binary.LittleEndian.Uint32(b[position+4:]); pointerSize != uint32(valuetypes.PointerSizeBytes) {
+		return serializeHeaderError{serializeFailureHeaderPointerSize, []interface{}{pointerSize, valuetypes.PointerSizeBytes}}
 	}
 	if version := int64(binary.LittleEndian.Uint64(b[position+8:])); version != opcodetable.LanguageVersionCurrent {
 		return serializeHeaderError{serializeFailureHeaderLanguageVersion, []interface{}{version, opcodetable.LanguageVersionCurrent}}
@@ -121,7 +121,7 @@ func encodeCXProgram(prgrm *CXProgram, includeMemory bool) ([]byte, SerializedSi
 	encoder := serializeEncoder{serializeEncoderBytes: make([]byte, 0, 4096)}
 	encoder.serializeEncoderBytes = append(encoder.serializeEncoderBytes, serializeMagic...)
 	encoder.serializeEncoderBytes = binary.LittleEndian.AppendUint32(encoder.serializeEncoderBytes, serializeFormatVersion)
-	encoder.serializeEncoderBytes = binary.LittleEndian.AppendUint32(encoder.serializeEncoderBytes, uint32(valuetypes.PointerSize))
+	encoder.serializeEncoderBytes = binary.LittleEndian.AppendUint32(encoder.serializeEncoderBytes, uint32(valuetypes.PointerSizeBytes))
 	encoder.serializeEncoderBytes = binary.LittleEndian.AppendUint64(encoder.serializeEncoderBytes, uint64(prgrm.Version))
 	sizes.Header = len(encoder.serializeEncoderBytes)
 

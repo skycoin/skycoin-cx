@@ -184,7 +184,7 @@ func (walk *serializeWalk) serializeValue(valueMemory []byte, index int32, depth
 		switch {
 		case !walk.walkDecode:
 			copy(encoded, valueMemory)
-		case len(valueMemory) == int(valuetypes.BoolSize) && typeNamed(table, index, typeNameBool[:]) && encoded[0] > 1:
+		case len(valueMemory) == int(valuetypes.BoolSizeBytes) && typeNamed(table, index, typeNameBool[:]) && encoded[0] > 1:
 			return false
 		case walk.walkWrite:
 			copy(valueMemory, encoded)
@@ -254,11 +254,11 @@ func (walk *serializeWalk) serializeString(valueMemory []byte) bool {
 // serializeObjectValid reports whether a heap object starts at address and
 // ends inside memory, by the size in its header.
 func serializeObjectValid(memory []byte, address uint64) bool {
-	const header = uint64(valuetypes.ObjectHeaderSize)
+	const header = uint64(valuetypes.ObjectHeaderSizeBytes)
 	if address >= uint64(valuetypes.InvalidPointer) || address+header > uint64(len(memory)) {
 		return false
 	}
-	size := uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(address+header)-valuetypes.PointerSize))
+	size := uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(address+header)-valuetypes.PointerSizeBytes))
 	return size >= header && address+size <= uint64(len(memory))
 }
 
@@ -268,14 +268,14 @@ func serializeObjectValid(memory []byte, address uint64) bool {
 func (walk *serializeWalk) serializeSlice(valueMemory []byte, element int32, depth int) bool {
 	memory := walk.walkMemory
 	address := uint64(valuetypes.PtrRead(valueMemory, 0))
-	const lengthAt = uint64(valuetypes.ObjectHeaderSize) + uint64(valuetypes.PointerSize)
-	const elementsAt = uint64(valuetypes.ObjectHeaderSize) + uint64(opcodetable.SliceHeaderSize)
+	const lengthAt = uint64(valuetypes.ObjectHeaderSizeBytes) + uint64(valuetypes.PointerSizeBytes)
+	const elementsAt = uint64(valuetypes.ObjectHeaderSizeBytes) + uint64(opcodetable.SliceHeaderSize)
 	capacity, length := uint64(0), uint64(0)
 	if address != 0 {
 		if !serializeObjectValid(memory, address) || address+elementsAt > uint64(len(memory)) {
 			return false
 		}
-		capacity = uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(address)+valuetypes.ObjectHeaderSize))
+		capacity = uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(address)+valuetypes.ObjectHeaderSizeBytes))
 		length = uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(address+lengthAt)))
 	}
 	encoded, found := walk.serializeBytes(SerializeSliceCountSizeInBytes)

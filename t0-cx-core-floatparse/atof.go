@@ -732,19 +732,19 @@ const (
 	FloatParseResultSyntax
 )
 
-// FloatParseBytes is strconv.ParseFloat(string(text), bitSize) without the
+// FloatParseBytes is strconv.ParseFloat(string(text), bitCount) without the
 // string. It returns the same bits, and the result names the strconv error.
-// Like strconv, a bitSize other than 32 parses a float64.
-func FloatParseBytes(text []byte, bitSize int) (float64, FloatParseResult) {
-	f, n, parseResult := parseFloatPrefix(text, bitSize)
+// Like strconv, a bitCount other than 32 parses a float64.
+func FloatParseBytes(text []byte, bitCount int) (float64, FloatParseResult) {
+	f, n, parseResult := parseFloatPrefix(text, bitCount)
 	if n != len(text) {
 		return 0, FloatParseResultSyntax
 	}
 	return f, parseResult
 }
 
-func parseFloatPrefix(s []byte, bitSize int) (float64, int, FloatParseResult) {
-	if bitSize == 32 {
+func parseFloatPrefix(s []byte, bitCount int) (float64, int, FloatParseResult) {
+	if bitCount == 32 {
 		f, n, err := atof32(s)
 		return float64(f), n, err
 	}

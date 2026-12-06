@@ -137,7 +137,7 @@ func (plan *printPlan) typeNodeAdd(typ valuetypes.Code, size valuetypes.Pointer,
 	stride := size
 	for i := len(dimensions) - 1; i > 0; i-- {
 		if dimensions[i] == 0 {
-			stride = valuetypes.PointerSize
+			stride = valuetypes.PointerSizeBytes
 		} else {
 			stride *= dimensions[i]
 		}
@@ -243,13 +243,13 @@ func (plan *printPlan) argument(element *ast.CXArgument) bool {
 	specifiers := printPlanSpecifiers(element)
 	if direct, behind := element.DirectDimensions(); behind && len(element.Indexes) <= direct {
 		dimensions = element.Lengths[len(element.Indexes):direct]
-		return plan.typeNodeAdd(valuetypes.POINTER, valuetypes.PointerSize, nil, dimensions, len(dimensions) > 1)
+		return plan.typeNodeAdd(valuetypes.POINTER, valuetypes.PointerSizeBytes, nil, dimensions, len(dimensions) > 1)
 	}
 	if len(specifiers) > 1 && specifiers[1] == opcodetable.DeclarationPointer && (len(dimensions) > 0 || len(specifiers) == 2) {
 		if len(dimensions) == 0 && element.StructType != nil {
 			return plan.structPointer(element.StructType)
 		}
-		return plan.typeNodeAdd(valuetypes.POINTER, valuetypes.PointerSize, nil, dimensions, len(dimensions) > 1)
+		return plan.typeNodeAdd(valuetypes.POINTER, valuetypes.PointerSizeBytes, nil, dimensions, len(dimensions) > 1)
 	}
 	if len(dimensions) == 0 && len(specifiers) > 2 && specifiers[len(specifiers)-1] == opcodetable.DeclarationPointer {
 		plan.leaf(ir.PrintPlanKindPointer)

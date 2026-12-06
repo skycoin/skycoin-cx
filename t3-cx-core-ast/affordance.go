@@ -164,7 +164,7 @@ func AffordanceSerialize(prgrm *CXProgram, affordance AffordanceValue) ([]byte, 
 	encoder := serializeEncoder{serializeEncoderBytes: make([]byte, 0, 256)}
 	encoder.serializeEncoderBytes = append(encoder.serializeEncoderBytes, serializeAffordanceMagic...)
 	encoder.serializeEncoderBytes = binary.LittleEndian.AppendUint32(encoder.serializeEncoderBytes, serializeFormatVersion)
-	encoder.serializeEncoderBytes = binary.LittleEndian.AppendUint32(encoder.serializeEncoderBytes, uint32(valuetypes.PointerSize))
+	encoder.serializeEncoderBytes = binary.LittleEndian.AppendUint32(encoder.serializeEncoderBytes, uint32(valuetypes.PointerSizeBytes))
 	encoder.serializeEncoderBytes = binary.LittleEndian.AppendUint64(encoder.serializeEncoderBytes, uint64(prgrm.Version))
 	encoder.serializeEncoderUint(uint64(affordance.AffordanceValueKind))
 	pkg := &prgrm.CXPackages[affordance.AffordanceValuePackage]

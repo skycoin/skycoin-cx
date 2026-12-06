@@ -28,7 +28,7 @@ func OpSerialize(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 		return
 	}
 	if count > ast.SliceElementLimit(prgrm, 1) {
-		ast.HeapOutOfMemory(prgrm, uint64(valuetypes.ObjectHeaderSize+opcodetable.SliceHeaderSize)+uint64(count))
+		ast.HeapOutOfMemory(prgrm, uint64(valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSize)+uint64(count))
 		return
 	}
 	slice := ast.SliceResizeEx(prgrm, 0, count, 1)

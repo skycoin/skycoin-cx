@@ -19,7 +19,7 @@ type HashTable struct {
 	HashTableHashes [cipherstate.HashStateCountMax]hash.Hash
 	// HashTableDigestScratch receives HashStateSum, so the sum
 	// allocates nothing.
-	HashTableDigestScratch [digest.CxHashSize]byte
+	HashTableDigestScratch [digest.CxHashSizeBytes]byte
 }
 
 // VIOLATION: state outside State. Owner: t4-cx-library-cipher; moves to a per program state with the cxfx tables, see D45.

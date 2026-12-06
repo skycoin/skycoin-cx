@@ -223,12 +223,12 @@ func OpSliceAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 		}
 		if ast.CXTypeSignaturePassBy(prgrm, input.TypeSignature) == opcodetable.PassByReference {
 			// append(ps, &x) appends the address of x.
-			var obj [valuetypes.PointerSize]byte
+			var obj [valuetypes.PointerSizeBytes]byte
 			valuetypes.PtrWrite(obj[:], 0, ast.PointerOfAddress(prgrm, input.Offset))
 			ast.SliceAppendWrite(prgrm, outputSliceOffset, obj[:], inputSliceLen+valuetypes.IntToPtrCast(i))
-		} else if inpType == valuetypes.STR && eltSize == valuetypes.PointerSize {
+		} else if inpType == valuetypes.STR && eltSize == valuetypes.PointerSizeBytes {
 			// An array of str, as [][2]str appends, is copied whole below.
-			var obj [valuetypes.PointerSize]byte
+			var obj [valuetypes.PointerSizeBytes]byte
 			valuetypes.PtrWrite(obj[:], 0, valuetypes.PtrRead(prgrm.Memory, input.Offset))
 			ast.SliceAppendWrite(prgrm, outputSliceOffset, obj[:], inputSliceLen+valuetypes.IntToPtrCast(i))
 		} else {
@@ -386,7 +386,7 @@ func OpSliceInsertElement(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 
 	var outputSliceOffset valuetypes.Pointer
 	if inp2Type == valuetypes.STR {
-		var obj [valuetypes.PointerSize]byte
+		var obj [valuetypes.PointerSizeBytes]byte
 		valuetypes.PtrWrite(obj[:], 0, valuetypes.PtrRead(prgrm.Memory, inputs[2].Offset))
 		outputSliceOffset = ast.SliceInsert(prgrm, fp, outputs[0].TypeSignature, inputs[0].TypeSignature, index, obj[:])
 	} else {

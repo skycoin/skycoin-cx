@@ -246,8 +246,8 @@ func TestFunctionalRunVmCompilerAllocs(t *testing.T) {
 			switch {
 			case input == -2:
 				valuetypes.PtrWrite(memory, valuetypes.Pointer(at), valuetypes.Pointer(bufferAt))
-				valuetypes.PtrWrite(memory, valuetypes.Pointer(at+uint32(valuetypes.PointerSize)), 256)
-				at += 2 * uint32(valuetypes.PointerSize)
+				valuetypes.PtrWrite(memory, valuetypes.Pointer(at+uint32(valuetypes.PointerSizeBytes)), 256)
+				at += 2 * uint32(valuetypes.PointerSizeBytes)
 			case input > 1<<32:
 				valuetypes.I64Write(memory, valuetypes.Pointer(at), input)
 				at += 8

@@ -158,15 +158,15 @@ func CommandBytesAppend(buffer []byte, content []byte) []byte {
 // points into input and has no room past its end, so an append to it
 // copies.
 func CommandBytesDecode(input []byte) ([]byte, int, RecordErrorCode) {
-	length, position, code := CommandUvarintDecode(input)
+	contentBytes, position, code := CommandUvarintDecode(input)
 	if code != RecordErrorCodeNone {
 		return nil, 0, code
 	}
-	if length > uint64(len(input)-position) {
+	if contentBytes > uint64(len(input)-position) {
 		return nil, 0, RecordErrorCodeTruncated
 	}
-	end := position + int(length)
-	if length == 0 {
+	end := position + int(contentBytes)
+	if contentBytes == 0 {
 		return nil, end, RecordErrorCodeNone
 	}
 	return input[position:end:end], end, RecordErrorCodeNone
@@ -198,10 +198,10 @@ func commandVarintDecode(input []byte) (int64, int, RecordErrorCode) {
 // commandUvarintSize returns the bytes binary.AppendUvarint writes for
 // unsignedInteger.
 func commandUvarintSize(unsignedInteger uint64) int {
-	size := 1
+	uvarintBytes := 1
 	for unsignedInteger >= 0x80 {
 		unsignedInteger >>= 7
-		size++
+		uvarintBytes++
 	}
-	return size
+	return uvarintBytes
 }

@@ -41,29 +41,29 @@ const (
 )
 
 const (
-	BoolSize = Pointer(1)
+	BoolSizeBytes = Pointer(1)
 
-	I8Size  = Pointer(1)
-	I16Size = Pointer(2)
-	I32Size = Pointer(4)
-	I64Size = Pointer(8)
+	I8SizeBytes  = Pointer(1)
+	I16SizeBytes = Pointer(2)
+	I32SizeBytes = Pointer(4)
+	I64SizeBytes = Pointer(8)
 
-	UI8Size  = Pointer(1)
-	UI16Size = Pointer(2)
-	UI32Size = Pointer(4)
-	UI64Size = Pointer(8)
+	UI8SizeBytes  = Pointer(1)
+	UI16SizeBytes = Pointer(2)
+	UI32SizeBytes = Pointer(4)
+	UI64SizeBytes = Pointer(8)
 
-	F32Size = Pointer(4)
-	F64Size = Pointer(8)
+	F32SizeBytes = Pointer(4)
+	F64SizeBytes = Pointer(8)
 
-	ArraySize = PointerSize
-	SliceSize = PointerSize
+	ArraySizeBytes = PointerSizeBytes
+	SliceSizeBytes = PointerSizeBytes
 
-	StrSize = PointerSize
+	StrSizeBytes = PointerSizeBytes
 
-	// AffSize is an aff value, four i32 the compiler resolves from an aff
+	// AffSizeBytes is an aff value, four i32 the compiler resolves from an aff
 	// literal, see docs/IR.md.
-	AffSize = Pointer(16)
+	AffSizeBytes = Pointer(16)
 )
 
 type Code int
@@ -120,7 +120,7 @@ func (t Code) TypeNameBytes() []byte {
 
 func (t Code) Size() Pointer {
 	//	panicIf(!definitions[t].size.Valid(), CXRuntimeInvalidArgument)
-	return definitions[t].size
+	return definitions[t].sizeBytes
 }
 
 func (t Code) Primitive() bool {
@@ -129,37 +129,37 @@ func (t Code) Primitive() bool {
 
 type Type struct {
 	typeName  CXTypeName
-	size      Pointer
+	sizeBytes Pointer
 	primitive bool
 }
 
 var definitions []Type = []Type{
 	{"UNUSED", InvalidPointer, false},
 
-	{"bool", BoolSize, true},
+	{"bool", BoolSizeBytes, true},
 
-	{"i8", I8Size, true},
-	{"i16", I16Size, true},
-	{"i32", I32Size, true},
-	{"i64", I64Size, true},
+	{"i8", I8SizeBytes, true},
+	{"i16", I16SizeBytes, true},
+	{"i32", I32SizeBytes, true},
+	{"i64", I64SizeBytes, true},
 
-	{"ui8", UI8Size, true},
-	{"ui16", UI16Size, true},
-	{"ui32", UI32Size, true},
-	{"ui64", UI64Size, true},
+	{"ui8", UI8SizeBytes, true},
+	{"ui16", UI16SizeBytes, true},
+	{"ui32", UI32SizeBytes, true},
+	{"ui64", UI64SizeBytes, true},
 
-	{"f32", F32Size, true},
-	{"f64", F64Size, true},
+	{"f32", F32SizeBytes, true},
+	{"f64", F64SizeBytes, true},
 
-	{"ptr", PointerSize, false},
-	{"str", StrSize, false},
-	{"array", ArraySize, false},
-	{"slice", SliceSize, false},
+	{"ptr", PointerSizeBytes, false},
+	{"str", StrSizeBytes, false},
+	{"array", ArraySizeBytes, false},
+	{"slice", SliceSizeBytes, false},
 	{"struct", InvalidPointer, false},
 	{"func", InvalidPointer, false},
-	{"aff", AffSize, false},
+	{"aff", AffSizeBytes, false},
 	{"und", InvalidPointer, false},
-	{"ident", PointerSize, false}, // TODO:PTR use InvalidPointer to track addressing issues.
+	{"ident", PointerSizeBytes, false}, // TODO:PTR use InvalidPointer to track addressing issues.
 	{"invalid type", 0, false},
 }
 
@@ -370,8 +370,8 @@ func SliceF64Read(memory []byte, offset Pointer) (out []float64) {
 	return
 }
 
-func SliceByteGet(memory []byte, offset Pointer, size Pointer) []byte {
-	return memory[offset : offset+size]
+func SliceByteGet(memory []byte, offset Pointer, sizeBytes Pointer) []byte {
+	return memory[offset : offset+sizeBytes]
 }
 
 func BoolWrite(memory []byte, offset Pointer, boolean bool) {

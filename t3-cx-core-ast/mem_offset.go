@@ -40,7 +40,7 @@ func ArgSizeGet(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
 		case opcodetable.DerefSlice, opcodetable.DerefArray:
 			if direct, behind := arg.DirectDimensions(); behind && len(arg.Indexes) <= direct {
 				// e[1] of a [2]*[3]T is a pointer.
-				return ValueSizeOfLengths(arg.Lengths[len(arg.Indexes):direct], valuetypes.PointerSize)
+				return ValueSizeOfLengths(arg.Lengths[len(arg.Indexes):direct], valuetypes.PointerSizeBytes)
 			}
 			if len(arg.Indexes) < len(arg.Lengths) {
 				// r[1] of a [2][3]i32 is a [3]i32.
@@ -60,7 +60,7 @@ func ArgSizeGet(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
 		case opcodetable.DeclarationPointer:
 			return arg.Size
 		case opcodetable.DeclarationSlice:
-			return valuetypes.PointerSize
+			return valuetypes.PointerSizeBytes
 		}
 	}
 
@@ -91,7 +91,7 @@ func NativeSizeGet(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
 		case opcodetable.DeclarationPointer:
 			return arg.Size
 		case opcodetable.DeclarationSlice:
-			return valuetypes.PointerSize
+			return valuetypes.PointerSizeBytes
 		}
 	}
 
@@ -108,16 +108,16 @@ func DerefSizeGet(prgrm *CXProgram, arg *CXArgument, index int, derefPointer boo
 		// The elements of the dimensions before a pointer, as in [2]*[3]T,
 		// are pointers.
 		if derefArray {
-			return valuetypes.PointerSize
+			return valuetypes.PointerSizeBytes
 		}
-		return ValueSizeOfLengths(arg.Lengths[index+1:direct], valuetypes.PointerSize)
+		return ValueSizeOfLengths(arg.Lengths[index+1:direct], valuetypes.PointerSizeBytes)
 	}
 	if !derefArray && len(arg.Lengths) > 1 && ((index + 1) < len(arg.Lengths)) {
 		if rest := arg.Lengths[index+1:]; rest[0] != 0 {
 			// An element of [][N]T is an array.
 			return ValueSizeOfLengths(rest, getDerefElementSize(prgrm, arg, derefPointer))
 		}
-		return valuetypes.PointerSize
+		return valuetypes.PointerSizeBytes
 	}
 	return getDerefElementSize(prgrm, arg, derefPointer)
 }
@@ -132,7 +132,7 @@ func getDerefElementSize(prgrm *CXProgram, arg *CXArgument, derefPointer bool) v
 	if derefPointer && arg.StructType == nil {
 		// p[i] on a *[N]*T reads a pointer.
 		if cxArgumentElementPointer(arg) {
-			return valuetypes.PointerSize
+			return valuetypes.PointerSizeBytes
 		}
 		return arg.Type.Size()
 	}
@@ -158,7 +158,7 @@ func DerefSizeSliceGet(prgrm *CXProgram, typeSignature *CXTypeSignature) valuety
 		// Now an arena getter, site S0369.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
 		if len(sliceDetails.Lengths) > 1 && (len(sliceDetails.Lengths)-len(sliceDetails.Indexes)) > 1 {
-			return valuetypes.PointerSize
+			return valuetypes.PointerSizeBytes
 		}
 		return valuetypes.Code(sliceDetails.Meta).Size()
 	} else if typeSignature.Type == TypePointerSliceAtomic {
@@ -166,7 +166,7 @@ func DerefSizeSliceGet(prgrm *CXProgram, typeSignature *CXTypeSignature) valuety
 		// Now an arena getter, site S0370.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
 		if len(sliceDetails.Lengths) > 1 && (len(sliceDetails.Lengths)-len(sliceDetails.Indexes)) > 1 {
-			return valuetypes.PointerSize
+			return valuetypes.PointerSizeBytes
 		}
 
 		return valuetypes.Code(sliceDetails.Meta).Size()
@@ -267,7 +267,7 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 
 		if finalOffset.Valid() && finalOffset >= prgrm.Heap.StartsAt {
 			// then it's an object
-			finalOffset += valuetypes.ObjectHeaderSize
+			finalOffset += valuetypes.ObjectHeaderSizeBytes
 		}
 
 		return finalOffset
@@ -320,7 +320,7 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 
 		if argTypeSig.Deref && finalOffset.Valid() && finalOffset >= prgrm.Heap.StartsAt {
 			// then it's an object
-			finalOffset += valuetypes.ObjectHeaderSize
+			finalOffset += valuetypes.ObjectHeaderSizeBytes
 		}
 
 		return finalOffset
@@ -337,7 +337,7 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 			argTypeSigOffset = valuetypes.PtrRead(prgrm.Memory, argTypeSigOffset)
 			if argTypeSigOffset.Valid() && argTypeSigOffset >= prgrm.Heap.StartsAt {
 				// p points to a slice variable in a heap object.
-				argTypeSigOffset += valuetypes.ObjectHeaderSize
+				argTypeSigOffset += valuetypes.ObjectHeaderSizeBytes
 			}
 
 			// (*p)[i] indexes the slice that p points to.
@@ -370,7 +370,7 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 			argTypeSigOffset = valuetypes.PtrRead(prgrm.Memory, argTypeSigOffset)
 			if argTypeSigOffset.Valid() && argTypeSigOffset >= prgrm.Heap.StartsAt {
 				// then it's an object
-				argTypeSigOffset += valuetypes.ObjectHeaderSize
+				argTypeSigOffset += valuetypes.ObjectHeaderSizeBytes
 			}
 		}
 
@@ -425,13 +425,13 @@ func finalOffsetSliceIndexes(prgrm *CXProgram, fp valuetypes.Pointer, offset val
 		// The elements of an outer slice are pointers to the inner slices.
 		sizeToUse := eltSize
 		if i+1 < len(sliceDetails.Lengths) {
-			sizeToUse = valuetypes.PointerSize
+			sizeToUse = valuetypes.PointerSizeBytes
 		}
 
 		offset = valuetypes.PtrRead(prgrm.Memory, offset)
 		baseOffset := offset
 
-		offset += valuetypes.ObjectHeaderSize
+		offset += valuetypes.ObjectHeaderSizeBytes
 		offset += opcodetable.SliceHeaderSize
 
 		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
@@ -450,14 +450,14 @@ func DereferenceSliceCalculate(prgrm *CXProgram, drfsStruct *DereferenceStruct) 
 	if drfsStruct.pointerTyped && drfsStruct.finalOffset.Valid() && drfsStruct.finalOffset >= prgrm.Heap.StartsAt {
 		// A slice behind a pointer into a heap object, as in (*s[i])[j] on a
 		// []*[]T, see PointerOfAddress.
-		drfsStruct.finalOffset += valuetypes.ObjectHeaderSize
+		drfsStruct.finalOffset += valuetypes.ObjectHeaderSizeBytes
 	}
 	drfsStruct.sliceIndexed = true
 	drfsStruct.pointerTyped = false
 	drfsStruct.finalOffset = valuetypes.PtrRead(prgrm.Memory, drfsStruct.finalOffset)
 	drfsStruct.baseOffset = drfsStruct.finalOffset
 
-	drfsStruct.finalOffset += valuetypes.ObjectHeaderSize
+	drfsStruct.finalOffset += valuetypes.ObjectHeaderSizeBytes
 	drfsStruct.finalOffset += opcodetable.SliceHeaderSize
 
 	//TODO: delete
@@ -499,7 +499,7 @@ func DereferenceArrayCalculate(prgrm *CXProgram, drfsStruct *DereferenceStruct) 
 	//TODO: Delete
 	sizeToUse := DerefSizeGet(prgrm, drfsStruct.arg, drfsStruct.indexCounter, drfsStruct.derefPointer, true) //TODO: is always arg.Size unless arg.StructType != nil
 	if elementSlice {
-		sizeToUse = valuetypes.PointerSize
+		sizeToUse = valuetypes.PointerSizeBytes
 	}
 	drfsStruct.derefPointer = false
 	drfsStruct.baseOffset = drfsStruct.finalOffset
@@ -514,7 +514,7 @@ func DereferenceArrayCalculate(prgrm *CXProgram, drfsStruct *DereferenceStruct) 
 func DereferencePointerCalculate(prgrm *CXProgram, drfsStruct *DereferenceStruct) {
 	if drfsStruct.pointerTyped && drfsStruct.finalOffset.Valid() && drfsStruct.finalOffset >= prgrm.Heap.StartsAt {
 		// A pointer read from a heap object, as in **pp.
-		drfsStruct.finalOffset += valuetypes.ObjectHeaderSize
+		drfsStruct.finalOffset += valuetypes.ObjectHeaderSizeBytes
 	}
 	drfsStruct.pointerTyped = true
 	drfsStruct.finalOffset = valuetypes.PtrRead(prgrm.Memory, drfsStruct.finalOffset)
@@ -560,7 +560,7 @@ func calculateDereferencesCompute(prgrm *CXProgram, arg *CXArgument, finalOffset
 
 	if drfsStruct.finalOffset.Valid() && drfsStruct.finalOffset >= prgrm.Heap.StartsAt && drfsStruct.pointerTyped {
 		// then it's an object
-		drfsStruct.finalOffset += valuetypes.ObjectHeaderSize
+		drfsStruct.finalOffset += valuetypes.ObjectHeaderSizeBytes
 		// An element of a slice, as ps[i] is, is not the slice. The Lengths of
 		// an arg with fields, as in gp.s, are those of its last field.
 		if drfsStruct.arg.SliceTyped() && !drfsStruct.sliceIndexed && len(drfsStruct.arg.Fields) == 0 {
@@ -578,7 +578,7 @@ func derefSizeSliceOfArg(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
 		if rest := arg.Lengths[len(arg.Indexes)+1:]; rest[0] != 0 {
 			return ValueSizeOfLengths(rest, derefSizeSliceElement(prgrm, arg))
 		}
-		return valuetypes.PointerSize
+		return valuetypes.PointerSizeBytes
 	}
 	return derefSizeSliceElement(prgrm, arg)
 }

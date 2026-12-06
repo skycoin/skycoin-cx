@@ -490,7 +490,7 @@ func escapeSignatureSpecifiers(prgrm *ast.CXProgram, sig *ast.CXTypeSignature) [
 
 // escapeSlotSize is the frame size of an escaped local, the slot that holds
 // the address of its heap object.
-const escapeSlotSize = valuetypes.PointerSize
+const escapeSlotSize = valuetypes.PointerSizeBytes
 
 // escapeInputPrefix starts the new name of an escaped input. The body then
 // declares the old name as a local, a copy of the input, which can escape.

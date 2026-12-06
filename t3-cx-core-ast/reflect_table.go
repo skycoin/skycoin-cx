@@ -205,7 +205,7 @@ func (rb *reflectTableBuilder) compositeType(kind int32, element int32, length i
 		return index
 	}
 	elementRecord := rb.builder.BuilderTypes[element]
-	size, alignment := int32(valuetypes.PointerSize), int32(valuetypes.PointerSize)
+	size, alignment := int32(valuetypes.PointerSizeBytes), int32(valuetypes.PointerSizeBytes)
 	if kind == reflecttable.KindArray {
 		size, alignment = length*elementRecord.TypeSize, elementRecord.TypeAlignment
 	} else {
