@@ -54,12 +54,12 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 
 	profiling.ProfileStart("1. packages/structs")
 	// 1. Identify all the packages and structs
-	for srcI, srcStr := range srcStrs {
+	for srcI, sourceText := range srcStrs {
 		astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
 		srcName := srcNames[srcI]
 		profiling.ProfileStart(profiling.ProfileStageName(srcName))
 
-		reader := strings.NewReader(preliminarySourceStringsBlank(srcStr))
+		reader := strings.NewReader(preliminarySourceStringsBlank(sourceText))
 		scanner := bufio.NewScanner(reader)
 		var commentedCode bool
 		var lineno = 0

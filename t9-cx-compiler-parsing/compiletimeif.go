@@ -614,11 +614,11 @@ func compileTimeIfLiteralInteger(text string) (compileTimeIfValue, string) {
 		digits = strings.TrimSuffix(digits, suffix)
 		break
 	}
-	number, err := strconv.ParseUint(digits, 0, 64)
+	parsedUint, err := strconv.ParseUint(digits, 0, 64)
 	if err != nil {
 		return value, "bad integer " + text
 	}
-	value.valueInteger = int64(number)
+	value.valueInteger = int64(parsedUint)
 	return value, ""
 }
 

@@ -27,7 +27,7 @@ type cxCmdFlags struct {
 	tokenizeMode     bool
 	initialHeap      string
 	maxHeap          string
-	stackSize        string
+	stackSizeText    string
 	minHeapFreeRatio float64
 	maxHeapFreeRatio float64
 	cxpath           string
@@ -132,7 +132,7 @@ func flagsDefine(commandLine *flag.FlagSet, options *cxCmdFlags) {
 	commandLine.BoolVar(&options.replMode, "repl", options.replMode, "Compile the source files, then start a read-eval-print loop instead of running main")
 	commandLine.StringVar(&options.initialHeap, "heap-initial", options.initialHeap, "Initial heap size of the CX virtual machine in bytes. The suffixes G, M and K (or g, m and k) mean gigabytes, megabytes and kilobytes.")
 	commandLine.StringVar(&options.maxHeap, "heap-max", options.maxHeap, "Heap cap of the CX virtual machine, 64M by default, in the units of -heap-initial. The heap is allocated once at this size when the program loads, a program that needs more stops with an out of memory error, and cx build stores the cap in the built program. A -heap-max below -heap-initial lowers the initial heap to it.")
-	commandLine.StringVar(&options.stackSize, "stack-size", options.stackSize, "Stack size of the CX virtual machine, in the units of -heap-initial")
+	commandLine.StringVar(&options.stackSizeText, "stack-size", options.stackSizeText, "Stack size of the CX virtual machine, in the units of -heap-initial")
 	commandLine.Float64Var(&options.minHeapFreeRatio, "min-heap-free", options.minHeapFreeRatio, "Fraction of the heap, from 0.0 to 1.0, kept free after a garbage collection. The heap grows when less is free. 0 keeps the default of 0.4.")
 	commandLine.Float64Var(&options.maxHeapFreeRatio, "max-heap-free", options.maxHeapFreeRatio, "Fraction of the heap, from 0.0 to 1.0, that may be free after a garbage collection. The heap shrinks when more is free. 0 keeps the default of 0.7.")
 	commandLine.StringVar(&options.cxpath, "cxpath", options.cxpath, "Workspace directory, used instead of the CXPATH environment variable")

@@ -102,9 +102,9 @@ func ProgramRun(args []string, options ProgramRunOptions) int {
 // programRunMemoryLimits are the heap and stack sizes of opcodetable, which
 // the flags of a ProgramRun change for its own program only.
 type programRunMemoryLimits struct {
-	programRunMemoryLimitsHeapInitialSize      valuetypes.Pointer
-	programRunMemoryLimitsHeapMaximumSize      valuetypes.Pointer
-	programRunMemoryLimitsStackSize            valuetypes.Pointer
+	programRunMemoryLimitsHeapInitialSizeBytes valuetypes.Pointer
+	programRunMemoryLimitsHeapMaximumSizeBytes valuetypes.Pointer
+	programRunMemoryLimitsStackSizeBytes       valuetypes.Pointer
 	programRunMemoryLimitsHeapFreeRatioMinimum float32
 	programRunMemoryLimitsHeapFreeRatioMaximum float32
 }
@@ -120,9 +120,9 @@ func programRunMemoryLimitsSet(limits programRunMemoryLimits) {
 	if programRunMemoryLimitsOf() == limits {
 		return
 	}
-	opcodetable.HeapSizeInit = limits.programRunMemoryLimitsHeapInitialSize
-	opcodetable.HeapSizeMaxBytes = limits.programRunMemoryLimitsHeapMaximumSize
-	opcodetable.StackSizeBytes = limits.programRunMemoryLimitsStackSize
+	opcodetable.HeapSizeInit = limits.programRunMemoryLimitsHeapInitialSizeBytes
+	opcodetable.HeapSizeMaxBytes = limits.programRunMemoryLimitsHeapMaximumSizeBytes
+	opcodetable.StackSizeBytes = limits.programRunMemoryLimitsStackSizeBytes
 	opcodetable.MinHeapFreeRatio = limits.programRunMemoryLimitsHeapFreeRatioMinimum
 	opcodetable.MaxHeapFreeRatio = limits.programRunMemoryLimitsHeapFreeRatioMaximum
 }
@@ -399,8 +399,8 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 		}
 	}
 
-	if options.stackSize != "" {
-		opcodetable.StackSizeBytes = parseMemoryString(options.stackSize)
+	if options.stackSizeText != "" {
+		opcodetable.StackSizeBytes = parseMemoryString(options.stackSizeText)
 	}
 	// Memory stays below constants.EscapeOffsetFlag.
 	core.ExecutorMemoryLimitsClamp()

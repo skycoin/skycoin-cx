@@ -17,7 +17,7 @@ import (
 // functionName - the name of the function where the expression is located.
 // inputName - the name of input to be added.
 // inputType - the type of the input to be added.
-// lineNumber - the line number of the expression in the function.
+// expressionIndex - the index of the expression in the function.
 //
 // Example:
 // We have this CX Program:
@@ -36,7 +36,7 @@ import (
 //	        0.- Expression: z i16 = add(x i16, y i16)
 //
 // Note the y i16 added as an input to the expression in line 0.
-func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionName, inputName string, inputType valuetypes.Code, lineNumber int) error {
+func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionName, inputName string, inputType valuetypes.Code, expressionIndex int) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
@@ -47,7 +47,7 @@ func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionNam
 		return err
 	}
 
-	expr, err := fn.ExpressionByLineGet(cxprogram, lineNumber)
+	expr, err := fn.ExpressionByLineGet(cxprogram, expressionIndex)
 	if err != nil {
 		return err
 	}
@@ -77,7 +77,7 @@ func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionNam
 // The inputs are
 // cxprogram - in the form of cxast.CXProgram.
 // functionName - the name of the function where the expression is located.
-// lineNumber - the line number of the expression in the function.
+// expressionIndex - the index of the expression in the function.
 //
 // Example:
 // We have this CX Program:
@@ -94,13 +94,13 @@ func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionNam
 //             0.- Expression: z i16 = add(x i16)
 //
 // Note the y i16 removed from the expression in line 0.
-// func RemoveInputFromExpression(cxprogram *cxast.CXProgram, functionName string, lineNumber int) error {
+// func RemoveInputFromExpression(cxprogram *cxast.CXProgram, functionName string, expressionIndex int) error {
 // 	fn, err := FunctionFind(cxprogram, functionName)
 // 	if err != nil {
 // 		return err
 // 	}
 
-// 	expr, err := fn.ExpressionByLineGet(lineNumber)
+// 	expr, err := fn.ExpressionByLineGet(expressionIndex)
 // 	if err != nil {
 // 		return err
 // 	}
@@ -123,7 +123,7 @@ func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionNam
 // functionName - the name of the function where the expression is located.
 // outputName - the name of output to be added.
 // outputType - the type of the output to be added.
-// lineNumber - the line number of the expression in the function.
+// expressionIndex - the index of the expression in the function.
 //
 // Example:
 // We have this CX Program:
@@ -142,7 +142,7 @@ func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionNam
 //	        0.- Expression: z i16 = add(x i16, y i16)
 //
 // Note the z i16 added as an output of the expression in line 0.
-func ExpressionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionName, outputName string, outputType valuetypes.Code, lineNumber int) error {
+func ExpressionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionName, outputName string, outputType valuetypes.Code, expressionIndex int) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
@@ -153,7 +153,7 @@ func ExpressionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionNa
 		return err
 	}
 
-	expr, err := fn.ExpressionByLineGet(cxprogram, lineNumber)
+	expr, err := fn.ExpressionByLineGet(cxprogram, expressionIndex)
 	if err != nil {
 		return err
 	}
@@ -183,7 +183,7 @@ func ExpressionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionNa
 // The inputs are
 // cxprogram - in the form of cxast.CXProgram.
 // functionName - the name of the function where the expression is located.
-// lineNumber - the line number of the expression in the function.
+// expressionIndex - the index of the expression in the function.
 //
 // Example:
 // We have this CX Program:
@@ -200,13 +200,13 @@ func ExpressionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionNa
 //             0.- Expression: add(x i16, y i16)
 //
 // Note the z i16 removed as an output from the expression in line 0.
-// func RemoveOutputFromExpression(cxprogram *cxast.CXProgram, functionName string, lineNumber int) error {
+// func RemoveOutputFromExpression(cxprogram *cxast.CXProgram, functionName string, expressionIndex int) error {
 // 	fn, err := FunctionFind(cxprogram, functionName)
 // 	if err != nil {
 // 		return err
 // 	}
 
-// 	expr, err := fn.ExpressionByLineGet(lineNumber)
+// 	expr, err := fn.ExpressionByLineGet(expressionIndex)
 // 	if err != nil {
 // 		return err
 // 	}
@@ -226,9 +226,8 @@ func ExpressionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionNa
 // The inputs are
 // cxprogram - in the form of cxast.CXProgram.
 // functionName - the name of the function where the expression is located.
-// lineNumber - the line number of the expression in the function.
-// expressionNumber
-// inputNumber - the input number of the expression to be made as a pointer.
+// expressionIndex - the index of the expression in the function.
+// inputIndex - the index of the input of the expression to be made as a pointer.
 //
 // Example:
 // We have this CX Program:
@@ -247,13 +246,13 @@ func ExpressionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionNa
 //	        0.- Expression: z i16 = add(x i16, y *i16)
 //
 // Note that y *i16 became a pointer.
-func ExpressionInputPointerMake(cxprogram *ast.CXProgram, functionName string, lineNumber, inputNumber int) error {
+func ExpressionInputPointerMake(cxprogram *ast.CXProgram, functionName string, expressionIndex, inputIndex int) error {
 	fn, err := FunctionFind(cxprogram, functionName)
 	if err != nil {
 		return err
 	}
 
-	expr, err := fn.ExpressionByLineGet(cxprogram, lineNumber)
+	expr, err := fn.ExpressionByLineGet(cxprogram, expressionIndex)
 	if err != nil {
 		return err
 	}
@@ -270,7 +269,7 @@ func ExpressionInputPointerMake(cxprogram *ast.CXProgram, functionName string, l
 
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 	// Now an arena getter, site S1572.
-	cxAtomicOpInputTypeSig := cxprogram.CXTypeSignatureFromArrayGet(cxAtomicOp.InputsGet(cxprogram)[inputNumber])
+	cxAtomicOpInputTypeSig := cxprogram.CXTypeSignatureFromArrayGet(cxAtomicOp.InputsGet(cxprogram)[inputIndex])
 	// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 	// Now an arena getter, site S1573.
 	ast.PointerMake(cxprogram.CXArgFromArrayGet(ast.CXArgumentIndex(cxAtomicOpInputTypeSig.Meta)))
@@ -283,9 +282,8 @@ func ExpressionInputPointerMake(cxprogram *ast.CXProgram, functionName string, l
 // The inputs are
 // cxprogram - in the form of cxast.CXProgram.
 // functionName - the name of the function where the expression is located.
-// lineNumber - the line number of the expression in the function.
-// expressionNumber
-// outputNumber - the output number of the expression to be made as a pointer.
+// expressionIndex - the index of the expression in the function.
+// outputIndex - the index of the output of the expression to be made as a pointer.
 //
 // Example:
 // We have this CX Program:
@@ -304,13 +302,13 @@ func ExpressionInputPointerMake(cxprogram *ast.CXProgram, functionName string, l
 //	        0.- Expression: z *i16 = add(x i16, y i16)
 //
 // Note that z *i16 became a pointer.
-func ExpressionOutputPointerMake(cxprogram *ast.CXProgram, functionName string, lineNumber, outputNumber int) error {
+func ExpressionOutputPointerMake(cxprogram *ast.CXProgram, functionName string, expressionIndex, outputIndex int) error {
 	fn, err := FunctionFind(cxprogram, functionName)
 	if err != nil {
 		return err
 	}
 
-	expr, err := fn.ExpressionByLineGet(cxprogram, lineNumber)
+	expr, err := fn.ExpressionByLineGet(cxprogram, expressionIndex)
 	if err != nil {
 		return err
 	}
@@ -327,7 +325,7 @@ func ExpressionOutputPointerMake(cxprogram *ast.CXProgram, functionName string, 
 
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 	// Now an arena getter, site S1575.
-	cxAtomicOpOutputTypeSig := cxprogram.CXTypeSignatureFromArrayGet(cxAtomicOp.OutputsGet(cxprogram)[outputNumber])
+	cxAtomicOpOutputTypeSig := cxprogram.CXTypeSignatureFromArrayGet(cxAtomicOp.OutputsGet(cxprogram)[outputIndex])
 	// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 	// Now an arena getter, site S1576.
 	ast.PointerMake(cxprogram.CXArgFromArrayGet(ast.CXArgumentIndex(cxAtomicOpOutputTypeSig.Meta)))
@@ -433,7 +431,7 @@ func appendArgsByType(cxprogram *ast.CXProgram, argsList []*ast.CXTypeSignature,
 	return argsList
 }
 
-func ExpressionLiteralInputAdd(cxprogram *ast.CXProgram, packageName, functionName string, bytes []byte, argType valuetypes.Code, lineNumber int) error {
+func ExpressionLiteralInputAdd(cxprogram *ast.CXProgram, packageName, functionName string, bytes []byte, argType valuetypes.Code, expressionIndex int) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
@@ -444,7 +442,7 @@ func ExpressionLiteralInputAdd(cxprogram *ast.CXProgram, packageName, functionNa
 		return err
 	}
 
-	expr, err := fn.ExpressionByLineGet(cxprogram, lineNumber)
+	expr, err := fn.ExpressionByLineGet(cxprogram, expressionIndex)
 	if err != nil {
 		return err
 	}

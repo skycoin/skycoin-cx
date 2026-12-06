@@ -336,8 +336,8 @@ func SampleProgramGenerate(t *testing.T, withLiteral bool) *ast.CXProgram {
 
 	if withLiteral {
 		buf := new(bytes.Buffer)
-		var num int32 = 5
-		binary.Write(buf, binary.LittleEndian, num)
+		var literalInt int32 = 5
+		binary.Write(buf, binary.LittleEndian, literalInt)
 		err = astapi.ExpressionLiteralInputAdd(cxProgram, "main", "TestFunction", buf.Bytes(), valuetypes.I32, 2)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)

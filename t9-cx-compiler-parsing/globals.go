@@ -227,7 +227,7 @@ func globalDeferredType(prgrm *ast.CXProgram, pkg *ast.CXPackage, deferred *ast.
 	compileFailed := errorList.CompileErrorListFailed
 	functionsLive := prgrm.CXProgramFunctionLiveSlots()
 	atomicOps := len(prgrm.CXAtomicOps)
-	currentFile, lineNo, lineStr := astbuild.CurrentFile, astbuild.LineNo, astbuild.LineText
+	currentFile, lineNo, lineText := astbuild.CurrentFile, astbuild.LineNo, astbuild.LineText
 	currentPackage := prgrm.CurrentPackage
 	currentFunction := pkg.CurrentFunction
 	temporaryVariableCounter := astbuild.TemporaryVariableCounter
@@ -251,7 +251,7 @@ func globalDeferredType(prgrm *ast.CXProgram, pkg *ast.CXPackage, deferred *ast.
 	}
 	prgrm.CXProgramFunctionReleaseNew(functionsLive)
 	prgrm.CXAtomicOps = prgrm.CXAtomicOps[:atomicOps]
-	astbuild.CurrentFile, astbuild.LineNo, astbuild.LineText = currentFile, lineNo, lineStr
+	astbuild.CurrentFile, astbuild.LineNo, astbuild.LineText = currentFile, lineNo, lineText
 	prgrm.CurrentPackage = currentPackage
 	pkg.CurrentFunction = currentFunction
 	astbuild.TemporaryVariableCounter = temporaryVariableCounter

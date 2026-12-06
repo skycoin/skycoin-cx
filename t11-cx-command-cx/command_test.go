@@ -82,7 +82,7 @@ func TestFunctionalRootCommandAliasesSetTheirFlag(t *testing.T) {
 		t.Fatal(err)
 	}
 	if options.debugProfile != 5 || !options.debugFileAccess || options.initialHeap != "1M" || options.maxHeap != "2M" ||
-		options.stackSize != "3M" || !options.tokenizeMode || !options.replMode || !options.printVersion || !options.printAST {
+		options.stackSizeText != "3M" || !options.tokenizeMode || !options.replMode || !options.printVersion || !options.printAST {
 		t.Fatalf("aliases gave %+v", options)
 	}
 }

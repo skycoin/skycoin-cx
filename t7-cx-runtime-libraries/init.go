@@ -52,7 +52,7 @@ func PackagesRegister(prgrm *ast.CXProgram) {
 // OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 // Now a constructor, site S1460.
 func ProgramMake() *ast.CXProgram {
-	minHeapSize := ast.MinHeapSize()
+	heapSizeMinBytes := ast.MinHeapSize()
 	state := &ast.CxIrState{}
 	state.CxIrStateInit()
 	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
@@ -63,7 +63,7 @@ func ProgramMake() *ast.CXProgram {
 		// OBJMODEL: state.CXCallMng (manager storage) or []CXCallGid, phase 4 #366.
 		// Now a slice of objects, site S1463.
 		CallStack: make([]ast.CXCall, opcodetable.CallStackFrameCount),
-		Memory:    make([]byte, opcodetable.StackSizeBytes+minHeapSize),
+		Memory:    make([]byte, opcodetable.StackSizeBytes+heapSizeMinBytes),
 		Stack: ast.StackSegmentStruct{
 			SizeBytes: opcodetable.StackSizeBytes,
 		},
@@ -74,7 +74,7 @@ func ProgramMake() *ast.CXProgram {
 		// PrimaryWrite adds to it.
 		Heap: ast.HeapSegmentStruct{
 			StartsAt:  opcodetable.StackSizeBytes,
-			SizeBytes: minHeapSize,
+			SizeBytes: heapSizeMinBytes,
 			Max:       opcodetable.HeapSizeMaxBytes,
 			Pointer:   opcodetable.NullHeapAddressOffset, // We can start adding objects to the heap after the NULL (nil) bytes.
 		},

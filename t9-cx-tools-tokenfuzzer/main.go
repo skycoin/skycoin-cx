@@ -17,24 +17,24 @@ func lower(ch rune) rune       { return ('a' - 'A') | ch } // returns lower-case
 func runeLetter(ch rune) bool  { return 'a' <= lower(ch) && lower(ch) <= 'z' || ch == '_' }
 func runeDecimal(ch rune) bool { return '0' <= ch && ch <= '9' }
 
-func randomString(length int, notIdent bool) string {
+func randomString(characterCount int, notIdent bool) string {
 	result := ""
-	l := length - 1
+	l := characterCount - 1
 	for l >= 0 {
-		num := rand.Intn(128)
-		if l == length-1 {
-			if runeDecimal(rune(num)) {
-				num = 0
+		characterCode := rand.Intn(128)
+		if l == characterCount-1 {
+			if runeDecimal(rune(characterCode)) {
+				characterCode = 0
 			}
 		}
 		if notIdent {
-			if num >= 32 && num < 128 && num != '"' && num != '\\' && num != '\n' {
-				result += string([]byte{byte(num)})
+			if characterCode >= 32 && characterCode < 128 && characterCode != '"' && characterCode != '\\' && characterCode != '\n' {
+				result += string([]byte{byte(characterCode)})
 				l--
 			}
 		} else {
-			if runeLetter(rune(num)) || runeDecimal(rune(num)) {
-				result += string([]byte{byte(num)})
+			if runeLetter(rune(characterCode)) || runeDecimal(rune(characterCode)) {
+				result += string([]byte{byte(characterCode)})
 				l--
 			}
 		}

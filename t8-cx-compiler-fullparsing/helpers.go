@@ -27,7 +27,7 @@ func (yylex *Lexer) Lex(lval *yySymType) int {
 	yylex.next()
 	lval.scancopy(yylex.tok)
 	astbuild.LineNo = lval.line
-	astbuild.LineText = ast.CXSourceLineText(lval.lineStr)
+	astbuild.LineText = ast.CXSourceLineText(lval.lineText)
 	astbuild.AST.CXProgramCompileErrorTokenSet(astbuild.CurrentFile, lval.line, lval.column)
 	return lval.yys
 }
@@ -36,7 +36,7 @@ func (yylex *Lexer) LexPrint(lval *yySymType) (int, int) {
 	yylex.next()
 	lval.scancopy(yylex.tok)
 	astbuild.LineNo = lval.line
-	astbuild.LineText = ast.CXSourceLineText(lval.lineStr)
+	astbuild.LineText = ast.CXSourceLineText(lval.lineText)
 	astbuild.AST.CXProgramCompileErrorTokenSet(astbuild.CurrentFile, lval.line, lval.column)
 
 	return lval.yys, lval.line
@@ -86,7 +86,7 @@ func (lval *yySymType) scancopy(tok *yySymType) {
 	lval.ints = tok.ints
 	lval.line = tok.line
 	lval.column = tok.column
-	lval.lineStr = tok.lineStr
+	lval.lineText = tok.lineText
 	lval.string = tok.string
 	lval.stringA = tok.stringA
 	lval.tok = tok.tok

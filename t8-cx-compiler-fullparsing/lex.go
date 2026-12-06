@@ -11,7 +11,7 @@ import (
 
 type Lexer struct {
 	line, column                       int    //line and column numbers
-	lineStr                            string // line string
+	lineText                           string // text of the current source line
 	bufferBegin, bufferRead, bufferEnd int    //used for buffer mechanics
 	buf                                []byte //buffer
 	scan                               io.Reader
@@ -44,7 +44,7 @@ const readCountMax = 10
 func (s *Lexer) init(r io.Reader, errh func(l, c int, msg string)) {
 	s.scan = r
 	s.line, s.column, s.bufferBegin, s.bufferRead, s.bufferEnd = 0, 1, -1, 0, 0
-	s.lineStr = ""
+	s.lineText = ""
 	s.buf = make([]byte, 1<<LexerBufferMin)
 	s.buf[0] = sentinel
 	s.ch = ' '
@@ -82,16 +82,16 @@ redo:
 	s.column += int(s.chw)
 
 	if s.ch != '\n' {
-		s.lineStr = s.lineStr + string(s.ch)
-		s.tok.lineStr = s.lineStr
+		s.lineText = s.lineText + string(s.ch)
+		s.tok.lineText = s.lineText
 	}
-	s.tok.lineStr = s.lineStr
+	s.tok.lineText = s.lineText
 
 	if s.ch == '\n' {
 		s.line++
 		s.column = 0
 
-		s.lineStr = ""
+		s.lineText = ""
 	}
 
 	//first test for ASCII
@@ -482,7 +482,7 @@ func (s *Lexer) ident() {
 
 	// possibly a keyword
 	lit := s.segment()
-	s.tok = &yySymType{line: s.tok.line, column: s.tok.column, lineStr: s.tok.lineStr}
+	s.tok = &yySymType{line: s.tok.line, column: s.tok.column, lineText: s.tok.lineText}
 	if len(lit) >= 2 {
 		if tok := KeywordMap[string(lit)]; tok != 0 {
 			switch tok {
@@ -698,7 +698,7 @@ func (s *Lexer) number(seenPoint bool) {
 		ok = false
 	}
 
-	s.tok = &yySymType{line: s.tok.line, column: s.tok.column, lineStr: s.tok.lineStr}
+	s.tok = &yySymType{line: s.tok.line, column: s.tok.column, lineText: s.tok.lineText}
 	switch kind {
 	case INT_LITERAL:
 		result, err := s.numberSignedParse(yylex, base, 32)
@@ -941,17 +941,17 @@ func (s *Lexer) escape(quote rune) bool {
 	return true
 }
 
-// numberSignedParse parses a signed literal of bitSize bits. The lexer reads
+// numberSignedParse parses a signed literal of bitCount bits. The lexer reads
 // the digits without the sign, so the magnitude of the lowest value, such as
 // 2147483648 for i32, is accepted only after a unary minus, where it becomes
 // that lowest value and the negation keeps it.
-func (s *Lexer) numberSignedParse(text string, base int, bitSize int) (int64, error) {
-	result, err := strconv.ParseInt(text, base, bitSize)
+func (s *Lexer) numberSignedParse(text string, base int, bitCount int) (int64, error) {
+	result, err := strconv.ParseInt(text, base, bitCount)
 	if err == nil || !s.numberNegated() {
 		return result, err
 	}
 	magnitude, magnitudeErr := strconv.ParseUint(text, base, 64)
-	if magnitudeErr != nil || magnitude != uint64(1)<<(bitSize-1) {
+	if magnitudeErr != nil || magnitude != uint64(1)<<(bitCount-1) {
 		return result, err
 	}
 	return -int64(magnitude-1) - 1, nil

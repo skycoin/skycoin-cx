@@ -16,10 +16,10 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 )
 
-func ParameterDeclarationParse(prgrm *ast.CXProgram, parameterString []byte, pkg *ast.CXPackage, fileName ast.SourceFileGid, lineno int) (*ast.CXArgument, error) {
+func ParameterDeclarationParse(prgrm *ast.CXProgram, parameterDeclarationText []byte, pkg *ast.CXPackage, fileName ast.SourceFileGid, lineno int) (*ast.CXArgument, error) {
 	var parameterDeclaration *ast.CXArgument
 	reParameterDeclaration := regexp.MustCompile(`(\w+)\s+(.+)`)
-	parameterDeclarationTokens := reParameterDeclaration.FindSubmatch(parameterString)
+	parameterDeclarationTokens := reParameterDeclaration.FindSubmatch(parameterDeclarationText)
 
 	// Check if the tokenized result is empty
 	if parameterDeclarationTokens == nil || len(parameterDeclarationTokens[0]) == 0 {
@@ -99,13 +99,13 @@ func DeclarationSpecifierParse(prgrm *ast.CXProgram, declarationSpecifierByte []
 		brackets := reBrackets.FindAllSubmatch(declarationSpecifierByte, -1)
 		bracketsIdx := reBrackets.FindAllIndex(declarationSpecifierByte, -1)
 		newLastIdx := bracketsIdx[len(bracketsIdx)-1][0]
-		reNumber := regexp.MustCompile(`\d+`)
-		number := reNumber.Find(brackets[len(brackets)-1][1])
+		reDigits := regexp.MustCompile(`\d+`)
+		arrayLengthText := reDigits.Find(brackets[len(brackets)-1][1])
 		newDeclarationSpecifierByte := declarationSpecifierByte[:newLastIdx]
 
 		// Arrays
-		if number != nil {
-			byteToInt, err := strconv.Atoi(string(number))
+		if arrayLengthText != nil {
+			byteToInt, err := strconv.Atoi(string(arrayLengthText))
 			if err != nil {
 				return declarationSpecifier, err
 			}

@@ -60,7 +60,7 @@ func FunctionNativeExpressionAdd(cxprogram *ast.CXProgram, functionName string, 
 // The inputs are
 // cxprogram - in the form of cxast.CXProgram.
 // functionName - the name of the function where the expression is located.
-// expressionLineNumber - the line number of expression to be removed
+// expressionIndex - the index of the expression to be removed
 //
 // Example:
 // We have this CX Program:
@@ -78,7 +78,7 @@ func FunctionNativeExpressionAdd(cxprogram *ast.CXProgram, functionName string, 
 //	    0.- Function: TestFunction (inputOne i32) (outputOne i16)
 //
 // Note the add() expression was removed.
-func FunctionExpressionRemove(cxprogram *ast.CXProgram, functionName string, expressionLineNumber int) error {
+func FunctionExpressionRemove(cxprogram *ast.CXProgram, functionName string, expressionIndex int) error {
 	fn, err := FunctionFind(cxprogram, functionName)
 	if err != nil {
 		return err
@@ -86,18 +86,18 @@ func FunctionExpressionRemove(cxprogram *ast.CXProgram, functionName string, exp
 
 	// OBJMODEL: state.CXExpressionMng.CXExpressionRelease(gid), phase 4 #346.
 	// Now a release, site S1594.
-	fn.ExpressionRemove(expressionLineNumber)
+	fn.ExpressionRemove(expressionIndex)
 	return nil
 }
 
 // FunctionNativeExpressionAddAtLine adds a native expression
-// on a specific N line number of a function in cx program.
+// at expression index N of a function in cx program.
 //
 // The inputs are
 // cxprogram - in the form of cxast.CXProgram.
 // functionName - the name of the function where the expression is located.
 // expressionType - the type of the expression to add.
-// lineNumber - the line number where the expression is to be added.
+// expressionIndex - the index where the expression is to be added.
 //
 // Example:
 // We have this CX Program:
@@ -118,8 +118,8 @@ func FunctionExpressionRemove(cxprogram *ast.CXProgram, functionName string, exp
 //	        1.- Expression: sub()
 //	        2.- Expression: div()
 //
-// Note the new expression sub() is added in line number 1.
-func FunctionNativeExpressionAddAtLine(cxprogram *ast.CXProgram, functionName string, expressionType, lineNumber int) error {
+// Note the new expression sub() is added at index 1.
+func FunctionNativeExpressionAddAtLine(cxprogram *ast.CXProgram, functionName string, expressionType, expressionIndex int) error {
 	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 	// Now a constructor call, site S1595.
 	expCXLine := ast.CXLineExpressionMake(cxprogram, ast.SourceFileGidNil, -1, stringpool.StringGidNil)
@@ -139,7 +139,7 @@ func FunctionNativeExpressionAddAtLine(cxprogram *ast.CXProgram, functionName st
 		return err
 	}
 
-	fn.ExpressionByLineNumberAdd(cxprogram, expCXLine, lineNumber)
-	fn.ExpressionByLineNumberAdd(cxprogram, exp, lineNumber+1)
+	fn.ExpressionByLineNumberAdd(cxprogram, expCXLine, expressionIndex)
+	fn.ExpressionByLineNumberAdd(cxprogram, exp, expressionIndex+1)
 	return nil
 }

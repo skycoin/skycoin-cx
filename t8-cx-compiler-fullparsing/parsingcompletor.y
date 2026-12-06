@@ -48,7 +48,7 @@ build-parser: ## Generate lexer and parser for CX grammar
 
 	line int
 	column int
-        lineStr string
+        lineText string
 
 	// OBJMODEL: CXArgumentGid, the parser value stack lives across Allocs, phase 4 #326.
 	// Now a pointer at rest, site S1468.
