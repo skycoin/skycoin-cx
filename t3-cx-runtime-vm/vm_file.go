@@ -26,7 +26,7 @@ func machineHostProviderDefault() hostcommand.Provider {
 func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32) Stop {
 	command := &machine.machineCommand
 	commandResult := &machine.machineCommandResult
-	pointer := machinePointerSize
+	pointer := machinePointerSizeBytes
 	resource := int64(valuetypes.I32Read(memory, valuetypes.Pointer(offset)))
 	switch op {
 	case ir.OpcodeFileClose:
@@ -79,30 +79,30 @@ func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32
 		}
 		valuetypes.BoolWrite(memory, valuetypes.Pointer(offset+2*pointer), read)
 	case ir.OpcodeFileWriteStr:
-		str, valid := memoryStrRead(memory, offset+4, machine.machineHeapEnd)
+		strText, valid := memoryStrRead(memory, offset+4, machine.machineHeapEnd)
 		if !valid {
 			return machine.slowStop(StopAddressInvalid)
 		}
-		binary.LittleEndian.PutUint64(machine.machineWriteLength[:], uint64(len(str)))
-		*command = hostcommand.CommandFileWriteMake(resource, machine.machineWriteLength[:])
+		binary.LittleEndian.PutUint64(machine.machineWriteSizeHeaderBytes[:], uint64(len(strText)))
+		*command = hostcommand.CommandFileWriteMake(resource, machine.machineWriteSizeHeaderBytes[:])
 		machine.MachineHostProvider.ProviderCommandRun(command, commandResult)
 		written := commandResult.CommandResultCode == 0
 		if written {
-			*command = hostcommand.CommandFileWriteMake(resource, str)
+			*command = hostcommand.CommandFileWriteMake(resource, strText)
 			machine.MachineHostProvider.ProviderCommandRun(command, commandResult)
 			written = commandResult.CommandResultCode == 0
 		}
 		valuetypes.BoolWrite(memory, valuetypes.Pointer(offset+4+pointer), written)
 	case ir.OpcodeFileWriteUI8Slice:
 		heapObjectAddress := rPointer(memory, offset+4)
-		length, valid := machine.sliceLength(heapObjectAddress)
+		elementCount, valid := machine.sliceLength(heapObjectAddress)
 		if !valid {
 			return machine.slowStop(StopAddressInvalid)
 		}
 		written := false
-		if length > 0 {
+		if elementCount > 0 {
 			elements := uint32(heapObjectAddress) + uint32(valuetypes.ObjectHeaderSizeBytes) + uint32(opcodetable.SliceHeaderSizeBytes)
-			*command = hostcommand.CommandFileWriteMake(resource, memory[elements:elements+uint32(length)])
+			*command = hostcommand.CommandFileWriteMake(resource, memory[elements:elements+uint32(elementCount)])
 			machine.MachineHostProvider.ProviderCommandRun(command, commandResult)
 			written = commandResult.CommandResultCode == 0
 		}

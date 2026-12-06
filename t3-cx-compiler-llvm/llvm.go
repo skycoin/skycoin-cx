@@ -39,7 +39,7 @@ var RuntimeC []byte
 // RuntimeFileName is the name the runtime source is written under.
 const RuntimeFileName = "cx_runtime.c"
 
-const pointerSize = uint32(valuetypes.PointerSizeBytes)
+const pointerSizeBytes = uint32(valuetypes.PointerSizeBytes)
 
 // SymbolName is the name of an LLVM global symbol without its @, a runtime
 // function such as cx_rt_net_read or an intrinsic such as llvm.memcpy.
@@ -170,9 +170,9 @@ type region struct {
 // An address access takes the address of a variable, which must stay in
 // memory.
 type access struct {
-	accessWhich   int
-	accessSize    uint32
-	accessAddress bool
+	accessWhich     int
+	accessSizeBytes uint32
+	accessAddress   bool
 }
 
 type pendingCall struct {
@@ -255,35 +255,35 @@ func Emit(image *ir.Image, options Options) ([]byte, Stats, error) {
 		e.debug = debugMetadataNew()
 	}
 	e.layouts = make([]funcLayout, len(image.ImageFuncs))
-	for id := range image.ImageFuncs {
-		fn := &image.ImageFuncs[id]
+	for funcIndex := range image.ImageFuncs {
+		fn := &image.ImageFuncs[funcIndex]
 		if len(fn.FuncCode) == 0 {
 			continue
 		}
 		if err := e.analyze(fn); err != nil {
-			return nil, e.stats, fmt.Errorf("%s: %w", image.ImageFuncNames[id], err)
+			return nil, e.stats, fmt.Errorf("%s: %w", image.ImageFuncNames[funcIndex], err)
 		}
-		e.layouts[id] = funcLayout{funcLayoutFrame: e.frame, funcLayoutScratch: e.scratch}
+		e.layouts[funcIndex] = funcLayout{funcLayoutFrame: e.frame, funcLayoutScratch: e.scratch}
 	}
 	e.globalsPartition()
-	for id := range image.ImageFuncs {
-		if len(image.ImageFuncs[id].FuncCode) > 0 {
-			e.addressAnalyze(&image.ImageFuncs[id], &e.layouts[id])
+	for funcIndex := range image.ImageFuncs {
+		if len(image.ImageFuncs[funcIndex].FuncCode) > 0 {
+			e.addressAnalyze(&image.ImageFuncs[funcIndex], &e.layouts[funcIndex])
 		}
 	}
-	for id := range image.ImageFuncs {
-		if len(image.ImageFuncs[id].FuncCode) > 0 {
-			e.regionsName(&image.ImageFuncs[id], &e.layouts[id])
+	for funcIndex := range image.ImageFuncs {
+		if len(image.ImageFuncs[funcIndex].FuncCode) > 0 {
+			e.regionsName(&image.ImageFuncs[funcIndex], &e.layouts[funcIndex])
 		}
 	}
 	e.framePointerPlan()
-	for id := range image.ImageFuncs {
-		fn := &image.ImageFuncs[id]
+	for funcIndex := range image.ImageFuncs {
+		fn := &image.ImageFuncs[funcIndex]
 		if len(fn.FuncCode) == 0 {
 			continue
 		}
-		if err := e.emitFunction(uint32(id), fn); err != nil {
-			return nil, e.stats, fmt.Errorf("%s: %w", image.ImageFuncNames[id], err)
+		if err := e.emitFunction(uint32(funcIndex), fn); err != nil {
+			return nil, e.stats, fmt.Errorf("%s: %w", image.ImageFuncNames[funcIndex], err)
 		}
 	}
 	if options.RefusalLine != "" {
@@ -308,8 +308,8 @@ func Emit(image *ir.Image, options Options) ([]byte, Stats, error) {
 func (e *emitter) header() {
 	image := e.image
 	e.out.WriteString("; CX program image as LLVM IR, written by cx build --target=llvm\n")
-	size := e.dataEnd + image.ImageScratchSizeBytes
-	fmt.Fprintf(&e.out, "@cx_mem = internal global [%d x i8] zeroinitializer, align 16\n", size)
+	memorySizeBytes := e.dataEnd + image.ImageScratchSizeBytes
+	fmt.Fprintf(&e.out, "@cx_mem = internal global [%d x i8] zeroinitializer, align 16\n", memorySizeBytes)
 	e.globalsDefine()
 	for i, run := range e.dataRuns() {
 		segmentBytes := image.ImageData[run[0]:run[1]]
@@ -366,14 +366,14 @@ func (e *emitter) entry() {
 	e.out.Write(e.body.Bytes())
 }
 
-// entryCall calls function id from main with its frame at fp.
-func (e *emitter) entryCall(id uint32, fp uint32) {
+// entryCall calls function funcIndex from main with its frame at fp.
+func (e *emitter) entryCall(funcIndex uint32, fp uint32) {
 	var params []llvmOperandText
-	if e.layouts[id].funcLayoutFramePointer {
+	if e.layouts[funcIndex].funcLayoutFramePointer {
 		params = append(params, llvmOperandText(fmt.Sprintf("i32 %d", fp)))
 	}
 	args := llvmListJoin(params)
-	e.line("call %s %s(%s)", e.returnType(&e.image.ImageFuncs[id]), e.funcName(id), args)
+	e.line("call %s %s(%s)", e.returnType(&e.image.ImageFuncs[funcIndex]), e.funcName(funcIndex), args)
 }
 
 // framePointerEntry is the frame pointer main runs at, past the frame of
@@ -403,14 +403,14 @@ func (e *emitter) framePointerPlan() {
 	image := e.image
 	e.callGraph = ir.CallGraphBuild(image)
 	graph := &e.callGraph
-	for id := range image.ImageFuncs {
-		fn := &image.ImageFuncs[id]
+	for funcIndex := range image.ImageFuncs {
+		fn := &image.ImageFuncs[funcIndex]
 		if len(fn.FuncCode) == 0 {
 			continue
 		}
-		layout := &e.layouts[id]
-		layout.funcLayoutStackGuard = e.options.StackGuard && graph.CallGraphReachesCycle[id]
-		layout.funcLayoutCycleEndless = e.options.StackGuard && graph.CallGraphCycle[id] && !e.cycleReturnReached(fn)
+		layout := &e.layouts[funcIndex]
+		layout.funcLayoutStackGuard = e.options.StackGuard && graph.CallGraphReachesCycle[funcIndex]
+		layout.funcLayoutCycleEndless = e.options.StackGuard && graph.CallGraphCycle[funcIndex] && !e.cycleReturnReached(fn)
 		e.stackGuard = e.stackGuard || layout.funcLayoutStackGuard
 		for _, r := range layout.funcLayoutFrame {
 			layout.funcLayoutFramePointer = layout.funcLayoutFramePointer || r.regionShadow
@@ -421,15 +421,15 @@ func (e *emitter) framePointerPlan() {
 	}
 	for changed := true; changed; {
 		changed = false
-		for id := range image.ImageFuncs {
-			fn := &image.ImageFuncs[id]
-			if e.layouts[id].funcLayoutFramePointer {
+		for funcIndex := range image.ImageFuncs {
+			fn := &image.ImageFuncs[funcIndex]
+			if e.layouts[funcIndex].funcLayoutFramePointer {
 				continue
 			}
 			for pc := range fn.FuncCode {
 				in := &fn.FuncCode[pc]
 				if in.InstrOpcode == ir.OpcodeCall && e.layouts[in.InstrM].funcLayoutFramePointer {
-					e.layouts[id].funcLayoutFramePointer = true
+					e.layouts[funcIndex].funcLayoutFramePointer = true
 					changed = true
 					break
 				}
@@ -444,9 +444,9 @@ func (e *emitter) framePointerPlan() {
 	if !e.framePointerCheck {
 		return
 	}
-	for id := range image.ImageFuncs {
-		if len(image.ImageFuncs[id].FuncCode) > 0 {
-			e.layouts[id].funcLayoutFramePointer = true
+	for funcIndex := range image.ImageFuncs {
+		if len(image.ImageFuncs[funcIndex].FuncCode) > 0 {
+			e.layouts[funcIndex].funcLayoutFramePointer = true
 		}
 	}
 }
@@ -490,8 +490,8 @@ func (e *emitter) framePointerRecursiveStack() uint64 {
 	graph := &e.callGraph
 	stack := uint64(e.framePointerEntry())
 	stackFree, frameMax := uint32(0), uint32(0)
-	for id := range image.ImageFuncs {
-		fn := &image.ImageFuncs[id]
+	for funcIndex := range image.ImageFuncs {
+		fn := &image.ImageFuncs[funcIndex]
 		if len(fn.FuncCode) == 0 {
 			continue
 		}
@@ -503,13 +503,13 @@ func (e *emitter) framePointerRecursiveStack() uint64 {
 		}
 		frameMax = max(frameMax, fn.FuncFrameSizeBytes, below)
 		switch {
-		case graph.CallGraphCycle[id] && e.layouts[id].funcLayoutFramePointer:
+		case graph.CallGraphCycle[funcIndex] && e.layouts[funcIndex].funcLayoutFramePointer:
 			return ^uint64(0)
-		case graph.CallGraphCycle[id]:
-		case graph.CallGraphReachesCycle[id]:
+		case graph.CallGraphCycle[funcIndex]:
+		case graph.CallGraphReachesCycle[funcIndex]:
 			stack += uint64(fn.FuncFrameSizeBytes) + uint64(below)
 		default:
-			stackFree = max(stackFree, graph.CallGraphStackOf[id])
+			stackFree = max(stackFree, graph.CallGraphStackOf[funcIndex])
 		}
 	}
 	vmStack := uint64(e.framePointerEntry()) + uint64(ir.ImageCallDepthMax)*uint64(frameMax)
@@ -544,22 +544,22 @@ func (e *emitter) str(text llvmStringConstantText) llvmValueText {
 	return address
 }
 
-// funcName is the LLVM name of function id, its id and CX name.
-func (e *emitter) funcName(id uint32) llvmValueText {
-	return llvmValueText(fmt.Sprintf("@\"cx.%d.%s\"", id, e.image.ImageFuncNames[id]))
+// funcName is the LLVM name of function funcIndex, its index and CX name.
+func (e *emitter) funcName(funcIndex uint32) llvmValueText {
+	return llvmValueText(fmt.Sprintf("@\"cx.%d.%s\"", funcIndex, e.image.ImageFuncNames[funcIndex]))
 }
 
-// valueType is the LLVM type that carries a slot of size bytes.
-func valueType(size uint32) llvmTypeText {
-	switch size {
+// valueType is the LLVM type that carries a slot of sizeBytes bytes.
+func valueType(sizeBytes uint32) llvmTypeText {
+	switch sizeBytes {
 	case 1, 2, 4, 8, 16:
-		return llvmTypeText("i" + strconv.Itoa(int(size*8)))
+		return llvmTypeText("i" + strconv.Itoa(int(sizeBytes*8)))
 	}
-	return llvmTypeText(fmt.Sprintf("[%d x i8]", size))
+	return llvmTypeText(fmt.Sprintf("[%d x i8]", sizeBytes))
 }
 
-func zeroValue(size uint32) llvmValueText {
-	switch size {
+func zeroValue(sizeBytes uint32) llvmValueText {
+	switch sizeBytes {
 	case 1, 2, 4, 8, 16:
 		return "0"
 	}
@@ -654,13 +654,13 @@ func accesses(in *ir.Instr) []access {
 	case ir.OpcodeCallResult:
 		return []access{{2, n, false}}
 	case ir.OpcodeTestEqual:
-		return []access{{0, n, false}, {1, m, false}, {2, pointerSize, false}}
+		return []access{{0, n, false}, {1, m, false}, {2, pointerSizeBytes, false}}
 	case ir.OpcodeAddressIndexStatic:
 		return []access{{0, 0, true}, {1, 4, false}, {2, 4, false}}
 	case ir.OpcodeAddressIndex:
 		return []access{{0, 4, false}, {1, 4, false}, {2, 4, false}}
 	case ir.OpcodeAddressDerefStatic:
-		return []access{{0, pointerSize, false}, {2, 4, false}}
+		return []access{{0, pointerSizeBytes, false}, {2, 4, false}}
 	case ir.OpcodeAddressDeref:
 		return []access{{0, 4, false}, {2, 4, false}}
 	case ir.OpcodeAddressLoad:
@@ -668,13 +668,13 @@ func accesses(in *ir.Instr) []access {
 	case ir.OpcodeAddressStore:
 		return []access{{0, n, false}, {2, 4, false}}
 	case ir.OpcodeAddressOf:
-		return []access{{0, 0, true}, {2, pointerSize, false}}
+		return []access{{0, 0, true}, {2, pointerSizeBytes, false}}
 	case ir.OpcodeAddressPointer:
-		return []access{{0, 4, false}, {2, pointerSize, false}}
+		return []access{{0, 4, false}, {2, pointerSizeBytes, false}}
 	case ir.OpcodePrintValue:
 		return []access{{0, typeSize(valuetypes.Code(m)), false}}
 	case ir.OpcodePrintStr:
-		return []access{{0, pointerSize, false}}
+		return []access{{0, pointerSizeBytes, false}}
 	case ir.OpcodeI32Constant:
 		return []access{{2, 4, false}}
 	}
@@ -767,7 +767,7 @@ func (e *emitter) analyze(fn *ir.Func) error {
 			case inFrame && ac.accessAddress:
 				addressed = append(addressed, offset)
 			case inFrame:
-				frame = append(frame, region{regionStart: offset, regionEnd: offset + ac.accessSize})
+				frame = append(frame, region{regionStart: offset, regionEnd: offset + ac.accessSizeBytes})
 			case ac.accessAddress:
 				if offset >= e.dataEnd {
 					return fmt.Errorf("pc %d takes the address of scratch", pc)
@@ -776,9 +776,9 @@ func (e *emitter) analyze(fn *ir.Func) error {
 					e.globalAddressed = append(e.globalAddressed, offset)
 				}
 			case offset >= e.dataEnd:
-				scratch = append(scratch, region{regionStart: offset, regionEnd: offset + ac.accessSize})
+				scratch = append(scratch, region{regionStart: offset, regionEnd: offset + ac.accessSizeBytes})
 			case offset >= e.image.ImageDataStart:
-				e.globalRanges = append(e.globalRanges, region{regionStart: offset, regionEnd: offset + ac.accessSize})
+				e.globalRanges = append(e.globalRanges, region{regionStart: offset, regionEnd: offset + ac.accessSizeBytes})
 			}
 		}
 	}
@@ -821,19 +821,19 @@ func (e *emitter) regionsName(fn *ir.Func, layout *funcLayout) {
 	}
 }
 
-// ptr returns a pointer to operand which of in, size bytes.
-func (e *emitter) ptr(in *ir.Instr, which int, size uint32) (llvmValueText, error) {
+// ptr returns a pointer to operand which of in, sizeBytes bytes.
+func (e *emitter) ptr(in *ir.Instr, which int, sizeBytes uint32) (llvmValueText, error) {
 	offset, inFrame := operand(in, which)
-	return e.ptrAt(offset, inFrame, size)
+	return e.ptrAt(offset, inFrame, sizeBytes)
 }
 
-func (e *emitter) ptrAt(offset uint32, inFrame bool, size uint32) (llvmValueText, error) {
+func (e *emitter) ptrAt(offset uint32, inFrame bool, sizeBytes uint32) (llvmValueText, error) {
 	regions := e.scratch
 	if inFrame {
 		regions = e.frame
 	} else if offset < e.dataEnd {
 		t := e.localNew()
-		if i := find(e.globals, offset); i >= 0 && !e.globals[i].regionShadow && offset+size <= e.globals[i].regionEnd {
+		if i := find(e.globals, offset); i >= 0 && !e.globals[i].regionShadow && offset+sizeBytes <= e.globals[i].regionEnd {
 			e.line("%s = getelementptr inbounds i8, ptr %s, i64 %d", t, e.globals[i].regionName, offset-e.globals[i].regionStart)
 			return t, nil
 		}
@@ -841,8 +841,8 @@ func (e *emitter) ptrAt(offset uint32, inFrame bool, size uint32) (llvmValueText
 		return t, nil
 	}
 	i := find(regions, offset)
-	if i < 0 || offset+size > regions[i].regionEnd {
-		return "", fmt.Errorf("operand %d size %d outside its region", offset, size)
+	if i < 0 || offset+sizeBytes > regions[i].regionEnd {
+		return "", fmt.Errorf("operand %d size %d outside its region", offset, sizeBytes)
 	}
 	r := &regions[i]
 	if r.regionShadow {
@@ -858,12 +858,12 @@ func (e *emitter) ptrAt(offset uint32, inFrame bool, size uint32) (llvmValueText
 	return t, nil
 }
 
-func (e *emitter) load(in *ir.Instr, which int, typ llvmTypeText, size uint32) (llvmValueText, error) {
+func (e *emitter) load(in *ir.Instr, which int, typ llvmTypeText, sizeBytes uint32) (llvmValueText, error) {
 	offset, inFrame := operand(in, which)
-	if v, found := e.constant(offset, inFrame, typ, size); found {
+	if v, found := e.constant(offset, inFrame, typ, sizeBytes); found {
 		return v, nil
 	}
-	p, err := e.ptr(in, which, size)
+	p, err := e.ptr(in, which, sizeBytes)
 	if err != nil {
 		return "", err
 	}
@@ -872,8 +872,8 @@ func (e *emitter) load(in *ir.Instr, which int, typ llvmTypeText, size uint32) (
 	return t, nil
 }
 
-func (e *emitter) store(in *ir.Instr, which int, typ llvmTypeText, size uint32, stored llvmValueText) error {
-	p, err := e.ptr(in, which, size)
+func (e *emitter) store(in *ir.Instr, which int, typ llvmTypeText, sizeBytes uint32, stored llvmValueText) error {
+	p, err := e.ptr(in, which, sizeBytes)
 	if err != nil {
 		return err
 	}
@@ -904,8 +904,8 @@ func (e *emitter) where(pc uint32) (ir.ImageNameText, uint32) {
 
 // stopText is the first line vm prints for stop at pc.
 func (e *emitter) stopText(pc uint32, stop Stop) llvmStringConstantText {
-	file, number := e.where(pc)
-	return llvmStringConstantText(fmt.Sprintf("error: %s:%d, %s", file, number, e.options.StopLines[stop]))
+	file, lineSourceIndex := e.where(pc)
+	return llvmStringConstantText(fmt.Sprintf("error: %s:%d, %s", file, lineSourceIndex, e.options.StopLines[stop]))
 }
 
 // check branches to a cold block that stops the run when cond is true.
@@ -916,19 +916,20 @@ func (e *emitter) check(cond llvmValueText, stop Stop, pc uint32) {
 	e.coldStop(bad, stop, pc)
 }
 
-// checkIndex stops the run when index is not below length, with one
-// compare and one branch (optimizations 0006 and 0007). A length that is a
-// power of two is checked with a mask, any other as an unsigned compare.
-func (e *emitter) checkIndex(index llvmValueText, length uint32, pc uint32) {
+// checkIndex stops the run when index is not below elementCount, with one
+// compare and one branch (optimizations 0006 and 0007). An elementCount
+// that is a power of two is checked with a mask, any other as an unsigned
+// compare.
+func (e *emitter) checkIndex(index llvmValueText, elementCount uint32, pc uint32) {
 	bad := e.localNew()
-	if length != 0 && length&(length-1) == 0 {
+	if elementCount != 0 && elementCount&(elementCount-1) == 0 {
 		masked := e.localNew()
-		e.comment("index check, fast path: index AND NOT(%d - 1), mask 0x%08x", length, ^(length - 1))
-		e.line("%s = and i32 %s, %d", masked, index, int32(^(length - 1)))
+		e.comment("index check, fast path: index AND NOT(%d - 1), mask 0x%08x", elementCount, ^(elementCount - 1))
+		e.line("%s = and i32 %s, %d", masked, index, int32(^(elementCount - 1)))
 		e.line("%s = icmp ne i32 %s, 0", bad, masked)
 	} else {
-		e.comment("index check, slow path: unsigned index < length %d", length)
-		e.line("%s = icmp uge i32 %s, %d", bad, index, length)
+		e.comment("index check, slow path: unsigned index < length %d", elementCount)
+		e.line("%s = icmp uge i32 %s, %d", bad, index, elementCount)
 	}
 	stop, ok := e.newLabel("stop"), e.newLabel("ok")
 	e.line("br i1 %s, label %%%s, label %%%s, !prof !0", bad, stop, ok)
@@ -963,11 +964,11 @@ func (e *emitter) stackGuardEmit() {
 	fmt.Fprintf(&e.cold, "%s:\n  call void @cx_rt_stack_stop(i32 %d, ptr %s)\n  unreachable\n", stop, e.options.StopCodes[StopStackOverflow], text)
 }
 
-func (e *emitter) emitFunction(id uint32, fn *ir.Func) error {
-	e.function, e.currentFunction, e.localCount = id, fn, 0
+func (e *emitter) emitFunction(funcIndex uint32, fn *ir.Func) error {
+	e.function, e.currentFunction, e.localCount = funcIndex, fn, 0
 	e.cold.Reset()
 	e.call = pendingCall{}
-	layout := &e.layouts[id]
+	layout := &e.layouts[funcIndex]
 	e.frame, e.scratch = layout.funcLayoutFrame, layout.funcLayoutScratch
 	var params []llvmOperandText
 	if layout.funcLayoutFramePointer {
@@ -976,8 +977,8 @@ func (e *emitter) emitFunction(id uint32, fn *ir.Func) error {
 	for i, slot := range fn.FuncInputs {
 		params = append(params, llvmOperandText(fmt.Sprintf("%s %%in%d", valueType(slot.SlotSizeBytes), i)))
 	}
-	attachment := e.debugFunction(id, fn)
-	fmt.Fprintf(&e.body, "define internal %s %s(%s) nounwind%s {\nentry:\n", e.returnType(fn), e.funcName(id), llvmListJoin(params), attachment)
+	attachment := e.debugFunction(funcIndex, fn)
+	fmt.Fprintf(&e.body, "define internal %s %s(%s) nounwind%s {\nentry:\n", e.returnType(fn), e.funcName(funcIndex), llvmListJoin(params), attachment)
 	if layout.funcLayoutFramePointer {
 		e.line("%%fp64 = zext i32 %%fp to i64")
 		e.line("%%fpp = getelementptr inbounds i8, ptr @cx_mem, i64 %%fp64")
@@ -1038,27 +1039,27 @@ func (e *emitter) emitFunction(id uint32, fn *ir.Func) error {
 	return nil
 }
 
-func (e *emitter) copyBytes(dst, src llvmValueText, size uint32) {
-	switch size {
+func (e *emitter) copyBytes(dst, src llvmValueText, sizeBytes uint32) {
+	switch sizeBytes {
 	case 1, 2, 4, 8:
 		t := e.localNew()
-		typ := valueType(size)
+		typ := valueType(sizeBytes)
 		e.line("%s = load %s, ptr %s, align 1", t, typ, src)
 		e.line("store %s %s, ptr %s, align 1", typ, t, dst)
 	default:
-		e.line("call void @llvm.memcpy.p0.p0.i64(ptr %s, ptr %s, i64 %d, i1 false)", dst, src, size)
+		e.line("call void @llvm.memcpy.p0.p0.i64(ptr %s, ptr %s, i64 %d, i1 false)", dst, src, sizeBytes)
 	}
 }
 
 // memAt returns a pointer into cx_mem at the vm address addr, an i32 value,
-// plus offset, after checking that size bytes fit below the data end.
-func (e *emitter) memAt(addr llvmValueText, offset uint32, size uint32, pc uint32) llvmValueText {
+// plus offset, after checking that sizeBytes bytes fit below the data end.
+func (e *emitter) memAt(addr llvmValueText, offset uint32, sizeBytes uint32, pc uint32) llvmValueText {
 	a64 := e.localNew()
 	e.line("%s = zext i32 %s to i64", a64, addr)
 	sum := e.localNew()
 	e.line("%s = add i64 %s, %d", sum, a64, offset)
 	bad := e.localNew()
-	e.line("%s = icmp ugt i64 %s, %d", bad, sum, int64(e.dataEnd)-int64(size))
+	e.line("%s = icmp ugt i64 %s, %d", bad, sum, int64(e.dataEnd)-int64(sizeBytes))
 	e.check(bad, StopAddressInvalid, pc)
 	p := e.localNew()
 	e.line("%s = getelementptr inbounds i8, ptr @cx_mem, i64 %s", p, sum)
@@ -1067,11 +1068,11 @@ func (e *emitter) memAt(addr llvmValueText, offset uint32, size uint32, pc uint3
 
 // pointerTo32 narrows a pointer value to the i32 of an address slot.
 func (e *emitter) pointerTo32(v llvmValueText) llvmValueText {
-	if pointerSize == 4 {
+	if pointerSizeBytes == 4 {
 		return v
 	}
 	t := e.localNew()
-	e.line("%s = trunc %s %s to i32", t, valueType(pointerSize), v)
+	e.line("%s = trunc %s %s to i32", t, valueType(pointerSizeBytes), v)
 	return t
 }
 
@@ -1306,7 +1307,7 @@ func (e *emitter) instrAddress(pc uint32, in *ir.Instr) error {
 		var p llvmValueText
 		if op == ir.OpcodeAddressDerefStatic {
 			var err error
-			if p, err = e.ptr(in, 0, pointerSize); err != nil {
+			if p, err = e.ptr(in, 0, pointerSizeBytes); err != nil {
 				return err
 			}
 		} else {
@@ -1314,12 +1315,12 @@ func (e *emitter) instrAddress(pc uint32, in *ir.Instr) error {
 			if err != nil {
 				return err
 			}
-			p = e.addressAt(slot, in.InstrM, pointerSize, pc)
+			p = e.addressAt(slot, in.InstrM, pointerSizeBytes, pc)
 		}
 		v := e.localNew()
-		e.line("%s = load %s, ptr %s, align 1", v, valueType(pointerSize), p)
+		e.line("%s = load %s, ptr %s, align 1", v, valueType(pointerSizeBytes), p)
 		bad := e.localNew()
-		e.line("%s = icmp uge %s %s, %d", bad, valueType(pointerSize), v, e.dataEnd)
+		e.line("%s = icmp uge %s %s, %d", bad, valueType(pointerSizeBytes), v, e.dataEnd)
 		e.check(bad, StopAddressInvalid, pc)
 		return e.store(in, 2, "i32", 4, e.pointerTo32(v))
 	case ir.OpcodeAddressLoad:
@@ -1358,12 +1359,12 @@ func (e *emitter) instrAddress(pc uint32, in *ir.Instr) error {
 		v = e.localNew()
 		e.line("%s = add i32 %s, %d", v, slot, in.InstrM)
 	}
-	if pointerSize != 4 {
+	if pointerSizeBytes != 4 {
 		t := e.localNew()
-		e.line("%s = zext i32 %s to %s", t, v, valueType(pointerSize))
+		e.line("%s = zext i32 %s to %s", t, v, valueType(pointerSizeBytes))
 		v = t
 	}
-	return e.store(in, 2, valueType(pointerSize), pointerSize, v)
+	return e.store(in, 2, valueType(pointerSizeBytes), pointerSizeBytes, v)
 }
 
 // instrRuntime emits the instructions that only the runtime runs: the
@@ -1385,25 +1386,25 @@ func (e *emitter) instrRuntime(pc uint32, in *ir.Instr) error {
 		e.line("call void @cx_rt_print_text(ptr %s, i32 %d)", p, in.InstrM)
 		return nil
 	case ir.OpcodePrintStr:
-		v, err := e.load(in, 0, valueType(pointerSize), pointerSize)
+		v, err := e.load(in, 0, valueType(pointerSizeBytes), pointerSizeBytes)
 		if err != nil {
 			return err
 		}
 		e.declarationAdd("cx_rt_print_str", "declare i32 @cx_rt_print_str(ptr, i32, i32, i32, i32) nounwind")
 		ok := e.localNew()
-		e.line("%s = call i32 @cx_rt_print_str(ptr @cx_mem, i32 %d, i32 %d, i32 %s, i32 %d)", ok, e.dataEnd, pointerSize, e.pointerTo32(v), in.InstrN)
+		e.line("%s = call i32 @cx_rt_print_str(ptr @cx_mem, i32 %d, i32 %d, i32 %s, i32 %d)", ok, e.dataEnd, pointerSizeBytes, e.pointerTo32(v), in.InstrN)
 		bad := e.localNew()
 		e.line("%s = icmp eq i32 %s, 0", bad, ok)
 		e.check(bad, StopAddressInvalid, pc)
 		return nil
 	case ir.OpcodePrintValue:
 		code := valuetypes.Code(in.InstrM)
-		size := typeSize(code)
-		if size == 0 {
+		typeSizeBytes := typeSize(code)
+		if typeSizeBytes == 0 {
 			return fmt.Errorf("printvalue of type code %d", code)
 		}
 		typ := typeLlvm(code)
-		v, err := e.load(in, 0, typ, size)
+		v, err := e.load(in, 0, typ, typeSizeBytes)
 		if err != nil {
 			return err
 		}
@@ -1421,15 +1422,15 @@ func (e *emitter) instrRuntime(pc uint32, in *ir.Instr) error {
 	if err != nil {
 		return err
 	}
-	testDescriptionPointer, err := e.load(in, 2, valueType(pointerSize), pointerSize)
+	testDescriptionPointer, err := e.load(in, 2, valueType(pointerSizeBytes), pointerSizeBytes)
 	if err != nil {
 		return err
 	}
-	file, number := e.where(pc)
-	where := e.str(llvmStringConstantText(fmt.Sprintf("%s: %d", file, number)))
+	file, lineSourceIndex := e.where(pc)
+	where := e.str(llvmStringConstantText(fmt.Sprintf("%s: %d", file, lineSourceIndex)))
 	e.declarationAdd("cx_rt_test_equal", "declare void @cx_rt_test_equal(ptr, i32, ptr, i32, ptr, i32, i32, i32, ptr) nounwind")
 	e.line("call void @cx_rt_test_equal(ptr %s, i32 %d, ptr %s, i32 %d, ptr @cx_mem, i32 %d, i32 %d, i32 %s, ptr %s)",
-		a, in.InstrN, b, in.InstrM, e.dataEnd+e.image.ImageScratchSizeBytes, pointerSize, e.pointerTo32(testDescriptionPointer), where)
+		a, in.InstrN, b, in.InstrM, e.dataEnd+e.image.ImageScratchSizeBytes, pointerSizeBytes, e.pointerTo32(testDescriptionPointer), where)
 	return nil
 }
 
@@ -1437,14 +1438,14 @@ func (e *emitter) instrRuntime(pc uint32, in *ir.Instr) error {
 // runtime function when it has none.
 func (e *emitter) instrScalar(pc uint32, in *ir.Instr, fact *OpcodeFact) error {
 	operandType := typeLlvm(fact.OpcodeFactType)
-	size := typeSize(fact.OpcodeFactType)
-	a, err := e.load(in, 0, operandType, size)
+	typeSizeBytes := typeSize(fact.OpcodeFactType)
+	a, err := e.load(in, 0, operandType, typeSizeBytes)
 	if err != nil {
 		return err
 	}
 	var b llvmValueText
 	if fact.OpcodeFactInputs == 2 {
-		if b, err = e.load(in, 1, operandType, size); err != nil {
+		if b, err = e.load(in, 1, operandType, typeSizeBytes); err != nil {
 			return err
 		}
 	}
@@ -1534,19 +1535,19 @@ func (e *emitter) readOnlyMark() {
 	}
 }
 
-// constant returns the value of size bytes at the absolute address offset
+// constant returns the value of sizeBytes bytes at the absolute address offset
 // as an LLVM constant of typ, false when the bytes are not a literal.
-func (e *emitter) constant(offset uint32, inFrame bool, typ llvmTypeText, size uint32) (llvmValueText, bool) {
-	if inFrame || size > 8 || offset < e.image.ImageDataStart || offset+size > e.dataEnd {
+func (e *emitter) constant(offset uint32, inFrame bool, typ llvmTypeText, sizeBytes uint32) (llvmValueText, bool) {
+	if inFrame || sizeBytes > 8 || offset < e.image.ImageDataStart || offset+sizeBytes > e.dataEnd {
 		return "", false
 	}
-	for address := offset; address < offset+size; address++ {
+	for address := offset; address < offset+sizeBytes; address++ {
 		if !e.readOnly[address-e.image.ImageDataStart] {
 			return "", false
 		}
 	}
 	var v uint64
-	for i := uint32(0); i < size; i++ {
+	for i := uint32(0); i < sizeBytes; i++ {
 		v |= uint64(e.image.ImageData[offset-e.image.ImageDataStart+i]) << (8 * i)
 	}
 	switch typ {
@@ -1559,7 +1560,7 @@ func (e *emitter) constant(offset uint32, inFrame bool, typ llvmTypeText, size u
 		e.line("%s = bitcast i64 %d to double", t, int64(v))
 		return t, true
 	}
-	switch size {
+	switch sizeBytes {
 	case 1:
 		return llvmValueText(strconv.Itoa(int(int8(v)))), true
 	case 2:

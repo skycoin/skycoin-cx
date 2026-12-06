@@ -22,13 +22,13 @@ func (machine *Machine) strConcatenate(a uint32, b uint32, c uint32) Stop {
 	if !valid {
 		return machine.slowStop(StopAddressInvalid)
 	}
-	size := valuetypes.ObjectHeaderSizeBytes + valuetypes.IntToPtrCast(len(first)+len(second))
-	heapObjectAddress, allocated := machine.heapAllocate(size, 0)
+	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + valuetypes.IntToPtrCast(len(first)+len(second))
+	heapObjectAddress, allocated := machine.heapAllocate(objectSizeBytes, 0)
 	if !allocated {
 		return machine.slowStop(StopHeapExhausted)
 	}
-	valuetypes.ObjectSizeWrite(mem, valuetypes.Pointer(heapObjectAddress), size)
-	payload := mem[heapObjectAddress+uint32(valuetypes.ObjectHeaderSizeBytes) : heapObjectAddress+uint32(size)]
+	valuetypes.ObjectSizeWrite(mem, valuetypes.Pointer(heapObjectAddress), objectSizeBytes)
+	payload := mem[heapObjectAddress+uint32(valuetypes.ObjectHeaderSizeBytes) : heapObjectAddress+uint32(objectSizeBytes)]
 	copy(payload[copy(payload, first):], second)
 	wPointer(mem, c, heapObjectAddress)
 	return stopSlow
@@ -39,24 +39,24 @@ func (machine *Machine) strConcatenate(a uint32, b uint32, c uint32) Stop {
 // allocates the str around them without a copy. Bytes past the heap cap
 // are counted and not written, and that allocation then fails.
 func (machine *Machine) formatAppend(text []byte) {
-	at := uint64(machine.machineDataEnd) + uint64(machine.MachineHeapPointer) + uint64(valuetypes.ObjectHeaderSizeBytes) + uint64(machine.machineFormatLength)
+	at := uint64(machine.machineDataEnd) + uint64(machine.MachineHeapPointer) + uint64(valuetypes.ObjectHeaderSizeBytes) + uint64(machine.machineFormatSizeBytes)
 	if at+uint64(len(text)) <= uint64(machine.machineHeapEnd) {
 		copy(machine.MachineMemory[at:], text)
 	}
-	machine.machineFormatLength += uint32(len(text))
+	machine.machineFormatSizeBytes += uint32(len(text))
 }
 
 // strOfFormat runs OpcodeStrOfFormat as sprintf runs StrBytesSet: the
 // formatted bytes become a new str whose pointer goes to c.
 func (machine *Machine) strOfFormat(c uint32) Stop {
-	length := machine.machineFormatLength
-	machine.machineFormatLength = 0
-	size := valuetypes.ObjectHeaderSizeBytes + valuetypes.Pointer(length)
-	heapObjectAddress, allocated := machine.heapAllocate(size, valuetypes.Pointer(length))
+	formatSizeBytes := machine.machineFormatSizeBytes
+	machine.machineFormatSizeBytes = 0
+	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + valuetypes.Pointer(formatSizeBytes)
+	heapObjectAddress, allocated := machine.heapAllocate(objectSizeBytes, valuetypes.Pointer(formatSizeBytes))
 	if !allocated {
 		return machine.slowStop(StopHeapExhausted)
 	}
-	valuetypes.ObjectSizeWrite(machine.MachineMemory, valuetypes.Pointer(heapObjectAddress), size)
+	valuetypes.ObjectSizeWrite(machine.MachineMemory, valuetypes.Pointer(heapObjectAddress), objectSizeBytes)
 	wPointer(machine.MachineMemory, c, heapObjectAddress)
 	return stopSlow
 }
@@ -66,28 +66,28 @@ func (machine *Machine) strOfFormat(c uint32) Stop {
 // empty str gives a nil slice and allocates nothing.
 func (machine *Machine) sliceOfStr(a uint32, c uint32) Stop {
 	mem := machine.MachineMemory
-	str, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
+	strText, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
 	if !valid {
 		return machine.slowStop(StopAddressInvalid)
 	}
-	if len(str) == 0 {
+	if len(strText) == 0 {
 		wPointer(mem, c, 0)
 		return stopSlow
 	}
-	count, fits := machine.sliceCapacityGrow(0, valuetypes.IntToPtrCast(len(str)), 1)
+	count, fits := machine.sliceCapacityGrow(0, valuetypes.IntToPtrCast(len(strText)), 1)
 	if !fits {
 		return machine.slowStop(StopHeapExhausted)
 	}
 	const header = uint32(valuetypes.ObjectHeaderSizeBytes)
-	size := valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSizeBytes + count
-	heapObjectAddress, allocated := machine.heapAllocate(size, 0)
+	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSizeBytes + count
+	heapObjectAddress, allocated := machine.heapAllocate(objectSizeBytes, 0)
 	if !allocated {
 		return machine.slowStop(StopHeapExhausted)
 	}
-	valuetypes.ObjectSizeWrite(mem, valuetypes.Pointer(heapObjectAddress), size)
+	valuetypes.ObjectSizeWrite(mem, valuetypes.Pointer(heapObjectAddress), objectSizeBytes)
 	wPointer(mem, heapObjectAddress+header, uint32(count))
-	wPointer(mem, heapObjectAddress+header+machinePointerSize, uint32(count))
-	copy(mem[heapObjectAddress+header+uint32(opcodetable.SliceHeaderSizeBytes):], str)
+	wPointer(mem, heapObjectAddress+header+machinePointerSizeBytes, uint32(count))
+	copy(mem[heapObjectAddress+header+uint32(opcodetable.SliceHeaderSizeBytes):], strText)
 	wPointer(mem, c, heapObjectAddress)
 	return stopSlow
 }
@@ -96,15 +96,15 @@ func (machine *Machine) sliceOfStr(a uint32, c uint32) Stop {
 // go to the format buffer, after the range check of OpStrSubstr.
 func (machine *Machine) formatSubstr(a uint32, b uint32, c uint32) Stop {
 	mem := machine.MachineMemory
-	str, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
+	strText, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
 	if !valid {
 		return machine.slowStop(StopAddressInvalid)
 	}
 	begin, end := rI32(mem, b), rI32(mem, c)
-	if begin < 0 || end < begin || int(end) > len(str) {
+	if begin < 0 || end < begin || int(end) > len(strText) {
 		return machine.slowStop(StopIndexOutOfRange)
 	}
-	machine.formatAppend(str[begin:end])
+	machine.formatAppend(strText[begin:end])
 	return stopSlow
 }
 
@@ -113,26 +113,26 @@ func (machine *Machine) formatSubstr(a uint32, b uint32, c uint32) Stop {
 // to c, and text that is not one is StopStrParseInvalid.
 func (machine *Machine) strParse(op ir.Opcode, a uint32, c uint32) Stop {
 	mem := machine.MachineMemory
-	str, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
+	strText, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
 	if !valid {
 		return machine.slowStop(StopAddressInvalid)
 	}
 	parsed := false
 	switch op {
 	case ir.OpcodeStrParseI32:
-		var number int64
-		if number, parsed = valuetypes.DecimalParseInt(str, 32); parsed {
-			wI32(mem, c, int32(number))
+		var parsedInt int64
+		if parsedInt, parsed = valuetypes.DecimalParseInt(strText, 32); parsed {
+			wI32(mem, c, int32(parsedInt))
 		}
 	case ir.OpcodeStrParseI64:
-		var number int64
-		if number, parsed = valuetypes.DecimalParseInt(str, 64); parsed {
-			wI64(mem, c, number)
+		var parsedInt int64
+		if parsedInt, parsed = valuetypes.DecimalParseInt(strText, 64); parsed {
+			wI64(mem, c, parsedInt)
 		}
 	default:
-		number, parseOutcome := floatparse.FloatParseBytes(str, 64)
+		parsedFloat, parseOutcome := floatparse.FloatParseBytes(strText, 64)
 		if parsed = parseOutcome == floatparse.FloatParseResultOK; parsed {
-			wF64(mem, c, number)
+			wF64(mem, c, parsedFloat)
 		}
 	}
 	if !parsed {

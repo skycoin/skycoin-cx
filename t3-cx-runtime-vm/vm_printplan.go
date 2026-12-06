@@ -94,9 +94,9 @@ func (machine *Machine) printPlanRun(in *ir.Instr, a uint32) Stop {
 }
 
 // printPlanFits is printMemoryFits of the old loop.
-func (machine *Machine) printPlanFits(address uint64, size uint64) bool {
+func (machine *Machine) printPlanFits(address uint64, sizeBytes uint64) bool {
 	end := uint64(machine.machineHeapEnd)
-	return address <= end && size <= end-address
+	return address <= end && sizeBytes <= end-address
 }
 
 // printPlanNode prints the node at at of plan for the value at address.
@@ -216,17 +216,17 @@ func (machine *Machine) printPlanStruct(sink *printPlanSink, plan []byte, at uin
 		if uint64(position)+4 > uint64(end) {
 			return
 		}
-		nameLength := binary.LittleEndian.Uint32(plan[position:])
+		nameSizeBytes := binary.LittleEndian.Uint32(plan[position:])
 		position += 4
-		if uint64(position)+uint64(nameLength)+4+5 > uint64(end) {
+		if uint64(position)+uint64(nameSizeBytes)+4+5 > uint64(end) {
 			return
 		}
 		if c > 0 {
 			sink.write(printPlanTextComma)
 		}
-		sink.write(plan[position : position+nameLength])
+		sink.write(plan[position : position+nameSizeBytes])
 		sink.write(printPlanTextColon)
-		position += nameLength
+		position += nameSizeBytes
 		offset := binary.LittleEndian.Uint32(plan[position:])
 		position += 4
 		machine.printPlanNode(sink, plan, position, address+uint64(offset), depth+1)
@@ -275,10 +275,10 @@ func (machine *Machine) printPlanAtomic(sink *printPlanSink, typ valuetypes.Code
 		sink.write(printPlanTextInvalid)
 		return
 	}
-	size := uint64(valuetypes.ObjectSizeRead(mem, valuetypes.Pointer(heapObjectAddress)))
-	if size < uint64(valuetypes.ObjectHeaderSizeBytes) || !machine.printPlanFits(heapObjectAddress, size) {
+	objectSizeBytes := uint64(valuetypes.ObjectSizeRead(mem, valuetypes.Pointer(heapObjectAddress)))
+	if objectSizeBytes < uint64(valuetypes.ObjectHeaderSizeBytes) || !machine.printPlanFits(heapObjectAddress, objectSizeBytes) {
 		sink.write(printPlanTextInvalid)
 		return
 	}
-	sink.write(mem[heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) : heapObjectAddress+size])
+	sink.write(mem[heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) : heapObjectAddress+objectSizeBytes])
 }

@@ -48,9 +48,9 @@ func (runner *ImageRunner) imageRunnerStart(current *ir.Image, imageGid int64) b
 	if image == nil {
 		return false
 	}
-	size := uint64(ir.ImageScratchStart(image)) + uint64(image.ImageScratchSizeBytes)
+	memorySizeBytes := uint64(ir.ImageScratchStart(image)) + uint64(image.ImageScratchSizeBytes)
 	if !ir.ImageOperationsWithin(image, &runner.ImageRunnerOperations) || ir.ImageCompilerEnabled(image) || ir.ImageCheckLabelWords(image) > len(runner.imageRunnerLabels) ||
-		ir.ImageCheck(image, runner.imageRunnerLabels) != ir.ImageCheckProblemNone || size > ImageRunMemoryMax {
+		ir.ImageCheck(image, runner.imageRunnerLabels) != ir.ImageCheckProblemNone || memorySizeBytes > ImageRunMemoryMax {
 		runner.ImageRunnerStore.ImageStoreRunEnd(imageGid)
 		return false
 	}
@@ -58,8 +58,8 @@ func (runner *ImageRunner) imageRunnerStart(current *ir.Image, imageGid int64) b
 	machine.MachineImage = image
 	machine.machineDataEnd = ir.ImageDataEnd(image)
 	machine.machineHeapEnd = machine.machineDataEnd + image.ImageHeapSizeBytes
-	machine.MachineHeapSize = 0
-	machine.MachineMemory = runner.imageRunnerMemory[:size+ir.ImageCheckTailSizeBytes]
+	machine.MachineHeapSizeBytes = 0
+	machine.MachineMemory = runner.imageRunnerMemory[:memorySizeBytes+ir.ImageCheckTailSizeBytes]
 	clear(machine.MachineMemory)
 	machine.MachineImageStore = runner.ImageRunnerStore
 	machine.MachineImageRunner = nil
@@ -194,7 +194,7 @@ func (block *cxirBlock) i32() int32 {
 // wrote, empty when it lies outside memory.
 func (block *cxirBlock) bytes() []byte {
 	operand := reflectBlockBytes(block.memory, block.at)
-	block.at += 2 * machinePointerSize
+	block.at += 2 * machinePointerSizeBytes
 	return operand
 }
 
@@ -242,10 +242,10 @@ func cxirOpcodeRun(op ir.Opcode, memory []byte, offset uint32, store *ir.ImageSt
 		image, buffer := block.i64(), block.bytes()
 		block.i32Write(store.ImageStoreFileEncode(current, image, buffer))
 	case ir.OpcodeCxirCxProgramImageFileDecode:
-		buffer, length := block.bytes(), block.i32()
+		buffer, bufferUsedBytes := block.bytes(), block.i32()
 		imageGid := int64(-1)
-		if length >= 0 && int(length) <= len(buffer) {
-			imageGid = store.ImageStoreFileDecode(buffer[:length])
+		if bufferUsedBytes >= 0 && int(bufferUsedBytes) <= len(buffer) {
+			imageGid = store.ImageStoreFileDecode(buffer[:bufferUsedBytes])
 		}
 		block.i64Write(imageGid)
 	case ir.OpcodeCxirCxProgramFunctionNameGet:
@@ -273,8 +273,8 @@ func cxirOpcodeRun(op ir.Opcode, memory []byte, offset uint32, store *ir.ImageSt
 		image, function, ordinal, local := block.i64(), block.i32(), block.i32(), block.bytes()
 		block.i32Write(store.ImageStoreFunctionLocalRead(current, image, function, ordinal, local))
 	case ir.OpcodeCxirCxProgramFunctionAppend:
-		image, functionNameGid, frameSize := block.i64(), block.i64(), block.i32()
-		block.i32Write(store.ImageStoreFunctionAppend(image, functionNameGid, frameSize))
+		image, functionNameGid, frameSizeBytes := block.i64(), block.i64(), block.i32()
+		block.i32Write(store.ImageStoreFunctionAppend(image, functionNameGid, frameSizeBytes))
 	case ir.OpcodeCxirCxProgramFunctionInstructionCountGet:
 		image, function := block.i64(), block.i32()
 		block.i32Write(store.ImageStoreFunctionInstructionCountGet(current, image, function))
@@ -307,10 +307,10 @@ func cxirOpcodeRun(op ir.Opcode, memory []byte, offset uint32, store *ir.ImageSt
 		image, localName := block.i64(), block.i32()
 		block.i64Write(store.ImageStoreLocalNameGet(current, image, localName))
 	case ir.OpcodeCxirCxStringPoolTextAppend:
-		buffer, length := block.bytes(), block.i32()
+		buffer, bufferUsedBytes := block.bytes(), block.i32()
 		textGid := int64(0)
-		if length >= 0 && int(length) <= len(buffer) {
-			textGid = store.ImageStoreStringPoolTextAppend(buffer[:length])
+		if bufferUsedBytes >= 0 && int(bufferUsedBytes) <= len(buffer) {
+			textGid = store.ImageStoreStringPoolTextAppend(buffer[:bufferUsedBytes])
 		}
 		block.i64Write(textGid)
 	case ir.OpcodeCxirCxStringPoolTextRead:

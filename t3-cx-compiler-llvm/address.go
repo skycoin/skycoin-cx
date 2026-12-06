@@ -112,7 +112,7 @@ func (e *emitter) addressAnalyze(fn *ir.Func, layout *funcLayout) {
 			if inFrame || offset < e.dataEnd || ac.accessAddress || accessWritten(in, ac.accessWhich) {
 				continue
 			}
-			read := region{regionStart: offset, regionEnd: offset + ac.accessSize}
+			read := region{regionStart: offset, regionEnd: offset + ac.accessSizeBytes}
 			writer, exact, covers := addressWriter(fn, leaders, uint32(pc), read)
 			if writer < 0 {
 				unknown = append(unknown, read)
@@ -125,7 +125,7 @@ func (e *emitter) addressAnalyze(fn *ir.Func, layout *funcLayout) {
 				}
 				continue
 			}
-			size, allowed := addressUseSize(in, ac.accessWhich)
+			useSizeBytes, allowed := addressUseSize(in, ac.accessWhich)
 			if !exact || !allowed {
 				escape(producer.addressProducerRegion)
 				continue
@@ -135,7 +135,7 @@ func (e *emitter) addressAnalyze(fn *ir.Func, layout *funcLayout) {
 				continue
 			}
 			r := e.addressRegionOf(layout, producer.addressProducerRegion)
-			if producer.addressProducerOffsetMax+uint64(in.InstrM)+uint64(size) > uint64(r.regionEnd-r.regionStart) {
+			if producer.addressProducerOffsetMax+uint64(in.InstrM)+uint64(useSizeBytes) > uint64(r.regionEnd-r.regionStart) {
 				escape(producer.addressProducerRegion)
 				continue
 			}
@@ -196,7 +196,7 @@ func addressUseSize(in *ir.Instr, which int) (uint32, bool) {
 	case in.InstrOpcode == ir.OpcodeAddressStore && which == 2:
 		return in.InstrN, true
 	case in.InstrOpcode == ir.OpcodeAddressDeref && which == 0:
-		return pointerSize, true
+		return pointerSizeBytes, true
 	case in.InstrOpcode == ir.OpcodeAddressIndex && which == 0:
 		return 0, true
 	}
@@ -217,8 +217,8 @@ func addressWriter(fn *ir.Func, leaders map[uint32]bool, pc uint32, read region)
 			if inFrame || !accessWritten(in, ac.accessWhich) {
 				continue
 			}
-			if offset < read.regionEnd && read.regionStart < offset+ac.accessSize {
-				end := offset + ac.accessSize
+			if offset < read.regionEnd && read.regionStart < offset+ac.accessSizeBytes {
+				end := offset + ac.accessSizeBytes
 				return q, offset == read.regionStart && end == read.regionEnd, offset <= read.regionStart && end >= read.regionEnd
 			}
 		}
@@ -240,29 +240,29 @@ func (e *emitter) addressProducerLocal(pc uint32) (addressProducer, bool) {
 	return producer, true
 }
 
-// addressAt returns a pointer to size bytes at the address slot value addr
+// addressAt returns a pointer to sizeBytes bytes at the address slot value addr
 // plus offset, read by the instruction at pc. A slot that holds an offset
 // into a region kept out of cx_mem points into the region, checked
 // against its end as memAt checks a vm address. addressAnalyze proved the
 // check never fails, but without it LLVM moved the constant stores of
 // structserialize out of its loop and could not forward them, see
 // optimizations/0005.
-func (e *emitter) addressAt(addr llvmValueText, offset uint32, size uint32, pc uint32) llvmValueText {
+func (e *emitter) addressAt(addr llvmValueText, offset uint32, sizeBytes uint32, pc uint32) llvmValueText {
 	layout := &e.layouts[e.function]
 	producer, found := layout.funcLayoutUses[pc]
 	if !found {
-		return e.memAt(addr, offset, size, pc)
+		return e.memAt(addr, offset, sizeBytes, pc)
 	}
 	r := e.addressRegionOf(layout, producer.addressProducerRegion)
 	if r.regionShadow {
-		return e.memAt(addr, offset, size, pc)
+		return e.memAt(addr, offset, sizeBytes, pc)
 	}
 	a64 := e.localNew()
 	e.line("%s = zext i32 %s to i64", a64, addr)
 	sum := e.localNew()
 	e.line("%s = add i64 %s, %d", sum, a64, offset)
 	bad := e.localNew()
-	e.line("%s = icmp ugt i64 %s, %d", bad, sum, int64(r.regionEnd-r.regionStart)-int64(size))
+	e.line("%s = icmp ugt i64 %s, %d", bad, sum, int64(r.regionEnd-r.regionStart)-int64(sizeBytes))
 	e.check(bad, StopAddressInvalid, pc)
 	p := e.localNew()
 	e.line("%s = getelementptr inbounds i8, ptr %s, i64 %s", p, r.regionName, sum)

@@ -67,12 +67,12 @@ func wF32(mem []byte, offset uint32, v float32) { wUI32(mem, offset, math.Float3
 func rF64(mem []byte, offset uint32) float64    { return math.Float64frombits(rUI64(mem, offset)) }
 func wF64(mem []byte, offset uint32, v float64) { wUI64(mem, offset, math.Float64bits(v)) }
 
-// memoryZero writes size zero bytes at offset without a call.
-func memoryZero(mem []byte, offset uint32, size uint32) {
-	for i := uint32(0); i+8 <= size; i += 8 {
+// memoryZero writes sizeBytes zero bytes at offset without a call.
+func memoryZero(mem []byte, offset uint32, sizeBytes uint32) {
+	for i := uint32(0); i+8 <= sizeBytes; i += 8 {
 		wUI64(mem, offset+i, 0)
 	}
-	for i := size &^ 7; i < size; i++ {
+	for i := sizeBytes &^ 7; i < sizeBytes; i++ {
 		mem[offset+i] = 0
 	}
 }
@@ -106,9 +106,9 @@ func memoryStrRead(mem []byte, address uint32, end uint32) ([]byte, bool) {
 	if heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) > uint64(end) {
 		return nil, false
 	}
-	objectSize := uint64(valuetypes.ObjectSizeRead(mem, valuetypes.Pointer(heapObjectAddress)))
-	if objectSize < uint64(valuetypes.ObjectHeaderSizeBytes) || heapObjectAddress+objectSize > uint64(end) {
+	objectSizeBytes := uint64(valuetypes.ObjectSizeRead(mem, valuetypes.Pointer(heapObjectAddress)))
+	if objectSizeBytes < uint64(valuetypes.ObjectHeaderSizeBytes) || heapObjectAddress+objectSizeBytes > uint64(end) {
 		return nil, false
 	}
-	return mem[heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) : heapObjectAddress+objectSize], true
+	return mem[heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) : heapObjectAddress+objectSizeBytes], true
 }

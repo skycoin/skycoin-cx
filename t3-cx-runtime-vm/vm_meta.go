@@ -49,12 +49,12 @@ func metaOpcodeRun(op ir.Opcode, memory []byte, offset uint32, table uint32) {
 	case ir.OpcodeMetaCxPackageDefinitionNameGet:
 		valuetypes.I64Write(memory, at(8), reflecttable.PackageDefinitionNameGet(types, first))
 	case ir.OpcodeMetaCxStringPoolTextAppend:
-		const valueOffset = 2 * machinePointerSize
+		const valueOffset = 2 * machinePointerSizeBytes
 		buffer := reflectBlockBytes(memory, offset)
-		length := valuetypes.I32Read(memory, at(valueOffset))
+		bufferUsedBytes := valuetypes.I32Read(memory, at(valueOffset))
 		textGid := int64(0)
-		if length >= 0 && int64(length) <= int64(len(buffer)) {
-			textGid = reflecttable.StringPoolTextAppend(types, buffer[:length])
+		if bufferUsedBytes >= 0 && int64(bufferUsedBytes) <= int64(len(buffer)) {
+			textGid = reflecttable.StringPoolTextAppend(types, buffer[:bufferUsedBytes])
 		}
 		valuetypes.I64Write(memory, at(valueOffset+4), textGid)
 	}

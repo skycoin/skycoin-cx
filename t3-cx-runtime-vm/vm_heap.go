@@ -25,13 +25,13 @@ func (machine *Machine) heapReset() {
 	if image.ImageHeapSizeBytes == 0 {
 		return
 	}
-	clear(machine.MachineMemory[machine.machineDataEnd : uint64(machine.machineDataEnd)+uint64(machine.MachineHeapSize)])
+	clear(machine.MachineMemory[machine.machineDataEnd : uint64(machine.machineDataEnd)+uint64(machine.MachineHeapSizeBytes)])
 	heapCap := valuetypes.Pointer(image.ImageHeapSizeBytes)
-	machine.MachineHeapSize = max(min(valuetypes.Pointer(image.ImageHeapSizeInit), heapCap), opcodetable.NullHeapAddressOffset)
+	machine.MachineHeapSizeBytes = max(min(valuetypes.Pointer(image.ImageHeapSizeInit), heapCap), opcodetable.NullHeapAddressOffset)
 	machine.MachineHeapPointer = opcodetable.NullHeapAddressOffset
 	machine.MachineHeapPressure = 0
 	machine.MachineHeapPressureLimit = machine.heapPressureLimit()
-	clear(machine.MachineMemory[machine.machineDataEnd : uint64(machine.machineDataEnd)+uint64(machine.MachineHeapSize)])
+	clear(machine.MachineMemory[machine.machineDataEnd : uint64(machine.machineDataEnd)+uint64(machine.MachineHeapSizeBytes)])
 }
 
 // heapPressureLimit is heapPressureLimit of the old loop: the free heap, but
@@ -39,36 +39,36 @@ func (machine *Machine) heapReset() {
 func (machine *Machine) heapPressureLimit() valuetypes.Pointer {
 	heapCap := valuetypes.Pointer(machine.MachineImage.ImageHeapSizeBytes)
 	room := heapCap - min(machine.MachineHeapPointer, heapCap)
-	return min(machine.MachineHeapSize-machine.MachineHeapPointer, room/2)
+	return min(machine.MachineHeapSizeBytes-machine.MachineHeapPointer, room/2)
 }
 
 // heapResize is MemoryResize of the old loop. Growing clears the new bytes
 // but those from keptFrom to keptTo, a payload written before its object
 // was allocated. Nothing is kept when both are 0.
-func (machine *Machine) heapResize(size valuetypes.Pointer, expand bool, keptFrom uint64, keptTo uint64) {
-	size = min(size, valuetypes.Pointer(machine.MachineImage.ImageHeapSizeBytes))
-	if size == machine.MachineHeapSize {
+func (machine *Machine) heapResize(heapSizeBytes valuetypes.Pointer, expand bool, keptFrom uint64, keptTo uint64) {
+	heapSizeBytes = min(heapSizeBytes, valuetypes.Pointer(machine.MachineImage.ImageHeapSizeBytes))
+	if heapSizeBytes == machine.MachineHeapSizeBytes {
 		return
 	}
-	if expand && size > machine.MachineHeapSize {
+	if expand && heapSizeBytes > machine.MachineHeapSizeBytes {
 		start := uint64(machine.machineDataEnd)
-		low, high := start+uint64(machine.MachineHeapSize), start+uint64(size)
+		low, high := start+uint64(machine.MachineHeapSizeBytes), start+uint64(heapSizeBytes)
 		clear(machine.MachineMemory[low:max(low, min(high, keptFrom))])
 		clear(machine.MachineMemory[max(low, min(high, keptTo)):high])
 	}
-	machine.MachineHeapSize = size
+	machine.MachineHeapSizeBytes = heapSizeBytes
 }
 
 // heapAllocate is SequenceAllocate of the old loop. It returns the address
-// of size new bytes, or false after it set MachineHeapRequest for
+// of sizeBytes new bytes, or false after it set MachineHeapRequest for
 // StopHeapExhausted. The last kept bytes of the object are already written
 // and growing the heap keeps them.
-func (machine *Machine) heapAllocate(size valuetypes.Pointer, kept valuetypes.Pointer) (uint32, bool) {
+func (machine *Machine) heapAllocate(sizeBytes valuetypes.Pointer, kept valuetypes.Pointer) (uint32, bool) {
 	address := machine.MachineHeapPointer
-	free := address + size
-	if free > machine.MachineHeapSize {
+	free := address + sizeBytes
+	if free > machine.MachineHeapSizeBytes {
 		if free > valuetypes.Pointer(machine.MachineImage.ImageHeapSizeBytes) || free < address {
-			machine.MachineHeapRequest = uint64(size)
+			machine.MachineHeapRequest = uint64(sizeBytes)
 			return 0, false
 		}
 		grown := max(free, valuetypes.F32ToPtrCast(float32(free)/(1.0-machine.MachineHeapFreeRatioMinimum)))
@@ -76,7 +76,7 @@ func (machine *Machine) heapAllocate(size valuetypes.Pointer, kept valuetypes.Po
 		machine.heapResize(grown, true, end-uint64(kept), end)
 	}
 	machine.MachineHeapPointer = free
-	machine.MachineHeapPressure += size
+	machine.MachineHeapPressure += sizeBytes
 	return uint32(address) + machine.machineDataEnd, true
 }
 
@@ -90,24 +90,24 @@ func (machine *Machine) heapCollect() {
 	}
 	machine.MachineHeapPointer = machine.MachineHeapCollector(machine)
 	used := machine.MachineHeapPointer
-	free := 1.0 - float32(used)/float32(machine.MachineHeapSize)
+	free := 1.0 - float32(used)/float32(machine.MachineHeapSizeBytes)
 	if free < machine.MachineHeapFreeRatioMinimum {
 		machine.heapResize(valuetypes.F32ToPtrCast(float32(used)/(1.0-machine.MachineHeapFreeRatioMinimum)), true, 0, 0)
 	}
 	if free > machine.MachineHeapFreeRatioMaximum {
-		size := valuetypes.F32ToPtrCast(float32(used) / (1.0 - machine.MachineHeapFreeRatioMaximum))
-		if size > valuetypes.Pointer(machine.MachineImage.ImageHeapSizeInit) {
-			machine.heapResize(size, false, 0, 0)
+		heapSizeBytes := valuetypes.F32ToPtrCast(float32(used) / (1.0 - machine.MachineHeapFreeRatioMaximum))
+		if heapSizeBytes > valuetypes.Pointer(machine.MachineImage.ImageHeapSizeInit) {
+			machine.heapResize(heapSizeBytes, false, 0, 0)
 		}
 	}
 	machine.MachineHeapPressure = 0
 	machine.MachineHeapPressureLimit = machine.heapPressureLimit()
 }
 
-// heapObjectValid reports whether the object at address and size bytes of
+// heapObjectValid reports whether the object at address and sizeBytes bytes of
 // it lie in the heap.
-func (machine *Machine) heapObjectValid(heapObjectAddress uint64, size uint64) bool {
-	return heapObjectAddress >= uint64(machine.machineDataEnd) && heapObjectAddress+size <= uint64(machine.machineHeapEnd)
+func (machine *Machine) heapObjectValid(heapObjectAddress uint64, sizeBytes uint64) bool {
+	return heapObjectAddress >= uint64(machine.machineDataEnd) && heapObjectAddress+sizeBytes <= uint64(machine.machineHeapEnd)
 }
 
 // sliceLength is SliceLenGet of the old loop for the slice pointer object,
@@ -131,11 +131,11 @@ func (machine *Machine) sliceIndex(slot uint32, b uint32, c uint32, n uint32) St
 	if index < 0 {
 		return machine.slowStop(StopIndexNegative)
 	}
-	length, valid := machine.sliceLength(heapObjectAddress)
+	elementCount, valid := machine.sliceLength(heapObjectAddress)
 	if !valid {
 		return machine.slowStop(StopAddressInvalid)
 	}
-	if uint64(index) >= length {
+	if uint64(index) >= elementCount {
 		return machine.slowStop(StopIndexOutOfRange)
 	}
 	wUI32(mem, c, uint32(heapObjectAddress)+uint32(valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSizeBytes)+uint32(index)*n)
@@ -143,25 +143,25 @@ func (machine *Machine) sliceIndex(slot uint32, b uint32, c uint32, n uint32) St
 }
 
 // sliceCapacityGrow is sliceCapacityGrow of the old loop: the capacity
-// doubles up to at least length elements. A slice too large for the heap
+// doubles up to at least requiredElementCount elements. A slice too large for the heap
 // cap is StopHeapExhausted.
-func (machine *Machine) sliceCapacityGrow(capacity valuetypes.Pointer, length valuetypes.Pointer, elementSize valuetypes.Pointer) (valuetypes.Pointer, bool) {
+func (machine *Machine) sliceCapacityGrow(capacity valuetypes.Pointer, requiredElementCount valuetypes.Pointer, elementSizeBytes valuetypes.Pointer) (valuetypes.Pointer, bool) {
 	var limit valuetypes.Pointer
 	if heapCap := valuetypes.Pointer(machine.MachineImage.ImageHeapSizeBytes); heapCap > valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSizeBytes {
 		limit = heapCap - valuetypes.ObjectHeaderSizeBytes - opcodetable.SliceHeaderSizeBytes
 	}
-	if elementSize > 1 {
-		limit /= elementSize
+	if elementSizeBytes > 1 {
+		limit /= elementSizeBytes
 	}
-	if length > limit {
-		machine.MachineHeapRequest = uint64(valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSizeBytes) + uint64(length)*uint64(elementSize)
+	if requiredElementCount > limit {
+		machine.MachineHeapRequest = uint64(valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSizeBytes) + uint64(requiredElementCount)*uint64(elementSizeBytes)
 		return 0, false
 	}
 	grown := limit
 	if capacity <= limit/2 {
 		grown = capacity * 2
 	}
-	return max(grown, length), true
+	return max(grown, requiredElementCount), true
 }
 
 // sliceAppend runs OpcodeSliceAppend as OpSliceAppend, SliceAppendResize and
@@ -177,13 +177,13 @@ func (machine *Machine) sliceAppend(in *ir.Instr, a uint32, b uint32, c uint32) 
 	return stopSlow
 }
 
-// sliceAppendBytes appends count elements of elementSize bytes to the slice
+// sliceAppendBytes appends count elements of elementSizeBytes bytes to the slice
 // object input and returns the object of the result, as
 // sliceAppend does.
-func (machine *Machine) sliceAppendBytes(input uint64, elementSize uint32, count uint32, elements []byte) (uint32, Stop) {
+func (machine *Machine) sliceAppendBytes(input uint64, elementSizeBytes uint32, count uint32, elements []byte) (uint32, Stop) {
 	mem := machine.MachineMemory
 	const header = uint32(valuetypes.ObjectHeaderSizeBytes)
-	inputLength, valid := machine.sliceLength(input)
+	inputElementCount, valid := machine.sliceLength(input)
 	if !valid {
 		return 0, machine.slowStop(StopAddressInvalid)
 	}
@@ -191,42 +191,42 @@ func (machine *Machine) sliceAppendBytes(input uint64, elementSize uint32, count
 	if input != 0 && input != uint64(valuetypes.InvalidPointer) {
 		capacity = valuetypes.Pointer(rPointer(mem, uint32(input)+header))
 	}
-	length := valuetypes.Pointer(inputLength) + valuetypes.Pointer(count)
+	outputElementCount := valuetypes.Pointer(inputElementCount) + valuetypes.Pointer(count)
 	output := uint32(input)
-	if length > capacity {
-		grown, fits := machine.sliceCapacityGrow(capacity, length, valuetypes.Pointer(elementSize))
+	if outputElementCount > capacity {
+		grown, fits := machine.sliceCapacityGrow(capacity, outputElementCount, valuetypes.Pointer(elementSizeBytes))
 		if !fits {
 			return 0, machine.slowStop(StopHeapExhausted)
 		}
-		size := valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSizeBytes + grown*valuetypes.Pointer(elementSize)
-		heapObjectAddress, allocated := machine.heapAllocate(size, 0)
+		objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSizeBytes + grown*valuetypes.Pointer(elementSizeBytes)
+		heapObjectAddress, allocated := machine.heapAllocate(objectSizeBytes, 0)
 		if !allocated {
 			return 0, machine.slowStop(StopHeapExhausted)
 		}
-		valuetypes.ObjectSizeWrite(mem, valuetypes.Pointer(heapObjectAddress), size)
+		valuetypes.ObjectSizeWrite(mem, valuetypes.Pointer(heapObjectAddress), objectSizeBytes)
 		wPointer(mem, heapObjectAddress+header, uint32(grown))
 		output = heapObjectAddress
 	}
-	wPointer(mem, output+header+machinePointerSize, uint32(length))
+	wPointer(mem, output+header+machinePointerSizeBytes, uint32(outputElementCount))
 	at := output + header + uint32(opcodetable.SliceHeaderSizeBytes)
-	if uint64(output) != input && inputLength > 0 {
+	if uint64(output) != input && inputElementCount > 0 {
 		from := uint32(input) + header + uint32(opcodetable.SliceHeaderSizeBytes)
-		copy(mem[at:at+uint32(inputLength)*elementSize], mem[from:])
+		copy(mem[at:at+uint32(inputElementCount)*elementSizeBytes], mem[from:])
 	}
-	at += uint32(inputLength) * elementSize
+	at += uint32(inputElementCount) * elementSizeBytes
 	copy(mem[at:at+uint32(len(elements))], elements)
 	return output, stopSlow
 }
 
 // strAllocate writes a new str object holding text, as StrAllocate.
 func (machine *Machine) strAllocate(text []byte) (uint32, Stop) {
-	size := valuetypes.ObjectHeaderSizeBytes + valuetypes.IntToPtrCast(len(text))
-	heapObjectAddress, allocated := machine.heapAllocate(size, 0)
+	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + valuetypes.IntToPtrCast(len(text))
+	heapObjectAddress, allocated := machine.heapAllocate(objectSizeBytes, 0)
 	if !allocated {
 		return 0, machine.slowStop(StopHeapExhausted)
 	}
-	valuetypes.ObjectSizeWrite(machine.MachineMemory, valuetypes.Pointer(heapObjectAddress), size)
-	copy(machine.MachineMemory[heapObjectAddress+uint32(valuetypes.ObjectHeaderSizeBytes):heapObjectAddress+uint32(size)], text)
+	valuetypes.ObjectSizeWrite(machine.MachineMemory, valuetypes.Pointer(heapObjectAddress), objectSizeBytes)
+	copy(machine.MachineMemory[heapObjectAddress+uint32(valuetypes.ObjectHeaderSizeBytes):heapObjectAddress+uint32(objectSizeBytes)], text)
 	return heapObjectAddress, stopSlow
 }
 
@@ -235,13 +235,13 @@ func (machine *Machine) strAllocate(text []byte) (uint32, Stop) {
 // slot.
 func (machine *Machine) escapedAllocate(slot uint32, n uint32) Stop {
 	mem := machine.MachineMemory
-	size := valuetypes.ObjectHeaderSizeBytes + valuetypes.Pointer(n)
-	heapObjectAddress, allocated := machine.heapAllocate(size, 0)
+	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + valuetypes.Pointer(n)
+	heapObjectAddress, allocated := machine.heapAllocate(objectSizeBytes, 0)
 	if !allocated {
 		return machine.slowStop(StopHeapExhausted)
 	}
-	clear(mem[heapObjectAddress : heapObjectAddress+uint32(size)])
-	valuetypes.ObjectSizeWrite(mem, valuetypes.Pointer(heapObjectAddress), size)
+	clear(mem[heapObjectAddress : heapObjectAddress+uint32(objectSizeBytes)])
+	valuetypes.ObjectSizeWrite(mem, valuetypes.Pointer(heapObjectAddress), objectSizeBytes)
 	wPointer(mem, slot, heapObjectAddress)
 	return stopSlow
 }
@@ -255,6 +255,6 @@ func (machine *Machine) stringLength(address uint32) (int32, bool) {
 	if heapObjectAddress < uint64(machine.MachineImage.ImageDataStart) || heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) > uint64(machine.machineHeapEnd) {
 		return 0, false
 	}
-	size := valuetypes.ObjectSizeRead(machine.MachineMemory, valuetypes.Pointer(heapObjectAddress)) - valuetypes.ObjectHeaderSizeBytes
-	return int32(size), true
+	textSizeBytes := valuetypes.ObjectSizeRead(machine.MachineMemory, valuetypes.Pointer(heapObjectAddress)) - valuetypes.ObjectHeaderSizeBytes
+	return int32(textSizeBytes), true
 }

@@ -113,21 +113,21 @@ func (e *emitter) instrLibrary(pc uint32, in *ir.Instr) error {
 		e.line("%s = getelementptr inbounds i8, ptr %s, i64 %d", p, block, offset)
 		e.line("store %s %s, ptr %s, align 1", valueType(e.call.pendingCallSizes[offset]), e.call.pendingCallArgs[offset], p)
 	}
-	memorySize := uint64(e.dataEnd) + uint64(e.image.ImageScratchSizeBytes)
+	memorySizeBytes := uint64(e.dataEnd) + uint64(e.image.ImageScratchSizeBytes)
 	if ir.OpcodeTypeTableUses(in.InstrOpcode) {
 		// A reflect, serialize or meta function also takes the address of the type
 		// table and the type number of CxTypeOfValueGet (decision D150).
 		e.declarationAdd(function, "declare void @%s(ptr, i64, i32, ptr, i32, i32) nounwind", function)
-		e.line("call void @%s(ptr @cx_mem, i64 %d, i32 %d, ptr %s, i32 %d, i32 %d)", function, memorySize, pointerSize, block, in.InstrAux, in.InstrN)
+		e.line("call void @%s(ptr @cx_mem, i64 %d, i32 %d, ptr %s, i32 %d, i32 %d)", function, memorySizeBytes, pointerSizeBytes, block, in.InstrAux, in.InstrN)
 	} else if stop, fallible := libraryRuntimeStops[in.InstrOpcode]; fallible {
 		e.declarationAdd(function, "declare i32 @%s(ptr, i64, i32, ptr) nounwind", function)
 		failed, bad := e.localNew(), e.localNew()
-		e.line("%s = call i32 @%s(ptr @cx_mem, i64 %d, i32 %d, ptr %s)", failed, function, memorySize, pointerSize, block)
+		e.line("%s = call i32 @%s(ptr @cx_mem, i64 %d, i32 %d, ptr %s)", failed, function, memorySizeBytes, pointerSizeBytes, block)
 		e.line("%s = icmp ne i32 %s, 0", bad, failed)
 		e.check(bad, stop, pc)
 	} else {
 		e.declarationAdd(function, "declare void @%s(ptr, i64, i32, ptr) nounwind", function)
-		e.line("call void @%s(ptr @cx_mem, i64 %d, i32 %d, ptr %s)", function, memorySize, pointerSize, block)
+		e.line("call void @%s(ptr @cx_mem, i64 %d, i32 %d, ptr %s)", function, memorySizeBytes, pointerSizeBytes, block)
 	}
 	e.callResult = ""
 	e.resultBlock = true

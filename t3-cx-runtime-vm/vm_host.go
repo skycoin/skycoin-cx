@@ -34,7 +34,7 @@ func (machine *Machine) ArgumentsWrite() Stop {
 			return stop
 		}
 		wPointer(element[:], 0, heapObjectAddress)
-		if slice, stop = machine.sliceAppendBytes(uint64(slice), machinePointerSize, 1, element[:machinePointerSize]); stop != stopSlow {
+		if slice, stop = machine.sliceAppendBytes(uint64(slice), machinePointerSizeBytes, 1, element[:machinePointerSizeBytes]); stop != stopSlow {
 			return stop
 		}
 	}
@@ -50,7 +50,7 @@ func (machine *Machine) osprocRun(offset uint32) Stop {
 		return machine.slowStop(StopOpcodeInvalid)
 	}
 	mem := machine.MachineMemory
-	pointer := machinePointerSize
+	pointer := machinePointerSizeBytes
 	command, valid := memoryStrRead(mem, offset, machine.machineHeapEnd)
 	if !valid {
 		return machine.slowStop(StopAddressInvalid)

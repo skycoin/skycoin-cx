@@ -768,7 +768,7 @@ func (machine *Machine) slow() Stop {
 		}
 		wUI32(mem, c, pointer)
 	case ir.OpcodeAddressDeref:
-		address, valid := machine.address(rUI32(mem, a), in.InstrM, machinePointerSize)
+		address, valid := machine.address(rUI32(mem, a), in.InstrM, machinePointerSizeBytes)
 		if !valid {
 			return machine.slowStop(StopAddressInvalid)
 		}
@@ -780,23 +780,23 @@ func (machine *Machine) slow() Stop {
 	case ir.OpcodeAddressSliceIndexStatic:
 		return machine.sliceIndex(a, b, c, in.InstrN)
 	case ir.OpcodeAddressSliceIndex:
-		slot, valid := machine.address(rUI32(mem, a), in.InstrM, machinePointerSize)
+		slot, valid := machine.address(rUI32(mem, a), in.InstrM, machinePointerSizeBytes)
 		if !valid {
 			return machine.slowStop(StopAddressInvalid)
 		}
 		return machine.sliceIndex(slot, b, c, in.InstrN)
 	case ir.OpcodeSliceLength:
-		length, valid := machine.sliceLength(rPointer(mem, a))
+		elementCount, valid := machine.sliceLength(rPointer(mem, a))
 		if !valid {
 			return machine.slowStop(StopAddressInvalid)
 		}
-		wI32(mem, c, int32(length))
+		wI32(mem, c, int32(elementCount))
 	case ir.OpcodeStrLength:
-		length, valid := machine.stringLength(a)
+		textSizeBytes, valid := machine.stringLength(a)
 		if !valid {
 			return machine.slowStop(StopAddressInvalid)
 		}
-		wI32(mem, c, length)
+		wI32(mem, c, textSizeBytes)
 	case ir.OpcodeI32Constant:
 		wUI32(mem, c, in.InstrM)
 	case ir.OpcodeSliceAppend:
@@ -828,7 +828,7 @@ func (machine *Machine) slow() Stop {
 	case ir.OpcodeStrEqualByPointer:
 		wBool(mem, c, rPointer(mem, a) == rPointer(mem, b))
 	case ir.OpcodeStrIndex:
-		str, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
+		strText, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
 		if !valid {
 			return machine.slowStop(StopAddressInvalid)
 		}
@@ -836,7 +836,7 @@ func (machine *Machine) slow() Stop {
 		if !valid {
 			return machine.slowStop(StopAddressInvalid)
 		}
-		wI32(mem, c, int32(bytes.Index(str, substr)))
+		wI32(mem, c, int32(bytes.Index(strText, substr)))
 	case ir.OpcodeStrParseI32, ir.OpcodeStrParseI64, ir.OpcodeStrParseF64:
 		return machine.strParse(in.InstrOpcode, a, c)
 	case ir.OpcodeTimeUnixNano, ir.OpcodeTimeUnixMilli:
@@ -858,11 +858,11 @@ func (machine *Machine) slow() Stop {
 		out := machine.MachineOutput
 		machine.formatAppend(printValue(out[len(out):], mem, a, valuetypes.Code(in.InstrM), byte(in.InstrN)))
 	case ir.OpcodeFormatStr:
-		str, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
+		strText, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
 		if !valid {
 			return machine.slowStop(StopAddressInvalid)
 		}
-		machine.formatAppend(str)
+		machine.formatAppend(strText)
 	case ir.OpcodeStrOfFormat:
 		return machine.strOfFormat(c)
 	case ir.OpcodePrintPlan, ir.OpcodeFormatPlan:
@@ -880,11 +880,11 @@ func (machine *Machine) slow() Stop {
 	case ir.OpcodePrintText:
 		return machine.printBytes(machine.MachineImage.ImageText[in.InstrN:in.InstrN+in.InstrM], ir.PrintStrModeRaw)
 	case ir.OpcodePrintStr:
-		str, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
+		strText, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
 		if !valid {
 			return machine.slowStop(StopAddressInvalid)
 		}
-		return machine.printBytes(str, ir.PrintStrMode(in.InstrN))
+		return machine.printBytes(strText, ir.PrintStrMode(in.InstrN))
 	case ir.OpcodeOutputHandOff:
 		return StopOutputFull
 	case ir.OpcodeOutputFlush:
@@ -1072,11 +1072,11 @@ func printValue(out []byte, mem []byte, a uint32, typ valuetypes.Code, verb byte
 	return out
 }
 
-// address returns base plus offset when size bytes from there are inside
+// address returns base plus offset when sizeBytes bytes from there are inside
 // the stack and data segment or the heap.
-func (machine *Machine) address(base uint32, offset uint32, size uint32) (uint32, bool) {
+func (machine *Machine) address(base uint32, offset uint32, sizeBytes uint32) (uint32, bool) {
 	address := uint64(base) + uint64(offset)
-	if address+uint64(size) > uint64(machine.machineHeapEnd) {
+	if address+uint64(sizeBytes) > uint64(machine.machineHeapEnd) {
 		return 0, false
 	}
 	return uint32(address), true

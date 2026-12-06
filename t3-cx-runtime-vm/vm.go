@@ -142,8 +142,8 @@ const MachineOutputMin = 512
 // print writes what fits and goes on after the caller drains the output.
 const machinePrintMax = 336
 
-// machinePointerSize is the size of a pointer in memory.
-const machinePointerSize = uint32(valuetypes.PointerSizeBytes)
+// machinePointerSizeBytes is the size of a pointer in memory.
+const machinePointerSizeBytes = uint32(valuetypes.PointerSizeBytes)
 
 // Machine runs one image. MachineFrames[:MachineDepth] are the callers of
 // MachineFunction. After a stop, MachineFunction, MachinePc,
@@ -162,9 +162,9 @@ type Machine struct {
 	machineDataEnd      uint32
 	machineHeapEnd      uint32
 	machinePrintCursor  uint32
-	// machineFormatLength counts the bytes sprintf formatted so far, see
+	// machineFormatSizeBytes counts the bytes sprintf formatted so far, see
 	// formatAppend.
-	machineFormatLength uint32
+	machineFormatSizeBytes uint32
 	// machinePrintPlanScratch holds one value a print plan formats.
 	machinePrintPlanScratch [printPlanValueMax]byte
 	MachineFrames           [ir.ImageCallDepthMax]Frame
@@ -184,7 +184,7 @@ type Machine struct {
 	// of the old loop. MachineHeapRequest is the size of the allocation
 	// that stopped with StopHeapExhausted.
 	MachineHeapPointer       valuetypes.Pointer
-	MachineHeapSize          valuetypes.Pointer
+	MachineHeapSizeBytes     valuetypes.Pointer
 	MachineHeapPressure      valuetypes.Pointer
 	MachineHeapPressureLimit valuetypes.Pointer
 	MachineHeapRequest       uint64
@@ -211,8 +211,9 @@ type Machine struct {
 	MachineProgramRun ProgramRunner
 	// machinePath holds the cleaned path of a file opcode.
 	machinePath []byte
-	// machineWriteLength holds the length os.WriteStr writes before the bytes.
-	machineWriteLength [8]byte
+	// machineWriteSizeHeaderBytes holds the length os.WriteStr writes before
+	// the bytes, as 8 little endian bytes.
+	machineWriteSizeHeaderBytes [8]byte
 }
 
 // ProgramRunner runs command in directory as osproc.Run does and returns its
@@ -226,8 +227,8 @@ type ProgramRunner func(command []byte, maxSize int32, timeoutMs int32, director
 type CompilerOpcodeRunner func(op ir.Opcode, memory []byte, offset uint32, table uint32, store *ir.ImageStore)
 
 // MachineNew sizes the memory of a machine for image and gives it an output
-// buffer of outputSize bytes, at least MachineOutputMin.
-func MachineNew(image *ir.Image, outputSize int) *Machine {
+// buffer of outputSizeBytes bytes, at least MachineOutputMin.
+func MachineNew(image *ir.Image, outputSizeBytes int) *Machine {
 	machine := &Machine{MachineImage: image}
 	machine.machineDataEnd = ir.ImageDataEnd(image)
 	machine.MachineHostProvider = machineHostProviderDefault()
@@ -236,7 +237,7 @@ func MachineNew(image *ir.Image, outputSize int) *Machine {
 	machine.MachineStopRequested = &machine.machineStopRequestedNever
 	machine.machineHeapEnd = machine.machineDataEnd + image.ImageHeapSizeBytes
 	machine.MachineMemory = make([]byte, int(ir.ImageScratchStart(image))+int(image.ImageScratchSizeBytes)+ir.ImageCheckTailSizeBytes)
-	machine.MachineOutput = make([]byte, 0, max(outputSize, MachineOutputMin))
+	machine.MachineOutput = make([]byte, 0, max(outputSizeBytes, MachineOutputMin))
 	if ir.ImageCxirEnabled(image) || ir.ImageCompilerEnabled(image) {
 		machine.MachineImageStore = ir.ImageStoreNew(ir.ImageStoreRoomDefault)
 		machine.MachineImageStore.ImageStoreCurrentSet(image)
@@ -254,7 +255,7 @@ func (machine *Machine) Reset() {
 	copy(machine.MachineMemory[image.ImageDataStart:machine.machineDataEnd], image.ImageData)
 	machine.MachineOutput = machine.MachineOutput[:0]
 	machine.machinePrintCursor = 0
-	machine.machineFormatLength = 0
+	machine.machineFormatSizeBytes = 0
 	machine.MachineTestFailures = 0
 	machine.MachineDepth = 0
 	machine.heapReset()
@@ -307,19 +308,19 @@ func (machine *Machine) TestDescriptionBytes() []byte {
 // memoryStr returns the bytes of the str at address, nil for a null str or
 // one outside memory.
 func memoryStr(mem []byte, address uint32) []byte {
-	size := uint64(len(mem))
-	if uint64(address)+uint64(valuetypes.PointerSizeBytes) > size {
+	memorySizeBytes := uint64(len(mem))
+	if uint64(address)+uint64(valuetypes.PointerSizeBytes) > memorySizeBytes {
 		return nil
 	}
 	heapObjectAddress := uint64(valuetypes.PtrRead(mem, valuetypes.Pointer(address)))
-	if heapObjectAddress == 0 || heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) > size {
+	if heapObjectAddress == 0 || heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) > memorySizeBytes {
 		return nil
 	}
-	objectSize := uint64(valuetypes.ObjectSizeRead(mem, valuetypes.Pointer(heapObjectAddress)))
-	if objectSize < uint64(valuetypes.ObjectHeaderSizeBytes) || heapObjectAddress+objectSize > size {
+	objectSizeBytes := uint64(valuetypes.ObjectSizeRead(mem, valuetypes.Pointer(heapObjectAddress)))
+	if objectSizeBytes < uint64(valuetypes.ObjectHeaderSizeBytes) || heapObjectAddress+objectSizeBytes > memorySizeBytes {
 		return nil
 	}
-	return mem[heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) : heapObjectAddress+objectSize]
+	return mem[heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) : heapObjectAddress+objectSizeBytes]
 }
 
 // stopAt saves where the loop stopped. pc is one past the instruction, and

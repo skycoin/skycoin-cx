@@ -15,19 +15,19 @@ func terminalOpcodeRun(op ir.Opcode, memory []byte, offset uint32) {
 		valuetypes.I32Write(memory, valuetypes.Pointer(offset), terminal.ArgCount())
 	case ir.OpcodeTerminalArgRead:
 		buffer := terminalBuffer(memory, offset+4)
-		valuetypes.I32Write(memory, valuetypes.Pointer(offset+4+2*machinePointerSize), terminal.ArgRead(valuetypes.I32Read(memory, valuetypes.Pointer(offset)), buffer))
+		valuetypes.I32Write(memory, valuetypes.Pointer(offset+4+2*machinePointerSizeBytes), terminal.ArgRead(valuetypes.I32Read(memory, valuetypes.Pointer(offset)), buffer))
 	case ir.OpcodeTerminalInputLineRead:
 		buffer := terminalBuffer(memory, offset)
-		valuetypes.I32Write(memory, valuetypes.Pointer(offset+2*machinePointerSize), terminal.InputLineRead(buffer))
+		valuetypes.I32Write(memory, valuetypes.Pointer(offset+2*machinePointerSizeBytes), terminal.InputLineRead(buffer))
 	}
 }
 
 // terminalBuffer returns the ui8 array whose address and size are at offset.
 func terminalBuffer(memory []byte, offset uint32) []byte {
 	address := uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(offset)))
-	size := uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(offset+machinePointerSize)))
-	if address+size > uint64(len(memory)) {
+	bufferSizeBytes := uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(offset+machinePointerSizeBytes)))
+	if address+bufferSizeBytes > uint64(len(memory)) {
 		return nil
 	}
-	return memory[address : address+size]
+	return memory[address : address+bufferSizeBytes]
 }

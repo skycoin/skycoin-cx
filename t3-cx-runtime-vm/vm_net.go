@@ -39,25 +39,26 @@ func (block *netBlock) blockBoolWrite(operand bool) {
 // wrote, empty when it lies outside memory.
 func (block *netBlock) blockBuffer() []byte {
 	address := uint64(valuetypes.PtrRead(block.blockMemory, valuetypes.Pointer(block.blockOffset)))
-	size := uint64(valuetypes.PtrRead(block.blockMemory, valuetypes.Pointer(block.blockOffset+machinePointerSize)))
-	block.blockOffset += 2 * machinePointerSize
-	if address+size > uint64(len(block.blockMemory)) {
+	bufferSizeBytes := uint64(valuetypes.PtrRead(block.blockMemory, valuetypes.Pointer(block.blockOffset+machinePointerSizeBytes)))
+	block.blockOffset += 2 * machinePointerSizeBytes
+	if address+bufferSizeBytes > uint64(len(block.blockMemory)) {
 		return nil
 	}
-	return block.blockMemory[address : address+size]
+	return block.blockMemory[address : address+bufferSizeBytes]
 }
 
 // blockAddress returns the host of a str input and the i32 port after it,
 // joined as Go's net package takes them, in new bytes.
 func (block *netBlock) blockAddress() []byte {
 	text, _ := memoryStrRead(block.blockMemory, block.blockOffset, uint32(len(block.blockMemory)))
-	block.blockOffset += machinePointerSize
+	block.blockOffset += machinePointerSizeBytes
 	return networkbatch.NetAddressAppend(nil, text, block.blockI32())
 }
 
-// netBufferLength clamps a length the program passes to the buffer.
-func netBufferLength(buffer []byte, length int32) []byte {
-	return buffer[:max(0, min(int(length), len(buffer)))]
+// netBufferLength clamps bufferUsedBytes, the length the program passes, to
+// the buffer.
+func netBufferLength(buffer []byte, bufferUsedBytes int32) []byte {
+	return buffer[:max(0, min(int(bufferUsedBytes), len(buffer)))]
 }
 
 // netOpcodeRun runs the net opcode op on the block at offset. It reports
@@ -104,8 +105,8 @@ func netOpcodeRun(op ir.Opcode, memory []byte, offset uint32) bool {
 		block.blockI32Write(networkbatch.NetUDPDial(block.blockAddress()))
 	case ir.OpcodeNetUDPReadFrom:
 		socketIndex, entryIndex, buffer, payloadOffset := block.blockI32(), block.blockI32(), block.blockBuffer(), block.blockI32()
-		length, peer := networkbatch.NetUDPReadFrom(socketIndex, entryIndex, buffer, payloadOffset)
-		block.blockI32Write(length)
+		readSizeBytes, peer := networkbatch.NetUDPReadFrom(socketIndex, entryIndex, buffer, payloadOffset)
+		block.blockI32Write(readSizeBytes)
 		block.blockI32Write(peer)
 	case ir.OpcodeNetUDPWriteTo:
 		socketIndex, peer, buffer := block.blockI32(), block.blockI32(), block.blockBuffer()

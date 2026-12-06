@@ -70,8 +70,8 @@ func VmErrorPrint(prgrm *ast.CXProgram, machine *vm.Machine, stop vm.Stop) {
 	end := ir.ImageDataEnd(image)
 	if image.ImageHeapSizeBytes != 0 {
 		// The stack print reads slices and strs on the heap.
-		end += uint32(machine.MachineHeapSize)
-		prgrm.Heap.Pointer, prgrm.Heap.SizeBytes = machine.MachineHeapPointer, machine.MachineHeapSize
+		end += uint32(machine.MachineHeapSizeBytes)
+		prgrm.Heap.Pointer, prgrm.Heap.SizeBytes = machine.MachineHeapPointer, machine.MachineHeapSizeBytes
 		if len(prgrm.Memory) < int(end) {
 			prgrm.Memory = append(prgrm.Memory, make([]byte, int(end)-len(prgrm.Memory))...)
 		}
