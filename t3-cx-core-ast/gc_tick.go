@@ -35,7 +35,7 @@ func GarbageCollectorTrigger(prgrm *CXProgram) {
 	heap := &prgrm.Heap
 	roots := &heap.Roots
 	roots.RootTableGlobals = gcGlobalRoots(prgrm)
-	roots.RootTableStackSize = prgrm.Stack.Size
+	roots.RootTableStackSizeBytes = prgrm.Stack.Size
 	frames := roots.RootTableFrames[:0]
 	// After the last return CallStackTop is invalid and no frame is live.
 	for c := valuetypes.Pointer(0); prgrm.CallStackTop.Valid() && c <= prgrm.CallStackTop; c++ {
@@ -109,7 +109,7 @@ func GarbageCollectorVmCollect(prgrm *CXProgram, memory []byte, heapStartsAt val
 	heap := &prgrm.Heap
 	roots := &heap.Roots
 	roots.RootTableGlobals = gcGlobalRoots(prgrm)
-	roots.RootTableStackSize = prgrm.Stack.Size
+	roots.RootTableStackSizeBytes = prgrm.Stack.Size
 	frames := roots.RootTableFrames[:0]
 	for i := 0; i < frameCount; i++ {
 		function, framePointer := frameAt(i)

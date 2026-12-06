@@ -65,14 +65,14 @@ var ImageCheckProblemMessages = [ImageCheckProblemCount]ImageProblemDescriptionT
 	ImageCheckProblemSize:      "a function of the image is too long",
 }
 
-// ImageCheckTailSize is the memory a machine keeps after the scratch. A
+// ImageCheckTailSizeBytes is the memory a machine keeps after the scratch. A
 // library opcode reads and writes at most this many bytes of its block at
 // sp, and a scalar operand at the end of a frame or of the memory at most 8.
-const ImageCheckTailSize = 128
+const ImageCheckTailSizeBytes = 128
 
-// imageCheckScalarSize is the widest scalar an operand of a scalar opcode
+// imageCheckScalarSizeBytes is the widest scalar an operand of a scalar opcode
 // reads or writes.
-const imageCheckScalarSize = 8
+const imageCheckScalarSizeBytes = 8
 
 // ImageCheckLabelWords returns the uint64 words of labels ImageCheck needs
 // for the longest function of image.
@@ -92,8 +92,8 @@ func ImageCheckLabelWords(image *Image) int {
 // its memory, code or tables. labels is scratch of ImageCheckLabelWords
 // words, so the check allocates nothing.
 func ImageCheck(image *Image, labels []uint64) ImageCheckProblem {
-	memory := uint64(image.ImageDataStart) + uint64(len(image.ImageData)) + uint64(image.ImageHeapSize) + uint64(image.ImageScratchSize)
-	if image.ImageDataStart < image.ImageStackSize || memory+ImageCheckTailSize > math.MaxUint32 {
+	memory := uint64(image.ImageDataStart) + uint64(len(image.ImageData)) + uint64(image.ImageHeapSizeBytes) + uint64(image.ImageScratchSizeBytes)
+	if image.ImageDataStart < image.ImageStackSizeBytes || memory+ImageCheckTailSizeBytes > math.MaxUint32 {
 		return ImageCheckProblemLayout
 	}
 	if !imageCheckEntry(image, image.ImageEntryMain) || (image.ImageEntryInit != ImageFuncNone && !imageCheckEntry(image, image.ImageEntryInit)) {
@@ -133,7 +133,7 @@ func imageCheckEntry(image *Image, entry uint32) bool {
 func imageCheckFunction(image *Image, function uint32, memory uint64, labels []uint64) ImageCheckProblem {
 	fn := &image.ImageFuncs[function]
 	if uint64(fn.FuncLineFirst)+uint64(fn.FuncLineCount) > uint64(len(image.ImageLines)) ||
-		uint64(fn.FuncLocalFirst)+uint64(fn.FuncLocalCount) > uint64(len(image.ImageLocals)) || fn.FuncFrameSize > image.ImageStackSize {
+		uint64(fn.FuncLocalFirst)+uint64(fn.FuncLocalCount) > uint64(len(image.ImageLocals)) || fn.FuncFrameSizeBytes > image.ImageStackSizeBytes {
 		return ImageCheckProblemTables
 	}
 	code := fn.FuncCode
@@ -165,7 +165,7 @@ func imageCheckFunction(image *Image, function uint32, memory uint64, labels []u
 	if last := code[len(code)-1].InstrOpcode; last != OpcodeReturn && last != OpcodeJump {
 		return ImageCheckProblemEnd
 	}
-	operands := imageCheckOperands{memory: memory, frame: uint64(fn.FuncFrameSize)}
+	operands := imageCheckOperands{memory: memory, frame: uint64(fn.FuncFrameSizeBytes)}
 	// pending is the frame of the call being prepared and returned the frame
 	// of the call that returned last, -1 when there is none. A jump target
 	// starts a block, which knows neither.
@@ -179,7 +179,7 @@ func imageCheckFunction(image *Image, function uint32, memory uint64, labels []u
 		switch {
 		case op == OpcodeInvalid || op >= OpcodeCount:
 			return ImageCheckProblemOpcode
-		case OpcodeHeap(op) && image.ImageHeapSize == 0:
+		case OpcodeHeap(op) && image.ImageHeapSizeBytes == 0:
 			// An image file holds no heap, see docs/IR.md "Heap".
 			return ImageCheckProblemOpcode
 		case op == OpcodeCallFrame:
@@ -189,7 +189,7 @@ func imageCheckFunction(image *Image, function uint32, memory uint64, labels []u
 				return ImageCheckProblemCall
 			}
 		case op == OpcodeCall:
-			if !imageCheckEntry(image, in.InstrM) || pending < int64(image.ImageFuncs[in.InstrM].FuncFrameSize) {
+			if !imageCheckEntry(image, in.InstrM) || pending < int64(image.ImageFuncs[in.InstrM].FuncFrameSizeBytes) {
 				return ImageCheckProblemCall
 			}
 			pending, returned = -1, pending
@@ -225,10 +225,10 @@ type imageCheckOperands struct {
 }
 
 // operandValid reports whether operand field of in, of size bytes, lies in
-// the frame or the memory. A scalar operand of at most imageCheckScalarSize
+// the frame or the memory. A scalar operand of at most imageCheckScalarSizeBytes
 // bytes needs only its first byte there, as the tail of the machine holds
 // the rest.
-func (operands imageCheckOperands) operandValid(in *Instr, field int, size uint64, scalar bool) bool {
+func (operands imageCheckOperands) operandValid(in *Instr, field int, sizeBytes uint64, scalar bool) bool {
 	offset := uint64(in.InstrA)
 	switch field {
 	case 1:
@@ -240,19 +240,19 @@ func (operands imageCheckOperands) operandValid(in *Instr, field int, size uint6
 		if scalar {
 			return offset < operands.frame
 		}
-		return offset+size <= operands.frame
+		return offset+sizeBytes <= operands.frame
 	}
 	if scalar {
 		return offset < operands.memory
 	}
-	return offset+size <= operands.memory
+	return offset+sizeBytes <= operands.memory
 }
 
 // scalarsValid reports whether the scalar operands of in that fields marks,
 // bit i for operand i, are valid.
 func (operands imageCheckOperands) scalarsValid(in *Instr, fields uint8) bool {
 	for field := 0; field < 3; field++ {
-		if fields&(1<<field) != 0 && !operands.operandValid(in, field, imageCheckScalarSize, true) {
+		if fields&(1<<field) != 0 && !operands.operandValid(in, field, imageCheckScalarSizeBytes, true) {
 			return false
 		}
 	}

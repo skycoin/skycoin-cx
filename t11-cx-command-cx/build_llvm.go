@@ -103,7 +103,7 @@ func buildLlvm(options buildOptions) int {
 	if buildLlvmOpcodeUsed(&image, ir.OpcodeCxir) {
 		return buildFail(buildLlvmCxirRefusal)
 	}
-	if image.ImageHeapSize != 0 || buildLlvmOpcodeUsed(&image, ir.OpcodeStr) {
+	if image.ImageHeapSizeBytes != 0 || buildLlvmOpcodeUsed(&image, ir.OpcodeStr) {
 		return buildFail(buildLlvmHeapRefusal)
 	}
 	if buildLlvmOpcodeUsed(&image, ir.OpcodeHost) {

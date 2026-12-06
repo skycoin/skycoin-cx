@@ -14,27 +14,27 @@ func irFileTestImage() Image {
 		ImageFuncs: []Func{
 			{FuncCode: []Instr{{InstrOpcode: OpcodeReturn}}},
 			{
-				FuncCode:      []Instr{{InstrOpcode: 3, InstrMode: InstrModeFrameA | InstrModeFrameC, InstrA: 1, InstrB: 2, InstrC: 3, InstrD: 4, InstrN: 5, InstrM: 6, InstrAux: 7}, {InstrOpcode: OpcodeReturn}},
-				FuncFrameSize: 24,
-				FuncInputs:    []Slot{{SlotOffset: 0, SlotSize: 4}},
-				FuncOutputs:   []Slot{{SlotOffset: 4, SlotSize: 8}, {SlotOffset: 12, SlotSize: 4}},
-				FuncLineFirst: 0, FuncLineCount: 1, FuncLocalFirst: 0, FuncLocalCount: 2,
+				FuncCode:           []Instr{{InstrOpcode: 3, InstrMode: InstrModeFrameA | InstrModeFrameC, InstrA: 1, InstrB: 2, InstrC: 3, InstrD: 4, InstrN: 5, InstrM: 6, InstrAux: 7}, {InstrOpcode: OpcodeReturn}},
+				FuncFrameSizeBytes: 24,
+				FuncInputs:         []Slot{{SlotOffset: 0, SlotSizeBytes: 4}},
+				FuncOutputs:        []Slot{{SlotOffset: 4, SlotSizeBytes: 8}, {SlotOffset: 12, SlotSizeBytes: 4}},
+				FuncLineFirst:      0, FuncLineCount: 1, FuncLocalFirst: 0, FuncLocalCount: 2,
 			},
 		},
-		ImageData:        []byte{1, 2, 3, 4, 5},
-		ImageDataStart:   4096,
-		ImageStackSize:   4096,
-		ImageScratchSize: 64,
-		ImageText:        []byte("hello"),
-		ImageEntryInit:   ImageFuncNone,
-		ImageEntryMain:   1,
-		ImageLines:       []Line{{LinePc: 0, LineFile: 0, LineNumber: 3}},
-		ImageFileNames:   []ImageNameText{"main.cx"},
-		ImageFuncNames:   []ImageNameText{"*init", "main"},
-		ImageLocals:      []Local{{LocalOffset: 0, LocalSize: 4, LocalName: 0, LocalTypeName: 1, LocalType: valuetypes.I32}, {LocalOffset: 4, LocalSize: 8, LocalType: valuetypes.UNDEFINED}},
-		ImageLocalNames:  []ImageNameText{"x", "i32", ""},
-		ImageReadOnly:    []Span{{SpanStart: 4096, SpanEnd: 4098}},
-		ImageOutputMode:  output.ModeThread,
+		ImageData:             []byte{1, 2, 3, 4, 5},
+		ImageDataStart:        4096,
+		ImageStackSizeBytes:   4096,
+		ImageScratchSizeBytes: 64,
+		ImageText:             []byte("hello"),
+		ImageEntryInit:        ImageFuncNone,
+		ImageEntryMain:        1,
+		ImageLines:            []Line{{LinePc: 0, LineFile: 0, LineSourceIndex: 3}},
+		ImageFileNames:        []ImageNameText{"main.cx"},
+		ImageFuncNames:        []ImageNameText{"*init", "main"},
+		ImageLocals:           []Local{{LocalOffset: 0, LocalSizeBytes: 4, LocalName: 0, LocalTypeName: 1, LocalType: valuetypes.I32}, {LocalOffset: 4, LocalSizeBytes: 8, LocalType: valuetypes.UNDEFINED}},
+		ImageLocalNames:       []ImageNameText{"x", "i32", ""},
+		ImageReadOnly:         []Span{{SpanStart: 4096, SpanEnd: 4098}},
+		ImageOutputMode:       output.ModeThread,
 	}
 	image.ImageOperationsEnabled[0] = 0x8000000000000001
 	return image
@@ -46,7 +46,7 @@ func imageFileEncodeAppend(image *Image) []byte {
 	file := append([]byte(nil), imageFileMagicBytes[:]...)
 	file = binary.LittleEndian.AppendUint32(file, ImageFileVersion)
 	file = binary.LittleEndian.AppendUint32(file, uint32(OpcodeCount))
-	file = binary.LittleEndian.AppendUint32(file, InstrSize)
+	file = binary.LittleEndian.AppendUint32(file, InstrSizeBytes)
 	file = binary.LittleEndian.AppendUint32(file, uint32(len(image.ImageFuncs)))
 	for i := range image.ImageFuncs {
 		fn := &image.ImageFuncs[i]
@@ -58,7 +58,7 @@ func imageFileEncodeAppend(image *Image) []byte {
 				file = binary.LittleEndian.AppendUint32(file, operand)
 			}
 		}
-		file = binary.LittleEndian.AppendUint32(file, fn.FuncFrameSize)
+		file = binary.LittleEndian.AppendUint32(file, fn.FuncFrameSizeBytes)
 		file = imageFileSlotsAppend(file, fn.FuncInputs)
 		file = imageFileSlotsAppend(file, fn.FuncOutputs)
 		for _, value := range [...]uint32{fn.FuncLineFirst, fn.FuncLineCount, fn.FuncLocalFirst, fn.FuncLocalCount} {
@@ -66,7 +66,7 @@ func imageFileEncodeAppend(image *Image) []byte {
 		}
 	}
 	file = imageFileBytesAppend(file, image.ImageData)
-	for _, value := range [...]uint32{image.ImageDataStart, image.ImageStackSize, image.ImageScratchSize} {
+	for _, value := range [...]uint32{image.ImageDataStart, image.ImageStackSizeBytes, image.ImageScratchSizeBytes} {
 		file = binary.LittleEndian.AppendUint32(file, value)
 	}
 	file = imageFileBytesAppend(file, image.ImageText)
@@ -76,14 +76,14 @@ func imageFileEncodeAppend(image *Image) []byte {
 	for _, line := range image.ImageLines {
 		file = binary.LittleEndian.AppendUint32(file, line.LinePc)
 		file = binary.LittleEndian.AppendUint32(file, line.LineFile)
-		file = binary.LittleEndian.AppendUint32(file, line.LineNumber)
+		file = binary.LittleEndian.AppendUint32(file, line.LineSourceIndex)
 	}
 	file = imageFileStringsAppend(file, image.ImageFileNames)
 	file = imageFileStringsAppend(file, image.ImageFuncNames)
 	file = binary.LittleEndian.AppendUint32(file, uint32(len(image.ImageLocals)))
 	for _, local := range image.ImageLocals {
 		file = binary.LittleEndian.AppendUint32(file, local.LocalOffset)
-		file = binary.LittleEndian.AppendUint32(file, local.LocalSize)
+		file = binary.LittleEndian.AppendUint32(file, local.LocalSizeBytes)
 		file = binary.LittleEndian.AppendUint32(file, local.LocalName)
 		file = binary.LittleEndian.AppendUint32(file, local.LocalTypeName)
 		file = binary.LittleEndian.AppendUint32(file, uint32(int32(local.LocalType)))
@@ -106,7 +106,7 @@ func imageFileSlotsAppend(file []byte, slots []Slot) []byte {
 	file = binary.LittleEndian.AppendUint32(file, uint32(len(slots)))
 	for _, slot := range slots {
 		file = binary.LittleEndian.AppendUint32(file, slot.SlotOffset)
-		file = binary.LittleEndian.AppendUint32(file, slot.SlotSize)
+		file = binary.LittleEndian.AppendUint32(file, slot.SlotSizeBytes)
 	}
 	return file
 }

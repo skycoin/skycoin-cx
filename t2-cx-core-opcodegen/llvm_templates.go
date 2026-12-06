@@ -136,10 +136,10 @@ func llvmConversionTemplate(from, to valuetypes.Code) llvmTemplateText {
 		}
 		return "{r} = uitofp {T} {a} to {R}"
 	}
-	switch fromSize, toSize := from.Size(), to.Size(); {
-	case fromSize == toSize:
+	switch fromSizeBytes, toSizeBytes := from.Size(), to.Size(); {
+	case fromSizeBytes == toSizeBytes:
 		return "{r} = add {T} {a}, 0"
-	case fromSize > toSize:
+	case fromSizeBytes > toSizeBytes:
 		return "{r} = trunc {T} {a} to {R}"
 	case signed(from):
 		return "{r} = sext {T} {a} to {R}"

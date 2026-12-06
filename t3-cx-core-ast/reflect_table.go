@@ -192,8 +192,8 @@ func (rb *reflectTableBuilder) scalarType(typ valuetypes.Code) int32 {
 		typeNameIndex = rb.builder.BuilderTypeNames.NamePoolIntern(reflecttable.CXReflectionName(typ.TypeName()))
 	}
 	index := rb.builder.BuilderTypeAdd(reflecttable.Type{
-		TypeKind: kind, TypeSize: size, TypeAlignment: max(size, 1), TypeName: typeNameIndex,
-		TypeElement: -1, TypeLength: -1, TypeFunction: -1,
+		TypeKind: kind, TypeSizeBytes: size, TypeAlignment: max(size, 1), TypeName: typeNameIndex,
+		TypeElement: -1, TypeElementCount: -1, TypeFunction: -1,
 	})
 	rb.scalars[typ] = index
 	return index
@@ -207,13 +207,13 @@ func (rb *reflectTableBuilder) compositeType(kind int32, element int32, length i
 	elementRecord := rb.builder.BuilderTypes[element]
 	size, alignment := int32(valuetypes.PointerSizeBytes), int32(valuetypes.PointerSizeBytes)
 	if kind == reflecttable.KindArray {
-		size, alignment = length*elementRecord.TypeSize, elementRecord.TypeAlignment
+		size, alignment = length*elementRecord.TypeSizeBytes, elementRecord.TypeAlignment
 	} else {
 		length = -1
 	}
 	index := rb.builder.BuilderTypeAdd(reflecttable.Type{
-		TypeKind: kind, TypeSize: size, TypeAlignment: alignment, TypeName: -1,
-		TypeElement: element, TypeLength: length, TypeFunction: -1,
+		TypeKind: kind, TypeSizeBytes: size, TypeAlignment: alignment, TypeName: -1,
+		TypeElement: element, TypeElementCount: length, TypeFunction: -1,
 	})
 	rb.composites[key] = index
 	return index
@@ -227,9 +227,9 @@ func (rb *reflectTableBuilder) structType(strct *CXStruct) int32 {
 	}
 	prgrm := rb.program
 	index := rb.builder.BuilderTypeAdd(reflecttable.Type{
-		TypeKind: reflecttable.KindStruct, TypeSize: int32(strct.StructSizeGet(prgrm)), TypeAlignment: 1,
+		TypeKind: reflecttable.KindStruct, TypeSizeBytes: int32(strct.StructSizeGet(prgrm)), TypeAlignment: 1,
 		TypeName:    rb.builder.BuilderTypeNames.NamePoolIntern(reflecttable.CXReflectionName(prgrm.CXProgramNameText(strct.NameGid))),
-		TypeElement: -1, TypeLength: -1, TypeFunction: -1,
+		TypeElement: -1, TypeElementCount: -1, TypeFunction: -1,
 	})
 	rb.structs[strct] = index
 	fields := make([]reflecttable.Field, len(strct.Fields))

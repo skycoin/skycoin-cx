@@ -113,7 +113,7 @@ func (e *emitter) instrLibrary(pc uint32, in *ir.Instr) error {
 		e.line("%s = getelementptr inbounds i8, ptr %s, i64 %d", p, block, offset)
 		e.line("store %s %s, ptr %s, align 1", valueType(e.call.pendingCallSizes[offset]), e.call.pendingCallArgs[offset], p)
 	}
-	memorySize := uint64(e.dataEnd) + uint64(e.image.ImageScratchSize)
+	memorySize := uint64(e.dataEnd) + uint64(e.image.ImageScratchSizeBytes)
 	if ir.OpcodeTypeTableUses(in.InstrOpcode) {
 		// A reflect, serialize or meta function also takes the address of the type
 		// table and the type number of CxTypeOfValueGet (decision D150).

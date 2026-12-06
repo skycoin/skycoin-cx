@@ -9,8 +9,8 @@ import (
 func metaTestTable() ([]byte, int64, int64) {
 	var builder Builder
 	builder.BuilderMetaRoom = true
-	i32 := builder.BuilderTypeAdd(Type{TypeKind: KindScalar, TypeSize: 4, TypeAlignment: 4, TypeName: builder.BuilderTypeNames.NamePoolIntern("i32"), TypeElement: -1, TypeLength: -1, TypeFunction: -1})
-	i64 := builder.BuilderTypeAdd(Type{TypeKind: KindScalar, TypeSize: 8, TypeAlignment: 8, TypeName: builder.BuilderTypeNames.NamePoolIntern("i64"), TypeElement: -1, TypeLength: -1, TypeFunction: -1})
+	i32 := builder.BuilderTypeAdd(Type{TypeKind: KindScalar, TypeSizeBytes: 4, TypeAlignment: 4, TypeName: builder.BuilderTypeNames.NamePoolIntern("i32"), TypeElement: -1, TypeElementCount: -1, TypeFunction: -1})
+	i64 := builder.BuilderTypeAdd(Type{TypeKind: KindScalar, TypeSizeBytes: 8, TypeAlignment: 8, TypeName: builder.BuilderTypeNames.NamePoolIntern("i64"), TypeElement: -1, TypeElementCount: -1, TypeFunction: -1})
 	table := builder.BuilderEncode()
 	return table, TypeOfIndex(table, i32), TypeOfIndex(table, i64)
 }

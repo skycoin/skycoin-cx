@@ -96,30 +96,30 @@ func TableAppend(table []byte, source []byte, typeMap []int32, functionMap []int
 		typeAdd(table, values)
 	}
 	for i := int32(0); i < word(source, HeaderFieldCount); i++ {
-		number := word(table, HeaderFieldCount)
-		recordWrite(table, HeaderFieldsOffset, number, FieldWordCount, FieldName, nameMapped(table, source, HeaderMemberNamesOffset, HeaderMemberNameCount, record(source, HeaderFieldsOffset, i, FieldWordCount, FieldName)))
-		recordWrite(table, HeaderFieldsOffset, number, FieldWordCount, FieldType, mapped(record(source, HeaderFieldsOffset, i, FieldWordCount, FieldType), typeMap))
-		recordWrite(table, HeaderFieldsOffset, number, FieldWordCount, FieldOffset, record(source, HeaderFieldsOffset, i, FieldWordCount, FieldOffset))
-		wordWrite(table, HeaderFieldCount, number+1)
+		recordIndex := word(table, HeaderFieldCount)
+		recordWrite(table, HeaderFieldsOffset, recordIndex, FieldWordCount, FieldName, nameMapped(table, source, HeaderMemberNamesOffset, HeaderMemberNameCount, record(source, HeaderFieldsOffset, i, FieldWordCount, FieldName)))
+		recordWrite(table, HeaderFieldsOffset, recordIndex, FieldWordCount, FieldType, mapped(record(source, HeaderFieldsOffset, i, FieldWordCount, FieldType), typeMap))
+		recordWrite(table, HeaderFieldsOffset, recordIndex, FieldWordCount, FieldOffset, record(source, HeaderFieldsOffset, i, FieldWordCount, FieldOffset))
+		wordWrite(table, HeaderFieldCount, recordIndex+1)
 	}
 	for i := int32(0); i < word(source, HeaderMethodCount); i++ {
-		number := word(table, HeaderMethodCount)
-		recordWrite(table, HeaderMethodsOffset, number, MethodWordCount, MethodName, nameMapped(table, source, HeaderMemberNamesOffset, HeaderMemberNameCount, record(source, HeaderMethodsOffset, i, MethodWordCount, MethodName)))
-		recordWrite(table, HeaderMethodsOffset, number, MethodWordCount, MethodFunction, mapped(record(source, HeaderMethodsOffset, i, MethodWordCount, MethodFunction), functionMap))
-		wordWrite(table, HeaderMethodCount, number+1)
+		recordIndex := word(table, HeaderMethodCount)
+		recordWrite(table, HeaderMethodsOffset, recordIndex, MethodWordCount, MethodName, nameMapped(table, source, HeaderMemberNamesOffset, HeaderMemberNameCount, record(source, HeaderMethodsOffset, i, MethodWordCount, MethodName)))
+		recordWrite(table, HeaderMethodsOffset, recordIndex, MethodWordCount, MethodFunction, mapped(record(source, HeaderMethodsOffset, i, MethodWordCount, MethodFunction), functionMap))
+		wordWrite(table, HeaderMethodCount, recordIndex+1)
 	}
 	for i := int32(0); i < functions; i++ {
-		number := word(table, HeaderFunctionCount)
-		recordWrite(table, HeaderFunctionsOffset, number, FunctionWordCount, FunctionName, nameMapped(table, source, HeaderMemberNamesOffset, HeaderMemberNameCount, record(source, HeaderFunctionsOffset, i, FunctionWordCount, FunctionName)))
-		recordWrite(table, HeaderFunctionsOffset, number, FunctionWordCount, FunctionInputCount, record(source, HeaderFunctionsOffset, i, FunctionWordCount, FunctionInputCount))
-		recordWrite(table, HeaderFunctionsOffset, number, FunctionWordCount, FunctionOutputCount, record(source, HeaderFunctionsOffset, i, FunctionWordCount, FunctionOutputCount))
-		recordWrite(table, HeaderFunctionsOffset, number, FunctionWordCount, FunctionParameterFirst, record(source, HeaderFunctionsOffset, i, FunctionWordCount, FunctionParameterFirst)+parameterFirst)
-		wordWrite(table, HeaderFunctionCount, number+1)
+		recordIndex := word(table, HeaderFunctionCount)
+		recordWrite(table, HeaderFunctionsOffset, recordIndex, FunctionWordCount, FunctionName, nameMapped(table, source, HeaderMemberNamesOffset, HeaderMemberNameCount, record(source, HeaderFunctionsOffset, i, FunctionWordCount, FunctionName)))
+		recordWrite(table, HeaderFunctionsOffset, recordIndex, FunctionWordCount, FunctionInputCount, record(source, HeaderFunctionsOffset, i, FunctionWordCount, FunctionInputCount))
+		recordWrite(table, HeaderFunctionsOffset, recordIndex, FunctionWordCount, FunctionOutputCount, record(source, HeaderFunctionsOffset, i, FunctionWordCount, FunctionOutputCount))
+		recordWrite(table, HeaderFunctionsOffset, recordIndex, FunctionWordCount, FunctionParameterFirst, record(source, HeaderFunctionsOffset, i, FunctionWordCount, FunctionParameterFirst)+parameterFirst)
+		wordWrite(table, HeaderFunctionCount, recordIndex+1)
 	}
 	for i := int32(0); i < word(source, HeaderParameterCount); i++ {
-		number := word(table, HeaderParameterCount)
-		wordWrite(table, int64(word(table, HeaderParametersOffset))/4+int64(number), mapped(word(source, int64(word(source, HeaderParametersOffset))/4+int64(i)), typeMap))
-		wordWrite(table, HeaderParameterCount, number+1)
+		recordIndex := word(table, HeaderParameterCount)
+		wordWrite(table, int64(word(table, HeaderParametersOffset))/4+int64(recordIndex), mapped(word(source, int64(word(source, HeaderParametersOffset))/4+int64(i)), typeMap))
+		wordWrite(table, HeaderParameterCount, recordIndex+1)
 	}
 	return true
 }

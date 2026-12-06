@@ -234,8 +234,8 @@ func MachineNew(image *ir.Image, outputSize int) *Machine {
 	machine.MachineHeapFreeRatioMinimum = opcodetable.MinHeapFreeRatio
 	machine.MachineHeapFreeRatioMaximum = opcodetable.MaxHeapFreeRatio
 	machine.MachineStopRequested = &machine.machineStopRequestedNever
-	machine.machineHeapEnd = machine.machineDataEnd + image.ImageHeapSize
-	machine.MachineMemory = make([]byte, int(ir.ImageScratchStart(image))+int(image.ImageScratchSize)+ir.ImageCheckTailSize)
+	machine.machineHeapEnd = machine.machineDataEnd + image.ImageHeapSizeBytes
+	machine.MachineMemory = make([]byte, int(ir.ImageScratchStart(image))+int(image.ImageScratchSizeBytes)+ir.ImageCheckTailSizeBytes)
 	machine.MachineOutput = make([]byte, 0, max(outputSize, MachineOutputMin))
 	if ir.ImageCxirEnabled(image) || ir.ImageCompilerEnabled(image) {
 		machine.MachineImageStore = ir.ImageStoreNew(ir.ImageStoreRoomDefault)
@@ -269,8 +269,8 @@ func (machine *Machine) Run(entry uint32, framePointer uint32) (Stop, uint32) {
 	machine.MachineFunction = entry
 	machine.MachinePc = 0
 	machine.MachineFramePointer = framePointer
-	machine.MachineStackPointer = framePointer + image.ImageFuncs[entry].FuncFrameSize
-	if machine.MachineStackPointer > image.ImageStackSize || machine.MachineStackPointer < framePointer {
+	machine.MachineStackPointer = framePointer + image.ImageFuncs[entry].FuncFrameSizeBytes
+	if machine.MachineStackPointer > image.ImageStackSizeBytes || machine.MachineStackPointer < framePointer {
 		machine.MachineStackPointer = framePointer
 		return StopStackOverflow, 0
 	}

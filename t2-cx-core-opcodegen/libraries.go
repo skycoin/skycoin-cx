@@ -27,9 +27,9 @@ var libraryDispatches = []libraryDispatch{
 // librariesGenerated is everything opcodegen derives from
 // constants.LibraryFunctionDefinitionTable.
 type librariesGenerated struct {
-	parameters []opcodetable.OpcodeParameter
-	signatures [opcodetable.LibraryCount]map[int]opcodetable.LibraryFunctionSignature
-	size       int
+	parameters        []opcodetable.OpcodeParameter
+	signatures        [opcodetable.LibraryCount]map[int]opcodetable.LibraryFunctionSignature
+	functionCodeCount int
 }
 
 // librariesGenerate checks the library definition table against the
@@ -74,7 +74,7 @@ func librariesGenerate() (*librariesGenerated, error) {
 			gen.signatures[row.LibraryCode] = map[int]opcodetable.LibraryFunctionSignature{}
 		}
 		gen.signatures[row.LibraryCode][row.FunctionCode] = signature
-		gen.size = max(gen.size, row.FunctionCode+1)
+		gen.functionCodeCount = max(gen.functionCodeCount, row.FunctionCode+1)
 	}
 	for _, row := range opcodetable.LibraryFunctionLifecycleTable {
 		if row.VersionDeprecated != 0 {
@@ -127,7 +127,7 @@ func (gen *librariesGenerated) signaturesFile() []byte {
 	var b bytes.Buffer
 	b.WriteString(string(librariesHeader))
 	b.WriteString("package opcodetable\n\nimport (\n\t\"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes\" // thin: only Code constants; core types, keep\n)\n\n")
-	fmt.Fprintf(&b, "// LibraryFunctionTableSize is one past the highest live function number of any library.\nconst LibraryFunctionTableSize = %d\n\n", gen.size)
+	fmt.Fprintf(&b, "// LibraryFunctionTableSize is one past the highest live function number of any library.\nconst LibraryFunctionTableSize = %d\n\n", gen.functionCodeCount)
 	b.WriteString("// LibraryParameterTable holds the parameters of every library function signature. Read only.\nvar LibraryParameterTable = [...]OpcodeParameter{\n")
 	for _, parameter := range gen.parameters {
 		fmt.Fprintf(&b, "\t{%s, %s, 0},\n", parameterForms[parameter.OpcodeParameterForm], typeConstant(parameter.OpcodeParameterType))
@@ -140,12 +140,12 @@ func (gen *librariesGenerated) signaturesFile() []byte {
 			continue
 		}
 		fmt.Fprintf(&b, "\t%s: {\n", libraryConstants[library])
-		for number := 1; number < gen.size; number++ {
-			signature, found := signatures[number]
+		for functionCode := 1; functionCode < gen.functionCodeCount; functionCode++ {
+			signature, found := signatures[functionCode]
 			if !found {
 				continue
 			}
-			fmt.Fprintf(&b, "\t\t%d: {true, %d, %d, %d},\n", number, signature.LibraryFunctionSignatureParameterFirst, signature.LibraryFunctionSignatureInputCount, signature.LibraryFunctionSignatureOutputCount)
+			fmt.Fprintf(&b, "\t\t%d: {true, %d, %d, %d},\n", functionCode, signature.LibraryFunctionSignatureParameterFirst, signature.LibraryFunctionSignatureInputCount, signature.LibraryFunctionSignatureOutputCount)
 		}
 		b.WriteString("\t},\n")
 	}

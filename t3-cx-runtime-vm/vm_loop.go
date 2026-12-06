@@ -69,7 +69,7 @@ func (machine *Machine) loop() Stop {
 			}
 		case ir.OpcodeCallFrame:
 			n := in.InstrN
-			if machine.MachineDepth+1 >= ir.ImageCallDepthMax || sp+n > machine.MachineImage.ImageStackSize {
+			if machine.MachineDepth+1 >= ir.ImageCallDepthMax || sp+n > machine.MachineImage.ImageStackSizeBytes {
 				return machine.stopAt(StopStackOverflow, pc, fp, sp)
 			}
 			memoryZero(mem, sp, n)
@@ -94,7 +94,7 @@ func (machine *Machine) loop() Stop {
 			machine.MachineFunction = in.InstrM
 			callee := &machine.MachineImage.ImageFuncs[in.InstrM]
 			fp = sp
-			sp += callee.FuncFrameSize
+			sp += callee.FuncFrameSizeBytes
 			code = callee.FuncCode
 			pc = 0
 		case ir.OpcodeCallResult:

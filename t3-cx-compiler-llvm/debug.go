@@ -119,7 +119,7 @@ func (e *emitter) debugFunction(id uint32, fn *ir.Func) llvmAttachmentText {
 	file, line := uint32(0), uint32(0)
 	if fn.FuncLineCount > 0 {
 		first := e.image.ImageLines[fn.FuncLineFirst]
-		file, line = first.LineFile, first.LineNumber
+		file, line = first.LineFile, first.LineSourceIndex
 	}
 	fileId := d.file(e.image, file)
 	d.debugSubprogram = d.nodeAdd("distinct !DISubprogram(name: %s, scope: !%d, file: !%d, line: %d, type: !%d, scopeLine: %d, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !%d)",
@@ -134,7 +134,7 @@ func (e *emitter) debugPc(pc uint32) {
 		return
 	}
 	if line, found := ir.LineAt(e.image, e.function, pc); found {
-		e.debug.debugCurrent = e.debug.location(line.LineNumber)
+		e.debug.debugCurrent = e.debug.location(line.LineSourceIndex)
 	}
 }
 
@@ -155,7 +155,7 @@ func (e *emitter) debugLocals(fn *ir.Func) {
 		if localName == "" || i < 0 || e.frame[i].regionShadow {
 			continue
 		}
-		typeId := d.typeOf(local.LocalType, e.image.ImageLocalNames[local.LocalTypeName], local.LocalSize)
+		typeId := d.typeOf(local.LocalType, e.image.ImageLocalNames[local.LocalTypeName], local.LocalSizeBytes)
 		variable := d.nodeAdd("!DILocalVariable(name: %s, scope: !%d, file: !%d, type: !%d)", debugString(localName), d.debugSubprogram, d.file(e.image, file), typeId)
 		expression := debugMetadataNodeText("!DIExpression()")
 		if offset := local.LocalOffset - e.frame[i].regionStart; offset > 0 {

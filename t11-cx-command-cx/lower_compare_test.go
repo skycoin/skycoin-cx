@@ -475,7 +475,7 @@ func lowerCompareDiff(prgrm *ast.CXProgram, machine *vm.Machine) string {
 			return fmt.Sprintf("memory differs at %d in the %s, old %d, vm %d", i, segment, oldMemory[i], memory[i])
 		}
 	}
-	if machine.MachineImage.ImageHeapSize == 0 {
+	if machine.MachineImage.ImageHeapSizeBytes == 0 {
 		return ""
 	}
 	// The heap up to the heap pointer, garbage included, as both allocate at

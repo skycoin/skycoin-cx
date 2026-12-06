@@ -128,7 +128,7 @@ func llvmTestSkip(fact llvm.OpcodeFact, a, b uint64) bool {
 // operands are literals of ImageReadOnly, which the target folds.
 func llvmTestImage(readOnly bool) *ir.Image {
 	const stack = 64
-	image := &ir.Image{ImageStackSize: stack, ImageDataStart: stack, ImageEntryInit: ir.ImageFuncNone}
+	image := &ir.Image{ImageStackSizeBytes: stack, ImageDataStart: stack, ImageEntryInit: ir.ImageFuncNone}
 	data := make([]byte, 16)
 	result := uint32(stack)
 	offsets := map[valuetypes.Code][]uint32{}
@@ -410,7 +410,7 @@ func main() {
 		t.Fatalf("does not lower: %+v", failures)
 	}
 	small := image
-	small.ImageStackSize = 64
+	small.ImageStackSizeBytes = 64
 	for _, c := range []struct {
 		image *ir.Image
 		want  []string
@@ -431,7 +431,7 @@ func main() {
 		}
 		for _, want := range c.want {
 			if !regexp.MustCompile(want).Match(module) {
-				t.Errorf("stack %d: module has no %s", c.image.ImageStackSize, want)
+				t.Errorf("stack %d: module has no %s", c.image.ImageStackSizeBytes, want)
 			}
 		}
 	}

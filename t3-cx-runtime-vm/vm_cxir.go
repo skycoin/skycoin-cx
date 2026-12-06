@@ -32,7 +32,7 @@ type ImageRunner struct {
 // enables operations, with its machine and output buffer made.
 func ImageRunnerNew(store *ir.ImageStore, operations *opcodetable.OpcodeSet) *ImageRunner {
 	runner := &ImageRunner{ImageRunnerStore: store, ImageRunnerOperations: *operations}
-	runner.imageRunnerMemory = make([]byte, ImageRunMemoryMax+ir.ImageCheckTailSize)
+	runner.imageRunnerMemory = make([]byte, ImageRunMemoryMax+ir.ImageCheckTailSizeBytes)
 	runner.imageRunnerLabels = make([]uint64, store.ImageStoreRoom.ImageStoreRoomInstructions/64+1)
 	runner.imageRunnerMachine.MachineOutput = make([]byte, 0, MachineOutputMin)
 	runner.imageRunnerMachine.MachineHeapFreeRatioMinimum = opcodetable.MinHeapFreeRatio
@@ -48,7 +48,7 @@ func (runner *ImageRunner) imageRunnerStart(current *ir.Image, imageGid int64) b
 	if image == nil {
 		return false
 	}
-	size := uint64(ir.ImageScratchStart(image)) + uint64(image.ImageScratchSize)
+	size := uint64(ir.ImageScratchStart(image)) + uint64(image.ImageScratchSizeBytes)
 	if !ir.ImageOperationsWithin(image, &runner.ImageRunnerOperations) || ir.ImageCompilerEnabled(image) || ir.ImageCheckLabelWords(image) > len(runner.imageRunnerLabels) ||
 		ir.ImageCheck(image, runner.imageRunnerLabels) != ir.ImageCheckProblemNone || size > ImageRunMemoryMax {
 		runner.ImageRunnerStore.ImageStoreRunEnd(imageGid)
@@ -57,9 +57,9 @@ func (runner *ImageRunner) imageRunnerStart(current *ir.Image, imageGid int64) b
 	machine := &runner.imageRunnerMachine
 	machine.MachineImage = image
 	machine.machineDataEnd = ir.ImageDataEnd(image)
-	machine.machineHeapEnd = machine.machineDataEnd + image.ImageHeapSize
+	machine.machineHeapEnd = machine.machineDataEnd + image.ImageHeapSizeBytes
 	machine.MachineHeapSize = 0
-	machine.MachineMemory = runner.imageRunnerMemory[:size+ir.ImageCheckTailSize]
+	machine.MachineMemory = runner.imageRunnerMemory[:size+ir.ImageCheckTailSizeBytes]
 	clear(machine.MachineMemory)
 	machine.MachineImageStore = runner.ImageRunnerStore
 	machine.MachineImageRunner = nil
@@ -121,7 +121,7 @@ func (runner *ImageRunner) imageRunnerMainFramePointer() uint32 {
 	if image.ImageEntryInit == ir.ImageFuncNone {
 		return 0
 	}
-	return image.ImageFuncs[image.ImageEntryInit].FuncFrameSize
+	return image.ImageFuncs[image.ImageEntryInit].FuncFrameSizeBytes
 }
 
 // ImageRunnerRun runs the image of imageGid to its end for a caller that is

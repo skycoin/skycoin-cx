@@ -4,15 +4,15 @@ import "encoding/binary"
 
 // Type is a type record as the compiler builds it.
 type Type struct {
-	TypeKind      int32
-	TypeSize      int32
-	TypeAlignment int32
-	TypeName      int32
-	TypeElement   int32
-	TypeLength    int32
-	TypeFields    []Field
-	TypeMethods   []Method
-	TypeFunction  int32
+	TypeKind         int32
+	TypeSizeBytes    int32
+	TypeAlignment    int32
+	TypeName         int32
+	TypeElement      int32
+	TypeElementCount int32
+	TypeFields       []Field
+	TypeMethods      []Method
+	TypeFunction     int32
 }
 
 // Field is a field record, its name a member name number.
@@ -59,16 +59,16 @@ type NamePool struct {
 
 // NamePoolIntern returns the number of text, adding it when new.
 func (pool *NamePool) NamePoolIntern(text CXReflectionName) int32 {
-	if number, found := pool.NamePoolNumbers[text]; found {
-		return number
+	if nameIndex, found := pool.NamePoolNumbers[text]; found {
+		return nameIndex
 	}
 	if pool.NamePoolNumbers == nil {
 		pool.NamePoolNumbers = map[CXReflectionName]int32{}
 	}
-	number := int32(len(pool.NamePoolTexts))
+	nameIndex := int32(len(pool.NamePoolTexts))
 	pool.NamePoolTexts = append(pool.NamePoolTexts, text)
-	pool.NamePoolNumbers[text] = number
-	return number
+	pool.NamePoolNumbers[text] = nameIndex
+	return nameIndex
 }
 
 // BuilderTypeAdd appends record and returns its type number.
@@ -95,8 +95,8 @@ func (builder *Builder) BuilderEncode() []byte {
 	var parameters []int32
 	types := make([]int32, 0, len(builder.BuilderTypes)*TypeWordCount)
 	for _, record := range builder.BuilderTypes {
-		types = append(types, record.TypeKind, record.TypeSize, record.TypeAlignment, record.TypeName,
-			record.TypeElement, record.TypeLength, int32(len(fields)), int32(len(record.TypeFields)),
+		types = append(types, record.TypeKind, record.TypeSizeBytes, record.TypeAlignment, record.TypeName,
+			record.TypeElement, record.TypeElementCount, int32(len(fields)), int32(len(record.TypeFields)),
 			int32(len(methods)), int32(len(record.TypeMethods)), record.TypeFunction)
 		fields = append(fields, record.TypeFields...)
 		methods = append(methods, record.TypeMethods...)

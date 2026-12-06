@@ -71,12 +71,12 @@ func CallGraphBuild(image *Image) CallGraph {
 			starts = append(starts, entry)
 		}
 	}
-	for id := range image.ImageFuncs {
-		starts = append(starts, uint32(id))
+	for funcIndex := range image.ImageFuncs {
+		starts = append(starts, uint32(funcIndex))
 	}
-	for _, id := range starts {
-		if walk.index[id] == 0 {
-			walk.visit(id)
+	for _, funcIndex := range starts {
+		if walk.index[funcIndex] == 0 {
+			walk.visit(funcIndex)
 		}
 	}
 	graph.CallGraphBounded = true
@@ -102,49 +102,49 @@ func CallGraphBuild(image *Image) CallGraph {
 		// main runs past the frame of *init, as vm runs it.
 		mainFrame := uint32(0)
 		if init := image.ImageEntryInit; init != ImageFuncNone {
-			mainFrame = image.ImageFuncs[init].FuncFrameSize
+			mainFrame = image.ImageFuncs[init].FuncFrameSizeBytes
 		}
 		graph.CallGraphStack = max(graph.CallGraphStack, mainFrame+graph.CallGraphStackOf[main])
 	}
-	for id := chainStart; id != ImageFuncNone; id = graph.CallGraphNext[id] {
-		graph.CallGraphChain = append(graph.CallGraphChain, id)
+	for funcIndex := chainStart; funcIndex != ImageFuncNone; funcIndex = graph.CallGraphNext[funcIndex] {
+		graph.CallGraphChain = append(graph.CallGraphChain, funcIndex)
 	}
 	return graph
 }
 
-// visit walks the callees of id. A call of a function still being walked
-// closes a cycle. When id is the root of its component, the component is
+// visit walks the callees of funcIndex. A call of a function still being walked
+// closes a cycle. When funcIndex is the root of its component, the component is
 // complete with every callee outside it, so its depth and stack are known.
-func (walk *callGraphWalk) visit(id uint32) {
+func (walk *callGraphWalk) visit(funcIndex uint32) {
 	walk.nextIndex++
-	walk.index[id], walk.low[id] = walk.nextIndex, walk.nextIndex
-	walk.stack = append(walk.stack, id)
-	walk.onStack[id], walk.walking[id] = true, true
-	code := walk.image.ImageFuncs[id].FuncCode
+	walk.index[funcIndex], walk.low[funcIndex] = walk.nextIndex, walk.nextIndex
+	walk.stack = append(walk.stack, funcIndex)
+	walk.onStack[funcIndex], walk.walking[funcIndex] = true, true
+	code := walk.image.ImageFuncs[funcIndex].FuncCode
 	for pc := range code {
 		if code[pc].InstrOpcode != OpcodeCall {
 			continue
 		}
 		callee := code[pc].InstrM
-		if callee == id {
-			walk.graph.CallGraphCycle[id] = true
+		if callee == funcIndex {
+			walk.graph.CallGraphCycle[funcIndex] = true
 		}
 		if walk.walking[callee] {
-			walk.graph.CallGraphCycleCalls = append(walk.graph.CallGraphCycleCalls, CallSite{CallSiteCaller: id, CallSitePc: uint32(pc), CallSiteCallee: callee})
+			walk.graph.CallGraphCycleCalls = append(walk.graph.CallGraphCycleCalls, CallSite{CallSiteCaller: funcIndex, CallSitePc: uint32(pc), CallSiteCallee: callee})
 		}
 		if walk.index[callee] == 0 {
 			walk.visit(callee)
-			walk.low[id] = min(walk.low[id], walk.low[callee])
+			walk.low[funcIndex] = min(walk.low[funcIndex], walk.low[callee])
 		} else if walk.onStack[callee] {
-			walk.low[id] = min(walk.low[id], walk.index[callee])
+			walk.low[funcIndex] = min(walk.low[funcIndex], walk.index[callee])
 		}
 	}
-	walk.walking[id] = false
-	if walk.low[id] != walk.index[id] {
+	walk.walking[funcIndex] = false
+	if walk.low[funcIndex] != walk.index[funcIndex] {
 		return
 	}
 	first := len(walk.stack) - 1
-	for walk.stack[first] != id {
+	for walk.stack[first] != funcIndex {
 		first--
 	}
 	component := walk.stack[first:]
@@ -160,13 +160,13 @@ func (walk *callGraphWalk) visit(id uint32) {
 	}
 }
 
-// measure sets the depth and stack of id once its callees have theirs.
-func (walk *callGraphWalk) measure(id uint32) {
+// measure sets the depth and stack of funcIndex once its callees have theirs.
+func (walk *callGraphWalk) measure(funcIndex uint32) {
 	graph := walk.graph
-	fn := &walk.image.ImageFuncs[id]
-	graph.CallGraphNext[id] = ImageFuncNone
-	if graph.CallGraphCycle[id] {
-		graph.CallGraphReachesCycle[id] = true
+	fn := &walk.image.ImageFuncs[funcIndex]
+	graph.CallGraphNext[funcIndex] = ImageFuncNone
+	if graph.CallGraphCycle[funcIndex] {
+		graph.CallGraphReachesCycle[funcIndex] = true
 		return
 	}
 	depth, below := uint32(0), uint32(0)
@@ -178,15 +178,15 @@ func (walk *callGraphWalk) measure(id uint32) {
 		case OpcodeCall:
 			callee := in.InstrM
 			if graph.CallGraphReachesCycle[callee] {
-				graph.CallGraphReachesCycle[id] = true
+				graph.CallGraphReachesCycle[funcIndex] = true
 				return
 			}
 			below = max(below, graph.CallGraphStackOf[callee])
-			if graph.CallGraphNext[id] == ImageFuncNone || graph.CallGraphDepthOf[callee]+1 > depth {
-				depth, graph.CallGraphNext[id] = graph.CallGraphDepthOf[callee]+1, callee
+			if graph.CallGraphNext[funcIndex] == ImageFuncNone || graph.CallGraphDepthOf[callee]+1 > depth {
+				depth, graph.CallGraphNext[funcIndex] = graph.CallGraphDepthOf[callee]+1, callee
 			}
 		}
 	}
-	graph.CallGraphDepthOf[id] = depth
-	graph.CallGraphStackOf[id] = fn.FuncFrameSize + below
+	graph.CallGraphDepthOf[funcIndex] = depth
+	graph.CallGraphStackOf[funcIndex] = fn.FuncFrameSizeBytes + below
 }

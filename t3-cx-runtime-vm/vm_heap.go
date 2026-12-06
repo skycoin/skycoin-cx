@@ -22,11 +22,11 @@ type HeapCollector func(machine *Machine) valuetypes.Pointer
 // used. Bytes above the heap size are cleared when the heap grows into them.
 func (machine *Machine) heapReset() {
 	image := machine.MachineImage
-	if image.ImageHeapSize == 0 {
+	if image.ImageHeapSizeBytes == 0 {
 		return
 	}
 	clear(machine.MachineMemory[machine.machineDataEnd : uint64(machine.machineDataEnd)+uint64(machine.MachineHeapSize)])
-	heapCap := valuetypes.Pointer(image.ImageHeapSize)
+	heapCap := valuetypes.Pointer(image.ImageHeapSizeBytes)
 	machine.MachineHeapSize = max(min(valuetypes.Pointer(image.ImageHeapSizeInit), heapCap), opcodetable.NullHeapAddressOffset)
 	machine.MachineHeapPointer = opcodetable.NullHeapAddressOffset
 	machine.MachineHeapPressure = 0
@@ -37,7 +37,7 @@ func (machine *Machine) heapReset() {
 // heapPressureLimit is heapPressureLimit of the old loop: the free heap, but
 // no more than half of what is left below the heap cap.
 func (machine *Machine) heapPressureLimit() valuetypes.Pointer {
-	heapCap := valuetypes.Pointer(machine.MachineImage.ImageHeapSize)
+	heapCap := valuetypes.Pointer(machine.MachineImage.ImageHeapSizeBytes)
 	room := heapCap - min(machine.MachineHeapPointer, heapCap)
 	return min(machine.MachineHeapSize-machine.MachineHeapPointer, room/2)
 }
@@ -46,7 +46,7 @@ func (machine *Machine) heapPressureLimit() valuetypes.Pointer {
 // but those from keptFrom to keptTo, a payload written before its object
 // was allocated. Nothing is kept when both are 0.
 func (machine *Machine) heapResize(size valuetypes.Pointer, expand bool, keptFrom uint64, keptTo uint64) {
-	size = min(size, valuetypes.Pointer(machine.MachineImage.ImageHeapSize))
+	size = min(size, valuetypes.Pointer(machine.MachineImage.ImageHeapSizeBytes))
 	if size == machine.MachineHeapSize {
 		return
 	}
@@ -67,7 +67,7 @@ func (machine *Machine) heapAllocate(size valuetypes.Pointer, kept valuetypes.Po
 	address := machine.MachineHeapPointer
 	free := address + size
 	if free > machine.MachineHeapSize {
-		if free > valuetypes.Pointer(machine.MachineImage.ImageHeapSize) || free < address {
+		if free > valuetypes.Pointer(machine.MachineImage.ImageHeapSizeBytes) || free < address {
 			machine.MachineHeapRequest = uint64(size)
 			return 0, false
 		}
@@ -147,7 +147,7 @@ func (machine *Machine) sliceIndex(slot uint32, b uint32, c uint32, n uint32) St
 // cap is StopHeapExhausted.
 func (machine *Machine) sliceCapacityGrow(capacity valuetypes.Pointer, length valuetypes.Pointer, elementSize valuetypes.Pointer) (valuetypes.Pointer, bool) {
 	var limit valuetypes.Pointer
-	if heapCap := valuetypes.Pointer(machine.MachineImage.ImageHeapSize); heapCap > valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSizeBytes {
+	if heapCap := valuetypes.Pointer(machine.MachineImage.ImageHeapSizeBytes); heapCap > valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSizeBytes {
 		limit = heapCap - valuetypes.ObjectHeaderSizeBytes - opcodetable.SliceHeaderSizeBytes
 	}
 	if elementSize > 1 {

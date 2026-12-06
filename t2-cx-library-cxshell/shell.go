@@ -135,8 +135,8 @@ func Run(ctx context.Context, script ScriptText, options Options) int {
 }
 
 // runSleep moves the clock of the run on instead of waiting.
-func (cxRun *run) runSleep(ctx context.Context, duration time.Duration) error {
-	cxRun.runClock.Add(int64(duration / time.Second))
+func (cxRun *run) runSleep(ctx context.Context, sleepNanoseconds time.Duration) error {
+	cxRun.runClock.Add(int64(sleepNanoseconds / time.Second))
 	return ctx.Err()
 }
 

@@ -88,7 +88,7 @@ func TestFunctionalRunCxirCurrentMatchesBuiltImage(t *testing.T) {
 	want := fmt.Sprintf("functions %d main %d init %d add %d\n", len(built.ImageFuncs), int32(built.ImageEntryMain), int32(built.ImageEntryInit), add)
 	for pc, in := range built.ImageFuncs[add].FuncCode {
 		line, _ := ir.LineAt(&built, uint32(add), uint32(pc))
-		want += fmt.Sprintf("%d %d %d %d %d %d %d %d %d %d line %d status 0\n", pc, in.InstrOpcode, in.InstrMode, in.InstrA, in.InstrB, in.InstrC, in.InstrD, in.InstrN, in.InstrM, in.InstrAux, line.LineNumber)
+		want += fmt.Sprintf("%d %d %d %d %d %d %d %d %d %d line %d status 0\n", pc, in.InstrOpcode, in.InstrMode, in.InstrA, in.InstrB, in.InstrC, in.InstrD, in.InstrN, in.InstrM, in.InstrAux, line.LineSourceIndex)
 	}
 	want += "sum 5\n"
 

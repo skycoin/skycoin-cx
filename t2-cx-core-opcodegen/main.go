@@ -80,7 +80,7 @@ type generated struct {
 	operators  map[valuetypes.Code]map[int]int
 	nameRows   map[int]int
 	names      []opcodetable.NativeName
-	size       int
+	codeCount  int
 }
 
 func main() {
@@ -223,7 +223,7 @@ func generate() (*generated, error) {
 				return nil, err
 			}
 		}
-		gen.size = row.Code + 1
+		gen.codeCount = row.Code + 1
 	}
 	for index, row := range opcodetable.OpcodeLifecycleTable {
 		if row.VersionDeprecated != 0 {
@@ -233,8 +233,8 @@ func generate() (*generated, error) {
 			return nil, fmt.Errorf("live opcode %d %q has no definition row", row.Code, row.BuiltinName)
 		}
 		gen.nameRows[row.Code] = index + 1
-		if row.Code >= gen.size {
-			gen.size = row.Code + 1
+		if row.Code >= gen.codeCount {
+			gen.codeCount = row.Code + 1
 		}
 		if defined[row.Code] {
 			gen.names = append(gen.names, opcodetable.NativeName{NativeNameText: row.BuiltinName, NativeNameCode: row.Code})
@@ -356,7 +356,7 @@ func (gen *generated) signaturesFile() []byte {
 	var b bytes.Buffer
 	b.WriteString(string(header))
 	b.WriteString("package opcodetable\n\nimport (\n\t\"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes\" // thin: only Code constants; core types, keep\n)\n\n")
-	fmt.Fprintf(&b, "// OpcodeSignatureTableSize is one past the highest live opcode number.\nconst OpcodeSignatureTableSize = %d\n\n", gen.size)
+	fmt.Fprintf(&b, "// OpcodeSignatureTableSize is one past the highest live opcode number.\nconst OpcodeSignatureTableSize = %d\n\n", gen.codeCount)
 	b.WriteString("// OpcodeParameterTable holds the parameters of every opcode signature. Read only.\nvar OpcodeParameterTable = [...]OpcodeParameter{\n")
 	for _, parameter := range gen.parameters {
 		fmt.Fprintf(&b, "\t{%s, %s, %d},\n", parameterForms[parameter.OpcodeParameterForm], typeConstant(parameter.OpcodeParameterType), parameter.OpcodeParameterStruct)
@@ -366,12 +366,12 @@ func (gen *generated) signaturesFile() []byte {
 		fmt.Fprintf(&b, "\t{%q, %q, %q},\n", parameter.OpcodeParameterStructPackage, parameter.OpcodeParameterStructType, parameter.OpcodeParameterStructName)
 	}
 	b.WriteString("}\n\n// OpcodeSignatureTable is the signature of each opcode by number. Read only.\nvar OpcodeSignatureTable = [OpcodeSignatureTableSize]OpcodeSignature{\n")
-	for number := 0; number < gen.size; number++ {
-		signature, found := gen.signatures[number]
+	for code := 0; code < gen.codeCount; code++ {
+		signature, found := gen.signatures[code]
 		if !found {
 			continue
 		}
-		fmt.Fprintf(&b, "\t%d: {%s, %t, %d, %d, %d},\n", number, groupNames[signature.OpcodeSignatureGroup], signature.OpcodeSignatureHandled, signature.OpcodeSignatureParameterFirst, signature.OpcodeSignatureInputCount, signature.OpcodeSignatureOutputCount)
+		fmt.Fprintf(&b, "\t%d: {%s, %t, %d, %d, %d},\n", code, groupNames[signature.OpcodeSignatureGroup], signature.OpcodeSignatureHandled, signature.OpcodeSignatureParameterFirst, signature.OpcodeSignatureInputCount, signature.OpcodeSignatureOutputCount)
 	}
 	b.WriteString("}\n\n// OpcodeOperatorTable is the typed form of each untyped operator by operand\n// type, indexed by the operator number less StartOfOperators plus one. Read only.\n")
 	b.WriteString("var OpcodeOperatorTable = [valuetypes.COUNT][EndOfOperators - StartOfOperators]uint16{\n")
@@ -393,9 +393,9 @@ func (gen *generated) signaturesFile() []byte {
 	}
 	b.WriteString("}\n\n// OpcodeNameRowTable is one plus the row of OpcodeLifecycleTable that names\n// each live opcode number, 0 for none. Read only.\n")
 	b.WriteString("var OpcodeNameRowTable = [OpcodeSignatureTableSize]uint16{\n")
-	for number := 0; number < gen.size; number++ {
-		if row, found := gen.nameRows[number]; found {
-			fmt.Fprintf(&b, "\t%d: %d,\n", number, row)
+	for code := 0; code < gen.codeCount; code++ {
+		if row, found := gen.nameRows[code]; found {
+			fmt.Fprintf(&b, "\t%d: %d,\n", code, row)
 		}
 	}
 	b.WriteString("}\n\n// NativeNameTable is every name a program calls a built-in by, the opcodes of\n// OpcodeDefinitionTable and the live library functions, sorted by name. Read only.\n")

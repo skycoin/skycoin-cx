@@ -25,7 +25,7 @@ func printerVmStopLine(machine *vm.Machine) (ast.CXSourceFilePathText, int) {
 	if !found {
 		return "", 0
 	}
-	return ast.CXSourceFilePathText(image.ImageFileNames[line.LineFile]), int(line.LineNumber)
+	return ast.CXSourceFilePathText(image.ImageFileNames[line.LineFile]), int(line.LineSourceIndex)
 }
 
 // VmTestFailurePrint prints a failed test as assert in t4-cx-runtime-opcodes
@@ -63,12 +63,12 @@ func VmErrorPrint(prgrm *ast.CXProgram, machine *vm.Machine, stop vm.Stop) {
 	code := int(vm.StopExitCodes[stop])
 	stopDescription := vm.StopDescriptions[stop]
 	if stop == vm.StopHeapExhausted {
-		stopDescription = vm.StopDescriptionText(ast.RuntimeOutOfMemory{RuntimeOutOfMemoryRequest: machine.MachineHeapRequest, RuntimeOutOfMemoryTaken: machine.MachineHeapPointer, RuntimeOutOfMemoryCap: valuetypes.Pointer(image.ImageHeapSize)}.Error())
+		stopDescription = vm.StopDescriptionText(ast.RuntimeOutOfMemory{RuntimeOutOfMemoryRequest: machine.MachineHeapRequest, RuntimeOutOfMemoryTaken: machine.MachineHeapPointer, RuntimeOutOfMemoryCap: valuetypes.Pointer(image.ImageHeapSizeBytes)}.Error())
 	}
 	printerTextWrite(prgrm.ProgramStdoutWriterOf(), fmt.Sprintf("%s, %s, %v", ErrorHeader(fileName, lineNumber), ast.ErrorString(code), stopDescription))
 
 	end := ir.ImageDataEnd(image)
-	if image.ImageHeapSize != 0 {
+	if image.ImageHeapSizeBytes != 0 {
 		// The stack print reads slices and strs on the heap.
 		end += uint32(machine.MachineHeapSize)
 		prgrm.Heap.Pointer, prgrm.Heap.Size = machine.MachineHeapPointer, machine.MachineHeapSize

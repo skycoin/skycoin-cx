@@ -308,7 +308,7 @@ func Emit(image *ir.Image, options Options) ([]byte, Stats, error) {
 func (e *emitter) header() {
 	image := e.image
 	e.out.WriteString("; CX program image as LLVM IR, written by cx build --target=llvm\n")
-	size := e.dataEnd + image.ImageScratchSize
+	size := e.dataEnd + image.ImageScratchSizeBytes
 	fmt.Fprintf(&e.out, "@cx_mem = internal global [%d x i8] zeroinitializer, align 16\n", size)
 	e.globalsDefine()
 	for i, run := range e.dataRuns() {
@@ -382,7 +382,7 @@ func (e *emitter) framePointerEntry() uint32 {
 	if e.image.ImageEntryInit == ir.ImageFuncNone {
 		return 0
 	}
-	return e.image.ImageFuncs[e.image.ImageEntryInit].FuncFrameSize
+	return e.image.ImageFuncs[e.image.ImageEntryInit].FuncFrameSizeBytes
 }
 
 // framePointerPlan decides which functions check the native stack pointer
@@ -437,9 +437,9 @@ func (e *emitter) framePointerPlan() {
 		}
 	}
 	if graph.CallGraphBounded {
-		e.framePointerCheck = graph.CallGraphStack > image.ImageStackSize
+		e.framePointerCheck = graph.CallGraphStack > image.ImageStackSizeBytes
 	} else {
-		e.framePointerCheck = e.framePointerRecursiveStack() > uint64(image.ImageStackSize)
+		e.framePointerCheck = e.framePointerRecursiveStack() > uint64(image.ImageStackSizeBytes)
 	}
 	if !e.framePointerCheck {
 		return
@@ -501,13 +501,13 @@ func (e *emitter) framePointerRecursiveStack() uint64 {
 				below = max(below, fn.FuncCode[pc].InstrN)
 			}
 		}
-		frameMax = max(frameMax, fn.FuncFrameSize, below)
+		frameMax = max(frameMax, fn.FuncFrameSizeBytes, below)
 		switch {
 		case graph.CallGraphCycle[id] && e.layouts[id].funcLayoutFramePointer:
 			return ^uint64(0)
 		case graph.CallGraphCycle[id]:
 		case graph.CallGraphReachesCycle[id]:
-			stack += uint64(fn.FuncFrameSize) + uint64(below)
+			stack += uint64(fn.FuncFrameSizeBytes) + uint64(below)
 		default:
 			stackFree = max(stackFree, graph.CallGraphStackOf[id])
 		}
@@ -604,11 +604,11 @@ func (e *emitter) returnType(fn *ir.Func) llvmTypeText {
 	case 0:
 		return "void"
 	case 1:
-		return valueType(fn.FuncOutputs[0].SlotSize)
+		return valueType(fn.FuncOutputs[0].SlotSizeBytes)
 	}
 	parts := make([]llvmTypeText, len(fn.FuncOutputs))
 	for i, slot := range fn.FuncOutputs {
-		parts[i] = valueType(slot.SlotSize)
+		parts[i] = valueType(slot.SlotSizeBytes)
 	}
 	return llvmTypeText("{ " + llvmListJoin(parts) + " }")
 }
@@ -739,13 +739,13 @@ func (e *emitter) analyze(fn *ir.Func) error {
 	var addressed []uint32
 	locals := e.image.ImageLocals[fn.FuncLocalFirst : fn.FuncLocalFirst+fn.FuncLocalCount]
 	for _, local := range locals {
-		frame = append(frame, region{regionStart: local.LocalOffset, regionEnd: local.LocalOffset + local.LocalSize})
+		frame = append(frame, region{regionStart: local.LocalOffset, regionEnd: local.LocalOffset + local.LocalSizeBytes})
 	}
 	for _, slot := range fn.FuncInputs {
-		frame = append(frame, region{regionStart: slot.SlotOffset, regionEnd: slot.SlotOffset + slot.SlotSize})
+		frame = append(frame, region{regionStart: slot.SlotOffset, regionEnd: slot.SlotOffset + slot.SlotSizeBytes})
 	}
 	for _, slot := range fn.FuncOutputs {
-		frame = append(frame, region{regionStart: slot.SlotOffset, regionEnd: slot.SlotOffset + slot.SlotSize})
+		frame = append(frame, region{regionStart: slot.SlotOffset, regionEnd: slot.SlotOffset + slot.SlotSizeBytes})
 	}
 	for pc := range fn.FuncCode {
 		in := &fn.FuncCode[pc]
@@ -789,7 +789,7 @@ func (e *emitter) analyze(fn *ir.Func) error {
 		if i < 0 {
 			// The address of a byte no variable covers, so the whole frame
 			// stays in memory.
-			e.frame = []region{{regionStart: 0, regionEnd: fn.FuncFrameSize, regionShadow: true}}
+			e.frame = []region{{regionStart: 0, regionEnd: fn.FuncFrameSizeBytes, regionShadow: true}}
 			break
 		}
 		e.frame[i].regionShadow = true
@@ -897,7 +897,7 @@ func (e *emitter) vmAddress(in *ir.Instr, which int) llvmValueText {
 // ir.LineAt gives them.
 func (e *emitter) where(pc uint32) (ir.ImageNameText, uint32) {
 	if line, found := ir.LineAt(e.image, e.function, pc); found {
-		return e.image.ImageFileNames[line.LineFile], line.LineNumber
+		return e.image.ImageFileNames[line.LineFile], line.LineSourceIndex
 	}
 	return "", 0
 }
@@ -974,14 +974,14 @@ func (e *emitter) emitFunction(id uint32, fn *ir.Func) error {
 		params = append(params, "i32 %fp")
 	}
 	for i, slot := range fn.FuncInputs {
-		params = append(params, llvmOperandText(fmt.Sprintf("%s %%in%d", valueType(slot.SlotSize), i)))
+		params = append(params, llvmOperandText(fmt.Sprintf("%s %%in%d", valueType(slot.SlotSizeBytes), i)))
 	}
 	attachment := e.debugFunction(id, fn)
 	fmt.Fprintf(&e.body, "define internal %s %s(%s) nounwind%s {\nentry:\n", e.returnType(fn), e.funcName(id), llvmListJoin(params), attachment)
 	if layout.funcLayoutFramePointer {
 		e.line("%%fp64 = zext i32 %%fp to i64")
 		e.line("%%fpp = getelementptr inbounds i8, ptr @cx_mem, i64 %%fp64")
-		e.line("%%sp = add i32 %%fp, %d", fn.FuncFrameSize)
+		e.line("%%sp = add i32 %%fp, %d", fn.FuncFrameSizeBytes)
 	}
 	e.declarationAdd("llvm.memset", "declare void @llvm.memset.p0.i64(ptr, i8, i64, i1)")
 	e.declarationAdd("llvm.memcpy", "declare void @llvm.memcpy.p0.p0.i64(ptr, ptr, i64, i1)")
@@ -1001,11 +1001,11 @@ func (e *emitter) emitFunction(id uint32, fn *ir.Func) error {
 	}
 	e.debugLocals(fn)
 	for i, slot := range fn.FuncInputs {
-		p, err := e.ptrAt(slot.SlotOffset, true, slot.SlotSize)
+		p, err := e.ptrAt(slot.SlotOffset, true, slot.SlotSizeBytes)
 		if err != nil {
 			return err
 		}
-		e.line("store %s %%in%d, ptr %s, align 1", valueType(slot.SlotSize), i, p)
+		e.line("store %s %%in%d, ptr %s, align 1", valueType(slot.SlotSizeBytes), i, p)
 	}
 	if layout.funcLayoutStackGuard {
 		e.stackGuardEmit()
@@ -1162,7 +1162,7 @@ func (e *emitter) instrReturn() error {
 	rt := e.returnType(fn)
 	if len(fn.FuncOutputs) == 1 {
 		slot := fn.FuncOutputs[0]
-		p, err := e.ptrAt(slot.SlotOffset, true, slot.SlotSize)
+		p, err := e.ptrAt(slot.SlotOffset, true, slot.SlotSizeBytes)
 		if err != nil {
 			return err
 		}
@@ -1173,14 +1173,14 @@ func (e *emitter) instrReturn() error {
 	}
 	aggregate := llvmValueText("undef")
 	for i, slot := range fn.FuncOutputs {
-		p, err := e.ptrAt(slot.SlotOffset, true, slot.SlotSize)
+		p, err := e.ptrAt(slot.SlotOffset, true, slot.SlotSizeBytes)
 		if err != nil {
 			return err
 		}
 		v := e.localNew()
-		e.line("%s = load %s, ptr %s, align 1", v, valueType(slot.SlotSize), p)
+		e.line("%s = load %s, ptr %s, align 1", v, valueType(slot.SlotSizeBytes), p)
 		next := e.localNew()
-		e.line("%s = insertvalue %s %s, %s %s, %d", next, rt, aggregate, valueType(slot.SlotSize), v, i)
+		e.line("%s = insertvalue %s %s, %s %s, %d", next, rt, aggregate, valueType(slot.SlotSizeBytes), v, i)
 		aggregate = next
 	}
 	e.line("ret %s %s", rt, aggregate)
@@ -1196,9 +1196,9 @@ func (e *emitter) instrCallFrame(pc uint32, in *ir.Instr) error {
 		return nil
 	}
 	end := e.localNew()
-	e.line("%s = add i64 %%fp64, %d", end, uint64(e.currentFunction.FuncFrameSize)+uint64(in.InstrN))
+	e.line("%s = add i64 %%fp64, %d", end, uint64(e.currentFunction.FuncFrameSizeBytes)+uint64(in.InstrN))
 	s := e.localNew()
-	e.line("%s = icmp ugt i64 %s, %d", s, end, e.image.ImageStackSize)
+	e.line("%s = icmp ugt i64 %s, %d", s, end, e.image.ImageStackSizeBytes)
 	e.check(s, StopStackOverflow, pc)
 	return nil
 }
@@ -1208,8 +1208,8 @@ func (e *emitter) instrCall(in *ir.Instr) error {
 	if len(callee.FuncCode) == 0 {
 		return fmt.Errorf("call of %s, which has no code", e.image.ImageFuncNames[in.InstrM])
 	}
-	if callee.FuncFrameSize != e.call.pendingCallFrame {
-		return fmt.Errorf("call frame %d, callee frame %d", e.call.pendingCallFrame, callee.FuncFrameSize)
+	if callee.FuncFrameSizeBytes != e.call.pendingCallFrame {
+		return fmt.Errorf("call frame %d, callee frame %d", e.call.pendingCallFrame, callee.FuncFrameSizeBytes)
 	}
 	var args []llvmOperandText
 	if e.layouts[in.InstrM].funcLayoutFramePointer {
@@ -1217,16 +1217,16 @@ func (e *emitter) instrCall(in *ir.Instr) error {
 	}
 	used := 0
 	for _, slot := range callee.FuncInputs {
-		typ := valueType(slot.SlotSize)
+		typ := valueType(slot.SlotSizeBytes)
 		if v, found := e.call.pendingCallArgs[slot.SlotOffset]; found {
-			if e.call.pendingCallSizes[slot.SlotOffset] != slot.SlotSize {
-				return fmt.Errorf("argument size %d for a slot of %d", e.call.pendingCallSizes[slot.SlotOffset], slot.SlotSize)
+			if e.call.pendingCallSizes[slot.SlotOffset] != slot.SlotSizeBytes {
+				return fmt.Errorf("argument size %d for a slot of %d", e.call.pendingCallSizes[slot.SlotOffset], slot.SlotSizeBytes)
 			}
 			args = append(args, llvmOperand(typ, v))
 			used++
 			continue
 		}
-		args = append(args, llvmOperand(typ, zeroValue(slot.SlotSize)))
+		args = append(args, llvmOperand(typ, zeroValue(slot.SlotSizeBytes)))
 	}
 	if used != len(e.call.pendingCallArgs) {
 		return fmt.Errorf("argument outside the callee inputs")
@@ -1260,15 +1260,15 @@ func (e *emitter) instrCallResult(in *ir.Instr) error {
 		if slot.SlotOffset != in.InstrA {
 			continue
 		}
-		if slot.SlotSize != in.InstrN {
-			return fmt.Errorf("result size %d of a slot of %d", in.InstrN, slot.SlotSize)
+		if slot.SlotSizeBytes != in.InstrN {
+			return fmt.Errorf("result size %d of a slot of %d", in.InstrN, slot.SlotSizeBytes)
 		}
 		if len(callee.FuncOutputs) == 1 {
-			return e.store(in, 2, valueType(slot.SlotSize), slot.SlotSize, e.callResult)
+			return e.store(in, 2, valueType(slot.SlotSizeBytes), slot.SlotSizeBytes, e.callResult)
 		}
 		v := e.localNew()
 		e.line("%s = extractvalue %s %s, %d", v, e.returnType(callee), e.callResult, i)
-		return e.store(in, 2, valueType(slot.SlotSize), slot.SlotSize, v)
+		return e.store(in, 2, valueType(slot.SlotSizeBytes), slot.SlotSizeBytes, v)
 	}
 	return fmt.Errorf("result %d is not a callee output", in.InstrA)
 }
@@ -1429,7 +1429,7 @@ func (e *emitter) instrRuntime(pc uint32, in *ir.Instr) error {
 	where := e.str(llvmStringConstantText(fmt.Sprintf("%s: %d", file, number)))
 	e.declarationAdd("cx_rt_test_equal", "declare void @cx_rt_test_equal(ptr, i32, ptr, i32, ptr, i32, i32, i32, ptr) nounwind")
 	e.line("call void @cx_rt_test_equal(ptr %s, i32 %d, ptr %s, i32 %d, ptr @cx_mem, i32 %d, i32 %d, i32 %s, ptr %s)",
-		a, in.InstrN, b, in.InstrM, e.dataEnd+e.image.ImageScratchSize, pointerSize, e.pointerTo32(testDescriptionPointer), where)
+		a, in.InstrN, b, in.InstrM, e.dataEnd+e.image.ImageScratchSizeBytes, pointerSize, e.pointerTo32(testDescriptionPointer), where)
 	return nil
 }
 

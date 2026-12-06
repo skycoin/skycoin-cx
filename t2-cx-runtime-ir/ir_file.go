@@ -11,7 +11,7 @@ import (
 
 // ImageFileVersion is the layout version of an image file. Opcode numbers
 // change from one cx version to the next, so a file also stores OpcodeCount
-// and InstrSize, and ImageFileDecode refuses a file whose values differ.
+// and InstrSizeBytes, and ImageFileDecode refuses a file whose values differ.
 const ImageFileVersion = 3
 
 // ImageFileEncode returns image as bytes that ImageFileDecode reads back,
@@ -33,13 +33,13 @@ func ImageFileEncodedSize(image *Image) int {
 // least ImageFileEncodedSize bytes, and returns its size, -1 when file is
 // shorter. It allocates nothing, so sys/cxir encodes in the run (D153).
 func ImageFileEncodeInto(file []byte, image *Image) int {
-	size := ImageFileEncodedSize(image)
-	if len(file) < size {
+	fileSizeBytes := ImageFileEncodedSize(image)
+	if len(file) < fileSizeBytes {
 		return -1
 	}
 	writer := imageFileWriter{imageFileWriterBytes: file}
 	writer.imageWrite(image)
-	return size
+	return fileSizeBytes
 }
 
 // imageFileWriter writes the fields of an image file in order. Without
@@ -49,23 +49,23 @@ type imageFileWriter struct {
 	imageFileWriterAt    int
 }
 
-func (writer *imageFileWriter) uint16Write(number uint16) {
+func (writer *imageFileWriter) uint16Write(word uint16) {
 	if writer.imageFileWriterBytes != nil {
-		binary.LittleEndian.PutUint16(writer.imageFileWriterBytes[writer.imageFileWriterAt:], number)
+		binary.LittleEndian.PutUint16(writer.imageFileWriterBytes[writer.imageFileWriterAt:], word)
 	}
 	writer.imageFileWriterAt += 2
 }
 
-func (writer *imageFileWriter) uint32Write(number uint32) {
+func (writer *imageFileWriter) uint32Write(word uint32) {
 	if writer.imageFileWriterBytes != nil {
-		binary.LittleEndian.PutUint32(writer.imageFileWriterBytes[writer.imageFileWriterAt:], number)
+		binary.LittleEndian.PutUint32(writer.imageFileWriterBytes[writer.imageFileWriterAt:], word)
 	}
 	writer.imageFileWriterAt += 4
 }
 
-func (writer *imageFileWriter) uint64Write(number uint64) {
+func (writer *imageFileWriter) uint64Write(word uint64) {
 	if writer.imageFileWriterBytes != nil {
-		binary.LittleEndian.PutUint64(writer.imageFileWriterBytes[writer.imageFileWriterAt:], number)
+		binary.LittleEndian.PutUint64(writer.imageFileWriterBytes[writer.imageFileWriterAt:], word)
 	}
 	writer.imageFileWriterAt += 8
 }
@@ -80,12 +80,12 @@ func (writer *imageFileWriter) bytesWrite(bytes []byte) {
 
 func (writer *imageFileWriter) stringsWrite(strs []ImageNameText) {
 	writer.uint32Write(uint32(len(strs)))
-	for _, str := range strs {
-		writer.uint32Write(uint32(len(str)))
+	for _, imageNameText := range strs {
+		writer.uint32Write(uint32(len(imageNameText)))
 		if writer.imageFileWriterBytes != nil {
-			copy(writer.imageFileWriterBytes[writer.imageFileWriterAt:], str)
+			copy(writer.imageFileWriterBytes[writer.imageFileWriterAt:], imageNameText)
 		}
-		writer.imageFileWriterAt += len(str)
+		writer.imageFileWriterAt += len(imageNameText)
 	}
 }
 
@@ -93,7 +93,7 @@ func (writer *imageFileWriter) slotsWrite(slots []Slot) {
 	writer.uint32Write(uint32(len(slots)))
 	for _, slot := range slots {
 		writer.uint32Write(slot.SlotOffset)
-		writer.uint32Write(slot.SlotSize)
+		writer.uint32Write(slot.SlotSizeBytes)
 	}
 }
 
@@ -121,7 +121,7 @@ func (writer *imageFileWriter) imageWriteHead(image *Image) {
 	writer.imageFileWriterAt += len(imageFileMagicBytes)
 	writer.uint32Write(ImageFileVersion)
 	writer.uint32Write(uint32(OpcodeCount))
-	writer.uint32Write(InstrSize)
+	writer.uint32Write(InstrSizeBytes)
 	writer.uint32Write(uint32(len(image.ImageFuncs)))
 	for i := range image.ImageFuncs {
 		fn := &image.ImageFuncs[i]
@@ -134,16 +134,16 @@ func (writer *imageFileWriter) imageWriteHead(image *Image) {
 				writer.uint32Write(operand)
 			}
 		}
-		writer.uint32Write(fn.FuncFrameSize)
+		writer.uint32Write(fn.FuncFrameSizeBytes)
 		writer.slotsWrite(fn.FuncInputs)
 		writer.slotsWrite(fn.FuncOutputs)
-		for _, fieldNumber := range [...]uint32{fn.FuncLineFirst, fn.FuncLineCount, fn.FuncLocalFirst, fn.FuncLocalCount} {
-			writer.uint32Write(fieldNumber)
+		for _, headerWord := range [...]uint32{fn.FuncLineFirst, fn.FuncLineCount, fn.FuncLocalFirst, fn.FuncLocalCount} {
+			writer.uint32Write(headerWord)
 		}
 	}
 	writer.bytesWrite(image.ImageData)
-	for _, fieldNumber := range [...]uint32{image.ImageDataStart, image.ImageStackSize, image.ImageScratchSize} {
-		writer.uint32Write(fieldNumber)
+	for _, headerWord := range [...]uint32{image.ImageDataStart, image.ImageStackSizeBytes, image.ImageScratchSizeBytes} {
+		writer.uint32Write(headerWord)
 	}
 	writer.bytesWrite(image.ImageText)
 	writer.uint32Write(image.ImageEntryInit)
@@ -152,7 +152,7 @@ func (writer *imageFileWriter) imageWriteHead(image *Image) {
 	for _, line := range image.ImageLines {
 		writer.uint32Write(line.LinePc)
 		writer.uint32Write(line.LineFile)
-		writer.uint32Write(line.LineNumber)
+		writer.uint32Write(line.LineSourceIndex)
 	}
 }
 
@@ -161,7 +161,7 @@ func (writer *imageFileWriter) imageWriteLocals(image *Image) {
 	writer.uint32Write(uint32(len(image.ImageLocals)))
 	for _, local := range image.ImageLocals {
 		writer.uint32Write(local.LocalOffset)
-		writer.uint32Write(local.LocalSize)
+		writer.uint32Write(local.LocalSizeBytes)
 		writer.uint32Write(local.LocalName)
 		writer.uint32Write(local.LocalTypeName)
 		writer.uint32Write(uint32(int32(local.LocalType)))
@@ -212,13 +212,13 @@ type imageFileReader struct {
 	imageFileReaderShort bool
 }
 
-func (reader *imageFileReader) take(size uint64) []byte {
-	if reader.imageFileReaderShort || uint64(len(reader.imageFileReaderBytes)) < size {
+func (reader *imageFileReader) take(sizeBytes uint64) []byte {
+	if reader.imageFileReaderShort || uint64(len(reader.imageFileReaderBytes)) < sizeBytes {
 		reader.imageFileReaderShort = true
 		return nil
 	}
-	taken := reader.imageFileReaderBytes[:size:size]
-	reader.imageFileReaderBytes = reader.imageFileReaderBytes[size:]
+	taken := reader.imageFileReaderBytes[:sizeBytes:sizeBytes]
+	reader.imageFileReaderBytes = reader.imageFileReaderBytes[sizeBytes:]
 	return taken
 }
 
@@ -243,12 +243,12 @@ func (reader *imageFileReader) uint64Read() uint64 {
 	return 0
 }
 
-// countRead reads a count of records of recordSize bytes and returns 0,
+// countRead reads a count of records of recordSizeBytes bytes and returns 0,
 // marking the file short, when they cannot all be in the rest of the file.
 // That keeps a damaged count from allocating more than the file holds.
-func (reader *imageFileReader) countRead(recordSize uint64) uint32 {
+func (reader *imageFileReader) countRead(recordSizeBytes uint64) uint32 {
 	count := reader.uint32Read()
-	if uint64(count)*recordSize > uint64(len(reader.imageFileReaderBytes)) {
+	if uint64(count)*recordSizeBytes > uint64(len(reader.imageFileReaderBytes)) {
 		reader.imageFileReaderShort = true
 		return 0
 	}
@@ -262,7 +262,7 @@ func (reader *imageFileReader) bytesRead() []byte {
 func (reader *imageFileReader) slotsRead() []Slot {
 	slots := make([]Slot, reader.countRead(8))
 	for i := range slots {
-		slots[i] = Slot{SlotOffset: reader.uint32Read(), SlotSize: reader.uint32Read()}
+		slots[i] = Slot{SlotOffset: reader.uint32Read(), SlotSizeBytes: reader.uint32Read()}
 	}
 	return slots
 }
@@ -283,41 +283,41 @@ func ImageFileDecode(file []byte) (Image, ImageFileProblem) {
 		return image, ImageFileProblemMagic
 	}
 	reader := &imageFileReader{imageFileReaderBytes: file[len(imageFileMagicBytes):]}
-	version, opcodeCount, instrSize := reader.uint32Read(), reader.uint32Read(), reader.uint32Read()
+	version, opcodeCount, instrSizeBytes := reader.uint32Read(), reader.uint32Read(), reader.uint32Read()
 	if reader.imageFileReaderShort {
 		return image, ImageFileProblemTruncated
 	}
-	if version != ImageFileVersion || opcodeCount != uint32(OpcodeCount) || instrSize != InstrSize {
+	if version != ImageFileVersion || opcodeCount != uint32(OpcodeCount) || instrSizeBytes != InstrSizeBytes {
 		return image, ImageFileProblemVersion
 	}
 	image.ImageFuncs = make([]Func, reader.countRead(4))
 	for i := range image.ImageFuncs {
 		fn := &image.ImageFuncs[i]
-		fn.FuncCode = make([]Instr, reader.countRead(InstrSize))
+		fn.FuncCode = make([]Instr, reader.countRead(InstrSizeBytes))
 		for j := range fn.FuncCode {
 			in := &fn.FuncCode[j]
 			in.InstrOpcode, in.InstrMode = Opcode(reader.uint16Read()), InstrMode(reader.uint16Read())
 			in.InstrA, in.InstrB, in.InstrC, in.InstrD = reader.uint32Read(), reader.uint32Read(), reader.uint32Read(), reader.uint32Read()
 			in.InstrN, in.InstrM, in.InstrAux = reader.uint32Read(), reader.uint32Read(), reader.uint32Read()
 		}
-		fn.FuncFrameSize = reader.uint32Read()
+		fn.FuncFrameSizeBytes = reader.uint32Read()
 		fn.FuncInputs, fn.FuncOutputs = reader.slotsRead(), reader.slotsRead()
 		fn.FuncLineFirst, fn.FuncLineCount = reader.uint32Read(), reader.uint32Read()
 		fn.FuncLocalFirst, fn.FuncLocalCount = reader.uint32Read(), reader.uint32Read()
 	}
 	image.ImageData = reader.bytesRead()
-	image.ImageDataStart, image.ImageStackSize, image.ImageScratchSize = reader.uint32Read(), reader.uint32Read(), reader.uint32Read()
+	image.ImageDataStart, image.ImageStackSizeBytes, image.ImageScratchSizeBytes = reader.uint32Read(), reader.uint32Read(), reader.uint32Read()
 	image.ImageText = reader.bytesRead()
 	image.ImageEntryInit, image.ImageEntryMain = reader.uint32Read(), reader.uint32Read()
 	image.ImageLines = make([]Line, reader.countRead(12))
 	for i := range image.ImageLines {
-		image.ImageLines[i] = Line{LinePc: reader.uint32Read(), LineFile: reader.uint32Read(), LineNumber: reader.uint32Read()}
+		image.ImageLines[i] = Line{LinePc: reader.uint32Read(), LineFile: reader.uint32Read(), LineSourceIndex: reader.uint32Read()}
 	}
 	image.ImageFileNames, image.ImageFuncNames = reader.stringsRead(), reader.stringsRead()
 	image.ImageLocals = make([]Local, reader.countRead(20))
 	for i := range image.ImageLocals {
 		local := &image.ImageLocals[i]
-		local.LocalOffset, local.LocalSize = reader.uint32Read(), reader.uint32Read()
+		local.LocalOffset, local.LocalSizeBytes = reader.uint32Read(), reader.uint32Read()
 		local.LocalName, local.LocalTypeName = reader.uint32Read(), reader.uint32Read()
 		local.LocalType = valuetypes.Code(int32(reader.uint32Read()))
 	}

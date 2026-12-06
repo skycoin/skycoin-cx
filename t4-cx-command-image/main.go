@@ -70,7 +70,7 @@ func coreImageMachineRun(machine *vm.Machine, writer *output.Writer) int32 {
 		if code, ended := coreImageEntryRun(machine, writer, image.ImageEntryInit, 0); ended || code != valuetypes.CXSuccess {
 			return code
 		}
-		framePointer = image.ImageFuncs[image.ImageEntryInit].FuncFrameSize
+		framePointer = image.ImageFuncs[image.ImageEntryInit].FuncFrameSizeBytes
 	}
 	if code, ended := coreImageEntryRun(machine, writer, image.ImageEntryMain, framePointer); ended || code != valuetypes.CXSuccess {
 		return code
@@ -117,7 +117,7 @@ func coreImageStopLine(machine *vm.Machine) (coreImageOutputText, coreImageOutpu
 	if !found {
 		return "", "0"
 	}
-	return coreImageOutputText(image.ImageFileNames[line.LineFile]), coreImageOutputText(strconv.FormatUint(uint64(line.LineNumber), 10))
+	return coreImageOutputText(image.ImageFileNames[line.LineFile]), coreImageOutputText(strconv.FormatUint(uint64(line.LineSourceIndex), 10))
 }
 
 // coreImageTestFailurePrint prints a failed test as

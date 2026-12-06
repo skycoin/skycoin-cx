@@ -52,11 +52,11 @@ func ExecutorLower(prgrm *ast.CXProgram) (image ir.Image, failures []lower.Failu
 	case image.ImageEntryMain == ir.ImageFuncNone:
 		return image, failures, "no main function"
 	}
-	entries := uint64(image.ImageFuncs[image.ImageEntryMain].FuncFrameSize)
+	entries := uint64(image.ImageFuncs[image.ImageEntryMain].FuncFrameSizeBytes)
 	if image.ImageEntryInit != ir.ImageFuncNone {
-		entries += uint64(image.ImageFuncs[image.ImageEntryInit].FuncFrameSize)
+		entries += uint64(image.ImageFuncs[image.ImageEntryInit].FuncFrameSizeBytes)
 	}
-	if entries > uint64(image.ImageStackSize) {
+	if entries > uint64(image.ImageStackSizeBytes) {
 		return image, failures, "the frames of *init and main do not fit the stack"
 	}
 	return image, failures, ""
@@ -83,7 +83,7 @@ func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.Failure) Execut
 // cxArgs become os.Args before main, as on the old loop.
 func ExecutorVmRun(prgrm *ast.CXProgram, image *ir.Image, cxArgs []string) int32 {
 	machine := vm.MachineNew(image, ExecutorOutputSize)
-	if image.ImageHeapSize != 0 {
+	if image.ImageHeapSizeBytes != 0 {
 		// os.Args lives on the heap, so only an image with one reads it.
 		machine.MachineArgumentsAddress = lower.OsArgsAddress(prgrm)
 		for _, argument := range cxArgs {
@@ -108,9 +108,9 @@ func ExecutorVmRunMachine(prgrm *ast.CXProgram, machine *vm.Machine) int32 {
 	if machine.MachineProgramRun == nil {
 		machine.MachineProgramRun = vm.ProgramRunner(prgrm.ProgramOsprocRun)
 	}
-	if image.ImageHeapSize != 0 && machine.MachineHeapCollector == nil {
+	if image.ImageHeapSizeBytes != 0 && machine.MachineHeapCollector == nil {
 		heapStart := ir.ImageDataEnd(image)
-		ast.GarbageCollectorRootsPrepare(prgrm, valuetypes.Pointer(image.ImageHeapSize), valuetypes.Pointer(heapStart+image.ImageHeapSize))
+		ast.GarbageCollectorRootsPrepare(prgrm, valuetypes.Pointer(image.ImageHeapSizeBytes), valuetypes.Pointer(heapStart+image.ImageHeapSizeBytes))
 		machine.MachineHeapCollector = executorHeapCollector(prgrm)
 	}
 	writer := executorWriter(prgrm, image.ImageOutputMode)
@@ -119,7 +119,7 @@ func ExecutorVmRunMachine(prgrm *ast.CXProgram, machine *vm.Machine) int32 {
 		if code, ended := executorVmRunEntry(prgrm, machine, writer, image.ImageEntryInit, 0); ended || code != valuetypes.CXSuccess {
 			return code
 		}
-		framePointer = image.ImageFuncs[image.ImageEntryInit].FuncFrameSize
+		framePointer = image.ImageFuncs[image.ImageEntryInit].FuncFrameSizeBytes
 	}
 	if stop := machine.ArgumentsWrite(); stop != vm.StopReturn {
 		printer.VmErrorPrint(prgrm, machine, stop)
@@ -149,7 +149,7 @@ func executorHeapCollector(prgrm *ast.CXProgram) vm.HeapCollector {
 		machine = running
 		image := running.MachineImage
 		heapStart := ir.ImageDataEnd(image)
-		memory := running.MachineMemory[:heapStart+image.ImageHeapSize]
+		memory := running.MachineMemory[:heapStart+image.ImageHeapSizeBytes]
 		return ast.GarbageCollectorVmCollect(prgrm, memory, valuetypes.Pointer(heapStart), running.MachineHeapPointer, int(running.MachineDepth)+1, frameAt)
 	}
 }
@@ -335,7 +335,7 @@ func ExecutorImageBuild(prgrm *ast.CXProgram) (image ir.Image, problem ExecutorI
 	if outside != "" {
 		return image, "cannot run on vm: " + ExecutorImageRefusalText(outside), valuetypes.CXRuntimeNotImplemented
 	}
-	if image.ImageHeapSize != 0 {
+	if image.ImageHeapSizeBytes != 0 {
 		return image, ExecutorImageHeapRefusal, valuetypes.CXRuntimeNotImplemented
 	}
 	return image, "", valuetypes.CXSuccess

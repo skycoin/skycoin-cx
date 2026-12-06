@@ -217,12 +217,12 @@ func stringPoolInternFrozenReport(text []byte) {
 }
 
 // stringPoolFullReport asserts a pool that holds slots strings in an arena
-// of arenaLength bytes and has no room for one more.
+// of arenaSizeBytes bytes and has no room for one more.
 // STRHOT REPORTER: builds the assert text from the integers, #412.
 //
 //go:noinline
-func stringPoolFullReport(slots int, arenaLength int) {
-	assert.InvariantTrue(false, assert.ViolationText(fmt.Sprintf("StringPool full at %d strings and %d bytes", slots, arenaLength)))
+func stringPoolFullReport(slots int, arenaSizeBytes int) {
+	assert.InvariantTrue(false, assert.ViolationText(fmt.Sprintf("StringPool full at %d strings and %d bytes", slots, arenaSizeBytes)))
 }
 
 // StringPoolReset empties the pool and keeps its arrays, for a pool that

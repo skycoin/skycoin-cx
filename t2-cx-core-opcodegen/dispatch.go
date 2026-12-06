@@ -68,11 +68,11 @@ func (gen *generated) dispatchFiles() map[generatedFilePathText][]byte {
 	}
 	for _, group := range dispatchGroups[:3] {
 		b.WriteString("\tcase ")
-		for i, number := range gen.groupNumbers(group.group) {
+		for i, code := range gen.groupNumbers(group.group) {
 			if i > 0 {
 				b.WriteString(", ")
 			}
-			fmt.Fprint(&b, number)
+			fmt.Fprint(&b, code)
 		}
 		fmt.Fprintf(&b, ":\n\t\treturn %s(prgrm, code, inputs, outputs)\n", group.function)
 	}

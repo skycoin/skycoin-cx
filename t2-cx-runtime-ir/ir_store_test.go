@@ -17,10 +17,10 @@ func TestImageCheckLabelScratch(t *testing.T) {
 					{InstrOpcode: OpcodeCallResult, InstrA: 4, InstrC: 4, InstrN: 4, InstrMode: InstrModeFrameC},
 					{InstrOpcode: OpcodeJumpIf, InstrA: 0, InstrM: 5, InstrN: 5, InstrMode: InstrModeFrameA},
 					{InstrOpcode: OpcodeReturn},
-				}, FuncFrameSize: 8},
-				{FuncCode: []Instr{{InstrOpcode: OpcodeReturn}}, FuncFrameSize: 8},
+				}, FuncFrameSizeBytes: 8},
+				{FuncCode: []Instr{{InstrOpcode: OpcodeReturn}}, FuncFrameSizeBytes: 8},
 			},
-			ImageStackSize: 64, ImageDataStart: 64, ImageData: make([]byte, 16),
+			ImageStackSizeBytes: 64, ImageDataStart: 64, ImageData: make([]byte, 16),
 			ImageEntryMain: 0, ImageEntryInit: ImageFuncNone,
 		}
 	}

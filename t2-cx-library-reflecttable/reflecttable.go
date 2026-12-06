@@ -70,15 +70,15 @@ const (
 )
 
 // The words of a type record. TypeElement is the element of an array, a
-// slice or a pointer, TypeLength the length of an array and TypeFunction the
+// slice or a pointer, TypeElementCount the length of an array and TypeFunction the
 // function record of a function type, each -1 when there is none.
 const (
 	TypeKind = iota
-	TypeSize
+	TypeSizeBytes
 	TypeAlignment
 	TypeName
 	TypeElement
-	TypeLength
+	TypeElementCount
 	TypeFieldFirst
 	TypeFieldCount
 	TypeMethodFirst
@@ -130,10 +130,10 @@ func word(table []byte, index int64) int32 {
 	return int32(binary.LittleEndian.Uint32(table[offset:]))
 }
 
-// record returns word field of record number of the section whose header
-// word is section, records of size words each.
-func record(table []byte, section int, number int32, size int, field int) int32 {
-	return word(table, int64(word(table, int64(section)))/4+int64(number)*int64(size)+int64(field))
+// record returns word field of record recordIndex of the section whose header
+// word is section, records of recordWordCount words each.
+func record(table []byte, section int, recordIndex int32, recordWordCount int, field int) int32 {
+	return word(table, int64(word(table, int64(section)))/4+int64(recordIndex)*int64(recordWordCount)+int64(field))
 }
 
 // TypeHandle returns the handle of type number index of kind, bits 0 to 31
@@ -213,7 +213,7 @@ func TypeNameGet(table []byte, typeGid int64) int64 {
 
 // TypeSizeInBytesGet returns the size of a value of type, -1 for no type.
 func TypeSizeInBytesGet(table []byte, typeGid int64) int32 {
-	return typeWordOrMinus(table, typeGid, KindInvalid, TypeSize)
+	return typeWordOrMinus(table, typeGid, KindInvalid, TypeSizeBytes)
 }
 
 // TypeAlignmentInBytesGet returns the natural alignment of type, -1 for no
@@ -292,38 +292,38 @@ func StructFieldOrdinalByNameGet(table []byte, structType int64, nameGid int64) 
 }
 
 // structFieldSpan returns the offset and size of field ordinal, false when
-// it does not fit in a value of valueSize bytes.
-func structFieldSpan(table []byte, structType int64, ordinal int32, valueSize int) (int, int, bool) {
+// it does not fit in a value of valueSizeBytes bytes.
+func structFieldSpan(table []byte, structType int64, ordinal int32, valueSizeBytes int) (int, int, bool) {
 	offset, found := structField(table, structType, ordinal, FieldOffset)
 	if !found {
 		return 0, 0, false
 	}
-	size := TypeSizeInBytesGet(table, StructFieldTypeGet(table, structType, ordinal))
-	if offset < 0 || size < 0 || int64(offset)+int64(size) > int64(valueSize) {
+	fieldSizeBytes := TypeSizeInBytesGet(table, StructFieldTypeGet(table, structType, ordinal))
+	if offset < 0 || fieldSizeBytes < 0 || int64(offset)+int64(fieldSizeBytes) > int64(valueSizeBytes) {
 		return 0, 0, false
 	}
-	return int(offset), int(size), true
+	return int(offset), int(fieldSizeBytes), true
 }
 
 // StructFieldValueRead copies field ordinal of the struct in valueMemory into buffer
 // and returns its size, -1 when there is no such field or buffer is short.
 func StructFieldValueRead(table []byte, valueMemory []byte, structType int64, ordinal int32, buffer []byte) int32 {
-	offset, size, found := structFieldSpan(table, structType, ordinal, len(valueMemory))
-	if !found || size > len(buffer) {
+	offset, fieldSizeBytes, found := structFieldSpan(table, structType, ordinal, len(valueMemory))
+	if !found || fieldSizeBytes > len(buffer) {
 		return -1
 	}
-	return int32(copy(buffer, valueMemory[offset:offset+size]))
+	return int32(copy(buffer, valueMemory[offset:offset+fieldSizeBytes]))
 }
 
 // StructFieldValueWrite copies the first bytes of buffer into field ordinal
 // of the struct in valueMemory and returns the field size, -1 when there is no such
 // field or buffer is short.
 func StructFieldValueWrite(table []byte, valueMemory []byte, structType int64, ordinal int32, buffer []byte) int32 {
-	offset, size, found := structFieldSpan(table, structType, ordinal, len(valueMemory))
-	if !found || size > len(buffer) {
+	offset, fieldSizeBytes, found := structFieldSpan(table, structType, ordinal, len(valueMemory))
+	if !found || fieldSizeBytes > len(buffer) {
 		return -1
 	}
-	return int32(copy(valueMemory[offset:offset+size], buffer))
+	return int32(copy(valueMemory[offset:offset+fieldSizeBytes], buffer))
 }
 
 // StructMethodCountGet returns the method count of a struct type, -1 for
@@ -368,7 +368,7 @@ func StructMethodFunctionGet(table []byte, structType int64, ordinal int32) int6
 // ArrayLengthGet returns the length of an array type, -1 for any other
 // handle.
 func ArrayLengthGet(table []byte, arrayType int64) int32 {
-	return typeWordOrMinus(table, arrayType, KindArray, TypeLength)
+	return typeWordOrMinus(table, arrayType, KindArray, TypeElementCount)
 }
 
 func elementGet(table []byte, typeGid int64, kind int32) int64 {
@@ -495,9 +495,9 @@ func NameTextRead(table []byte, nameGid int64, buffer []byte) int32 {
 		return -1
 	}
 	offset := int64(word(table, HeaderNameBytesOffset)) + int64(record(table, entriesWord, int32(index), NameWordCount, 0))
-	length := int64(record(table, entriesWord, int32(index), NameWordCount, 1))
-	if offset < 0 || length < 0 || offset+length > int64(len(table)) {
+	nameSizeBytes := int64(record(table, entriesWord, int32(index), NameWordCount, 1))
+	if offset < 0 || nameSizeBytes < 0 || offset+nameSizeBytes > int64(len(table)) {
 		return -1
 	}
-	return int32(copy(buffer, table[offset:offset+length]))
+	return int32(copy(buffer, table[offset:offset+nameSizeBytes]))
 }

@@ -57,9 +57,9 @@ func wordWrite(table []byte, index int64, tableWord int32) {
 	}
 }
 
-// recordWrite sets word field of record number of section to tableWord.
-func recordWrite(table []byte, section int, number int32, size int, field int, tableWord int32) {
-	wordWrite(table, int64(word(table, int64(section)))/4+int64(number)*int64(size)+int64(field), tableWord)
+// recordWrite sets word field of record recordIndex of section to tableWord.
+func recordWrite(table []byte, section int, recordIndex int32, recordWordCount int, field int, tableWord int32) {
+	wordWrite(table, int64(word(table, int64(section)))/4+int64(recordIndex)*int64(recordWordCount)+int64(field), tableWord)
 }
 
 // sectionRoom reports whether the section whose count is at countWord has a
@@ -73,11 +73,11 @@ func sectionRoom(table []byte, countWord int, capacityWord int) bool {
 // entriesWord, nil when it lies outside table.
 func nameBytesOf(table []byte, entriesWord int, index int32) []byte {
 	offset := int64(word(table, HeaderNameBytesOffset)) + int64(record(table, entriesWord, index, NameWordCount, 0))
-	length := int64(record(table, entriesWord, index, NameWordCount, 1))
-	if offset < 0 || length < 0 || offset+length > int64(len(table)) {
+	nameSizeBytes := int64(record(table, entriesWord, index, NameWordCount, 1))
+	if offset < 0 || nameSizeBytes < 0 || offset+nameSizeBytes > int64(len(table)) {
 		return nil
 	}
-	return table[offset : offset+length]
+	return table[offset : offset+nameSizeBytes]
 }
 
 // memberNameIndex returns the member name number of nameGid, false when it is
@@ -185,7 +185,7 @@ func StructDefinitionBegin(table []byte, structName int64) int64 {
 		return 0
 	}
 	index := typeAdd(table, [TypeWordCount]int32{
-		TypeKind: KindInvalid, TypeAlignment: 1, TypeName: nameIndex, TypeElement: -1, TypeLength: -1,
+		TypeKind: KindInvalid, TypeAlignment: 1, TypeName: nameIndex, TypeElement: -1, TypeElementCount: -1,
 		TypeFieldFirst: word(table, HeaderFieldCount), TypeMethodFirst: word(table, HeaderMethodCount), TypeFunction: -1,
 	})
 	if index < 0 {
@@ -197,11 +197,11 @@ func StructDefinitionBegin(table []byte, structName int64) int64 {
 
 // structMemberNamed reports whether the open struct has a member named by
 // member name number nameIndex in the section of its first and count words.
-func structMemberNamed(table []byte, index int32, nameIndex int32, first int, count int, section int, size int) bool {
+func structMemberNamed(table []byte, index int32, nameIndex int32, first int, count int, section int, recordWordCount int) bool {
 	start := record(table, HeaderTypesOffset, index, TypeWordCount, first)
 	total := record(table, HeaderTypesOffset, index, TypeWordCount, count)
 	for ordinal := int32(0); ordinal < total; ordinal++ {
-		if record(table, section, start+ordinal, size, 0) == nameIndex {
+		if record(table, section, start+ordinal, recordWordCount, 0) == nameIndex {
 			return true
 		}
 	}
@@ -237,14 +237,14 @@ func StructDefinitionFieldAppend(table []byte, structType int64, fieldName int64
 func StructDefinitionMethodAppend(table []byte, structType int64, methodName int64, function int64) int32 {
 	index, open := structOpenIndex(table, structType)
 	nameIndex, named := memberNameIndex(table, methodName)
-	functionNumber, found := functionIndex(table, function)
+	methodFunctionIndex, found := functionIndex(table, function)
 	if !open || !named || !found || structMemberNamed(table, index, nameIndex, TypeMethodFirst, TypeMethodCount, HeaderMethodsOffset, MethodWordCount) ||
 		!sectionRoom(table, HeaderMethodCount, HeaderMethodCapacity) {
 		return -1
 	}
 	count := word(table, HeaderMethodCount)
 	recordWrite(table, HeaderMethodsOffset, count, MethodWordCount, MethodName, nameIndex)
-	recordWrite(table, HeaderMethodsOffset, count, MethodWordCount, MethodFunction, functionNumber)
+	recordWrite(table, HeaderMethodsOffset, count, MethodWordCount, MethodFunction, methodFunctionIndex)
 	wordWrite(table, HeaderMethodCount, count+1)
 	ordinal := record(table, HeaderTypesOffset, index, TypeWordCount, TypeMethodCount)
 	recordWrite(table, HeaderTypesOffset, index, TypeWordCount, TypeMethodCount, ordinal+1)
@@ -262,21 +262,21 @@ func StructDefinitionFinish(table []byte, structType int64) int32 {
 	}
 	first := record(table, HeaderTypesOffset, index, TypeWordCount, TypeFieldFirst)
 	count := record(table, HeaderTypesOffset, index, TypeWordCount, TypeFieldCount)
-	size, alignment := int64(0), int32(1)
+	structSizeBytes, alignment := int64(0), int32(1)
 	for ordinal := int32(0); ordinal < count; ordinal++ {
 		fieldType := record(table, HeaderFieldsOffset, first+ordinal, FieldWordCount, FieldType)
-		size += int64(record(table, HeaderTypesOffset, fieldType, TypeWordCount, TypeSize))
+		structSizeBytes += int64(record(table, HeaderTypesOffset, fieldType, TypeWordCount, TypeSizeBytes))
 		alignment = max(alignment, record(table, HeaderTypesOffset, fieldType, TypeWordCount, TypeAlignment))
 	}
-	if size > math.MaxInt32 {
+	if structSizeBytes > math.MaxInt32 {
 		return -1
 	}
 	offset := int32(0)
 	for ordinal := int32(0); ordinal < count; ordinal++ {
 		recordWrite(table, HeaderFieldsOffset, first+ordinal, FieldWordCount, FieldOffset, offset)
-		offset += record(table, HeaderTypesOffset, record(table, HeaderFieldsOffset, first+ordinal, FieldWordCount, FieldType), TypeWordCount, TypeSize)
+		offset += record(table, HeaderTypesOffset, record(table, HeaderFieldsOffset, first+ordinal, FieldWordCount, FieldType), TypeWordCount, TypeSizeBytes)
 	}
-	recordWrite(table, HeaderTypesOffset, index, TypeWordCount, TypeSize, int32(size))
+	recordWrite(table, HeaderTypesOffset, index, TypeWordCount, TypeSizeBytes, int32(structSizeBytes))
 	recordWrite(table, HeaderTypesOffset, index, TypeWordCount, TypeAlignment, alignment)
 	recordWrite(table, HeaderTypesOffset, index, TypeWordCount, TypeKind, KindStruct)
 	wordWrite(table, HeaderStructOpen, -1)
@@ -287,19 +287,19 @@ func StructDefinitionFinish(table []byte, structType int64) int32 {
 // type of element, the record already in the table or a new one, 0 when
 // element is no type or the table is full. A pointer may point to the open
 // struct, so a struct can hold a pointer to itself.
-func compositeTypeCreate(table []byte, kind int32, element int64, length int32) int64 {
+func compositeTypeCreate(table []byte, kind int32, element int64, elementCount int32) int64 {
 	elementIndex, found := TypeIndex(table, element)
 	if !found && kind == KindPointer {
 		elementIndex, found = structOpenIndex(table, element)
 	}
-	if !found || length < -1 {
+	if !found || elementCount < -1 {
 		return 0
 	}
-	size, alignment := int64(valuetypes.PointerSizeBytes), int32(valuetypes.PointerSizeBytes)
+	typeSizeBytes, alignment := int64(valuetypes.PointerSizeBytes), int32(valuetypes.PointerSizeBytes)
 	if kind == KindArray {
-		size = int64(length) * int64(record(table, HeaderTypesOffset, elementIndex, TypeWordCount, TypeSize))
+		typeSizeBytes = int64(elementCount) * int64(record(table, HeaderTypesOffset, elementIndex, TypeWordCount, TypeSizeBytes))
 		alignment = record(table, HeaderTypesOffset, elementIndex, TypeWordCount, TypeAlignment)
-		if size > math.MaxInt32 {
+		if typeSizeBytes > math.MaxInt32 {
 			return 0
 		}
 	}
@@ -307,13 +307,13 @@ func compositeTypeCreate(table []byte, kind int32, element int64, length int32) 
 	for index := int32(0); index < count; index++ {
 		if record(table, HeaderTypesOffset, index, TypeWordCount, TypeKind) == kind &&
 			record(table, HeaderTypesOffset, index, TypeWordCount, TypeElement) == elementIndex &&
-			record(table, HeaderTypesOffset, index, TypeWordCount, TypeLength) == length {
+			record(table, HeaderTypesOffset, index, TypeWordCount, TypeElementCount) == elementCount {
 			return TypeGidCompose(index, kind)
 		}
 	}
 	index := typeAdd(table, [TypeWordCount]int32{
-		TypeKind: kind, TypeSize: int32(size), TypeAlignment: alignment, TypeName: -1, TypeElement: elementIndex,
-		TypeLength: length, TypeFieldFirst: 0, TypeMethodFirst: 0, TypeFunction: -1,
+		TypeKind: kind, TypeSizeBytes: int32(typeSizeBytes), TypeAlignment: alignment, TypeName: -1, TypeElement: elementIndex,
+		TypeElementCount: elementCount, TypeFieldFirst: 0, TypeMethodFirst: 0, TypeFunction: -1,
 	})
 	if index < 0 {
 		return 0
@@ -321,14 +321,14 @@ func compositeTypeCreate(table []byte, kind int32, element int64, length int32) 
 	return TypeGidCompose(index, kind)
 }
 
-// ArrayTypeCreate returns the type of an array of length elements, 0 when
-// element is no type, length is negative, the array is larger than an int32
+// ArrayTypeCreate returns the type of an array of elementCount elements, 0 when
+// element is no type, elementCount is negative, the array is larger than an int32
 // or the table is full.
-func ArrayTypeCreate(table []byte, element int64, length int32) int64 {
-	if length < 0 {
+func ArrayTypeCreate(table []byte, element int64, elementCount int32) int64 {
+	if elementCount < 0 {
 		return 0
 	}
-	return compositeTypeCreate(table, KindArray, element, length)
+	return compositeTypeCreate(table, KindArray, element, elementCount)
 }
 
 // SliceTypeCreate returns the type of a slice of element, 0 when element is

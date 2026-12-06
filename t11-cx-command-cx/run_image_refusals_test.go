@@ -23,10 +23,10 @@ func imageRefusalsValid() ir.Image {
 				{InstrOpcode: ir.OpcodeCallResult, InstrA: 4, InstrC: 4, InstrN: 4, InstrMode: ir.InstrModeFrameC},
 				{InstrOpcode: ir.OpcodeJumpIf, InstrA: 0, InstrM: 5, InstrN: 5, InstrMode: ir.InstrModeFrameA},
 				{InstrOpcode: ir.OpcodeReturn},
-			}, FuncFrameSize: 8},
-			{FuncCode: []ir.Instr{{InstrOpcode: ir.OpcodeReturn}}, FuncFrameSize: 8},
+			}, FuncFrameSizeBytes: 8},
+			{FuncCode: []ir.Instr{{InstrOpcode: ir.OpcodeReturn}}, FuncFrameSizeBytes: 8},
 		},
-		ImageStackSize: 64, ImageDataStart: 64, ImageData: make([]byte, 16),
+		ImageStackSizeBytes: 64, ImageDataStart: 64, ImageData: make([]byte, 16),
 		ImageEntryMain: 0, ImageEntryInit: ir.ImageFuncNone,
 	}
 }
@@ -77,7 +77,7 @@ func TestIntegrationImageCoreRefusals(t *testing.T) {
 		{"no main", func(image *ir.Image) { image.ImageEntryMain = 7 }, ir.ImageCheckProblemEntry},
 		{"main without code", func(image *ir.Image) { image.ImageFuncs[0].FuncCode = nil }, ir.ImageCheckProblemEntry},
 		{"lines outside the table", func(image *ir.Image) { image.ImageFuncs[0].FuncLineCount = 1 }, ir.ImageCheckProblemTables},
-		{"a frame larger than the stack", func(image *ir.Image) { image.ImageFuncs[0].FuncFrameSize = 65 }, ir.ImageCheckProblemTables},
+		{"a frame larger than the stack", func(image *ir.Image) { image.ImageFuncs[0].FuncFrameSizeBytes = 65 }, ir.ImageCheckProblemTables},
 		{"a heap opcode without a heap", func(image *ir.Image) { image.ImageFuncs[0].FuncCode[4] = ir.Instr{InstrOpcode: ir.OpcodeHeapFirst} }, ir.ImageCheckProblemOpcode},
 		{"opcode 0", func(image *ir.Image) { image.ImageFuncs[0].FuncCode[4].InstrOpcode = ir.OpcodeInvalid }, ir.ImageCheckProblemOpcode},
 		{"an opcode past the last", func(image *ir.Image) { image.ImageFuncs[0].FuncCode[4].InstrOpcode = ir.OpcodeCount }, ir.ImageCheckProblemOpcode},

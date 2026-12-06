@@ -875,7 +875,7 @@ concatenation, equality and ordering, identity, declarations, the jumps,
   addresses are computed before a built-in runs and after a call returns, as
   in the old loop. Slice indexes and the heap are in the subset, see
   [Heap](#heap).
-* The scratch is `ImageScratchSize` bytes after the heap, or after the data
+* The scratch is `ImageScratchSizeBytes` bytes after the heap, or after the data
   segment for an image without a heap, used by one expression at a time.
   The old loop has no scratch, so it is not compared.
 * A stack operand must fit the frame of its function. The old loop lets a
@@ -942,13 +942,13 @@ as `execute.RunCompiled` does.
   enables `compiler`, so its machine never needs a runner.
   `cxir.CxProgramImageRelease` frees a slot of the store, whose next image
   Gid takes the next generation.
-* The memory of a machine ends with `ir.ImageCheckTailSize` zero bytes
+* The memory of a machine ends with `ir.ImageCheckTailSizeBytes` zero bytes
   after the scratch, which no instruction of a lowered program reaches.
 
 ### Heap
 
 A program that uses `append`, `len` of a slice, a slice index or an escaped
-local gets a heap, `ImageHeapSize` bytes after the data segment, the heap
+local gets a heap, `ImageHeapSizeBytes` bytes after the data segment, the heap
 cap. It sits where the old loop puts its heap, `Heap.StartsAt`, so every
 address and every byte the two loops write are the same. `TestIntegrationLowerCompare`
 compares the stack, the data segment and the heap up to the heap pointer,
@@ -956,7 +956,7 @@ once with the default heap and once with `-heap-initial 0`, where both loops
 collect after every expression that allocates.
 
 * `lower.Program` lowers the program once without a heap. When a function
-  used the heap it lowers it again with the scratch after `ImageHeapSize`
+  used the heap it lowers it again with the scratch after `ImageHeapSizeBytes`
   bytes, so a program without a heap keeps its small memory, as on a
   microcontroller.
 * `OpcodeAddressSliceIndexStatic` and `OpcodeAddressSliceIndex` read the

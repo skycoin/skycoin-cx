@@ -22,7 +22,7 @@ func buildCallGraphReport(image *ir.Image, quiet bool, refuse bool) (string, boo
 	for _, site := range graph.CallGraphCycleCalls {
 		where := string(image.ImageFuncNames[site.CallSiteCaller])
 		if line, found := ir.LineAt(image, site.CallSiteCaller, site.CallSitePc); found {
-			where = fmt.Sprintf("%s:%d", image.ImageFileNames[line.LineFile], line.LineNumber)
+			where = fmt.Sprintf("%s:%d", image.ImageFileNames[line.LineFile], line.LineSourceIndex)
 		}
 		message := fmt.Sprintf("cx build: %s: %s: recursive call of %s from %s, the call depth of this program is not known at build time\n",
 			severity, where, image.ImageFuncNames[site.CallSiteCallee], image.ImageFuncNames[site.CallSiteCaller])
@@ -40,6 +40,6 @@ func buildCallGraphReport(image *ir.Image, quiet bool, refuse bool) (string, boo
 		names[i] = string(image.ImageFuncNames[id])
 	}
 	fmt.Fprintf(&report, "cx build: call depth %d (%s), stack %d of %d bytes\n",
-		graph.CallGraphDepth, strings.Join(names, " -> "), graph.CallGraphStack, image.ImageStackSize)
+		graph.CallGraphDepth, strings.Join(names, " -> "), graph.CallGraphStack, image.ImageStackSizeBytes)
 	return report.String(), recursive
 }

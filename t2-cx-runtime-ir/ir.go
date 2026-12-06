@@ -28,11 +28,11 @@ type Instr struct {
 	InstrAux    uint32
 }
 
-// InstrSize is the size of an Instr in bytes.
-const InstrSize = 32
+// InstrSizeBytes is the size of an Instr in bytes.
+const InstrSizeBytes = 32
 
-// The build fails here when Instr is not InstrSize bytes (#418).
-var _ = [1]struct{}{}[unsafe.Sizeof(Instr{})-InstrSize]
+// The build fails here when Instr is not InstrSizeBytes bytes (#418).
+var _ = [1]struct{}{}[unsafe.Sizeof(Instr{})-InstrSizeBytes]
 
 // InstrMode holds one bit per operand. A set bit makes the operand relative
 // to the frame pointer, a clear bit makes it an absolute address.
@@ -47,30 +47,31 @@ const (
 
 // Slot is the byte layout of one function input or output in its frame.
 type Slot struct {
-	SlotOffset uint32
-	SlotSize   uint32
+	SlotOffset    uint32
+	SlotSizeBytes uint32
 }
 
 // Line maps the instructions from LinePc up to the next Line of the same
-// function to a source line. LineFile indexes ImageFileNames.
+// function to a source line. LineFile indexes ImageFileNames, and
+// LineSourceIndex is the line in that file, counted from 1.
 type Line struct {
-	LinePc     uint32
-	LineFile   uint32
-	LineNumber uint32
+	LinePc          uint32
+	LineFile        uint32
+	LineSourceIndex uint32
 }
 
 // Local is one variable of a function frame, an input, an output or a
-// declared variable, LocalSize bytes at LocalOffset from the frame pointer.
+// declared variable, LocalSizeBytes bytes at LocalOffset from the frame pointer.
 // LocalName and LocalTypeName index ImageLocalNames. LocalType is the
 // types.Code of a scalar variable and types.UNDEFINED for any other. A
 // compiler that keeps variables in registers takes their extent from here,
 // and a debugger their names and types.
 type Local struct {
-	LocalOffset   uint32
-	LocalSize     uint32
-	LocalName     uint32
-	LocalTypeName uint32
-	LocalType     valuetypes.Code
+	LocalOffset    uint32
+	LocalSizeBytes uint32
+	LocalName      uint32
+	LocalTypeName  uint32
+	LocalType      valuetypes.Code
 }
 
 // Span is the byte range [SpanStart, SpanEnd) of absolute addresses.
@@ -85,14 +86,14 @@ type Span struct {
 // and its variables ImageLocals[FuncLocalFirst : FuncLocalFirst+FuncLocalCount],
 // by offset.
 type Func struct {
-	FuncCode       []Instr
-	FuncFrameSize  uint32
-	FuncInputs     []Slot
-	FuncOutputs    []Slot
-	FuncLineFirst  uint32
-	FuncLineCount  uint32
-	FuncLocalFirst uint32
-	FuncLocalCount uint32
+	FuncCode           []Instr
+	FuncFrameSizeBytes uint32
+	FuncInputs         []Slot
+	FuncOutputs        []Slot
+	FuncLineFirst      uint32
+	FuncLineCount      uint32
+	FuncLocalFirst     uint32
+	FuncLocalCount     uint32
 }
 
 // ImageNameText is an entry of a name table of an image: a source file
@@ -102,8 +103,8 @@ type ImageNameText string
 
 // Image is a program ready to run. ImageFuncs is indexed like the compiler's
 // function list, so a function id is the same in both. Memory is the stack,
-// ImageStackSize bytes from 0, then ImageData at ImageDataStart, then
-// ImageHeapSize bytes of heap, then ImageScratchSize bytes of scratch that
+// ImageStackSizeBytes bytes from 0, then ImageData at ImageDataStart, then
+// ImageHeapSizeBytes bytes of heap, then ImageScratchSizeBytes bytes of scratch that
 // only the machine sees. The scratch
 // holds computed addresses and loaded values for one expression at a time.
 // ImageText holds the constant bytes OpcodePrintText writes. An entry is a
@@ -111,27 +112,27 @@ type ImageNameText string
 // ImageReadOnly lists the literals of the data segment, sorted and apart,
 // which no instruction writes.
 type Image struct {
-	ImageFuncs       []Func
-	ImageData        []byte
-	ImageDataStart   uint32
-	ImageStackSize   uint32
-	ImageScratchSize uint32
-	ImageText        []byte
-	ImageEntryInit   uint32
-	ImageEntryMain   uint32
-	ImageLines       []Line
-	ImageFileNames   []ImageNameText
-	ImageFuncNames   []ImageNameText
-	ImageLocals      []Local
-	ImageLocalNames  []ImageNameText
-	ImageReadOnly    []Span
+	ImageFuncs            []Func
+	ImageData             []byte
+	ImageDataStart        uint32
+	ImageStackSizeBytes   uint32
+	ImageScratchSizeBytes uint32
+	ImageText             []byte
+	ImageEntryInit        uint32
+	ImageEntryMain        uint32
+	ImageLines            []Line
+	ImageFileNames        []ImageNameText
+	ImageFuncNames        []ImageNameText
+	ImageLocals           []Local
+	ImageLocalNames       []ImageNameText
+	ImageReadOnly         []Span
 
-	// ImageHeapSize is the heap cap, the bytes after the data segment the heap
+	// ImageHeapSizeBytes is the heap cap, the bytes after the data segment the heap
 	// grows to, and 0 for an image that never allocates. ImageHeapSizeInit is
 	// opcodetable.HeapSizeInit when it was lowered, the first heap size and the
 	// floor a collection shrinks the heap to.
-	ImageHeapSize     uint32
-	ImageHeapSizeInit uint32
+	ImageHeapSizeBytes uint32
+	ImageHeapSizeInit  uint32
 
 	// ImageOperationsEnabled holds the library opcodes the run may call, as
 	// CXProgram.ProgramOperationsEnabled. The loader refuses an image that
@@ -152,7 +153,7 @@ func ImageDataEnd(image *Image) uint32 {
 
 // ImageScratchStart returns the first byte of the scratch, after the heap.
 func ImageScratchStart(image *Image) uint32 {
-	return ImageDataEnd(image) + image.ImageHeapSize
+	return ImageDataEnd(image) + image.ImageHeapSizeBytes
 }
 
 // PrintStrMode is how OpcodePrintStr writes a str.

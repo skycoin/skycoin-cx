@@ -194,7 +194,7 @@ func Program(prgrm *ast.CXProgram) (ir.Image, []Failure) {
 	if heapFunction >= 0 {
 		heapCap := pointerToUint32(min(ast.HeapCap(prgrm), opcodetable.EscapeOffsetFlag/2))
 		image, failures, _ = programLower(prgrm, heapCap)
-		image.ImageHeapSize = heapCap
+		image.ImageHeapSizeBytes = heapCap
 		image.ImageHeapSizeInit = pointerToUint32(min(prgrm.ProgramHeapInitialSizeOf(), opcodetable.EscapeOffsetFlag/2))
 	}
 	return image, failures
@@ -227,7 +227,7 @@ func programLower(prgrm *ast.CXProgram, heapSize uint32) (ir.Image, []Failure, i
 	}
 
 	image := &s.stateImage
-	image.ImageStackSize = s.stateStackSize
+	image.ImageStackSizeBytes = s.stateStackSize
 	image.ImageDataStart = s.stateDataStart
 	image.ImageData = append([]byte(nil), prgrm.Memory[s.stateDataStart:s.stateDataEnd]...)
 	if ast.ReflectTableUsed(prgrm) {
@@ -287,23 +287,23 @@ func opcodeNumber(builtinName opcodetable.CXBuiltinName) int {
 func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (Failure, bool) {
 	s.stateLocals = s.stateLocals[:0]
 	failure := Failure{FailureFunction: functionIndex}
-	lowered := ir.Func{FuncFrameSize: pointerToUint32(fn.Size)}
-	s.stateFrameSize = lowered.FuncFrameSize
+	lowered := ir.Func{FuncFrameSizeBytes: pointerToUint32(fn.Size)}
+	s.stateFrameSize = lowered.FuncFrameSizeBytes
 
 	var reason ReasonCode
-	if lowered.FuncInputs, reason = s.slots(fn.InputsGet(s.stateProgram), lowered.FuncFrameSize); reason != ReasonNone {
+	if lowered.FuncInputs, reason = s.slots(fn.InputsGet(s.stateProgram), lowered.FuncFrameSizeBytes); reason != ReasonNone {
 		failure.FailureReason = ReasonParameterLayout
 		return failure, true
 	}
-	if lowered.FuncOutputs, reason = s.slots(fn.OutputsGet(s.stateProgram), lowered.FuncFrameSize); reason != ReasonNone {
+	if lowered.FuncOutputs, reason = s.slots(fn.OutputsGet(s.stateProgram), lowered.FuncFrameSizeBytes); reason != ReasonNone {
 		failure.FailureReason = ReasonParameterLayout
 		return failure, true
 	}
 	for i, signatureIndex := range fn.InputsGet(s.stateProgram) {
-		s.localAdd(signatureIndex, lowered.FuncInputs[i].SlotOffset, lowered.FuncInputs[i].SlotSize)
+		s.localAdd(signatureIndex, lowered.FuncInputs[i].SlotOffset, lowered.FuncInputs[i].SlotSizeBytes)
 	}
 	for i, signatureIndex := range fn.OutputsGet(s.stateProgram) {
-		s.localAdd(signatureIndex, lowered.FuncOutputs[i].SlotOffset, lowered.FuncOutputs[i].SlotSize)
+		s.localAdd(signatureIndex, lowered.FuncOutputs[i].SlotOffset, lowered.FuncOutputs[i].SlotSizeBytes)
 	}
 
 	lineCount := fn.ExpressionCount
@@ -326,9 +326,9 @@ func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (Failure, boo
 			cxLine, err := s.stateProgram.CXLineGet(expr.Index)
 			assert.InvariantTrue(err == nil, "lower: CX_LINE index out of range")
 			lines = append(lines, ir.Line{
-				LinePc:     uint32(len(code)),
-				LineFile:   s.file(cxLine.FileName),
-				LineNumber: uint32(cxLine.LineNumber),
+				LinePc:          uint32(len(code)),
+				LineFile:        s.file(cxLine.FileName),
+				LineSourceIndex: uint32(cxLine.LineNumber),
 			})
 			continue
 		case ast.CXOperationTypeAtomicOperator:
@@ -772,7 +772,7 @@ func (s *state) callResults(code []ir.Instr, outputs []ast.CXTypeSignatureIndex,
 		if tail, destination, reason = s.placeOf(nil, outputs[i]); reason != ReasonNone {
 			return code, reason
 		}
-		in := ir.Instr{InstrOpcode: ir.OpcodeCallResult, InstrA: source.SlotOffset, InstrN: source.SlotSize}
+		in := ir.Instr{InstrOpcode: ir.OpcodeCallResult, InstrA: source.SlotOffset, InstrN: source.SlotSizeBytes}
 		if !destination.placeComputed {
 			lowered, reason := s.placeStatic(destination)
 			if reason != ReasonNone {
@@ -782,7 +782,7 @@ func (s *state) callResults(code []ir.Instr, outputs []ast.CXTypeSignatureIndex,
 			code = append(code, in)
 			continue
 		}
-		scratchOperand := operand{operandOffset: s.scratch(source.SlotSize), operandSize: source.SlotSize}
+		scratchOperand := operand{operandOffset: s.scratch(source.SlotSizeBytes), operandSize: source.SlotSizeBytes}
 		operandSet(&in, 2, scratchOperand)
 		code = append(code, in)
 		code = append(code, tail...)
@@ -792,7 +792,7 @@ func (s *state) callResults(code []ir.Instr, outputs []ast.CXTypeSignatureIndex,
 			InstrA:      scratchOperand.operandOffset,
 			InstrC:      destination.placeOffset,
 			InstrM:      destination.placeConstant,
-			InstrN:      source.SlotSize,
+			InstrN:      source.SlotSizeBytes,
 		})
 	}
 	return code, ReasonNone
@@ -821,7 +821,7 @@ func (s *state) slot(signatureIndex ast.CXTypeSignatureIndex, frameSize uint32) 
 	if len(code) > 0 || p.placeComputed || !p.placeFrame || uint64(p.placeOffset)+uint64(p.placeSize) > uint64(frameSize) {
 		return ir.Slot{}, ReasonOperandOutsideData
 	}
-	return ir.Slot{SlotOffset: p.placeOffset, SlotSize: p.placeSize}, ReasonNone
+	return ir.Slot{SlotOffset: p.placeOffset, SlotSizeBytes: p.placeSize}, ReasonNone
 }
 
 // read lowers an input operand. A computed place is loaded into scratch.
@@ -891,8 +891,8 @@ func writeEnd(code []ir.Instr, store pendingStore) []ir.Instr {
 func (s *state) scratch(size uint32) uint32 {
 	address := s.stateDataEnd + s.stateHeapSize + s.stateScratchUsed
 	s.stateScratchUsed += size
-	if s.stateScratchUsed > s.stateImage.ImageScratchSize {
-		s.stateImage.ImageScratchSize = s.stateScratchUsed
+	if s.stateScratchUsed > s.stateImage.ImageScratchSizeBytes {
+		s.stateImage.ImageScratchSizeBytes = s.stateScratchUsed
 	}
 	return address
 }
@@ -1334,7 +1334,7 @@ func (s *state) libraryCall(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator, c
 	inputSlots := make([]ir.Slot, len(calleeInputs))
 	for i, signatureIndex := range calleeInputs {
 		if libraryBufferInput(prgrm, signatureIndex) {
-			inputSlots[i].SlotSize = 2 * machinePointerSize
+			inputSlots[i].SlotSizeBytes = 2 * machinePointerSize
 			continue
 		}
 		slot, reason := s.slot(signatureIndex, blockLimit)
@@ -1353,7 +1353,7 @@ func (s *state) libraryCall(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator, c
 	for _, slots := range [][]ir.Slot{inputSlots, outputSlots} {
 		for i := range slots {
 			slots[i].SlotOffset = blockSize
-			blockSize += slots[i].SlotSize
+			blockSize += slots[i].SlotSizeBytes
 		}
 	}
 
@@ -1375,7 +1375,7 @@ func (s *state) libraryCall(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator, c
 		if code, inputOperand, reason = s.read(code, signatureIndex); reason != ReasonNone {
 			return code, reason
 		}
-		if inputOperand.operandSize != inputSlots[i].SlotSize {
+		if inputOperand.operandSize != inputSlots[i].SlotSizeBytes {
 			return code, ReasonOperandCount
 		}
 		in := ir.Instr{InstrOpcode: ir.OpcodeCallArg, InstrC: inputSlots[i].SlotOffset, InstrN: inputOperand.operandSize}

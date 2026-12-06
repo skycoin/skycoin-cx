@@ -42,10 +42,10 @@ func gidIndex(gid int64) uint32 {
 
 // The sizes of the structs sys/cxir declares, packed as CX packs a struct.
 const (
-	ImageInstructionSize = InstrSize
-	ImageSlotSize        = 8
-	ImageLocalSize       = 20
-	ImageLineSize        = 12
+	ImageInstructionSizeBytes = InstrSizeBytes
+	ImageSlotSizeBytes        = 8
+	ImageLocalSizeBytes       = 20
+	ImageLineSizeBytes        = 12
 )
 
 // ImageStoreStackSizeCreated is the stack of an image CxProgramImageCreate
@@ -137,8 +137,8 @@ type imageStoreNames struct {
 
 // imageStoreNameEntry is where the text of a name lies in the name bytes.
 type imageStoreNameEntry struct {
-	nameEntryOffset int32
-	nameEntryLength int32
+	nameEntryOffset    int32
+	nameEntrySizeBytes int32
 }
 
 // ImageStoreNew returns a store with the room of room.
@@ -176,8 +176,8 @@ func (store *ImageStore) ImageStoreCurrentSet(image *Image) {
 	store.imageStoreCurrent = image
 	intern := func(strs []ImageNameText) []int64 {
 		names := make([]int64, len(strs))
-		for i, str := range strs {
-			names[i] = store.nameIntern([]byte(str))
+		for i, imageNameText := range strs {
+			names[i] = store.nameIntern([]byte(imageNameText))
 		}
 		return names
 	}
@@ -274,7 +274,7 @@ func (store *ImageStore) nameIntern(text []byte) int64 {
 		return 0
 	}
 	for index, entry := range store.imageStoreNameEntries {
-		if bytes.Equal(store.imageStoreNameBytes[entry.nameEntryOffset:entry.nameEntryOffset+entry.nameEntryLength], text) {
+		if bytes.Equal(store.imageStoreNameBytes[entry.nameEntryOffset:entry.nameEntryOffset+entry.nameEntrySizeBytes], text) {
 			return nameGidCompose(index)
 		}
 	}
@@ -284,7 +284,7 @@ func (store *ImageStore) nameIntern(text []byte) int64 {
 	}
 	copy(store.imageStoreNameBytes[used:], text)
 	store.imageStoreNameUsed += len(text)
-	store.imageStoreNameEntries = append(store.imageStoreNameEntries, imageStoreNameEntry{nameEntryOffset: int32(used), nameEntryLength: int32(len(text))})
+	store.imageStoreNameEntries = append(store.imageStoreNameEntries, imageStoreNameEntry{nameEntryOffset: int32(used), nameEntrySizeBytes: int32(len(text))})
 	return nameGidCompose(len(store.imageStoreNameEntries) - 1)
 }
 
@@ -307,7 +307,7 @@ func (store *ImageStore) nameGidBytesGet(nameGid int64) ([]byte, bool) {
 		return nil, false
 	}
 	entry := store.imageStoreNameEntries[index]
-	return store.imageStoreNameBytes[entry.nameEntryOffset : entry.nameEntryOffset+entry.nameEntryLength], true
+	return store.imageStoreNameBytes[entry.nameEntryOffset : entry.nameEntryOffset+entry.nameEntrySizeBytes], true
 }
 
 // ImageStoreStringPoolTextAppend returns the name of text, equal for equal
@@ -344,7 +344,7 @@ func (store *ImageStore) ImageStoreImageCreate() int64 {
 		return 0
 	}
 	image := &slot.slotImage
-	image.ImageStackSize = ImageStoreStackSizeCreated
+	image.ImageStackSizeBytes = ImageStoreStackSizeCreated
 	image.ImageDataStart = ImageStoreStackSizeCreated
 	return store.slotCommit()
 }
@@ -446,7 +446,7 @@ func (store *ImageStore) ImageStoreEntryMainFunctionSet(imageGid int64, function
 // ImageStoreStackSizeInBytesGet returns the stack of image, -1 for no image.
 func (store *ImageStore) ImageStoreStackSizeInBytesGet(current *Image, imageGid int64) int32 {
 	if image := store.imageRead(current, imageGid); image != nil {
-		return int32(image.ImageStackSize)
+		return int32(image.ImageStackSizeBytes)
 	}
 	return -1
 }
@@ -500,13 +500,13 @@ func (store *ImageStore) ImageStoreFileEncode(current *Image, imageGid int64, bu
 	}
 	writer := imageFileWriter{}
 	store.imageEncode(&writer, image, names)
-	size := writer.imageFileWriterAt
-	if len(buffer) < size {
+	fileSizeBytes := writer.imageFileWriterAt
+	if len(buffer) < fileSizeBytes {
 		return -1
 	}
 	writer = imageFileWriter{imageFileWriterBytes: buffer}
 	store.imageEncode(&writer, image, names)
-	return int32(size)
+	return int32(fileSizeBytes)
 }
 
 // imageEncode writes image as ImageFileEncode does, its name tables from
@@ -552,7 +552,7 @@ func (store *ImageStore) slotDecode(slot *imageStoreSlot, file []byte) bool {
 	}
 	image := &slot.slotImage
 	reader := &imageFileReader{imageFileReaderBytes: file[len(imageFileMagicBytes):]}
-	if reader.uint32Read() != ImageFileVersion || reader.uint32Read() != uint32(OpcodeCount) || reader.uint32Read() != InstrSize {
+	if reader.uint32Read() != ImageFileVersion || reader.uint32Read() != uint32(OpcodeCount) || reader.uint32Read() != InstrSizeBytes {
 		return false
 	}
 	functions := int(reader.countRead(4))
@@ -562,7 +562,7 @@ func (store *ImageStore) slotDecode(slot *imageStoreSlot, file []byte) bool {
 	image.ImageFuncs = slot.slotFunctions[:functions]
 	for i := range image.ImageFuncs {
 		fn := &image.ImageFuncs[i]
-		count := int(reader.countRead(InstrSize))
+		count := int(reader.countRead(InstrSizeBytes))
 		if slot.slotInstructionCount+count > len(slot.slotInstructions) {
 			return false
 		}
@@ -574,7 +574,7 @@ func (store *ImageStore) slotDecode(slot *imageStoreSlot, file []byte) bool {
 			in.InstrA, in.InstrB, in.InstrC, in.InstrD = reader.uint32Read(), reader.uint32Read(), reader.uint32Read(), reader.uint32Read()
 			in.InstrN, in.InstrM, in.InstrAux = reader.uint32Read(), reader.uint32Read(), reader.uint32Read()
 		}
-		fn.FuncFrameSize = reader.uint32Read()
+		fn.FuncFrameSizeBytes = reader.uint32Read()
 		var fits bool
 		if fn.FuncInputs, fits = slot.slotsRead(reader); !fits {
 			return false
@@ -586,7 +586,7 @@ func (store *ImageStore) slotDecode(slot *imageStoreSlot, file []byte) bool {
 		fn.FuncLocalFirst, fn.FuncLocalCount = reader.uint32Read(), reader.uint32Read()
 	}
 	segment := reader.bytesRead()
-	image.ImageDataStart, image.ImageStackSize, image.ImageScratchSize = reader.uint32Read(), reader.uint32Read(), reader.uint32Read()
+	image.ImageDataStart, image.ImageStackSizeBytes, image.ImageScratchSizeBytes = reader.uint32Read(), reader.uint32Read(), reader.uint32Read()
 	text := reader.bytesRead()
 	if len(segment) > len(slot.slotSegment) || len(text) > len(slot.slotText) {
 		return false
@@ -600,7 +600,7 @@ func (store *ImageStore) slotDecode(slot *imageStoreSlot, file []byte) bool {
 	}
 	image.ImageLines = slot.slotLines[:lines]
 	for i := range image.ImageLines {
-		image.ImageLines[i] = Line{LinePc: reader.uint32Read(), LineFile: reader.uint32Read(), LineNumber: reader.uint32Read()}
+		image.ImageLines[i] = Line{LinePc: reader.uint32Read(), LineFile: reader.uint32Read(), LineSourceIndex: reader.uint32Read()}
 	}
 	var fits bool
 	if slot.slotNames.namesFile, fits = store.namesRead(reader, slot.slotNameRoom.namesFile); !fits {
@@ -616,7 +616,7 @@ func (store *ImageStore) slotDecode(slot *imageStoreSlot, file []byte) bool {
 	image.ImageLocals = slot.slotLocals[:locals]
 	for i := range image.ImageLocals {
 		local := &image.ImageLocals[i]
-		local.LocalOffset, local.LocalSize = reader.uint32Read(), reader.uint32Read()
+		local.LocalOffset, local.LocalSizeBytes = reader.uint32Read(), reader.uint32Read()
 		local.LocalName, local.LocalTypeName = reader.uint32Read(), reader.uint32Read()
 		local.LocalType = valuetypes.Code(int32(reader.uint32Read()))
 	}
@@ -654,7 +654,7 @@ func (slot *imageStoreSlot) slotsRead(reader *imageFileReader) ([]Slot, bool) {
 	slots := slot.slotSlots[slot.slotSlotCount : slot.slotSlotCount+count : slot.slotSlotCount+count]
 	slot.slotSlotCount += count
 	for i := range slots {
-		slots[i] = Slot{SlotOffset: reader.uint32Read(), SlotSize: reader.uint32Read()}
+		slots[i] = Slot{SlotOffset: reader.uint32Read(), SlotSizeBytes: reader.uint32Read()}
 	}
 	return slots, true
 }
@@ -698,7 +698,7 @@ func (store *ImageStore) ImageStoreFunctionNameGet(current *Image, imageGid int6
 // for none.
 func (store *ImageStore) ImageStoreFunctionFrameSizeInBytesGet(current *Image, imageGid int64, function int32) int32 {
 	if fn := functionRead(store.imageRead(current, imageGid), function); fn != nil {
-		return int32(fn.FuncFrameSize)
+		return int32(fn.FuncFrameSizeBytes)
 	}
 	return -1
 }
@@ -733,11 +733,11 @@ func (store *ImageStore) ImageStoreFunctionLocalCountGet(current *Image, imageGi
 // slotWrite writes slot as a CxFrameSlot into buffer and returns 0, -1 when
 // buffer is shorter.
 func slotWrite(buffer []byte, slot Slot) int32 {
-	if len(buffer) < ImageSlotSize {
+	if len(buffer) < ImageSlotSizeBytes {
 		return -1
 	}
 	binary.LittleEndian.PutUint32(buffer, slot.SlotOffset)
-	binary.LittleEndian.PutUint32(buffer[4:], slot.SlotSize)
+	binary.LittleEndian.PutUint32(buffer[4:], slot.SlotSizeBytes)
 	return 0
 }
 
@@ -766,7 +766,7 @@ func (store *ImageStore) ImageStoreFunctionOutputSlotRead(current *Image, imageG
 func (store *ImageStore) ImageStoreFunctionLocalRead(current *Image, imageGid int64, function int32, ordinal int32, buffer []byte) int32 {
 	image := store.imageRead(current, imageGid)
 	fn := functionRead(image, function)
-	if fn == nil || ordinal < 0 || uint32(ordinal) >= fn.FuncLocalCount || len(buffer) < ImageLocalSize {
+	if fn == nil || ordinal < 0 || uint32(ordinal) >= fn.FuncLocalCount || len(buffer) < ImageLocalSizeBytes {
 		return -1
 	}
 	index := uint64(fn.FuncLocalFirst) + uint64(ordinal)
@@ -775,7 +775,7 @@ func (store *ImageStore) ImageStoreFunctionLocalRead(current *Image, imageGid in
 	}
 	local := &image.ImageLocals[index]
 	binary.LittleEndian.PutUint32(buffer, local.LocalOffset)
-	binary.LittleEndian.PutUint32(buffer[4:], local.LocalSize)
+	binary.LittleEndian.PutUint32(buffer[4:], local.LocalSizeBytes)
 	binary.LittleEndian.PutUint32(buffer[8:], local.LocalName)
 	binary.LittleEndian.PutUint32(buffer[12:], local.LocalTypeName)
 	binary.LittleEndian.PutUint32(buffer[16:], uint32(int32(local.LocalType)))
@@ -794,12 +794,12 @@ func (store *ImageStore) ImageStoreLocalNameGet(current *Image, imageGid int64, 
 }
 
 // ImageStoreFunctionAppend adds a function named nameGid with a frame of
-// frameSize bytes and no code to a writable image and returns its id, -1
+// frameSizeBytes bytes and no code to a writable image and returns its id, -1
 // when the image is full or nameGid is no name.
-func (store *ImageStore) ImageStoreFunctionAppend(imageGid int64, nameGid int64, frameSize int32) int32 {
+func (store *ImageStore) ImageStoreFunctionAppend(imageGid int64, nameGid int64, frameSizeBytes int32) int32 {
 	slot := store.slotWritable(imageGid)
 	_, named := store.nameGidBytesGet(nameGid)
-	if slot == nil || !named || frameSize < 0 {
+	if slot == nil || !named || frameSizeBytes < 0 {
 		return -1
 	}
 	image := &slot.slotImage
@@ -808,7 +808,7 @@ func (store *ImageStore) ImageStoreFunctionAppend(imageGid int64, nameGid int64,
 		return -1
 	}
 	at := slot.slotInstructionCount
-	slot.slotFunctions[count] = Func{FuncCode: slot.slotInstructions[at:at:at], FuncFrameSize: uint32(frameSize)}
+	slot.slotFunctions[count] = Func{FuncCode: slot.slotInstructions[at:at:at], FuncFrameSizeBytes: uint32(frameSizeBytes)}
 	image.ImageFuncs = slot.slotFunctions[:count+1]
 	slot.slotNameRoom.namesFunction[count] = nameGid
 	slot.slotNames.namesFunction = slot.slotNameRoom.namesFunction[:count+1]
@@ -828,7 +828,7 @@ func (store *ImageStore) ImageStoreFunctionInstructionCountGet(current *Image, i
 // the CxInstruction in buffer and returns 0, -1 for none.
 func (store *ImageStore) ImageStoreFunctionInstructionRead(current *Image, imageGid int64, function int32, pc int32, buffer []byte) int32 {
 	fn := functionRead(store.imageRead(current, imageGid), function)
-	if fn == nil || pc < 0 || int(pc) >= len(fn.FuncCode) || len(buffer) < ImageInstructionSize {
+	if fn == nil || pc < 0 || int(pc) >= len(fn.FuncCode) || len(buffer) < ImageInstructionSizeBytes {
 		return -1
 	}
 	in := &fn.FuncCode[pc]
@@ -843,7 +843,7 @@ func (store *ImageStore) ImageStoreFunctionInstructionRead(current *Image, image
 // instructionOf reads the CxInstruction in buffer, false when buffer is
 // short or the opcode is invalid.
 func instructionOf(buffer []byte) (Instr, bool) {
-	if len(buffer) < ImageInstructionSize {
+	if len(buffer) < ImageInstructionSizeBytes {
 		return Instr{}, false
 	}
 	operand := func(i int) uint32 { return binary.LittleEndian.Uint32(buffer[4+4*i:]) }
@@ -948,7 +948,7 @@ func ImageStoreOpcodeLibraryRequiredGet(opcode int32) bool {
 func (store *ImageStore) ImageStoreSourceLineAtProgramCounterRead(current *Image, imageGid int64, function int32, pc int32, buffer []byte) int32 {
 	image := store.imageRead(current, imageGid)
 	fn := functionRead(image, function)
-	if fn == nil || pc < 0 || len(buffer) < ImageLineSize || uint64(fn.FuncLineFirst)+uint64(fn.FuncLineCount) > uint64(len(image.ImageLines)) {
+	if fn == nil || pc < 0 || len(buffer) < ImageLineSizeBytes || uint64(fn.FuncLineFirst)+uint64(fn.FuncLineCount) > uint64(len(image.ImageLines)) {
 		return -1
 	}
 	line, found := LineAt(image, uint32(function), uint32(pc))
@@ -957,7 +957,7 @@ func (store *ImageStore) ImageStoreSourceLineAtProgramCounterRead(current *Image
 	}
 	binary.LittleEndian.PutUint32(buffer, line.LinePc)
 	binary.LittleEndian.PutUint32(buffer[4:], line.LineFile)
-	binary.LittleEndian.PutUint32(buffer[8:], line.LineNumber)
+	binary.LittleEndian.PutUint32(buffer[8:], line.LineSourceIndex)
 	return 0
 }
 

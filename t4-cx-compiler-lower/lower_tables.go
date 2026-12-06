@@ -47,11 +47,11 @@ func (s *state) localAdd(signatureIndex ast.CXTypeSignatureIndex, offset uint32,
 		code = valuetypes.UNDEFINED
 	}
 	s.stateLocals = append(s.stateLocals, ir.Local{
-		LocalOffset:   offset,
-		LocalSize:     size,
-		LocalName:     s.localName(prgrm, signatureName),
-		LocalTypeName: s.localNameText(ir.ImageNameText(typeName)),
-		LocalType:     code,
+		LocalOffset:    offset,
+		LocalSizeBytes: size,
+		LocalName:      s.localName(prgrm, signatureName),
+		LocalTypeName:  s.localNameText(ir.ImageNameText(typeName)),
+		LocalType:      code,
 	})
 }
 
@@ -115,7 +115,7 @@ func (s *state) localsEnd(lowered *ir.Func) {
 		if locals[i].LocalOffset != locals[j].LocalOffset {
 			return locals[i].LocalOffset < locals[j].LocalOffset
 		}
-		return locals[i].LocalSize < locals[j].LocalSize
+		return locals[i].LocalSizeBytes < locals[j].LocalSizeBytes
 	})
 	lowered.FuncLocalFirst = uint32(len(s.stateImage.ImageLocals))
 	for i, local := range locals {

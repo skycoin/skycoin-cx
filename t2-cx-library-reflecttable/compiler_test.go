@@ -9,9 +9,9 @@ import (
 // Point) (q Point).
 func compilerSourceTable() []byte {
 	var builder Builder
-	i32 := builder.BuilderTypeAdd(Type{TypeKind: KindScalar, TypeSize: 4, TypeAlignment: 4, TypeName: builder.BuilderTypeNames.NamePoolIntern("i32"), TypeElement: -1, TypeLength: -1, TypeFunction: -1})
-	point := builder.BuilderTypeAdd(Type{TypeKind: KindStruct, TypeSize: 12, TypeAlignment: 8, TypeName: builder.BuilderTypeNames.NamePoolIntern("Point"), TypeElement: -1, TypeLength: -1, TypeFunction: -1})
-	pointer := builder.BuilderTypeAdd(Type{TypeKind: KindPointer, TypeSize: 8, TypeAlignment: 8, TypeName: -1, TypeElement: point, TypeLength: -1, TypeFunction: -1})
+	i32 := builder.BuilderTypeAdd(Type{TypeKind: KindScalar, TypeSizeBytes: 4, TypeAlignment: 4, TypeName: builder.BuilderTypeNames.NamePoolIntern("i32"), TypeElement: -1, TypeElementCount: -1, TypeFunction: -1})
+	point := builder.BuilderTypeAdd(Type{TypeKind: KindStruct, TypeSizeBytes: 12, TypeAlignment: 8, TypeName: builder.BuilderTypeNames.NamePoolIntern("Point"), TypeElement: -1, TypeElementCount: -1, TypeFunction: -1})
+	pointer := builder.BuilderTypeAdd(Type{TypeKind: KindPointer, TypeSizeBytes: 8, TypeAlignment: 8, TypeName: -1, TypeElement: point, TypeElementCount: -1, TypeFunction: -1})
 	builder.BuilderTypes[point].TypeFields = []Field{
 		{FieldName: builder.BuilderMemberNames.NamePoolIntern("X"), FieldType: i32, FieldOffset: 0},
 		{FieldName: builder.BuilderMemberNames.NamePoolIntern("Next"), FieldType: pointer, FieldOffset: 4},

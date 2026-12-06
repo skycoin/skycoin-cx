@@ -32,10 +32,10 @@ type Type struct {
 	// TypeElement is the pointee, slice element or array element, nil when
 	// it holds no references.
 	TypeElement *Type
-	// TypeElementSize is the size of a slice or array element.
-	TypeElementSize valuetypes.Pointer
-	// TypeLength is the length of an array.
-	TypeLength valuetypes.Pointer
+	// TypeElementSizeBytes is the size of a slice or array element.
+	TypeElementSizeBytes valuetypes.Pointer
+	// TypeElementCount is the length of an array.
+	TypeElementCount valuetypes.Pointer
 	// TypeFields are the fields of a struct that hold references.
 	TypeFields []TypeField
 	// TypeIndex is the position of a pointer or slice type in
@@ -69,9 +69,9 @@ type RootFrame struct {
 // roots of the globals, the live frames and the stack size, below which a
 // frame offset is relative to its frame.
 type RootTable struct {
-	RootTableGlobals   []Root
-	RootTableFrames    []RootFrame
-	RootTableStackSize valuetypes.Pointer
+	RootTableGlobals        []Root
+	RootTableFrames         []RootFrame
+	RootTableStackSizeBytes valuetypes.Pointer
 }
 
 // Visit is a pointer the mark has yet to follow, and its Type.
@@ -126,26 +126,26 @@ func StateWorkSize(heapCap valuetypes.Pointer) int {
 // StateViewsSize is the entries of StateViews for a memory size. More
 // pointers into objects pending at once grow it, the one Go allocation a
 // collection can make (D97).
-func StateViewsSize(memorySize valuetypes.Pointer) int {
-	return max(256, int(memorySize/512))
+func StateViewsSize(memorySizeBytes valuetypes.Pointer) int {
+	return max(256, int(memorySizeBytes/512))
 }
 
 // StatePrepare allocates the scratch of state for a heap of at most
-// heapCap bytes in a memory of at most memorySize bytes. It allocates
+// heapCap bytes in a memory of at most memorySizeBytes bytes. It allocates
 // nothing when state already fits them.
-func StatePrepare(state *State, heapCap valuetypes.Pointer, memorySize valuetypes.Pointer) {
+func StatePrepare(state *State, heapCap valuetypes.Pointer, memorySizeBytes valuetypes.Pointer) {
 	if words := int(heapCap/64) + 1; len(state.StateStarts) < words {
 		state.StateStarts = make([]uint64, words)
 	}
-	if words := int(memorySize/64) + 1; len(state.StateSlots) < words {
+	if words := int(memorySizeBytes/64) + 1; len(state.StateSlots) < words {
 		state.StateSlots = make([]uint64, words)
 		state.StateSlotWords = make([]uint64, words/64+1)
 	}
-	if size := StateWorkSize(heapCap); cap(state.StateWork) < size {
-		state.StateWork = make([]valuetypes.Pointer, 0, size)
+	if workCount := StateWorkSize(heapCap); cap(state.StateWork) < workCount {
+		state.StateWork = make([]valuetypes.Pointer, 0, workCount)
 	}
-	if size := StateViewsSize(memorySize); cap(state.StateViews) < size {
-		state.StateViews = make([]Visit, 0, size)
+	if viewCount := StateViewsSize(memorySizeBytes); cap(state.StateViews) < viewCount {
+		state.StateViews = make([]Visit, 0, viewCount)
 	}
 }
 
@@ -195,30 +195,30 @@ func GarbageCollectorCollect(memory []byte, heapStartsAt valuetypes.Pointer, hea
 	forward := opcodetable.NullHeapAddressOffset
 	end := heapStartsAt + heapPointer
 	for heapObjectAddress := heapStartsAt + opcodetable.NullHeapAddressOffset; heapObjectAddress < end; {
-		size := valuetypes.ObjectSizeRead(memory, heapObjectAddress)
-		if size == 0 {
+		objectSizeBytes := valuetypes.ObjectSizeRead(memory, heapObjectAddress)
+		if objectSizeBytes == 0 {
 			break
 		}
 		if memory[heapObjectAddress] == gcMarkLive {
 			valuetypes.ObjectForwardingAddressWrite(memory, heapObjectAddress, heapStartsAt+forward)
-			forward += size
+			forward += objectSizeBytes
 		}
-		heapObjectAddress += size
+		heapObjectAddress += objectSizeBytes
 	}
 
 	collection.gcSlotsUpdate()
 
 	for heapObjectAddress := heapStartsAt + opcodetable.NullHeapAddressOffset; heapObjectAddress < end; {
-		size := valuetypes.ObjectSizeRead(memory, heapObjectAddress)
-		if size == 0 {
+		objectSizeBytes := valuetypes.ObjectSizeRead(memory, heapObjectAddress)
+		if objectSizeBytes == 0 {
 			break
 		}
 		if memory[heapObjectAddress] == gcMarkLive {
 			memory[heapObjectAddress] = 0
 			to := valuetypes.ObjectForwardingAddressRead(memory, heapObjectAddress)
-			copy(memory[to:to+size], memory[heapObjectAddress:heapObjectAddress+size])
+			copy(memory[to:to+objectSizeBytes], memory[heapObjectAddress:heapObjectAddress+objectSizeBytes])
 		}
-		heapObjectAddress += size
+		heapObjectAddress += objectSizeBytes
 	}
 	clear(state.StateStarts[:heapPointer/64+1])
 	state.StateCollecting = false
@@ -256,8 +256,8 @@ func (collection *gcCollection) gcMarkValue(address valuetypes.Pointer, t *Type)
 	case KindPointer, KindSlice, KindStr:
 		collection.gcMarkReference(address, t)
 	case KindArray:
-		for i := valuetypes.Pointer(0); i < t.TypeLength; i++ {
-			collection.gcMarkValue(address+i*t.TypeElementSize, t.TypeElement)
+		for i := valuetypes.Pointer(0); i < t.TypeElementCount; i++ {
+			collection.gcMarkValue(address+i*t.TypeElementSizeBytes, t.TypeElement)
 		}
 	case KindStruct:
 		for _, field := range t.TypeFields {
@@ -327,8 +327,8 @@ func (collection *gcCollection) gcMarkDrain() {
 		state.StateWorkOverflow = false
 		end := collection.heapStartsAt + collection.heapPointer
 		for heapObjectAddress := collection.heapStartsAt + opcodetable.NullHeapAddressOffset; heapObjectAddress < end; {
-			size := valuetypes.ObjectSizeRead(memory, heapObjectAddress)
-			if size == 0 {
+			objectSizeBytes := valuetypes.ObjectSizeRead(memory, heapObjectAddress)
+			if objectSizeBytes == 0 {
 				break
 			}
 			if memory[heapObjectAddress] == gcMarkPending {
@@ -336,7 +336,7 @@ func (collection *gcCollection) gcMarkDrain() {
 				collection.gcVisit(heapObjectAddress, state.StateTypes[valuetypes.ObjectForwardingAddressRead(memory, heapObjectAddress)-1])
 				collection.gcMarkQueuesDrain()
 			}
-			heapObjectAddress += size
+			heapObjectAddress += objectSizeBytes
 		}
 	}
 }
@@ -371,13 +371,13 @@ func (collection *gcCollection) gcVisit(pointer valuetypes.Pointer, t *Type) {
 	heapObjectAddress, _ := collection.gcObjectContaining(pointer)
 	elements := pointer + valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSizeBytes
 	end := heapObjectAddress + valuetypes.ObjectSizeRead(collection.memory, heapObjectAddress)
-	if elements > end || t.TypeElementSize == 0 {
+	if elements > end || t.TypeElementSizeBytes == 0 {
 		return
 	}
-	length := valuetypes.PtrRead(collection.memory, pointer+valuetypes.ObjectHeaderSizeBytes+valuetypes.PointerSizeBytes)
-	length = min(length, (end-elements)/t.TypeElementSize)
-	for i := valuetypes.Pointer(0); i < length; i++ {
-		collection.gcMarkValue(elements+i*t.TypeElementSize, t.TypeElement)
+	elementCount := valuetypes.PtrRead(collection.memory, pointer+valuetypes.ObjectHeaderSizeBytes+valuetypes.PointerSizeBytes)
+	elementCount = min(elementCount, (end-elements)/t.TypeElementSizeBytes)
+	for i := valuetypes.Pointer(0); i < elementCount; i++ {
+		collection.gcMarkValue(elements+i*t.TypeElementSizeBytes, t.TypeElement)
 	}
 }
 
@@ -386,7 +386,7 @@ func (collection *gcCollection) gcVisit(pointer valuetypes.Pointer, t *Type) {
 // declaration has not run yet. An offset outside the stack is an address.
 func (collection *gcCollection) gcFrameAddress(roots *RootTable, framePointer valuetypes.Pointer, offset valuetypes.Pointer) (valuetypes.Pointer, bool) {
 	if offset&opcodetable.EscapeOffsetFlag == 0 {
-		if offset >= roots.RootTableStackSize {
+		if offset >= roots.RootTableStackSizeBytes {
 			return offset, true
 		}
 		return offset + framePointer, true
@@ -407,12 +407,12 @@ func (collection *gcCollection) gcObjectStartsBuild() {
 		offset := c - collection.heapStartsAt
 		starts[offset/64] |= 1 << (offset % 64)
 		collection.memory[c] = 0
-		objSize := valuetypes.ObjectSizeRead(collection.memory, c)
-		if objSize == 0 {
+		objectSizeBytes := valuetypes.ObjectSizeRead(collection.memory, c)
+		if objectSizeBytes == 0 {
 			break
 		}
 		valuetypes.ObjectForwardingAddressWrite(collection.memory, c, 0)
-		c += objSize
+		c += objectSizeBytes
 	}
 }
 

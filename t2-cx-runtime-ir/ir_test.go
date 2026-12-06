@@ -6,7 +6,7 @@ import (
 )
 
 func TestFunctionalInstrSize(t *testing.T) {
-	if size := unsafe.Sizeof(Instr{}); size != InstrSize {
-		t.Fatalf("Instr is %d bytes, want %d", size, InstrSize)
+	if size := unsafe.Sizeof(Instr{}); size != InstrSizeBytes {
+		t.Fatalf("Instr is %d bytes, want %d", size, InstrSizeBytes)
 	}
 }

@@ -124,7 +124,7 @@ func GCTypeOf(prgrm *CXProgram, specs []int, typ valuetypes.Code, strct *CXStruc
 		}
 		slice := &gc.Type{TypeKind: gc.KindSlice, TypeElement: GCTypeOf(prgrm, inner, typ, strct, lengths)}
 		if slice.TypeElement != nil {
-			slice.TypeElementSize = gcValueSize(prgrm, inner, typ, strct, lengths)
+			slice.TypeElementSizeBytes = gcValueSize(prgrm, inner, typ, strct, lengths)
 		}
 		return gcTypeAdd(prgrm, slice)
 	case opcodetable.DeclarationArray:
@@ -135,7 +135,7 @@ func GCTypeOf(prgrm *CXProgram, specs []int, typ valuetypes.Code, strct *CXStruc
 		if elem == nil {
 			return nil
 		}
-		return &gc.Type{TypeKind: gc.KindArray, TypeElement: elem, TypeLength: lengths[0], TypeElementSize: gcValueSize(prgrm, inner, typ, strct, lengths[1:])}
+		return &gc.Type{TypeKind: gc.KindArray, TypeElement: elem, TypeElementCount: lengths[0], TypeElementSizeBytes: gcValueSize(prgrm, inner, typ, strct, lengths[1:])}
 	case opcodetable.DeclarationBasic, opcodetable.DeclarationStruct:
 		return cache.gcBaseType(prgrm, typ, strct)
 	}

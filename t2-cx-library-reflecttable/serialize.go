@@ -23,10 +23,10 @@ const (
 // slice that holds itself fails rather than recursing without end.
 const serializeDepthLimit = 32
 
-// typeNameStr and typeNameBool are the type names typeNamed looks for.
+// typeNameStrText and typeNameBoolText are the type names typeNamed looks for.
 var (
-	typeNameStr  = [...]byte{'s', 't', 'r'}
-	typeNameBool = [...]byte{'b', 'o', 'o', 'l'}
+	typeNameStrText  = [...]byte{'s', 't', 'r'}
+	typeNameBoolText = [...]byte{'b', 'o', 'o', 'l'}
 )
 
 // serializeFailed is the result of a walk that cannot encode or decode.
@@ -51,8 +51,8 @@ func typeNamed(table []byte, index int32, text []byte) bool {
 		return false
 	}
 	offset := int64(word(table, HeaderNameBytesOffset)) + int64(record(table, HeaderTypeNamesOffset, nameIndex, NameWordCount, 0))
-	length := int64(record(table, HeaderTypeNamesOffset, nameIndex, NameWordCount, 1))
-	return length == int64(len(text)) && offset >= 0 && offset+length <= int64(len(table)) && bytes.Equal(table[offset:offset+length], text)
+	nameSizeBytes := int64(record(table, HeaderTypeNamesOffset, nameIndex, NameWordCount, 1))
+	return nameSizeBytes == int64(len(text)) && offset >= 0 && offset+nameSizeBytes <= int64(len(table)) && bytes.Equal(table[offset:offset+nameSizeBytes], text)
 }
 
 // TypeEncodedSizeInBytesGet returns the encoded size of a value of
@@ -63,11 +63,11 @@ func TypeEncodedSizeInBytesGet(table []byte, typeGid int64) int32 {
 	if !found {
 		return serializeFailed
 	}
-	size := serializeSize(table, index, 0)
-	if size < 0 || size > math.MaxInt32 {
+	encodedSizeBytes := serializeSize(table, index, 0)
+	if encodedSizeBytes < 0 || encodedSizeBytes > math.MaxInt32 {
 		return serializeFailed
 	}
-	return int32(size)
+	return int32(encodedSizeBytes)
 }
 
 func serializeSize(table []byte, index int32, depth int) int64 {
@@ -76,33 +76,33 @@ func serializeSize(table []byte, index int32, depth int) int64 {
 	}
 	switch typeRecordWord(table, index, TypeKind) {
 	case KindScalar:
-		if typeNamed(table, index, typeNameStr[:]) {
+		if typeNamed(table, index, typeNameStrText[:]) {
 			return SerializeStrSizeInBytes
 		}
-		if size := typeRecordWord(table, index, TypeSize); size > 0 {
-			return int64(size)
+		if typeSizeBytes := typeRecordWord(table, index, TypeSizeBytes); typeSizeBytes > 0 {
+			return int64(typeSizeBytes)
 		}
 	case KindStruct:
 		first := typeRecordWord(table, index, TypeFieldFirst)
 		count := typeRecordWord(table, index, TypeFieldCount)
 		total := int64(0)
 		for ordinal := int32(0); ordinal < count; ordinal++ {
-			size := serializeSize(table, record(table, HeaderFieldsOffset, first+ordinal, FieldWordCount, FieldType), depth+1)
-			if size < 0 {
+			fieldSizeBytes := serializeSize(table, record(table, HeaderFieldsOffset, first+ordinal, FieldWordCount, FieldType), depth+1)
+			if fieldSizeBytes < 0 {
 				return serializeFailed
 			}
-			if total += size; total > math.MaxInt32 {
+			if total += fieldSizeBytes; total > math.MaxInt32 {
 				return serializeFailed
 			}
 		}
 		return total
 	case KindArray:
-		length := typeRecordWord(table, index, TypeLength)
-		size := serializeSize(table, typeRecordWord(table, index, TypeElement), depth+1)
-		if size < 0 || length < 0 || int64(length)*size > math.MaxInt32 {
+		elementCount := typeRecordWord(table, index, TypeElementCount)
+		elementSizeBytes := serializeSize(table, typeRecordWord(table, index, TypeElement), depth+1)
+		if elementSizeBytes < 0 || elementCount < 0 || int64(elementCount)*elementSizeBytes > math.MaxInt32 {
 			return serializeFailed
 		}
-		return int64(length) * size
+		return int64(elementCount) * elementSizeBytes
 	}
 	return serializeFailed
 }
@@ -141,7 +141,7 @@ func ValueDecode(table []byte, memory []byte, buffer []byte, valueMemory []byte,
 
 func (walk *serializeWalk) serializeRun(valueMemory []byte, typeGid int64) int32 {
 	index, found := TypeIndex(walk.walkTable, typeGid)
-	if !found || int64(typeRecordWord(walk.walkTable, index, TypeSize)) > int64(len(valueMemory)) {
+	if !found || int64(typeRecordWord(walk.walkTable, index, TypeSizeBytes)) > int64(len(valueMemory)) {
 		return serializeFailed
 	}
 	if !walk.serializeValue(valueMemory, index, 0) || walk.walkAt > math.MaxInt32 {
@@ -150,14 +150,14 @@ func (walk *serializeWalk) serializeRun(valueMemory []byte, typeGid int64) int32
 	return int32(walk.walkAt)
 }
 
-// serializeBytes returns the next size bytes of the buffer, false when it
+// serializeBytes returns the next sizeBytes bytes of the buffer, false when it
 // is short.
-func (walk *serializeWalk) serializeBytes(size int) ([]byte, bool) {
-	if size > len(walk.walkBuffer)-walk.walkAt {
+func (walk *serializeWalk) serializeBytes(sizeBytes int) ([]byte, bool) {
+	if sizeBytes > len(walk.walkBuffer)-walk.walkAt {
 		return nil, false
 	}
-	encoded := walk.walkBuffer[walk.walkAt : walk.walkAt+size]
-	walk.walkAt += size
+	encoded := walk.walkBuffer[walk.walkAt : walk.walkAt+sizeBytes]
+	walk.walkAt += sizeBytes
 	return encoded, true
 }
 
@@ -167,14 +167,14 @@ func (walk *serializeWalk) serializeValue(valueMemory []byte, index int32, depth
 	if depth > serializeDepthLimit || !typeRecordValid(table, index) {
 		return false
 	}
-	size := int64(typeRecordWord(table, index, TypeSize))
-	if size <= 0 || size > int64(len(valueMemory)) {
+	valueSizeBytes := int64(typeRecordWord(table, index, TypeSizeBytes))
+	if valueSizeBytes <= 0 || valueSizeBytes > int64(len(valueMemory)) {
 		return false
 	}
-	valueMemory = valueMemory[:size]
+	valueMemory = valueMemory[:valueSizeBytes]
 	switch typeRecordWord(table, index, TypeKind) {
 	case KindScalar:
-		if typeNamed(table, index, typeNameStr[:]) {
+		if typeNamed(table, index, typeNameStrText[:]) {
 			return walk.serializeString(valueMemory)
 		}
 		encoded, found := walk.serializeBytes(len(valueMemory))
@@ -184,7 +184,7 @@ func (walk *serializeWalk) serializeValue(valueMemory []byte, index int32, depth
 		switch {
 		case !walk.walkDecode:
 			copy(encoded, valueMemory)
-		case len(valueMemory) == int(valuetypes.BoolSizeBytes) && typeNamed(table, index, typeNameBool[:]) && encoded[0] > 1:
+		case len(valueMemory) == int(valuetypes.BoolSizeBytes) && typeNamed(table, index, typeNameBoolText[:]) && encoded[0] > 1:
 			return false
 		case walk.walkWrite:
 			copy(valueMemory, encoded)
@@ -196,7 +196,7 @@ func (walk *serializeWalk) serializeValue(valueMemory []byte, index int32, depth
 		for ordinal := int32(0); ordinal < count; ordinal++ {
 			fieldType := record(table, HeaderFieldsOffset, first+ordinal, FieldWordCount, FieldType)
 			offset := int64(record(table, HeaderFieldsOffset, first+ordinal, FieldWordCount, FieldOffset))
-			if !typeRecordValid(table, fieldType) || offset < 0 || offset > size {
+			if !typeRecordValid(table, fieldType) || offset < 0 || offset > valueSizeBytes {
 				return false
 			}
 			if !walk.serializeValue(valueMemory[offset:], fieldType, depth+1) {
@@ -205,7 +205,7 @@ func (walk *serializeWalk) serializeValue(valueMemory []byte, index int32, depth
 		}
 		return true
 	case KindArray:
-		return walk.serializeElements(valueMemory, typeRecordWord(table, index, TypeElement), int64(typeRecordWord(table, index, TypeLength)), depth)
+		return walk.serializeElements(valueMemory, typeRecordWord(table, index, TypeElement), int64(typeRecordWord(table, index, TypeElementCount)), depth)
 	case KindSlice:
 		return walk.serializeSlice(valueMemory, typeRecordWord(table, index, TypeElement), depth)
 	}
@@ -218,12 +218,12 @@ func (walk *serializeWalk) serializeElements(elements []byte, element int32, cou
 	if !typeRecordValid(walk.walkTable, element) {
 		return false
 	}
-	size := int64(typeRecordWord(walk.walkTable, element, TypeSize))
-	if size <= 0 || count < 0 || count*size > int64(len(elements)) {
+	elementSizeBytes := int64(typeRecordWord(walk.walkTable, element, TypeSizeBytes))
+	if elementSizeBytes <= 0 || count < 0 || count*elementSizeBytes > int64(len(elements)) {
 		return false
 	}
 	for i := int64(0); i < count; i++ {
-		if !walk.serializeValue(elements[i*size:], element, depth+1) {
+		if !walk.serializeValue(elements[i*elementSizeBytes:], element, depth+1) {
 			return false
 		}
 	}
@@ -258,8 +258,8 @@ func serializeObjectValid(memory []byte, address uint64) bool {
 	if address >= uint64(valuetypes.InvalidPointer) || address+header > uint64(len(memory)) {
 		return false
 	}
-	size := uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(address+header)-valuetypes.PointerSizeBytes))
-	return size >= header && address+size <= uint64(len(memory))
+	objectSizeBytes := uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(address+header)-valuetypes.PointerSizeBytes))
+	return objectSizeBytes >= header && address+objectSizeBytes <= uint64(len(memory))
 }
 
 // serializeSlice encodes the slice whose pointer is valueMemory as its count and
@@ -270,34 +270,34 @@ func (walk *serializeWalk) serializeSlice(valueMemory []byte, element int32, dep
 	address := uint64(valuetypes.PtrRead(valueMemory, 0))
 	const lengthAt = uint64(valuetypes.ObjectHeaderSizeBytes) + uint64(valuetypes.PointerSizeBytes)
 	const elementsAt = uint64(valuetypes.ObjectHeaderSizeBytes) + uint64(opcodetable.SliceHeaderSizeBytes)
-	capacity, length := uint64(0), uint64(0)
+	capacity, elementCount := uint64(0), uint64(0)
 	if address != 0 {
 		if !serializeObjectValid(memory, address) || address+elementsAt > uint64(len(memory)) {
 			return false
 		}
 		capacity = uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(address)+valuetypes.ObjectHeaderSizeBytes))
-		length = uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(address+lengthAt)))
+		elementCount = uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(address+lengthAt)))
 	}
 	encoded, found := walk.serializeBytes(SerializeSliceCountSizeInBytes)
 	if !found {
 		return false
 	}
 	if !walk.walkDecode {
-		if length > math.MaxInt32 {
+		if elementCount > math.MaxInt32 {
 			return false
 		}
-		binary.LittleEndian.PutUint32(encoded, uint32(length))
+		binary.LittleEndian.PutUint32(encoded, uint32(elementCount))
 	} else {
-		length = uint64(binary.LittleEndian.Uint32(encoded))
-		if length > capacity {
+		elementCount = uint64(binary.LittleEndian.Uint32(encoded))
+		if elementCount > capacity {
 			return false
 		}
 		if walk.walkWrite && address != 0 {
-			valuetypes.PtrWrite(memory, valuetypes.Pointer(address+lengthAt), valuetypes.Pointer(length))
+			valuetypes.PtrWrite(memory, valuetypes.Pointer(address+lengthAt), valuetypes.Pointer(elementCount))
 		}
 	}
-	if length == 0 {
+	if elementCount == 0 {
 		return true
 	}
-	return walk.serializeElements(memory[address+elementsAt:], element, int64(length), depth)
+	return walk.serializeElements(memory[address+elementsAt:], element, int64(elementCount), depth)
 }
