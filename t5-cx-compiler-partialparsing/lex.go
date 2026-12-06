@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"math"
 	"strconv"
 	"unicode"
 	"unicode/utf8"
@@ -658,7 +659,12 @@ func (s *Lexer) number(seenPoint bool) {
 		if err != nil {
 			s.errorf("invalid byte literal: " + lexerProblemText(literalText))
 		}
-		s.tok.i8 = int8(uint8(parsedUint))
+		// A byte literal above 127 wraps to a negative i8, as int8 of it did.
+		signedByte := int(parsedUint)
+		if signedByte > math.MaxInt8 {
+			signedByte -= 1 << 8
+		}
+		s.tok.i8 = int8(signedByte)
 	case UNSIGNED_INT_LITERAL:
 		parsedUint, err := strconv.ParseUint(literalText, base, 32)
 		if err != nil {
