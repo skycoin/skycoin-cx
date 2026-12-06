@@ -11,11 +11,11 @@ import (
 // All units for offset/length are in counted in bytes
 
 type GlobalDeclaration struct {
-	PackageID          string // name of package
-	FileID             string // name of file
+	PackageName        string // name of package
+	FileName           string // name of file
 	StartOffset        int    // offset with in the file starting from 'var' of file
-	Length             int    // length of entire declaration i.e. 'var [name] [type]'
-	LineNumber         int    // line number of declaration
+	SizeBytes          int    // length of entire declaration i.e. 'var [name] [type]'
+	LineSourceIndex    int    // line number of declaration
 	GlobalVariableName string // name of variable being declared
 }
 
@@ -82,12 +82,12 @@ func GlobalsExtract(source []byte, fileName string) ([]GlobalDeclaration, error)
 
 				var globalDeclaration GlobalDeclaration
 
-				globalDeclaration.PackageID = pkg
-				globalDeclaration.FileID = fileName
+				globalDeclaration.PackageName = pkg
+				globalDeclaration.FileName = fileName
 
 				globalDeclaration.StartOffset = matchGlobalIdx[0] + currentOffset // offset is match index + current line offset
-				globalDeclaration.Length = matchGlobalIdx[1] - matchGlobalIdx[0]
-				globalDeclaration.LineNumber = lineno
+				globalDeclaration.SizeBytes = matchGlobalIdx[1] - matchGlobalIdx[0]
+				globalDeclaration.LineSourceIndex = lineno
 
 				// gets the name directly with submatch index + current line offset
 				globalDeclaration.GlobalVariableName = string(matchGlobal[1])

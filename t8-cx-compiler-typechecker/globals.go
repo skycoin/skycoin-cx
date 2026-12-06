@@ -20,7 +20,7 @@ func GlobalsParse(files []*packageloader.File, globals []declarationextractor.Gl
 	for _, global := range globals {
 
 		// Get Package
-		pkgNameGid := astbuild.AST.CXProgramNameIntern(ast.CXNameText(global.PackageID))
+		pkgNameGid := astbuild.AST.CXProgramNameIntern(ast.CXNameText(global.PackageName))
 		pkg, err := astbuild.AST.PackageGet(pkgNameGid)
 
 		// If package not in AST
@@ -46,18 +46,18 @@ func GlobalsParse(files []*packageloader.File, globals []declarationextractor.Gl
 		astbuild.AST.SelectPackage(pkgNameGid)
 
 		// Read File
-		source, err := SourceBytesGet(files, global.FileID)
+		source, err := SourceBytesGet(files, global.FileName)
 		if err != nil {
 			return err
 		}
 
 		// Extract Declaration from file
 		reGlobalDeclaration := regexp.MustCompile(`var\s+(\w*)\s+([\*\[\]\w\.]+)(?:\s*\=\s*[\s\S]+\S+){0,1}`)
-		globalDeclaration := source[global.StartOffset : global.StartOffset+global.Length]
+		globalDeclaration := source[global.StartOffset : global.StartOffset+global.SizeBytes]
 		globalTokens := reGlobalDeclaration.FindSubmatch(globalDeclaration)
 
 		// add Global as CX Argument to CX Package
-		_, globalArg := ast.ArgumentMake(prgrm, prgrm.CXProgramNameIntern(ast.CXNameText(global.GlobalVariableName)), prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(global.FileID)), global.LineNumber)
+		_, globalArg := ast.ArgumentMake(prgrm, prgrm.CXProgramNameIntern(ast.CXNameText(global.GlobalVariableName)), prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(global.FileName)), global.LineSourceIndex)
 		globalArg.Offset = valuetypes.InvalidPointer
 		globalArg.Package = ast.CXPackageIndex(pkg.Index)
 		globalArgIdx := ast.CXArgumentIndex(globalArg.Index)
@@ -66,7 +66,7 @@ func GlobalsParse(files []*packageloader.File, globals []declarationextractor.Gl
 
 		var declarationSpecifier *ast.CXArgument
 
-		declarationSpecifier, err = DeclarationSpecifierParse(prgrm, globalTokens[2], prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(global.FileID)), global.LineNumber, declarationSpecifier)
+		declarationSpecifier, err = DeclarationSpecifierParse(prgrm, globalTokens[2], prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(global.FileName)), global.LineSourceIndex, declarationSpecifier)
 		if err != nil {
 			return err
 		}

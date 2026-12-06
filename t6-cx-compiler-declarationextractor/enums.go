@@ -9,14 +9,14 @@ import (
 )
 
 type EnumDeclaration struct {
-	PackageID   string // name of package
-	FileID      string // name of file
-	StartOffset int    // offset with in the file starting from '[name of enum]' of file
-	Length      int    // length of entire declaration i.e. '[name] [type]' or '[name]'
-	LineNumber  int    // line number of declaration
-	Type        string // type of enum
-	Value       int    // value of enum
-	EnumName    string // name of enum being declared
+	PackageName     string // name of package
+	FileName        string // name of file
+	StartOffset     int    // offset with in the file starting from '[name of enum]' of file
+	SizeBytes       int    // length of entire declaration i.e. '[name] [type]' or '[name]'
+	LineSourceIndex int    // line number of declaration
+	Type            string // type of enum
+	Value           int    // value of enum
+	EnumName        string // name of enum being declared
 }
 
 func EnumsExtract(source []byte, fileName string) ([]EnumDeclaration, error) {
@@ -85,12 +85,12 @@ func EnumsExtract(source []byte, fileName string) ([]EnumDeclaration, error) {
 
 			var enumDeclaration EnumDeclaration
 
-			enumDeclaration.PackageID = pkg
-			enumDeclaration.FileID = fileName
+			enumDeclaration.PackageName = pkg
+			enumDeclaration.FileName = fileName
 
 			enumDeclaration.StartOffset = enumDecIdx[0] + currentOffset // offset is current line offset + match index
-			enumDeclaration.Length = enumDecIdx[1] - enumDecIdx[0]
-			enumDeclaration.LineNumber = lineno
+			enumDeclaration.SizeBytes = enumDecIdx[1] - enumDecIdx[0]
+			enumDeclaration.LineSourceIndex = lineno
 
 			enumDeclaration.EnumName = string(enumDec[1])
 

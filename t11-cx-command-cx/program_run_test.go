@@ -40,7 +40,7 @@ func TestFunctionalProgramRunOutputOsprocExit(t *testing.T) {
 				t.Fatal(err)
 			}
 			var commands []string
-			answer := func(command []byte, maxSize int32, timeoutMs int32, directory []byte) (int32, int32, []byte) {
+			answer := func(command []byte, outputSizeMaxBytes int32, timeoutMilliseconds int32, directory []byte) (int32, int32, []byte) {
 				commands = append(commands, string(command)+" in "+string(directory))
 				return 0, 5, []byte("answered\n")
 			}

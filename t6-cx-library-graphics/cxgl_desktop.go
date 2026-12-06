@@ -84,16 +84,16 @@ func cxglGenBuffers(n int32, buffers *uint32) {
 }
 
 // cxgl_2_0
-func cxglBufferData(target uint32, size int, buffer []uint8, usage uint32) {
-	gl.BufferData(target, size, SliceUI8ToPtr(buffer), usage)
+func cxglBufferData(target uint32, sizeBytes int, buffer []uint8, usage uint32) {
+	gl.BufferData(target, sizeBytes, SliceUI8ToPtr(buffer), usage)
 }
 
-func cxglBufferSubData(target uint32, offset int, size int, buffer []uint8) {
-	gl.BufferSubData(target, offset, size, SliceUI8ToPtr(buffer))
+func cxglBufferSubData(target uint32, offset int, sizeBytes int, buffer []uint8) {
+	gl.BufferSubData(target, offset, sizeBytes, SliceUI8ToPtr(buffer))
 }
 
-func cxglDrawBuffers(size int32, bufs []uint8) {
-	gl.DrawBuffers(size, (*uint32)(SliceUI8ToPtr(bufs)))
+func cxglDrawBuffers(bufferCount int32, bufs []uint8) {
+	gl.DrawBuffers(bufferCount, (*uint32)(SliceUI8ToPtr(bufs)))
 }
 
 func cxglBindAttribLocation(program uint32, index uint32, name []byte) {
@@ -116,11 +116,11 @@ func cxglGetProgramiv(program uint32, pname uint32) int32 {
 
 // cxglGetProgramInfoLog returns the info log in the text scratch, valid until
 // the next GL name or log is read.
-func cxglGetProgramInfoLog(program uint32, maxLen int32) []byte {
-	buffer := cxfxTextBufferEnsure(int(max(maxLen, 0)) + 1)
-	var length int32
-	gl.GetProgramInfoLog(program, max(maxLen, 0), &length, &buffer[0])
-	return buffer[:length]
+func cxglGetProgramInfoLog(program uint32, logSizeMaxBytes int32) []byte {
+	buffer := cxfxTextBufferEnsure(int(max(logSizeMaxBytes, 0)) + 1)
+	var logSizeBytes int32
+	gl.GetProgramInfoLog(program, max(logSizeMaxBytes, 0), &logSizeBytes, &buffer[0])
+	return buffer[:logSizeBytes]
 }
 
 func cxglGetShaderiv(shader uint32, pname uint32) int32 {
@@ -131,11 +131,11 @@ func cxglGetShaderiv(shader uint32, pname uint32) int32 {
 
 // cxglGetShaderInfoLog returns the info log in the text scratch, valid until
 // the next GL name or log is read.
-func cxglGetShaderInfoLog(shader uint32, maxLen int32) []byte {
-	buffer := cxfxTextBufferEnsure(int(max(maxLen, 0)) + 1)
-	var length int32
-	gl.GetShaderInfoLog(shader, max(maxLen, 0), &length, &buffer[0])
-	return buffer[:length]
+func cxglGetShaderInfoLog(shader uint32, logSizeMaxBytes int32) []byte {
+	buffer := cxfxTextBufferEnsure(int(max(logSizeMaxBytes, 0)) + 1)
+	var logSizeBytes int32
+	gl.GetShaderInfoLog(shader, max(logSizeMaxBytes, 0), &logSizeBytes, &buffer[0])
+	return buffer[:logSizeBytes]
 }
 
 func cxglGetUniformLocation(program uint32, name []byte) int32 {
@@ -158,9 +158,9 @@ func cxglShaderSource(shader uint32, count int32, source []byte) {
 	} else {
 		argument.CxfxShaderSourcePointer = &source[0]
 	}
-	argument.CxfxShaderSourceLength = int32(len(source))
+	argument.CxfxShaderSourceSizeBytes = int32(len(source))
 	cxfxState.CxfxShaderSourcePinner.Pin(argument.CxfxShaderSourcePointer)
-	gl.ShaderSource(shader, count, &argument.CxfxShaderSourcePointer, &argument.CxfxShaderSourceLength)
+	gl.ShaderSource(shader, count, &argument.CxfxShaderSourcePointer, &argument.CxfxShaderSourceSizeBytes)
 	cxfxState.CxfxShaderSourcePinner.Unpin()
 	argument.CxfxShaderSourcePointer = nil
 }

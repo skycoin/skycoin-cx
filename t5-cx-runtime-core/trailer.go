@@ -12,10 +12,10 @@ import (
 )
 
 // The trailer ends a file that cx build made: the core binary, the serialized
-// program, then TrailerSize bytes. The layout is in "Built programs" in
+// program, then TrailerSizeBytes bytes. The layout is in "Built programs" in
 // docs/IR.md. All integers are little endian.
 const (
-	TrailerSize          = 32
+	TrailerSizeBytes     = 32
 	TrailerMagic         = "CXBUNDLE"
 	TrailerFormatVersion = 1
 )
@@ -29,14 +29,14 @@ type TrailerFilePathText string
 
 // Trailer describes the program a trailer marks.
 type Trailer struct {
-	TrailerOffset   uint64 // offset of the program from the start of the file
-	TrailerLength   uint64 // length of the program in bytes
-	TrailerChecksum uint32 // CRC-32 (IEEE) of the program
+	TrailerOffset           uint64 // offset of the program from the start of the file
+	TrailerProgramSizeBytes uint64 // length of the program in bytes
+	TrailerChecksum         uint32 // CRC-32 (IEEE) of the program
 }
 
 // TrailerAppend returns core followed by program and its trailer.
 func TrailerAppend(core []byte, program []byte) []byte {
-	out := make([]byte, 0, len(core)+len(program)+TrailerSize)
+	out := make([]byte, 0, len(core)+len(program)+TrailerSizeBytes)
 	out = append(out, core...)
 	out = append(out, program...)
 	out = binary.LittleEndian.AppendUint64(out, uint64(len(core)))
@@ -46,22 +46,22 @@ func TrailerAppend(core []byte, program []byte) []byte {
 	return append(out, TrailerMagic...)
 }
 
-// TrailerDecode reads the trailer from tail, the last TrailerSize
-// bytes of a file of fileSize bytes. found is false when tail is no trailer.
-// problem is not empty when it is one that does not fit the file.
-func TrailerDecode(tail []byte, fileSize uint64) (trailer Trailer, found bool, problem TrailerProblemText) {
-	if len(tail) != TrailerSize || !bytes.Equal(tail[24:], []byte(TrailerMagic)) {
+// TrailerDecode reads the trailer from tail, the last TrailerSizeBytes
+// bytes of a file of fileSizeBytes bytes. found is false when tail is no
+// trailer. problem is not empty when it is one that does not fit the file.
+func TrailerDecode(tail []byte, fileSizeBytes uint64) (trailer Trailer, found bool, problem TrailerProblemText) {
+	if len(tail) != TrailerSizeBytes || !bytes.Equal(tail[24:], []byte(TrailerMagic)) {
 		return trailer, false, ""
 	}
 	trailer.TrailerOffset = binary.LittleEndian.Uint64(tail[0:])
-	trailer.TrailerLength = binary.LittleEndian.Uint64(tail[8:])
+	trailer.TrailerProgramSizeBytes = binary.LittleEndian.Uint64(tail[8:])
 	trailer.TrailerChecksum = binary.LittleEndian.Uint32(tail[16:])
 	if version := binary.LittleEndian.Uint32(tail[20:]); version != TrailerFormatVersion {
 		return trailer, true, TrailerProblemText(fmt.Sprintf("trailer format %d, this core reads format %d", version, TrailerFormatVersion))
 	}
-	end := trailer.TrailerOffset + trailer.TrailerLength
-	if end < trailer.TrailerOffset || end+TrailerSize != fileSize {
-		return trailer, true, TrailerProblemText(fmt.Sprintf("trailer gives a program of %d bytes at %d, which does not end at the trailer of a %d byte file", trailer.TrailerLength, trailer.TrailerOffset, fileSize))
+	end := trailer.TrailerOffset + trailer.TrailerProgramSizeBytes
+	if end < trailer.TrailerOffset || end+TrailerSizeBytes != fileSizeBytes {
+		return trailer, true, TrailerProblemText(fmt.Sprintf("trailer gives a program of %d bytes at %d, which does not end at the trailer of a %d byte file", trailer.TrailerProgramSizeBytes, trailer.TrailerOffset, fileSizeBytes))
 	}
 	return trailer, true, ""
 }
@@ -80,22 +80,22 @@ func TrailerRead(path TrailerFilePathText) ([]byte, *sandbox.FileError) {
 	if err != nil {
 		return nil, sandbox.FileErrorWrap(sandbox.FileOperationRead, hostPath, err)
 	}
-	size := fileStat.Size()
-	if size < TrailerSize {
+	fileSizeBytes := fileStat.Size()
+	if fileSizeBytes < TrailerSizeBytes {
 		return nil, nil
 	}
-	tail := make([]byte, TrailerSize)
-	if _, err := file.ReadAt(tail, size-TrailerSize); err != nil {
+	tail := make([]byte, TrailerSizeBytes)
+	if _, err := file.ReadAt(tail, fileSizeBytes-TrailerSizeBytes); err != nil {
 		return nil, sandbox.FileErrorWrap(sandbox.FileOperationRead, hostPath, err)
 	}
-	trailer, found, problem := TrailerDecode(tail, uint64(size))
+	trailer, found, problem := TrailerDecode(tail, uint64(fileSizeBytes))
 	if !found {
 		return nil, nil
 	}
 	if problem != "" {
 		return nil, coreTrailerContentInvalid(path, problem)
 	}
-	program := make([]byte, trailer.TrailerLength)
+	program := make([]byte, trailer.TrailerProgramSizeBytes)
 	if _, err := file.ReadAt(program, int64(trailer.TrailerOffset)); err != nil && err != io.EOF {
 		return nil, sandbox.FileErrorWrap(sandbox.FileOperationRead, hostPath, err)
 	}

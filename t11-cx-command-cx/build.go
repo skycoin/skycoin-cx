@@ -121,8 +121,8 @@ func buildRun(command *cobra.Command, args []string) int {
 	if err != nil {
 		return buildFileFail(sandbox.FileErrorWrap(sandbox.FileOperationRead, corePath, err))
 	}
-	if len(coreBinary) >= core.TrailerSize {
-		if _, found, _ := core.TrailerDecode(coreBinary[len(coreBinary)-core.TrailerSize:], uint64(len(coreBinary))); found {
+	if len(coreBinary) >= core.TrailerSizeBytes {
+		if _, found, _ := core.TrailerDecode(coreBinary[len(coreBinary)-core.TrailerSizeBytes:], uint64(len(coreBinary))); found {
 			return buildFail(fmt.Sprintf("%s is a built program, not a core binary", corePath))
 		}
 	}

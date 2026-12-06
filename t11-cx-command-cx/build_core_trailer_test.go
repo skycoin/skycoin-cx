@@ -57,7 +57,7 @@ func TestIntegrationBuildCoreTrailerDamaged(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tail := len(good) - core.TrailerSize
+	tail := len(good) - core.TrailerSizeBytes
 	cases := []struct {
 		name   string
 		damage func([]byte) []byte

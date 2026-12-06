@@ -218,7 +218,7 @@ type Machine struct {
 
 // ProgramRunner runs command in directory as osproc.Run does and returns its
 // run error, exit code and output, valid until the next call.
-type ProgramRunner func(command []byte, maxSize int32, timeoutMs int32, directory []byte) (runError int32, exitCode int32, output []byte)
+type ProgramRunner func(command []byte, outputSizeMaxBytes int32, timeoutMilliseconds int32, directory []byte) (runError int32, exitCode int32, output []byte)
 
 // CompilerOpcodeRunner runs the sys/compiler opcode op on the block at
 // offset of memory, decision D152. table is the address of the type table

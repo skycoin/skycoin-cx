@@ -10,10 +10,10 @@ Goals:
 Extract all globals declarations but not assignments to globals
 
 ### Global Declaration Struct
-- PackageID
-- FileID
+- PackageName
+- FileName
 - StartOffset
-- Length
+- SizeBytes
 - Name
 
 Data Output:
@@ -23,10 +23,10 @@ Data Output:
 Extract all enums and declarations declarations 
 
 ### Enums Struct
-- PackageID
-- FileID
+- PackageName
+- FileName
 - StartOffset
-- Length
+- SizeBytes
 - Type
 - Value
 - Name
@@ -38,10 +38,10 @@ Data Output:
 Extract all struct declarations but not including its body
 
 ### Struct Declaration Struct
-- PackageID
-- FileID
+- PackageName
+- FileName
 - StartOffset
-- Length
+- SizeBytes
 - Name
 
 Data Output:
@@ -52,10 +52,10 @@ Data Output:
 Extract all function declarations but not including its body
 
 ### Function Declaration Struct
-- PackageID
-- FileID
+- PackageName
+- FileName
 - StartOffset
-- Length
+- SizeBytes
 - Name
 
 Data Output:

@@ -139,7 +139,7 @@ func TestFunctionalProgramRunConcurrentOsproc(t *testing.T) {
 		go func() {
 			defer wait.Done()
 			answerText := fmt.Sprintf("answer %d\n", index)
-			answer := func(command []byte, maxSize int32, timeoutMs int32, directory []byte) (int32, int32, []byte) {
+			answer := func(command []byte, outputSizeMaxBytes int32, timeoutMilliseconds int32, directory []byte) (int32, int32, []byte) {
 				return 0, int32(index), []byte(answerText)
 			}
 			var stdout, stderr bytes.Buffer

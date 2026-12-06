@@ -6,9 +6,9 @@ import (
 )
 
 // OsprocCommandRunFunction runs one osproc.Run: command in directory, its
-// output cut to maxSize bytes when maxSize is above 0, given up after
-// timeoutMs milliseconds when timeoutMs is above 0.
-type OsprocCommandRunFunction func(command []byte, maxSize int32, timeoutMs int32, directory []byte) (runError int32, exitCode int32, output []byte)
+// output cut to outputSizeMaxBytes bytes when outputSizeMaxBytes is above 0,
+// given up after timeoutMilliseconds when timeoutMilliseconds is above 0.
+type OsprocCommandRunFunction func(command []byte, outputSizeMaxBytes int32, timeoutMilliseconds int32, directory []byte) (runError int32, exitCode int32, output []byte)
 
 // ProgramStdoutWriterOf returns the writer the standard output of prgrm goes
 // to: ProgramStdoutWriter when the host set one, otherwise os.Stdout.

@@ -97,7 +97,7 @@ func TestFunctionalRunCxirCurrentMatchesBuiltImage(t *testing.T) {
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}
-	machine := vm.MachineNew(&image, core.ExecutorOutputSize)
+	machine := vm.MachineNew(&image, core.ExecutorOutputSizeBytes)
 	if stop, _ := machine.Run(image.ImageEntryMain, 0); stop != vm.StopReturn {
 		t.Fatalf("stop %d", stop)
 	}
@@ -218,7 +218,7 @@ func TestFunctionalRunVmCxirAllocs(t *testing.T) {
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}
-	machine := vm.MachineNew(&image, core.ExecutorOutputSize)
+	machine := vm.MachineNew(&image, core.ExecutorOutputSizeBytes)
 	allocs := testing.AllocsPerRun(3, func() {
 		machine.Reset()
 		if stop, _ := machine.Run(image.ImageEntryMain, 0); stop != vm.StopReturn {

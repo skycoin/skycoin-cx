@@ -9,12 +9,12 @@ import (
 )
 
 type FuncDeclaration struct {
-	PackageID   string // name of package
-	FileID      string // name of file
-	StartOffset int    // offset with in the file starting from 'func'
-	Length      int    // length of entire declaration i.e. 'func [name] ()' or 'func [name] ([params])' or 'func [name] ([params]) [returns]'
-	LineNumber  int    // line number of declaration
-	FuncName    string // name of function being declared
+	PackageName     string // name of package
+	FileName        string // name of file
+	StartOffset     int    // offset with in the file starting from 'func'
+	SizeBytes       int    // length of entire declaration i.e. 'func [name] ()' or 'func [name] ([params])' or 'func [name] ([params]) [returns]'
+	LineSourceIndex int    // line number of declaration
+	FuncName        string // name of function being declared
 }
 
 func FuncsExtract(source []byte, fileName string) ([]FuncDeclaration, error) {
@@ -85,12 +85,12 @@ func FuncsExtract(source []byte, fileName string) ([]FuncDeclaration, error) {
 			}
 
 			var funcDeclaration FuncDeclaration
-			funcDeclaration.PackageID = pkg
-			funcDeclaration.FileID = fileName
+			funcDeclaration.PackageName = pkg
+			funcDeclaration.FileName = fileName
 			funcDeclaration.StartOffset = funcIdx[2] + currentOffset
-			funcDeclaration.LineNumber = lineno
+			funcDeclaration.LineSourceIndex = lineno
 			funcDeclaration.FuncName = string(funcBytes[2])
-			funcDeclaration.Length = funcIdx[3] - funcIdx[2]
+			funcDeclaration.SizeBytes = funcIdx[3] - funcIdx[2]
 
 			FuncDeclarationsArray = append(FuncDeclarationsArray, funcDeclaration)
 

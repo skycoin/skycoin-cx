@@ -245,7 +245,7 @@ func vmBenchMachine(tb testing.TB, p runBenchProgram) *vm.Machine {
 	if outside != "" {
 		return nil
 	}
-	return vm.MachineNew(&image, core.ExecutorOutputSize)
+	return vm.MachineNew(&image, core.ExecutorOutputSizeBytes)
 }
 
 // BenchmarkRunVm times vm on the BenchmarkRun programs that lower, as cx
@@ -336,7 +336,7 @@ func TestFunctionalRunVmLibraryCallAllocs(t *testing.T) {
 		if outside != "" {
 			t.Fatalf("does not lower: %s", outside)
 		}
-		machine := vm.MachineNew(&image, core.ExecutorOutputSize)
+		machine := vm.MachineNew(&image, core.ExecutorOutputSizeBytes)
 		want := vm.StopReturn
 		allocs := testing.AllocsPerRun(3, func() {
 			machine.Reset()

@@ -9,20 +9,20 @@ import (
 )
 
 type StructDeclaration struct {
-	PackageID   string // name of package
-	FileID      string // name of file
-	StartOffset int    // offset with in the file starting from 'type'
-	Length      int    // length of entire declaration i.e. 'type [name] [type]'
-	LineNumber  int    // line number of declaration
-	StructName  string // name of struct being declared
+	PackageName     string // name of package
+	FileName        string // name of file
+	StartOffset     int    // offset with in the file starting from 'type'
+	SizeBytes       int    // length of entire declaration i.e. 'type [name] [type]'
+	LineSourceIndex int    // line number of declaration
+	StructName      string // name of struct being declared
 	// VIOLATION: pointer at rest; becomes StructFieldGid in phase 3.
 	StructFields []*StructField // array of fields
 }
 
 type StructField struct {
 	StartOffset     int    // offset with in the file starting from [name]
-	Length          int    // length of entire declaration i.e. '[name] [type]'
-	LineNumber      int    // line number of declaration
+	SizeBytes       int    // length of entire declaration i.e. '[name] [type]'
+	LineSourceIndex int    // line number of declaration
 	StructFieldName string // name of variable being declared
 }
 
@@ -77,14 +77,14 @@ func StructsExtract(source []byte, fileName string) ([]StructDeclaration, error)
 				return StructDeclarationsArray, fmt.Errorf("%v:%v: syntax error: struct declaration", filepath.Base(fileName), lineno)
 			}
 
-			structDeclaration.PackageID = pkg
-			structDeclaration.FileID = fileName
+			structDeclaration.PackageName = pkg
+			structDeclaration.FileName = fileName
 
 			structDeclaration.StartOffset = strct[0] + currentOffset // offset is current line offset + match index
-			structDeclaration.Length = strct[1] - strct[0]
+			structDeclaration.SizeBytes = strct[1] - strct[0]
 			structDeclaration.StructName = string(structHeader[1])
 
-			structDeclaration.LineNumber = lineno
+			structDeclaration.LineSourceIndex = lineno
 
 			inBlock = true
 
@@ -99,7 +99,7 @@ func StructsExtract(source []byte, fileName string) ([]StructDeclaration, error)
 
 		}
 
-		if inBlock && structDeclaration.LineNumber < lineno {
+		if inBlock && structDeclaration.LineSourceIndex < lineno {
 
 			var structField StructField
 			matchStructField := reStructField.FindSubmatch(line)
@@ -111,8 +111,8 @@ func StructsExtract(source []byte, fileName string) ([]StructDeclaration, error)
 
 			if matchStructField != nil {
 				structField.StartOffset = matchStructFieldIdx[0] + currentOffset
-				structField.Length = matchStructFieldIdx[1] - matchStructFieldIdx[0]
-				structField.LineNumber = lineno
+				structField.SizeBytes = matchStructFieldIdx[1] - matchStructFieldIdx[0]
+				structField.LineSourceIndex = lineno
 				structField.StructFieldName = string(matchStructField[1])
 				structFieldsArray = append(structFieldsArray, &structField)
 			}

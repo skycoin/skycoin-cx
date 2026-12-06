@@ -9,10 +9,10 @@ import (
 )
 
 type ImportDeclaration struct {
-	PackageID  string // name of package
-	FileID     string // name of file
-	LineNumber int    // line number of declaration
-	ImportName string // name of import being declared
+	PackageName     string // name of package
+	FileName        string // name of file
+	LineSourceIndex int    // line number of declaration
+	ImportName      string // name of import being declared
 }
 
 func ImportsExtract(source []byte, fileName string) ([]ImportDeclaration, error) {
@@ -53,9 +53,9 @@ func ImportsExtract(source []byte, fileName string) ([]ImportDeclaration, error)
 
 			var importDeclaration ImportDeclaration
 
-			importDeclaration.PackageID = pkg
-			importDeclaration.FileID = fileName
-			importDeclaration.LineNumber = lineno
+			importDeclaration.PackageName = pkg
+			importDeclaration.FileName = fileName
+			importDeclaration.LineSourceIndex = lineno
 
 			importDeclaration.ImportName = string(checkLine[1][1 : len(checkLine[1])-1])
 

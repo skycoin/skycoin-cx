@@ -184,7 +184,7 @@ func TestFunctionalRunVmPrintAllocs(t *testing.T) {
 		if outside != "" {
 			t.Fatalf("%s does not lower: %s", p.name, outside)
 		}
-		machine := vm.MachineNew(&image, core.ExecutorOutputSize)
+		machine := vm.MachineNew(&image, core.ExecutorOutputSizeBytes)
 		got := lowerCompareCaptureStdout(t, func() {
 			if code := core.ExecutorVmRunMachine(astbuild.AST, machine); code != valuetypes.CXSuccess {
 				t.Fatalf("%s: code %d", p.name, code)

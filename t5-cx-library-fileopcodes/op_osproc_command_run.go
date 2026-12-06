@@ -190,15 +190,15 @@ func commandRunExitCode(err error) (exitCode int32, runError int32) {
 	return 0, OsprocRunWaitFailed
 }
 
-// commandRunWaitTimed waits for done, at most timeoutMs milliseconds when it is
+// commandRunWaitTimed waits for done, at most timeoutMilliseconds when it is
 // above 0, and kills cmd when the time runs out. It reports whether the time
 // ran out.
-func commandRunWaitTimed(cmd *exec.Cmd, done chan struct{}, timeoutMs int32) bool {
-	if timeoutMs <= 0 {
+func commandRunWaitTimed(cmd *exec.Cmd, done chan struct{}, timeoutMilliseconds int32) bool {
+	if timeoutMilliseconds <= 0 {
 		<-done
 		return false
 	}
-	timer := time.NewTimer(time.Duration(timeoutMs) * time.Millisecond)
+	timer := time.NewTimer(time.Duration(timeoutMilliseconds) * time.Millisecond)
 	defer timer.Stop()
 	select {
 	case <-done:
@@ -213,11 +213,11 @@ func commandRunWaitTimed(cmd *exec.Cmd, done chan struct{}, timeoutMs int32) boo
 	}
 }
 
-// commandRunOutputTrimmed returns output cut to maxSize bytes when maxSize is
-// above 0.
-func commandRunOutputTrimmed(output []byte, maxSize int32) []byte {
-	if maxSize > 0 && len(output) > int(maxSize) {
-		return output[:maxSize]
+// commandRunOutputTrimmed returns output cut to outputSizeMaxBytes bytes
+// when outputSizeMaxBytes is above 0.
+func commandRunOutputTrimmed(output []byte, outputSizeMaxBytes int32) []byte {
+	if outputSizeMaxBytes > 0 && len(output) > int(outputSizeMaxBytes) {
+		return output[:outputSizeMaxBytes]
 	}
 	return output
 }
@@ -238,8 +238,8 @@ func OpOsprocRunOutputSplit(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs 
 	if commandRunSupported() {
 		runError, exitCode = commandRunBlocking(prgrm, inputs, &stdout, &stderr)
 	}
-	maxSize := inputs[1].I32Get(prgrm)
-	stdoutBytes, stderrBytes := commandRunOutputTrimmed(stdout.Bytes(), maxSize), commandRunOutputTrimmed(stderr.Bytes(), maxSize)
+	outputSizeMaxBytes := inputs[1].I32Get(prgrm)
+	stdoutBytes, stderrBytes := commandRunOutputTrimmed(stdout.Bytes(), outputSizeMaxBytes), commandRunOutputTrimmed(stderr.Bytes(), outputSizeMaxBytes)
 	if sink != nil {
 		sink.TraceProgramRunWrite(&hosttrace.TraceProgramRun{TraceProgramRunStartNano: start.UnixNano(), TraceProgramRunDurationNano: int64(time.Since(start)), TraceProgramRunCommand: inputs[0].StrBytesGet(prgrm), TraceProgramRunDirectory: inputs[3].StrBytesGet(prgrm), TraceProgramRunError: runError, TraceProgramRunExitCode: exitCode, TraceProgramRunOutput: stdoutBytes, TraceProgramRunStderr: stderrBytes})
 	}

@@ -624,65 +624,65 @@ func (s *Lexer) number(seenPoint bool) {
 	s.tok = &yySymType{line: s.tok.line, column: s.tok.column}
 	switch kind {
 	case INT_LITERAL:
-		literalNumber, err := s.numberSignedParse(literalText, base, 32)
+		parsedInt, err := s.numberSignedParse(literalText, base, 32)
 		if err != nil {
 			s.errorf("invalid int literal: " + lexerProblemText(literalText))
 		}
-		s.tok.i32 = int32(literalNumber)
+		s.tok.i32 = int32(parsedInt)
 	case FLOAT_LITERAL:
-		literalNumber, err := strconv.ParseFloat(literalText, 32)
+		parsedFloat, err := strconv.ParseFloat(literalText, 32)
 		if err != nil {
 			s.errorf("invalid float literal: " + lexerProblemText(literalText))
 		}
-		s.tok.f32 = float32(literalNumber)
+		s.tok.f32 = float32(parsedFloat)
 	case DOUBLE_LITERAL:
-		literalNumber, err := strconv.ParseFloat(literalText, 64)
+		parsedFloat, err := strconv.ParseFloat(literalText, 64)
 		if err != nil {
 			s.errorf("invalid double literal: " + lexerProblemText(literalText))
 		}
-		s.tok.f64 = literalNumber
+		s.tok.f64 = parsedFloat
 	case SHORT_LITERAL:
-		literalNumber, err := s.numberSignedParse(literalText, base, 16)
+		parsedInt, err := s.numberSignedParse(literalText, base, 16)
 		if err != nil {
 			s.errorf("invalid short literal: " + lexerProblemText(literalText))
 		}
-		s.tok.i16 = int16(literalNumber)
+		s.tok.i16 = int16(parsedInt)
 	case LONG_LITERAL:
-		literalNumber, err := s.numberSignedParse(literalText, base, 64)
+		parsedInt, err := s.numberSignedParse(literalText, base, 64)
 		if err != nil {
 			s.errorf("invalid long literal: " + lexerProblemText(literalText))
 		}
-		s.tok.i64 = literalNumber
+		s.tok.i64 = parsedInt
 	case BYTE_LITERAL:
-		literalNumber, err := strconv.ParseUint(literalText, base, 8)
+		parsedUint, err := strconv.ParseUint(literalText, base, 8)
 		if err != nil {
 			s.errorf("invalid byte literal: " + lexerProblemText(literalText))
 		}
-		s.tok.i8 = int8(literalNumber)
+		s.tok.i8 = int8(parsedUint)
 	case UNSIGNED_INT_LITERAL:
-		literalNumber, err := strconv.ParseUint(literalText, base, 32)
+		parsedUint, err := strconv.ParseUint(literalText, base, 32)
 		if err != nil {
 			s.errorf("invalid unsigned int literal: " + lexerProblemText(literalText))
 		}
-		s.tok.ui32 = uint32(literalNumber)
+		s.tok.ui32 = uint32(parsedUint)
 	case UNSIGNED_BYTE_LITERAL:
-		literalNumber, err := strconv.ParseUint(literalText, base, 8)
+		parsedUint, err := strconv.ParseUint(literalText, base, 8)
 		if err != nil {
 			s.errorf("invalid unsigned byte literal: " + lexerProblemText(literalText))
 		}
-		s.tok.ui8 = uint8(literalNumber)
+		s.tok.ui8 = uint8(parsedUint)
 	case UNSIGNED_LONG_LITERAL:
-		literalNumber, err := strconv.ParseUint(literalText, base, 64)
+		parsedUint, err := strconv.ParseUint(literalText, base, 64)
 		if err != nil {
 			s.errorf("invalid unsigned long literal: " + lexerProblemText(literalText))
 		}
-		s.tok.ui64 = literalNumber
+		s.tok.ui64 = parsedUint
 	case UNSIGNED_SHORT_LITERAL:
-		literalNumber, err := strconv.ParseUint(literalText, base, 16)
+		parsedUint, err := strconv.ParseUint(literalText, base, 16)
 		if err != nil {
 			s.errorf("invalid unsigned short literal: " + lexerProblemText(literalText))
 		}
-		s.tok.ui16 = uint16(literalNumber)
+		s.tok.ui16 = uint16(parsedUint)
 	}
 	s.tok.yys = kind
 	s.nlsemi = true
@@ -866,18 +866,18 @@ func (s *Lexer) escape(quote rune) bool {
 	return true
 }
 
-// numberSignedParse parses a signed literal of bitSize bits. The lexer reads
+// numberSignedParse parses a signed literal of bitCount bits. The lexer reads
 // the digits without the sign, so the magnitude of the lowest value, such as
 // 2147483648 for i32, is accepted only after a unary minus, where it becomes
 // that lowest value and the negation keeps it.
-func (s *Lexer) numberSignedParse(text string, base int, bitSize int) (int64, error) {
-	signedNumber, err := strconv.ParseInt(text, base, bitSize)
+func (s *Lexer) numberSignedParse(text string, base int, bitCount int) (int64, error) {
+	parsedInt, err := strconv.ParseInt(text, base, bitCount)
 	if err == nil || !s.numberNegated() {
-		return signedNumber, err
+		return parsedInt, err
 	}
 	magnitude, magnitudeErr := strconv.ParseUint(text, base, 64)
-	if magnitudeErr != nil || magnitude != uint64(1)<<(bitSize-1) {
-		return signedNumber, err
+	if magnitudeErr != nil || magnitude != uint64(1)<<(bitCount-1) {
+		return parsedInt, err
 	}
 	return -int64(magnitude-1) - 1, nil
 }

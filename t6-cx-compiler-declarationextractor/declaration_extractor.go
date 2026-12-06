@@ -16,32 +16,32 @@ func ReDeclarationCheck(Import []ImportDeclaration, Glbl []GlobalDeclaration, En
 
 	for i := 0; i < len(Import); i++ {
 		for j := i + 1; j < len(Import); j++ {
-			if Import[i].ImportName == Import[j].ImportName && Import[i].PackageID == Import[j].PackageID && Import[i].FileID == Import[j].FileID {
-				return fmt.Errorf("%v:%v: redeclaration error: import: %v", filepath.Base(Import[j].FileID), Import[j].LineNumber, Import[i].ImportName)
+			if Import[i].ImportName == Import[j].ImportName && Import[i].PackageName == Import[j].PackageName && Import[i].FileName == Import[j].FileName {
+				return fmt.Errorf("%v:%v: redeclaration error: import: %v", filepath.Base(Import[j].FileName), Import[j].LineSourceIndex, Import[i].ImportName)
 			}
 		}
 	}
 
 	for i := 0; i < len(Glbl); i++ {
 		for j := i + 1; j < len(Glbl); j++ {
-			if Glbl[i].GlobalVariableName == Glbl[j].GlobalVariableName && Glbl[i].PackageID == Glbl[j].PackageID {
-				return fmt.Errorf("%v:%v: redeclaration error: global: %v", filepath.Base(Glbl[j].FileID), Glbl[j].LineNumber, Glbl[i].GlobalVariableName)
+			if Glbl[i].GlobalVariableName == Glbl[j].GlobalVariableName && Glbl[i].PackageName == Glbl[j].PackageName {
+				return fmt.Errorf("%v:%v: redeclaration error: global: %v", filepath.Base(Glbl[j].FileName), Glbl[j].LineSourceIndex, Glbl[i].GlobalVariableName)
 			}
 		}
 	}
 
 	for i := 0; i < len(Enum); i++ {
 		for j := i + 1; j < len(Enum); j++ {
-			if Enum[i].EnumName == Enum[j].EnumName && Enum[i].PackageID == Enum[j].PackageID {
-				return fmt.Errorf("%v:%v: redeclaration error: enum: %v", filepath.Base(Enum[j].FileID), Enum[j].LineNumber, Enum[i].EnumName)
+			if Enum[i].EnumName == Enum[j].EnumName && Enum[i].PackageName == Enum[j].PackageName {
+				return fmt.Errorf("%v:%v: redeclaration error: enum: %v", filepath.Base(Enum[j].FileName), Enum[j].LineSourceIndex, Enum[i].EnumName)
 			}
 		}
 	}
 
 	for i := 0; i < len(TypeDef); i++ {
 		for j := i + 1; j < len(TypeDef); j++ {
-			if TypeDef[i].TypeDefinitionName == TypeDef[j].TypeDefinitionName && TypeDef[i].PackageID == TypeDef[j].PackageID {
-				return fmt.Errorf("%v:%v: redeclaration error: type definition: %v", filepath.Base(TypeDef[j].FileID), TypeDef[j].LineNumber, TypeDef[i].TypeDefinitionName)
+			if TypeDef[i].TypeDefinitionName == TypeDef[j].TypeDefinitionName && TypeDef[i].PackageName == TypeDef[j].PackageName {
+				return fmt.Errorf("%v:%v: redeclaration error: type definition: %v", filepath.Base(TypeDef[j].FileName), TypeDef[j].LineSourceIndex, TypeDef[i].TypeDefinitionName)
 			}
 		}
 	}
@@ -52,22 +52,22 @@ func ReDeclarationCheck(Import []ImportDeclaration, Glbl []GlobalDeclaration, En
 		for m := 0; m < len(StructFields); m++ {
 			for n := m + 1; n < len(StructFields); n++ {
 				if StructFields[m].StructFieldName == StructFields[n].StructFieldName {
-					return fmt.Errorf("%v:%v: redeclaration error: struct field: %v", filepath.Base(Strct[i].FileID), StructFields[n].LineNumber, StructFields[n].StructFieldName)
+					return fmt.Errorf("%v:%v: redeclaration error: struct field: %v", filepath.Base(Strct[i].FileName), StructFields[n].LineSourceIndex, StructFields[n].StructFieldName)
 				}
 			}
 		}
 
 		for j := i + 1; j < len(Strct); j++ {
-			if Strct[i].StructName == Strct[j].StructName && Strct[i].PackageID == Strct[j].PackageID {
-				return fmt.Errorf("%v:%v: redeclaration error: struct: %v", filepath.Base(Strct[j].FileID), Strct[j].LineNumber, Strct[i].StructName)
+			if Strct[i].StructName == Strct[j].StructName && Strct[i].PackageName == Strct[j].PackageName {
+				return fmt.Errorf("%v:%v: redeclaration error: struct: %v", filepath.Base(Strct[j].FileName), Strct[j].LineSourceIndex, Strct[i].StructName)
 			}
 		}
 	}
 
 	for i := 0; i < len(Func); i++ {
 		for j := i + 1; j < len(Func); j++ {
-			if Func[i].FuncName == Func[j].FuncName && Func[i].PackageID == Func[j].PackageID {
-				return fmt.Errorf("%v:%v: redeclaration error: func: %v", filepath.Base(Func[j].FileID), Func[j].LineNumber, Func[i].FuncName)
+			if Func[i].FuncName == Func[j].FuncName && Func[i].PackageName == Func[j].PackageName {
+				return fmt.Errorf("%v:%v: redeclaration error: func: %v", filepath.Base(Func[j].FileName), Func[j].LineSourceIndex, Func[i].FuncName)
 			}
 		}
 	}
@@ -80,23 +80,23 @@ func DeclarationsGet(source []byte, Glbls []GlobalDeclaration, Enums []EnumDecla
 	var declarations []string
 
 	for _, glbl := range Glbls {
-		declarations = append(declarations, string(source[glbl.StartOffset:glbl.StartOffset+glbl.Length]))
+		declarations = append(declarations, string(source[glbl.StartOffset:glbl.StartOffset+glbl.SizeBytes]))
 	}
 
 	for _, enum := range Enums {
-		declarations = append(declarations, string(source[enum.StartOffset:enum.StartOffset+enum.Length]))
+		declarations = append(declarations, string(source[enum.StartOffset:enum.StartOffset+enum.SizeBytes]))
 	}
 
 	for _, typeDef := range TypeDefs {
-		declarations = append(declarations, string(source[typeDef.StartOffset:typeDef.StartOffset+typeDef.Length]))
+		declarations = append(declarations, string(source[typeDef.StartOffset:typeDef.StartOffset+typeDef.SizeBytes]))
 	}
 
 	for _, strct := range Strcts {
-		declarations = append(declarations, string(source[strct.StartOffset:strct.StartOffset+strct.Length]))
+		declarations = append(declarations, string(source[strct.StartOffset:strct.StartOffset+strct.SizeBytes]))
 	}
 
 	for _, fun := range Funcs {
-		declarations = append(declarations, string(source[fun.StartOffset:fun.StartOffset+fun.Length]))
+		declarations = append(declarations, string(source[fun.StartOffset:fun.StartOffset+fun.SizeBytes]))
 	}
 
 	return declarations

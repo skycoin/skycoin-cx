@@ -19,7 +19,7 @@ func FuncHeadersParse(files []*packageloader.File, funcs []declarationextractor.
 	for _, fun := range funcs {
 
 		// Get Package
-		pkgNameGid := astbuild.AST.CXProgramNameIntern(ast.CXNameText(fun.PackageID))
+		pkgNameGid := astbuild.AST.CXProgramNameIntern(ast.CXNameText(fun.PackageName))
 		pkg, err := astbuild.AST.PackageGet(pkgNameGid)
 
 		// If package not in AST
@@ -44,18 +44,18 @@ func FuncHeadersParse(files []*packageloader.File, funcs []declarationextractor.
 
 		astbuild.AST.SelectPackage(pkgNameGid)
 
-		source, err := SourceBytesGet(files, fun.FileID)
+		source, err := SourceBytesGet(files, fun.FileName)
 		if err != nil {
 			return err
 		}
 
-		funcDeclarationLine := source[fun.StartOffset : fun.StartOffset+fun.Length]
+		funcDeclarationLine := source[fun.StartOffset : fun.StartOffset+fun.SizeBytes]
 
 		reFuncMethod := regexp.MustCompile(`func\s*\(\s*(.+)\s*\)\s*\S+\s*\(([\s\w,]*)\)(?:\s*\(([\s\w,]*)\))*`)
 		funcMethod := reFuncMethod.FindSubmatch(funcDeclarationLine)
 
 		if funcMethod != nil {
-			receiverArg, err := ParameterDeclarationParse(prgrm, funcMethod[1], pkg, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(fun.FileID)), fun.LineNumber)
+			receiverArg, err := ParameterDeclarationParse(prgrm, funcMethod[1], pkg, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(fun.FileName)), fun.LineSourceIndex)
 			if err != nil {
 				return err
 			}
@@ -68,14 +68,14 @@ func FuncHeadersParse(files []*packageloader.File, funcs []declarationextractor.
 			var outputs []*ast.CXArgument
 
 			if funcMethod[2] != nil && len(funcMethod[2]) != 0 {
-				inputs, err = FuncParametersParse(prgrm, funcMethod[2], pkg, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(fun.FileID)), fun.LineNumber)
+				inputs, err = FuncParametersParse(prgrm, funcMethod[2], pkg, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(fun.FileName)), fun.LineSourceIndex)
 				if err != nil {
 					return err
 				}
 			}
 
 			if funcMethod[3] != nil && len(funcMethod[3]) != 0 {
-				outputs, err = FuncParametersParse(prgrm, funcMethod[3], pkg, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(fun.FileID)), fun.LineNumber)
+				outputs, err = FuncParametersParse(prgrm, funcMethod[3], pkg, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(fun.FileName)), fun.LineSourceIndex)
 				if err != nil {
 					return err
 				}
@@ -94,14 +94,14 @@ func FuncHeadersParse(files []*packageloader.File, funcs []declarationextractor.
 			var outputs []*ast.CXArgument
 
 			if funcRegular[1] != nil && len(funcRegular[1]) != 0 {
-				inputs, err = FuncParametersParse(prgrm, funcRegular[1], pkg, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(fun.FileID)), fun.LineNumber)
+				inputs, err = FuncParametersParse(prgrm, funcRegular[1], pkg, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(fun.FileName)), fun.LineSourceIndex)
 				if err != nil {
 					return err
 				}
 			}
 
 			if funcRegular[2] != nil && len(funcRegular[2]) != 0 {
-				outputs, err = FuncParametersParse(prgrm, funcRegular[2], pkg, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(fun.FileID)), fun.LineNumber)
+				outputs, err = FuncParametersParse(prgrm, funcRegular[2], pkg, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(fun.FileName)), fun.LineSourceIndex)
 				if err != nil {
 					return err
 				}

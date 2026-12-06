@@ -163,7 +163,7 @@ func TestFunctionalRunVmNetAllocs(t *testing.T) {
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}
-	machine := vm.MachineNew(&image, core.ExecutorOutputSize)
+	machine := vm.MachineNew(&image, core.ExecutorOutputSizeBytes)
 	payload := []byte("ab")
 	allocs := testing.AllocsPerRun(3, func() {
 		runNetSend(peers, payload)

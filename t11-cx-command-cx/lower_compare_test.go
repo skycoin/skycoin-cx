@@ -419,7 +419,7 @@ func lowerCompareChild(t *testing.T, program string) {
 		return
 	}
 
-	machine := vm.MachineNew(&image, core.ExecutorOutputSize)
+	machine := vm.MachineNew(&image, core.ExecutorOutputSizeBytes)
 	// A wrong jump can loop for ever, so vm gets a time limit.
 	done := make(chan int32, 1)
 	var vmCode int32

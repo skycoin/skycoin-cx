@@ -184,9 +184,9 @@ func OpOsSeek(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 func OpOsReadStr(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var strBytes []byte
 	resource := inputs[0].I32Get(prgrm)
-	length, read := osFileRead(prgrm, resource, 8)
+	sizeHeaderBytes, read := osFileRead(prgrm, resource, 8)
 	if read {
-		strBytes, read = osFileRead(prgrm, resource, int64(binary.LittleEndian.Uint64(length)))
+		strBytes, read = osFileRead(prgrm, resource, int64(binary.LittleEndian.Uint64(sizeHeaderBytes)))
 		if !read {
 			strBytes = nil
 		}
@@ -197,111 +197,111 @@ func OpOsReadStr(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsReadF64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	var fileNumber float64
+	var decodedFloat float64
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 8)
 	if read {
-		fileNumber = math.Float64frombits(binary.LittleEndian.Uint64(content))
+		decodedFloat = math.Float64frombits(binary.LittleEndian.Uint64(content))
 	}
-	outputs[0].F64Set(prgrm, fileNumber)
+	outputs[0].F64Set(prgrm, decodedFloat)
 	outputs[1].BoolSet(prgrm, read)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsReadF32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	var fileNumber float32
+	var decodedFloat float32
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 4)
 	if read {
-		fileNumber = math.Float32frombits(binary.LittleEndian.Uint32(content))
+		decodedFloat = math.Float32frombits(binary.LittleEndian.Uint32(content))
 	}
-	outputs[0].F32Set(prgrm, fileNumber)
+	outputs[0].F32Set(prgrm, decodedFloat)
 	outputs[1].BoolSet(prgrm, read)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsReadUI64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	var fileNumber uint64
+	var decodedUint uint64
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 8)
 	if read {
-		fileNumber = binary.LittleEndian.Uint64(content)
+		decodedUint = binary.LittleEndian.Uint64(content)
 	}
-	outputs[0].UI64Set(prgrm, fileNumber)
+	outputs[0].UI64Set(prgrm, decodedUint)
 	outputs[1].BoolSet(prgrm, read)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsReadUI32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	var fileNumber uint32
+	var decodedUint uint32
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 4)
 	if read {
-		fileNumber = binary.LittleEndian.Uint32(content)
+		decodedUint = binary.LittleEndian.Uint32(content)
 	}
-	outputs[0].UI32Set(prgrm, fileNumber)
+	outputs[0].UI32Set(prgrm, decodedUint)
 	outputs[1].BoolSet(prgrm, read)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsReadUI16(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	var fileNumber uint16
+	var decodedUint uint16
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 2)
 	if read {
-		fileNumber = binary.LittleEndian.Uint16(content)
+		decodedUint = binary.LittleEndian.Uint16(content)
 	}
-	outputs[0].UI16Set(prgrm, fileNumber)
+	outputs[0].UI16Set(prgrm, decodedUint)
 	outputs[1].BoolSet(prgrm, read)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsReadUI8(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	var fileNumber uint8
+	var decodedUint uint8
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 1)
 	if read {
-		fileNumber = content[0]
+		decodedUint = content[0]
 	}
-	outputs[0].UI8Set(prgrm, fileNumber)
+	outputs[0].UI8Set(prgrm, decodedUint)
 	outputs[1].BoolSet(prgrm, read)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsReadI64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	var fileNumber int64
+	var decodedInt int64
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 8)
 	if read {
-		fileNumber = int64(binary.LittleEndian.Uint64(content))
+		decodedInt = int64(binary.LittleEndian.Uint64(content))
 	}
-	outputs[0].I64Set(prgrm, fileNumber)
+	outputs[0].I64Set(prgrm, decodedInt)
 	outputs[1].BoolSet(prgrm, read)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsReadI32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	var fileNumber int32
+	var decodedInt int32
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 4)
 	if read {
-		fileNumber = int32(binary.LittleEndian.Uint32(content))
+		decodedInt = int32(binary.LittleEndian.Uint32(content))
 	}
-	outputs[0].I32Set(prgrm, fileNumber)
+	outputs[0].I32Set(prgrm, decodedInt)
 	outputs[1].BoolSet(prgrm, read)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsReadI16(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	var fileNumber int16
+	var decodedInt int16
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 2)
 	if read {
-		fileNumber = int16(binary.LittleEndian.Uint16(content))
+		decodedInt = int16(binary.LittleEndian.Uint16(content))
 	}
-	outputs[0].I16Set(prgrm, fileNumber)
+	outputs[0].I16Set(prgrm, decodedInt)
 	outputs[1].BoolSet(prgrm, read)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsReadI8(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	var fileNumber int8
+	var decodedInt int8
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 1)
 	if read {
-		fileNumber = int8(content[0])
+		decodedInt = int8(content[0])
 	}
-	outputs[0].I8Set(prgrm, fileNumber)
+	outputs[0].I8Set(prgrm, decodedInt)
 	outputs[1].BoolSet(prgrm, read)
 }
 
@@ -390,7 +390,7 @@ func getSlice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 
 	var inpType, outType valuetypes.Code
 	var inpIsSlice, outIsSlice bool
-	var inpSize valuetypes.Pointer
+	var inpSizeBytes valuetypes.Pointer
 	if inputs[1].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
 		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 		// Now an arena getter, site S1388.
@@ -398,14 +398,14 @@ func getSlice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 
 		inpType = inp1.Type
 		inpIsSlice = (inp1.AssignmentElementGet(prgrm)).SliceTyped()
-		inpSize = (inp1.AssignmentElementGet(prgrm)).SizeBytes
+		inpSizeBytes = (inp1.AssignmentElementGet(prgrm)).SizeBytes
 	} else if inputs[1].TypeSignature.Type == ast.TypeSliceAtomic {
 		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
 		// Now an arena getter, site S1389.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(inputs[1].TypeSignature.Meta)
 		inpType = valuetypes.Code(sliceDetails.Meta)
 		inpIsSlice = true
-		inpSize = inpType.Size()
+		inpSizeBytes = inpType.Size()
 	} else {
 		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
 		return
@@ -436,7 +436,7 @@ func getSlice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 	}
 
 	outputSlicePointer = outputs[0].Offset
-	sizeofElement = inpSize
+	sizeofElement = inpSizeBytes
 	// The count is a ui64. One past what the heap can hold reads nothing.
 	count64 := inputs[2].UI64Get(prgrm)
 	if count64 > uint64(ast.SliceElementLimit(prgrm, sizeofElement)) {
@@ -448,17 +448,18 @@ func getSlice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 	return
 }
 
-// osSliceRead reads count elements of size bytes into the output slice of
-// a slice read opcode, decode writing each element as the opcode's type.
-func osSliceRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue, size valuetypes.Pointer, decode func(elements []byte, offset valuetypes.Pointer, content []byte)) {
+// osSliceRead reads count elements of elementSizeBytes bytes into the
+// output slice of a slice read opcode, decode writing each element as the
+// opcode's type.
+func osSliceRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue, elementSizeBytes valuetypes.Pointer, decode func(elements []byte, offset valuetypes.Pointer, content []byte)) {
 	success := false
 	_, outputSliceOffset, sizeofElement, count := getSlice(prgrm, inputs, outputs)
 	if count > 0 {
-		if content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), int64(count*size)); read {
+		if content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), int64(count*elementSizeBytes)); read {
 			success = true
 			outputSliceElements := ast.SliceElementsGet(prgrm, outputSliceOffset, sizeofElement)
 			for i := valuetypes.Pointer(0); i < count; i++ {
-				decode(outputSliceElements, i*sizeofElement, content[i*size:])
+				decode(outputSliceElements, i*sizeofElement, content[i*elementSizeBytes:])
 			}
 		}
 	}
@@ -556,15 +557,15 @@ func osReadI8Decode(elements []byte, offset valuetypes.Pointer, content []byte) 
 	valuetypes.I8Write(elements, offset, int8(content[0]))
 }
 
-// osSliceWrite writes the elements of the slice in inputs[1], size bytes
-// each, as the SliceXGet getters saw them before commands: an empty slice
-// writes nothing and fails. The bytes are the little endian elements of
-// program memory, which is what binary.Write wrote.
-func osSliceWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue, size valuetypes.Pointer) {
+// osSliceWrite writes the elements of the slice in inputs[1],
+// elementSizeBytes bytes each, as the SliceXGet getters saw them before
+// commands: an empty slice writes nothing and fails. The bytes are the little
+// endian elements of program memory, which is what binary.Write wrote.
+func osSliceWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue, elementSizeBytes valuetypes.Pointer) {
 	success := false
-	elements := ast.SliceElementsGet(prgrm, valuetypes.PtrRead(prgrm.Memory, inputs[1].Offset), size)
-	if count := len(elements) / int(size); count > 0 {
-		success = osFileWrite(prgrm, inputs[0].I32Get(prgrm), elements[:count*int(size)])
+	elements := ast.SliceElementsGet(prgrm, valuetypes.PtrRead(prgrm.Memory, inputs[1].Offset), elementSizeBytes)
+	if count := len(elements) / int(elementSizeBytes); count > 0 {
+		success = osFileWrite(prgrm, inputs[0].I32Get(prgrm), elements[:count*int(elementSizeBytes)])
 	}
 	outputs[0].BoolSet(prgrm, success)
 }

@@ -9,11 +9,11 @@ import (
 )
 
 type TypeDefinitionDeclaration struct {
-	PackageID          string // name of package
-	FileID             string // name of file
+	PackageName        string // name of package
+	FileName           string // name of file
 	StartOffset        int    // offset with in the file starting from 'type'
-	Length             int    // length of entire declaration i.e. 'type [name] [data type]'
-	LineNumber         int    // line number of declaration
+	SizeBytes          int    // length of entire declaration i.e. 'type [name] [data type]'
+	LineSourceIndex    int    // line number of declaration
 	TypeDefinitionName string // name of function being declared
 }
 
@@ -68,11 +68,11 @@ func TypeDefinitionsExtract(source []byte, fileName string) ([]TypeDefinitionDec
 				}
 
 				var typeDefinitionDeclaration TypeDefinitionDeclaration
-				typeDefinitionDeclaration.PackageID = pkg
-				typeDefinitionDeclaration.FileID = fileName
+				typeDefinitionDeclaration.PackageName = pkg
+				typeDefinitionDeclaration.FileName = fileName
 				typeDefinitionDeclaration.StartOffset = typeDefinitionIdx[0] + currentOffset
-				typeDefinitionDeclaration.Length = typeDefinitionIdx[1] - typeDefinitionIdx[0]
-				typeDefinitionDeclaration.LineNumber = lineno
+				typeDefinitionDeclaration.SizeBytes = typeDefinitionIdx[1] - typeDefinitionIdx[0]
+				typeDefinitionDeclaration.LineSourceIndex = lineno
 				typeDefinitionDeclaration.TypeDefinitionName = string(typeDefinition[1])
 
 				TypeDefinitionDeclarationsArray = append(TypeDefinitionDeclarationsArray, typeDefinitionDeclaration)

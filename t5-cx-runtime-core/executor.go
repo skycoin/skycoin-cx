@@ -37,8 +37,8 @@ type ExecutorVmRefusalText string
 // has one.
 type ExecutorImageRefusalText string
 
-// ExecutorOutputSize is the output buffer of a vm run.
-const ExecutorOutputSize = 64 << 10
+// ExecutorOutputSizeBytes is the output buffer of a vm run.
+const ExecutorOutputSizeBytes = 64 << 10
 
 // ExecutorLower lowers prgrm. It returns "" when the program can run on vm:
 // every function lowered, there is a main function, and the frames of *init
@@ -82,7 +82,7 @@ func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.Failure) Execut
 // prints like printer.RuntimeErrorPrint.
 // cxArgs become os.Args before main, as on the old loop.
 func ExecutorVmRun(prgrm *ast.CXProgram, image *ir.Image, cxArgs []string) int32 {
-	machine := vm.MachineNew(image, ExecutorOutputSize)
+	machine := vm.MachineNew(image, ExecutorOutputSizeBytes)
 	if image.ImageHeapSizeBytes != 0 {
 		// os.Args lives on the heap, so only an image with one reads it.
 		machine.MachineArgumentsAddress = lower.OsArgsAddress(prgrm)
@@ -211,14 +211,14 @@ func executorWriter(prgrm *ast.CXProgram, mode output.Mode) *output.Writer {
 // writes only a size it changes, so a run on another goroutine that reads
 // them races with nothing when no flag set them.
 func ExecutorMemoryLimitsClamp() {
-	if size := min(opcodetable.HeapSizeMaxBytes, opcodetable.EscapeOffsetFlag/2); size != opcodetable.HeapSizeMaxBytes {
-		opcodetable.HeapSizeMaxBytes = size
+	if clampedSizeBytes := min(opcodetable.HeapSizeMaxBytes, opcodetable.EscapeOffsetFlag/2); clampedSizeBytes != opcodetable.HeapSizeMaxBytes {
+		opcodetable.HeapSizeMaxBytes = clampedSizeBytes
 	}
-	if size := min(opcodetable.HeapSizeInit, opcodetable.HeapSizeMaxBytes); size != opcodetable.HeapSizeInit {
-		opcodetable.HeapSizeInit = size
+	if clampedSizeBytes := min(opcodetable.HeapSizeInit, opcodetable.HeapSizeMaxBytes); clampedSizeBytes != opcodetable.HeapSizeInit {
+		opcodetable.HeapSizeInit = clampedSizeBytes
 	}
-	if size := min(opcodetable.StackSizeBytes, opcodetable.EscapeOffsetFlag/4); size != opcodetable.StackSizeBytes {
-		opcodetable.StackSizeBytes = size
+	if clampedSizeBytes := min(opcodetable.StackSizeBytes, opcodetable.EscapeOffsetFlag/4); clampedSizeBytes != opcodetable.StackSizeBytes {
+		opcodetable.StackSizeBytes = clampedSizeBytes
 	}
 }
 

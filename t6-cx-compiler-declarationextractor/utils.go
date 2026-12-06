@@ -55,8 +55,8 @@ func ReplaceStringContentsWithWhitespaces(source []byte) ([]byte, error) {
 
 	var sourceWithoutStringContents []byte
 	sourceWithoutStringContents = append(sourceWithoutStringContents, source...)
-	var inStdString bool
-	var inRawString bool
+	var stringStandardOpen bool
+	var stringRawOpen bool
 	var lineno int
 
 	for i, char := range source {
@@ -66,31 +66,31 @@ func ReplaceStringContentsWithWhitespaces(source []byte) ([]byte, error) {
 		}
 
 		//if end of line and quote not terminated
-		if char == '\n' && inStdString {
+		if char == '\n' && stringStandardOpen {
 			return sourceWithoutStringContents, fmt.Errorf("%v: syntax error: quote not terminated", lineno)
 		}
 
-		if char == '"' && !inStdString && !inRawString {
-			inStdString = true
+		if char == '"' && !stringStandardOpen && !stringRawOpen {
+			stringStandardOpen = true
 			continue
 		}
 
-		if char == '"' && inStdString {
-			inStdString = false
+		if char == '"' && stringStandardOpen {
+			stringStandardOpen = false
 			continue
 		}
 
-		if char == '`' && !inRawString && !inStdString {
-			inRawString = true
+		if char == '`' && !stringRawOpen && !stringStandardOpen {
+			stringRawOpen = true
 			continue
 		}
 
-		if char == '`' && inRawString {
-			inRawString = false
+		if char == '`' && stringRawOpen {
+			stringRawOpen = false
 			continue
 		}
 
-		if (inStdString || inRawString) && !unicode.IsSpace(rune(char)) {
+		if (stringStandardOpen || stringRawOpen) && !unicode.IsSpace(rune(char)) {
 			sourceWithoutStringContents[i] = byte(' ')
 		}
 	}

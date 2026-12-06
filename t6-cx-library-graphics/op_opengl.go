@@ -198,20 +198,20 @@ var (
 // an HDR file, through its newline.
 func hdrSizeRead(file filetable.File) (width int, height int, ok bool) {
 	var line [64]byte
-	length := 0
+	lineSizeBytes := 0
 	for {
-		if length == len(line) {
+		if lineSizeBytes == len(line) {
 			return 0, 0, false
 		}
-		if count, _ := file.Read(line[length : length+1]); count == 0 {
+		if count, _ := file.Read(line[lineSizeBytes : lineSizeBytes+1]); count == 0 {
 			return 0, 0, false
 		}
-		if line[length] == '\n' {
+		if line[lineSizeBytes] == '\n' {
 			break
 		}
-		length++
+		lineSizeBytes++
 	}
-	fields := bytes.Fields(line[:length])
+	fields := bytes.Fields(line[:lineSizeBytes])
 	if len(fields) != 4 || !bytes.Equal(fields[0], hdrSizeY) || !bytes.Equal(fields[2], hdrSizeX) {
 		return 0, 0, false
 	}
@@ -489,17 +489,17 @@ func OpGlAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 	outputSliceOffset := valuetypes.PtrRead(prgrm.Memory, outputSlicePointer)
 
 	inputSliceOffset := ast.SliceOffsetGet(prgrm, inputs[0].FramePointer, inputs[0].TypeSignature)
-	var inputSliceLen valuetypes.Pointer
+	var inputElementCount valuetypes.Pointer
 	if inputSliceOffset != 0 {
-		inputSliceLen = ast.SliceLenGet(prgrm, inputSliceOffset)
+		inputElementCount = ast.SliceLenGet(prgrm, inputSliceOffset)
 	}
 
 	obj := inputs[1].BytesGet(prgrm)
 
-	objLen := valuetypes.IntToPtrCast(len(obj))
-	outputSliceOffset = ast.SliceResizeEx(prgrm, outputSliceOffset, inputSliceLen+objLen, 1)
-	ast.SliceCopyEx(prgrm, outputSliceOffset, inputSliceOffset, inputSliceLen, 1)
-	ast.SliceAppendWriteByte(prgrm, outputSliceOffset, obj, inputSliceLen)
+	objectSizeBytes := valuetypes.IntToPtrCast(len(obj))
+	outputSliceOffset = ast.SliceResizeEx(prgrm, outputSliceOffset, inputElementCount+objectSizeBytes, 1)
+	ast.SliceCopyEx(prgrm, outputSliceOffset, inputSliceOffset, inputElementCount, 1)
+	ast.SliceAppendWriteByte(prgrm, outputSliceOffset, obj, inputElementCount)
 	outputs[0].PtrSet(prgrm, outputSliceOffset)
 }
 

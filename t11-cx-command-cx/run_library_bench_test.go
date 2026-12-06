@@ -64,7 +64,7 @@ func BenchmarkRunLibraryCall(b *testing.B) {
 		if outside != "" {
 			b.Fatalf("does not lower: %s", outside)
 		}
-		machine := vm.MachineNew(&image, core.ExecutorOutputSize)
+		machine := vm.MachineNew(&image, core.ExecutorOutputSizeBytes)
 		b.ReportAllocs()
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {

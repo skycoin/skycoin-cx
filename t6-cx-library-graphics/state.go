@@ -56,8 +56,8 @@ type TexturePixels struct {
 // ShaderSourceArgument is the source pointer and length glShaderSource
 // reads.
 type ShaderSourceArgument struct {
-	CxfxShaderSourcePointer *uint8
-	CxfxShaderSourceLength  int32
+	CxfxShaderSourcePointer   *uint8
+	CxfxShaderSourceSizeBytes int32
 }
 
 // Callback is the CX function an event calls and the window it passes.
@@ -214,14 +214,14 @@ func cxfxCallbackI32I32Add(function ast.CXFunctionGid) int32 {
 	return handle
 }
 
-// cxfxTextBufferEnsure returns the text scratch with at least size bytes. It
-// grows only for a longer text than any before.
+// cxfxTextBufferEnsure returns the text scratch with at least sizeBytes
+// bytes. It grows only for a longer text than any before.
 // GCREACH: grows the scratch on a text longer than any before, see
 // docs/GarbageCollector.md.
-func cxfxTextBufferEnsure(size int) []byte {
-	if size > len(cxfxState.CxfxTextBuffer) {
+func cxfxTextBufferEnsure(sizeBytes int) []byte {
+	if sizeBytes > len(cxfxState.CxfxTextBuffer) {
 		capacity := TextBufferSizeInitial
-		for capacity < size {
+		for capacity < sizeBytes {
 			capacity *= 2
 		}
 		cxfxState.CxfxTextBuffer = make([]byte, capacity)
