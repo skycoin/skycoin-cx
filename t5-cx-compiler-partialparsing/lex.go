@@ -660,11 +660,11 @@ func (s *Lexer) number(seenPoint bool) {
 			s.errorf("invalid byte literal: " + lexerProblemText(literalText))
 		}
 		// A byte literal above 127 wraps to a negative i8, as int8 of it did.
-		signedByte := int(parsedUint)
-		if signedByte > math.MaxInt8 {
-			signedByte -= 1 << 8
+		if parsedUint <= math.MaxInt8 {
+			s.tok.i8 = int8(parsedUint)
+		} else {
+			s.tok.i8 = int8(int(parsedUint) - 1<<8)
 		}
-		s.tok.i8 = int8(signedByte)
 	case UNSIGNED_INT_LITERAL:
 		parsedUint, err := strconv.ParseUint(literalText, base, 32)
 		if err != nil {
