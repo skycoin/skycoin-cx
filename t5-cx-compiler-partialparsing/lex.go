@@ -658,7 +658,7 @@ func (s *Lexer) number(seenPoint bool) {
 		if err != nil {
 			s.errorf("invalid byte literal: " + lexerProblemText(literalText))
 		}
-		s.tok.i8 = int8(parsedUint)
+		s.tok.i8 = int8(uint8(parsedUint))
 	case UNSIGNED_INT_LITERAL:
 		parsedUint, err := strconv.ParseUint(literalText, base, 32)
 		if err != nil {
