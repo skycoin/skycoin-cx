@@ -277,7 +277,7 @@ func SliceLiteralElement(prgrm *ast.CXProgram, element []ast.CXExpression, line 
 	last := len(element) - 1
 	element[last].ExpressionType = ast.CXExpressionTypeArrayLiteral
 	if column > 0 {
-		cxLine := ast.CXLineExpressionMake(prgrm, CurrentFile, line, prgrm.CXProgramSourceLineIntern(LineStr))
+		cxLine := ast.CXLineExpressionMake(prgrm, CurrentFile, line, prgrm.CXProgramSourceLineIntern(LineText))
 		if position, err := prgrm.CXLineGet(cxLine.Index); err == nil {
 			position.LineColumn = column
 		}

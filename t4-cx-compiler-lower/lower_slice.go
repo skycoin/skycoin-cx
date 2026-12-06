@@ -64,7 +64,7 @@ func (s *state) sliceLength(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, 
 		if code, p, reason = s.placeOf(code, inputs[0]); reason != ReasonNone {
 			return code, reason
 		}
-		p.placeSize = machinePointerSize
+		p.placeSizeBytes = machinePointerSizeBytes
 		var placeOperand operand
 		if code, placeOperand, reason = s.placeRead(code, p); reason != ReasonNone {
 			return code, reason
@@ -158,8 +158,8 @@ func (s *state) sliceAppend(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, 
 			return code, ReasonOperandByReference
 		}
 	}
-	elementSize := pointerToUint32(ast.DerefSizeSliceGet(prgrm, prgrm.CXTypeSignatureFromArrayGet(inputs[0])))
-	if elementSize == 0 {
+	elementSizeBytes := pointerToUint32(ast.DerefSizeSliceGet(prgrm, prgrm.CXTypeSignatureFromArrayGet(inputs[0])))
+	if elementSizeBytes == 0 {
 		return code, ReasonOperandNotScalar
 	}
 	s.stateHeapUsed = true
@@ -168,7 +168,7 @@ func (s *state) sliceAppend(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, 
 	if reason != ReasonNone {
 		return code, reason
 	}
-	slice.placeSize = machinePointerSize
+	slice.placeSizeBytes = machinePointerSizeBytes
 	var input operand
 	if code, input, reason = s.placeRead(code, slice); reason != ReasonNone {
 		return code, reason
@@ -180,7 +180,7 @@ func (s *state) sliceAppend(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, 
 		if code, p, reason = s.placeOf(code, signatureIndex); reason != ReasonNone {
 			return code, reason
 		}
-		p.placeSize = elementSize
+		p.placeSizeBytes = elementSizeBytes
 		var placeOperand operand
 		if code, placeOperand, reason = s.placeRead(code, p); reason != ReasonNone {
 			return code, reason
@@ -190,17 +190,17 @@ func (s *state) sliceAppend(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, 
 			break
 		}
 		if i == 0 {
-			elements = operand{operandOffset: s.scratch(count * elementSize), operandSize: count * elementSize}
+			elements = operand{operandOffset: s.scratch(count * elementSizeBytes), operandSizeBytes: count * elementSizeBytes}
 		}
-		move := ir.Instr{InstrOpcode: ir.OpcodeMove, InstrN: elementSize, InstrC: elements.operandOffset + uint32(i)*elementSize}
+		move := ir.Instr{InstrOpcode: ir.OpcodeMove, InstrN: elementSizeBytes, InstrC: elements.operandOffset + uint32(i)*elementSizeBytes}
 		operandSet(&move, 0, placeOperand)
 		code = append(code, move)
 	}
-	code, destination, store, reason := s.writeBegin(code, outputs[0], machinePointerSize)
+	code, destination, store, reason := s.writeBegin(code, outputs[0], machinePointerSizeBytes)
 	if reason != ReasonNone {
 		return code, reason
 	}
-	in := ir.Instr{InstrOpcode: ir.OpcodeSliceAppend, InstrN: elementSize, InstrM: count}
+	in := ir.Instr{InstrOpcode: ir.OpcodeSliceAppend, InstrN: elementSizeBytes, InstrM: count}
 	operandSet(&in, 0, input)
 	operandSet(&in, 1, elements)
 	operandSet(&in, 2, destination)

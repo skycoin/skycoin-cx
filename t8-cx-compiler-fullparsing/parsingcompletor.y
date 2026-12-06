@@ -1671,13 +1671,13 @@ return_expression:
 		conditional_expression
 		{
 			retExprs := astbuild.ReturnExpressions{Expressions: astbuild.AssociateReturnExpressions(astbuild.AST,0, $1)}
-			retExprs.Size++
+			retExprs.ArgumentCount++
 			$$ = retExprs
 		}
 	|	return_expression COMMA conditional_expression
 		{
-			$1.Expressions = append($1.Expressions, astbuild.AssociateReturnExpressions(astbuild.AST,$1.Size, $3)...)
-			$1.Size++
+			$1.Expressions = append($1.Expressions, astbuild.AssociateReturnExpressions(astbuild.AST,$1.ArgumentCount, $3)...)
+			$1.ArgumentCount++
 			$$ = $1
 		}
 		;

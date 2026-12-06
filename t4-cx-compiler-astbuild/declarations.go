@@ -163,8 +163,8 @@ func declarationArgSize(arg *ast.CXArgument) (valuetypes.Pointer, bool) {
 			} else if dims := arg.ArraySliceDimensions(); dims > 0 {
 				total, lengths = uint64(valuetypes.PointerSizeBytes), lengths[:dims]
 			}
-			for _, length := range lengths {
-				high, low := bits.Mul64(total, uint64(length))
+			for _, elementCount := range lengths {
+				high, low := bits.Mul64(total, uint64(elementCount))
 				if high != 0 || low > declarationSizeLimit {
 					return 0, false
 				}
@@ -180,8 +180,8 @@ func declarationArgSize(arg *ast.CXArgument) (valuetypes.Pointer, bool) {
 	return arg.SizeBytes, uint64(arg.SizeBytes) <= declarationSizeLimit
 }
 
-// declarationSizeSumFits reports whether size bytes more after used stay
+// declarationSizeSumFits reports whether sizeBytes more after used stay
 // within declarationSizeLimit.
-func declarationSizeSumFits(used valuetypes.Pointer, size valuetypes.Pointer) bool {
-	return uint64(used)+uint64(size) <= declarationSizeLimit
+func declarationSizeSumFits(used valuetypes.Pointer, sizeBytes valuetypes.Pointer) bool {
+	return uint64(used)+uint64(sizeBytes) <= declarationSizeLimit
 }

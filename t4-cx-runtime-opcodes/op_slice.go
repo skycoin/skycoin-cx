@@ -11,7 +11,7 @@ import (
 // TODO: Rework
 func OpSliceLen(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var inp0 *ast.CXArgument
-	var sliceLen valuetypes.Pointer
+	var elementCount valuetypes.Pointer
 	if inputs[0].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
 		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 		// Now an arena getter, site S1310.
@@ -22,46 +22,46 @@ func OpSliceLen(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 		if elt.SliceTyped() {
 			sliceOffset := valuetypes.PtrRead(prgrm.Memory, inputs[0].Offset)
 			if sliceOffset > 0 && sliceOffset.Valid() {
-				sliceLen = ast.SliceLenGet(prgrm, sliceOffset)
+				elementCount = ast.SliceLenGet(prgrm, sliceOffset)
 			}
 			// TODO: Had to add elt.Lengths to avoid doing this for arrays, but not entirely sure why
 		} else if (elt.PointerTargetType == valuetypes.STR || elt.Type == valuetypes.STR) && elt.Lengths == nil {
-			sliceLen = valuetypes.StrSizeRead(prgrm.Memory, inputs[0].Offset)
+			elementCount = valuetypes.StrSizeRead(prgrm.Memory, inputs[0].Offset)
 		} else {
-			sliceLen = elt.Lengths[len(elt.Indexes)]
+			elementCount = elt.Lengths[len(elt.Indexes)]
 		}
 	} else if inputs[0].TypeSignature.Type == ast.TypeArrayAtomic {
 		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
 		// Now an arena getter, site S1311.
 		arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(inputs[0].TypeSignature.Meta)
-		sliceLen = arrDetails.Lengths[len(arrDetails.Indexes)]
+		elementCount = arrDetails.Lengths[len(arrDetails.Indexes)]
 	} else if inputs[0].TypeSignature.Type == ast.TypeSliceAtomic || inputs[0].TypeSignature.Type == ast.TypePointerSliceAtomic && inputs[0].TypeSignature.Deref {
 		sliceOffset := valuetypes.PtrRead(prgrm.Memory, inputs[0].Offset)
 		if sliceOffset > 0 && sliceOffset.Valid() {
-			sliceLen = ast.SliceLenGet(prgrm, sliceOffset)
+			elementCount = ast.SliceLenGet(prgrm, sliceOffset)
 		}
 	} else if inputs[0].TypeSignature.Type == ast.TypeStruct || inputs[0].TypeSignature.Type == ast.TypePointerStruct {
 		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
 		// Now an arena getter, site S1312.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(inputs[0].TypeSignature.Meta)
 
-		fldLen := len(structDetails.Fields)
-		if fldLen > 0 {
+		fieldCount := len(structDetails.Fields)
+		if fieldCount > 0 {
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S1313.
-			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[fldLen-1])
+			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[fieldCount-1])
 			fld = fld.AssignmentElementGet(prgrm)
 
 			if fld.SliceTyped() {
 				sliceOffset := valuetypes.PtrRead(prgrm.Memory, inputs[0].Offset)
 				if sliceOffset > 0 && sliceOffset.Valid() {
-					sliceLen = ast.SliceLenGet(prgrm, sliceOffset)
+					elementCount = ast.SliceLenGet(prgrm, sliceOffset)
 				}
 				// TODO: Had to add elt.Lengths to avoid doing this for arrays, but not entirely sure why
 			} else if (fld.PointerTargetType == valuetypes.STR || fld.Type == valuetypes.STR) && fld.Lengths == nil {
-				sliceLen = valuetypes.StrSizeRead(prgrm.Memory, inputs[0].Offset)
+				elementCount = valuetypes.StrSizeRead(prgrm.Memory, inputs[0].Offset)
 			} else {
-				sliceLen = fld.Lengths[len(fld.Indexes)]
+				elementCount = fld.Lengths[len(fld.Indexes)]
 			}
 		} else {
 			ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
@@ -72,7 +72,7 @@ func OpSliceLen(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 		return
 	}
 
-	outputs[0].I32Set(prgrm, valuetypes.PtrToI32Cast(sliceLen)) // TODO:PTR remove hardcode i32, should use ptr alias.
+	outputs[0].I32Set(prgrm, valuetypes.PtrToI32Cast(elementCount)) // TODO:PTR remove hardcode i32, should use ptr alias.
 }
 
 // TODO: Rework
@@ -104,11 +104,11 @@ func OpSliceAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
 		// Now an arena getter, site S1316.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(inputs[0].TypeSignature.Meta)
-		fldLen := len(structDetails.Fields)
-		if fldLen > 0 {
+		fieldCount := len(structDetails.Fields)
+		if fieldCount > 0 {
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S1317.
-			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[fldLen-1])
+			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[fieldCount-1])
 			fld = fld.AssignmentElementGet(prgrm)
 			input0IsSlice = fld.SliceTyped()
 
@@ -160,11 +160,11 @@ func OpSliceAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
 		// Now an arena getter, site S1321.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(outputs[0].TypeSignature.Meta)
-		fldLen := len(structDetails.Fields)
-		if fldLen > 0 {
+		fieldCount := len(structDetails.Fields)
+		if fieldCount > 0 {
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S1322.
-			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[fldLen-1])
+			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[fieldCount-1])
 			fld = fld.AssignmentElementGet(prgrm)
 			outputIsSlice = fld.SliceTyped()
 
@@ -179,22 +179,22 @@ func OpSliceAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 	}
 
 	sliceInputs := inputs[1:]
-	sliceInputsLen := valuetypes.IntToPtrCast(len(sliceInputs))
+	sliceInputCount := valuetypes.IntToPtrCast(len(sliceInputs))
 
 	if inp0Type != inp1Type || inp0Type != out0Type || !input0IsSlice || !outputIsSlice {
 		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeInvalidArgument)
 		return
 	}
 
-	var inputSliceLen valuetypes.Pointer
+	var inputElementCount valuetypes.Pointer
 	inputSliceOffset := valuetypes.PtrRead(prgrm.Memory, inputs[0].Offset)
 	if inputSliceOffset != 0 && inputSliceOffset.Valid() {
-		inputSliceLen = ast.SliceLenGet(prgrm, inputSliceOffset)
+		inputElementCount = ast.SliceLenGet(prgrm, inputSliceOffset)
 	}
 
 	// Preparing slice in case more memory is needed for the new element.
-	eltSize := ast.DerefSizeSliceGet(prgrm, inputs[0].TypeSignature)
-	outputSliceOffset := ast.SliceAppendResize(prgrm, inputs[0].FramePointer, outputs[0].TypeSignature, inputs[0].TypeSignature, eltSize, sliceInputsLen)
+	elementSizeBytes := ast.DerefSizeSliceGet(prgrm, inputs[0].TypeSignature)
+	outputSliceOffset := ast.SliceAppendResize(prgrm, inputs[0].FramePointer, outputs[0].TypeSignature, inputs[0].TypeSignature, elementSizeBytes, sliceInputCount)
 	if prgrm.RuntimeFaultRaised() {
 		return
 	}
@@ -225,15 +225,15 @@ func OpSliceAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 			// append(ps, &x) appends the address of x.
 			var obj [valuetypes.PointerSizeBytes]byte
 			valuetypes.PtrWrite(obj[:], 0, ast.PointerOfAddress(prgrm, input.Offset))
-			ast.SliceAppendWrite(prgrm, outputSliceOffset, obj[:], inputSliceLen+valuetypes.IntToPtrCast(i))
-		} else if inpType == valuetypes.STR && eltSize == valuetypes.PointerSizeBytes {
+			ast.SliceAppendWrite(prgrm, outputSliceOffset, obj[:], inputElementCount+valuetypes.IntToPtrCast(i))
+		} else if inpType == valuetypes.STR && elementSizeBytes == valuetypes.PointerSizeBytes {
 			// An array of str, as [][2]str appends, is copied whole below.
 			var obj [valuetypes.PointerSizeBytes]byte
 			valuetypes.PtrWrite(obj[:], 0, valuetypes.PtrRead(prgrm.Memory, input.Offset))
-			ast.SliceAppendWrite(prgrm, outputSliceOffset, obj[:], inputSliceLen+valuetypes.IntToPtrCast(i))
+			ast.SliceAppendWrite(prgrm, outputSliceOffset, obj[:], inputElementCount+valuetypes.IntToPtrCast(i))
 		} else {
-			obj := valuetypes.SliceByteGet(prgrm.Memory, input.Offset, eltSize)
-			ast.SliceAppendWrite(prgrm, outputSliceOffset, obj, inputSliceLen+valuetypes.IntToPtrCast(i))
+			obj := valuetypes.SliceByteGet(prgrm.Memory, input.Offset, elementSizeBytes)
+			ast.SliceAppendWrite(prgrm, outputSliceOffset, obj, inputElementCount+valuetypes.IntToPtrCast(i))
 		}
 	}
 
@@ -289,11 +289,11 @@ func OpSliceResize(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 		return
 	}
 
-	length, valid := opcodeIndexRead(prgrm, inputs[1])
+	elementCount, valid := opcodeIndexRead(prgrm, inputs[1])
 	if !valid {
 		return
 	}
-	outputSliceOffset := ast.SliceResize(prgrm, fp, outputs[0].TypeSignature, inputs[0].TypeSignature, length, ast.DerefSizeSliceGet(prgrm, inputs[0].TypeSignature))
+	outputSliceOffset := ast.SliceResize(prgrm, fp, outputs[0].TypeSignature, inputs[0].TypeSignature, elementCount, ast.DerefSizeSliceGet(prgrm, inputs[0].TypeSignature))
 	if prgrm.RuntimeFaultRaised() {
 		return
 	}
@@ -464,7 +464,7 @@ func OpSliceRemoveElement(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 
 func OpSliceCopy(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var dstType valuetypes.Code
-	var dstSize valuetypes.Pointer
+	var dstSizeBytes valuetypes.Pointer
 	var dstIsSlice bool
 	if inputs[0].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
 		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
@@ -473,7 +473,7 @@ func OpSliceCopy(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 		dstElem := dstInput.AssignmentElementGet(prgrm)
 
 		dstType = dstInput.Type
-		dstSize = dstElem.SizeBytes
+		dstSizeBytes = dstElem.SizeBytes
 		dstIsSlice = dstElem.SliceTyped()
 	} else if inputs[0].TypeSignature.Type == ast.TypeSliceAtomic {
 		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
@@ -481,7 +481,7 @@ func OpSliceCopy(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(inputs[0].TypeSignature.Meta)
 
 		dstType = valuetypes.Code(sliceDetails.Meta)
-		dstSize = valuetypes.Code(sliceDetails.Meta).Size()
+		dstSizeBytes = valuetypes.Code(sliceDetails.Meta).Size()
 		dstIsSlice = true
 	} else {
 		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
@@ -489,7 +489,7 @@ func OpSliceCopy(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 	}
 
 	var srcType valuetypes.Code
-	var srcSize valuetypes.Pointer
+	var srcSizeBytes valuetypes.Pointer
 	var srcIsSlice bool
 	if inputs[1].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
 		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
@@ -498,7 +498,7 @@ func OpSliceCopy(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 		srcElem := srcInput.AssignmentElementGet(prgrm)
 
 		srcType = srcInput.Type
-		srcSize = srcElem.SizeBytes
+		srcSizeBytes = srcElem.SizeBytes
 		srcIsSlice = srcElem.SliceTyped()
 	} else if inputs[1].TypeSignature.Type == ast.TypeSliceAtomic {
 		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
@@ -506,7 +506,7 @@ func OpSliceCopy(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(inputs[1].TypeSignature.Meta)
 
 		srcType = valuetypes.Code(sliceDetails.Meta)
-		srcSize = valuetypes.Code(sliceDetails.Meta).Size()
+		srcSizeBytes = valuetypes.Code(sliceDetails.Meta).Size()
 		srcIsSlice = true
 	} else {
 		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
@@ -521,18 +521,18 @@ func OpSliceCopy(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 		return
 	}
 
-	if dstType != srcType || !dstIsSlice || !srcIsSlice || dstSize != srcSize {
+	if dstType != srcType || !dstIsSlice || !srcIsSlice || dstSizeBytes != srcSizeBytes {
 		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeInvalidArgument)
 		return
 	}
 
-	dst := ast.SliceElementsGet(prgrm, dstOffset, dstSize)
-	src := ast.SliceElementsGet(prgrm, srcOffset, srcSize)
+	dst := ast.SliceElementsGet(prgrm, dstOffset, dstSizeBytes)
+	src := ast.SliceElementsGet(prgrm, srcOffset, srcSizeBytes)
 
 	var count valuetypes.Pointer
 	if dstType == srcType {
 		count = valuetypes.IntToPtrCast(copy(dst, src))
-		if count%dstSize != 0 {
+		if count%dstSizeBytes != 0 {
 			ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
 			return
 		}
@@ -541,7 +541,7 @@ func OpSliceCopy(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 		return
 	}
 
-	outputs[0].I32Set(prgrm, valuetypes.PtrToI32Cast(count/dstSize)) // TODO:PTR use ptr instead of i32
+	outputs[0].I32Set(prgrm, valuetypes.PtrToI32Cast(count/dstSizeBytes)) // TODO:PTR use ptr instead of i32
 }
 
 // opcodeIndexRead returns the i32 value as an index or length. A negative

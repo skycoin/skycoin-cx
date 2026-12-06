@@ -341,9 +341,9 @@ var opcodeEntries = [...]opcodeEntry{
 
 // opcodeTable is indexed by language opcode number. A zero entry is outside
 // the subset.
-type opcodeTable [opcodeTableSize]opcodeEntry
+type opcodeTable [opcodeTableCount]opcodeEntry
 
-const opcodeTableSize = 1024
+const opcodeTableCount = 1024
 
 // opcodeTableBuild fills table from opcodeEntries by the live names of
 // constants.OpcodeLifecycleTable. A name that is not live is a class B
@@ -352,7 +352,7 @@ func opcodeTableBuild(table *opcodeTable) {
 	for _, entry := range opcodeEntries {
 		row, found := opcodetable.OpcodeLifecycleLiveByName(entry.opcodeEntryName)
 		assert.InvariantTrue(found, assert.ViolationText("lower: opcode "+entry.opcodeEntryName+" is not live"))
-		assert.InvariantTrue(row.Code > 0 && row.Code < opcodeTableSize, assert.ViolationText("lower: opcode "+entry.opcodeEntryName+" outside the table"))
+		assert.InvariantTrue(row.Code > 0 && row.Code < opcodeTableCount, assert.ViolationText("lower: opcode "+entry.opcodeEntryName+" outside the table"))
 		table[row.Code] = entry
 	}
 }

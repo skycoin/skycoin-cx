@@ -12,7 +12,7 @@ import (
 // ReturnExpressions stores the `Size` of the return arguments represented by `Expressions`.
 // For example: `return foo() + bar()` is a set of 3 expressions and they represent a single return argument
 type ReturnExpressions struct {
-	Size int
+	ArgumentCount int
 	// Line and Column are where the return keyword is, or 0.
 	Line   int
 	Column int
@@ -1180,8 +1180,8 @@ func ReturnExpressionsJmpAdd(prgrm *ast.CXProgram, exprs ReturnExpressions) []as
 
 	retExprs := exprs.Expressions
 	fnOutputs := fn.OutputsGet(prgrm)
-	if len(fnOutputs) != exprs.Size && exprs.Expressions != nil {
-		operands := ast.CompileErrorOperands{int64(fn.NameGid), int64(len(fnOutputs)), int64(exprs.Size)}
+	if len(fnOutputs) != exprs.ArgumentCount && exprs.Expressions != nil {
+		operands := ast.CompileErrorOperands{int64(fn.NameGid), int64(len(fnOutputs)), int64(exprs.ArgumentCount)}
 		if exprs.Column > 0 {
 			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeFunctionReturnCount, CurrentFile, exprs.Line, exprs.Column, operands)
 		} else {

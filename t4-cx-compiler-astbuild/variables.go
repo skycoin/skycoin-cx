@@ -85,18 +85,18 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 	}
 	declaration_specifiers.Package = ast.CXPackageIndex(pkg.Index)
 
-	totalSize := declaration_specifiers.SizeBytes
+	totalSizeBytes := declaration_specifiers.SizeBytes
 	for _, decl := range declaration_specifiers.DeclarationSpecifiers {
 		switch decl {
 		case opcodetable.DeclarationPointer, opcodetable.DeclarationSlice:
-			totalSize = valuetypes.PointerSizeBytes
+			totalSizeBytes = valuetypes.PointerSizeBytes
 		case opcodetable.DeclarationArray:
-			totalSize = declaration_specifiers.ArraySize()
+			totalSizeBytes = declaration_specifiers.ArraySize()
 		}
 	}
-	if size, fits := declarationArgSize(declaration_specifiers); !fits || !declarationSizeSumFits(prgrm.Data.StartsAt+prgrm.Data.SizeBytes, size) {
+	if sizeBytes, fits := declarationArgSize(declaration_specifiers); !fits || !declarationSizeSumFits(prgrm.Data.StartsAt+prgrm.Data.SizeBytes, sizeBytes) {
 		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeDeclarationTooLarge, declarator.ArgDetails, ast.CompileErrorOperands{int64(declarator.NameGid)})
-		totalSize = 0
+		totalSizeBytes = 0
 	}
 
 	// GlobalsParse passes the argument the global already names as declarator.
@@ -119,7 +119,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 					make([]byte, valuetypes.PointerSizeBytes), true)
 			} else {
 				glblArg = PrimaryWrite(prgrm, declaration_specifiers.Type,
-					make([]byte, totalSize), true)
+					make([]byte, totalSizeBytes), true)
 			}
 			glblArgOffset = glblArg.Offset
 			glblArgPassBy = glblArg.PassBy
@@ -218,7 +218,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 				return
 			}
 
-			if glblCXArg.SizeBytes == 0 || totalSize == 0 {
+			if glblCXArg.SizeBytes == 0 || totalSizeBytes == 0 {
 				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 				// Now an arena getter, site S1763.
 				prgrm.CXArgGet(ast.CXArgumentIndex(glblIdx)).Offset = glblArgOffset
@@ -272,7 +272,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 		if declaration_specifiers.SliceTyped() { // TODO:PTR move branch in WritePrimary
 			glblArg = PrimaryWrite(prgrm, declaration_specifiers.Type, make([]byte, valuetypes.PointerSizeBytes), true)
 		} else {
-			glblArg = PrimaryWrite(prgrm, declaration_specifiers.Type, make([]byte, totalSize), true)
+			glblArg = PrimaryWrite(prgrm, declaration_specifiers.Type, make([]byte, totalSizeBytes), true)
 		}
 
 		declaration_specifiers.NameGid = declarator.NameGid

@@ -45,7 +45,7 @@ func (s *state) sprintf(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outp
 // before the instructions of before, as the old loop computes it before
 // it runs the opcode.
 func (s *state) strWrite(code []ir.Instr, in ir.Instr, output ast.CXTypeSignatureIndex, before func([]ir.Instr) []ir.Instr) ([]ir.Instr, ReasonCode) {
-	code, destination, store, reason := s.writeBegin(code, output, machinePointerSize)
+	code, destination, store, reason := s.writeBegin(code, output, machinePointerSizeBytes)
 	if reason != ReasonNone {
 		return code, reason
 	}

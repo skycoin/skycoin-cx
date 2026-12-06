@@ -87,12 +87,12 @@ func OpCxPackageDefinitionNameGet(prgrm *ast.CXProgram, inputs []ast.CXValue, ou
 	outputs[0].I64Set(prgrm, reflecttable.PackageDefinitionNameGet(table(), inputs[0].I64Get(prgrm)))
 }
 
-// OpCxStringPoolTextAppend adds the first length bytes of the buffer as a
-// member name, 0 when length is outside the buffer.
+// OpCxStringPoolTextAppend adds the first bufferUsedBytes bytes of the buffer as a
+// member name, 0 when bufferUsedBytes is outside the buffer.
 func OpCxStringPoolTextAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	length := inputs[1].I32Get(prgrm)
-	end := uint64(inputs[0].Offset) + uint64(length)
-	if length < 0 || uint32(length) > uint32(inputs[0].SizeBytes) || end > uint64(len(prgrm.Memory)) {
+	bufferUsedBytes := inputs[1].I32Get(prgrm)
+	end := uint64(inputs[0].Offset) + uint64(bufferUsedBytes)
+	if bufferUsedBytes < 0 || uint32(bufferUsedBytes) > uint32(inputs[0].SizeBytes) || end > uint64(len(prgrm.Memory)) {
 		outputs[0].I64Set(prgrm, 0)
 		return
 	}

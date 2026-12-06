@@ -31,11 +31,11 @@ type compilerState struct {
 }
 
 func compilerStateSave() compilerState {
-	return compilerState{astbuild.AST, astbuild.CurrentFile, astbuild.LineNo, astbuild.LineStr, astbuild.TemporaryVariableCounter}
+	return compilerState{astbuild.AST, astbuild.CurrentFile, astbuild.LineNo, astbuild.LineText, astbuild.TemporaryVariableCounter}
 }
 
 func (state compilerState) compilerStateRestore() {
-	astbuild.AST, astbuild.CurrentFile, astbuild.LineNo, astbuild.LineStr = state.compilerStateProgram, state.compilerStateFile, state.compilerStateLine, state.compilerStateLineText
+	astbuild.AST, astbuild.CurrentFile, astbuild.LineNo, astbuild.LineText = state.compilerStateProgram, state.compilerStateFile, state.compilerStateLine, state.compilerStateLineText
 	astbuild.TemporaryVariableCounter = state.compilerStateTemporaries
 }
 

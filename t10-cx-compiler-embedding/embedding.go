@@ -53,7 +53,7 @@ func CompilerStateReset(prgrm *ast.CXProgram) {
 	astbuild.AST = prgrm
 	astbuild.CurrentFile = ast.SourceFileGidNil
 	astbuild.LineNo = 0
-	astbuild.LineStr = ""
+	astbuild.LineText = ""
 	astbuild.TemporaryVariableCounter = 0
 	prgrm.CxIrState.CompileErrorList.CompileErrorListFailed = false
 	prgrm.Heap.GlobalsOffset = 0

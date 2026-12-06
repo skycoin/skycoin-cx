@@ -104,15 +104,15 @@ func OpCxProgramImageFileEncode(prgrm *ast.CXProgram, inputs []ast.CXValue, outp
 	outputs[0].I32Set(prgrm, store().ImageStoreFileEncode(current(), inputs[0].I64Get(prgrm), cxValueBytes(prgrm, &inputs[1])))
 }
 
-// OpCxProgramImageFileDecode decodes the first length bytes of the buffer,
-// -1 when length is outside it.
+// OpCxProgramImageFileDecode decodes the first bufferUsedBytes bytes of the buffer,
+// -1 when bufferUsedBytes is outside it.
 func OpCxProgramImageFileDecode(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	buffer, length := cxValueBytes(prgrm, &inputs[0]), inputs[1].I32Get(prgrm)
-	if length < 0 || int(length) > len(buffer) {
+	buffer, bufferUsedBytes := cxValueBytes(prgrm, &inputs[0]), inputs[1].I32Get(prgrm)
+	if bufferUsedBytes < 0 || int(bufferUsedBytes) > len(buffer) {
 		outputs[0].I64Set(prgrm, -1)
 		return
 	}
-	outputs[0].I64Set(prgrm, store().ImageStoreFileDecode(buffer[:length]))
+	outputs[0].I64Set(prgrm, store().ImageStoreFileDecode(buffer[:bufferUsedBytes]))
 }
 
 // OpCxProgramImageRun runs the image to its end, its prints after the
@@ -201,15 +201,15 @@ func OpCxProgramLocalNameGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs
 	outputs[0].I64Set(prgrm, store().ImageStoreLocalNameGet(current(), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
 }
 
-// OpCxStringPoolTextAppend names the first length bytes of the buffer, 0
-// when length is outside it.
+// OpCxStringPoolTextAppend names the first bufferUsedBytes bytes of the buffer, 0
+// when bufferUsedBytes is outside it.
 func OpCxStringPoolTextAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	buffer, length := cxValueBytes(prgrm, &inputs[0]), inputs[1].I32Get(prgrm)
-	if length < 0 || int(length) > len(buffer) {
+	buffer, bufferUsedBytes := cxValueBytes(prgrm, &inputs[0]), inputs[1].I32Get(prgrm)
+	if bufferUsedBytes < 0 || int(bufferUsedBytes) > len(buffer) {
 		outputs[0].I64Set(prgrm, 0)
 		return
 	}
-	outputs[0].I64Set(prgrm, store().ImageStoreStringPoolTextAppend(buffer[:length]))
+	outputs[0].I64Set(prgrm, store().ImageStoreStringPoolTextAppend(buffer[:bufferUsedBytes]))
 }
 
 func OpCxStringPoolTextRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {

@@ -49,10 +49,10 @@ func StructDeclare(prgrm *ast.CXProgram, structName ast.CXNameText, structFields
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureRelease(gid), phase 4 #331.
 	// Now a dropped object, site S1208.
 	strct.Fields = nil
-	var structSize valuetypes.Pointer
+	var structSizeBytes valuetypes.Pointer
 	for _, field := range structFields {
-		fieldSize, fits := declarationArgSize(field)
-		if !fits || !declarationSizeSumFits(structSize, fieldSize) {
+		fieldSizeBytes, fits := declarationArgSize(field)
+		if !fits || !declarationSizeSumFits(structSizeBytes, fieldSizeBytes) {
 			prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeDeclarationTooLarge, field.ArgDetails, ast.CompileErrorOperands{int64(field.NameGid)})
 			prgrm.CXArgBuilderRelease(field)
 		} else if _, err := strct.FieldGet(prgrm, field.NameGid); err == nil {
@@ -62,7 +62,7 @@ func StructDeclare(prgrm *ast.CXProgram, structName ast.CXNameText, structFields
 			prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeStructRecursive, field.ArgDetails, ast.CompileErrorOperands{int64(strct.NameGid)})
 			prgrm.CXArgBuilderRelease(field)
 		} else {
-			structSize += fieldSize
+			structSizeBytes += fieldSizeBytes
 			strct.FieldAdd(prgrm, field)
 		}
 	}

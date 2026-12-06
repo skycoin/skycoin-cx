@@ -2868,15 +2868,15 @@ yydefault:
 //line t8-cx-compiler-fullparsing/parsingcompletor.y:1672
 		{
 			retExprs := astbuild.ReturnExpressions{Expressions: astbuild.AssociateReturnExpressions(astbuild.AST, 0, yyDollar[1].expressions)}
-			retExprs.Size++
+			retExprs.ArgumentCount++
 			yyVAL.ReturnExpressions = retExprs
 		}
 	case 324:
 		yyDollar = yyS[yypt-3 : yypt+1]
 //line t8-cx-compiler-fullparsing/parsingcompletor.y:1678
 		{
-			yyDollar[1].ReturnExpressions.Expressions = append(yyDollar[1].ReturnExpressions.Expressions, astbuild.AssociateReturnExpressions(astbuild.AST, yyDollar[1].ReturnExpressions.Size, yyDollar[3].expressions)...)
-			yyDollar[1].ReturnExpressions.Size++
+			yyDollar[1].ReturnExpressions.Expressions = append(yyDollar[1].ReturnExpressions.Expressions, astbuild.AssociateReturnExpressions(astbuild.AST, yyDollar[1].ReturnExpressions.ArgumentCount, yyDollar[3].expressions)...)
+			yyDollar[1].ReturnExpressions.ArgumentCount++
 			yyVAL.ReturnExpressions = yyDollar[1].ReturnExpressions
 		}
 	case 325:

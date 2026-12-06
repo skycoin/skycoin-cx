@@ -488,9 +488,9 @@ func escapeSignatureSpecifiers(prgrm *ast.CXProgram, sig *ast.CXTypeSignature) [
 	return []int{opcodetable.DeclarationBasic}
 }
 
-// escapeSlotSize is the frame size of an escaped local, the slot that holds
+// escapeSlotSizeBytes is the frame size of an escaped local, the slot that holds
 // the address of its heap object.
-const escapeSlotSize = valuetypes.PointerSizeBytes
+const escapeSlotSizeBytes = valuetypes.PointerSizeBytes
 
 // escapeInputPrefix starts the new name of an escaped input. The body then
 // declares the old name as a local, a copy of the input, which can escape.
@@ -548,7 +548,7 @@ func escapeDeclare(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSig *ast.
 		sym.Offset = slot | opcodetable.EscapeOffsetFlag
 	}
 	typeSig.Offset = slot | opcodetable.EscapeOffsetFlag
-	updateSymbolsTableOffsetAdd(prgrm, typeSig, offset, escapeSlotSize)
+	updateSymbolsTableOffsetAdd(prgrm, typeSig, offset, escapeSlotSizeBytes)
 	symbolTable.escapedSlots = append(symbolTable.escapedSlots, escapeSlot{escapeSlotName: typeSig.NameGid, escapeSlotOffset: slot})
 }
 

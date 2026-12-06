@@ -15,9 +15,9 @@ import (
 	vm "github.com/skycoin/skycoin-cx/t3-cx-runtime-vm"
 )
 
-// coreImageOutputSize is the output buffer of the machine. It is small, as
+// coreImageOutputSizeBytes is the output buffer of the machine. It is small, as
 // a microcontroller has little memory, and the run drains it when full.
-const coreImageOutputSize = 1024
+const coreImageOutputSizeBytes = 1024
 
 // coreImageOutputText is a line cx-core-image writes to stdout or stderr
 // itself, a problem, a test failure, an error or a marker.
@@ -54,11 +54,11 @@ func coreImageRun() int32 {
 	terminal.ArgsSet(args)
 	for _, unlinked := range coreImageLibrariesUnlinked {
 		if coreImageOpcodesEnabled(&image.ImageOperationsEnabled, unlinked.coreImageLibraryOpcodeFirst, unlinked.coreImageLibraryOpcodeLast) {
-			coreImageWrite(os.Stderr, "cx-core-image: the image enables the "+coreImageOutputText(opcodetable.LibraryTable[unlinked.coreImageLibraryNumber-1].LibraryName)+" library, which cx-core-image does not link\n")
+			coreImageWrite(os.Stderr, "cx-core-image: the image enables the "+coreImageOutputText(opcodetable.LibraryTable[unlinked.coreImageLibraryCode-1].LibraryName)+" library, which cx-core-image does not link\n")
 			return valuetypes.CXRuntimeLibraryDisabled
 		}
 	}
-	return coreImageMachineRun(vm.MachineNew(&image, coreImageOutputSize), output.WriterNew(os.Stdout, image.ImageOutputMode))
+	return coreImageMachineRun(vm.MachineNew(&image, coreImageOutputSizeBytes), output.WriterNew(os.Stdout, image.ImageOutputMode))
 }
 
 // coreImageMachineRun runs the init entry and then main, as
@@ -123,8 +123,8 @@ func coreImageStopLine(machine *vm.Machine) (coreImageOutputText, coreImageOutpu
 // coreImageTestFailurePrint prints a failed test as
 // VmTestFailurePrint of t4-cx-runtime-printer does.
 func coreImageTestFailurePrint(machine *vm.Machine) {
-	fileName, lineNumber := coreImageStopLine(machine)
-	text := fileName + ": " + lineNumber + ": result was not equal to the expected value"
+	fileName, lineSourceIndexText := coreImageStopLine(machine)
+	text := fileName + ": " + lineSourceIndexText + ": result was not equal to the expected value"
 	if testDescription := machine.TestDescriptionBytes(); len(testDescription) > 0 {
 		text += "; " + coreImageOutputText(testDescription)
 	}
@@ -134,17 +134,17 @@ func coreImageTestFailurePrint(machine *vm.Machine) {
 // coreImageErrorPrint prints the error line of stop as a native program
 // prints it, see docs/LlvmTarget.md.
 func coreImageErrorPrint(machine *vm.Machine, stop vm.Stop) {
-	fileName, lineNumber := coreImageStopLine(machine)
-	errorString, found := opcodetable.ErrorStrings[int(vm.StopExitCodes[stop])]
+	fileName, lineSourceIndexText := coreImageStopLine(machine)
+	errorText, found := opcodetable.ErrorStrings[int(vm.StopExitCodes[stop])]
 	if !found {
-		errorString = opcodetable.ErrorStrings[valuetypes.CXRuntimeError]
+		errorText = opcodetable.ErrorStrings[valuetypes.CXRuntimeError]
 	}
-	coreImageWrite(os.Stdout, "error: "+fileName+":"+lineNumber+", "+coreImageOutputText(errorString)+", "+coreImageOutputText(vm.StopDescriptions[stop])+"\n")
+	coreImageWrite(os.Stdout, "error: "+fileName+":"+lineSourceIndexText+", "+coreImageOutputText(errorText)+", "+coreImageOutputText(vm.StopDescriptions[stop])+"\n")
 }
 
 // coreImageLibrary is a system library and the range of its opcodes.
 type coreImageLibrary struct {
-	coreImageLibraryNumber      int
+	coreImageLibraryCode        int
 	coreImageLibraryOpcodeFirst int
 	coreImageLibraryOpcodeLast  int
 }

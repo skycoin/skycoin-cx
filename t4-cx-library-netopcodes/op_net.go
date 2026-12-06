@@ -27,9 +27,10 @@ func netBufferView(prgrm *ast.CXProgram, cxValue *ast.CXValue) ([]byte, bool) {
 	return prgrm.Memory[cxValue.Offset : cxValue.Offset+signature.ArraySizeGet(prgrm)], true
 }
 
-// netBufferLength clamps a length the program passes to the buffer.
-func netBufferLength(buffer []byte, length int32) []byte {
-	return buffer[:max(0, min(int(length), len(buffer)))]
+// netBufferLength clamps bufferUsedBytes, the length the program passes, to
+// the buffer.
+func netBufferLength(buffer []byte, bufferUsedBytes int32) []byte {
+	return buffer[:max(0, min(int(bufferUsedBytes), len(buffer)))]
 }
 
 // OpNetUpdate is net.Update. A replay that runs out of updates ends the
@@ -106,8 +107,8 @@ func OpNetUDPReadFrom(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.
 	if !valid {
 		return
 	}
-	length, peer := networkbatch.NetUDPReadFrom(inputs[0].I32Get(prgrm), inputs[1].I32Get(prgrm), buffer, inputs[3].I32Get(prgrm))
-	outputs[0].I32Set(prgrm, length)
+	readSizeBytes, peer := networkbatch.NetUDPReadFrom(inputs[0].I32Get(prgrm), inputs[1].I32Get(prgrm), buffer, inputs[3].I32Get(prgrm))
+	outputs[0].I32Set(prgrm, readSizeBytes)
 	outputs[1].I32Set(prgrm, peer)
 }
 

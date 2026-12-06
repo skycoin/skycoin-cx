@@ -189,28 +189,28 @@ func (state *LibraryState) errorAdd(line int32, text []byte) {
 	if state.libraryErrorCount >= len(state.libraryErrorLines) {
 		return
 	}
-	size := copy(state.libraryErrorBytes[state.libraryErrorUsed:], text)
+	copiedSizeBytes := copy(state.libraryErrorBytes[state.libraryErrorUsed:], text)
 	state.libraryErrorLines[state.libraryErrorCount] = line
-	state.libraryErrorTexts[state.libraryErrorCount] = state.libraryErrorBytes[state.libraryErrorUsed : state.libraryErrorUsed+size]
-	state.libraryErrorUsed += size
+	state.libraryErrorTexts[state.libraryErrorCount] = state.libraryErrorBytes[state.libraryErrorUsed : state.libraryErrorUsed+copiedSizeBytes]
+	state.libraryErrorUsed += copiedSizeBytes
 	state.libraryErrorCount++
 }
 
-// SourceFileAppend keeps a copy of the first length bytes of text as a
+// SourceFileAppend keeps a copy of the first textSizeBytes bytes of text as a
 // source file named by the cxir name name, for the next parse or compile.
 // It returns the file ordinal, -1 for no name, a bad length or no room.
-func (state *LibraryState) SourceFileAppend(store *ir.ImageStore, fileNameGid int64, text []byte, length int32) int32 {
-	if store == nil || length < 0 || int(length) > len(text) || len(state.librarySourceNames) == cap(state.librarySourceNames) {
+func (state *LibraryState) SourceFileAppend(store *ir.ImageStore, fileNameGid int64, text []byte, textSizeBytes int32) int32 {
+	if store == nil || textSizeBytes < 0 || int(textSizeBytes) > len(text) || len(state.librarySourceNames) == cap(state.librarySourceNames) {
 		return -1
 	}
 	room := state.librarySourceBytes[state.librarySourceUsed:]
-	nameSize := store.ImageStoreStringPoolTextRead(fileNameGid, room)
-	if nameSize <= 0 || int(nameSize) >= len(room) || int(nameSize)+int(length) > len(room) {
+	nameSizeBytes := store.ImageStoreStringPoolTextRead(fileNameGid, room)
+	if nameSizeBytes <= 0 || int(nameSizeBytes) >= len(room) || int(nameSizeBytes)+int(textSizeBytes) > len(room) {
 		return -1
 	}
-	fileNameBytes := room[:nameSize]
-	textBytes := room[nameSize : int(nameSize)+copy(room[nameSize:], text[:length])]
-	state.librarySourceUsed += int(nameSize) + int(length)
+	fileNameBytes := room[:nameSizeBytes]
+	textBytes := room[nameSizeBytes : int(nameSizeBytes)+copy(room[nameSizeBytes:], text[:textSizeBytes])]
+	state.librarySourceUsed += int(nameSizeBytes) + int(textSizeBytes)
 	state.librarySourceNames = append(state.librarySourceNames, fileNameBytes)
 	state.librarySourceTexts = append(state.librarySourceTexts, textBytes)
 	return int32(len(state.librarySourceNames) - 1)

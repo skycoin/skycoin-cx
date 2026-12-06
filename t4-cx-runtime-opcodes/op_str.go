@@ -118,14 +118,14 @@ func OpStrConcat(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 }
 
 func OpStrSubstr(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	str := inputs[0].StrBytesGet(prgrm)
+	strText := inputs[0].StrBytesGet(prgrm)
 	begin := inputs[1].I32Get(prgrm)
 	end := inputs[2].I32Get(prgrm)
-	if begin < 0 || end < begin || int(end) > len(str) {
+	if begin < 0 || end < begin || int(end) > len(strText) {
 		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeSliceIndexOutOfRange)
 		return
 	}
-	outputs[0].StrBytesSet(prgrm, str[begin:end])
+	outputs[0].StrBytesSet(prgrm, strText[begin:end])
 }
 
 func OpStrIndex(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -161,8 +161,8 @@ func OpStrByteLength(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.C
 // GCREACH: allocates the output byte slice, which adds to the GC pressure,
 // see docs/GarbageCollector.md.
 func OpStrBytesOfString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	str := inputs[0].StrBytesGet(prgrm)
-	count := valuetypes.IntToPtrCast(len(str))
+	strText := inputs[0].StrBytesGet(prgrm)
+	count := valuetypes.IntToPtrCast(len(strText))
 	if count == 0 {
 		outputs[0].PtrSet(prgrm, 0)
 		return
@@ -175,7 +175,7 @@ func OpStrBytesOfString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 	if prgrm.RuntimeFaultRaised() {
 		return
 	}
-	copy(ast.SliceElementsGet(prgrm, slice, 1), str)
+	copy(ast.SliceElementsGet(prgrm, slice, 1), strText)
 	outputs[0].PtrSet(prgrm, slice)
 }
 

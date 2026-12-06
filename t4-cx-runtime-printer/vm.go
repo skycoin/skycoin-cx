@@ -37,12 +37,12 @@ func VmTestFailurePrint(machine *vm.Machine) {
 // VmTestFailureWrite writes a failed test to out as VmTestFailurePrint
 // prints it.
 func VmTestFailureWrite(out io.Writer, machine *vm.Machine) {
-	fileName, lineNumber := printerVmStopLine(machine)
+	fileName, lineSourceIndex := printerVmStopLine(machine)
 	testDescription := machine.TestDescriptionBytes()
 	if len(testDescription) > 0 {
-		printerTextWrite(out, fmt.Sprintf("%s: %d: result was not equal to the expected value; %s\n", fileName, lineNumber, testDescription))
+		printerTextWrite(out, fmt.Sprintf("%s: %d: result was not equal to the expected value; %s\n", fileName, lineSourceIndex, testDescription))
 	} else {
-		printerTextWrite(out, fmt.Sprintf("%s: %d: result was not equal to the expected value\n", fileName, lineNumber))
+		printerTextWrite(out, fmt.Sprintf("%s: %d: result was not equal to the expected value\n", fileName, lineSourceIndex))
 	}
 }
 
@@ -59,13 +59,13 @@ func printerTextWrite(out io.Writer, text string) {
 // program state, so the vm memory and frames are copied into prgrm first.
 func VmErrorPrint(prgrm *ast.CXProgram, machine *vm.Machine, stop vm.Stop) {
 	image := machine.MachineImage
-	fileName, lineNumber := printerVmStopLine(machine)
+	fileName, lineSourceIndex := printerVmStopLine(machine)
 	code := int(vm.StopExitCodes[stop])
 	stopDescription := vm.StopDescriptions[stop]
 	if stop == vm.StopHeapExhausted {
 		stopDescription = vm.StopDescriptionText(ast.RuntimeOutOfMemory{RuntimeOutOfMemoryRequest: machine.MachineHeapRequest, RuntimeOutOfMemoryTaken: machine.MachineHeapPointer, RuntimeOutOfMemoryCap: valuetypes.Pointer(image.ImageHeapSizeBytes)}.Error())
 	}
-	printerTextWrite(prgrm.ProgramStdoutWriterOf(), fmt.Sprintf("%s, %s, %v", ErrorHeader(fileName, lineNumber), ast.ErrorString(code), stopDescription))
+	printerTextWrite(prgrm.ProgramStdoutWriterOf(), fmt.Sprintf("%s, %s, %v", ErrorHeader(fileName, lineSourceIndex), ast.ErrorString(code), stopDescription))
 
 	end := ir.ImageDataEnd(image)
 	if image.ImageHeapSizeBytes != 0 {

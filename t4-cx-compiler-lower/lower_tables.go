@@ -17,9 +17,9 @@ import (
 // The side tables of the image, decision D8: the extent, name and type of
 // every frame variable, and the literals of the data segment.
 
-// localAdd records the variable of signatureIndex, size bytes at offset in
+// localAdd records the variable of signatureIndex, sizeBytes bytes at offset in
 // the frame of the current function.
-func (s *state) localAdd(signatureIndex ast.CXTypeSignatureIndex, offset uint32, size uint32) {
+func (s *state) localAdd(signatureIndex ast.CXTypeSignatureIndex, offset uint32, sizeBytes uint32) {
 	prgrm := s.stateProgram
 	signature := prgrm.CXTypeSignatureFromArrayGet(signatureIndex)
 	signatureName := signature.NameGid
@@ -48,7 +48,7 @@ func (s *state) localAdd(signatureIndex ast.CXTypeSignatureIndex, offset uint32,
 	}
 	s.stateLocals = append(s.stateLocals, ir.Local{
 		LocalOffset:    offset,
-		LocalSizeBytes: size,
+		LocalSizeBytes: sizeBytes,
 		LocalName:      s.localName(prgrm, signatureName),
 		LocalTypeName:  s.localNameText(ir.ImageNameText(typeName)),
 		LocalType:      code,
@@ -59,8 +59,8 @@ func (s *state) localAdd(signatureIndex ast.CXTypeSignatureIndex, offset uint32,
 // pointer, then the struct or element type.
 func localArgumentTypeName(prgrm *ast.CXProgram, arg *ast.CXArgument) valuetypes.CXTypeName {
 	var text valuetypes.CXTypeName
-	for _, length := range arg.Lengths {
-		text += "[" + valuetypes.CXTypeName(strconv.FormatUint(uint64(length), 10)) + "]"
+	for _, elementCount := range arg.Lengths {
+		text += "[" + valuetypes.CXTypeName(strconv.FormatUint(uint64(elementCount), 10)) + "]"
 	}
 	element := arg.Type
 	if arg.Type == valuetypes.POINTER {
@@ -131,7 +131,7 @@ func (s *state) localsEnd(lowered *ir.Func) {
 // readOnlyAdd records a literal read from signatureIndex at the static
 // place p. A literal is a type signature or argument without a name.
 func (s *state) readOnlyAdd(signatureIndex ast.CXTypeSignatureIndex, p place) {
-	if p.placeComputed || p.placeFrame || p.placeSize == 0 {
+	if p.placeComputed || p.placeFrame || p.placeSizeBytes == 0 {
 		return
 	}
 	prgrm := s.stateProgram
@@ -149,7 +149,7 @@ func (s *state) readOnlyAdd(signatureIndex ast.CXTypeSignatureIndex, p place) {
 	if signatureName != stringpool.StringGidNil {
 		return
 	}
-	s.stateReadOnly = append(s.stateReadOnly, ir.Span{SpanStart: p.placeOffset, SpanEnd: p.placeOffset + p.placeSize})
+	s.stateReadOnly = append(s.stateReadOnly, ir.Span{SpanStart: p.placeOffset, SpanEnd: p.placeOffset + p.placeSizeBytes})
 }
 
 // readOnlyEnd sorts and joins the literal spans into ImageReadOnly. It takes
@@ -178,11 +178,11 @@ func (s *state) readOnlyEnd() {
 					marks[high] = false
 				}
 			}
-			offset, size, writes := instrAbsoluteWrite(&code[pc])
+			offset, sizeBytes, writes := instrAbsoluteWrite(&code[pc])
 			if !writes {
 				continue
 			}
-			for address := uint64(offset); address < uint64(offset)+uint64(size) && address < uint64(end); address++ {
+			for address := uint64(offset); address < uint64(offset)+uint64(sizeBytes) && address < uint64(end); address++ {
 				if address >= uint64(start) {
 					marks[address-uint64(start)] = false
 				}
@@ -222,12 +222,12 @@ func instrAbsoluteWrite(in *ir.Instr) (uint32, uint32, bool) {
 		ir.OpcodeTestEqual, ir.OpcodeAddressStore, ir.OpcodePrintText, ir.OpcodePrintValue, ir.OpcodePrintStr:
 		return 0, 0, false
 	}
-	size := uint32(instrAbsoluteWriteMax)
+	sizeBytes := uint32(instrAbsoluteWriteMax)
 	switch in.InstrOpcode {
 	case ir.OpcodeMove, ir.OpcodeCallResult, ir.OpcodeAddressLoad:
-		size = in.InstrN
+		sizeBytes = in.InstrN
 	}
-	return in.InstrC, size, in.InstrMode&ir.InstrModeFrameC == 0
+	return in.InstrC, sizeBytes, in.InstrMode&ir.InstrModeFrameC == 0
 }
 
 // instrAbsoluteAddress returns the absolute address whose value in takes as

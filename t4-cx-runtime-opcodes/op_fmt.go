@@ -14,16 +14,16 @@ import (
 // returns it. %v appends the value with ast.PrintableValueAppend.
 // VIOLATION VMALLOC-022: appending grows the format buffer past its size, once, #407.
 func buildString(prgrm *ast.CXProgram, inputs []ast.CXValue, res []byte) []byte {
-	fmtStr := inputs[0].StrBytesGet(prgrm)
+	formatText := inputs[0].StrBytesGet(prgrm)
 
 	var specifiersCounter int
-	var lenStr = int(len(fmtStr))
+	var formatSizeBytes = int(len(formatText))
 
-	for c := 0; c < len(fmtStr); c++ {
+	for c := 0; c < len(formatText); c++ {
 		var nextCh byte
-		ch := fmtStr[c]
-		if c < lenStr-1 {
-			nextCh = fmtStr[c+1]
+		ch := formatText[c]
+		if c < formatSizeBytes-1 {
+			nextCh = formatText[c+1]
 		}
 		if ch == '%' && nextCh == '%' {
 			c++
@@ -38,7 +38,7 @@ func buildString(prgrm *ast.CXProgram, inputs []ast.CXValue, res []byte) []byte 
 			}
 
 			inp := &inputs[specifiersCounter+1]
-			if nextCh == '+' && c+2 < lenStr && fmtStr[c+2] == 'v' {
+			if nextCh == '+' && c+2 < formatSizeBytes && formatText[c+2] == 'v' {
 				// %+v prints as %v, whose structs name their fields.
 				c++
 				nextCh = 'v'

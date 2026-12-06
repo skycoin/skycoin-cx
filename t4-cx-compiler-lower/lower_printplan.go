@@ -122,7 +122,7 @@ func (plan *printPlan) signature(signature *ast.CXTypeSignature) bool {
 }
 
 // typeNodeAdd is appendValueAt. A zero dimension is a slice.
-func (plan *printPlan) typeNodeAdd(typ valuetypes.Code, size valuetypes.Pointer, structType *ast.CXStruct, dimensions []valuetypes.Pointer, spaced bool) bool {
+func (plan *printPlan) typeNodeAdd(typ valuetypes.Code, sizeBytes valuetypes.Pointer, structType *ast.CXStruct, dimensions []valuetypes.Pointer, spaced bool) bool {
 	if len(dimensions) == 0 {
 		switch {
 		case typ == valuetypes.POINTER:
@@ -134,7 +134,7 @@ func (plan *printPlan) typeNodeAdd(typ valuetypes.Code, size valuetypes.Pointer,
 		}
 		return true
 	}
-	stride := size
+	stride := sizeBytes
 	for i := len(dimensions) - 1; i > 0; i-- {
 		if dimensions[i] == 0 {
 			stride = valuetypes.PointerSizeBytes
@@ -158,7 +158,7 @@ func (plan *printPlan) typeNodeAdd(typ valuetypes.Code, size valuetypes.Pointer,
 		separator = 1
 	}
 	plan.printPlanBytes = append(plan.printPlanBytes, separator)
-	ok := plan.typeNodeAdd(typ, size, structType, dimensions[1:], spaced)
+	ok := plan.typeNodeAdd(typ, sizeBytes, structType, dimensions[1:], spaced)
 	plan.end(at)
 	return ok
 }

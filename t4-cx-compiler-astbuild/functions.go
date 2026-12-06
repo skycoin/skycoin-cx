@@ -1008,7 +1008,7 @@ func OperatorExpressionOutputsSize(prgrm *ast.CXProgram, expr *ast.CXExpression)
 				// Now an arena getter, site S0784.
 				out := prgrm.CXArgFromArrayGet(outIdx)
 
-				size := valuetypes.Pointer(1)
+				sizeBytes := valuetypes.Pointer(1)
 				if !ast.OpcodeOperatorComparison(expressionOperator.Opcode) {
 					// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 					// Now an arena getter, site S0785.
@@ -1020,13 +1020,13 @@ func OperatorExpressionOutputsSize(prgrm *ast.CXProgram, expr *ast.CXExpression)
 						// Now an arena getter, site S0787.
 						expressionInputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionInputTypeSig.Meta))
 
-						size = ast.ArgSizeGet(prgrm, expressionInputArg.AssignmentElementGet(prgrm))
+						sizeBytes = ast.ArgSizeGet(prgrm, expressionInputArg.AssignmentElementGet(prgrm))
 					} else {
-						size = expressionInputTypeSig.SizeGet(prgrm, false)
+						sizeBytes = expressionInputTypeSig.SizeGet(prgrm, false)
 					}
 				}
 
-				out.SizeBytes = size
+				out.SizeBytes = sizeBytes
 			} else if output.Type == ast.TypeAtomic || output.Type == ast.TypePointerAtomic {
 				continue
 			} else if output.Type == ast.TypeStruct {
@@ -1069,7 +1069,7 @@ func sliceResultTemporaryTypeAdopt(prgrm *ast.CXProgram, expression *ast.CXAtomi
 		return
 	}
 	out := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(output.Meta))
-	out.Type, out.PointerTargetType, out.SizeBytes, out.StructType = t.typeCode, t.pointerTargetType, t.size, t.structType
+	out.Type, out.PointerTargetType, out.SizeBytes, out.StructType = t.typeCode, t.pointerTargetType, t.sizeBytes, t.structType
 	out.DeclarationSpecifiers, out.Lengths = t.specs, t.lengths
 	out.PassBy = opcodetable.PassByValue
 }
@@ -1964,7 +1964,7 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 		}
 
 		var argType, argPointerTargetType valuetypes.Code
-		var argSize valuetypes.Pointer
+		var argSizeBytes valuetypes.Pointer
 		var argStructType *ast.CXStruct
 		if expr.TypeMethodCall() {
 
@@ -1983,13 +1983,13 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 				expressionOperatorOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionOperatorOutputTypeSig.Meta))
 				argType = expressionOperatorOutputArg.Type
 				argPointerTargetType = expressionOperatorOutputArg.PointerTargetType
-				argSize = expressionOperatorOutputArg.SizeBytes
+				argSizeBytes = expressionOperatorOutputArg.SizeBytes
 			} else if expressionOperatorOutputTypeSig.Type == ast.TypeAtomic {
 				argType = valuetypes.Code(expressionOperatorOutputTypeSig.Meta)
-				argSize = valuetypes.Code(expressionOperatorOutputTypeSig.Meta).Size()
+				argSizeBytes = valuetypes.Code(expressionOperatorOutputTypeSig.Meta).Size()
 			} else if expressionOperatorOutputTypeSig.Type == ast.TypePointerAtomic {
 				argType = valuetypes.Code(expressionOperatorOutputTypeSig.Meta)
-				argSize = valuetypes.Code(expressionOperatorOutputTypeSig.Meta).Size()
+				argSizeBytes = valuetypes.Code(expressionOperatorOutputTypeSig.Meta).Size()
 			} else {
 				CompileErrorStatementAdd(prgrm, "type is not known")
 				return
@@ -2010,31 +2010,31 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 				expressionInputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionInputTypeSig.Meta))
 				argType = expressionInputArg.Type
 				argPointerTargetType = expressionInputArg.PointerTargetType
-				argSize = expressionInputArg.SizeBytes
+				argSizeBytes = expressionInputArg.SizeBytes
 				// A variable declared from a struct literal has the type of a field.
 				if expressionInputArg.StructType != nil && len(expressionInputArg.Fields) == 0 && len(expressionInputArg.Lengths) == 0 && expressionInputArg.Type != valuetypes.POINTER {
-					argType, argSize, argStructType = valuetypes.STRUCT, expressionInputArg.StructType.StructSizeGet(prgrm), expressionInputArg.StructType
+					argType, argSizeBytes, argStructType = valuetypes.STRUCT, expressionInputArg.StructType.StructSizeGet(prgrm), expressionInputArg.StructType
 				}
 			} else if expressionInputTypeSig.Type == ast.TypeAtomic {
 				argType = valuetypes.Code(expressionInputTypeSig.Meta)
-				argSize = valuetypes.Code(expressionInputTypeSig.Meta).Size()
+				argSizeBytes = valuetypes.Code(expressionInputTypeSig.Meta).Size()
 			} else if expressionInputTypeSig.Type == ast.TypePointerAtomic {
 				argType = valuetypes.Code(expressionInputTypeSig.Meta)
-				argSize = valuetypes.Code(expressionInputTypeSig.Meta).Size()
+				argSizeBytes = valuetypes.Code(expressionInputTypeSig.Meta).Size()
 			} else if expressionInputTypeSig.Type == ast.TypeArrayAtomic {
 				// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
 				// Now an arena getter, site S0850.
 				arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(expressionInputTypeSig.Meta)
 				argType = valuetypes.Code(arrDetails.Meta)
-				argSize = valuetypes.Code(arrDetails.Meta).Size()
+				argSizeBytes = valuetypes.Code(arrDetails.Meta).Size()
 			} else if expressionInputTypeSig.Type == ast.TypeSliceAtomic {
 				// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
 				// Now an arena getter, site S0851.
 				sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(expressionInputTypeSig.Meta)
 				argType = valuetypes.Code(sliceDetails.Meta)
-				argSize = valuetypes.Code(sliceDetails.Meta).Size()
+				argSizeBytes = valuetypes.Code(sliceDetails.Meta).Size()
 			} else if expressionInputTypeSig.Type == ast.TypeStruct || expressionInputTypeSig.Type == ast.TypePointerStruct {
-				argType, argPointerTargetType, argSize, argStructType = shortDeclarationStructValue(prgrm, expressionInputTypeSig)
+				argType, argPointerTargetType, argSizeBytes, argStructType = shortDeclarationStructValue(prgrm, expressionInputTypeSig)
 			} else {
 				CompileErrorStatementAdd(prgrm, "type is not known")
 				return
@@ -2052,7 +2052,7 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 		var prevExpressionOutputIdx ast.CXArgumentIndex
 		if prevExpressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
 			prevExpressionOutputIdx = ast.CXArgumentIndex(prevExpressionOutputTypeSig.Meta)
-			reservedSize := ast.ArgSizeGet(prgrm, prgrm.CXArgGet(prevExpressionOutputIdx))
+			reservedSizeBytes := ast.ArgSizeGet(prgrm, prgrm.CXArgGet(prevExpressionOutputIdx))
 
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S1682.
@@ -2062,17 +2062,17 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 			prgrm.CXArgGet(ast.CXArgumentIndex(prevExpressionOutputIdx)).PointerTargetType = argPointerTargetType
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S1684.
-			prgrm.CXArgGet(ast.CXArgumentIndex(prevExpressionOutputIdx)).SizeBytes = argSize
+			prgrm.CXArgGet(ast.CXArgumentIndex(prevExpressionOutputIdx)).SizeBytes = argSizeBytes
 			shortDeclarationStructTypeSet(prgrm.CXArgGet(prevExpressionOutputIdx), argType, argStructType)
 			if reference {
 				shortDeclarationPointerSet(prgrm.CXArgGet(prevExpressionOutputIdx))
 			}
 			// A value larger than the frame slot reserved for the declaration moves it.
-			if declSize := ast.ArgSizeGet(prgrm, prgrm.CXArgGet(prevExpressionOutputIdx)); declSize > reservedSize {
+			if declSizeBytes := ast.ArgSizeGet(prgrm, prgrm.CXArgGet(prevExpressionOutputIdx)); declSizeBytes > reservedSizeBytes {
 				relocated, relocatedOffset = true, *offset
 				prgrm.CXArgGet(prevExpressionOutputIdx).Offset = relocatedOffset
 				prevExpressionOutputTypeSig.Offset = relocatedOffset
-				updateSymbolsTableOffsetAdd(prgrm, prevExpressionOutputTypeSig, offset, declSize)
+				updateSymbolsTableOffsetAdd(prgrm, prevExpressionOutputTypeSig, offset, declSizeBytes)
 			}
 		} else if prevExpressionOutputTypeSig.Type == ast.TypeAtomic {
 			prevExpressionOutputTypeSig.Meta = int(argType)
@@ -2109,7 +2109,7 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 			prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).PointerTargetType = argPointerTargetType
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S1687.
-			prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).SizeBytes = argSize
+			prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).SizeBytes = argSizeBytes
 			shortDeclarationStructTypeSet(prgrm.CXArgGet(expressionOutputIdx), argType, argStructType)
 			if reference {
 				shortDeclarationPointerSet(prgrm.CXArgGet(expressionOutputIdx))
@@ -2389,13 +2389,13 @@ func SymbolsTableUpdate(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSigI
 	}
 }
 
-// updateSymbolsTableOffsetAdd moves the frame offset past size bytes of
+// updateSymbolsTableOffsetAdd moves the frame offset past sizeBytes of
 // typeSig, recording a frame that does not fit declarationSizeLimit.
-func updateSymbolsTableOffsetAdd(prgrm *ast.CXProgram, typeSig *ast.CXTypeSignature, offset *valuetypes.Pointer, size valuetypes.Pointer) {
-	if !declarationSizeSumFits(*offset, size) {
+func updateSymbolsTableOffsetAdd(prgrm *ast.CXProgram, typeSig *ast.CXTypeSignature, offset *valuetypes.Pointer, sizeBytes valuetypes.Pointer) {
+	if !declarationSizeSumFits(*offset, sizeBytes) {
 		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeDeclarationTooLarge, typeSig.ArgDetails, ast.CompileErrorOperands{int64(StripNameNumber(prgrm, typeSig.NameGid))})
 	}
-	*offset += size
+	*offset += sizeBytes
 }
 
 // MethodCallResolve resolves the method of a method call expression. The
@@ -3279,7 +3279,7 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 			return
 		}
 
-		for fieldNumber, fldIdx := range symFields {
+		for fieldIndex, fldIdx := range symFields {
 			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 			// Now an arena getter, site S0968.
 			field := prgrm.CXArgFromArrayGet(fldIdx)
@@ -3287,8 +3287,8 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 				if inFld.StructTypeGet(prgrm) != nil {
 					field.StructType = strct
 					strct = inFld.StructTypeGet(prgrm)
-				} else if fieldNumber < len(symFields)-1 {
-					symbolFieldsAfterNonStruct(prgrm, field, inFld, symFields[fieldNumber+1:])
+				} else if fieldIndex < len(symFields)-1 {
+					symbolFieldsAfterNonStruct(prgrm, field, inFld, symFields[fieldIndex+1:])
 					return
 				}
 			} else {
@@ -3918,7 +3918,7 @@ func indexDerefsOfLengths(arg *ast.CXArgument, lengths []valuetypes.Pointer) {
 // shortDeclarationType is the type of the value of x := v.
 type shortDeclarationType struct {
 	typeCode, pointerTargetType valuetypes.Code
-	size                        valuetypes.Pointer
+	sizeBytes                   valuetypes.Pointer
 	specs                       []int
 	lengths                     []valuetypes.Pointer
 	structType                  *ast.CXStruct
@@ -3934,7 +3934,7 @@ func shortDeclarationCollectionType(prgrm *ast.CXProgram, sig *ast.CXTypeSignatu
 		return t, ok
 	}
 	t.specs = append(t.specs, opcodetable.DeclarationPointer)
-	t.size = valuetypes.PointerSizeBytes
+	t.sizeBytes = valuetypes.PointerSizeBytes
 	if t.typeCode == valuetypes.STR || (t.structType != nil && t.typeCode != valuetypes.POINTER) {
 		t.pointerTargetType, t.typeCode = t.typeCode, valuetypes.POINTER
 	}
@@ -3965,7 +3965,7 @@ func shortDeclarationCollectionValue(prgrm *ast.CXProgram, sig *ast.CXTypeSignat
 			}
 		}
 		typ := valuetypes.Code(details.Meta)
-		return shortDeclarationType{typeCode: typ, size: typ.Size(), specs: specs, lengths: lengths}, true
+		return shortDeclarationType{typeCode: typ, sizeBytes: typ.Size(), specs: specs, lengths: lengths}, true
 	case ast.TypeCXArgumentDeprecate:
 		return shortDeclarationElementType(prgrm.CXArgGet(ast.CXArgumentIndex(sig.Meta)).AssignmentElementGet(prgrm), reference)
 	case ast.TypeStruct, ast.TypePointerStruct:
@@ -4007,7 +4007,7 @@ func shortDeclarationElementType(elt *ast.CXArgument, reference bool) (shortDecl
 	return shortDeclarationType{
 		typeCode:          elt.Type,
 		pointerTargetType: elt.PointerTargetType,
-		size:              elt.SizeBytes,
+		sizeBytes:         elt.SizeBytes,
 		specs:             append([]int{}, specs...),
 		lengths:           append([]valuetypes.Pointer{}, elt.Lengths[len(elt.Lengths)-dims:]...),
 		structType:        elt.StructType,
@@ -4024,11 +4024,11 @@ func shortDeclarationCollectionSet(prgrm *ast.CXProgram, decl, assign *ast.CXAto
 	}
 	declArg := prgrm.CXArgGet(ast.CXArgumentIndex(declSig.Meta))
 	reserved := ast.ArgSizeGet(prgrm, declArg)
-	declArg.Type, declArg.PointerTargetType, declArg.SizeBytes = t.typeCode, t.pointerTargetType, t.size
+	declArg.Type, declArg.PointerTargetType, declArg.SizeBytes = t.typeCode, t.pointerTargetType, t.sizeBytes
 	declArg.DeclarationSpecifiers, declArg.Lengths, declArg.StructType = t.specs, t.lengths, t.structType
-	if size := ast.ArgSizeGet(prgrm, declArg); size > reserved {
+	if sizeBytes := ast.ArgSizeGet(prgrm, declArg); sizeBytes > reserved {
 		declArg.Offset = *offset
-		updateSymbolsTableOffsetAdd(prgrm, declSig, offset, size)
+		updateSymbolsTableOffsetAdd(prgrm, declSig, offset, sizeBytes)
 	}
 	ast.RetypeCXTypeSignatureOfCXArg(prgrm, declSig, declArg)
 
@@ -4226,7 +4226,7 @@ func shortDeclarationTypeOf(arg *ast.CXArgument) shortDeclarationType {
 	return shortDeclarationType{
 		typeCode:          arg.Type,
 		pointerTargetType: arg.PointerTargetType,
-		size:              arg.SizeBytes,
+		sizeBytes:         arg.SizeBytes,
 		specs:             arg.DeclarationSpecifiers,
 		lengths:           arg.Lengths,
 		structType:        arg.StructType,

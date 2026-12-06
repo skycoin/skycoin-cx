@@ -15,8 +15,8 @@ var (
 	Constants = map[int]CXConstant{} //Todo: Only used once in actions/postfix.go
 )
 
-// constPointerSize is the code of cx.PointerSize, after the exit codes.
-const constPointerSize = valuetypes.CXRuntimeNotImplemented + 1
+// constPointerSizeCode is the code of cx.PointerSize, after the exit codes.
+const constPointerSizeCode = valuetypes.CXRuntimeNotImplemented + 1
 
 // nolint typecheck
 // ConstantsInit registers the cx.* constants in ConstNames and Constants.
@@ -33,7 +33,7 @@ func ConstantsInit() {
 	ConstI32Add(valuetypes.CXRuntimeInvalidArgument, "cx.RUNTIME_INVALID_ARGUMENT", valuetypes.CXRuntimeInvalidArgument)
 	ConstI32Add(valuetypes.CXRuntimeSliceIndexOutOfRange, "cx.RUNTIME_SLICE_INDEX_OUT_OF_RANGE", valuetypes.CXRuntimeSliceIndexOutOfRange)
 	ConstI32Add(valuetypes.CXRuntimeNotImplemented, "cx.RUNTIME_NOT_IMPLEMENTED", valuetypes.CXRuntimeNotImplemented)
-	ConstI32Add(constPointerSize, "cx.POINTER_SIZE", valuetypes.PtrToI32Cast(valuetypes.PointerSizeBytes))
+	ConstI32Add(constPointerSizeCode, "cx.POINTER_SIZE", valuetypes.PtrToI32Cast(valuetypes.PointerSizeBytes))
 }
 
 // ConstCodeAdd ...

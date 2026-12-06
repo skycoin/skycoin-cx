@@ -122,11 +122,11 @@ func literalTypeName(typ LiteralType) valuetypes.CXTypeName {
 		typeName = typ.TypeCode.TypeName()
 	}
 	var prefix valuetypes.CXTypeName
-	for _, length := range typ.Lengths {
+	for _, elementCount := range typ.Lengths {
 		if typ.Slice {
 			prefix += "[]"
 		} else {
-			prefix += "[" + valuetypes.CXTypeName(strconv.FormatUint(uint64(length), 10)) + "]"
+			prefix += "[" + valuetypes.CXTypeName(strconv.FormatUint(uint64(elementCount), 10)) + "]"
 		}
 	}
 	return prefix + typeName

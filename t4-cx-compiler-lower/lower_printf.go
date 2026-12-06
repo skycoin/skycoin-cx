@@ -14,12 +14,12 @@ import (
 
 // printfStep is one piece of a printf: constant text, or the value of input
 // printfStepInput printed by printfStepInstr, which reads
-// printfStepSize bytes.
+// printfStepSizeBytes bytes.
 type printfStep struct {
-	printfStepText  []byte
-	printfStepInput int
-	printfStepInstr ir.Instr
-	printfStepSize  uint32
+	printfStepText      []byte
+	printfStepInput     int
+	printfStepInstr     ir.Instr
+	printfStepSizeBytes uint32
 	// printfStepPlan is the print plan of a whole value, printed from its
 	// address by OpcodePrintPlan.
 	printfStepPlan []byte
@@ -57,10 +57,10 @@ func (s *state) printfValues(code []ir.Instr, inputs []ast.CXTypeSignatureIndex)
 		if code, p, reason = s.placeOf(code, inputs[i]); reason != ReasonNone {
 			return code, nil, nil, reason
 		}
-		size, planned := uint32(0), -1
+		sizeBytes, planned := uint32(0), -1
 		for k, step := range steps {
 			if step.printfStepText == nil && step.printfStepInput == i {
-				size = step.printfStepSize
+				sizeBytes = step.printfStepSizeBytes
 				if step.printfStepPlan != nil {
 					planned = k
 				}
@@ -73,9 +73,9 @@ func (s *state) printfValues(code []ir.Instr, inputs []ast.CXTypeSignatureIndex)
 			if p.placeComputed {
 				header[0] = 1
 				binary.LittleEndian.PutUint32(header[1:], p.placeConstant)
-				values[i] = operand{operandOffset: p.placeOffset, operandSize: 4}
+				values[i] = operand{operandOffset: p.placeOffset, operandSizeBytes: 4}
 			} else {
-				p.placeSize = 1
+				p.placeSizeBytes = 1
 				if values[i], reason = s.placeStatic(p); reason != ReasonNone {
 					return code, nil, nil, reason
 				}
@@ -83,10 +83,10 @@ func (s *state) printfValues(code []ir.Instr, inputs []ast.CXTypeSignatureIndex)
 			steps[planned].printfStepPlan = append(header, steps[planned].printfStepPlan...)
 			continue
 		}
-		if size == 0 {
+		if sizeBytes == 0 {
 			continue
 		}
-		p.placeSize = size
+		p.placeSizeBytes = sizeBytes
 		if code, values[i], reason = s.placeRead(code, p); reason != ReasonNone {
 			return code, nil, nil, reason
 		}
@@ -138,18 +138,18 @@ func (s *state) printfFormat(signatureIndex ast.CXTypeSignatureIndex) ([]byte, R
 	if reason != ReasonNone || formatName != stringpool.StringGidNil || len(code) > 0 || p.placeFrame {
 		return nil, ReasonPrintfFormat
 	}
-	if _, reason := s.placeStatic(place{placeOffset: p.placeOffset, placeSize: machinePointerSize}); reason != ReasonNone {
+	if _, reason := s.placeStatic(place{placeOffset: p.placeOffset, placeSizeBytes: machinePointerSizeBytes}); reason != ReasonNone {
 		return nil, ReasonPrintfFormat
 	}
 	heapObjectAddress := uint64(valuetypes.PtrRead(prgrm.Memory, valuetypes.Pointer(p.placeOffset)))
 	if heapObjectAddress < uint64(s.stateDataStart) || heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) > uint64(s.stateDataEnd) {
 		return nil, ReasonPrintfFormat
 	}
-	objectSize := uint64(valuetypes.ObjectSizeRead(prgrm.Memory, valuetypes.Pointer(heapObjectAddress)))
-	if objectSize < uint64(valuetypes.ObjectHeaderSizeBytes) || heapObjectAddress+objectSize > uint64(s.stateDataEnd) {
+	objectSizeBytes := uint64(valuetypes.ObjectSizeRead(prgrm.Memory, valuetypes.Pointer(heapObjectAddress)))
+	if objectSizeBytes < uint64(valuetypes.ObjectHeaderSizeBytes) || heapObjectAddress+objectSizeBytes > uint64(s.stateDataEnd) {
 		return nil, ReasonPrintfFormat
 	}
-	return prgrm.Memory[heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) : heapObjectAddress+objectSize], ReasonNone
+	return prgrm.Memory[heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) : heapObjectAddress+objectSizeBytes], ReasonNone
 }
 
 // printfSteps walks format as buildString does and returns the pieces to
@@ -230,14 +230,14 @@ func (s *state) printfVerb(verb byte, signatureIndex ast.CXTypeSignatureIndex) (
 	typ := s.printfType(signatureIndex)
 	printValueStepMake := func(typ valuetypes.Code, verb byte) (printfStep, bool, ReasonCode) {
 		return printfStep{
-			printfStepInstr: ir.Instr{InstrOpcode: ir.OpcodePrintValue, InstrM: uint32(typ), InstrN: uint32(verb)},
-			printfStepSize:  pointerToUint32(typ.Size()),
+			printfStepInstr:     ir.Instr{InstrOpcode: ir.OpcodePrintValue, InstrM: uint32(typ), InstrN: uint32(verb)},
+			printfStepSizeBytes: pointerToUint32(typ.Size()),
 		}, true, ReasonNone
 	}
 	str := func(mode ir.PrintStrMode) (printfStep, bool, ReasonCode) {
 		return printfStep{
-			printfStepInstr: ir.Instr{InstrOpcode: ir.OpcodePrintStr, InstrN: uint32(mode)},
-			printfStepSize:  machinePointerSize,
+			printfStepInstr:     ir.Instr{InstrOpcode: ir.OpcodePrintStr, InstrN: uint32(mode)},
+			printfStepSizeBytes: machinePointerSizeBytes,
 		}, true, ReasonNone
 	}
 	switch verb {

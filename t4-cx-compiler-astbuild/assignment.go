@@ -460,7 +460,7 @@ func shortDeclarationAssignment(prgrm *ast.CXProgram, pkg *ast.CXPackage, toExpr
 		} else if t, ok := shortDeclarationPointerType(prgrm, fromExpressionOutputTypeSig); ok && fromExpressionOutputTypeSig.PassBy == opcodetable.PassByReference {
 			// x := &p of a pointer p is a pointer to a pointer.
 			_, sym = ast.ArgumentMake(prgrm, toExpressionOutputTypeSig.NameGid, CurrentFile, LineNo)
-			sym.Type, sym.PointerTargetType, sym.SizeBytes, sym.StructType = t.typeCode, t.pointerTargetType, t.size, t.structType
+			sym.Type, sym.PointerTargetType, sym.SizeBytes, sym.StructType = t.typeCode, t.pointerTargetType, t.sizeBytes, t.structType
 			sym.DeclarationSpecifiers, sym.Lengths = t.specs, t.lengths
 			sym.Package = ast.CXPackageIndex(pkg.Index)
 			sym.PreviouslyDeclared = true
@@ -578,11 +578,11 @@ func shortDeclarationAssignment(prgrm *ast.CXProgram, pkg *ast.CXPackage, toExpr
 
 	// The type an atomic output gives its receivers is zero.
 	var symType, symPointerTargetType valuetypes.Code
-	var symSize valuetypes.Pointer
+	var symSizeBytes valuetypes.Pointer
 	if sym != nil {
 		symType = sym.Type
 		symPointerTargetType = sym.PointerTargetType
-		symSize = sym.SizeBytes
+		symSizeBytes = sym.SizeBytes
 		prgrm.CXArgUnlessNamedRelease(sym, typeSigIdx)
 	}
 
@@ -621,7 +621,7 @@ func shortDeclarationAssignment(prgrm *ast.CXProgram, pkg *ast.CXPackage, toExpr
 		prgrm.CXArgGet(ast.CXArgumentIndex(toExprAtomicOpOutputIdx)).PointerTargetType = symPointerTargetType
 		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 		// Now an arena getter, site S1644.
-		prgrm.CXArgGet(ast.CXArgumentIndex(toExprAtomicOpOutputIdx)).SizeBytes = symSize
+		prgrm.CXArgGet(ast.CXArgumentIndex(toExprAtomicOpOutputIdx)).SizeBytes = symSizeBytes
 	}
 
 	// OBJMODEL: state.CXExpressionMng (manager storage) or []CXExpressionGid, phase 4 #346.
