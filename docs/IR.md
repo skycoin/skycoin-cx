@@ -344,7 +344,7 @@ pointer into an absolute address in `Memory`, applying the dereferences.
 
 ### Type codes
 
-`types.Code` (`t0-cx-core-valuetypes/types.go`) numbers the base types. `UNUSED` 0,
+`types.Code` (`t0-cx-core-valuetypes/type-definition-read.go`) numbers the base types. `UNUSED` 0,
 `BOOL` 1, `I8` 2, `I16` 3, `I32` 4, `I64` 5, `UI8` 6, `UI16` 7, `UI32` 8,
 `UI64` 9, `F32` 10, `F64` 11, `POINTER` 12, `STR` 13, `ARRAY` 14,
 `SLICE` 15, `STRUCT` 16, `FUNC` 17, `AFF` 18, `UNDEFINED` 19,
@@ -386,7 +386,7 @@ run, so the heap grows without a Go allocation (D42). `Stack.StartsAt` stays 0.
 * Heap. `ast.SequenceAllocate` (`t3-cx-core-ast/ast_memory.go`) allocates objects.
   `Heap.Pointer` is relative to `Heap.StartsAt`, and the first
   `NULL_HEAP_ADDRESS_OFFSET` bytes are the `nil` address. Each object has
-  a header of `types.OBJECT_HEADER_SIZE` bytes (`t0-cx-core-valuetypes/types_object.go`),
+  a header of `types.OBJECT_HEADER_SIZE` bytes (`t0-cx-core-valuetypes/object-header.go`),
   a 1 byte GC mark, a forwarding address and the object size.
 
 `FinalOffsetGet` tells a frame offset from an absolute one by value. An
@@ -396,8 +396,8 @@ used as it is.
 ### Pointer size
 
 `types.Pointer` is `uint32` and `types.POINTER_SIZE` is 4 in the default
-build (`t0-cx-core-valuetypes/types_ptr32.go`). With `-tags ptr64` it is `uint64` and 8
-(`t0-cx-core-valuetypes/types_ptr64.go`). The pointer size changes the size of every
+build (`t0-cx-core-valuetypes/pointer-cast_ptr32.go`). With `-tags ptr64` it is `uint64` and 8
+(`t0-cx-core-valuetypes/pointer-cast_ptr64.go`). The pointer size changes the size of every
 pointer, string, slice and array header, the object header, and with them
 every offset after such an operand. `make check` runs the tests in both
 builds.
@@ -637,7 +637,7 @@ in `t3-cx-core-ast` fails when a type the serializer writes gains a field.
 builds anything, and returns an error unless the format, the pointer size
 and the language version are this cx's. The language version is the
 integer `yymmddnnnn` of `constants.LanguageVersionCurrent`
-(`t1-cx-core-opcodetable/constants.go`), and `constants.LanguageVersionValid` checks
+(`t1-cx-core-opcodetable/compiler-name-constants.go`), and `constants.LanguageVersionValid` checks
 it. The versions are listed in the
 [Language versions](../LanguageGuide.md#language-versions) section of the
 language guide, and the rule is item 9 of
@@ -720,7 +720,7 @@ it was built with (D42).
 
 This document does not list the opcodes. The list is
 `constants.OpcodeLifecycleTable` in
-[t1-cx-core-opcodetable/opcodes.go](../t1-cx-core-opcodetable/opcodes.go), mirrored in
+[t1-cx-core-opcodetable/opcode-lifecycle-table.go](../t1-cx-core-opcodetable/opcode-lifecycle-table.go), mirrored in
 [opcodes.csv](opcodes.csv). Each row is an `OpcodeLifecycle` with
 `Number`, `Name`, `VersionAdded`, `VersionDeprecated` and
 `VersionReassignable`. The numbering and lifecycle rules are items 7 and
@@ -731,10 +731,10 @@ This document does not list the opcodes. The list is
   and the `START_OF_*` and `END_OF_*` markers bound ranges and are not
   opcodes.
 * Every live opcode has a row in `constants.OpcodeDefinitionTable`
-  ([t1-cx-core-opcodetable/opcodes_definitions.go](../t1-cx-core-opcodetable/opcodes_definitions.go))
+  ([t1-cx-core-opcodetable/opcode-definitions.go](../t1-cx-core-opcodetable/opcode-definitions.go))
   with its handler, signature and typed operator form. `make
   generate-opcodes` runs t2-cx-core-opcodegen, which writes the signature,
-  operator and name tables of `t1-cx-core-opcodetable/opcodes_signatures_gen.go` and
+  operator and name tables of `t1-cx-core-opcodetable/opcode-signatures_gen.go` and
   the opcode switch: `CoreOpcodeDispatch` in t5-cx-runtime-core, with the
   `nocxos` and `noregexp` groups in their own files, and `CxfxOpcodeDispatch`
   in t6-cx-library-graphics under the `cxfx` tag. Each case calls the handler directly,
@@ -758,9 +758,9 @@ This document does not list the opcodes. The list is
   and no name, so no program calls it by name, and the loop runs it. The system library functions have
   their own numbers in `constants.LibraryFunctionLifecycleTable` and compile
   to `LibraryCall`. `constants.LibraryFunctionDefinitionTable` in
-  t1-cx-core-opcodetable/libraries_definitions.go gives each live one its handler, vm
+  t1-cx-core-opcodetable/library-function-definitions.go gives each live one its handler, vm
   form and signature (decision D96). t2-cx-core-opcodegen writes the library
-  signature tables of `t1-cx-core-opcodetable/libraries_signatures_gen.go` and one
+  signature tables of `t1-cx-core-opcodetable/library-function-signatures_gen.go` and one
   switch per library in the package of its handlers, under that package's
   build tag, `LibraryProcessDispatch` in t5-cx-library-fileopcodes. The functions of the cipher, net and file libraries are opcodes
   instead, 796 to 875 in `OpcodeGroupCipher`, `OpcodeGroupNet` and

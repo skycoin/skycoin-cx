@@ -4,7 +4,7 @@ package networkbatch
 
 import "syscall"
 
-// The errno values netErrorOf reads. The page network of socket_open_js.go
+// The errno values netErrorOf reads. The page network of net-socket-open_js.go
 // returns them, Go's js/wasm network returns none.
 var (
 	netErrnoRefused      error = syscall.ECONNREFUSED

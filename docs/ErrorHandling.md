@@ -124,7 +124,7 @@ Only a binary's `main` turns a class A error into an exit code.
 
 Five error records exist.
 
-- `FileError` in `t1-cx-runtime-sandbox/file_error.go` is the class A struct for file
+- `FileError` in `t1-cx-runtime-sandbox/file-error-code.go` is the class A struct for file
   calls. Its failure codes are `FileErrorCodeNotFound` (1001) to
   `FileErrorCodeContentInvalid` (1007), a file whose content is not in the
   expected format such as a damaged `cx build` trailer. 1008
@@ -325,7 +325,7 @@ should do. The file, line and stack come from the assert.
 
 No code in this module calls `recover`. A test that needs to see a crash runs
 the crashing code in a subprocess and checks its exit status and stderr, as
-`t0-cx-core-assert/assert_test.go` does. `t1-cx-tools-programtest` already runs CX programs
+`t0-cx-core-assert/assert-condition-crash_test.go` does. `t1-cx-tools-programtest` already runs CX programs
 this way.
 
 `make check-recovers` fails on a `recover(` call outside `vendor/`. The sites

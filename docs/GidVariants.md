@@ -7,10 +7,10 @@ and a tag check work on every handle. Bits 32 to 55 differ by variant
 handle is positive.
 
 The tags are one table, `gidtag.Table` in
-[t0-cx-core-gidtag/gidtag.go](../t0-cx-core-gidtag/gidtag.go). Each row has a
+[t0-cx-core-gidtag/gid-tag-table.go](../t0-cx-core-gidtag/gid-tag-table.go). Each row has a
 name, a value, a variant, a range and the package that owns it.
 `make generate-gidtags` writes a constant per tag and `gidtag.NameTable`
-into `gidtag_gen.go`, and `make check-gidtags`, part of `make check`, fails
+into `gid-tag-constants_gen.go`, and `make check-gidtags`, part of `make check`, fails
 when that file is stale. `TestFunctionalTableTags` fails when two tags share a value
 or a tag lies outside its range. A package declares its tag constant from
 the table, `ImageTag uint8 = gidtag.CxirImage`, and never as a number.

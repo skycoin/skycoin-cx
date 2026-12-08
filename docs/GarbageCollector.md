@@ -249,7 +249,7 @@ allocator ran the collector itself.
   code in the middle of that opcode held addresses.
 - `StrAllocateAt` (t3-cx-core-ast/ast_memory.go:141) protected one such address by
   storing it in `Heap.Pinned` at line 142, and nothing else was protected.
-- t0-cx-core-valuetypes held a function variable `Allocator` (t0-cx-core-valuetypes/types.go:149), which
+- t0-cx-core-valuetypes held a function variable `Allocator` (t0-cx-core-valuetypes/type-definition-read.go:149), which
   t11-cx-command-cx/main.go:94 and t6-cx-command-core/main.go:27 set to `ast.SequenceAllocate`,
   so the lowest tier reached the collector through a hook.
 - `MarkAndCompact` took the whole `*CXProgram`. It read the globals through
@@ -300,9 +300,9 @@ the collector between steps.
   `FramePointer` and `gcFrameRoots` (t3-cx-core-ast/gc_type.go:197). It then calls the
   collector and resizes the heap with `heapFreeRatioKeep`
   (t3-cx-core-ast/gc_tick.go:48).
-- `GarbageCollectorCollect` (t2-cx-runtime-gc/gc.go:108) receives the memory,
-  the heap bounds, the `RootTable` (t2-cx-runtime-gc/gc.go:68) and its own
-  `State` (t2-cx-runtime-gc/gc.go:82). It imports only t0-cx-core-valuetypes and
+- `GarbageCollectorCollect` (t2-cx-runtime-gc/garbage-collector.go:108) receives the memory,
+  the heap bounds, the `RootTable` (t2-cx-runtime-gc/garbage-collector.go:68) and its own
+  `State` (t2-cx-runtime-gc/garbage-collector.go:82). It imports only t0-cx-core-valuetypes and
   t1-cx-core-opcodetable and sees no CX IR, no `CXProgram` and no call stack.
 - `Heap.Pinned`, the `types.Allocator` hook, `types.Write_obj`,
   `types.Write_str`, `types.AllocWrite_obj_data` and

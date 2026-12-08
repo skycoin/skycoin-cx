@@ -98,7 +98,7 @@ func TestFunctionalOpcodeLifecycleHistoryMatchesTable(t *testing.T) {
 	}
 	sort.Strings(want)
 	order := map[string]string{"assigned": "0", "deprecated": "1", "reassignable": "2", "renamed": "3"}
-	f, err := os.Open("opcodes_history.go")
+	f, err := os.Open("opcode-history-language-version.go")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -117,7 +117,7 @@ func TestFunctionalOpcodeLifecycleHistoryMatchesTable(t *testing.T) {
 		}
 	}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
-		t.Errorf("opcodes_history.go events differ from OpcodeLifecycleTable, want\n%s", strings.Join(want, "\n"))
+		t.Errorf("opcode-history-language-version.go events differ from OpcodeLifecycleTable, want\n%s", strings.Join(want, "\n"))
 	}
 }
 

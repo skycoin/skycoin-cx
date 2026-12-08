@@ -160,7 +160,7 @@ The serialize functions take the same two arguments and encode as
 slice lowers to an image, so they refuse a slice type.
 
 The meta functions take the same two arguments and write the table in
-`cx_mem` as the functions of `meta.go` in that package do. A pointer or
+`cx_mem` as the functions of `meta-record-write.go` in that package do. A pointer or
 slice type they make has the size of the pointer size cx build passes.
 
 A program that calls the cxir library has no native form, and cx build

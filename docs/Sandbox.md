@@ -23,7 +23,7 @@ section 10 the implementation tasks.
 ### Libraries, flags and build tags
 
 A system library is a group of opcodes that reach the host. Its rows are in
-`LibraryTable` of `t1-cx-core-opcodetable/libraries.go`. The run enables
+`LibraryTable` of `t1-cx-core-opcodetable/library-table.go`. The run enables
 libraries or single operations with `cx --enable=` and `--disable=`, which
 become `CXProgram.ProgramLibrariesEnabled` and the opcode bit set
 `CXProgram.ProgramOperationsEnabled` (`opcodetable.OpcodeSet`). A program
@@ -56,7 +56,7 @@ the host.
 
 ### File system (T31, D171)
 
-`sandbox.FileSystem` in `t1-cx-runtime-sandbox/filesystem.go` is the one
+`sandbox.FileSystem` in `t1-cx-runtime-sandbox/file-system.go` is the one
 interception point of every file opcode, set by the host as
 `CXProgram.ProgramFileSystem`. Backings are `os` (a host directory opened
 with `os.Root`, `--sandbox` names it), `memory` (a ram disk that starts
@@ -64,7 +64,7 @@ empty) and `localstorage` (the ram disk kept in browser localStorage under
 js/wasm). `sandbox.PathClean` rejects absolute paths and paths that leave the
 virtual root. `FileSystemEntry` carries no size, mode or time, so no backing
 leaks them. `TestIntegrationFileSystemBackingsDeterministic` checks the same results on every
-backing. Under TinyGo there is no `os.Root`, so `root_tinygo.go` checks the
+backing. Under TinyGo there is no `os.Root`, so `root-directory_tinygo.go` checks the
 path in Go (D130). Since T55b every file opcode issues a file command to the
 provider of section 2, which runs it on this backing. Nothing records file
 results yet (T55c). A program on the `os` backing depends on what the

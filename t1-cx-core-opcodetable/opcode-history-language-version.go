@@ -1,6 +1,6 @@
 package opcodetable
 
-// Opcode lifecycle events in version order, see opcodes.go for the conventions.
+// Opcode lifecycle events in version order, see opcode-lifecycle-table.go for the conventions.
 //
 // version     event         number name (a rename lists the old name, then the new)
 // 0000000000  assigned      every row of OpcodeLifecycleTable with version added 0

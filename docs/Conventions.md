@@ -30,14 +30,21 @@ document or check script.
    names in Java type name style. See the Naming section of
    [AGENTS.md](../AGENTS.md#naming) and
    [skycoin-cx#212](https://github.com/skycoin/skycoin-cx/issues/212).
+   A Go file of a tier folder is named after what it declares, subject
+   first, in lower case words joined by hyphens, with Go's suffixes such as
+   `_test`, `_js` and `_tinygo` kept after an underscore. `make
+   check-file-names` runs [check-file-names.sh](../check-file-names.sh)
+   against [file-names-allowlist.txt](../file-names-allowlist.txt), which
+   only shrinks. See
+   [skycoin-cx#754](https://github.com/skycoin/skycoin-cx/issues/754).
 7. **Opcode numbers are fixed.** Every opcode has a fixed number in
    `constants.OpcodeLifecycleTable` in
-   [t1-cx-core-opcodetable/opcodes.go](../t1-cx-core-opcodetable/opcodes.go), mirrored in
+   [t1-cx-core-opcodetable/opcode-lifecycle-table.go](../t1-cx-core-opcodetable/opcode-lifecycle-table.go), mirrored in
    [opcodes.csv](opcodes.csv). A new opcode takes the next number after the
    highest. A deleted opcode keeps its row as deprecated, gets no handler, and
    its number is never reused before the row's reassignable version.
    Every live opcode also has a row in `constants.OpcodeDefinitionTable` in
-   [t1-cx-core-opcodetable/opcodes_definitions.go](../t1-cx-core-opcodetable/opcodes_definitions.go)
+   [t1-cx-core-opcodetable/opcode-definitions.go](../t1-cx-core-opcodetable/opcode-definitions.go)
    with its handler and signature. `make generate-opcodes` writes the
    signature tables from it and `make check-opcodes` fails when they are out
    of date (decision D21).
@@ -47,7 +54,7 @@ document or check script.
    version plus one year (`OpcodeReassignmentIntervalYears`), same month and
    day, release 0001, so deprecated 2611200001 is reassignable from
    2711200001, and 29 February moves to 1 March. Every event is listed in
-   order in [t1-cx-core-opcodetable/opcodes_history.go](../t1-cx-core-opcodetable/opcodes_history.go).
+   order in [t1-cx-core-opcodetable/opcode-history-language-version.go](../t1-cx-core-opcodetable/opcode-history-language-version.go).
    A renamed opcode keeps its number and row, which takes the new name, and
    `constants.OpcodeRenameTable` records the old name and the version as a
    `renamed` event. An old name is a compile error and is never reused.
@@ -107,7 +114,7 @@ document or check script.
     package of the file library, so opcodegen tells them apart by number.
     Library numbers (`constants.LibraryTable`) and the function numbers of
     each library (`constants.LibraryFunctionLifecycleTable`) in
-    [t1-cx-core-opcodetable/libraries.go](../t1-cx-core-opcodetable/libraries.go) follow rules 7
+    [t1-cx-core-opcodetable/library-table.go](../t1-cx-core-opcodetable/library-table.go) follow rules 7
     and 8: fixed for life, a new one takes the next number, a deleted one is
     deprecated and not reused before its reassignable version, 0 is never
     assigned. `constants.LibraryPolicyEnabledWhenImported` is the default

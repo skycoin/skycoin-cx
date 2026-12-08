@@ -97,42 +97,42 @@ linters:
       - linters:
           - gosec
         text: "G103:"
-        path: (t2-cx-core-stringpool/|t11-cx-command-cx/run_heap_test\.go|t1-cx-runtime-sandbox/path\.go|t2-cx-runtime-fileprovider/provider\.go|t1-cx-library-networkbatch/socket\.go|t4-cx-library-regexp/op_regexp\.go|t5-cx-library-fileopcodes/op_osproc_run\.go|t5-cx-library-fileopcodes/op_osproc_command_run\.go)
+        path: (t2-cx-core-stringpool/|t11-cx-command-cx/run_heap_test\.go|t1-cx-runtime-sandbox/path-file-operation\.go|t2-cx-runtime-fileprovider/file-system-provider\.go|t1-cx-library-networkbatch/net-socket\.go|t4-cx-library-regexp/op_regexp\.go|t5-cx-library-fileopcodes/op_osproc_run\.go|t5-cx-library-fileopcodes/op_osproc_command_run\.go)
       # Lint debt from before golangci-lint ran in CI, one rule per file and
       # linter. Fixing a file removes its rule, and the list only shrinks.
-      - path: ^t0-cx-tools-benchmarks/compare_test\.go$
+      - path: ^t0-cx-tools-benchmarks/compare-program_test\.go$
         linters: [errcheck]
-      - path: ^t0-cx-core-floatparse/atof\.go$
+      - path: ^t0-cx-core-floatparse/float-text-parse\.go$
         linters: [nakedret, staticcheck, unparam]
-      - path: ^t0-cx-core-floatparse/floatparse_test\.go$
+      - path: ^t0-cx-core-floatparse/float-text-parse_test\.go$
         linters: [errcheck, misspell]
-      - path: ^t0-cx-core-floatparse/uscale\.go$
+      - path: ^t0-cx-core-floatparse/float-unrounded-scale\.go$
         linters: [staticcheck]
-      - path: ^t0-cx-core-objmodelgen/sites\.go$
+      - path: ^t0-cx-core-objmodelgen/object-model-site-counts\.go$
         linters: [errcheck, gosec]
-      - path: ^t0-cx-tools-testrunner/runner\.go$
+      - path: ^t0-cx-tools-testrunner/test-runner\.go$
         linters: [gosec]
-      - path: ^t0-cx-tools-names/main\.go$
+      - path: ^t0-cx-tools-names/name-command\.go$
         linters: [errcheck, gosec]
-      - path: ^t0-cx-tools-strhot/main\.go$
+      - path: ^t0-cx-tools-strhot/string-hot-path-check\.go$
         linters: [errcheck, gosec]
-      - path: ^t0-cx-tools-interfacecheck/main\.go$
+      - path: ^t0-cx-tools-interfacecheck/interface-embedding-check\.go$
         linters: [errcheck, gosec]
-      - path: ^t0-cx-core-compression/codec_test\.go$
+      - path: ^t0-cx-core-compression/codec-compress_test\.go$
         linters: [errcheck]
-      - path: ^t0-cx-tools-packagestore/bolt\.go$
+      - path: ^t0-cx-tools-packagestore/bolt-database\.go$
         linters: [errcheck]
-      - path: ^t0-cx-tools-packagestore/bolt_test\.go$
+      - path: ^t0-cx-tools-packagestore/bolt-database_test\.go$
         linters: [errcheck]
-      - path: ^t0-cx-tools-packagestore/main_test\.go$
+      - path: ^t0-cx-tools-packagestore/bolt-database-setup_test\.go$
         linters: [errcheck]
-      - path: ^t0-cx-core-valuetypes/types\.go$
+      - path: ^t0-cx-core-valuetypes/type-definition-read\.go$
         linters: [unconvert, unparam]
-      - path: ^t0-cx-compiler-sourceargs/sourceargs\.go$
+      - path: ^t0-cx-compiler-sourceargs/source-argument-parse\.go$
         linters: [errcheck, staticcheck]
-      - path: ^t1-cx-runtime-sandbox/path\.go$
+      - path: ^t1-cx-runtime-sandbox/path-file-operation\.go$
         linters: [errcheck]
-      - path: ^t1-cx-runtime-sandbox/path_test\.go$
+      - path: ^t1-cx-runtime-sandbox/path-file-operation_test\.go$
         linters: [errcheck]
       - path: ^t10-cx-tools-repl/repl\.go$
         linters: [errcheck, staticcheck]
@@ -176,37 +176,37 @@ linters:
         linters: [errcheck]
       - path: ^t11-cx-command-cx/test_output_test\.go$
         linters: [errcheck, gosec]
-      - path: ^t1-cx-core-opcodetable/opcodes_test\.go$
+      - path: ^t1-cx-core-opcodetable/opcode-lifecycle-table_test\.go$
         linters: [errcheck]
-      - path: ^t1-cx-tools-programtest/compound\.go$
+      - path: ^t1-cx-tools-programtest/compound-type-test\.go$
         linters: [errcheck]
-      - path: ^t1-cx-tools-programtest/guide\.go$
+      - path: ^t1-cx-tools-programtest/guide-snippet-test\.go$
         linters: [errcheck, gosec]
       - path: ^t1-cx-tools-programtest/main\.go$
         linters: [errcheck, misspell, staticcheck, unparam]
-      - path: ^t1-cx-library-networkbatch/netbatch\.go$
+      - path: ^t1-cx-library-networkbatch/net-batch-state\.go$
         linters: [errcheck]
-      - path: ^t1-cx-library-networkbatch/netbatch_test\.go$
+      - path: ^t1-cx-library-networkbatch/net-batch-state_test\.go$
         linters: [errcheck]
-      - path: ^t1-cx-library-networkbatch/replay\.go$
+      - path: ^t1-cx-library-networkbatch/net-replay-record\.go$
         linters: [errcheck]
-      - path: ^t1-cx-library-networkbatch/socket\.go$
+      - path: ^t1-cx-library-networkbatch/net-socket\.go$
         linters: [errcheck]
-      - path: ^t1-cx-tools-packageloader/loader\.go$
+      - path: ^t1-cx-tools-packageloader/program-load\.go$
         linters: [errcheck]
-      - path: ^t1-cx-tools-packageloader/textform\.go$
+      - path: ^t1-cx-tools-packageloader/text-form-encode\.go$
         linters: [errcheck]
-      - path: ^t1-cx-runtime-profiling/profiling\.go$
+      - path: ^t1-cx-runtime-profiling/profile-start-stop\.go$
         linters: [errcheck]
-      - path: ^t2-cx-core-opcodegen/dispatch\.go$
+      - path: ^t2-cx-core-opcodegen/dispatch-file-generate\.go$
         linters: [errcheck]
-      - path: ^t2-cx-core-opcodegen/main\.go$
+      - path: ^t2-cx-core-opcodegen/opcode-table-generate\.go$
         linters: [errcheck]
-      - path: ^t2-cx-tools-packageencoder/main_test\.go$
+      - path: ^t2-cx-tools-packageencoder/package-disk-save-setup_test\.go$
         linters: [errcheck]
-      - path: ^t2-cx-tools-packagegraph/main_test\.go$
+      - path: ^t2-cx-tools-packagegraph/import-graph-setup_test\.go$
         linters: [errcheck]
-      - path: ^t2-cx-tools-packagetree/main_test\.go$
+      - path: ^t2-cx-tools-packagetree/import-tree-setup_test\.go$
         linters: [errcheck]
       - path: ^t3-cx-core-ast/ast_cxpackage\.go$
         linters: [staticcheck, unconvert]

@@ -1,4 +1,4 @@
-t0-cx-core-valuetypes/types.go:1 runtime: panicIf of the cast helpers unwinds the old loop to its run boundary
+t0-cx-core-valuetypes/type-definition-read.go:1 runtime: panicIf of the cast helpers unwinds the old loop to its run boundary
 t10-cx-tools-programgenerator/program_generator.go:2 tools: developer program generator, not on a run or chain path
 t3-cx-core-ast/ast_cxargument.go:2 compiler: struct parameter of a package the compiler has just added
 t3-cx-core-ast/ast_cxexpression.go:4 unreachable: Deserialize checks the references of a state, the compiler those of source

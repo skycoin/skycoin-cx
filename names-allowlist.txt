@@ -24,19 +24,19 @@
 # Root under TinyGo keeps the method set of os.Root, whose Name the OS
 # backing calls.
 
-t1-cx-core-opcodetable/opcodes.go|constant||OpcodeCompilerCxCompilerErrorMessageRead
-t1-cx-core-opcodetable/opcodes.go|constant||OpcodeCxirCxProgramImageDataRead
-t1-cx-core-opcodetable/opcodes.go|constant||OpcodeCxirCxProgramImageDataStartGet
-t1-cx-core-opcodetable/opcodes.go|constant||OpcodeCxirCxProgramImageDataWrite
-t1-cx-library-networkbatch/netbatch.go|enum_value||NetTriggerData
-t1-cx-runtime-sandbox/root_tinygo.go|method|Root|Name
-t2-cx-runtime-ir/ir.go|enum_value||OpcodeCompilerCxCompilerErrorMessageRead
-t2-cx-runtime-ir/ir.go|enum_value||OpcodeCxirCxProgramImageDataRead
-t2-cx-runtime-ir/ir.go|enum_value||OpcodeCxirCxProgramImageDataStartGet
-t2-cx-runtime-ir/ir.go|enum_value||OpcodeCxirCxProgramImageDataWrite
-t2-cx-runtime-ir/ir.go|field|Image|ImageData
-t2-cx-runtime-ir/ir.go|field|Image|ImageDataStart
-t2-cx-runtime-ir/ir.go|function||ImageDataEnd
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCompilerCxCompilerErrorMessageRead
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCxirCxProgramImageDataRead
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCxirCxProgramImageDataStartGet
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCxirCxProgramImageDataWrite
+t1-cx-library-networkbatch/net-batch-state.go|enum_value||NetTriggerData
+t1-cx-runtime-sandbox/root-directory_tinygo.go|method|Root|Name
+t2-cx-runtime-ir/image-layout.go|enum_value||OpcodeCompilerCxCompilerErrorMessageRead
+t2-cx-runtime-ir/image-layout.go|enum_value||OpcodeCxirCxProgramImageDataRead
+t2-cx-runtime-ir/image-layout.go|enum_value||OpcodeCxirCxProgramImageDataStartGet
+t2-cx-runtime-ir/image-layout.go|enum_value||OpcodeCxirCxProgramImageDataWrite
+t2-cx-runtime-ir/image-layout.go|field|Image|ImageData
+t2-cx-runtime-ir/image-layout.go|field|Image|ImageDataStart
+t2-cx-runtime-ir/image-layout.go|function||ImageDataEnd
 t3-cx-compiler-llvm/llvm.go|field|emitter|dataEnd
 t3-cx-compiler-llvm/llvm.go|method|emitter|dataRuns
 t3-cx-core-ast/affordance.go|enum_value||AffordanceMemoryData
@@ -365,5 +365,5 @@ t6-cx-library-graphics/state.go|parameter|cxfxWindowGet|handle
 # t1
 # OpcodeFileReadStr and OpcodeFileWriteStr spell the CX functions os.ReadStr
 # and os.WriteStr that they number, as the other opcode constants do.
-t1-cx-core-opcodetable/opcodes.go|constant||OpcodeFileReadStr
-t1-cx-core-opcodetable/opcodes.go|constant||OpcodeFileWriteStr
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeFileReadStr
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeFileWriteStr

@@ -1,5 +1,5 @@
 # benchmark scale hash
-# full is the size the cx and Go programs run at. compare_test.go derives
+# full is the size the cx and Go programs run at. compare-program_test.go derives
 # every hash from a closed form or an independent test, not from running a
 # program.
 count full 17370372864278721183

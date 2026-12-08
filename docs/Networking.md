@@ -273,7 +273,7 @@ The library compiles for js/wasm. A page that provides `globalThis.vnet`,
 the virtual loopback of [bottle](https://github.com/0magnet/bottle)
 (`vnet.js`), shares one loopback between every wasm instance on the page.
 There TCP on a loopback address, `127.0.0.1`, `localhost` or `::1`, listens
-and dials on vnet (`socket_open_js.go`), so a CX server in one process is
+and dials on vnet (`net-socket-open_js.go`), so a CX server in one process is
 dialed by another CX process or by the page, such as the browser window of
 the playground workstation. A listen on port 0 takes a free port from 49152
 up. Every other address, UDP, and a page without vnet use Go's `net`

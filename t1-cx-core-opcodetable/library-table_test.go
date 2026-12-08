@@ -7,7 +7,7 @@ import (
 )
 
 // TestFunctionalLibraryTablesConsistent fails when a library or function number breaks
-// the numbering rules in libraries.go.
+// the numbering rules in library-table.go.
 func TestFunctionalLibraryTablesConsistent(t *testing.T) {
 	names := map[syspackages.PackageLibraryName]bool{}
 	for i, library := range LibraryTable {

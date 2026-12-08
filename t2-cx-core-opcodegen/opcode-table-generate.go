@@ -98,8 +98,8 @@ func main() {
 		os.Exit(1)
 	}
 	files := map[generatedFilePathText][]byte{
-		"t1-cx-core-opcodetable/opcodes_signatures_gen.go":   gen.signaturesFile(),
-		"t1-cx-core-opcodetable/libraries_signatures_gen.go": libraries.signaturesFile(),
+		"t1-cx-core-opcodetable/opcode-signatures_gen.go":           gen.signaturesFile(),
+		"t1-cx-core-opcodetable/library-function-signatures_gen.go": libraries.signaturesFile(),
 	}
 	llvmRowList, err := llvmRows()
 	if err != nil {

@@ -1,4 +1,4 @@
-// Command gidtaggen writes t0-cx-core-gidtag/gidtag_gen.go from gidtag.Table:
+// Command gidtaggen writes t0-cx-core-gidtag/gid-tag-constants_gen.go from gidtag.Table:
 // a constant per tag and NameTable, so a tag value prints its name. See
 // docs/GidVariants.md.
 //
@@ -19,7 +19,7 @@ import (
 )
 
 // gidtaggenFile is the generated file, relative to the repository root.
-const gidtaggenFile = "t0-cx-core-gidtag/gidtag_gen.go"
+const gidtaggenFile = "t0-cx-core-gidtag/gid-tag-constants_gen.go"
 
 // gidtaggenSource returns the generated file of table.
 func gidtaggenSource(table []gidtag.Tag) ([]byte, error) {

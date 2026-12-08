@@ -70,7 +70,7 @@ func TestIntegrationAssertCrash(t *testing.T) {
 			out := stderr.String()
 			for _, want := range []string{
 				"assert failed: " + kind,
-				fmt.Sprintf("assert_test.go:%d: ", line),
+				fmt.Sprintf("assert-condition-crash_test.go:%d: ", line),
 				"goroutine ",
 			} {
 				if !strings.Contains(out, want) {

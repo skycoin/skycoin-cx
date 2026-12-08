@@ -112,23 +112,23 @@ These need a replacement functional or integration test before they are deleted.
 
 ### skycoin-cx (168)
 
-- `t0-cx-core-assert/assert_test.go`: TestAssertCrashChild, TestAssertTrueReturns
+- `t0-cx-core-assert/assert-condition-crash_test.go`: TestAssertCrashChild, TestAssertTrueReturns
 - `t0-cx-core-digest/cxhash_portable_test.go`: TestCxHashPortable
-- `t0-cx-core-digest/cxhash_test.go`: TestCxHashSumThenWrite
-- `t0-cx-core-gidtag/gidtag_test.go`: TestRangeTable, TestTableTags
+- `t0-cx-core-digest/cx-hash-new_test.go`: TestCxHashSumThenWrite
+- `t0-cx-core-gidtag/gid-tag-table_test.go`: TestRangeTable, TestTableTags
 - `t0-cx-core-textsections/textsections_test.go`: TestTextSectionsReadErrors, TestTextSectionsRoundTrip
-- `t0-cx-library-filetable/cxfiles_test.go`: TestFileSyncAllocs
-- `t0-cx-tools-benchmarkserialize/main_test.go`: TestStructsSerializeToBytes, TestWriteFileMode
-- `t0-cx-tools-interfacecheck/main_test.go`: TestEmbeds
+- `t0-cx-library-filetable/file-table_test.go`: TestFileSyncAllocs
+- `t0-cx-tools-benchmarkserialize/benchmark-serialize-write_test.go`: TestStructsSerializeToBytes, TestWriteFileMode
+- `t0-cx-tools-interfacecheck/interface-embedding-check_test.go`: TestEmbeds
 - `t0-cx-tools-names/check_test.go`: TestNameCheckCompare, TestNameCheckDirectoryFinding, TestNameCheckFindingsExternalTest, TestNameCheckUnqualifiedWord, TestNameFinding, TestNameFindingPackageLevel, TestNameWords
 - `t0-cx-tools-names/main_test.go`: TestNameRowsWrite
-- `t0-cx-tools-packagestore/bolt_test.go`: TestAddGet, TestDatabaseAtGivenPathHeldOpen, TestEmptyKey, TestGetMissingKey, TestInitNeedsPath
-- `t0-cx-tools-packagestore/main_test.go`: TestMain
-- `t0-cx-tools-strhot/main_test.go`: TestBuildTagsCxfx, TestReadCodesBoundary, TestReport, TestReporterNotWalked, TestScanFile
-- `t1-cx-core-objmodel/gid_test.go`: TestGidAssertChild, TestGidAssertFailureReturnsOnAWellFormedGid, TestGidMasks, TestGidRoundTrip
-- `t1-cx-core-opcodetable/libraries_test.go`: TestLibraryFunctionLiveNameBytes, TestLibraryTablesConsistent
-- `t1-cx-core-opcodetable/opcodes_test.go`: TestLanguageVersionReassignable, TestLanguageVersionValid, TestOpcodeLifecycleHistoryMatchesTable, TestOpcodeLifecycleTableConsistent, TestOpcodeLifecycleTableMatchesCSV, TestOpcodeRenameTableConsistent, TestParseOpsBoundTheConversions
-- `t1-cx-library-networkbatch/netbatch_test.go`: TestNetAddressAppend, TestNetPayloadQuote, TestNetTimerWheel
+- `t0-cx-tools-packagestore/bolt-database_test.go`: TestAddGet, TestDatabaseAtGivenPathHeldOpen, TestEmptyKey, TestGetMissingKey, TestInitNeedsPath
+- `t0-cx-tools-packagestore/bolt-database-setup_test.go`: TestMain
+- `t0-cx-tools-strhot/string-hot-path-check_test.go`: TestBuildTagsCxfx, TestReadCodesBoundary, TestReport, TestReporterNotWalked, TestScanFile
+- `t1-cx-core-objmodel/gid-compose_test.go`: TestGidAssertChild, TestGidAssertFailureReturnsOnAWellFormedGid, TestGidMasks, TestGidRoundTrip
+- `t1-cx-core-opcodetable/library-table_test.go`: TestLibraryFunctionLiveNameBytes, TestLibraryTablesConsistent
+- `t1-cx-core-opcodetable/opcode-lifecycle-table_test.go`: TestLanguageVersionReassignable, TestLanguageVersionValid, TestOpcodeLifecycleHistoryMatchesTable, TestOpcodeLifecycleTableConsistent, TestOpcodeLifecycleTableMatchesCSV, TestOpcodeRenameTableConsistent, TestParseOpsBoundTheConversions
+- `t1-cx-library-networkbatch/net-batch-state_test.go`: TestNetAddressAppend, TestNetPayloadQuote, TestNetTimerWheel
 - `t1-cx-tools-packageloader/main_test.go`: TestMain
 - `t10-cx-tools-repl/repl_test.go`: TestMain
 - `t11-cx-command-cx/build_cores_test.go`: TestBuildCoreFindArchiveOtherPlatform, TestBuildCoreFindOrder, TestBuildCoreGiven, TestModuleVersionDevel
@@ -138,14 +138,14 @@ These need a replacement functional or integration test before they are deleted.
 - `t11-cx-command-cx/main_test.go`: TestMain
 - `t11-cx-command-cx/trace_test.go`: TestTraceOffWrapsNothing, TestTraceOnWrapsTheProvider
 - `t11-cx-command-cx/version_test.go`: TestVersionWithoutVcs
-- `t2-cx-core-opcodegen/inline_test.go`: TestInlineCase
-- `t2-cx-core-stringpool/stringpool_test.go`: TestStringPoolAssertChild
-- `t2-cx-runtime-ir/ir_names_test.go`: TestImageFileMagicBytes
-- `t2-cx-tools-packageencoder/encoder_test.go`: TestSavePackageRejectsUnsafeNames
-- `t2-cx-tools-packageencoder/main_test.go`: TestMain
-- `t2-cx-tools-packagegraph/main_test.go`: TestMain
-- `t2-cx-tools-packagetree/main_test.go`: TestMain
-- `t2-cx-tools-packagetree/tree_test.go`: TestAddDependenciesCycle
+- `t2-cx-core-opcodegen/inline-case-generate_test.go`: TestInlineCase
+- `t2-cx-core-stringpool/string-pool-intern_test.go`: TestStringPoolAssertChild
+- `t2-cx-runtime-ir/opcode-name-table_test.go`: TestImageFileMagicBytes
+- `t2-cx-tools-packageencoder/package-disk-save_test.go`: TestSavePackageRejectsUnsafeNames
+- `t2-cx-tools-packageencoder/package-disk-save-setup_test.go`: TestMain
+- `t2-cx-tools-packagegraph/import-graph-setup_test.go`: TestMain
+- `t2-cx-tools-packagetree/import-tree-setup_test.go`: TestMain
+- `t2-cx-tools-packagetree/import-tree_test.go`: TestAddDependenciesCycle
 - `t3-cx-core-ast/cxargument_mng_test.go`: TestCXArgumentMng, TestCXArgumentMngAssertChild, TestCXArgumentMngAsserts, TestCXArgumentMngGrowth, TestCXArgumentMngOverflow, TestCXArgumentMngRetirement
 - `t3-cx-core-ast/cxargumentdebug_mng_test.go`: TestCXArgumentDebugMng, TestCXArgumentDebugMngAssertChild, TestCXArgumentDebugMngAsserts, TestCXArgumentDebugMngGrowth, TestCXArgumentDebugMngOverflow, TestCXArgumentDebugMngRetirement
 - `t3-cx-core-ast/cxatomicoperator_mng_test.go`: TestCXAtomicOperatorMng, TestCXAtomicOperatorMngAssertChild, TestCXAtomicOperatorMngAsserts, TestCXAtomicOperatorMngGrowth, TestCXAtomicOperatorMngOverflow, TestCXAtomicOperatorMngRetirement
@@ -243,7 +243,7 @@ Counted over the tests that stay (functional and integration). "In package main"
 
 Kept Go tests: 186. Kept tests in `package main`, which cannot move to another folder: 6 tests in 4 files. Kept tests in a normal package that call unexported functions or types of their package: 44 tests in 14 files. Others are in an external `_test` package or use only exported names and can move to a folder.
 
-package main files: `t0-cx-tools-benchmarks/compare_test.go` (1), `t0-cx-tools-names/main_test.go` (2), `t3-cx-tools-packagecli/main_test.go` (2), `t6-cx-command-core/main_test.go` (1)
+package main files: `t0-cx-tools-benchmarks/compare-program_test.go` (1), `t0-cx-tools-names/main_test.go` (2), `t3-cx-tools-packagecli/main_test.go` (2), `t6-cx-command-core/main_test.go` (1)
 
 unexported-code files: `t11-cx-command-cx/build_callgraph_test.go` (1), `t11-cx-command-cx/build_cores_test.go` (1), `t11-cx-command-cx/build_llvm_test.go` (7), `t11-cx-command-cx/build_llvm_tinygo_test.go` (1), `t11-cx-command-cx/build_output_test.go` (2), `t11-cx-command-cx/chain_packages_test.go` (5), `t11-cx-command-cx/chain_state_damaged_test.go` (1), `t11-cx-command-cx/chain_test.go` (15), `t11-cx-command-cx/command_test.go` (5), `t11-cx-command-cx/compile_time_if_test.go` (2), `t11-cx-command-cx/execution_records_test.go` (1), `t11-cx-command-cx/run_cxir_test.go` (1), `t11-cx-command-cx/runtime_fault_regexp_test.go` (1), `t11-cx-command-cx/runtime_fault_test.go` (1)
 

@@ -10,7 +10,7 @@ program: text, math, encoding, hashing, ciphers, compression, parsing, or
 reading and changing the program itself.
 
 The classification is data in code, `syspackages.PackageClassTable` in
-`t0-cx-core-syspackages/packagekind.go`, which the compiler can read with
+`t0-cx-core-syspackages/package-kind-class.go`, which the compiler can read with
 `syspackages.PackageKindOf`. Its tests fail when a built-in package or a
 `LibraryTable` library has no row, and when a Go package of a utility
 imports a system package, the host command layer

@@ -5,7 +5,7 @@ package digest
 import "hash"
 
 // CxHashNew returns a new incremental hash, the portable BLAKE3 of
-// cxhash_portable.go, as TinyGo cannot link the assembly of
+// cx-hash-portable.go, as TinyGo cannot link the assembly of
 // lukechampine.com/blake3.
 func CxHashNew() hash.Hash {
 	return cxHashPortableNew()

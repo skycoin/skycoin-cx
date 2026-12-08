@@ -281,11 +281,11 @@ STRHOT-264 E removed t3-cx-core-ast/error.go RuntimeErrorInfo not on the run pat
 STRHOT-265 B removed t3-cx-core-ast/serialize.go Deserialize a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
 STRHOT-266 P removed t4-cx-runtime-printer/stack.go printerStackValueHeader folded into printerStackValueLine, which appends bytes
 STRHOT-267 P removed t4-cx-runtime-printer/stack.go StackPrint appends names viewed from the string pool and the built-in name tables, #412
-STRHOT-268 B boundary t1-cx-runtime-sandbox/file_error.go fileErrorFromFileSystemError a failed os call, os.Root tells a path escape only by the text of an unexported error, D139 #620
+STRHOT-268 B boundary t1-cx-runtime-sandbox/file-error-code.go fileErrorFromFileSystemError a failed os call, os.Root tells a path escape only by the text of an unexported error, D139 #620
 STRHOT-269 B removed t1-cx-runtime-sandbox/path.go PathFromBytes validates and cleans the bytes into the pool of the calling library, reasons are codes, D139 #620
-STRHOT-270 B boundary t1-cx-runtime-sandbox/path.go FileCreate os.Root.Create takes a string, the path is a view of pool bytes, D139 #620
+STRHOT-270 B boundary t1-cx-runtime-sandbox/path-file-operation.go FileCreate os.Root.Create takes a string, the path is a view of pool bytes, D139 #620
 STRHOT-271 B removed t1-cx-runtime-sandbox/path.go pathFileError passes the path bytes, D139 #620
-STRHOT-272 B boundary t1-cx-runtime-sandbox/path.go FileOpen os.Root.Open takes a string, the path is a view of pool bytes, D139 #620
+STRHOT-272 B boundary t1-cx-runtime-sandbox/path-file-operation.go FileOpen os.Root.Open takes a string, the path is a view of pool bytes, D139 #620
 STRHOT-273 E removed t1-cx-core-objmodel/gid.go GidAssertFailure only STRHOT REPORTERs and Release call it, #412
 STRHOT-274 E removed t2-cx-core-stringpool/stringpool.go *StringPool.StringPoolBytes the check passes the Gid to objmodel.GidFirstGenerationFailureReport, a STRHOT REPORTER, #412
 STRHOT-275 B removed t2-cx-core-stringpool/stringpool.go *StringPool.StringPoolFind the pool index is a hash table over the arena bytes, no Go string key, D139 #619
@@ -335,7 +335,7 @@ STRHOT-318 O removed t4-cx-runtime-opcodes/op_str.go OpStrBytesOfString fixed, b
 STRHOT-319 O removed t4-cx-runtime-opcodes/op_str.go OpStrStringOfBytes fixed, byte views of CX memory and the format buffer
 STRHOT-320 P removed t4-cx-runtime-printer/stack.go printerStackValueLine appends names viewed from the string pool, #412
 STRHOT-321 E removed t4-cx-library-regexp/op_regexp.go OpRegexpMustCompile a failed compile calls regexpMustCompileFailureReport, a STRHOT REPORTER, #412
-STRHOT-322 B boundary-cxfx t2-cx-core-stringpool/string_view.go StringView the view of program bytes that the GLFW title and gltext calls take, D139 #623
+STRHOT-322 B boundary-cxfx t2-cx-core-stringpool/string-view.go StringView the view of program bytes that the GLFW title and gltext calls take, D139 #623
 STRHOT-323 E removed t6-cx-library-graphics/state.go cxfxHandleAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
 STRHOT-324 E removed t6-cx-library-graphics/state.go cxfxTableFullAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
 STRHOT-325 B removed t6-cx-library-graphics/op_opengl.go decodeImg fixed, picks the decoder by the first bytes of the file, #432
@@ -352,41 +352,41 @@ STRHOT-335 B removed t1-cx-library-networkbatch/socket.go netUDPReadLoop errors.
 STRHOT-336 E removed t4-cx-library-netopcodes/op_net.go netBufferAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
 STRHOT-337 B removed t4-cx-library-netopcodes/op_net.go netAddress networkbatch.NetAddressAppend joins the bytes, D139 #621
 STRHOT-338 B removed t1-cx-library-networkbatch/socket.go netTCPReadLoop errors.Is compares error values, no text, D139 #621
-STRHOT-339 B boundary t1-cx-library-networkbatch/socket.go NetTCPListen net.Listen takes a string, a view of the address bytes, D139 #621
+STRHOT-339 B boundary t1-cx-library-networkbatch/net-socket.go NetTCPListen net.Listen takes a string, a view of the address bytes, D139 #621
 STRHOT-340 B removed t1-cx-library-networkbatch/socket.go NetTCPDial copies the address bytes into the socket for the dial goroutine, D139 #621
 STRHOT-341 B removed t1-cx-library-networkbatch/socket.go NetUDPListen passes the address bytes, D139 #621
 STRHOT-342 B removed t1-cx-library-networkbatch/socket.go NetUDPDial passes the address bytes, D139 #621
-STRHOT-343 B boundary t1-cx-library-networkbatch/socket.go netUDPOpen net.ResolveUDPAddr takes a string, a view of the address bytes, D139 #621
-STRHOT-344 B boundary t1-cx-library-networkbatch/socket.go NetUDPPeerResolve netip.ParseAddrPort takes a string, a view of the address bytes, D139 #621
+STRHOT-343 B boundary t1-cx-library-networkbatch/net-socket.go netUDPOpen net.ResolveUDPAddr takes a string, a view of the address bytes, D139 #621
+STRHOT-344 B boundary t1-cx-library-networkbatch/net-socket.go NetUDPPeerResolve netip.ParseAddrPort takes a string, a view of the address bytes, D139 #621
 STRHOT-345 B removed t1-cx-library-networkbatch/socket.go netErrorOf errors.Is and errors.As compare error values, no text, D139 #621
 STRHOT-346 B removed t1-cx-library-networkbatch/errno_unix.go netErrorOfSystem folded into netErrorOf, whose code covers it on every system
-STRHOT-347 B boundary t1-cx-library-networkbatch/socket.go netTCPDialRun net.Dialer.Dial takes a string, a view of the socket address bytes, in the dial goroutine, D139 #621
+STRHOT-347 B boundary t1-cx-library-networkbatch/net-socket.go netTCPDialRun net.Dialer.Dial takes a string, a view of the socket address bytes, in the dial goroutine, D139 #621
 STRHOT-348 B removed t1-cx-library-networkbatch/replay.go netPayloadQuote the hex digits are a byte array, D139 #621
-STRHOT-349 B boundary t1-cx-runtime-sandbox/path.go FileOpenReadWrite os.Root.OpenFile takes a string, the path is a view of pool bytes, D139 #620
-STRHOT-350 B boundary t1-cx-runtime-sandbox/path.go FileRemove os.Root.Remove takes a string, the path is a view of pool bytes, D139 #620
+STRHOT-349 B boundary t1-cx-runtime-sandbox/path-file-operation.go FileOpenReadWrite os.Root.OpenFile takes a string, the path is a view of pool bytes, D139 #620
+STRHOT-350 B boundary t1-cx-runtime-sandbox/path-file-operation.go FileRemove os.Root.Remove takes a string, the path is a view of pool bytes, D139 #620
 STRHOT-351 B removed t3-cx-core-ast/serialize.go deserializeOpcodeSet a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
 STRHOT-352 E removed t3-cx-core-ast/cxfunction_mng.go *CXFunctionMng.CXFunctionGet the check passes the Gid and the slot arrays to objmodel.GidGetFailureReport, a STRHOT REPORTER, #412
 STRHOT-353 B removed t3-cx-core-ast/serialize.go deserializeFunctions a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
 STRHOT-354 B removed t1-cx-runtime-sandbox/root.go rootFileOpen os.Root.OpenFile takes a string, reached through sandbox.FileSystem since D170, which check-strhot does not follow, the path is a view of pool bytes
 STRHOT-355 B removed t1-cx-runtime-profiling/profiling_stderr_unix.go profilingStderrMute mutes stderr with a pipe, not a path, #606
 STRHOT-356 B removed t3-cx-core-ast/serialize.go deserializeOutputMode a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-357 B boundary t1-cx-runtime-sandbox/path.go fileLogPrint the file log to stdout, only while os.LogFile has turned it on, D139 #620
-STRHOT-358 B boundary t1-cx-runtime-sandbox/file_error.go *FileError.FileErrorTextOf builds the failure text for the file log and the callers that print it, D139 #620
+STRHOT-357 B boundary t1-cx-runtime-sandbox/path-file-operation.go fileLogPrint the file log to stdout, only while os.LogFile has turned it on, D139 #620
+STRHOT-358 B boundary t1-cx-runtime-sandbox/file-error-code.go *FileError.FileErrorTextOf builds the failure text for the file log and the callers that print it, D139 #620
 STRHOT-359 B boundary t5-cx-library-fileopcodes/op_profile.go osProfileFailurePrint Go gives the CPU profile failure only as error text, printed to stderr, D139 #620
-STRHOT-360 B boundary t1-cx-library-networkbatch/socket_open.go netTCPListenerOpen net.Listen takes the address as a string, the view NetTCPListen passes, D139
-STRHOT-361 B boundary t1-cx-library-networkbatch/socket_open.go netTCPStreamOpen net.Dialer.Dial takes the address as a string, the view netTCPDialRun passes, D139
+STRHOT-360 B boundary t1-cx-library-networkbatch/net-socket-open.go netTCPListenerOpen net.Listen takes the address as a string, the view NetTCPListen passes, D139
+STRHOT-361 B boundary t1-cx-library-networkbatch/net-socket-open.go netTCPStreamOpen net.Dialer.Dial takes the address as a string, the view netTCPDialRun passes, D139
 STRHOT-362 B removed t1-cx-runtime-sandbox/root.go rootDirectoryTreeCreate os.Root.MkdirAll takes a string, reached through sandbox.FileSystem since D170, which check-strhot does not follow, the path is a view of pool bytes
 STRHOT-363 B removed t1-cx-runtime-sandbox/root.go rootDirectoryTreeRemove os.Root.RemoveAll takes a string, reached through sandbox.FileSystem since D170, which check-strhot does not follow, the path is a view of pool bytes
 STRHOT-364 B removed t1-cx-runtime-sandbox/root.go rootDirectoryEntriesRead os.Root.Open takes a string, reached through sandbox.FileSystem since D170, which check-strhot does not follow, the path is a view of pool bytes
-STRHOT-365 B boundary t1-cx-runtime-sandbox/path.go DirectoryCreate os.Root.MkdirAll takes a string, the path is a view of pool bytes, D139
-STRHOT-366 B boundary t1-cx-runtime-sandbox/path.go DirectoryRemove os.Root.RemoveAll takes a string, the path is a view of pool bytes, D139
-STRHOT-367 B boundary t1-cx-runtime-sandbox/path.go DirectoryList os.Root.Open takes a string and Go gives the entry names as strings, sorted and copied into the caller's bytes, D139
+STRHOT-365 B boundary t1-cx-runtime-sandbox/path-file-operation.go DirectoryCreate os.Root.MkdirAll takes a string, the path is a view of pool bytes, D139
+STRHOT-366 B boundary t1-cx-runtime-sandbox/path-file-operation.go DirectoryRemove os.Root.RemoveAll takes a string, the path is a view of pool bytes, D139
+STRHOT-367 B boundary t1-cx-runtime-sandbox/path-file-operation.go DirectoryList os.Root.Open takes a string and Go gives the entry names as strings, sorted and copied into the caller's bytes, D139
 STRHOT-368 B boundary t5-cx-library-fileopcodes/op_osproc_command_run.go commandRunMake exec.Command takes the command words and the directory as Go strings, copied so a started process outlives the call pool, D139
 STRHOT-369 B boundary t5-cx-library-fileopcodes/op_osproc_command_run.go OpOsprocEnvironmentVariableRead os.LookupEnv takes the name as a view of program bytes and gives the value as a Go string, D139
 STRHOT-370 B boundary t5-cx-library-cxshellopcodes/op_cxshell_run.go OpCxshellRun websh takes the script and gives the output as Go strings, copied into the program strs, D139
-STRHOT-371 B boundary t2-cx-library-cxshell/shell.go Run cxshell runs the script with websh and 0magnet/sh, which take and give Go strings, D172
-STRHOT-372 B boundary t2-cx-library-cxshell/shell.go RunText cxshell runs the script with websh and 0magnet/sh, which take and give Go strings, D172
-STRHOT-373 B boundary t2-cx-library-cxshell/shell.go refusalOf cxshell checks the parsed script, whose names are Go strings, D172
-STRHOT-374 B boundary t2-cx-library-cxshell/shell.go refusalArithmetic cxshell checks the parsed script, whose names are Go strings, D172
-STRHOT-375 B boundary t2-cx-library-cxshell/shell.go diagnosticWrite cxshell writes its failures with fmt to the standard error of the script, D172
-STRHOT-376 B boundary t2-cx-runtime-fileprovider/provider.go fileSystemProviderWorkingDirectoryRead FileSystemWorkingDirectoryRead returns only a Go string, viewed for the copy into program memory, D139 #620
+STRHOT-371 B boundary t2-cx-library-cxshell/shell-run.go Run cxshell runs the script with websh and 0magnet/sh, which take and give Go strings, D172
+STRHOT-372 B boundary t2-cx-library-cxshell/shell-run.go RunText cxshell runs the script with websh and 0magnet/sh, which take and give Go strings, D172
+STRHOT-373 B boundary t2-cx-library-cxshell/shell-run.go refusalOf cxshell checks the parsed script, whose names are Go strings, D172
+STRHOT-374 B boundary t2-cx-library-cxshell/shell-run.go refusalArithmetic cxshell checks the parsed script, whose names are Go strings, D172
+STRHOT-375 B boundary t2-cx-library-cxshell/shell-run.go diagnosticWrite cxshell writes its failures with fmt to the standard error of the script, D172
+STRHOT-376 B boundary t2-cx-runtime-fileprovider/file-system-provider.go fileSystemProviderWorkingDirectoryRead FileSystemWorkingDirectoryRead returns only a Go string, viewed for the copy into program memory, D139 #620

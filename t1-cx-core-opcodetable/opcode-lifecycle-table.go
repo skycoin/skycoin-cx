@@ -25,7 +25,7 @@ package opcodetable
 // is the deprecated version plus OpcodeReassignmentIntervalYears years, same
 // month and day, release 0001, so 2611200001 becomes 2711200001. A 29 February
 // deprecation becomes reassignable on 1 March. LanguageVersionReassignable
-// computes it, and opcodes_history.go lists every lifecycle event in order.
+// computes it, and opcode-history-language-version.go lists every lifecycle event in order.
 //
 // docs/opcodes.csv holds the same table, with the renames of each row in a
 // former_names column as old@version separated by semicolons.
@@ -1135,7 +1135,7 @@ const (
 	EndOfNamedOpcodes = 134
 
 	// OpLibraryCall calls function CXFunction.LibraryFunctionCode of system
-	// library CXFunction.LibraryCode, see libraries.go.
+	// library CXFunction.LibraryCode, see library-table.go.
 	OpLibraryCall = 795
 
 	// The cipher library, decision D119. Each function is its own opcode,

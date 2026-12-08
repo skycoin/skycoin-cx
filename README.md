@@ -87,7 +87,7 @@ The OpenGL programs in `tests/examples/opengl` need this build.
 ## The language today
 
 The language has versions. The current one is
-`constants.LanguageVersionCurrent` in `t1-cx-core-opcodetable/constants.go`,
+`constants.LanguageVersionCurrent` in `t1-cx-core-opcodetable/compiler-name-constants.go`,
 2611230003, an integer of the form `yymmddnnnn`. It is stored in every
 serialized program, and a program serialized under another version must be
 compiled again. Each version is described in
@@ -255,6 +255,8 @@ See [t0-cx-tools-benchmarks/README.md](t0-cx-tools-benchmarks/README.md).
   the stable CX program tests with a default and a `ptr64` build. CI runs it
   on Linux, macOS and Windows.
   - `check-tiers`, a package imports only packages of lower tiers.
+  - `check-file-names`, every Go file of a tier folder is named in lower
+    case words joined by hyphens.
   - `check-inits`, no `func init()` outside package main.
   - `check-ifaces`, no interface embeds another interface.
   - `check-recovers`, no `recover(` outside `vendor/`.
