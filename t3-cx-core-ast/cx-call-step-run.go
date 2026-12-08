@@ -387,15 +387,3 @@ func (call *CXCall) Call(prgrm *CXProgram, fn *CXFunction, inputScratch *[]CXVal
 
 	return nil
 }
-
-// prgrm.CallStack = CallStackMake(0)
-// OBJMODEL: state.CXCallMng.CXCallAlloc(), phase 4 #366.
-// Now a constructor, site S0118.
-func CallStackMake(callCount int) []CXCall {
-	// OBJMODEL: state.CXCallMng (manager storage) or []CXCallGid, phase 4 #366.
-	// Now a slice of objects, site S0119.
-	return make([]CXCall, 0)
-	// return &CXCallStack{
-	// 	Calls: make([]*CXCall, size),
-	// }
-}

@@ -30,11 +30,6 @@ func frameAddress(prgrm *CXProgram, fp valuetypes.Pointer, offset valuetypes.Poi
 	return offset
 }
 
-// FrameAddress is frameAddress for the GC and the error printer.
-func FrameAddress(prgrm *CXProgram, fp valuetypes.Pointer, offset valuetypes.Pointer) valuetypes.Pointer {
-	return frameAddress(prgrm, fp, offset)
-}
-
 // finalOffsetEscapedPointer is FinalOffsetGet of an escaped *T variable.
 func finalOffsetEscapedPointer(prgrm *CXProgram, fp valuetypes.Pointer, argTypeSig *CXTypeSignature) valuetypes.Pointer {
 	finalOffset := frameAddress(prgrm, fp, argTypeSig.Offset)

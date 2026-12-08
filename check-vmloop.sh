@@ -10,7 +10,7 @@ dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 go build -tags=cxcore -o "$dir/cx-core-image" ./t4-cx-command-image
 go tool objdump -s 'vm\.\(\*Machine\)\.loop$' "$dir/cx-core-image" >"$dir/loop.s"
-if ! grep -q 'vm_loop.go' "$dir/loop.s"; then
+if ! grep -q 'machine-loop.go' "$dir/loop.s"; then
 	echo "check-vmloop: (*Machine).loop not found in cx-core-image" >&2
 	exit 1
 fi

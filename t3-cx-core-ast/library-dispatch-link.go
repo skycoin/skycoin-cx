@@ -16,12 +16,6 @@ type LibraryDispatchFunction func(prgrm *CXProgram, function int, inputs []CXVal
 // VIOLATION: state outside State. Owner: t3-cx-core-ast; moves to CXNativeFunctionMng in phase 1.
 var LibraryDispatches [opcodetable.LibraryCount]LibraryDispatchFunction
 
-// LibraryFunctionKey returns the key of a library function in NativeNames
-// and NativeFunctionOf. It is negative, so it never meets an opcode number.
-func LibraryFunctionKey(library int, function int) int {
-	return opcodetable.LibraryFunctionKey(library, function)
-}
-
 // LibraryLinked reports whether this binary links library.
 func LibraryLinked(library int) bool {
 	return library > 0 && library < opcodetable.LibraryCount && LibraryDispatches[library] != nil

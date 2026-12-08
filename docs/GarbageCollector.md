@@ -13,7 +13,7 @@ check-gcreach` fails when a new one appears without it. See #485.
 
 The heap is the part of `CXProgram.Memory` after the stack and the data
 segment, described by `CXProgram.Heap` (`HeapSegmentStruct` in
-t3-cx-core-ast/ast_cxprogram.go). Objects are allocated by bumping `Heap.Pointer`.
+t3-cx-core-ast/cx-program-object-access.go). Objects are allocated by bumping `Heap.Pointer`.
 
 `gc.GarbageCollectorCollect` in t2-cx-runtime-gc is a mark and compact
 collector. It marks every object reachable from the roots, gives each live
@@ -41,7 +41,7 @@ references cost nothing to walk.
 
 The collector sees no CX IR, no `CXProgram`, no call stack and no opcode.
 t3-cx-core-ast builds the root table: `gcGlobalRoots` and `gcFrameRoots` in
-t3-cx-core-ast/gc_type.go turn the globals and each function's `ListOfSlots` and
+t3-cx-core-ast/garbage-collector-type-cache.go turn the globals and each function's `ListOfSlots` and
 `ListOfPointers` into `Root`s, cached in `Heap.Types`.
 `GarbageCollectorPrepare` builds them for the globals and every function
 before the run. `make
@@ -58,7 +58,7 @@ The old loop ticks after every step, one expression, in `runLoop` and
 `sysInitRun` (t4-cx-runtime-interpreter/program-run.go). Between two steps every root is in a
 global or a frame slot, so no Go code holds a heap address.
 
-- `GarbageCollectorCheck` (t3-cx-core-ast/gc_tick.go) reports `Heap.Pressure >
+- `GarbageCollectorCheck` (t3-cx-core-ast/garbage-collector-trigger.go) reports `Heap.Pressure >
   Heap.PressureLimit`, two loads and a compare.
 - `GarbageCollectorTrigger` builds the root table from the globals and the
   live frames, runs the collector, resizes the heap to keep between
@@ -136,7 +136,7 @@ collector runs only between steps.
 
 The vm (t3-cx-runtime-vm) has the heap of the old loop at the same
 addresses, for `append`, slice indexes and escaped locals (see "Heap" in
-[IR.md](IR.md#heap)). vm_heap.go repeats `SequenceAllocate`, `MemoryResize`,
+[IR.md](IR.md#heap)). machine-heap-allocate.go repeats `SequenceAllocate`, `MemoryResize`,
 the pressure limit and the resize after a collection on the machine fields
 `MachineHeapPointer`, `MachineHeapSize`, `MachineHeapPressure` and
 `MachineHeapPressureLimit`.
@@ -181,7 +181,7 @@ Lines are as of this document. Regenerate them with `./check-gcreach.sh -l`.
 
 - t4-cx-runtime-interpreter/program-run.go:46 to :47 the tick in `runLoop`, :78 to :79 in
   `sysInitRun`
-- t3-cx-core-ast/gc_tick.go:14 `GarbageCollectorCheck`, :26 and :29
+- t3-cx-core-ast/garbage-collector-trigger.go:14 `GarbageCollectorCheck`, :26 and :29
   `GarbageCollectorPrepare` building the roots before the run, :50 to :63
   `GarbageCollectorTrigger` building the root table and calling the
   collector, :78 and :85 the heap resize after it
@@ -190,7 +190,7 @@ Lines are as of this document. Regenerate them with `./check-gcreach.sh -l`.
 
 - t4-cx-compiler-lower/lower-program.go:20, lower-printf.go:12. Reads only
 - t4-cx-runtime-interpreter/program-run.go:11, callback-run.go:9
-- t5-cx-runtime-core/library-opcode-register.go:15, executor.go:12
+- t5-cx-runtime-core/library-opcode-register.go:15, executor-run.go:12
 - t4-cx-runtime-opcodes, allocating: op_aff.go:11, f32-opcodes.go:10, f64-opcodes.go:10,
   format-print-opcodes.go:11, i8-opcodes.go:9, i16-opcodes.go:9, i32-opcodes.go:9, i64-opcodes.go:9,
   serialize-opcodes.go:8, slice-opcodes.go:8, stdin-read-output-flush.go:10, str-opcodes.go:12,
@@ -200,17 +200,17 @@ Lines are as of this document. Regenerate them with `./check-gcreach.sh -l`.
 
 ### Allocation, which adds to the pressure
 
-- t3-cx-core-ast/ast_memory.go `EnsureMinimumHeapSize` starts the pressure, :93
+- t3-cx-core-ast/program-memory-allocate.go `EnsureMinimumHeapSize` starts the pressure, :93
   to :94 `memoryReserveTake` and :120 to :127 `ProgramMemoryRelease` hand
   the collector scratch between programs, :176 to :179 `SequenceAllocate` grows
   the heap and adds to it, :196 `StrAllocate`, :208 `StrAllocateAt`, :218
   `StrBytesAllocateAt`
-- t3-cx-core-ast/ast_cxvalue.go:219 `CXValue.StrSet`, used by the system library
+- t3-cx-core-ast/cx-value-access.go:219 `CXValue.StrSet`, used by the system library
   opcodes, :227 `StrBytesSet` and :235 `StrConcatSet`, the path of every
   other opcode that writes a str
-- t3-cx-core-ast/mem_escape.go:57 `EscapedAllocate`, and its caller
-  t3-cx-core-ast/ast_cxcall.go:96 in `stepDeclarationRun`
-- t3-cx-core-ast/mem_slice.go:104 `SliceResizeEx`, :152 `SliceResize`, :271
+- t3-cx-core-ast/memory-escape-offset.go:57 `EscapedAllocate`, and its caller
+  t3-cx-core-ast/cx-call-step-run.go:96 in `stepDeclarationRun`
+- t3-cx-core-ast/memory-slice-access.go:104 `SliceResizeEx`, :152 `SliceResize`, :271
   `SliceWrite`
 - t4-cx-runtime-interpreter/program-run.go:97 `osArgsWrite`
 - t4-cx-runtime-opcodes/op_aff.go, 27 lines in `queryParam`, `QueryExpressions`,
@@ -227,10 +227,10 @@ They are not marked one by one.
 
 ### GC root tables
 
-- t3-cx-core-ast/cxfunction_def.go:48 `ListOfPointers` and :57 `ListOfSlots`
+- t3-cx-core-ast/cx-function_def.go:48 `ListOfPointers` and :57 `ListOfSlots`
 - t4-cx-compiler-astbuild/garbage-collector-root-declare.go:31 adds to `ListOfSlots`, t4-cx-compiler-astbuild/function-declaration.go:1223
   to :1308 reads and adds to `ListOfPointers`
-- t3-cx-core-ast/serialize.go:736 to :751 writes and :807 to :831 reads both tables
+- t3-cx-core-ast/serialize-program.go:736 to :751 writes and :807 to :831 reads both tables
 
 ## Before and after
 
@@ -242,21 +242,21 @@ wired now, so the change can be reviewed as one structure against another.
 This part describes the structure that PR #488 documented, where the
 allocator ran the collector itself.
 
-- `SequenceAllocate` (t3-cx-core-ast/ast_memory.go:65) called `MarkAndCompact`
+- `SequenceAllocate` (t3-cx-core-ast/program-memory-allocate.go:65) called `MarkAndCompact`
   (t3-cx-core-ast/garbage_collector.go:14) at line 78 whenever a request did not fit
   in `Heap.Size`, and then grew or shrank the heap.
 - Every opcode that allocated could therefore move every heap object while Go
   code in the middle of that opcode held addresses.
-- `StrAllocateAt` (t3-cx-core-ast/ast_memory.go:141) protected one such address by
+- `StrAllocateAt` (t3-cx-core-ast/program-memory-allocate.go:141) protected one such address by
   storing it in `Heap.Pinned` at line 142, and nothing else was protected.
 - t0-cx-core-valuetypes held a function variable `Allocator` (t0-cx-core-valuetypes/type-definition-read.go:149), which
   t11-cx-command-cx/program-run.go:94 and t6-cx-command-core/core-run.go:27 set to `ast.SequenceAllocate`,
   so the lowest tier reached the collector through a hook.
 - `MarkAndCompact` took the whole `*CXProgram`. It read the globals through
-  `gcGlobalRoots` (t3-cx-core-ast/gc_type.go:276), walked `CallStack` and each
-  function's `ListOfSlots` and `ListOfPointers` (t3-cx-core-ast/cxfunction_def.go:57
-  and :48) through `gcFrameRoots` (t3-cx-core-ast/gc_type.go:241), and kept its
-  scratch memory in `HeapSegmentStruct` (t3-cx-core-ast/ast_cxprogram.go:31).
+  `gcGlobalRoots` (t3-cx-core-ast/garbage-collector-type-cache.go:276), walked `CallStack` and each
+  function's `ListOfSlots` and `ListOfPointers` (t3-cx-core-ast/cx-function_def.go:57
+  and :48) through `gcFrameRoots` (t3-cx-core-ast/garbage-collector-type-cache.go:241), and kept its
+  scratch memory in `HeapSegmentStruct` (t3-cx-core-ast/cx-program-object-access.go:31).
 - The old loop (t4-cx-runtime-interpreter), t4-cx-runtime-opcodes, t5-cx-library-fileopcodes, t4-cx-library-regexp, t4-cx-library-netopcodes, t6-cx-library-graphics
   and t5-cx-runtime-core all reached the collector through allocation. The vm
   (t3-cx-runtime-vm) and the IR base (t2-cx-runtime-ir) did not.
@@ -286,20 +286,20 @@ t0-cx-core-valuetypes: Allocator hook --> SequenceAllocate (through the function
 This part describes the structure of this change, where the main loop runs
 the collector between steps.
 
-- `SequenceAllocate` (t3-cx-core-ast/ast_memory.go:74) never collects. It grows the heap at
+- `SequenceAllocate` (t3-cx-core-ast/program-memory-allocate.go:74) never collects. It grows the heap at
   line 84 when a request does not fit, adds the bytes to `Heap.Pressure` at
   line 87, and panics with `HEAP_EXHAUSTED_ERROR` past `MAX_HEAP_SIZE`.
 - `runLoop` (t4-cx-runtime-interpreter/program-run.go:27) calls `GarbageCollectorCheck` after
   every step at line 46, and `sysInitRun` (t4-cx-runtime-interpreter/program-run.go:56) does
   the same at line 78. The loop that `Callback` nests inside a native opcode
   does not tick, because `gcTick` at line 31 is false there.
-- `GarbageCollectorCheck` (t3-cx-core-ast/gc_tick.go:13) compares `Heap.Pressure` with
+- `GarbageCollectorCheck` (t3-cx-core-ast/garbage-collector-trigger.go:13) compares `Heap.Pressure` with
   `Heap.PressureLimit`, which costs two loads and a compare.
-- `GarbageCollectorTrigger` (t3-cx-core-ast/gc_tick.go:23) builds a `RootTable` from
-  `gcGlobalRoots` (t3-cx-core-ast/gc_type.go:232) and, for each live call, the call's
-  `FramePointer` and `gcFrameRoots` (t3-cx-core-ast/gc_type.go:197). It then calls the
+- `GarbageCollectorTrigger` (t3-cx-core-ast/garbage-collector-trigger.go:23) builds a `RootTable` from
+  `gcGlobalRoots` (t3-cx-core-ast/garbage-collector-type-cache.go:232) and, for each live call, the call's
+  `FramePointer` and `gcFrameRoots` (t3-cx-core-ast/garbage-collector-type-cache.go:197). It then calls the
   collector and resizes the heap with `heapFreeRatioKeep`
-  (t3-cx-core-ast/gc_tick.go:48).
+  (t3-cx-core-ast/garbage-collector-trigger.go:48).
 - `GarbageCollectorCollect` (t2-cx-runtime-gc/garbage-collector.go:108) receives the memory,
   the heap bounds, the `RootTable` (t2-cx-runtime-gc/garbage-collector.go:68) and its own
   `State` (t2-cx-runtime-gc/garbage-collector.go:82). It imports only t0-cx-core-valuetypes and
@@ -326,8 +326,8 @@ t4-cx-runtime-interpreter: runLoop step, then GarbageCollectorCheck / GarbageCol
    |    \
    |     t4-cx-runtime-opcodes, t5-*, t6-cx-library-graphics: allocate, add to Heap.Pressure
    |          |
-   +----------+--> t3-cx-core-ast: SequenceAllocate (grows, counts), gc_type.go (root
-                   table), gc_tick.go (check, trigger, heap resize)
+   +----------+--> t3-cx-core-ast: SequenceAllocate (grows, counts), garbage-collector-type-cache.go (root
+                   table), garbage-collector-trigger.go (check, trigger, heap resize)
                       |
                       v  memory, heap bounds, RootTable, State
                  t2-cx-runtime-gc: GarbageCollectorCollect
@@ -417,4 +417,4 @@ t4-cx-compiler-lower or t4-cx-runtime-opcodes, a call of `GarbageCollectorCheck`
 `StrAllocate`, `StrAllocateAt`, `StrBytesAllocateAt`, `EscapedAllocate`, `SliceResizeEx`,
 `MemoryResize`, `gcFrameRoots` or `gcGlobalRoots`, or a use of `ListOfSlots`,
 `ListOfPointers` or `Heap.Pressure`, `PressureLimit`, `Types`, `Roots` and
-`Collector`. The collector package and t3-cx-core-ast/gc_type.go are not scanned.
+`Collector`. The collector package and t3-cx-core-ast/garbage-collector-type-cache.go are not scanned.

@@ -3,7 +3,7 @@ Status: decided by Synth, D144 (recursion is a compiler warning, not an
 error; finite call depth is preferred). Built in #625, the warning and
 the depth report in #624.
 
-Where: t3-cx-compiler-llvm/llvm.go, instrCall, instrCallFrame. Call graph
+Where: t3-cx-compiler-llvm/llvm-module-emit.go, instrCall, instrCallFrame. Call graph
 analysis in the compiler.
 
 Problem: the CX LLVM compiler gives every CX function an extra parameter

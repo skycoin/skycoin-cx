@@ -26,7 +26,7 @@ for file in $importers; do
 done
 find . -path ./vendor -prune -o -path ./.git -prune -o -path ./.claude -prune -o -name '*.go' -print |
 	sed 's#^\./##' | grep -v -e '_test\.go$' -e '^t2-cx-runtime-gc/' |
-	grep -v -x 't3-cx-core-ast/gc_type.go' | sort |
+	grep -v -x 't3-cx-core-ast/garbage-collector-type-cache.go' | sort |
 	xargs awk -v list="$list" '
 function reach(line) {
 	if (line ~ /"github\.com\/skycoin\/skycoin-cx\/t3-cx-core-ast"/)

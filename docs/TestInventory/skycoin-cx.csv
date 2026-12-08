@@ -1152,104 +1152,104 @@ skycoin-cx,go,t2-cx-tools-packagetree,t2-cx-tools-packagetree/comment_test.go,36
 skycoin-cx,go,t2-cx-tools-packagetree,t2-cx-tools-packagetree/import-tree-setup_test.go,12,TestMain,trivial,high,"TestMain setup hook, runs the package tests and asserts nothing itself.",none
 skycoin-cx,go,t2-cx-tools-packagetree,t2-cx-tools-packagetree/import-tree_test.go,11,TestTree,functional,low,Checks tree.,
 skycoin-cx,go,t2-cx-tools-packagetree,t2-cx-tools-packagetree/import-tree_test.go,29,TestAddDependenciesCycle,unit,high,Checks add dependencies cycle.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/ast_cxpackage_test.go,9,TestCXPackageMethods,unit,high,Checks c x package methods.,possibly t9-cx-core-astapi/argument-add_test.go:TestASTAPI_Arguments (shares call target)
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/ast_cxstruct_test.go,11,TestStructAddFieldDuplicate,unit,high,"A repeated field is recorded once and left out, so the compiler goes on.",possibly t9-cx-core-astapi/argument-add_test.go:TestASTAPI_Arguments (shares call target)
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxargument_mng_test.go,19,TestCXArgumentMng,unit,high,Checks c x argument mng.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxargument_mng_test.go,57,TestCXArgumentMngGrowth,unit,high,Checks c x argument mng growth.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxargument_mng_test.go,103,TestCXArgumentMngOverflow,unit,high,Checks c x argument mng overflow.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxargument_mng_test.go,131,TestCXArgumentMngRetirement,unit,high,Checks c x argument mng retirement.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxargument_mng_test.go,210,TestCXArgumentMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxargument_mng_test.go,221,TestCXArgumentMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxargumentdebug_mng_test.go,19,TestCXArgumentDebugMng,unit,high,Checks c x argument debug mng.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxargumentdebug_mng_test.go,57,TestCXArgumentDebugMngGrowth,unit,high,Checks c x argument debug mng growth.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxargumentdebug_mng_test.go,103,TestCXArgumentDebugMngOverflow,unit,high,Checks c x argument debug mng overflow.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxargumentdebug_mng_test.go,131,TestCXArgumentDebugMngRetirement,unit,high,Checks c x argument debug mng retirement.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxargumentdebug_mng_test.go,210,TestCXArgumentDebugMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxargumentdebug_mng_test.go,221,TestCXArgumentDebugMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxatomicoperator_mng_test.go,19,TestCXAtomicOperatorMng,unit,high,Checks c x atomic operator mng.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxatomicoperator_mng_test.go,57,TestCXAtomicOperatorMngGrowth,unit,high,Checks c x atomic operator mng growth.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxatomicoperator_mng_test.go,103,TestCXAtomicOperatorMngOverflow,unit,high,Checks c x atomic operator mng overflow.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxatomicoperator_mng_test.go,131,TestCXAtomicOperatorMngRetirement,unit,high,Checks c x atomic operator mng retirement.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxatomicoperator_mng_test.go,210,TestCXAtomicOperatorMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxatomicoperator_mng_test.go,221,TestCXAtomicOperatorMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxcall_mng_test.go,19,TestCXCallMng,unit,high,Checks c x call mng.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxcall_mng_test.go,57,TestCXCallMngGrowth,unit,high,Checks c x call mng growth.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxcall_mng_test.go,103,TestCXCallMngOverflow,unit,high,Checks c x call mng overflow.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxcall_mng_test.go,131,TestCXCallMngRetirement,unit,high,Checks c x call mng retirement.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxcall_mng_test.go,210,TestCXCallMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxcall_mng_test.go,221,TestCXCallMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxexpression_mng_test.go,19,TestCXExpressionMng,unit,high,Checks c x expression mng.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxexpression_mng_test.go,57,TestCXExpressionMngGrowth,unit,high,Checks c x expression mng growth.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxexpression_mng_test.go,103,TestCXExpressionMngOverflow,unit,high,Checks c x expression mng overflow.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxexpression_mng_test.go,131,TestCXExpressionMngRetirement,unit,high,Checks c x expression mng retirement.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxexpression_mng_test.go,210,TestCXExpressionMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxexpression_mng_test.go,221,TestCXExpressionMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxfunction_mng_test.go,19,TestCXFunctionMng,unit,high,Checks c x function mng.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxfunction_mng_test.go,57,TestCXFunctionMngGrowth,unit,high,Checks c x function mng growth.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxfunction_mng_test.go,103,TestCXFunctionMngOverflow,unit,high,Checks c x function mng overflow.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxfunction_mng_test.go,131,TestCXFunctionMngRetirement,unit,high,Checks c x function mng retirement.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxfunction_mng_test.go,210,TestCXFunctionMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxfunction_mng_test.go,221,TestCXFunctionMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxirstate_test.go,40,TestCxIrState,unit,high,Checks cx ir state.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxirstate_test.go,81,TestCxIrStateAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxirstate_test.go,93,TestCxIrStateAssert,unit,high,Checks cx ir state assert.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxline_mng_test.go,19,TestCXLineMng,unit,high,Checks c x line mng.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxline_mng_test.go,57,TestCXLineMngGrowth,unit,high,Checks c x line mng growth.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxline_mng_test.go,103,TestCXLineMngOverflow,unit,high,Checks c x line mng overflow.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxline_mng_test.go,131,TestCXLineMngRetirement,unit,high,Checks c x line mng retirement.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxline_mng_test.go,210,TestCXLineMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxline_mng_test.go,221,TestCXLineMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxnativefunction_mng_test.go,19,TestCXNativeFunctionMng,unit,high,Checks c x native function mng.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxnativefunction_mng_test.go,57,TestCXNativeFunctionMngGrowth,unit,high,Checks c x native function mng growth.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxnativefunction_mng_test.go,103,TestCXNativeFunctionMngOverflow,unit,high,Checks c x native function mng overflow.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxnativefunction_mng_test.go,131,TestCXNativeFunctionMngRetirement,unit,high,Checks c x native function mng retirement.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxnativefunction_mng_test.go,210,TestCXNativeFunctionMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxnativefunction_mng_test.go,221,TestCXNativeFunctionMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxpackage_mng_test.go,19,TestCXPackageMng,unit,high,Checks c x package mng.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxpackage_mng_test.go,57,TestCXPackageMngGrowth,unit,high,Checks c x package mng growth.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxpackage_mng_test.go,103,TestCXPackageMngOverflow,unit,high,Checks c x package mng overflow.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxpackage_mng_test.go,131,TestCXPackageMngRetirement,unit,high,Checks c x package mng retirement.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxpackage_mng_test.go,210,TestCXPackageMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxpackage_mng_test.go,221,TestCXPackageMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxprogram_mng_test.go,19,TestCXProgramMng,unit,high,Checks c x program mng.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxprogram_mng_test.go,57,TestCXProgramMngGrowth,unit,high,Checks c x program mng growth.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxprogram_mng_test.go,103,TestCXProgramMngOverflow,unit,high,Checks c x program mng overflow.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxprogram_mng_test.go,131,TestCXProgramMngRetirement,unit,high,Checks c x program mng retirement.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxprogram_mng_test.go,210,TestCXProgramMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxprogram_mng_test.go,221,TestCXProgramMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxstruct_mng_test.go,19,TestCXStructMng,unit,high,Checks c x struct mng.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxstruct_mng_test.go,57,TestCXStructMngGrowth,unit,high,Checks c x struct mng growth.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxstruct_mng_test.go,103,TestCXStructMngOverflow,unit,high,Checks c x struct mng overflow.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxstruct_mng_test.go,131,TestCXStructMngRetirement,unit,high,Checks c x struct mng retirement.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxstruct_mng_test.go,210,TestCXStructMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxstruct_mng_test.go,221,TestCXStructMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxtypesignature_mng_test.go,19,TestCXTypeSignatureMng,unit,high,Checks c x type signature mng.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxtypesignature_mng_test.go,57,TestCXTypeSignatureMngGrowth,unit,high,Checks c x type signature mng growth.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxtypesignature_mng_test.go,103,TestCXTypeSignatureMngOverflow,unit,high,Checks c x type signature mng overflow.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxtypesignature_mng_test.go,131,TestCXTypeSignatureMngRetirement,unit,high,Checks c x type signature mng retirement.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxtypesignature_mng_test.go,210,TestCXTypeSignatureMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxtypesignature_mng_test.go,221,TestCXTypeSignatureMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxtypesignaturearray_mng_test.go,19,TestCXTypeSignatureArrayMng,unit,high,Checks c x type signature array mng.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxtypesignaturearray_mng_test.go,57,TestCXTypeSignatureArrayMngGrowth,unit,high,Checks c x type signature array mng growth.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxtypesignaturearray_mng_test.go,103,TestCXTypeSignatureArrayMngOverflow,unit,high,Checks c x type signature array mng overflow.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxtypesignaturearray_mng_test.go,131,TestCXTypeSignatureArrayMngRetirement,unit,high,Checks c x type signature array mng retirement.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxtypesignaturearray_mng_test.go,210,TestCXTypeSignatureArrayMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxtypesignaturearray_mng_test.go,221,TestCXTypeSignatureArrayMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxtypesignaturestruct_mng_test.go,19,TestCXTypeSignatureStructMng,unit,high,Checks c x type signature struct mng.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxtypesignaturestruct_mng_test.go,57,TestCXTypeSignatureStructMngGrowth,unit,high,Checks c x type signature struct mng growth.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxtypesignaturestruct_mng_test.go,103,TestCXTypeSignatureStructMngOverflow,unit,high,Checks c x type signature struct mng overflow.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxtypesignaturestruct_mng_test.go,131,TestCXTypeSignatureStructMngRetirement,unit,high,Checks c x type signature struct mng retirement.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxtypesignaturestruct_mng_test.go,210,TestCXTypeSignatureStructMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cxtypesignaturestruct_mng_test.go,221,TestCXTypeSignatureStructMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-package-make_test.go,9,TestCXPackageMethods,unit,high,Checks c x package methods.,possibly t9-cx-core-astapi/argument-add_test.go:TestASTAPI_Arguments (shares call target)
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-struct-make_test.go,11,TestStructAddFieldDuplicate,unit,high,"A repeated field is recorded once and left out, so the compiler goes on.",possibly t9-cx-core-astapi/argument-add_test.go:TestASTAPI_Arguments (shares call target)
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-argument_mng_test.go,19,TestCXArgumentMng,unit,high,Checks c x argument mng.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-argument_mng_test.go,57,TestCXArgumentMngGrowth,unit,high,Checks c x argument mng growth.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-argument_mng_test.go,103,TestCXArgumentMngOverflow,unit,high,Checks c x argument mng overflow.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-argument_mng_test.go,131,TestCXArgumentMngRetirement,unit,high,Checks c x argument mng retirement.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-argument_mng_test.go,210,TestCXArgumentMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-argument_mng_test.go,221,TestCXArgumentMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-argument-debug_mng_test.go,19,TestCXArgumentDebugMng,unit,high,Checks c x argument debug mng.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-argument-debug_mng_test.go,57,TestCXArgumentDebugMngGrowth,unit,high,Checks c x argument debug mng growth.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-argument-debug_mng_test.go,103,TestCXArgumentDebugMngOverflow,unit,high,Checks c x argument debug mng overflow.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-argument-debug_mng_test.go,131,TestCXArgumentDebugMngRetirement,unit,high,Checks c x argument debug mng retirement.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-argument-debug_mng_test.go,210,TestCXArgumentDebugMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-argument-debug_mng_test.go,221,TestCXArgumentDebugMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-atomic-operator_mng_test.go,19,TestCXAtomicOperatorMng,unit,high,Checks c x atomic operator mng.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-atomic-operator_mng_test.go,57,TestCXAtomicOperatorMngGrowth,unit,high,Checks c x atomic operator mng growth.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-atomic-operator_mng_test.go,103,TestCXAtomicOperatorMngOverflow,unit,high,Checks c x atomic operator mng overflow.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-atomic-operator_mng_test.go,131,TestCXAtomicOperatorMngRetirement,unit,high,Checks c x atomic operator mng retirement.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-atomic-operator_mng_test.go,210,TestCXAtomicOperatorMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-atomic-operator_mng_test.go,221,TestCXAtomicOperatorMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-call_mng_test.go,19,TestCXCallMng,unit,high,Checks c x call mng.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-call_mng_test.go,57,TestCXCallMngGrowth,unit,high,Checks c x call mng growth.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-call_mng_test.go,103,TestCXCallMngOverflow,unit,high,Checks c x call mng overflow.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-call_mng_test.go,131,TestCXCallMngRetirement,unit,high,Checks c x call mng retirement.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-call_mng_test.go,210,TestCXCallMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-call_mng_test.go,221,TestCXCallMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-expression_mng_test.go,19,TestCXExpressionMng,unit,high,Checks c x expression mng.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-expression_mng_test.go,57,TestCXExpressionMngGrowth,unit,high,Checks c x expression mng growth.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-expression_mng_test.go,103,TestCXExpressionMngOverflow,unit,high,Checks c x expression mng overflow.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-expression_mng_test.go,131,TestCXExpressionMngRetirement,unit,high,Checks c x expression mng retirement.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-expression_mng_test.go,210,TestCXExpressionMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-expression_mng_test.go,221,TestCXExpressionMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-function_mng_test.go,19,TestCXFunctionMng,unit,high,Checks c x function mng.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-function_mng_test.go,57,TestCXFunctionMngGrowth,unit,high,Checks c x function mng growth.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-function_mng_test.go,103,TestCXFunctionMngOverflow,unit,high,Checks c x function mng overflow.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-function_mng_test.go,131,TestCXFunctionMngRetirement,unit,high,Checks c x function mng retirement.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-function_mng_test.go,210,TestCXFunctionMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-function_mng_test.go,221,TestCXFunctionMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-ir-state_test.go,40,TestCxIrState,unit,high,Checks cx ir state.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-ir-state_test.go,81,TestCxIrStateAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-ir-state_test.go,93,TestCxIrStateAssert,unit,high,Checks cx ir state assert.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-line_mng_test.go,19,TestCXLineMng,unit,high,Checks c x line mng.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-line_mng_test.go,57,TestCXLineMngGrowth,unit,high,Checks c x line mng growth.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-line_mng_test.go,103,TestCXLineMngOverflow,unit,high,Checks c x line mng overflow.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-line_mng_test.go,131,TestCXLineMngRetirement,unit,high,Checks c x line mng retirement.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-line_mng_test.go,210,TestCXLineMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-line_mng_test.go,221,TestCXLineMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-native-function_mng_test.go,19,TestCXNativeFunctionMng,unit,high,Checks c x native function mng.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-native-function_mng_test.go,57,TestCXNativeFunctionMngGrowth,unit,high,Checks c x native function mng growth.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-native-function_mng_test.go,103,TestCXNativeFunctionMngOverflow,unit,high,Checks c x native function mng overflow.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-native-function_mng_test.go,131,TestCXNativeFunctionMngRetirement,unit,high,Checks c x native function mng retirement.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-native-function_mng_test.go,210,TestCXNativeFunctionMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-native-function_mng_test.go,221,TestCXNativeFunctionMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-package_mng_test.go,19,TestCXPackageMng,unit,high,Checks c x package mng.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-package_mng_test.go,57,TestCXPackageMngGrowth,unit,high,Checks c x package mng growth.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-package_mng_test.go,103,TestCXPackageMngOverflow,unit,high,Checks c x package mng overflow.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-package_mng_test.go,131,TestCXPackageMngRetirement,unit,high,Checks c x package mng retirement.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-package_mng_test.go,210,TestCXPackageMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-package_mng_test.go,221,TestCXPackageMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-program_mng_test.go,19,TestCXProgramMng,unit,high,Checks c x program mng.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-program_mng_test.go,57,TestCXProgramMngGrowth,unit,high,Checks c x program mng growth.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-program_mng_test.go,103,TestCXProgramMngOverflow,unit,high,Checks c x program mng overflow.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-program_mng_test.go,131,TestCXProgramMngRetirement,unit,high,Checks c x program mng retirement.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-program_mng_test.go,210,TestCXProgramMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-program_mng_test.go,221,TestCXProgramMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-struct_mng_test.go,19,TestCXStructMng,unit,high,Checks c x struct mng.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-struct_mng_test.go,57,TestCXStructMngGrowth,unit,high,Checks c x struct mng growth.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-struct_mng_test.go,103,TestCXStructMngOverflow,unit,high,Checks c x struct mng overflow.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-struct_mng_test.go,131,TestCXStructMngRetirement,unit,high,Checks c x struct mng retirement.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-struct_mng_test.go,210,TestCXStructMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-struct_mng_test.go,221,TestCXStructMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-type-signature_mng_test.go,19,TestCXTypeSignatureMng,unit,high,Checks c x type signature mng.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-type-signature_mng_test.go,57,TestCXTypeSignatureMngGrowth,unit,high,Checks c x type signature mng growth.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-type-signature_mng_test.go,103,TestCXTypeSignatureMngOverflow,unit,high,Checks c x type signature mng overflow.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-type-signature_mng_test.go,131,TestCXTypeSignatureMngRetirement,unit,high,Checks c x type signature mng retirement.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-type-signature_mng_test.go,210,TestCXTypeSignatureMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-type-signature_mng_test.go,221,TestCXTypeSignatureMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-type-signature-array_mng_test.go,19,TestCXTypeSignatureArrayMng,unit,high,Checks c x type signature array mng.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-type-signature-array_mng_test.go,57,TestCXTypeSignatureArrayMngGrowth,unit,high,Checks c x type signature array mng growth.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-type-signature-array_mng_test.go,103,TestCXTypeSignatureArrayMngOverflow,unit,high,Checks c x type signature array mng overflow.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-type-signature-array_mng_test.go,131,TestCXTypeSignatureArrayMngRetirement,unit,high,Checks c x type signature array mng retirement.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-type-signature-array_mng_test.go,210,TestCXTypeSignatureArrayMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-type-signature-array_mng_test.go,221,TestCXTypeSignatureArrayMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-type-signature-struct_mng_test.go,19,TestCXTypeSignatureStructMng,unit,high,Checks c x type signature struct mng.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-type-signature-struct_mng_test.go,57,TestCXTypeSignatureStructMngGrowth,unit,high,Checks c x type signature struct mng growth.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-type-signature-struct_mng_test.go,103,TestCXTypeSignatureStructMngOverflow,unit,high,Checks c x type signature struct mng overflow.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-type-signature-struct_mng_test.go,131,TestCXTypeSignatureStructMngRetirement,unit,high,Checks c x type signature struct mng retirement.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-type-signature-struct_mng_test.go,210,TestCXTypeSignatureStructMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/cx-type-signature-struct_mng_test.go,221,TestCXTypeSignatureStructMngAsserts,unit,medium,Calls the manager assertion with table inputs.,none
 skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/libraries_test.go,13,TestLibraryCallSandbox,unit,high,The D16 sandbox of the old loop.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/nativename_test.go,11,TestNativeNameIndex,unit,high,Checks native name index.,tests/test-unknown-native-function.cx (cxtest)
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/nativename_test.go,88,TestNativeNameIndexCodeBytes,unit,high,"Fails when the bytes of a code's name differ from NativeNameIndexCodeText, before and after the index is sorted.",tests/test-unknown-native-function.cx (cxtest)
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/print_value_test.go,12,TestPrintValueInvalidAddress,unit,high,"Values whose pointers or lengths lead outside program memory print printValueInvalid instead of panicking, as the call stack does for locals whose declarations never ran.",tests/test-printf-v.cx and test-printf-pointer.cx (cxtest)
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/native-name-index_test.go,11,TestNativeNameIndex,unit,high,Checks native name index.,tests/test-unknown-native-function.cx (cxtest)
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/native-name-index_test.go,88,TestNativeNameIndexCodeBytes,unit,high,"Fails when the bytes of a code's name differ from NativeNameIndexCodeText, before and after the index is sorted.",tests/test-unknown-native-function.cx (cxtest)
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/printable-value-append_test.go,12,TestPrintValueInvalidAddress,unit,high,"Values whose pointers or lengths lead outside program memory print printValueInvalid instead of panicking, as the call stack does for locals whose declarations never ran.",tests/test-printf-v.cx and test-printf-pointer.cx (cxtest)
 skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/serialize_failure_test.go,9,TestSerializeFailureText,unit,high,The failure codes give the text the format strings gave before #412.,"tests/test-serialize.cx, test-serialize-round-trip.cx, test-serialize-invalid.cx (cxtest)"
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/serialize_fields_test.go,12,TestSerializeFieldCounts,unit,high,"Fails when a type the serializer writes field by field gains or loses a field, so that the new field is not left out of the serialized form, as CXFunction.ListOfSlots ...","tests/test-serialize.cx, test-serialize-round-trip.cx, test-serialize-invalid.cx (cxtest)"
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/sourcefilemng_test.go,10,TestSourceFileMng,unit,high,Checks source file mng.,none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/sourcefilemng_test.go,42,TestSourceFileMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
-skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/sourcefilemng_test.go,52,TestSourceFileMngAssert,unit,high,Checks source file mng assert.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/serialize-program_test.go,12,TestSerializeFieldCounts,unit,high,"Fails when a type the serializer writes field by field gains or loses a field, so that the new field is not left out of the serialized form, as CXFunction.ListOfSlots ...","tests/test-serialize.cx, test-serialize-round-trip.cx, test-serialize-invalid.cx (cxtest)"
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/source-file-intern_test.go,10,TestSourceFileMng,unit,high,Checks source file mng.,none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/source-file-intern_test.go,42,TestSourceFileMngAssertChild,trivial,medium,"Child process body that the parent assert test runs, asserts nothing itself.",none
+skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/source-file-intern_test.go,52,TestSourceFileMngAssert,unit,high,Checks source file mng assert.,none
 skycoin-cx,go,t3-cx-core-ast,t3-cx-core-ast/syntaxerror_test.go,6,TestCompileErrorSyntaxText,unit,high,The rewrite of goyacc messages.,tests/test-error-syntax-a.cx and test-error-syntax-body.cx (cxtest)
 skycoin-cx,go,t3-cx-runtime-vm,t3-cx-runtime-vm/vm_file_test.go,32,TestMachineFileOpcodesRunCommands,unit,high,"The file opcodes of the vm are commands on MachineHostProvider: the default provider fails a handle that is not open without allocating, and a provider the host sets a...","tests/test-vm-array.cx, test-vm-call-depth.cx, test-vm-print.cx, test-vm-stack-overflow.cx (cxtest) and TestExecutionRecords"
 skycoin-cx,go,t3-cx-runtime-vm,t3-cx-runtime-vm/vm_test.go,53,TestRunLoop,unit,high,Sums 0 to 99 into frame offset 0 and prints it.,"tests/test-vm-array.cx, test-vm-call-depth.cx, test-vm-print.cx, test-vm-stack-overflow.cx (cxtest) and TestExecutionRecords"
@@ -1262,9 +1262,9 @@ skycoin-cx,go,t3-cx-runtime-vm,t3-cx-runtime-vm/vm_test.go,233,TestRunAddressSto
 skycoin-cx,go,t3-cx-runtime-vm,t3-cx-runtime-vm/vm_test.go,282,TestRunPrintStr,unit,high,"Prints a str longer than the output buffer in each mode, resuming after each full buffer, without allocating.","tests/test-vm-array.cx, test-vm-call-depth.cx, test-vm-print.cx, test-vm-stack-overflow.cx (cxtest) and TestExecutionRecords"
 skycoin-cx,go,t3-cx-runtime-vm,t3-cx-runtime-vm/vm_test.go,312,TestRunPrintValueText,unit,high,Prints constant text and values in the printf verbs.,"tests/test-vm-array.cx, test-vm-call-depth.cx, test-vm-print.cx, test-vm-stack-overflow.cx (cxtest) and TestExecutionRecords"
 skycoin-cx,go,t3-cx-runtime-vm,t3-cx-runtime-vm/vm_test.go,340,TestStopDescriptionsLibraryFaults,unit,high,Each library fault stop prints the text of the runtime error the old loop raises for it.,"tests/test-vm-array.cx, test-vm-call-depth.cx, test-vm-print.cx, test-vm-stack-overflow.cx (cxtest) and TestExecutionRecords"
-skycoin-cx,go,t3-cx-tools-packagecli,t3-cx-tools-packagecli/main_test.go,11,TestMain,trivial,high,"TestMain setup hook, runs the package tests and asserts nothing itself.",none
-skycoin-cx,go,t3-cx-tools-packagecli,t3-cx-tools-packagecli/main_test.go,29,TestLoadTreeGraphSave,functional,medium,Checks load tree graph save.,
-skycoin-cx,go,t3-cx-tools-packagecli,t3-cx-tools-packagecli/main_test.go,52,TestStrayArguments,functional,medium,Checks stray arguments.,
+skycoin-cx,go,t3-cx-tools-packagecli,t3-cx-tools-packagecli/package-command-run_test.go,11,TestMain,trivial,high,"TestMain setup hook, runs the package tests and asserts nothing itself.",none
+skycoin-cx,go,t3-cx-tools-packagecli,t3-cx-tools-packagecli/package-command-run_test.go,29,TestLoadTreeGraphSave,functional,medium,Checks load tree graph save.,
+skycoin-cx,go,t3-cx-tools-packagecli,t3-cx-tools-packagecli/package-command-run_test.go,52,TestStrayArguments,functional,medium,Checks stray arguments.,
 skycoin-cx,go,t4-cx-compiler-astbuild,t4-cx-compiler-astbuild/constcodes_test.go,10,TestConstantsHaveTheirOwnCodes,unit,high,Checks constants have their own codes.,none
 skycoin-cx,go,t4-cx-library-cipher,t4-cx-library-cipher/op_cipher_noise_test.go,38,TestCipherChaCha20Poly1305Rfc8439,unit,high,"The ChaCha20-Poly1305 seal of RFC 8439 section 2.8.2, its tag, and a changed ciphertext that does not open.",tests/test-cipher-noise-primitives.cx (cxtest)
 skycoin-cx,go,t4-cx-library-cipher,t4-cx-library-cipher/op_cipher_noise_test.go,67,TestCipherHmacSha256Rfc4231,unit,high,HMAC-SHA256 of RFC 4231 test case 2.,tests/test-cipher-noise-primitives.cx (cxtest)

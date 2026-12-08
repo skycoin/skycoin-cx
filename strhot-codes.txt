@@ -15,12 +15,12 @@
 # a string, with the reason in the note, D139 #412) or boundary-cxfx (a
 # boundary that only the build with the cxfx tag reaches).
 STRHOT-001 I removed t1-cx-core-objmodel/gid.go GidCheck not on the run path at dfcc46ab
-STRHOT-002 E removed t3-cx-core-ast/cxargumentdebug_mng.go *CXArgumentDebugMng.CXArgumentDebugGet the check passes the Gid and the slot arrays to objmodel.GidGetFailureReport, a STRHOT REPORTER, #412
-STRHOT-003 E removed t3-cx-core-ast/cxargument_mng.go *CXArgumentMng.CXArgumentGet the check passes the Gid and the slot arrays to objmodel.GidGetFailureReport, a STRHOT REPORTER, #412
-STRHOT-004 E removed t3-cx-core-ast/cxline_mng.go *CXLineMng.CXLineGet the check passes the Gid and the slot arrays to objmodel.GidGetFailureReport, a STRHOT REPORTER, #412
-STRHOT-005 E removed t3-cx-core-ast/cxtypesignaturearray_mng.go *CXTypeSignature_ArrayMng.CXTypeSignature_ArrayGet the check passes the Gid and the slot arrays to objmodel.GidGetFailureReport, a STRHOT REPORTER, #412
-STRHOT-006 E removed t3-cx-core-ast/cxtypesignature_mng.go *CXTypeSignatureMng.CXTypeSignatureGet the check passes the Gid and the slot arrays to objmodel.GidGetFailureReport, a STRHOT REPORTER, #412
-STRHOT-007 E removed t3-cx-core-ast/cxtypesignaturestruct_mng.go *CXTypeSignature_StructMng.CXTypeSignature_StructGet the check passes the Gid and the slot arrays to objmodel.GidGetFailureReport, a STRHOT REPORTER, #412
+STRHOT-002 E removed t3-cx-core-ast/cx-argument-debug_mng.go *CXArgumentDebugMng.CXArgumentDebugGet the check passes the Gid and the slot arrays to objmodel.GidGetFailureReport, a STRHOT REPORTER, #412
+STRHOT-003 E removed t3-cx-core-ast/cx-argument_mng.go *CXArgumentMng.CXArgumentGet the check passes the Gid and the slot arrays to objmodel.GidGetFailureReport, a STRHOT REPORTER, #412
+STRHOT-004 E removed t3-cx-core-ast/cx-line_mng.go *CXLineMng.CXLineGet the check passes the Gid and the slot arrays to objmodel.GidGetFailureReport, a STRHOT REPORTER, #412
+STRHOT-005 E removed t3-cx-core-ast/cx-type-signature-array_mng.go *CXTypeSignature_ArrayMng.CXTypeSignature_ArrayGet the check passes the Gid and the slot arrays to objmodel.GidGetFailureReport, a STRHOT REPORTER, #412
+STRHOT-006 E removed t3-cx-core-ast/cx-type-signature_mng.go *CXTypeSignatureMng.CXTypeSignatureGet the check passes the Gid and the slot arrays to objmodel.GidGetFailureReport, a STRHOT REPORTER, #412
+STRHOT-007 E removed t3-cx-core-ast/cx-type-signature-struct_mng.go *CXTypeSignature_StructMng.CXTypeSignature_StructGet the check passes the Gid and the slot arrays to objmodel.GidGetFailureReport, a STRHOT REPORTER, #412
 STRHOT-008 O removed t0-cx-core-valuetypes/types_string.go AllocWrite_str_data not on the run path at dfcc46ab
 STRHOT-009 B removed t0-cx-core-valuetypes/types_string.go Read_str_data deleted, only the affordance opcodes used it, D5 #500
 STRHOT-010 O removed t0-cx-core-valuetypes/types_string.go Write_str not on the run path at dfcc46ab
@@ -30,59 +30,59 @@ STRHOT-013 O removed t0-util/file.go CXCreateFile not on the run path at dfcc46a
 STRHOT-014 O removed t0-util/file.go CXReadFile not on the run path at dfcc46ab
 STRHOT-015 O removed t0-util/file.go cxPath not on the run path at dfcc46ab
 STRHOT-016 B removed t1-cx-runtime-profiling/profiling.go CPUProfileStartOnFile returns the pprof error, the opcode prints it, D139 #620
-STRHOT-017 O removed t3-cx-core-ast/ast_cxfunction.go *CXFunction.InputAdd not on the run path at dfcc46ab
-STRHOT-018 O removed t3-cx-core-ast/ast_cxfunction.go *CXFunction.OutputAdd not on the run path at dfcc46ab
-STRHOT-019 O removed t3-cx-core-ast/ast_cxfunction.go *CXFunction.LocalVariableNameAdd not on the run path at dfcc46ab
-STRHOT-020 E removed t3-cx-core-ast/ast_cxpackage.go *CXPackage.FunctionGet not on the run path since op_aff.go was deleted, D5 #500
-STRHOT-021 O removed t3-cx-core-ast/ast_cxpackage.go *CXPackage.StructGet not on the run path at dfcc46ab
-STRHOT-022 O removed t3-cx-core-ast/ast_cxprogram.go *CXProgram.PackageAdd not on the run path at dfcc46ab
-STRHOT-023 O removed t3-cx-core-ast/ast_cxprogram.go *CXProgram.NativeFunctionInArrayAdd not on the run path at dfcc46ab
-STRHOT-024 O removed t3-cx-core-ast/ast_cxprogram.go *CXProgram.PackageGet not on the run path at dfcc46ab
-STRHOT-025 O removed t3-cx-core-ast/ast_cxprogram.go *CXProgram.FunctionGet not on the run path at dfcc46ab
-STRHOT-026 O removed t3-cx-core-ast/ast_cxstruct.go *CXStruct.FieldGet not on the run path at dfcc46ab
-STRHOT-027 O removed t3-cx-core-ast/ast_cxstruct.go *CXStruct.FieldTypeSignatureAdd not on the run path at dfcc46ab
-STRHOT-028 O removed t3-cx-core-ast/ast_cxstruct.go *CXStruct.FieldGlobalsCXAtomicOpsAdd not on the run path at dfcc46ab
-STRHOT-029 B removed t3-cx-core-ast/ast_cxvalue.go *CXValue.StrGet no opcode reads a str as a Go string, D139 #621
-STRHOT-030 B removed t3-cx-core-ast/ast_cxvalue.go *CXValue.StrSet no opcode writes a str from a Go string, D139 #623
-STRHOT-031 O removed t3-cx-core-ast/error.go CompilationError not on the run path at dfcc46ab
+STRHOT-017 O removed t3-cx-core-ast/cx-function-make.go *CXFunction.InputAdd not on the run path at dfcc46ab
+STRHOT-018 O removed t3-cx-core-ast/cx-function-make.go *CXFunction.OutputAdd not on the run path at dfcc46ab
+STRHOT-019 O removed t3-cx-core-ast/cx-function-make.go *CXFunction.LocalVariableNameAdd not on the run path at dfcc46ab
+STRHOT-020 E removed t3-cx-core-ast/cx-package-make.go *CXPackage.FunctionGet not on the run path since op_aff.go was deleted, D5 #500
+STRHOT-021 O removed t3-cx-core-ast/cx-package-make.go *CXPackage.StructGet not on the run path at dfcc46ab
+STRHOT-022 O removed t3-cx-core-ast/cx-program-object-access.go *CXProgram.PackageAdd not on the run path at dfcc46ab
+STRHOT-023 O removed t3-cx-core-ast/cx-program-object-access.go *CXProgram.NativeFunctionInArrayAdd not on the run path at dfcc46ab
+STRHOT-024 O removed t3-cx-core-ast/cx-program-object-access.go *CXProgram.PackageGet not on the run path at dfcc46ab
+STRHOT-025 O removed t3-cx-core-ast/cx-program-object-access.go *CXProgram.FunctionGet not on the run path at dfcc46ab
+STRHOT-026 O removed t3-cx-core-ast/cx-struct-make.go *CXStruct.FieldGet not on the run path at dfcc46ab
+STRHOT-027 O removed t3-cx-core-ast/cx-struct-make.go *CXStruct.FieldTypeSignatureAdd not on the run path at dfcc46ab
+STRHOT-028 O removed t3-cx-core-ast/cx-struct-make.go *CXStruct.FieldGlobalsCXAtomicOpsAdd not on the run path at dfcc46ab
+STRHOT-029 B removed t3-cx-core-ast/cx-value-access.go *CXValue.StrGet no opcode reads a str as a Go string, D139 #621
+STRHOT-030 B removed t3-cx-core-ast/cx-value-access.go *CXValue.StrSet no opcode writes a str from a Go string, D139 #623
+STRHOT-031 O removed t3-cx-core-ast/runtime-error-record.go CompilationError not on the run path at dfcc46ab
 STRHOT-032 O removed t3-cx-core-ast/serialized_cx_program_skyencoder.go EncodeSerializedCXProgramToBuffer not on the run path at dfcc46ab
 STRHOT-033 O removed t3-cx-core-ast/serialized_cx_program_skyencoder.go DecodeSerializedCXProgram not on the run path at dfcc46ab
-STRHOT-034 O removed t3-cx-core-ast/serialize.go serializeString not on the run path at dfcc46ab
-STRHOT-035 O removed t3-cx-core-ast/serialize.go indexPackage not on the run path at dfcc46ab
-STRHOT-036 O removed t3-cx-core-ast/serialize.go indexStruct not on the run path at dfcc46ab
-STRHOT-037 O removed t3-cx-core-ast/serialize.go indexFunction not on the run path at dfcc46ab
-STRHOT-038 O removed t3-cx-core-ast/serialize.go serializeArgument not on the run path at dfcc46ab
-STRHOT-039 O removed t3-cx-core-ast/serialize.go serializeExpression not on the run path at dfcc46ab
-STRHOT-040 O removed t3-cx-core-ast/serialize.go serializeCall not on the run path at dfcc46ab
-STRHOT-041 O removed t3-cx-core-ast/serialize.go serializeStructArguments not on the run path at dfcc46ab
-STRHOT-042 O removed t3-cx-core-ast/serialize.go serializeFunctionArguments not on the run path at dfcc46ab
-STRHOT-043 O removed t3-cx-core-ast/serialize.go serializePackageName not on the run path at dfcc46ab
-STRHOT-044 O removed t3-cx-core-ast/serialize.go serializeStructName not on the run path at dfcc46ab
-STRHOT-045 O removed t3-cx-core-ast/serialize.go serializeFunctionName not on the run path at dfcc46ab
-STRHOT-046 O removed t3-cx-core-ast/serialize.go serializePackageGlobals not on the run path at dfcc46ab
-STRHOT-047 O removed t3-cx-core-ast/serialize.go serializePackageImports not on the run path at dfcc46ab
-STRHOT-048 O removed t3-cx-core-ast/serialize.go serializeStructPackage not on the run path at dfcc46ab
-STRHOT-049 O removed t3-cx-core-ast/serialize.go serializeFunctionPackage not on the run path at dfcc46ab
-STRHOT-050 O removed t3-cx-core-ast/serialize.go serializePackageIntegers not on the run path at dfcc46ab
-STRHOT-051 O removed t3-cx-core-ast/serialize.go serializeFunctionIntegers not on the run path at dfcc46ab
-STRHOT-052 O removed t3-cx-core-ast/serialize.go initSerialization not on the run path at dfcc46ab
-STRHOT-053 O removed t3-cx-core-ast/serialize.go serializeProgram not on the run path at dfcc46ab
-STRHOT-054 O removed t3-cx-core-ast/serialize.go serializeCXProgramElements not on the run path at dfcc46ab
-STRHOT-055 O removed t3-cx-core-ast/serialize.go deserializeString not on the run path at dfcc46ab
-STRHOT-056 O removed t3-cx-core-ast/serialize.go deserializePackages not on the run path at dfcc46ab
-STRHOT-057 O removed t3-cx-core-ast/serialize.go deserializeStruct not on the run path at dfcc46ab
-STRHOT-058 O removed t3-cx-core-ast/serialize.go deserializeArgument not on the run path at dfcc46ab
-STRHOT-059 O removed t3-cx-core-ast/serialize.go deserializeOperator not on the run path at dfcc46ab
-STRHOT-060 O removed t3-cx-core-ast/serialize.go deserializePackageImport not on the run path at dfcc46ab
-STRHOT-061 O removed t3-cx-core-ast/serialize.go deserializeExpressionFunction not on the run path at dfcc46ab
-STRHOT-062 O removed t3-cx-core-ast/serialize.go deserializeExpression not on the run path at dfcc46ab
-STRHOT-063 B removed t3-cx-core-ast/serialize.go deserializeFunction a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-064 O removed t3-cx-core-ast/serialize.go initDeserialization not on the run path at dfcc46ab
-STRHOT-065 O removed t3-cx-core-ast/serialize.go deserializeVersion not on the run path at dfcc46ab
-STRHOT-066 O removed t3-cx-core-ast/serialize.go packagesByName not on the run path at dfcc46ab
-STRHOT-067 O removed t3-cx-core-ast/serialize.go structsByName not on the run path at dfcc46ab
-STRHOT-068 O removed t3-cx-core-ast/serialize.go functionsByName not on the run path at dfcc46ab
-STRHOT-069 O removed t3-cx-core-ast/serialize.go importsByName not on the run path at dfcc46ab
+STRHOT-034 O removed t3-cx-core-ast/serialize-program.go serializeString not on the run path at dfcc46ab
+STRHOT-035 O removed t3-cx-core-ast/serialize-program.go indexPackage not on the run path at dfcc46ab
+STRHOT-036 O removed t3-cx-core-ast/serialize-program.go indexStruct not on the run path at dfcc46ab
+STRHOT-037 O removed t3-cx-core-ast/serialize-program.go indexFunction not on the run path at dfcc46ab
+STRHOT-038 O removed t3-cx-core-ast/serialize-program.go serializeArgument not on the run path at dfcc46ab
+STRHOT-039 O removed t3-cx-core-ast/serialize-program.go serializeExpression not on the run path at dfcc46ab
+STRHOT-040 O removed t3-cx-core-ast/serialize-program.go serializeCall not on the run path at dfcc46ab
+STRHOT-041 O removed t3-cx-core-ast/serialize-program.go serializeStructArguments not on the run path at dfcc46ab
+STRHOT-042 O removed t3-cx-core-ast/serialize-program.go serializeFunctionArguments not on the run path at dfcc46ab
+STRHOT-043 O removed t3-cx-core-ast/serialize-program.go serializePackageName not on the run path at dfcc46ab
+STRHOT-044 O removed t3-cx-core-ast/serialize-program.go serializeStructName not on the run path at dfcc46ab
+STRHOT-045 O removed t3-cx-core-ast/serialize-program.go serializeFunctionName not on the run path at dfcc46ab
+STRHOT-046 O removed t3-cx-core-ast/serialize-program.go serializePackageGlobals not on the run path at dfcc46ab
+STRHOT-047 O removed t3-cx-core-ast/serialize-program.go serializePackageImports not on the run path at dfcc46ab
+STRHOT-048 O removed t3-cx-core-ast/serialize-program.go serializeStructPackage not on the run path at dfcc46ab
+STRHOT-049 O removed t3-cx-core-ast/serialize-program.go serializeFunctionPackage not on the run path at dfcc46ab
+STRHOT-050 O removed t3-cx-core-ast/serialize-program.go serializePackageIntegers not on the run path at dfcc46ab
+STRHOT-051 O removed t3-cx-core-ast/serialize-program.go serializeFunctionIntegers not on the run path at dfcc46ab
+STRHOT-052 O removed t3-cx-core-ast/serialize-program.go initSerialization not on the run path at dfcc46ab
+STRHOT-053 O removed t3-cx-core-ast/serialize-program.go serializeProgram not on the run path at dfcc46ab
+STRHOT-054 O removed t3-cx-core-ast/serialize-program.go serializeCXProgramElements not on the run path at dfcc46ab
+STRHOT-055 O removed t3-cx-core-ast/serialize-program.go deserializeString not on the run path at dfcc46ab
+STRHOT-056 O removed t3-cx-core-ast/serialize-program.go deserializePackages not on the run path at dfcc46ab
+STRHOT-057 O removed t3-cx-core-ast/serialize-program.go deserializeStruct not on the run path at dfcc46ab
+STRHOT-058 O removed t3-cx-core-ast/serialize-program.go deserializeArgument not on the run path at dfcc46ab
+STRHOT-059 O removed t3-cx-core-ast/serialize-program.go deserializeOperator not on the run path at dfcc46ab
+STRHOT-060 O removed t3-cx-core-ast/serialize-program.go deserializePackageImport not on the run path at dfcc46ab
+STRHOT-061 O removed t3-cx-core-ast/serialize-program.go deserializeExpressionFunction not on the run path at dfcc46ab
+STRHOT-062 O removed t3-cx-core-ast/serialize-program.go deserializeExpression not on the run path at dfcc46ab
+STRHOT-063 B removed t3-cx-core-ast/serialize-program.go deserializeFunction a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-064 O removed t3-cx-core-ast/serialize-program.go initDeserialization not on the run path at dfcc46ab
+STRHOT-065 O removed t3-cx-core-ast/serialize-program.go deserializeVersion not on the run path at dfcc46ab
+STRHOT-066 O removed t3-cx-core-ast/serialize-program.go packagesByName not on the run path at dfcc46ab
+STRHOT-067 O removed t3-cx-core-ast/serialize-program.go structsByName not on the run path at dfcc46ab
+STRHOT-068 O removed t3-cx-core-ast/serialize-program.go functionsByName not on the run path at dfcc46ab
+STRHOT-069 O removed t3-cx-core-ast/serialize-program.go importsByName not on the run path at dfcc46ab
 STRHOT-070 B removed t4-cx-runtime-opcodes/op_aff.go GetInferActions op_aff.go deleted by decision D5, #500
 STRHOT-071 B removed t4-cx-runtime-opcodes/op_aff.go OpAffPrint op_aff.go deleted by decision D5, #500
 STRHOT-072 B removed t4-cx-runtime-opcodes/op_aff.go queryParam op_aff.go deleted by decision D5, #500
@@ -228,57 +228,57 @@ STRHOT-211 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlGetUniformLoca
 STRHOT-212 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlShaderSource handles and byte views, #432
 STRHOT-213 O removed t6-cx-library-graphics/glfw-callback-i32.go OpGlfwFuncI32I32 handles and byte views, #432
 STRHOT-214 P removed t0-cx-core-valuetypes/types.go Code.Name not on the run path at dfcc46ab
-STRHOT-215 P removed t3-cx-core-ast/tostring.go valueAt appends bytes to the format buffer, PrintableValueAppend in print_value.go, #407
-STRHOT-216 P removed t3-cx-core-ast/tostring.go elementsAt appends bytes to the format buffer, PrintableValueAppend in print_value.go, #407
-STRHOT-217 P removed t3-cx-core-ast/tostring.go structAt appends bytes to the format buffer, PrintableValueAppend in print_value.go, #407
-STRHOT-218 P removed t3-cx-core-ast/tostring.go typeSignatureAt appends bytes to the format buffer, PrintableValueAppend in print_value.go, #407
-STRHOT-219 P removed t3-cx-core-ast/tostring.go printSeparator not on the run path at dfcc46ab
-STRHOT-220 P removed t3-cx-core-ast/tostring.go readAtomic appends bytes to the format buffer, PrintableValueAppend in print_value.go, #407
-STRHOT-221 P removed t3-cx-core-ast/tostring.go argValueAt appends bytes to the format buffer, PrintableValueAppend in print_value.go, #407
-STRHOT-222 P removed t3-cx-core-ast/tostring.go GetPrintableValue appends bytes to the format buffer, PrintableValueAppend in print_value.go, #407
+STRHOT-215 P removed t3-cx-core-ast/syntax-tree-text.go valueAt appends bytes to the format buffer, PrintableValueAppend in printable-value-append.go, #407
+STRHOT-216 P removed t3-cx-core-ast/syntax-tree-text.go elementsAt appends bytes to the format buffer, PrintableValueAppend in printable-value-append.go, #407
+STRHOT-217 P removed t3-cx-core-ast/syntax-tree-text.go structAt appends bytes to the format buffer, PrintableValueAppend in printable-value-append.go, #407
+STRHOT-218 P removed t3-cx-core-ast/syntax-tree-text.go typeSignatureAt appends bytes to the format buffer, PrintableValueAppend in printable-value-append.go, #407
+STRHOT-219 P removed t3-cx-core-ast/syntax-tree-text.go printSeparator not on the run path at dfcc46ab
+STRHOT-220 P removed t3-cx-core-ast/syntax-tree-text.go readAtomic appends bytes to the format buffer, PrintableValueAppend in printable-value-append.go, #407
+STRHOT-221 P removed t3-cx-core-ast/syntax-tree-text.go argValueAt appends bytes to the format buffer, PrintableValueAppend in printable-value-append.go, #407
+STRHOT-222 P removed t3-cx-core-ast/syntax-tree-text.go GetPrintableValue appends bytes to the format buffer, PrintableValueAppend in printable-value-append.go, #407
 STRHOT-223 E removed t0-cx-core-assert/assert.go PreconditionTrue no longer on the run path, only STRHOT REPORTERs assert, #412
 STRHOT-224 E removed t0-cx-core-assert/assert.go InvariantTrue no longer on the run path, only STRHOT REPORTERs assert, #412
 STRHOT-225 E removed t0-cx-core-assert/assert.go assertCrash no longer on the run path, only STRHOT REPORTERs assert, #412
 STRHOT-226 E removed t0-cx-core-compression/codec.go *Codec.Compress not on the run path at dfcc46ab
 STRHOT-227 E removed t0-cx-core-compression/codec.go *Codec.Decompress not on the run path at dfcc46ab
 STRHOT-228 E removed t1-cx-core-objmodel/gid.go GidCompose the check passes the integers to GidComposeFailureReport, a STRHOT REPORTER, #412
-STRHOT-229 P removed t3-cx-core-ast/ast_cxargument.go CXArgumentDebugFileLine returns the file name as a view of the string pool, #412
-STRHOT-230 P removed t3-cx-core-ast/ast_cxatomicoperator.go *CXAtomicOperator.OperatorNameGet not on the run path, the stack dump reads OperatorNameBytesGet, #412
-STRHOT-231 E removed t3-cx-core-ast/ast_cxprogram.go *CXProgram.PackageFromArrayGet fails with a CXProgramLookupError, whose Error builds the text when it is printed, #412
-STRHOT-232 E removed t3-cx-core-ast/ast_cxprogram.go *CXProgram.GetFunctionFromArray deleted, functions are read by Gid through CXFunctionGet, #352
-STRHOT-233 E removed t3-cx-core-ast/ast_cxprogram.go *CXProgram.CXLineGet fails with a CXProgramLookupError, whose Error builds the text when it is printed, #412
-STRHOT-234 E removed t3-cx-core-ast/ast_cxprogram.go *CXProgram.CXArgGet fails with a CXProgramLookupError, whose Error builds the text when it is printed, #412
-STRHOT-235 E removed t3-cx-core-ast/ast_cxprogram.go *CXProgram.CXAtomicOpGet fails with a CXProgramLookupError, whose Error builds the text when it is printed, #412
-STRHOT-236 E removed t3-cx-core-ast/ast_cxprogram.go *CXProgram.CXTypeSignatureFromArrayGet fails with a CXProgramLookupError, whose Error builds the text when it is printed, #412
-STRHOT-237 E removed t3-cx-core-ast/ast_cxprogram.go *CXProgram.CXTypeSignatureArrayFromArrayGet fails with a CXProgramLookupError, whose Error builds the text when it is printed, #412
-STRHOT-238 E removed t3-cx-core-ast/ast_cxprogram.go *CXProgram.CXTypeSignatureStructFromArrayGet fails with a CXProgramLookupError, whose Error builds the text when it is printed, #412
-STRHOT-239 E removed t3-cx-core-ast/ast_cxprogram.go *CXProgram.OperationGet fails with a CXProgramLookupError, whose Error builds the text when it is printed, #412
-STRHOT-240 E removed t3-cx-core-ast/ast_cxprogram.go *CXProgram.PreviousCXLineGet fails with a CXProgramLookupError, whose Error builds the text when it is printed, #412
-STRHOT-241 E removed t3-cx-core-ast/ast_memory.go SequenceAllocate not on the run path at dfcc46ab
-STRHOT-242 E removed t3-cx-core-ast/cxargumentdebug_mng.go *CXArgumentDebugMng.CXArgumentDebugMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
-STRHOT-243 E removed t3-cx-core-ast/cxargumentdebug_mng.go *CXArgumentDebugMng.CXArgumentDebugAlloc not on the run path at dfcc46ab
-STRHOT-244 E removed t3-cx-core-ast/cxargument_mng.go *CXArgumentMng.CXArgumentMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
-STRHOT-245 E removed t3-cx-core-ast/cxargument_mng.go *CXArgumentMng.CXArgumentAlloc not on the run path at dfcc46ab
-STRHOT-246 E removed t3-cx-core-ast/cxatomicoperator_mng.go *CXAtomicOperatorMng.CXAtomicOperatorMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
-STRHOT-247 E removed t3-cx-core-ast/cxcall_mng.go *CXCallMng.CXCallMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
-STRHOT-248 E removed t3-cx-core-ast/cxexpression_mng.go *CXExpressionMng.CXExpressionMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
-STRHOT-249 E removed t3-cx-core-ast/cxfunction_mng.go *CXFunctionMng.CXFunctionMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
-STRHOT-250 E removed t3-cx-core-ast/cxline_mng.go *CXLineMng.CXLineMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
-STRHOT-251 E removed t3-cx-core-ast/cxline_mng.go *CXLineMng.CXLineAlloc not on the run path at dfcc46ab
-STRHOT-252 E removed t3-cx-core-ast/cxnativefunction_mng.go *CXNativeFunctionMng.CXNativeFunctionMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
-STRHOT-253 E removed t3-cx-core-ast/cxpackage_mng.go *CXPackageMng.CXPackageMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
-STRHOT-254 E removed t3-cx-core-ast/cxprogram_mng.go *CXProgramMng.CXProgramMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
-STRHOT-255 E removed t3-cx-core-ast/cxstruct_mng.go *CXStructMng.CXStructMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
-STRHOT-256 E removed t3-cx-core-ast/cxtypesignaturearray_mng.go *CXTypeSignature_ArrayMng.CXTypeSignature_ArrayMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
-STRHOT-257 E removed t3-cx-core-ast/cxtypesignaturearray_mng.go *CXTypeSignature_ArrayMng.CXTypeSignature_ArrayAlloc not on the run path at dfcc46ab
-STRHOT-258 E removed t3-cx-core-ast/cxtypesignature_mng.go *CXTypeSignatureMng.CXTypeSignatureMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
-STRHOT-259 E removed t3-cx-core-ast/cxtypesignature_mng.go *CXTypeSignatureMng.CXTypeSignatureAlloc not on the run path at dfcc46ab
-STRHOT-260 E removed t3-cx-core-ast/cxtypesignaturestruct_mng.go *CXTypeSignature_StructMng.CXTypeSignature_StructMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
-STRHOT-261 E removed t3-cx-core-ast/cxtypesignaturestruct_mng.go *CXTypeSignature_StructMng.CXTypeSignature_StructAlloc not on the run path at dfcc46ab
-STRHOT-262 E removed t3-cx-core-ast/error.go ErrorHeader not on the run path at dfcc46ab
-STRHOT-263 E removed t3-cx-core-ast/error.go ErrorString not on the run path at dfcc46ab
-STRHOT-264 E removed t3-cx-core-ast/error.go RuntimeErrorInfo not on the run path at dfcc46ab
-STRHOT-265 B removed t3-cx-core-ast/serialize.go Deserialize a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-229 P removed t3-cx-core-ast/cx-argument-make.go CXArgumentDebugFileLine returns the file name as a view of the string pool, #412
+STRHOT-230 P removed t3-cx-core-ast/cx-atomic-operator-operands.go *CXAtomicOperator.OperatorNameGet not on the run path, the stack dump reads OperatorNameBytesGet, #412
+STRHOT-231 E removed t3-cx-core-ast/cx-program-object-access.go *CXProgram.PackageFromArrayGet fails with a CXProgramLookupError, whose Error builds the text when it is printed, #412
+STRHOT-232 E removed t3-cx-core-ast/cx-program-object-access.go *CXProgram.GetFunctionFromArray deleted, functions are read by Gid through CXFunctionGet, #352
+STRHOT-233 E removed t3-cx-core-ast/cx-program-object-access.go *CXProgram.CXLineGet fails with a CXProgramLookupError, whose Error builds the text when it is printed, #412
+STRHOT-234 E removed t3-cx-core-ast/cx-program-object-access.go *CXProgram.CXArgGet fails with a CXProgramLookupError, whose Error builds the text when it is printed, #412
+STRHOT-235 E removed t3-cx-core-ast/cx-program-object-access.go *CXProgram.CXAtomicOpGet fails with a CXProgramLookupError, whose Error builds the text when it is printed, #412
+STRHOT-236 E removed t3-cx-core-ast/cx-program-object-access.go *CXProgram.CXTypeSignatureFromArrayGet fails with a CXProgramLookupError, whose Error builds the text when it is printed, #412
+STRHOT-237 E removed t3-cx-core-ast/cx-program-object-access.go *CXProgram.CXTypeSignatureArrayFromArrayGet fails with a CXProgramLookupError, whose Error builds the text when it is printed, #412
+STRHOT-238 E removed t3-cx-core-ast/cx-program-object-access.go *CXProgram.CXTypeSignatureStructFromArrayGet fails with a CXProgramLookupError, whose Error builds the text when it is printed, #412
+STRHOT-239 E removed t3-cx-core-ast/cx-program-object-access.go *CXProgram.OperationGet fails with a CXProgramLookupError, whose Error builds the text when it is printed, #412
+STRHOT-240 E removed t3-cx-core-ast/cx-program-object-access.go *CXProgram.PreviousCXLineGet fails with a CXProgramLookupError, whose Error builds the text when it is printed, #412
+STRHOT-241 E removed t3-cx-core-ast/program-memory-allocate.go SequenceAllocate not on the run path at dfcc46ab
+STRHOT-242 E removed t3-cx-core-ast/cx-argument-debug_mng.go *CXArgumentDebugMng.CXArgumentDebugMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
+STRHOT-243 E removed t3-cx-core-ast/cx-argument-debug_mng.go *CXArgumentDebugMng.CXArgumentDebugAlloc not on the run path at dfcc46ab
+STRHOT-244 E removed t3-cx-core-ast/cx-argument_mng.go *CXArgumentMng.CXArgumentMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
+STRHOT-245 E removed t3-cx-core-ast/cx-argument_mng.go *CXArgumentMng.CXArgumentAlloc not on the run path at dfcc46ab
+STRHOT-246 E removed t3-cx-core-ast/cx-atomic-operator_mng.go *CXAtomicOperatorMng.CXAtomicOperatorMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
+STRHOT-247 E removed t3-cx-core-ast/cx-call_mng.go *CXCallMng.CXCallMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
+STRHOT-248 E removed t3-cx-core-ast/cx-expression_mng.go *CXExpressionMng.CXExpressionMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
+STRHOT-249 E removed t3-cx-core-ast/cx-function_mng.go *CXFunctionMng.CXFunctionMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
+STRHOT-250 E removed t3-cx-core-ast/cx-line_mng.go *CXLineMng.CXLineMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
+STRHOT-251 E removed t3-cx-core-ast/cx-line_mng.go *CXLineMng.CXLineAlloc not on the run path at dfcc46ab
+STRHOT-252 E removed t3-cx-core-ast/cx-native-function_mng.go *CXNativeFunctionMng.CXNativeFunctionMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
+STRHOT-253 E removed t3-cx-core-ast/cx-package_mng.go *CXPackageMng.CXPackageMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
+STRHOT-254 E removed t3-cx-core-ast/cx-program_mng.go *CXProgramMng.CXProgramMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
+STRHOT-255 E removed t3-cx-core-ast/cx-struct_mng.go *CXStructMng.CXStructMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
+STRHOT-256 E removed t3-cx-core-ast/cx-type-signature-array_mng.go *CXTypeSignature_ArrayMng.CXTypeSignature_ArrayMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
+STRHOT-257 E removed t3-cx-core-ast/cx-type-signature-array_mng.go *CXTypeSignature_ArrayMng.CXTypeSignature_ArrayAlloc not on the run path at dfcc46ab
+STRHOT-258 E removed t3-cx-core-ast/cx-type-signature_mng.go *CXTypeSignatureMng.CXTypeSignatureMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
+STRHOT-259 E removed t3-cx-core-ast/cx-type-signature_mng.go *CXTypeSignatureMng.CXTypeSignatureAlloc not on the run path at dfcc46ab
+STRHOT-260 E removed t3-cx-core-ast/cx-type-signature-struct_mng.go *CXTypeSignature_StructMng.CXTypeSignature_StructMngInit the check passes the integers to objmodel.GidManagerInitFailureReport, a STRHOT REPORTER, #412
+STRHOT-261 E removed t3-cx-core-ast/cx-type-signature-struct_mng.go *CXTypeSignature_StructMng.CXTypeSignature_StructAlloc not on the run path at dfcc46ab
+STRHOT-262 E removed t3-cx-core-ast/runtime-error-record.go ErrorHeader not on the run path at dfcc46ab
+STRHOT-263 E removed t3-cx-core-ast/runtime-error-record.go ErrorString not on the run path at dfcc46ab
+STRHOT-264 E removed t3-cx-core-ast/runtime-error-record.go RuntimeErrorInfo not on the run path at dfcc46ab
+STRHOT-265 B removed t3-cx-core-ast/serialize-program.go Deserialize a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
 STRHOT-266 P removed t4-cx-runtime-printer/stack-print.go printerStackValueHeader folded into printerStackValueLine, which appends bytes
 STRHOT-267 P removed t4-cx-runtime-printer/stack-print.go StackPrint appends names viewed from the string pool and the built-in name tables, #412
 STRHOT-268 B boundary t1-cx-runtime-sandbox/file-error-code.go fileErrorFromFileSystemError a failed os call, os.Root tells a path escape only by the text of an unexported error, D139 #620
@@ -292,43 +292,43 @@ STRHOT-275 B removed t2-cx-core-stringpool/stringpool.go *StringPool.StringPoolF
 STRHOT-276 B removed t2-cx-core-stringpool/stringpool.go *StringPool.StringPoolInit the pool index is a hash table over the arena bytes, no Go string key, D139 #619
 STRHOT-277 B removed t2-cx-core-stringpool/stringpool.go *StringPool.StringPoolIntern the pool index is a hash table over the arena bytes, no Go string key, D139 #619
 STRHOT-278 B removed t2-cx-core-stringpool/stringpool.go *StringPool.StringPoolText not on the run path since the struct reference error and the failed assert stopped building text, #412
-STRHOT-279 P removed t3-cx-core-ast/ast_cxtype_signature.go *CXTypeSignature.TypeStringGet not on the run path, printing appends with ValueTypeNameAppend, #412
-STRHOT-280 P removed t3-cx-core-ast/ast_cxtype_signature.go *CXTypeSignature.ValueTypeNameGet not on the run path, printing appends with ValueTypeNameAppend, #412
-STRHOT-281 B removed t3-cx-core-ast/ast_memory.go StrAllocate no opcode writes a str from a Go string, D139 #623
-STRHOT-282 B removed t3-cx-core-ast/ast_memory.go StrAllocateAt no opcode writes a str from a Go string, D139 #623
-STRHOT-283 B removed t3-cx-core-ast/ast_names.go *CXProgram.CXProgramNameFind not on the run path since op_aff.go was deleted, D5 #500
-STRHOT-284 B removed t3-cx-core-ast/ast_names.go *CXProgram.CXProgramNameText not on the run path since serializeStructReference keeps the name bytes, #412
-STRHOT-285 E removed t3-cx-core-ast/ast_names.go *CXProgram.CXProgramSourceFileText not on the run path, the failed assert prints the file with CXProgramSourceFileBytes, #412
-STRHOT-286 B removed t3-cx-core-ast/libraries.go *CXFunction.BuiltInName not on the run path since op_aff.go was deleted, D5 #500
-STRHOT-287 E removed t3-cx-core-ast/libraries.go libraryCall panics with RuntimeLibraryDisabled, the library number, whose Error builds the text when it is printed, #412
-STRHOT-288 E removed t3-cx-core-ast/libraries.go RuntimeLibraryDisabledMessage not on the run path, RuntimeLibraryDisabled.Error calls it when the error is printed, #412
-STRHOT-289 B removed t3-cx-core-ast/serialize_codec.go deserializeUint8 a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-290 B removed t3-cx-core-ast/serialize_codec.go *serializeDecoder.serializeDecoderBool a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-291 E removed t3-cx-core-ast/serialize_codec.go *serializeDecoder.serializeDecoderFailf keeps the format and operands in a serializeMalformedError, whose Error builds the text, #412
-STRHOT-292 B removed t3-cx-core-ast/serialize_codec.go *serializeDecoder.serializeDecoderIntRange a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-293 B removed t3-cx-core-ast/serialize_codec.go *serializeDecoder.serializeDecoderIntValue a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-294 B removed t3-cx-core-ast/serialize_codec.go *serializeDecoder.serializeDecoderLength a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-295 B removed t3-cx-core-ast/serialize_codec.go *serializeDecoder.serializeDecoderPointer a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-296 B removed t3-cx-core-ast/serialize_codec.go *serializeDecoder.serializeDecoderSection a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-297 B removed t3-cx-core-ast/serialize_codec.go *serializeDecoder.serializeDecoderUint32 a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-298 B removed t3-cx-core-ast/serialize.go deserializeArguments a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-299 B removed t3-cx-core-ast/serialize.go deserializeCallStack a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-300 B removed t3-cx-core-ast/serialize.go deserializeExpressions a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-301 B removed t3-cx-core-ast/serialize.go deserializeLibraries a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-302 B removed t3-cx-core-ast/serialize.go deserializeManager a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-303 B removed t3-cx-core-ast/serialize.go deserializeMemory a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-304 B removed t3-cx-core-ast/serialize.go deserializeProgramFields a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-305 B removed t3-cx-core-ast/serialize.go deserializeStringGid a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-306 B removed t3-cx-core-ast/serialize.go deserializeStrings a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-307 B removed t3-cx-core-ast/serialize.go deserializeStructReference a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-308 B removed t3-cx-core-ast/serialize.go deserializeTypeSignatures a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-309 B removed t3-cx-core-ast/serialize.go encodeCXProgram appends a constant only, not an operation
-STRHOT-310 B removed t3-cx-core-ast/serialize.go SerializedHeaderCheck a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-311 E removed t3-cx-core-ast/serialize.go serializeStructReference fails with a serializeStructMissingError, whose Error builds the text, #412
-STRHOT-312 E removed t3-cx-core-ast/serialize.go serializeUnusedManagersCheck fails with a serializeUnusedManagerError, whose Error builds the text, #412
-STRHOT-313 E removed t3-cx-core-ast/sourcefilemng.go *SourceFileMng.SourceFilePath the check passes the Gid to objmodel.GidFirstGenerationFailureReport, a STRHOT REPORTER, #412
-STRHOT-314 P removed t3-cx-core-ast/tostring.go printPointer appends bytes to the format buffer, PrintableValueAppend in print_value.go, #407
-STRHOT-315 P removed t3-cx-core-ast/tostring.go printStructPointer appends bytes to the format buffer, PrintableValueAppend in print_value.go, #407
+STRHOT-279 P removed t3-cx-core-ast/cx-type-signature-make.go *CXTypeSignature.TypeStringGet not on the run path, printing appends with ValueTypeNameAppend, #412
+STRHOT-280 P removed t3-cx-core-ast/cx-type-signature-make.go *CXTypeSignature.ValueTypeNameGet not on the run path, printing appends with ValueTypeNameAppend, #412
+STRHOT-281 B removed t3-cx-core-ast/program-memory-allocate.go StrAllocate no opcode writes a str from a Go string, D139 #623
+STRHOT-282 B removed t3-cx-core-ast/program-memory-allocate.go StrAllocateAt no opcode writes a str from a Go string, D139 #623
+STRHOT-283 B removed t3-cx-core-ast/cx-program-name-intern.go *CXProgram.CXProgramNameFind not on the run path since op_aff.go was deleted, D5 #500
+STRHOT-284 B removed t3-cx-core-ast/cx-program-name-intern.go *CXProgram.CXProgramNameText not on the run path since serializeStructReference keeps the name bytes, #412
+STRHOT-285 E removed t3-cx-core-ast/cx-program-name-intern.go *CXProgram.CXProgramSourceFileText not on the run path, the failed assert prints the file with CXProgramSourceFileBytes, #412
+STRHOT-286 B removed t3-cx-core-ast/library-dispatch-link.go *CXFunction.BuiltInName not on the run path since op_aff.go was deleted, D5 #500
+STRHOT-287 E removed t3-cx-core-ast/library-dispatch-link.go libraryCall panics with RuntimeLibraryDisabled, the library number, whose Error builds the text when it is printed, #412
+STRHOT-288 E removed t3-cx-core-ast/library-dispatch-link.go RuntimeLibraryDisabledMessage not on the run path, RuntimeLibraryDisabled.Error calls it when the error is printed, #412
+STRHOT-289 B removed t3-cx-core-ast/serialize-encoder-decoder.go deserializeUint8 a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-290 B removed t3-cx-core-ast/serialize-encoder-decoder.go *serializeDecoder.serializeDecoderBool a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-291 E removed t3-cx-core-ast/serialize-encoder-decoder.go *serializeDecoder.serializeDecoderFailf keeps the format and operands in a serializeMalformedError, whose Error builds the text, #412
+STRHOT-292 B removed t3-cx-core-ast/serialize-encoder-decoder.go *serializeDecoder.serializeDecoderIntRange a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-293 B removed t3-cx-core-ast/serialize-encoder-decoder.go *serializeDecoder.serializeDecoderIntValue a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-294 B removed t3-cx-core-ast/serialize-encoder-decoder.go *serializeDecoder.serializeDecoderLength a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-295 B removed t3-cx-core-ast/serialize-encoder-decoder.go *serializeDecoder.serializeDecoderPointer a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-296 B removed t3-cx-core-ast/serialize-encoder-decoder.go *serializeDecoder.serializeDecoderSection a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-297 B removed t3-cx-core-ast/serialize-encoder-decoder.go *serializeDecoder.serializeDecoderUint32 a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-298 B removed t3-cx-core-ast/serialize-program.go deserializeArguments a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-299 B removed t3-cx-core-ast/serialize-program.go deserializeCallStack a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-300 B removed t3-cx-core-ast/serialize-program.go deserializeExpressions a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-301 B removed t3-cx-core-ast/serialize-program.go deserializeLibraries a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-302 B removed t3-cx-core-ast/serialize-program.go deserializeManager a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-303 B removed t3-cx-core-ast/serialize-program.go deserializeMemory a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-304 B removed t3-cx-core-ast/serialize-program.go deserializeProgramFields a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-305 B removed t3-cx-core-ast/serialize-program.go deserializeStringGid a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-306 B removed t3-cx-core-ast/serialize-program.go deserializeStrings a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-307 B removed t3-cx-core-ast/serialize-program.go deserializeStructReference a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-308 B removed t3-cx-core-ast/serialize-program.go deserializeTypeSignatures a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-309 B removed t3-cx-core-ast/serialize-program.go encodeCXProgram appends a constant only, not an operation
+STRHOT-310 B removed t3-cx-core-ast/serialize-program.go SerializedHeaderCheck a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-311 E removed t3-cx-core-ast/serialize-program.go serializeStructReference fails with a serializeStructMissingError, whose Error builds the text, #412
+STRHOT-312 E removed t3-cx-core-ast/serialize-program.go serializeUnusedManagersCheck fails with a serializeUnusedManagerError, whose Error builds the text, #412
+STRHOT-313 E removed t3-cx-core-ast/source-file-intern.go *SourceFileMng.SourceFilePath the check passes the Gid to objmodel.GidFirstGenerationFailureReport, a STRHOT REPORTER, #412
+STRHOT-314 P removed t3-cx-core-ast/syntax-tree-text.go printPointer appends bytes to the format buffer, PrintableValueAppend in printable-value-append.go, #407
+STRHOT-315 P removed t3-cx-core-ast/syntax-tree-text.go printStructPointer appends bytes to the format buffer, PrintableValueAppend in printable-value-append.go, #407
 STRHOT-316 E removed t4-cx-runtime-opcodes/library-link.go opLibraryCall removed with the opcode registration (D21)
 STRHOT-317 B removed t4-cx-runtime-opcodes/op_aff.go affFunction op_aff.go deleted by decision D5, #500
 STRHOT-318 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrBytesOfString fixed, byte views of CX memory and the format buffer
@@ -364,12 +364,12 @@ STRHOT-347 B boundary t1-cx-library-networkbatch/net-socket.go netTCPDialRun net
 STRHOT-348 B removed t1-cx-library-networkbatch/replay.go netPayloadQuote the hex digits are a byte array, D139 #621
 STRHOT-349 B boundary t1-cx-runtime-sandbox/path-file-operation.go FileOpenReadWrite os.Root.OpenFile takes a string, the path is a view of pool bytes, D139 #620
 STRHOT-350 B boundary t1-cx-runtime-sandbox/path-file-operation.go FileRemove os.Root.Remove takes a string, the path is a view of pool bytes, D139 #620
-STRHOT-351 B removed t3-cx-core-ast/serialize.go deserializeOpcodeSet a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-352 E removed t3-cx-core-ast/cxfunction_mng.go *CXFunctionMng.CXFunctionGet the check passes the Gid and the slot arrays to objmodel.GidGetFailureReport, a STRHOT REPORTER, #412
-STRHOT-353 B removed t3-cx-core-ast/serialize.go deserializeFunctions a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-351 B removed t3-cx-core-ast/serialize-program.go deserializeOpcodeSet a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-352 E removed t3-cx-core-ast/cx-function_mng.go *CXFunctionMng.CXFunctionGet the check passes the Gid and the slot arrays to objmodel.GidGetFailureReport, a STRHOT REPORTER, #412
+STRHOT-353 B removed t3-cx-core-ast/serialize-program.go deserializeFunctions a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
 STRHOT-354 B removed t1-cx-runtime-sandbox/root.go rootFileOpen os.Root.OpenFile takes a string, reached through sandbox.FileSystem since D170, which check-strhot does not follow, the path is a view of pool bytes
 STRHOT-355 B removed t1-cx-runtime-profiling/profiling_stderr_unix.go profilingStderrMute mutes stderr with a pipe, not a path, #606
-STRHOT-356 B removed t3-cx-core-ast/serialize.go deserializeOutputMode a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
+STRHOT-356 B removed t3-cx-core-ast/serialize-program.go deserializeOutputMode a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
 STRHOT-357 B boundary t1-cx-runtime-sandbox/path-file-operation.go fileLogPrint the file log to stdout, only while os.LogFile has turned it on, D139 #620
 STRHOT-358 B boundary t1-cx-runtime-sandbox/file-error-code.go *FileError.FileErrorTextOf builds the failure text for the file log and the callers that print it, D139 #620
 STRHOT-359 B boundary t5-cx-library-fileopcodes/profile-opcodes.go osProfileFailurePrint Go gives the CPU profile failure only as error text, printed to stderr, D139 #620

@@ -10,7 +10,7 @@ import (
 )
 
 // The print plans of printf %v, see ir.PrintPlanKind. A plan prints what
-// PrintableValueAppend in t3-cx-core-ast/print_value.go prints for the same
+// PrintableValueAppend in t3-cx-core-ast/printable-value-append.go prints for the same
 // type, with the same checks against the end of memory.
 
 // The texts of a plan, as bytes so the run path has no Go string (requirement

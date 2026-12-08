@@ -8,7 +8,7 @@
 // variable whose address is taken stays in a shadow stack inside cx_mem at
 // its vm offset, so every pointer keeps its vm value. An indexed array whose
 // address stays in its function is an alloca too, and a global whose address
-// is never taken is its own LLVM global, see address.go. A load of a literal of
+// is never taken is its own LLVM global, see address-region-analyze.go. A load of a literal of
 // ImageReadOnly becomes a constant. Stack, index, address and divide checks
 // stop the run with the exit code and message of the vm. A recursive function
 // compiles like C, with no depth or stack check: the stack limit of the host

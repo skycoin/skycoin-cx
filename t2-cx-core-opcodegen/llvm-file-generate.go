@@ -10,7 +10,7 @@ import (
 )
 
 // llvmFile is the generated opcode table of the LLVM target, decision D10.
-const llvmFile generatedFilePathText = "t3-cx-compiler-llvm/llvm_opcodes_gen.go"
+const llvmFile generatedFilePathText = "t3-cx-compiler-llvm/llvm-opcode-facts_gen.go"
 
 // cxOperationName is the part of a built-in name after the type, as add is
 // in i32.add.

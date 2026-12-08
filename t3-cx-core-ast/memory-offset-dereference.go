@@ -71,37 +71,6 @@ func ArgSizeGet(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
 	return arg.SizeBytes
 }
 
-func NativeSizeGet(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
-	derefCount := len(arg.DereferenceOperations)
-	if derefCount > 0 {
-		deref := arg.DereferenceOperations[derefCount-1]
-		switch deref {
-		case opcodetable.DerefSlice, opcodetable.DerefArray:
-			return arg.SizeBytes
-		case opcodetable.DerefPointer:
-			return arg.Type.Size()
-		}
-	}
-
-	// The last specifier is the outermost, so [3]*i32 is an array of pointers.
-	for i := len(arg.DeclarationSpecifiers) - 1; i >= 0; i-- {
-		switch arg.DeclarationSpecifiers[i] {
-		case opcodetable.DeclarationArray:
-			return arg.ArraySize()
-		case opcodetable.DeclarationPointer:
-			return arg.SizeBytes
-		case opcodetable.DeclarationSlice:
-			return valuetypes.PointerSizeBytes
-		}
-	}
-
-	if arg.StructType != nil {
-		return arg.StructType.StructSizeGet(prgrm)
-	}
-
-	return arg.SizeBytes
-}
-
 // DerefSizeGet ...
 func DerefSizeGet(prgrm *CXProgram, arg *CXArgument, index int, derefPointer bool, derefArray bool) valuetypes.Pointer {
 	if direct, behind := arg.DirectDimensions(); behind && index < direct {
@@ -401,7 +370,7 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 	// elt = arg
 	//TODO: Eliminate all op codes with more than one return type
 	//TODO: Eliminate this loop
-	//Q: How can DereferencesCalculate change offset?
+	//Q: How can calculateDereferencesCompute change offset?
 	//Why is finalOffset fed in as a pointer?
 
 	finalOffset = calculateDereferencesCompute(prgrm, arg, finalOffset, fp, fault)
@@ -521,19 +490,8 @@ func DereferencePointerCalculate(prgrm *CXProgram, drfsStruct *DereferenceStruct
 	drfsStruct.derefPointer = true
 }
 
-// DereferencesCalculate applies the index and pointer dereferences of arg to
-// finalOffset.
-func DereferencesCalculate(prgrm *CXProgram, arg *CXArgument, finalOffset valuetypes.Pointer, fp valuetypes.Pointer) valuetypes.Pointer {
-	var fault int
-	offset := calculateDereferencesCompute(prgrm, arg, finalOffset, fp, &fault)
-	if fault != 0 {
-		RuntimeFaultRaise(prgrm, fault)
-	}
-	return offset
-}
-
-// calculateDereferencesCompute is DereferencesCalculate, see finalOffsetCompute
-// for fault.
+// calculateDereferencesCompute applies the index and pointer dereferences of
+// arg to finalOffset. See finalOffsetCompute for fault.
 func calculateDereferencesCompute(prgrm *CXProgram, arg *CXArgument, finalOffset valuetypes.Pointer, fp valuetypes.Pointer, fault *int) valuetypes.Pointer {
 	drfsStruct := &DereferenceStruct{
 		indexCounter: 0,

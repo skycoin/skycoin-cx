@@ -97,7 +97,7 @@ A function is finished by `actions.FunctionHeader`, which adds the
 
 ## The program
 
-`ast.CXProgram` (`t3-cx-core-ast/cxprogram_def.go`) is the root of the IR.
+`ast.CXProgram` (`t3-cx-core-ast/cx-program_def.go`) is the root of the IR.
 
 | Field | Type | Contents |
 | --- | --- | --- |
@@ -143,13 +143,13 @@ in the source and becomes a generational index under the object model in
 
 ## Packages, functions and structs
 
-`ast.CXPackage` (`t3-cx-core-ast/cxpackage_def.go`) has a `Name`, its own `Index`
+`ast.CXPackage` (`t3-cx-core-ast/cx-package_def.go`) has a `Name`, its own `Index`
 in `CXPackages`, and three name maps, `Imports` (to `CXPackageIndex`),
 `Functions` (to `CXFunctionGid`) and `Structs` (to `CXStructIndex`).
 `Globals` is a `*CXStruct` whose `Fields` are the global variables.
 `CurrentFunction` is the function being parsed.
 
-`ast.CXFunction` (`t3-cx-core-ast/cxfunction_def.go`) has
+`ast.CXFunction` (`t3-cx-core-ast/cx-function_def.go`) has
 
 * `Index`, `Name` and `Package`,
 * `Opcode`, the opcode number, 0 for a user function.
@@ -166,7 +166,7 @@ in `CXPackages`, and three name maps, `Imports` (to `CXPackageIndex`),
 * `ListOfPointers []*CXArgument` and `ListOfSlots []CXFunctionSlot`, the GC
   roots of the frame. A slot is a local with its declared type, and the GC
   walks it by the `ast.Type` that `ast.GCTypeOf` builds from that type
-  (`t3-cx-core-ast/gc_type.go`).
+  (`t3-cx-core-ast/garbage-collector-type-cache.go`).
 
 `CXFunctionMng` holds more than the user's functions. Every expression that
 calls a native operator gets its own copy of the native, made by
@@ -179,7 +179,7 @@ is also its code in `ast.NativeNames`. Its copy has `Opcode`
 `OP_LIBRARY_CALL` and the two library numbers, and adding it marks the
 library in `CXProgram.ProgramLibrariesUsed`.
 
-`ast.CXStruct` (`t3-cx-core-ast/cxstruct_def.go`) has `Index`, `Name`, `Package`,
+`ast.CXStruct` (`t3-cx-core-ast/cx-struct_def.go`) has `Index`, `Name`, `Package`,
 `Fields []CXTypeSignatureIndex`, and `FileName`, `FileLine` and
 `FileColumn`, the position of a declared type name, used while compiling.
 The same type is reused as the parameter list of a function or operator and
@@ -190,7 +190,7 @@ as a package's globals.
 A function body is a flat `[]CXExpression`. There are no nested blocks.
 Scopes, branches and loops become jumps over this list.
 
-`ast.CXExpression` (`t3-cx-core-ast/cxexpression_def.go`) has three fields.
+`ast.CXExpression` (`t3-cx-core-ast/cx-expression_def.go`) has three fields.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -198,7 +198,7 @@ Scopes, branches and loops become jumps over this list.
 | `Index` | `int` | Index into `CXAtomicOps` for `CX_ATOMIC_OPERATOR`, the slot in `CxIrState.CXLineMng` for `CX_LINE` |
 | `ExpressionType` | `CXEXPR_TYPE` | `CXEXPR_UNUSED` (0), `CXEXPR_METHOD_CALL` (1), `CXEXPR_STRUCT_LITERAL` (2), `CXEXPR_ARRAY_LITERAL` (3), `CXEXPR_SCOPE_NEW` (4), `CXEXPR_SCOPE_DEL` (5) |
 
-`CXOPERATION_TYPE` (`t3-cx-core-ast/ast_cxoperation.go`) also defines `UNUSED`
+`CXOPERATION_TYPE` (`t3-cx-core-ast/cx-operation-type.go`) also defines `UNUSED`
 (0) and `CX_ARGUMENT` (2), which no expression uses. `ExpressionType`
 only matters while compiling. `CXEXPR_SCOPE_NEW` and `CXEXPR_SCOPE_DEL`
 open and close a symbol scope in `FunctionDeclaration`.
@@ -206,7 +206,7 @@ open and close a symbol scope in `FunctionDeclaration`.
 ### Line markers
 
 A `CX_LINE` expression points at an `ast.CXLine`
-(`t3-cx-core-ast/cxline_def.go`) with `FileName`, `LineSourceIndex`, `LineColumn` and
+(`t3-cx-core-ast/cx-line_def.go`) with `FileName`, `LineSourceIndex`, `LineColumn` and
 `LineSourceTextGid`. `ast.CXLineExpressionMake` creates them. The parser puts one before each
 statement, and error messages use the nearest preceding marker. The VM
 skips them, but they take a slot in `Expressions`, so jump distances
@@ -215,7 +215,7 @@ count them.
 ### Atomic operators
 
 A `CX_ATOMIC_OPERATOR` expression points at an `ast.CXAtomicOperator`
-(`t3-cx-core-ast/cxatomicoperator_def.go`).
+(`t3-cx-core-ast/cx-atomic-operator_def.go`).
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -289,7 +289,7 @@ used for many operands. A type signature can point at one.
 
 ### CXTypeSignature
 
-`ast.CXTypeSignature` (`t3-cx-core-ast/cxtypesignature_def.go`) has `Index`,
+`ast.CXTypeSignature` (`t3-cx-core-ast/cx-type-signature_def.go`) has `Index`,
 `Name`, `Offset`, `Type`, `Package`, `PassBy`
 (`constants.PASSBY_VALUE` 0 or `PASSBY_REFERENCE` 1), `Deref`, `Meta`
 and `ArgDetails`. `Type` is a `CXTypeSignatureType`, and `Meta` depends
@@ -321,7 +321,7 @@ a struct field access, a slice of structs or a function value, becomes
 
 ### CXArgument
 
-`ast.CXArgument` (`t3-cx-core-ast/cxargument_def.go`) is the general operand. The
+`ast.CXArgument` (`t3-cx-core-ast/cx-argument_def.go`) is the general operand. The
 fields the VM reads are
 
 * `Type` and `PointerTargetType`, both `types.Code`,
@@ -339,7 +339,7 @@ fields the VM reads are
 * `Inputs` and `Outputs` for a function value,
 * `StructType` and `PassBy`.
 
-`ast.FinalOffsetGet` (`t3-cx-core-ast/mem_offset.go`) turns an operand and a frame
+`ast.FinalOffsetGet` (`t3-cx-core-ast/memory-offset-dereference.go`) turns an operand and a frame
 pointer into an absolute address in `Memory`, applying the dereferences.
 
 ### Type codes
@@ -383,7 +383,7 @@ run, so the heap grows without a Go allocation (D42). `Stack.StartsAt` stays 0.
   `libraries.ProgramMake` starts both at the stack size, so a program
   without data has its heap right after the stack.
   A literal's `Offset` is absolute.
-* Heap. `ast.SequenceAllocate` (`t3-cx-core-ast/ast_memory.go`) allocates objects.
+* Heap. `ast.SequenceAllocate` (`t3-cx-core-ast/program-memory-allocate.go`) allocates objects.
   `Heap.Pointer` is relative to `Heap.StartsAt`, and the first
   `NULL_HEAP_ADDRESS_OFFSET` bytes are the `nil` address. Each object has
   a header of `types.OBJECT_HEADER_SIZE` bytes (`t0-cx-core-valuetypes/object-header.go`),
@@ -404,7 +404,7 @@ builds.
 
 ## How the VM runs an expression
 
-`ast.CXCall` (`t3-cx-core-ast/cxcall_def.go`) is a frame with `Function`
+`ast.CXCall` (`t3-cx-core-ast/cx-call_def.go`) is a frame with `Function`
 (`*CXFunction`), `ExpressionIndex` and `FramePointer`. `CXCall.Call` runs
 `Function.Expressions[ExpressionIndex]`.
 
@@ -528,7 +528,7 @@ per-expression native copies.
 `ast.CXProgramSerialize(prgrm, includeMemory, codec)`,
 `ast.Deserialize(b, codec)`, `ast.SerializedHeaderCheck(b)` and
 `ast.SerializedSizesOf(prgrm, includeMemory, wholeMemory)` are in
-`t3-cx-core-ast/serialize.go`.
+`t3-cx-core-ast/serialize-program.go`.
 
 * A serialized program is a snapshot of the arenas and managers of a
   compiled program. `Deserialize` gives back a program that lowers and runs

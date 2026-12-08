@@ -1090,8 +1090,8 @@ func placeAdd(p *place, offset uint32) {
 }
 
 // placeDereferences follows the DereferenceOperations of arg as
-// DereferencesCalculate does. Array and slice steps are skipped when arg has
-// no indexes.
+// calculateDereferencesCompute in t3 does. Array and slice steps are skipped
+// when arg has no indexes.
 func (s *state) placeDereferences(code []ir.Instr, p *place, arg *ast.CXArgument) ([]ir.Instr, ReasonCode) {
 	indexCount := 0
 	derefPointer := false

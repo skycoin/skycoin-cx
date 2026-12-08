@@ -208,25 +208,25 @@ linters:
         linters: [errcheck]
       - path: ^t2-cx-tools-packagetree/import-tree-setup_test\.go$
         linters: [errcheck]
-      - path: ^t3-cx-core-ast/ast_cxpackage\.go$
+      - path: ^t3-cx-core-ast/cx-package-make\.go$
         linters: [staticcheck, unconvert]
-      - path: ^t3-cx-core-ast/ast_cxprogram\.go$
+      - path: ^t3-cx-core-ast/cx-program-object-access\.go$
         linters: [unconvert]
-      - path: ^t3-cx-core-ast/ast_cxtype_signature\.go$
+      - path: ^t3-cx-core-ast/cx-type-signature-make\.go$
         linters: [staticcheck, unconvert]
-      - path: ^t3-cx-core-ast/error\.go$
+      - path: ^t3-cx-core-ast/runtime-error-record\.go$
         linters: [unconvert]
-      - path: ^t3-cx-core-ast/print_value\.go$
+      - path: ^t3-cx-core-ast/printable-value-append\.go$
         linters: [gosec]
-      - path: ^t3-cx-core-ast/tostring\.go$
+      - path: ^t3-cx-core-ast/syntax-tree-text\.go$
         linters: [errcheck]
-      - path: ^t3-cx-compiler-llvm/debug\.go$
+      - path: ^t3-cx-compiler-llvm/debug-metadata-emit\.go$
         linters: [staticcheck]
-      - path: ^t3-cx-compiler-llvm/llvm\.go$
+      - path: ^t3-cx-compiler-llvm/llvm-module-emit\.go$
         linters: [unparam]
-      - path: ^t3-cx-runtime-vm/vm_loop\.go$
+      - path: ^t3-cx-runtime-vm/machine-loop\.go$
         linters: [unconvert, unparam]
-      - path: ^t3-cx-tools-packagecli/main\.go$
+      - path: ^t3-cx-tools-packagecli/package-command-run\.go$
         linters: [errcheck]
       - path: ^t4-cx-compiler-astbuild/assignment-statement\.go$
         linters: [errcheck, unconvert]
@@ -266,7 +266,7 @@ linters:
         linters: [errcheck, nakedret, unconvert, unparam]
       - path: ^t5-cx-compiler-partialparsing/lexer-scan\.go$
         linters: [ineffassign, unconvert]
-      - path: ^t5-cx-runtime-core/executor\.go$
+      - path: ^t5-cx-runtime-core/executor-run\.go$
         linters: [errcheck]
       - path: ^t5-cx-runtime-core/trailer-append-read\.go$
         linters: [errcheck]

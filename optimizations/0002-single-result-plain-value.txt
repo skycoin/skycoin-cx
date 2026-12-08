@@ -1,7 +1,7 @@
 0002 Return a single result as a plain value
 Status: built in #616, with 0003.
 
-Where: t3-cx-compiler-llvm/llvm.go, returnType, instrReturn,
+Where: t3-cx-compiler-llvm/llvm-module-emit.go, returnType, instrReturn,
 instrCallResult (lines 789 to 875 at c5db7d2b).
 
 Problem: the CX LLVM compiler returns a single result as a one field struct,
