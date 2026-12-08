@@ -22,7 +22,7 @@ func machineHostProviderDefault() hostcommand.Provider {
 // fileOpcodeRun runs the file opcode op on the block at offset as a host
 // command on MachineHostProvider, decisions D119 and D201. A build with
 // nocxos or a core without cxcorelibraryfile leaves this file out, see
-// vm_file_off.go.
+// file-opcode-run_nocxos.go.
 func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32) Stop {
 	command := &machine.machineCommand
 	commandResult := &machine.machineCommandResult

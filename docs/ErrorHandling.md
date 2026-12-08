@@ -133,7 +133,7 @@ Five error records exist.
   docs/Sandbox.md). Its operation
   codes are `FileOperationOpen` (1501) to `FileOperationDirectoryList` (1511).
   `FileErrorWrap` wraps a Go error of another package at its boundary.
-- `CompileErrorRecord` in `t3-cx-core-ast/compileerror.go` holds one compile error.
+- `CompileErrorRecord` in `t3-cx-core-ast/compile-error-list.go` holds one compile error.
   Its fields are `CompileErrorRecordCode`, `CompileErrorRecordFile`,
   `CompileErrorRecordLine`, `CompileErrorRecordColumn`, 0 when unknown, and
   `CompileErrorRecordOperands`. The code is a `CompileErrorCode` from
@@ -215,11 +215,11 @@ Five error records exist.
   that cannot be loaded, without an error at the import. 7000 is
   `CompileErrorCodeNil` and `CompileErrorCodeEnd` is one past the last code.
   The records are kept in a `CompileErrorList` in `CxIrState.CompileErrorList`.
-- `RuntimeErrorRecord` in `t3-cx-core-ast/error.go` holds the runtime error of the
+- `RuntimeErrorRecord` in `t3-cx-core-ast/runtime-error-record.go` holds the runtime error of the
   old loop in `CXProgram.RuntimeError`. Its code is a `CX_RUNTIME_*` or
   `CX_ASSERT` exit code from `t0-cx-core-valuetypes`, and it also keeps the panic value,
   the call stack position and the expression index.
-- `CXProgramLookupError` in `t3-cx-core-ast/cxprogram_lookup_error.go` is a
+- `CXProgramLookupError` in `t3-cx-core-ast/cx-program-lookup-error.go` is a
   failed lookup in a table of the program, a `CXProgramLookupErrorCode` from
   8001 and the index. The program getters return it or panic with it, and its
   `Error` method builds the text only when it is printed (#412).

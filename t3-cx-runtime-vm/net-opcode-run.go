@@ -10,7 +10,7 @@ import (
 
 // The opcodes of the net library on vm, decision D119. A core built
 // without cxcorelibrarynet leaves this file out, so it links no socket code,
-// see vm_net_off.go.
+// see net-opcode-run_nocxcorelibrarynet.go.
 
 // netBlock reads the inputs and writes the outputs of a net opcode in
 // order, as the lowering packs them in the block at sp.

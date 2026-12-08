@@ -248,7 +248,7 @@ parsing its address. Those happen in the open, not in an update.
 
 Every function runs on vm, as the image opcodes `ir.OpcodeNetUpdate` to
 `ir.OpcodeNetUDPPeerResolve`, which the vm runs directly from
-`t3-cx-runtime-vm/vm_net.go`. A core built without `cxcorelibrarynet`
+`t3-cx-runtime-vm/net-opcode-run.go`. A core built without `cxcorelibrarynet`
 leaves that file out by the `cxcore` tag, so it links no socket code. A
 `str` input is read from the data segment,
 and a buffer is lowered as the address and the byte size of the array, which

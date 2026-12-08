@@ -146,24 +146,24 @@ These need a replacement functional or integration test before they are deleted.
 - `t2-cx-tools-packagegraph/import-graph-setup_test.go`: TestMain
 - `t2-cx-tools-packagetree/import-tree-setup_test.go`: TestMain
 - `t2-cx-tools-packagetree/import-tree_test.go`: TestAddDependenciesCycle
-- `t3-cx-core-ast/cxargument_mng_test.go`: TestCXArgumentMng, TestCXArgumentMngAssertChild, TestCXArgumentMngAsserts, TestCXArgumentMngGrowth, TestCXArgumentMngOverflow, TestCXArgumentMngRetirement
-- `t3-cx-core-ast/cxargumentdebug_mng_test.go`: TestCXArgumentDebugMng, TestCXArgumentDebugMngAssertChild, TestCXArgumentDebugMngAsserts, TestCXArgumentDebugMngGrowth, TestCXArgumentDebugMngOverflow, TestCXArgumentDebugMngRetirement
-- `t3-cx-core-ast/cxatomicoperator_mng_test.go`: TestCXAtomicOperatorMng, TestCXAtomicOperatorMngAssertChild, TestCXAtomicOperatorMngAsserts, TestCXAtomicOperatorMngGrowth, TestCXAtomicOperatorMngOverflow, TestCXAtomicOperatorMngRetirement
-- `t3-cx-core-ast/cxcall_mng_test.go`: TestCXCallMng, TestCXCallMngAssertChild, TestCXCallMngAsserts, TestCXCallMngGrowth, TestCXCallMngOverflow, TestCXCallMngRetirement
-- `t3-cx-core-ast/cxexpression_mng_test.go`: TestCXExpressionMng, TestCXExpressionMngAssertChild, TestCXExpressionMngAsserts, TestCXExpressionMngGrowth, TestCXExpressionMngOverflow, TestCXExpressionMngRetirement
-- `t3-cx-core-ast/cxfunction_mng_test.go`: TestCXFunctionMng, TestCXFunctionMngAssertChild, TestCXFunctionMngAsserts, TestCXFunctionMngGrowth, TestCXFunctionMngOverflow, TestCXFunctionMngRetirement
-- `t3-cx-core-ast/cxirstate_test.go`: TestCxIrState, TestCxIrStateAssert, TestCxIrStateAssertChild
-- `t3-cx-core-ast/cxline_mng_test.go`: TestCXLineMng, TestCXLineMngAssertChild, TestCXLineMngAsserts, TestCXLineMngGrowth, TestCXLineMngOverflow, TestCXLineMngRetirement
-- `t3-cx-core-ast/cxnativefunction_mng_test.go`: TestCXNativeFunctionMng, TestCXNativeFunctionMngAssertChild, TestCXNativeFunctionMngAsserts, TestCXNativeFunctionMngGrowth, TestCXNativeFunctionMngOverflow, TestCXNativeFunctionMngRetirement
-- `t3-cx-core-ast/cxpackage_mng_test.go`: TestCXPackageMng, TestCXPackageMngAssertChild, TestCXPackageMngAsserts, TestCXPackageMngGrowth, TestCXPackageMngOverflow, TestCXPackageMngRetirement
-- `t3-cx-core-ast/cxprogram_mng_test.go`: TestCXProgramMng, TestCXProgramMngAssertChild, TestCXProgramMngAsserts, TestCXProgramMngGrowth, TestCXProgramMngOverflow, TestCXProgramMngRetirement
-- `t3-cx-core-ast/cxstruct_mng_test.go`: TestCXStructMng, TestCXStructMngAssertChild, TestCXStructMngAsserts, TestCXStructMngGrowth, TestCXStructMngOverflow, TestCXStructMngRetirement
-- `t3-cx-core-ast/cxtypesignature_mng_test.go`: TestCXTypeSignatureMng, TestCXTypeSignatureMngAssertChild, TestCXTypeSignatureMngAsserts, TestCXTypeSignatureMngGrowth, TestCXTypeSignatureMngOverflow, TestCXTypeSignatureMngRetirement
-- `t3-cx-core-ast/cxtypesignaturearray_mng_test.go`: TestCXTypeSignatureArrayMng, TestCXTypeSignatureArrayMngAssertChild, TestCXTypeSignatureArrayMngAsserts, TestCXTypeSignatureArrayMngGrowth, TestCXTypeSignatureArrayMngOverflow, TestCXTypeSignatureArrayMngRetirement
-- `t3-cx-core-ast/cxtypesignaturestruct_mng_test.go`: TestCXTypeSignatureStructMng, TestCXTypeSignatureStructMngAssertChild, TestCXTypeSignatureStructMngAsserts, TestCXTypeSignatureStructMngGrowth, TestCXTypeSignatureStructMngOverflow, TestCXTypeSignatureStructMngRetirement
+- `t3-cx-core-ast/cx-argument_mng_test.go`: TestCXArgumentMng, TestCXArgumentMngAssertChild, TestCXArgumentMngAsserts, TestCXArgumentMngGrowth, TestCXArgumentMngOverflow, TestCXArgumentMngRetirement
+- `t3-cx-core-ast/cx-argument-debug_mng_test.go`: TestCXArgumentDebugMng, TestCXArgumentDebugMngAssertChild, TestCXArgumentDebugMngAsserts, TestCXArgumentDebugMngGrowth, TestCXArgumentDebugMngOverflow, TestCXArgumentDebugMngRetirement
+- `t3-cx-core-ast/cx-atomic-operator_mng_test.go`: TestCXAtomicOperatorMng, TestCXAtomicOperatorMngAssertChild, TestCXAtomicOperatorMngAsserts, TestCXAtomicOperatorMngGrowth, TestCXAtomicOperatorMngOverflow, TestCXAtomicOperatorMngRetirement
+- `t3-cx-core-ast/cx-call_mng_test.go`: TestCXCallMng, TestCXCallMngAssertChild, TestCXCallMngAsserts, TestCXCallMngGrowth, TestCXCallMngOverflow, TestCXCallMngRetirement
+- `t3-cx-core-ast/cx-expression_mng_test.go`: TestCXExpressionMng, TestCXExpressionMngAssertChild, TestCXExpressionMngAsserts, TestCXExpressionMngGrowth, TestCXExpressionMngOverflow, TestCXExpressionMngRetirement
+- `t3-cx-core-ast/cx-function_mng_test.go`: TestCXFunctionMng, TestCXFunctionMngAssertChild, TestCXFunctionMngAsserts, TestCXFunctionMngGrowth, TestCXFunctionMngOverflow, TestCXFunctionMngRetirement
+- `t3-cx-core-ast/cx-ir-state_test.go`: TestCxIrState, TestCxIrStateAssert, TestCxIrStateAssertChild
+- `t3-cx-core-ast/cx-line_mng_test.go`: TestCXLineMng, TestCXLineMngAssertChild, TestCXLineMngAsserts, TestCXLineMngGrowth, TestCXLineMngOverflow, TestCXLineMngRetirement
+- `t3-cx-core-ast/cx-native-function_mng_test.go`: TestCXNativeFunctionMng, TestCXNativeFunctionMngAssertChild, TestCXNativeFunctionMngAsserts, TestCXNativeFunctionMngGrowth, TestCXNativeFunctionMngOverflow, TestCXNativeFunctionMngRetirement
+- `t3-cx-core-ast/cx-package_mng_test.go`: TestCXPackageMng, TestCXPackageMngAssertChild, TestCXPackageMngAsserts, TestCXPackageMngGrowth, TestCXPackageMngOverflow, TestCXPackageMngRetirement
+- `t3-cx-core-ast/cx-program_mng_test.go`: TestCXProgramMng, TestCXProgramMngAssertChild, TestCXProgramMngAsserts, TestCXProgramMngGrowth, TestCXProgramMngOverflow, TestCXProgramMngRetirement
+- `t3-cx-core-ast/cx-struct_mng_test.go`: TestCXStructMng, TestCXStructMngAssertChild, TestCXStructMngAsserts, TestCXStructMngGrowth, TestCXStructMngOverflow, TestCXStructMngRetirement
+- `t3-cx-core-ast/cx-type-signature_mng_test.go`: TestCXTypeSignatureMng, TestCXTypeSignatureMngAssertChild, TestCXTypeSignatureMngAsserts, TestCXTypeSignatureMngGrowth, TestCXTypeSignatureMngOverflow, TestCXTypeSignatureMngRetirement
+- `t3-cx-core-ast/cx-type-signature-array_mng_test.go`: TestCXTypeSignatureArrayMng, TestCXTypeSignatureArrayMngAssertChild, TestCXTypeSignatureArrayMngAsserts, TestCXTypeSignatureArrayMngGrowth, TestCXTypeSignatureArrayMngOverflow, TestCXTypeSignatureArrayMngRetirement
+- `t3-cx-core-ast/cx-type-signature-struct_mng_test.go`: TestCXTypeSignatureStructMng, TestCXTypeSignatureStructMngAssertChild, TestCXTypeSignatureStructMngAsserts, TestCXTypeSignatureStructMngGrowth, TestCXTypeSignatureStructMngOverflow, TestCXTypeSignatureStructMngRetirement
 - `t3-cx-core-ast/libraries_test.go`: TestLibraryCallSandbox
-- `t3-cx-core-ast/sourcefilemng_test.go`: TestSourceFileMng, TestSourceFileMngAssert, TestSourceFileMngAssertChild
-- `t3-cx-tools-packagecli/main_test.go`: TestMain
+- `t3-cx-core-ast/source-file-intern_test.go`: TestSourceFileMng, TestSourceFileMngAssert, TestSourceFileMngAssertChild
+- `t3-cx-tools-packagecli/package-command-run_test.go`: TestMain
 - `t4-cx-compiler-astbuild/constcodes_test.go`: TestConstantsHaveTheirOwnCodes
 - `t5-cx-tools-packagefiles/import-files-get-setup_test.go`: TestMain
 - `t6-cx-command-core/program_file_test.go`: TestCoreProgramLoadFile
@@ -243,7 +243,7 @@ Counted over the tests that stay (functional and integration). "In package main"
 
 Kept Go tests: 186. Kept tests in `package main`, which cannot move to another folder: 6 tests in 4 files. Kept tests in a normal package that call unexported functions or types of their package: 44 tests in 14 files. Others are in an external `_test` package or use only exported names and can move to a folder.
 
-package main files: `t0-cx-tools-benchmarks/compare-program_test.go` (1), `t0-cx-tools-names/main_test.go` (2), `t3-cx-tools-packagecli/main_test.go` (2), `t6-cx-command-core/core-run_test.go` (1)
+package main files: `t0-cx-tools-benchmarks/compare-program_test.go` (1), `t0-cx-tools-names/main_test.go` (2), `t3-cx-tools-packagecli/package-command-run_test.go` (2), `t6-cx-command-core/core-run_test.go` (1)
 
 unexported-code files: `t11-cx-command-cx/build-call-graph-report_test.go` (1), `t11-cx-command-cx/build-core-cache_test.go` (1), `t11-cx-command-cx/build-llvm_test.go` (7), `t11-cx-command-cx/build-llvm-tinygo-link_test.go` (1), `t11-cx-command-cx/build-output-default_test.go` (2), `t11-cx-command-cx/chain-packages_test.go` (5), `t11-cx-command-cx/chain-state-damaged_test.go` (1), `t11-cx-command-cx/chain-command_test.go` (15), `t11-cx-command-cx/root-command_test.go` (5), `t11-cx-command-cx/compile-time-if-image_test.go` (2), `t11-cx-command-cx/execution-records_test.go` (1), `t11-cx-command-cx/run-cxir_test.go` (1), `t11-cx-command-cx/runtime-fault-regexp_test.go` (1), `t11-cx-command-cx/runtime-fault_test.go` (1)
 

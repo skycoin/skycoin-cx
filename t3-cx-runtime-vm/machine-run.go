@@ -180,7 +180,7 @@ type Machine struct {
 	MachineHostProvider  hostcommand.Provider
 	machineCommand       hostcommand.Command
 	machineCommandResult hostcommand.CommandResult
-	// The heap, see vm_heap.go. Its fields are those of HeapSegmentStruct
+	// The heap, see machine-heap-allocate.go. Its fields are those of HeapSegmentStruct
 	// of the old loop. MachineHeapRequest is the size of the allocation
 	// that stopped with StopHeapExhausted.
 	MachineHeapPointer       valuetypes.Pointer

@@ -64,9 +64,9 @@ Not managed, with the reason.
   every expression in a reused scratch slice. It is not part of the IR. Its
   pointer fields `TypeSignature` and `Expr` become Gids in the Gid phase of
   the objects they point at.
-* `DereferenceStruct` (`t3-cx-core-ast/mem_offset.go`) lives on the stack of
+* `DereferenceStruct` (`t3-cx-core-ast/memory-offset-dereference.go`) lives on the stack of
   `FinalOffsetGet` only.
-* The serializer (`t3-cx-core-ast/serialize.go`) writes the managers and arenas as
+* The serializer (`t3-cx-core-ast/serialize-program.go`) writes the managers and arenas as
   bytes and reads them back slot for slot, so it holds no objects.
 * `CXArgumentSlice`, `CXArgumentStruct` and `CXArgumentPointer` were
   unused and were removed with the Def files.
@@ -74,8 +74,8 @@ Not managed, with the reason.
 ## Files
 
 Each object type `<Obj>` has up to five files in the package that defines
-it. `<obj>` is the type name in lower case with underscores removed, so
-`CXTypeSignatureArray` is `cxtypesignaturearray`.
+it. `<obj>` is the words of the type name in lower case joined by hyphens, so
+`CXTypeSignatureArray` is `cx-type-signature-array`.
 
 | File | Holds | Required |
 | --- | --- | --- |
@@ -85,12 +85,12 @@ it. `<obj>` is the type name in lower case with underscores removed, so
 | `<obj>_fon.go` | Function-on, helpers that write to one object | no, may be empty |
 | `<obj>_fof.go` | Function-of, helpers that only read one object | no, may be empty |
 
-For example `cxfunction_def.go`, `cxfunction_mng.go`, `cxfunction_gid.go`,
-`cxfunction_fon.go` and `cxfunction_fof.go`.
+For example `cx-function_def.go`, `cx-function_mng.go`, `cx-function_gid.go`,
+`cx-function_fon.go` and `cx-function_fof.go`.
 
 None of the suffixes is a `GOOS` or `GOARCH` name, so Go never treats them
 as build constraints. A file that needs a build constraint adds a
-`//go:build` line, as `arg_constants_ptr32.go` does. Code that works on
+`//go:build` line, as `cx-argument-constant-pointer_ptr32.go` does. Code that works on
 several object types, the compiler passes and the VM, stays in ordinary
 files without these suffixes.
 
@@ -203,7 +203,7 @@ Each object type's `<obj>_gid.go` defines its own named type, so the
 compiler rejects a `CXFunctionGid` where a `CXArgumentGid` is wanted.
 
 ```go
-// cxargument_gid.go
+// cx-argument_gid.go
 type CXArgumentGid int64
 
 const (
@@ -234,7 +234,7 @@ are allocated and released. A manager is a linear array of slots,
 plus overflow pages between two grow boundaries.
 
 ```go
-// cxargument_mng.go
+// cx-argument_mng.go
 type CXArgumentMng struct {
 	CXArgumentMngObjects          []CXArgument   // the slots below its len
 	CXArgumentMngOverflow         [][]CXArgument // pages Alloc adds when every slot is used
@@ -397,7 +397,7 @@ such code.
 
 ## CxIrState, the single owner
 
-`CxIrState` (`t3-cx-core-ast/cxirstate.go`) holds one manager of each type and is
+`CxIrState` (`t3-cx-core-ast/cx-ir-state.go`) holds one manager of each type and is
 the only owner of every IR object.
 
 ```go

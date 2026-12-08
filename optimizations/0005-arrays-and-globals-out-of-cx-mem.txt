@@ -1,7 +1,7 @@
 0005 Arrays as locals and one LLVM global per CX global
 Status: built in #617.
 
-Where: t3-cx-compiler-llvm/llvm.go, analyze() (line 434) and global layout.
+Where: t3-cx-compiler-llvm/llvm-module-emit.go, analyze() (line 434) and global layout.
 
 Problem: the CX LLVM compiler keeps every CX global, and every array indexed
 by a run time value, inside one memory block, cx_mem. structserialize

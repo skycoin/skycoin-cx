@@ -12,7 +12,7 @@ import (
 )
 
 // printPlan builds the print plan of one value, the nodes of
-// ir.PrintPlanKind that PrintableValueAppend in t3-cx-core-ast/print_value.go
+// ir.PrintPlanKind that PrintableValueAppend in t3-cx-core-ast/printable-value-append.go
 // would walk for its type. printPlanStructs holds the offset of the node of
 // each struct already in the plan, which a pointer back to it reuses.
 type printPlan struct {

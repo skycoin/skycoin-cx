@@ -1,14 +1,14 @@
 t0-cx-core-valuetypes/type-definition-read.go:1 runtime: panicIf of the cast helpers unwinds the old loop to its run boundary
 t10-cx-tools-programgenerator/program-random-generate.go:2 tools: developer program generator, not on a run or chain path
-t3-cx-core-ast/ast_cxargument.go:2 compiler: struct parameter of a package the compiler has just added
-t3-cx-core-ast/ast_cxexpression.go:4 unreachable: Deserialize checks the references of a state, the compiler those of source
-t3-cx-core-ast/ast_cxfunction.go:2 unreachable: Deserialize checks the references of a state, the compiler those of source
-t3-cx-core-ast/ast_cxpackage.go:1 unreachable: Deserialize checks the references of a state, the compiler those of source
-t3-cx-core-ast/ast_cxprogram.go:5 unreachable: table getters after the reference check of Deserialize (#412)
-t3-cx-core-ast/ast_cxtype_signature.go:2 unreachable: Deserialize checks the kind of every type signature, the compiler emits known kinds
-t3-cx-core-ast/ast_memory.go:1 host: a run of a program whose memory the host released, a host bug
-t3-cx-core-ast/gc_type.go:2 unreachable: Deserialize checks the references of a state, the compiler those of source
-t3-cx-core-ast/print_value.go:1 runtime: unknown type code in a printed value
+t3-cx-core-ast/cx-argument-make.go:2 compiler: struct parameter of a package the compiler has just added
+t3-cx-core-ast/cx-expression-type.go:4 unreachable: Deserialize checks the references of a state, the compiler those of source
+t3-cx-core-ast/cx-function-make.go:2 unreachable: Deserialize checks the references of a state, the compiler those of source
+t3-cx-core-ast/cx-package-make.go:1 unreachable: Deserialize checks the references of a state, the compiler those of source
+t3-cx-core-ast/cx-program-object-access.go:5 unreachable: table getters after the reference check of Deserialize (#412)
+t3-cx-core-ast/cx-type-signature-make.go:2 unreachable: Deserialize checks the kind of every type signature, the compiler emits known kinds
+t3-cx-core-ast/garbage-collector-type-cache.go:2 unreachable: Deserialize checks the references of a state, the compiler those of source
+t3-cx-core-ast/printable-value-append.go:1 runtime: unknown type code in a printed value
+t3-cx-core-ast/program-memory-allocate.go:1 host: a run of a program whose memory the host released, a host bug
 t4-cx-runtime-printer/stack-print.go:3 unreachable: Deserialize checks the references of a state, the compiler those of source
 t5-cx-compiler-partialparsing/lexer-token-value.go:1 repl: a lexer error of the REPL unwinds to its recover, the compiler records it
 t6-cx-library-graphics/cxfx-state.go:5 graphics: handle table failures of the cxfx build, never in a chain
