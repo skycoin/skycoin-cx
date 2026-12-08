@@ -7,8 +7,6 @@ import (
 	"time"
 
 	bbolt "go.etcd.io/bbolt"
-
-	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 )
 
 func TestEmptyKey(t *testing.T) {
@@ -42,14 +40,10 @@ func TestDatabaseAtGivenPathHeldOpen(t *testing.T) {
 }
 
 func TestInitNeedsPath(t *testing.T) {
-	if err := Init(hostpath.DatabaseFile{}); err == nil {
+	if err := Init(testDatabaseFile("")); err == nil {
 		t.Error("Init with an empty path: want an error, got nil")
 	}
-	databaseFile, err := hostpath.DatabaseFileNew(testDBPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := Init(databaseFile); err == nil {
+	if err := Init(testDatabaseFile(testDBPath)); err == nil {
 		t.Error("Init while open: want an error, got nil")
 	}
 }

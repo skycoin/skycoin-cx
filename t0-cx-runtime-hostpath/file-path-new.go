@@ -53,5 +53,5 @@ func (builtProgramFile BuiltProgramFile) Text() string {
 
 // Path returns the profile as a host path, for the file log.
 func (profileFile ProfileFile) Path() Path {
-	return Path{pathText: profileFile.pathText}
+	return Path(profileFile)
 }

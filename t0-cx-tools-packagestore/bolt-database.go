@@ -5,9 +5,13 @@ import (
 	"fmt"
 
 	bolt "go.etcd.io/bbolt"
-
-	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 )
+
+// validatedDatabaseFile is hostpath.DatabaseFile of t0-cx-runtime-hostpath.
+// Both packages are tier 0, so this one cannot import it.
+type validatedDatabaseFile interface {
+	Text() string
+}
 
 // VIOLATION: state outside State. Owner: t0-cx-tools-packagestore; moves to PackageDBMng in phase 2.
 var db *bolt.DB
@@ -15,8 +19,8 @@ var db *bolt.DB
 // Init is init 1 of the package loader tools. It opens databaseFile,
 // creating it and the program bucket if needed, and keeps it open until
 // Close. There is no default path, the caller chooses where the file lives.
-func Init(databaseFile hostpath.DatabaseFile) error {
-	if databaseFile == (hostpath.DatabaseFile{}) {
+func Init[DatabaseFile validatedDatabaseFile](databaseFile DatabaseFile) error {
+	if databaseFile.Text() == "" {
 		return errors.New("bolt: empty database path")
 	}
 	if db != nil {
