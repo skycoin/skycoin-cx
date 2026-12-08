@@ -112,14 +112,6 @@ func (arg CXArgument) SliceTyped() bool {
 }
 
 /*
-	FileName              string
-- filename and line number
-- can be moved to CX AST annotations (comments to be skipped or map)
-
-	FileLine
-*/
-
-/*
 
 Note: PAssBy is not used too many place
 Note: Low priority for deprecation
