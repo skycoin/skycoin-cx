@@ -711,10 +711,10 @@ func compileTimeIfBinary(operator string, left compileTimeIfValue, right compile
 				return left, "a negative shift count"
 			}
 			if b > 63 {
-				b = 63
 				if operator == "<<" {
 					return integer(0)
 				}
+				return integer(a >> 63)
 			}
 			if operator == "<<" {
 				return integer(a << uint(b))
