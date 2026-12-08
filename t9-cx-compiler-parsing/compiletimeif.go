@@ -27,10 +27,10 @@ var compileTimeIfKindNames = [...]string{"bool", "integer", "str"}
 // compileTimeIfValue is a value of a compile-time condition. Integers of
 // every type are compared by value, as untyped constants of Go are.
 type compileTimeIfValue struct {
-	valueKind    compileTimeIfKind
-	valueTruth   bool
-	valueInteger int64
-	valueText    string
+	valueKind         compileTimeIfKind
+	valueTruth        bool
+	valueInteger      int64
+	valueUnquotedText string
 }
 
 // compileTimeIfConst is a package-level const a condition may read, with the
@@ -171,19 +171,19 @@ func compileTimeIfConstSpecRead(constants map[string]*compileTimeIfConst, packag
 		values = append(values, spec[start:j])
 		start = j + 1
 	}
-	for index, name := range names {
+	for index, constName := range names {
 		if index < len(values) {
-			constants[packageName+"."+name] = &compileTimeIfConst{constPackage: packageName, constType: typeName, constTokens: values[index]}
+			constants[packageName+"."+constName] = &compileTimeIfConst{constPackage: packageName, constType: typeName, constTokens: values[index]}
 		}
 	}
 }
 
-// errorAt records message at the position of byte offset of the source.
-func (pass *compileTimeIfPass) errorAt(offset int, message string) {
+// errorAt records errorText at the position of byte offset of the source.
+func (pass *compileTimeIfPass) errorAt(offset int, errorText string) {
 	pass.failed = true
 	line := 1 + strings.Count(pass.source[:offset], "\n")
 	column := offset - strings.LastIndexByte(pass.source[:offset], '\n')
-	pass.program.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, pass.file, line, column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(pass.program, message)})
+	pass.program.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, pass.file, line, column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(pass.program, errorText)})
 }
 
 // blank turns the source from byte start to end into spaces, keeping newlines.
@@ -376,8 +376,8 @@ func (pass *compileTimeIfPass) conditionCheckUntaken(condition [2]int) {
 }
 
 // compileTimeIfChainRefusal is the error of a host fact in a chain program.
-func compileTimeIfChainRefusal(name string) string {
-	return "a chain program cannot read cx." + name + " in #if, which depends on the host, as every node must compile the same program"
+func compileTimeIfChainRefusal(builtinName string) string {
+	return "a chain program cannot read cx." + builtinName + " in #if, which depends on the host, as every node must compile the same program"
 }
 
 // conditionEvaluate returns the value of the condition of tokens, which
@@ -389,18 +389,18 @@ func (pass *compileTimeIfPass) conditionEvaluate(condition [2]int) bool {
 			reader.tokens = append(reader.tokens, token)
 		}
 	}
-	value, problem := reader.expressionRead(0)
+	conditionValue, problem := reader.expressionRead(0)
 	if problem == "" && reader.position < len(reader.tokens) {
 		problem = "unexpected " + reader.tokens[reader.position].constTokenText
 	}
-	if problem == "" && value.valueKind != compileTimeIfKindBool {
-		problem = "it is " + compileTimeIfKindNames[value.valueKind] + ", not bool"
+	if problem == "" && conditionValue.valueKind != compileTimeIfKindBool {
+		problem = "it is " + compileTimeIfKindNames[conditionValue.valueKind] + ", not bool"
 	}
 	if problem != "" {
 		pass.errorAt(pass.tokens[condition[0]].constTokenStart, "the condition of #if is not constant: "+problem)
 		return false
 	}
-	return value.valueTruth
+	return conditionValue.valueTruth
 }
 
 // compileTimeIfReader reads a constant expression from tokens. Bare names
@@ -454,27 +454,27 @@ func (reader *compileTimeIfReader) unaryRead() (compileTimeIfValue, string) {
 	switch operator {
 	case "!", "-", "+", "^":
 		reader.position++
-		value, problem := reader.unaryRead()
+		operandValue, problem := reader.unaryRead()
 		if problem != "" {
-			return value, problem
+			return operandValue, problem
 		}
 		if operator == "!" {
-			if value.valueKind != compileTimeIfKindBool {
-				return value, "! of " + compileTimeIfKindNames[value.valueKind]
+			if operandValue.valueKind != compileTimeIfKindBool {
+				return operandValue, "! of " + compileTimeIfKindNames[operandValue.valueKind]
 			}
-			value.valueTruth = !value.valueTruth
-			return value, ""
+			operandValue.valueTruth = !operandValue.valueTruth
+			return operandValue, ""
 		}
-		if value.valueKind != compileTimeIfKindInteger {
-			return value, operator + " of " + compileTimeIfKindNames[value.valueKind]
+		if operandValue.valueKind != compileTimeIfKindInteger {
+			return operandValue, operator + " of " + compileTimeIfKindNames[operandValue.valueKind]
 		}
 		switch operator {
 		case "-":
-			value.valueInteger = -value.valueInteger
+			operandValue.valueInteger = -operandValue.valueInteger
 		case "^":
-			value.valueInteger = ^value.valueInteger
+			operandValue.valueInteger = ^operandValue.valueInteger
 		}
-		return value, ""
+		return operandValue, ""
 	}
 	return reader.operandRead()
 }
@@ -489,12 +489,12 @@ func (reader *compileTimeIfReader) operandRead() (compileTimeIfValue, string) {
 	reader.position++
 	switch {
 	case text == "(":
-		value, problem := reader.expressionRead(0)
+		parenthesizedValue, problem := reader.expressionRead(0)
 		if problem == "" && reader.peek() != ")" {
 			problem = "missing )"
 		}
 		reader.position++
-		return value, problem
+		return parenthesizedValue, problem
 	case text == "true" || text == "false":
 		return compileTimeIfValue{valueKind: compileTimeIfKindBool, valueTruth: text == "true"}, ""
 	case text[0] == '"' || text[0] == '`':
@@ -502,7 +502,7 @@ func (reader *compileTimeIfReader) operandRead() (compileTimeIfValue, string) {
 		if err != nil {
 			return compileTimeIfValue{}, "bad string " + text
 		}
-		return compileTimeIfValue{valueKind: compileTimeIfKindStr, valueText: unquoted}, ""
+		return compileTimeIfValue{valueKind: compileTimeIfKindStr, valueUnquotedText: unquoted}, ""
 	case text[0] >= '0' && text[0] <= '9' || text[0] == '.':
 		return compileTimeIfLiteralInteger(text)
 	case !constIdentifier(text):
@@ -519,20 +519,20 @@ func (reader *compileTimeIfReader) operandRead() (compileTimeIfValue, string) {
 	return reader.constRead(reader.packageName, text)
 }
 
-// builtinRead reads the built-in cx.name, see the Compile-time if section
+// builtinRead reads the built-in cx.builtinName, see the Compile-time if section
 // of LanguageGuide.md.
-func (reader *compileTimeIfReader) builtinRead(name string) (compileTimeIfValue, string) {
+func (reader *compileTimeIfReader) builtinRead(builtinName string) (compileTimeIfValue, string) {
 	target := reader.pass.program.CxIrState.CxIrStateCompileTarget
-	if compileTimeIfHostFacts[name] && target.CompileTargetChain {
-		return compileTimeIfValue{}, compileTimeIfChainRefusal(name)
+	if compileTimeIfHostFacts[builtinName] && target.CompileTargetChain {
+		return compileTimeIfValue{}, compileTimeIfChainRefusal(builtinName)
 	}
-	text := func(value string, fallback string) (compileTimeIfValue, string) {
-		if value == "" {
-			value = fallback
+	text := func(targetText string, fallback string) (compileTimeIfValue, string) {
+		if targetText == "" {
+			targetText = fallback
 		}
-		return compileTimeIfValue{valueKind: compileTimeIfKindStr, valueText: value}, ""
+		return compileTimeIfValue{valueKind: compileTimeIfKindStr, valueUnquotedText: targetText}, ""
 	}
-	switch name {
+	switch builtinName {
 	case "OS":
 		return text(string(target.CompileTargetOS), runtime.GOOS)
 	case "ARCH":
@@ -556,40 +556,40 @@ func (reader *compileTimeIfReader) builtinRead(name string) (compileTimeIfValue,
 		if problem != "" {
 			return argument, problem
 		}
-		library, found := opcodetable.LibraryByName(syspackages.PackageLibraryName(argument.valueText))
+		library, found := opcodetable.LibraryByName(syspackages.PackageLibraryName(argument.valueUnquotedText))
 		if !found {
-			return argument, fmt.Sprintf("cx.LibraryEnabled(%q) names no library", argument.valueText)
+			return argument, fmt.Sprintf("cx.LibraryEnabled(%q) names no library", argument.valueUnquotedText)
 		}
 		prgrm := reader.pass.program
 		enabled := !target.CompileTargetChain && (prgrm.ProgramLibrariesEnabled[library.LibraryCode] || prgrm.ProgramOperationsEnabled.OpcodeSetLibraryAny(library.LibraryCode))
 		return compileTimeIfValue{valueKind: compileTimeIfKindBool, valueTruth: enabled}, ""
 	}
-	return compileTimeIfValue{}, "cx." + name + " is not a built-in constant"
+	return compileTimeIfValue{}, "cx." + builtinName + " is not a built-in constant"
 }
 
-// constRead returns the value of the const name of packageName.
-func (reader *compileTimeIfReader) constRead(packageName string, name string) (compileTimeIfValue, string) {
+// constRead returns the value of the const constName of packageName.
+func (reader *compileTimeIfReader) constRead(packageName string, constName string) (compileTimeIfValue, string) {
 	if reader.peek() == "(" {
-		return compileTimeIfValue{}, "it calls " + name
+		return compileTimeIfValue{}, "it calls " + constName
 	}
-	constant, found := reader.pass.constants[packageName+"."+name]
+	constant, found := reader.pass.constants[packageName+"."+constName]
 	if !found {
-		return compileTimeIfValue{}, name + " is not a const declared outside #if"
+		return compileTimeIfValue{}, constName + " is not a const declared outside #if"
 	}
 	if constant.constDone {
 		return constant.constValue, constant.constProblem
 	}
 	if constant.constVisited {
-		return compileTimeIfValue{}, "the const " + name + " refers to itself"
+		return compileTimeIfValue{}, "the const " + constName + " refers to itself"
 	}
 	constant.constVisited = true
 	if constant.constType == "f32" || constant.constType == "f64" {
-		constant.constProblem = "the const " + name + " is a float"
+		constant.constProblem = "the const " + constName + " is a float"
 	} else {
 		inner := compileTimeIfReader{pass: reader.pass, tokens: constant.constTokens, packageName: constant.constPackage}
 		constant.constValue, constant.constProblem = inner.expressionRead(0)
 		if constant.constProblem == "" && inner.position < len(inner.tokens) {
-			constant.constProblem = "the const " + name + " is not constant"
+			constant.constProblem = "the const " + constName + " is not constant"
 		}
 	}
 	constant.constDone = true
@@ -599,11 +599,11 @@ func (reader *compileTimeIfReader) constRead(packageName string, name string) (c
 // compileTimeIfLiteralInteger reads an integer literal with or without a
 // type suffix. A float literal is refused.
 func compileTimeIfLiteralInteger(text string) (compileTimeIfValue, string) {
-	value := compileTimeIfValue{valueKind: compileTimeIfKindInteger}
+	literalValue := compileTimeIfValue{valueKind: compileTimeIfKindInteger}
 	digits := text
 	hex := strings.HasPrefix(text, "0x") || strings.HasPrefix(text, "0X")
 	if !hex && (strings.ContainsAny(text, ".eE") || strings.HasSuffix(text, "D")) {
-		return value, "a float " + text + " in #if, which takes integers, bools and strs"
+		return literalValue, "a float " + text + " in #if, which takes integers, bools and strs"
 	}
 	for _, suffix := range []string{"UL", "UB", "UH", "U", "L", "B", "H"} {
 		if !strings.HasSuffix(digits, suffix) {
@@ -617,16 +617,16 @@ func compileTimeIfLiteralInteger(text string) (compileTimeIfValue, string) {
 	}
 	parsedUint, err := strconv.ParseUint(digits, 0, 64)
 	if err != nil {
-		return value, "bad integer " + text
+		return literalValue, "bad integer " + text
 	}
 	// A literal above the int64 range wraps to a negative value, as int64 of
 	// it did. The second bound always holds and keeps each conversion checked.
 	if parsedUint <= math.MaxInt64 {
-		value.valueInteger = int64(parsedUint)
+		literalValue.valueInteger = int64(parsedUint)
 	} else if wrapped := parsedUint - 1<<63; wrapped <= math.MaxInt64 {
-		value.valueInteger = math.MinInt64 + int64(wrapped)
+		literalValue.valueInteger = math.MinInt64 + int64(wrapped)
 	}
-	return value, ""
+	return literalValue, ""
 }
 
 // compileTimeIfBinary applies the binary operator to left and right.
@@ -634,11 +634,11 @@ func compileTimeIfBinary(operator string, left compileTimeIfValue, right compile
 	if left.valueKind != right.valueKind {
 		return left, fmt.Sprintf("%s %s %s", compileTimeIfKindNames[left.valueKind], operator, compileTimeIfKindNames[right.valueKind])
 	}
-	truth := func(value bool) (compileTimeIfValue, string) {
-		return compileTimeIfValue{valueKind: compileTimeIfKindBool, valueTruth: value}, ""
+	truth := func(operationTruth bool) (compileTimeIfValue, string) {
+		return compileTimeIfValue{valueKind: compileTimeIfKindBool, valueTruth: operationTruth}, ""
 	}
-	integer := func(value int64) (compileTimeIfValue, string) {
-		return compileTimeIfValue{valueKind: compileTimeIfKindInteger, valueInteger: value}, ""
+	integer := func(operationInteger int64) (compileTimeIfValue, string) {
+		return compileTimeIfValue{valueKind: compileTimeIfKindInteger, valueInteger: operationInteger}, ""
 	}
 	switch left.valueKind {
 	case compileTimeIfKindBool:
@@ -655,19 +655,19 @@ func compileTimeIfBinary(operator string, left compileTimeIfValue, right compile
 	case compileTimeIfKindStr:
 		switch operator {
 		case "==":
-			return truth(left.valueText == right.valueText)
+			return truth(left.valueUnquotedText == right.valueUnquotedText)
 		case "!=":
-			return truth(left.valueText != right.valueText)
+			return truth(left.valueUnquotedText != right.valueUnquotedText)
 		case "<":
-			return truth(left.valueText < right.valueText)
+			return truth(left.valueUnquotedText < right.valueUnquotedText)
 		case "<=":
-			return truth(left.valueText <= right.valueText)
+			return truth(left.valueUnquotedText <= right.valueUnquotedText)
 		case ">":
-			return truth(left.valueText > right.valueText)
+			return truth(left.valueUnquotedText > right.valueUnquotedText)
 		case ">=":
-			return truth(left.valueText >= right.valueText)
+			return truth(left.valueUnquotedText >= right.valueUnquotedText)
 		case "+":
-			return compileTimeIfValue{valueKind: compileTimeIfKindStr, valueText: left.valueText + right.valueText}, ""
+			return compileTimeIfValue{valueKind: compileTimeIfKindStr, valueUnquotedText: left.valueUnquotedText + right.valueUnquotedText}, ""
 		}
 	case compileTimeIfKindInteger:
 		a, b := left.valueInteger, right.valueInteger

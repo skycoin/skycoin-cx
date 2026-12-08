@@ -24,31 +24,6 @@
 # Root under TinyGo keeps the method set of os.Root, whose Name the OS
 # backing calls.
 
-t10-cx-compiler-embedding/compiler.go|loop_variable|compilerPackagesRead|name
-t10-cx-tools-programgenerator/program_generator.go|parameter|nativeCode|name
-t10-cx-tools-repl/repl.go|local_variable|Eval|result
-t11-cx-command-cx/build_callgraph.go|local_variable|buildCallGraphReport|message
-t11-cx-command-cx/build_cores.go|local_variable|buildCoreFind|name
-t11-cx-command-cx/build_cores.go|local_variable|coresBuild|name
-t11-cx-command-cx/build_cores.go|parameter|coresArchiveExtract|name
-t11-cx-command-cx/build_cores.go|parameter|coresCachedVerified|name
-t11-cx-command-cx/build_cores.go|parameter|coresFail|message
-t11-cx-command-cx/build.go|local_variable|buildOptionsParse|name
-t11-cx-command-cx/build.go|local_variable|buildOptionsParse|value
-t11-cx-command-cx/build.go|local_variable|buildOutputDefault|name
-t11-cx-command-cx/build.go|parameter|buildFail|message
-t11-cx-command-cx/build_llvm.go|local_variable|buildLlvmRuntime|object
-t11-cx-command-cx/build_llvm_tinygo.go|local_variable|buildLlvmTinygoNative|object
-t11-cx-command-cx/build_llvm_tinygo.go|local_variable|buildLlvmTinygoTargetRead|value
-t11-cx-command-cx/build_llvm_tinygo.go|loop_variable|buildLlvmTinygoNative|name
-t11-cx-command-cx/chain.go|local_variable|chainOptionsParse|name
-t11-cx-command-cx/chain.go|local_variable|chainOptionsParse|value
-t11-cx-command-cx/chain.go|parameter|chainFail|message
-t11-cx-command-cx/command.go|local_variable|commandFlagsFromGo|name
-t11-cx-command-cx/command.go|parameter|commandRootAlias|name
-t11-cx-command-cx/flags.go|loop_variable|librariesDisabledApply|name
-t11-cx-command-cx/flags.go|loop_variable|librariesEnabledParse|name
-t11-cx-command-cx/flags.go|parameter|command|name
 t1-cx-core-opcodetable/opcodes.go|constant||OpcodeCompilerCxCompilerErrorMessageRead
 t1-cx-core-opcodetable/opcodes.go|constant||OpcodeCxirCxProgramImageDataRead
 t1-cx-core-opcodetable/opcodes.go|constant||OpcodeCxirCxProgramImageDataStartGet
@@ -380,42 +355,6 @@ t6-cx-library-graphics/state.go|parameter|cxfxGifGet|handle
 t6-cx-library-graphics/state.go|parameter|cxfxHandleAssertFailure|handle
 t6-cx-library-graphics/state.go|parameter|cxfxTexturePixelsGet|handle
 t6-cx-library-graphics/state.go|parameter|cxfxWindowGet|handle
-t8-cx-compiler-fullparsing/helpers.go|local_variable|Identifiers|result
-t8-cx-compiler-fullparsing/helpers.go|local_variable|Lexer.Error|name
-t8-cx-compiler-fullparsing/lex.go|local_variable|Lexer.number|result
-t8-cx-compiler-fullparsing/lex.go|local_variable|Lexer.numberSignedParse|result
-t8-cx-compiler-fullparsing/parseraction.go|local_variable|ParserActionAssignmentExpression|result
-t8-cx-compiler-fullparsing/parseraction.go|local_variable|ParserActionDeclareLocals|result
-t8-cx-compiler-fullparsing/parseraction.go|local_variable|ParserActionExpressionStatement|result
-t8-cx-compiler-fullparsing/parseraction.go|local_variable|ParserActionMultipleAssignment|result
-t8-cx-compiler-fullparsing/parseraction.go|loop_variable|ParserActionDeclareLocals|name
-t8-cx-compiler-fullparsing/parseraction.go|loop_variable|ParserActionMultipleAssignment|value
-t9-cx-compiler-parsing/compiletimeif.go|field|compileTimeIfValue|valueText
-t9-cx-compiler-parsing/compiletimeif.go|local_variable|compileTimeIfLiteralInteger|value
-t9-cx-compiler-parsing/compiletimeif.go|local_variable|compileTimeIfPass.conditionEvaluate|value
-t9-cx-compiler-parsing/compiletimeif.go|local_variable|compileTimeIfReader.operandRead|value
-t9-cx-compiler-parsing/compiletimeif.go|local_variable|compileTimeIfReader.unaryRead|value
-t9-cx-compiler-parsing/compiletimeif.go|loop_variable|compileTimeIfConstSpecRead|name
-t9-cx-compiler-parsing/compiletimeif.go|parameter|compileTimeIfBinary|value
-t9-cx-compiler-parsing/compiletimeif.go|parameter|compileTimeIfChainRefusal|name
-t9-cx-compiler-parsing/compiletimeif.go|parameter|compileTimeIfPass.errorAt|message
-t9-cx-compiler-parsing/compiletimeif.go|parameter|compileTimeIfReader.builtinRead|name
-t9-cx-compiler-parsing/compiletimeif.go|parameter|compileTimeIfReader.builtinRead|value
-t9-cx-compiler-parsing/compiletimeif.go|parameter|compileTimeIfReader.constRead|name
-t9-cx-compiler-parsing/constants.go|local_variable|constLiteralTyped|value
-t9-cx-compiler-parsing/globals.go|local_variable|globalsInitializersCycleReport|name
-t9-cx-compiler-parsing/globals.go|local_variable|globalsMethodResultsDeclare|name
-t9-cx-compiler-parsing/globals.go|local_variable|globalsUnusedName|name
-t9-cx-compiler-parsing/globals.go|local_variable|globalValueSpec|name
-t9-cx-compiler-parsing/globals.go|loop_variable|globalsCycleText|name
-t9-cx-compiler-parsing/globals.go|loop_variable|globalsDeferredInfer|name
-t9-cx-compiler-parsing/globals.go|loop_variable|globalsInvalidNamed|name
-t9-cx-compiler-parsing/globals.go|loop_variable|globalsRecordNames|name
-t9-cx-compiler-parsing/globals.go|parameter|globalDeferredType|name
-t9-cx-compiler-parsing/globals.go|parameter|globalsFunctionReferences|name
-t9-cx-compiler-parsing/globals.go|parameter|globalsInitializerReferences|name
-t9-cx-compiler-parsing/utils.go|parameter|preliminaryImportFailed|name
-t9-cx-tools-tokenfuzzer/main.go|local_variable|randomString|result
 
 # Added with the R6 check. The last word of a value name is a
 # representation outside the closed list of rule R6 in

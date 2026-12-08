@@ -24,11 +24,11 @@ func buildCallGraphReport(image *ir.Image, quiet bool, refuse bool) (string, boo
 		if line, found := ir.LineAt(image, site.CallSiteCaller, site.CallSitePc); found {
 			where = fmt.Sprintf("%s:%d", image.ImageFileNames[line.LineFile], line.LineSourceIndex)
 		}
-		message := fmt.Sprintf("cx build: %s: %s: recursive call of %s from %s, the call depth of this program is not known at build time\n",
+		recursionReportText := fmt.Sprintf("cx build: %s: %s: recursive call of %s from %s, the call depth of this program is not known at build time\n",
 			severity, where, image.ImageFuncNames[site.CallSiteCallee], image.ImageFuncNames[site.CallSiteCaller])
-		if !seen[message] {
-			seen[message] = true
-			report.WriteString(message)
+		if !seen[recursionReportText] {
+			seen[recursionReportText] = true
+			report.WriteString(recursionReportText)
 		}
 	}
 	recursive := len(graph.CallGraphCycleCalls) > 0

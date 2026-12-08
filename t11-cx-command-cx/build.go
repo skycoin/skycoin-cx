@@ -157,7 +157,7 @@ func buildProgramImage() ([]byte, error) {
 func buildOptionsParse(args []string) (options buildOptions, problem string) {
 	for index := 0; index < len(args); index++ {
 		arg := args[index]
-		name, value, valueGiven := strings.Cut(strings.TrimLeft(arg, "-"), "=")
+		flagName, flagValueText, valueGiven := strings.Cut(strings.TrimLeft(arg, "-"), "=")
 		if !strings.HasPrefix(arg, "-") {
 			if arg == "help" {
 				options.buildOptionsHelp = true
@@ -167,7 +167,7 @@ func buildOptionsParse(args []string) (options buildOptions, problem string) {
 			continue
 		}
 		var target *string
-		switch name {
+		switch flagName {
 		case "h", "help":
 			options.buildOptionsHelp = true
 			continue
@@ -207,9 +207,9 @@ func buildOptionsParse(args []string) (options buildOptions, problem string) {
 				return options, fmt.Sprintf("flag %s needs a value", arg)
 			}
 			index++
-			value = args[index]
+			flagValueText = args[index]
 		}
-		*target = value
+		*target = flagValueText
 	}
 	switch options.buildOptionsTarget {
 	case "":
@@ -254,33 +254,33 @@ func buildOutputDefault(sources []string) (string, string) {
 			files = append(files, arg)
 		}
 	}
-	var name string
+	var outputFileName string
 	switch {
 	case len(directories) == 0 && len(files) > 0:
-		name = filepath.Base(files[0])
-		if filepath.Ext(name) != ".cx" {
+		outputFileName = filepath.Base(files[0])
+		if filepath.Ext(outputFileName) != ".cx" {
 			return "", fmt.Sprintf("the source %s does not end in .cx", files[0])
 		}
-		name = strings.TrimSuffix(name, ".cx")
+		outputFileName = strings.TrimSuffix(outputFileName, ".cx")
 	case len(directories) == 1 && len(files) == 0:
 		directory, err := filepath.Abs(directories[0])
 		if err != nil {
 			return "", err.Error()
 		}
-		name = filepath.Base(directory)
+		outputFileName = filepath.Base(directory)
 	default:
 		return "", "the sources are several directories or directories and files"
 	}
-	if name == "" || name == "." || name == string(filepath.Separator) {
+	if outputFileName == "" || outputFileName == "." || outputFileName == string(filepath.Separator) {
 		return "", "the sources give no name"
 	}
 	if runtime.GOOS == "windows" {
-		name += ".exe"
+		outputFileName += ".exe"
 	}
-	if sourceStat, err := os.Stat(name); err == nil && sourceStat.IsDir() {
-		return "", fmt.Sprintf("%s is a directory", name)
+	if sourceStat, err := os.Stat(outputFileName); err == nil && sourceStat.IsDir() {
+		return "", fmt.Sprintf("%s is a directory", outputFileName)
 	}
-	return name, ""
+	return outputFileName, ""
 }
 
 // buildCoreFileName returns the file name of the core that links exactly
@@ -290,8 +290,8 @@ func buildCoreFileName(libraries []syspackages.PackageLibraryName) corearchive.E
 	return corearchive.FileName(libraries, corearchive.PlatformOperatingSystemName(runtime.GOOS))
 }
 
-func buildFail(message string) int {
-	fmt.Fprintf(os.Stderr, "cx build: %s\n", message)
+func buildFail(failureText string) int {
+	fmt.Fprintf(os.Stderr, "cx build: %s\n", failureText)
 	return valuetypes.CXCompilationError
 }
 

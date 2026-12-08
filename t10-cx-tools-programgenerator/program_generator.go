@@ -349,9 +349,9 @@ func SampleProgramGenerate(t *testing.T, withLiteral bool) *ast.CXProgram {
 	return cxProgram
 }
 
-// nativeCode returns the code of the built-in name, or 0 when none is
+// nativeCode returns the code of the built-in builtinName, or 0 when none is
 // linked.
-func nativeCode(name string) int {
-	entry, _ := ast.NativeNames.NativeNameIndexText(opcodetable.CXBuiltinName(name))
+func nativeCode(builtinName string) int {
+	entry, _ := ast.NativeNames.NativeNameIndexText(opcodetable.CXBuiltinName(builtinName))
 	return entry.NativeNameEntryCode
 }

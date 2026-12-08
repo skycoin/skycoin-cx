@@ -246,16 +246,16 @@ func buildLlvmRuntime(clang string, directory string, defines []string) (string,
 		key = append(append(key, define...), 0)
 	}
 	hash := digest.CxHashOfBytes(append(key, llvm.RuntimeC...))
-	object := filepath.Join(cache, "cx", "llvm-runtime-"+hex.EncodeToString(hash[:8])+".o")
-	if _, err := os.Stat(object); err == nil {
-		return object, nil
+	runtimeObjectPath := filepath.Join(cache, "cx", "llvm-runtime-"+hex.EncodeToString(hash[:8])+".o")
+	if _, err := os.Stat(runtimeObjectPath); err == nil {
+		return runtimeObjectPath, nil
 	}
-	if err := os.MkdirAll(filepath.Dir(object), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(runtimeObjectPath), 0o755); err != nil {
 		return source, nil
 	}
 	// Each build compiles to its own file and renames it into place, so
 	// parallel builds never read a half written object.
-	partialFile, err := os.CreateTemp(filepath.Dir(object), "llvm-runtime-*.o")
+	partialFile, err := os.CreateTemp(filepath.Dir(runtimeObjectPath), "llvm-runtime-*.o")
 	if err != nil {
 		return source, nil
 	}
@@ -267,11 +267,11 @@ func buildLlvmRuntime(clang string, directory string, defines []string) (string,
 		os.Remove(partial)
 		return "", fmt.Errorf("%s: compiling the runtime: %v", clang, err)
 	}
-	if err := os.Rename(partial, object); err != nil {
+	if err := os.Rename(partial, runtimeObjectPath); err != nil {
 		os.Remove(partial)
 		return source, nil
 	}
-	return object, nil
+	return runtimeObjectPath, nil
 }
 
 // buildLlvmOutputThread reports whether mode writes the output from a

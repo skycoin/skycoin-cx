@@ -3,6 +3,7 @@ package fullparsing
 import (
 	"fmt"
 	"io"
+	"math"
 	"strconv"
 	"strings"
 	"unicode"
@@ -701,65 +702,70 @@ func (s *Lexer) number(seenPoint bool) {
 	s.tok = &yySymType{line: s.tok.line, column: s.tok.column, lineText: s.tok.lineText}
 	switch kind {
 	case INT_LITERAL:
-		result, err := s.numberSignedParse(yylex, base, 32)
+		parsedInt, err := s.numberSignedParse(yylex, base, 32)
 		if err != nil {
 			s.errorf("invalid int literal: " + yylex)
 		}
-		s.tok.i32 = int32(result)
+		s.tok.i32 = int32(parsedInt)
 	case FLOAT_LITERAL:
-		result, err := strconv.ParseFloat(yylex, 32)
+		parsedFloat, err := strconv.ParseFloat(yylex, 32)
 		if err != nil {
 			s.errorf("invalid float literal: " + yylex)
 		}
-		s.tok.f32 = float32(result)
+		s.tok.f32 = float32(parsedFloat)
 	case DOUBLE_LITERAL:
-		result, err := strconv.ParseFloat(yylex, 64)
+		parsedFloat, err := strconv.ParseFloat(yylex, 64)
 		if err != nil {
 			s.errorf("invalid double literal: " + yylex)
 		}
-		s.tok.f64 = result
+		s.tok.f64 = parsedFloat
 	case SHORT_LITERAL:
-		result, err := s.numberSignedParse(yylex, base, 16)
+		parsedInt, err := s.numberSignedParse(yylex, base, 16)
 		if err != nil {
 			s.errorf("invalid short literal: " + yylex)
 		}
-		s.tok.i16 = int16(result)
+		s.tok.i16 = int16(parsedInt)
 	case LONG_LITERAL:
-		result, err := s.numberSignedParse(yylex, base, 64)
+		parsedInt, err := s.numberSignedParse(yylex, base, 64)
 		if err != nil {
 			s.errorf("invalid long literal: " + yylex)
 		}
-		s.tok.i64 = result
+		s.tok.i64 = parsedInt
 	case BYTE_LITERAL:
-		result, err := strconv.ParseUint(yylex, base, 8)
+		parsedUint, err := strconv.ParseUint(yylex, base, 8)
 		if err != nil {
 			s.errorf("invalid byte literal: " + yylex)
 		}
-		s.tok.i8 = int8(result)
+		// A byte literal above 127 wraps to a negative i8, as int8 of it did.
+		if parsedUint <= math.MaxInt8 {
+			s.tok.i8 = int8(parsedUint)
+		} else {
+			s.tok.i8 = int8(int(parsedUint) - 1<<8)
+		}
 	case UNSIGNED_INT_LITERAL:
-		result, err := strconv.ParseUint(yylex, base, 32)
+		parsedUint, err := strconv.ParseUint(yylex, base, 32)
 		if err != nil {
 			s.errorf("invalid unsigned int literal: " + yylex)
 		}
-		s.tok.ui32 = uint32(result)
+		s.tok.ui32 = uint32(parsedUint)
 	case UNSIGNED_BYTE_LITERAL:
-		result, err := strconv.ParseUint(yylex, base, 8)
+		parsedUint, err := strconv.ParseUint(yylex, base, 8)
 		if err != nil {
 			s.errorf("invalid unsigned byte literal: " + yylex)
 		}
-		s.tok.ui8 = uint8(result)
+		s.tok.ui8 = uint8(parsedUint)
 	case UNSIGNED_LONG_LITERAL:
-		result, err := strconv.ParseUint(yylex, base, 64)
+		parsedUint, err := strconv.ParseUint(yylex, base, 64)
 		if err != nil {
 			s.errorf("invalid unsigned long literal: " + yylex)
 		}
-		s.tok.ui64 = result
+		s.tok.ui64 = parsedUint
 	case UNSIGNED_SHORT_LITERAL:
-		result, err := strconv.ParseUint(yylex, base, 16)
+		parsedUint, err := strconv.ParseUint(yylex, base, 16)
 		if err != nil {
 			s.errorf("invalid unsigned short literal: " + yylex)
 		}
-		s.tok.ui16 = uint16(result)
+		s.tok.ui16 = uint16(parsedUint)
 	}
 	s.tok.yys = kind
 	s.nlsemi = true
@@ -946,13 +952,13 @@ func (s *Lexer) escape(quote rune) bool {
 // 2147483648 for i32, is accepted only after a unary minus, where it becomes
 // that lowest value and the negation keeps it.
 func (s *Lexer) numberSignedParse(text string, base int, bitCount int) (int64, error) {
-	result, err := strconv.ParseInt(text, base, bitCount)
+	parsedInt, err := strconv.ParseInt(text, base, bitCount)
 	if err == nil || !s.numberNegated() {
-		return result, err
+		return parsedInt, err
 	}
 	magnitude, magnitudeErr := strconv.ParseUint(text, base, 64)
 	if magnitudeErr != nil || magnitude != uint64(1)<<(bitCount-1) {
-		return result, err
+		return parsedInt, err
 	}
 	return -int64(magnitude-1) - 1, nil
 }

@@ -16,11 +16,11 @@ func (yylex Lexer) Error(msg string) {
 		yylex.errorf(msg)
 		return
 	}
-	name := ""
+	tokenText := ""
 	if yylex.tok.yys == IDENTIFIER || yylex.tok.yys == SEMICOLON {
-		name = yylex.tok.tok
+		tokenText = yylex.tok.tok
 	}
-	astbuild.AST.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeSyntax, astbuild.CurrentFile, yylex.tok.line, yylex.tok.column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(astbuild.AST, ast.CompileErrorSyntaxText(msg, name))})
+	astbuild.AST.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeSyntax, astbuild.CurrentFile, yylex.tok.line, yylex.tok.column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(astbuild.AST, ast.CompileErrorSyntaxText(msg, tokenText))})
 }
 
 func (yylex *Lexer) Lex(lval *yySymType) int {
@@ -102,17 +102,17 @@ func (lval *yySymType) scancopy(tok *yySymType) {
 // package, and a name before a colon is a key of a struct literal.
 func Identifiers(text string) []string {
 	lexer := LexerNew(bytes.NewBufferString(text))
-	var result []string
+	var identifierNames []string
 	previous := 0
 	pending := ""
 	for {
 		kind := lexer.Next()
 		if pending != "" && kind != COLON {
-			result = append(result, pending)
+			identifierNames = append(identifierNames, pending)
 		}
 		pending = ""
 		if kind <= 0 {
-			return result
+			return identifierNames
 		}
 		if kind == IDENTIFIER && previous != PERIOD {
 			pending = lexer.tok.tok

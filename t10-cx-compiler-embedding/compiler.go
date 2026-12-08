@@ -105,31 +105,31 @@ func compilerPackagesRead(prgrm *ast.CXProgram, builtinPackages int, parse *comp
 		read := compileropcodes.CompilerPackage{CompilerPackageName: []byte(prgrm.CXProgramNameText(pkg.NameGid))}
 		functionNames := make([]ast.CXNameText, 0, len(pkg.Functions))
 		functionsByName := map[ast.CXNameText]*ast.CXFunction{}
-		for name, gid := range pkg.Functions {
-			text := prgrm.CXProgramNameText(name)
+		for functionNameGid, gid := range pkg.Functions {
+			text := prgrm.CXProgramNameText(functionNameGid)
 			fn := prgrm.CxIrState.CxIrStateFunctionGetOrNil(gid)
-			if fn == nil || bytes.IndexByte(prgrm.CXProgramNameBytes(name), '.') >= 0 || text != "" && text[0] == '*' {
+			if fn == nil || bytes.IndexByte(prgrm.CXProgramNameBytes(functionNameGid), '.') >= 0 || text != "" && text[0] == '*' {
 				continue
 			}
 			functionNames = append(functionNames, text)
 			functionsByName[text] = fn
 		}
 		slices.Sort(functionNames)
-		for _, name := range functionNames {
+		for _, functionName := range functionNames {
 			read.CompilerPackageFunctions = append(read.CompilerPackageFunctions, int32(len(functions)))
-			functions = append(functions, functionsByName[name])
+			functions = append(functions, functionsByName[functionName])
 		}
 		structNames := make([]ast.CXNameText, 0, len(pkg.Structs))
 		structsByName := map[ast.CXNameText]*ast.CXStruct{}
-		for name, structIndex := range pkg.Structs {
-			text := prgrm.CXProgramNameText(name)
+		for structNameGid, structIndex := range pkg.Structs {
+			text := prgrm.CXProgramNameText(structNameGid)
 			structNames = append(structNames, text)
 			structsByName[text] = &prgrm.CXStructs[structIndex]
 		}
 		slices.Sort(structNames)
-		for _, name := range structNames {
+		for _, structName := range structNames {
 			read.CompilerPackageStructs = append(read.CompilerPackageStructs, int32(len(structs)))
-			structs = append(structs, structsByName[name])
+			structs = append(structs, structsByName[structName])
 		}
 		if pkg.Globals != nil {
 			for _, field := range pkg.Globals.Fields {

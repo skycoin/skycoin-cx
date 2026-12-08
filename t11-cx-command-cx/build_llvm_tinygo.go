@@ -96,9 +96,9 @@ func buildLlvmTinygoTargetRead(tinygo string, target string) (buildLlvmTinygoTar
 		if start < 0 {
 			return ""
 		}
-		value := out[start+len(marker):]
-		if end := bytes.IndexByte(value, '"'); end >= 0 {
-			return string(value[:end])
+		fieldValueBytes := out[start+len(marker):]
+		if end := bytes.IndexByte(fieldValueBytes, '"'); end >= 0 {
+			return string(fieldValueBytes[:end])
 		}
 		return ""
 	}
@@ -255,7 +255,7 @@ func buildLlvmTinygoNative(modulePath string, output string, target string, debu
 			fmt.Fprintf(os.Stderr, "cx build: cannot remove %s: %v\n", directory, err)
 		}
 	}()
-	object := filepath.Join(directory, "program.o")
+	programObjectPath := filepath.Join(directory, "program.o")
 	args := []string{"clang", "-c", "-O2", "-w", "--target=" + codeGeneration.buildLlvmTinygoTargetTriple}
 	if codeGeneration.buildLlvmTinygoTargetCpu != "" && codeGeneration.buildLlvmTinygoTargetCpu != "generic" {
 		args = append(args, "-Xclang", "-target-cpu", "-Xclang", codeGeneration.buildLlvmTinygoTargetCpu)
@@ -268,17 +268,17 @@ func buildLlvmTinygoNative(modulePath string, output string, target string, debu
 	if debug {
 		args = append(args, "-g")
 	}
-	args = append(args, "-o", object, modulePath)
+	args = append(args, "-o", programObjectPath, modulePath)
 	if err := buildLlvmTinygoRun(tinygo, "", args); err != nil {
 		return buildFail(err.Error())
 	}
 	files := map[string][]byte{
 		"go.mod":             []byte("module cxprogram\n\ngo 1.22\n"),
-		"main.go":            []byte(fmt.Sprintf(buildLlvmTinygoMain, codeGeneration.buildLlvmTinygoTargetStackSizeBytes, object, buildLlvmTinygoEntryName, buildLlvmTinygoEntryName)),
+		"main.go":            []byte(fmt.Sprintf(buildLlvmTinygoMain, codeGeneration.buildLlvmTinygoTargetStackSizeBytes, programObjectPath, buildLlvmTinygoEntryName, buildLlvmTinygoEntryName)),
 		llvm.RuntimeFileName: llvm.RuntimeC,
 	}
-	for name, content := range files {
-		if err := os.WriteFile(filepath.Join(directory, name), content, 0o644); err != nil {
+	for fileName, content := range files {
+		if err := os.WriteFile(filepath.Join(directory, fileName), content, 0o644); err != nil {
 			return buildFail(err.Error())
 		}
 	}

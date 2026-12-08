@@ -362,10 +362,10 @@ func SysInitFunctionAdd(prgrm *ast.CXProgram) error {
 }
 
 // preliminaryImportFailed records that the import of path at line and column
-// of the file name cannot be loaded, and adds an empty package in its place, so
+// of the file fileName cannot be loaded, and adds an empty package in its place, so
 // the passes import it and its members report no error of their own.
-func preliminaryImportFailed(prgrm *ast.CXProgram, path string, name string, line int, column int, reason string) {
-	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeImportFailed, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(name)), line, column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, path), ast.CompileErrorOperandIntern(prgrm, reason)})
+func preliminaryImportFailed(prgrm *ast.CXProgram, path string, fileName string, line int, column int, reason string) {
+	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeImportFailed, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(fileName)), line, column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, path), ast.CompileErrorOperandIntern(prgrm, reason)})
 	ident := preliminaryImportIdent(prgrm, path)
 	prgrm.CXProgramImportFailedAdd(ident)
 	if _, err := prgrm.PackageGet(ident); err != nil {

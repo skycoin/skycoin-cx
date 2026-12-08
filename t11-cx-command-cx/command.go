@@ -147,13 +147,13 @@ func commandRootRun(command *cobra.Command, args []string) {
 // commandRootAlias returns a command that runs the root with its own name
 // put back in front of the arguments, for cx env and cx version, which the
 // root reads as words.
-func commandRootAlias(name, short string) *cobra.Command {
+func commandRootAlias(aliasName, short string) *cobra.Command {
 	return &cobra.Command{
-		Use:                name,
+		Use:                aliasName,
 		Short:              short,
 		DisableFlagParsing: true,
 		Run: func(command *cobra.Command, args []string) {
-			commandRootRun(command, append([]string{name}, args...))
+			commandRootRun(command, append([]string{aliasName}, args...))
 		},
 	}
 }
@@ -228,12 +228,12 @@ func commandFlagsFromGo(goFlags *flag.FlagSet, aliases map[string]string) *pflag
 	}
 	helpFlags := pflag.NewFlagSet(goFlags.Name(), pflag.ContinueOnError)
 	goFlags.VisitAll(func(goFlag *flag.Flag) {
-		name := goFlag.Name
-		if aliasNames[name] {
+		flagName := goFlag.Name
+		if aliasNames[flagName] {
 			return
 		}
 		helpFlag := pflag.PFlagFromGoFlag(goFlag)
-		alias := aliases[name]
+		alias := aliases[flagName]
 		if len(alias) == 1 {
 			helpFlag.Shorthand = alias
 		} else if alias != "" {

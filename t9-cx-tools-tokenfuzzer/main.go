@@ -18,7 +18,7 @@ func runeLetter(ch rune) bool  { return 'a' <= lower(ch) && lower(ch) <= 'z' || 
 func runeDecimal(ch rune) bool { return '0' <= ch && ch <= '9' }
 
 func randomString(characterCount int, notIdent bool) string {
-	result := ""
+	randomText := ""
 	l := characterCount - 1
 	for l >= 0 {
 		characterCode := rand.Intn(128)
@@ -29,17 +29,17 @@ func randomString(characterCount int, notIdent bool) string {
 		}
 		if notIdent {
 			if characterCode >= 32 && characterCode < 128 && characterCode != '"' && characterCode != '\\' && characterCode != '\n' {
-				result += string([]byte{byte(characterCode)})
+				randomText += string([]byte{byte(characterCode)})
 				l--
 			}
 		} else {
 			if runeLetter(rune(characterCode)) || runeDecimal(rune(characterCode)) {
-				result += string([]byte{byte(characterCode)})
+				randomText += string([]byte{byte(characterCode)})
 				l--
 			}
 		}
 	}
-	return result
+	return randomText
 }
 
 var tok2ideal map[int]string = map[int]string{

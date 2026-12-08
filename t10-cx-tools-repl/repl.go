@@ -158,11 +158,11 @@ func Eval(code string) string {
 	runtime.GOMAXPROCS(2)
 	ch := make(chan string, 1)
 
-	var result string
+	var outputText string
 
 	go func() {
-		result = unsafeEval(code)
-		ch <- result
+		outputText = unsafeEval(code)
+		ch <- outputText
 	}()
 
 	timer := time.NewTimer(20 * time.Second)
@@ -170,7 +170,7 @@ func Eval(code string) string {
 
 	select {
 	case <-ch:
-		return result
+		return outputText
 	case <-timer.C:
 		// VIOLATION: init chaining. Init 7-8 again, a fresh program on REPL reset.
 		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.

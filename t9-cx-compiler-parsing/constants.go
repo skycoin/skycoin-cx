@@ -219,11 +219,11 @@ func constLiteralTyped(literal string, typeName string) string {
 		return literal
 	}
 	if strings.HasPrefix(suffix, ".") {
-		value, err := strconv.ParseInt(literal, 0, 64)
+		parsedInt, err := strconv.ParseInt(literal, 0, 64)
 		if err != nil {
 			return literal
 		}
-		return strconv.FormatInt(value, 10) + suffix
+		return strconv.FormatInt(parsedInt, 10) + suffix
 	}
 	return literal + suffix
 }

@@ -208,9 +208,9 @@ func printEnv(stdout io.Writer) {
 }
 
 // command reports whether arg names the subcommand, with or without leading
-// dashes, so a file path containing the name is not taken for it.
-func command(arg, name string) bool {
-	return strings.TrimLeft(arg, "-") == name
+// dashes, so a file path containing subcommandName is not taken for it.
+func command(arg, subcommandName string) bool {
+	return strings.TrimLeft(arg, "-") == subcommandName
 }
 
 // librariesEnabledParse returns the system libraries and the library
@@ -222,20 +222,20 @@ func librariesEnabledParse(list string) (enabled [opcodetable.LibraryCount]bool,
 	for _, library := range opcodetable.LibraryTable {
 		enabled[library.LibraryCode] = library.LibraryEnabledDefault
 	}
-	for _, name := range strings.Split(list, ",") {
-		name = strings.TrimSpace(name)
-		if name == "" {
+	for _, libraryName := range strings.Split(list, ",") {
+		libraryName = strings.TrimSpace(libraryName)
+		if libraryName == "" {
 			continue
 		}
-		if library, found := opcodetable.LibraryByName(syspackages.PackageLibraryName(name)); found {
+		if library, found := opcodetable.LibraryByName(syspackages.PackageLibraryName(libraryName)); found {
 			enabled[library.LibraryCode] = true
 			continue
 		}
-		if code, found := opcodetable.LibraryOperationByName(opcodetable.LibraryOperationEnableName(name)); found {
+		if code, found := opcodetable.LibraryOperationByName(opcodetable.LibraryOperationEnableName(libraryName)); found {
 			operations.OpcodeSetAdd(code)
 			continue
 		}
-		return enabled, operations, fmt.Sprintf("unknown library or operation %q in --enable, the libraries are %s, and an operation is a library and a function, as cipher.HashStateNew", name, strings.Join(libraryNames(), ", "))
+		return enabled, operations, fmt.Sprintf("unknown library or operation %q in --enable, the libraries are %s, and an operation is a library and a function, as cipher.HashStateNew", libraryName, strings.Join(libraryNames(), ", "))
 	}
 	return enabled, operations, ""
 }
@@ -260,21 +260,21 @@ func netModeSet(options cxCmdFlags) string {
 // Disabling one operation of a library enabled whole keeps its other
 // operations (decision D142).
 func librariesDisabledApply(list string, enabled *[opcodetable.LibraryCount]bool, operations *opcodetable.OpcodeSet) string {
-	for _, name := range strings.Split(list, ",") {
-		name = strings.TrimSpace(name)
-		if name == "" {
+	for _, libraryName := range strings.Split(list, ",") {
+		libraryName = strings.TrimSpace(libraryName)
+		if libraryName == "" {
 			continue
 		}
-		if library, found := opcodetable.LibraryByName(syspackages.PackageLibraryName(name)); found {
+		if library, found := opcodetable.LibraryByName(syspackages.PackageLibraryName(libraryName)); found {
 			enabled[library.LibraryCode] = false
 			operations.OpcodeSetLibraryRemove(library.LibraryCode)
 			continue
 		}
-		if code, found := opcodetable.LibraryOperationByName(opcodetable.LibraryOperationEnableName(name)); found {
+		if code, found := opcodetable.LibraryOperationByName(opcodetable.LibraryOperationEnableName(libraryName)); found {
 			library := opcodetable.OpcodeLibraryOf(code)
 			if enabled[library] && opcodetable.LibraryFunctionCallDefined(library) {
 				// osproc.Run is a library call, which runs only while the whole library is enabled.
-				return fmt.Sprintf("%q in --disable cannot leave the rest of library %s enabled, as osproc.Run needs all of it, so name the operations it needs in --enable instead", name, opcodetable.LibraryNameOf(library))
+				return fmt.Sprintf("%q in --disable cannot leave the rest of library %s enabled, as osproc.Run needs all of it, so name the operations it needs in --enable instead", libraryName, opcodetable.LibraryNameOf(library))
 			}
 			if enabled[library] {
 				enabled[library] = false
@@ -283,7 +283,7 @@ func librariesDisabledApply(list string, enabled *[opcodetable.LibraryCount]bool
 			operations.OpcodeSetRemove(code)
 			continue
 		}
-		return fmt.Sprintf("unknown library or operation %q in --disable, the libraries are %s, and an operation is a library and a function, as terminal.InputLineRead", name, strings.Join(libraryNames(), ", "))
+		return fmt.Sprintf("unknown library or operation %q in --disable, the libraries are %s, and an operation is a library and a function, as terminal.InputLineRead", libraryName, strings.Join(libraryNames(), ", "))
 	}
 	return ""
 }

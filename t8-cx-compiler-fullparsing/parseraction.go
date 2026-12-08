@@ -13,10 +13,10 @@ func ParserActionAssignmentExpression(left []ast.CXExpression, operator string, 
 	if operator == ":=" {
 		left = astbuild.ImportScopedShortDeclaration(astbuild.AST, left)
 	}
-	result := left
+	assignmentExpressions := left
 
 	if right == nil {
-		result = nil
+		assignmentExpressions = nil
 	}
 	if right != nil {
 		for i := 0; i < len(right); i++ {
@@ -49,7 +49,7 @@ func ParserActionAssignmentExpression(left []ast.CXExpression, operator string, 
 							astbuild.AST.CXArgGet(ast.CXArgumentIndex(fromExpressionOutputIdx)).PreviouslyDeclared = true
 						}
 					}
-					result = astbuild.ArrayLiteralAssignment(astbuild.AST, left, right)
+					assignmentExpressions = astbuild.ArrayLiteralAssignment(astbuild.AST, left, right)
 				} else if right[len(right)-1].TypeStructLiteral() {
 					if operator != "=" && operator != ":=" {
 						astbuild.CompileErrorStatementAdd(astbuild.AST, "only = and := assign an array or struct literal")
@@ -78,23 +78,23 @@ func ParserActionAssignmentExpression(left []ast.CXExpression, operator string, 
 							astbuild.AST.CXArgGet(ast.CXArgumentIndex(fromExpressionOutputIdx)).PreviouslyDeclared = true
 						}
 					}
-					result = astbuild.StructLiteralAssignment(astbuild.AST, left, right)
+					assignmentExpressions = astbuild.StructLiteralAssignment(astbuild.AST, left, right)
 				} else {
-					result = astbuild.AssignmentStatement(astbuild.AST, left, astbuild.CXOperatorSymbolText(operator), right)
+					assignmentExpressions = astbuild.AssignmentStatement(astbuild.AST, left, astbuild.CXOperatorSymbolText(operator), right)
 				}
 
 				break
 			}
 		}
 	}
-	return result
+	return assignmentExpressions
 }
 
 // ParserActionExpressionStatement is the action of an expression statement,
 // shared by expression_statement and the for clauses.
 func ParserActionExpressionStatement(exprs []ast.CXExpression) []ast.CXExpression {
 	exprs = astbuild.MethodCallStatement(astbuild.AST, exprs)
-	var result []ast.CXExpression
+	var statementExpressions []ast.CXExpression
 	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorAlloc(), phase 4 #341.
 	// Now a heap literal, site S1497.
 	var lastFirstAtomicOp *ast.CXAtomicOperator = &ast.CXAtomicOperator{}
@@ -120,16 +120,16 @@ func ParserActionExpressionStatement(exprs []ast.CXExpression) []ast.CXExpressio
 		} else {
 			astbuild.AST.CXProgramCompileErrorAdd(ast.CompileErrorCodeInvalidExpression, astbuild.CurrentFile, astbuild.LineNo, ast.CompileErrorOperands{})
 		}
-		result = nil
+		statementExpressions = nil
 	} else if len(exprs) > 0 && exprs[0].Type != ast.CXOperationTypeLine {
 		// test() and assert report the CXOperationTypeLine before them (skycoin-cx#254)
 		// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 		// Also state.CXExpressionMng (manager storage) or []CXExpressionGid, phase 4 #346. Site S1500 S1501.
-		result = append([]ast.CXExpression{*astbuild.CXLineExpressionCurrentMake(astbuild.AST)}, exprs...)
+		statementExpressions = append([]ast.CXExpression{*astbuild.CXLineExpressionCurrentMake(astbuild.AST)}, exprs...)
 	} else {
-		result = exprs
+		statementExpressions = exprs
 	}
-	return result
+	return statementExpressions
 }
 
 // ParserActionLoopCondition keeps a literal or variable loop condition as
@@ -186,11 +186,11 @@ func ParserActionMultipleAssignment(targets [][]ast.CXExpression, operator strin
 		}
 	}
 	if len(values) == 1 {
-		result := astbuild.MultipleAssignmentCall(astbuild.AST, targets, astbuild.CXOperatorSymbolText(operator), values[0])
+		assignmentExpressions := astbuild.MultipleAssignmentCall(astbuild.AST, targets, astbuild.CXOperatorSymbolText(operator), values[0])
 		if operator == ":=" {
-			astbuild.ShortDeclarationShare(astbuild.AST, targets, result)
+			astbuild.ShortDeclarationShare(astbuild.AST, targets, assignmentExpressions)
 		}
-		return result
+		return assignmentExpressions
 	}
 	if len(values) != len(targets) {
 		astbuild.AST.CXProgramCompileErrorAdd(ast.CompileErrorCodeAssignmentCount, astbuild.CurrentFile, astbuild.LineNo, ast.CompileErrorOperands{int64(len(targets)), int64(len(values))})
@@ -200,21 +200,21 @@ func ParserActionMultipleAssignment(targets [][]ast.CXExpression, operator strin
 		return nil
 	}
 
-	var result []ast.CXExpression
+	var assignmentExpressions []ast.CXExpression
 	names := make([]stringpool.StringGid, len(values))
-	for i, value := range values {
+	for i, valueExpressions := range values {
 		names[i] = astbuild.MultipleValueName(astbuild.AST)
-		astbuild.SingleValueCheck(astbuild.AST, value)
-		result = append(result, ParserActionAssignmentExpression(astbuild.MultipleValueRead(astbuild.AST, names[i]), ":=", value)...)
+		astbuild.SingleValueCheck(astbuild.AST, valueExpressions)
+		assignmentExpressions = append(assignmentExpressions, ParserActionAssignmentExpression(astbuild.MultipleValueRead(astbuild.AST, names[i]), ":=", valueExpressions)...)
 	}
-	start := len(result)
+	start := len(assignmentExpressions)
 	for i, target := range targets {
-		result = append(result, ParserActionAssignmentExpression(target, operator, astbuild.MultipleValueRead(astbuild.AST, names[i]))...)
+		assignmentExpressions = append(assignmentExpressions, ParserActionAssignmentExpression(target, operator, astbuild.MultipleValueRead(astbuild.AST, names[i]))...)
 	}
 	if operator == ":=" {
-		astbuild.ShortDeclarationShare(astbuild.AST, targets, result[start:])
+		astbuild.ShortDeclarationShare(astbuild.AST, targets, assignmentExpressions[start:])
 	}
-	return result
+	return assignmentExpressions
 }
 
 // ParserActionDeclareLocals declares the locals of var a, b T and var a, b T =
@@ -223,8 +223,8 @@ func ParserActionMultipleAssignment(targets [][]ast.CXExpression, operator strin
 func ParserActionDeclareLocals(names []*ast.CXArgument, spec *ast.CXArgument, values [][]ast.CXExpression, initialized bool) []ast.CXExpression {
 	astbuild.ImportScopedLocalsDeclare(astbuild.AST, names)
 	if spec != nil && (!initialized || len(names) == 1 && len(values) == 1) {
-		var result []ast.CXExpression
-		for i, name := range names {
+		var declarationExpressions []ast.CXExpression
+		for i, localArgument := range names {
 			nameSpec := spec
 			if i < len(names)-1 {
 				nameSpec = astbuild.DeclarationSpecifiersCopy(astbuild.AST, spec)
@@ -233,18 +233,18 @@ func ParserActionDeclareLocals(names []*ast.CXArgument, spec *ast.CXArgument, va
 			if initialized {
 				initializer = values[0]
 			}
-			result = append(result, astbuild.LocalDeclare(astbuild.AST, name, nameSpec, initializer, initialized)...)
+			declarationExpressions = append(declarationExpressions, astbuild.LocalDeclare(astbuild.AST, localArgument, nameSpec, initializer, initialized)...)
 		}
-		return result
+		return declarationExpressions
 	}
 
 	_, line, column := ast.CXArgumentDebugPosition(astbuild.AST, names[0].ArgDetails)
 	position := astbuild.TokenPositionPush(line, column)
 	defer astbuild.TokenPositionPop(position)
-	var result []ast.CXExpression
+	var declarationExpressions []ast.CXExpression
 	targets := make([][]ast.CXExpression, len(names))
-	for i, name := range names {
-		targets[i] = astbuild.PrimaryIdentifier(astbuild.AST, astbuild.AST.CXProgramNameText(name.NameGid))
+	for i, localArgument := range names {
+		targets[i] = astbuild.PrimaryIdentifier(astbuild.AST, astbuild.AST.CXProgramNameText(localArgument.NameGid))
 		if spec == nil {
 			continue
 		}
@@ -252,30 +252,30 @@ func ParserActionDeclareLocals(names []*ast.CXArgument, spec *ast.CXArgument, va
 		if i < len(names)-1 {
 			nameSpec = astbuild.DeclarationSpecifiersCopy(astbuild.AST, spec)
 		}
-		result = append(result, astbuild.LocalDeclare(astbuild.AST, name, nameSpec, nil, false)...)
+		declarationExpressions = append(declarationExpressions, astbuild.LocalDeclare(astbuild.AST, localArgument, nameSpec, nil, false)...)
 	}
 	if spec != nil {
 		if len(targets) == 1 && len(values) == 1 {
-			return append(result, ParserActionAssignmentExpression(targets[0], "=", values[0])...)
+			return append(declarationExpressions, ParserActionAssignmentExpression(targets[0], "=", values[0])...)
 		}
-		return append(result, ParserActionMultipleAssignment(targets, "=", values)...)
+		return append(declarationExpressions, ParserActionMultipleAssignment(targets, "=", values)...)
 	}
 	if len(targets) == 1 && len(values) == 1 {
 		astbuild.AST.CXArgBuilderRelease(names[0])
 		return ParserActionAssignmentExpression(targets[0], ":=", values[0])
 	}
-	if result = ParserActionMultipleAssignment(targets, ":=", values); result != nil {
-		for _, name := range names {
-			astbuild.AST.CXArgBuilderRelease(name)
+	if declarationExpressions = ParserActionMultipleAssignment(targets, ":=", values); declarationExpressions != nil {
+		for _, localArgument := range names {
+			astbuild.AST.CXArgBuilderRelease(localArgument)
 		}
-		return result
+		return declarationExpressions
 	}
 	// The names of var a, b = 1 are invalid, so their uses report nothing more
 	// than the count, as the global form does.
-	for _, name := range names {
-		result = append(result, astbuild.LocalDeclare(astbuild.AST, name, astbuild.DeclarationSpecifiersBasic(astbuild.AST, valuetypes.INVALID), nil, false)...)
+	for _, localArgument := range names {
+		declarationExpressions = append(declarationExpressions, astbuild.LocalDeclare(astbuild.AST, localArgument, astbuild.DeclarationSpecifiersBasic(astbuild.AST, valuetypes.INVALID), nil, false)...)
 	}
-	return result
+	return declarationExpressions
 }
 
 // ParserActionStructLiteralComma reports T{,}, a struct literal with no
