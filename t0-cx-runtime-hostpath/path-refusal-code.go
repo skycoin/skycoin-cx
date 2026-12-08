@@ -12,6 +12,7 @@ const (
 	PathRefusalCodeNul
 	PathRefusalCodeDirectory
 	PathRefusalCodeElementUnsafe
+	PathRefusalCodeByteOutsidePrintableAscii
 )
 
 // PathRefusal is the error of a constructor of this package.
@@ -30,6 +31,9 @@ func (refusal *PathRefusal) Error() string {
 		return fmt.Sprintf("path %q holds a NUL byte", refusal.pathText)
 	case PathRefusalCodeDirectory:
 		return fmt.Sprintf("path %q names a directory, not a file", refusal.pathText)
+	case PathRefusalCodeByteOutsidePrintableAscii:
+		index := pathByteOutsidePrintableAsciiIndexFind(refusal.pathText)
+		return fmt.Sprintf("path %q holds byte 0x%02x at offset %d, a path holds only printable ASCII, 0x%02x to 0x%02x", refusal.pathText, refusal.pathText[index], index, pathByteAsciiPrintableFirstCode, pathByteAsciiPrintableLastCode)
 	case PathRefusalCodeElementUnsafe:
 		return fmt.Sprintf("unsafe name %q", refusal.pathText)
 	}

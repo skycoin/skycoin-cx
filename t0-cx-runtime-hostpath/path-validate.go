@@ -8,12 +8,19 @@ import (
 	"strings"
 )
 
-// PathLengthMaximum is the longest host path accepted, in bytes, PATH_MAX
-// of Linux include/uapi/linux/limits.h.
-const PathLengthMaximum = 4096
+// PathLengthMaximum is the longest host path accepted, in bytes. Synth set
+// "Path lengths max of 255 characters" for the whole path on 2026-12-08, #414.
+const PathLengthMaximum = 255
 
-// Path is a host path that is not empty, holds no NUL byte and is at most
-// PathLengthMaximum bytes. The zero value is no path.
+// A path holds only printable ASCII, the bytes from space to tilde, as Synth
+// set "Unicode banned in path names" on 2026-12-08, #414.
+const (
+	pathByteAsciiPrintableFirstCode = 0x20
+	pathByteAsciiPrintableLastCode  = 0x7e
+)
+
+// Path is a host path that is not empty, holds only printable ASCII and is
+// at most PathLengthMaximum bytes. The zero value is no path.
 type Path struct {
 	pathText string
 }
@@ -39,8 +46,21 @@ func pathTextCheck(pathText string) *PathRefusal {
 		return &PathRefusal{PathRefusalCode: PathRefusalCodeTooLong, pathText: pathText}
 	case strings.IndexByte(pathText, 0) >= 0:
 		return &PathRefusal{PathRefusalCode: PathRefusalCodeNul, pathText: pathText}
+	case pathByteOutsidePrintableAsciiIndexFind(pathText) >= 0:
+		return &PathRefusal{PathRefusalCode: PathRefusalCodeByteOutsidePrintableAscii, pathText: pathText}
 	}
 	return nil
+}
+
+// pathByteOutsidePrintableAsciiIndexFind returns the offset of the first
+// byte of pathText that is not printable ASCII, or -1.
+func pathByteOutsidePrintableAsciiIndexFind(pathText string) int {
+	for index := 0; index < len(pathText); index++ {
+		if pathText[index] < pathByteAsciiPrintableFirstCode || pathText[index] > pathByteAsciiPrintableLastCode {
+			return index
+		}
+	}
+	return -1
 }
 
 // filePathTextCheck is pathTextCheck for a path that names a file, which

@@ -16,8 +16,8 @@ func pathRefusalCodeOf(err error) PathRefusalCode {
 	return 0
 }
 
-// Every constructor refuses an empty path, a NUL byte and a path longer
-// than PathLengthMaximum, and accepts one of exactly that length.
+// Every constructor refuses an empty path, a NUL byte, a path over 255 bytes
+// and any byte that is not printable ASCII, and accepts 255 printable bytes.
 func TestFunctionalHostPathConstructorsRefuse(t *testing.T) {
 	constructors := []struct {
 		constructorName string
@@ -39,8 +39,18 @@ func TestFunctionalHostPathConstructorsRefuse(t *testing.T) {
 	}{
 		{"empty", "", PathRefusalCodeEmpty, true},
 		{"NUL byte", "a\x00b", PathRefusalCodeNul, false},
-		{"over length", strings.Repeat("a", PathLengthMaximum+1), PathRefusalCodeTooLong, false},
-		{"at length", strings.Repeat("a", PathLengthMaximum), 0, false},
+		{"of 256 bytes", strings.Repeat("a", 256), PathRefusalCodeTooLong, false},
+		{"of 255 bytes", strings.Repeat("a", 255), 0, false},
+		{"with an accent", "café", PathRefusalCodeByteOutsidePrintableAscii, false},
+		{"in CJK", "日本", PathRefusalCodeByteOutsidePrintableAscii, false},
+		{"with an emoji", "a\U0001f600", PathRefusalCodeByteOutsidePrintableAscii, false},
+		{"with a tab", "a\tb", PathRefusalCodeByteOutsidePrintableAscii, false},
+		{"with byte 0x01", "a\x01b", PathRefusalCodeByteOutsidePrintableAscii, false},
+		{"with byte 0x1f", "a\x1fb", PathRefusalCodeByteOutsidePrintableAscii, false},
+		{"with DEL", "a\x7fb", PathRefusalCodeByteOutsidePrintableAscii, false},
+		{"with byte 0x80", "a\x80b", PathRefusalCodeByteOutsidePrintableAscii, false},
+		{"of 255 accented bytes", strings.Repeat("é", 127) + "a", PathRefusalCodeByteOutsidePrintableAscii, false},
+		{"with a space and tildes", "my file~ (2) !#$%&'+,;=@[]^_`{}~", 0, false},
 	}
 	for _, constructor := range constructors {
 		for _, testCase := range cases {
@@ -55,6 +65,14 @@ func TestFunctionalHostPathConstructorsRefuse(t *testing.T) {
 				t.Errorf("%s with a path %s: refusal code %d, want %d", constructor.constructorName, testCase.caseName, gotCode, wantCode)
 			}
 		}
+	}
+	_, err := PathNew("ab/cé")
+	if want := `path "ab/cé" holds byte 0xc3 at offset 4, a path holds only printable ASCII, 0x20 to 0x7e`; err == nil || err.Error() != want {
+		t.Errorf("PathNew of a non-ASCII path: %v, want %s", err, want)
+	}
+	_, err = PathNew(strings.Repeat("a", 256))
+	if want := "path of 256 bytes is longer than 255"; err == nil || err.Error() != want {
+		t.Errorf("PathNew of 256 bytes: %v, want %s", err, want)
 	}
 }
 
@@ -123,6 +141,7 @@ func TestFunctionalHostPathWorkspaceRootResolve(t *testing.T) {
 		{"no home", "", "", noHomeRead, ""},
 		{"empty home", "", "", emptyHomeRead, ""},
 		{"NUL in CXPATH", "", "a\x00b", homeRead, ""},
+		{"non-ASCII home", "", "", func() (string, error) { return "/home/josé", nil }, ""},
 	}
 	for _, testCase := range cases {
 		workspaceRoot, err := WorkspaceRootResolve(testCase.flagText, testCase.environmentText, testCase.homeRead)

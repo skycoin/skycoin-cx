@@ -12,8 +12,16 @@ import (
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
 )
 
-// PathLengthMaximum is the longest path a program may pass, in bytes.
-const PathLengthMaximum = 4096
+// PathLengthMaximum is the longest path a program may pass, in bytes. Synth
+// set "Path lengths max of 255 characters" on 2026-12-08, #414.
+const PathLengthMaximum = 255
+
+// A program path holds only printable ASCII, the bytes from space to tilde,
+// as Synth set "Unicode banned in path names" on 2026-12-08, #414.
+const (
+	pathByteAsciiPrintableFirstCode = 0x20
+	pathByteAsciiPrintableLastCode  = 0x7e
+)
 
 // Path is a path a running CX program passes to a file opcode, validated to
 // stay inside the sandbox root, see #414 and #433. It views the cleaned bytes
@@ -45,6 +53,8 @@ func PathClean(dst []byte, pathBytes []byte) (Path, *FileError) {
 		return pathReject(FileErrorCodePathInvalid, FilePathReasonTooLong, pathBytes)
 	case bytes.IndexByte(pathBytes, 0) >= 0:
 		return pathReject(FileErrorCodePathInvalid, FilePathReasonNul, pathBytes)
+	case pathByteOutsidePrintableAsciiIndexFind(pathBytes) >= 0:
+		return pathReject(FileErrorCodePathInvalid, FilePathReasonByteOutsidePrintableAscii, pathBytes)
 	case bytes.IndexByte(pathBytes, '\\') >= 0:
 		return pathReject(FileErrorCodePathInvalid, FilePathReasonBackslash, pathBytes)
 	case pathBytes[0] == '/':
@@ -344,4 +354,15 @@ func PathMove(programPath Path, text []byte) Path {
 		return Path{}
 	}
 	return Path{pathText: text}
+}
+
+// pathByteOutsidePrintableAsciiIndexFind returns the offset of the first
+// byte of pathBytes that is not printable ASCII, or -1.
+func pathByteOutsidePrintableAsciiIndexFind(pathBytes []byte) int {
+	for index := 0; index < len(pathBytes); index++ {
+		if pathBytes[index] < pathByteAsciiPrintableFirstCode || pathBytes[index] > pathByteAsciiPrintableLastCode {
+			return index
+		}
+	}
+	return -1
 }

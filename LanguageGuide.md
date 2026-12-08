@@ -4766,9 +4766,9 @@ or replace the files a program sees.
 File paths passed to `os`, `gl`, `al` and `StartCPUProfile` are relative
 to the virtual root of the backing, for `os` the working directory unless
 `cx --sandbox <dir>` names another. A path must be relative, use `/` as the
-separator, contain no NUL byte, be at most 4096 bytes and not leave the
-sandbox through `..` or a symlink. A rejected path fails like a missing
-file, `os.Open` returns -1 (#433).
+separator, hold only printable ASCII (bytes 0x20 to 0x7e), be at most 255
+bytes and not leave the sandbox through `..` or a symlink. A rejected path
+fails like a missing file, `os.Open` returns -1 (#433).
 
 ### `os.GetWorkingDirectory`
 ### `os.Open`

@@ -57,6 +57,7 @@ const (
 	FilePathReasonLeavesSandbox
 	FilePathReasonRootMissing
 	FilePathReasonSandboxRoot
+	FilePathReasonByteOutsidePrintableAscii
 )
 
 // FileError is a class A failure of a file operation, nil on success. A
@@ -83,6 +84,12 @@ func (fileError *FileError) FileErrorTextOf(pathText []byte) FileErrorReportText
 	switch fileError.FileErrorReason {
 	case FilePathReasonNone:
 		return fileError.FileErrorText
+	case FilePathReasonTooLong:
+		return FileErrorReportText(fmt.Sprintf("program path %q: longer than %d bytes", pathText, PathLengthMaximum))
+	case FilePathReasonByteOutsidePrintableAscii:
+		if index := pathByteOutsidePrintableAsciiIndexFind(pathText); index >= 0 {
+			return FileErrorReportText(fmt.Sprintf("program path %q holds byte 0x%02x at offset %d, a path holds only printable ASCII, 0x%02x to 0x%02x", pathText, pathText[index], index, pathByteAsciiPrintableFirstCode, pathByteAsciiPrintableLastCode))
+		}
 	case FilePathReasonRootMissing:
 		return "no sandbox root is open for this program"
 	}
@@ -90,14 +97,14 @@ func (fileError *FileError) FileErrorTextOf(pathText []byte) FileErrorReportText
 }
 
 var filePathReasonText = [...]FileErrorReportText{
-	FilePathReasonEmpty:         "empty",
-	FilePathReasonTooLong:       "longer than 4096 bytes",
-	FilePathReasonNul:           "contains a NUL byte",
-	FilePathReasonBackslash:     "contains '\\', use '/'",
-	FilePathReasonAbsolute:      "absolute",
-	FilePathReasonVolume:        "has a volume name",
-	FilePathReasonLeavesSandbox: "leaves the sandbox",
-	FilePathReasonSandboxRoot:   "is the sandbox root",
+	FilePathReasonEmpty:                     "empty",
+	FilePathReasonNul:                       "contains a NUL byte",
+	FilePathReasonBackslash:                 "contains '\\', use '/'",
+	FilePathReasonAbsolute:                  "absolute",
+	FilePathReasonVolume:                    "has a volume name",
+	FilePathReasonLeavesSandbox:             "leaves the sandbox",
+	FilePathReasonSandboxRoot:               "is the sandbox root",
+	FilePathReasonByteOutsidePrintableAscii: "holds a byte that is not printable ASCII",
 }
 
 // fileSystemPathEscapeText is the text of os.errPathEscapes, which os.Root
