@@ -81,8 +81,6 @@ S0112,CXTypeSignature,get-call,t3-cx-core-ast/cx-call-step-run.go,224,processNon
 S0114,CXArgument,get-call,t3-cx-core-ast/cx-call-step-run.go,230,processNonAtomicOperators,prgrm.GetCXArgFromArray(CXArgumentIndex(input.Meta)),state.CXArgumentMng.CXArgumentGet(gid),5-gid,327,CXArgument phase 4-alloc
 S0115,CXTypeSignature,get-call,t3-cx-core-ast/cx-call-step-run.go,254,processNonAtomicOperators,prgrm.GetCXTypeSignatureFromArray(newCallOperatorInputs[i]),state.CXTypeSignatureMng.CXTypeSignatureGet(gid),5-gid,332,CXTypeSignature phase 4-alloc
 S0116,CXAtomicOperator,get-call,t3-cx-core-ast/cx-call-step-run.go,295,CXCall.Call,prgrm.GetCXAtomicOp(expr.Index),state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid),5-gid,342,CXAtomicOperator phase 4-alloc
-S0118,CXCall,ctor-def,t3-cx-core-ast/cx-call-step-run.go,335,MakeCallStack,func MakeCallStack,state.CXCallMng.CXCallAlloc(),4-alloc,366,CXCall phase 2-mng
-S0119,CXCall,make-slice,t3-cx-core-ast/cx-call-step-run.go,338,MakeCallStack,"make([]CXCall, 0)",state.CXCallMng (manager storage) or []CXCallGid,4-alloc,366,CXCall phase 2-mng
 S0120,CXAtomicOperator,get-call,t3-cx-core-ast/cx-expression-type.go,43,CXExpression.IsBreak,prgrm.GetCXAtomicOp(cxe.Index),state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid),5-gid,342,CXAtomicOperator phase 4-alloc
 S0122,CXAtomicOperator,get-call,t3-cx-core-ast/cx-expression-type.go,58,CXExpression.IsContinue,prgrm.GetCXAtomicOp(cxe.Index),state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid),5-gid,342,CXAtomicOperator phase 4-alloc
 S0124,CXAtomicOperator,get-call,t3-cx-core-ast/cx-expression-type.go,73,CXExpression.IsUndType,prgrm.GetCXAtomicOp(cxe.Index),state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid),5-gid,342,CXAtomicOperator phase 4-alloc

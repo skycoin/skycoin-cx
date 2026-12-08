@@ -722,7 +722,7 @@ constructors create it.
 | 3 | `CXStruct` (21, 9) | 21 | 9 |
 | 4 | `CXAtomicOperator` (14, 76), `CXExpression` (112, 9) | 126 | 85 |
 | 5 | `CXFunction` (0, 0), `CXNativeFunction` (3, 0) | 3 | 0 |
-| 6 | `CXPackage` (44, 38), `CXCall` (7, 1), `CXProgram` (57, 2) | 108 | 41 |
+| 6 | `CXPackage` (44, 38), `CXCall` (5, 1), `CXProgram` (57, 2) | 106 | 41 |
 
 `CXArgumentDebug` takes phases 4 and 5 in one step. Every allocation stores
 the object in `ArgDetails`, a pointer field that a `CXArgument` and its
@@ -742,7 +742,7 @@ every site in the table, in one PR. Phase 6 adds the teardown functions and thei
 ## Inventory
 
 [objectmodel-sites.csv](objectmodel-sites.csv) has one row for every site
-that breaks the standard today, 949 in all, plus one row for
+that breaks the standard today, 947 in all, plus one row for
 `DereferenceStruct.arg`, which lives on the stack and needs no change. Its
 columns are
 
@@ -799,9 +799,9 @@ The counts per object.
 | `CXFunction` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `CXNativeFunction` | 1 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 3 |
 | `CXPackage` | 1 | 16 | 24 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 37 | 1 | 0 | 0 | 0 | 44 | 38 | 82 |
-| `CXCall` | 2 | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 7 | 1 | 8 |
+| `CXCall` | 1 | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 5 | 1 | 6 |
 | `CXProgram` | 3 | 33 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 19 | 0 | 0 | 0 | 2 | 0 | 57 | 2 | 59 |
-| total | 16 | 137 | 39 | 3 | 32 | 2 | 11 | 2 | 30 | 2 | 29 | 612 | 4 | 19 | 2 | 9 | 310 | 639 | 949 |
+| total | 15 | 137 | 39 | 3 | 32 | 2 | 11 | 2 | 29 | 2 | 29 | 612 | 4 | 19 | 2 | 9 | 308 | 639 | 947 |
 
 
 
