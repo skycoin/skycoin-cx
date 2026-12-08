@@ -209,8 +209,9 @@ test-386: ## Run the stable CX program tests with a GOARCH=386 build, where the 
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .; \
 	./check-chain-386.sh ./bin/$(CXEXE) ./bin/cx386$(EXE)
 
+# t11 takes 6 to 9 minutes on the macOS and Windows runners, close to the 10 minute default.
 test-go: ## Run the Go unit tests
-	go test ./...
+	go test -timeout 20m ./...
 
 vet: ## go vet with default and ptr64 tags, and gofmt
 	go vet ./...
