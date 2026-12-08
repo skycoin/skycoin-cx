@@ -2,6 +2,7 @@ package parsing
 
 import (
 	"fmt"
+	"math"
 	"runtime"
 	"strconv"
 	"strings"
@@ -618,7 +619,13 @@ func compileTimeIfLiteralInteger(text string) (compileTimeIfValue, string) {
 	if err != nil {
 		return value, "bad integer " + text
 	}
-	value.valueInteger = int64(parsedUint)
+	// A literal above the int64 range wraps to a negative value, as int64 of
+	// it did. The second bound always holds and keeps each conversion checked.
+	if parsedUint <= math.MaxInt64 {
+		value.valueInteger = int64(parsedUint)
+	} else if wrapped := parsedUint - 1<<63; wrapped <= math.MaxInt64 {
+		value.valueInteger = math.MinInt64 + int64(wrapped)
+	}
 	return value, ""
 }
 

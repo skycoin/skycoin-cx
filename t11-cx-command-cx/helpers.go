@@ -192,14 +192,15 @@ func parseMemoryString(s string) valuetypes.Pointer {
 
 	if notSuffix == nil {
 		// then we don't have a suffix
-		parsedInt, err := strconv.ParseInt(s, 10, 64)
+		// A negative size or one wider than a pointer is malformed.
+		parsedUint, err := strconv.ParseUint(s, 10, int(valuetypes.PointerSizeBytes)*8)
 
 		if err != nil {
 			// malformed size
 			return valuetypes.InvalidPointer
 		}
 
-		return valuetypes.I64ToPtrCast(parsedInt)
+		return valuetypes.UI64ToPtrCast(parsedUint)
 	} else {
 		// then we have a suffix
 		parsedFloat, err := strconv.ParseFloat(s[:len(s)-1], 64)
