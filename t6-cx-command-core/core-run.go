@@ -13,6 +13,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-terminal"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	sandbox "github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -89,7 +90,7 @@ func coreRun(args []string) int32 {
 	if core.LibrariesActive(prgrm)[opcodetable.LibraryCodeFile] {
 		// The file library resolves paths in the working directory, as cx
 		// does without --sandbox. The core has no flags to name another.
-		fileSystem, fileError := sandbox.FileSystemOpen("", "")
+		fileSystem, fileError := sandbox.FileSystemOpen("", hostpath.SandboxRoot{})
 		if fileError != nil {
 			fmt.Fprintf(os.Stderr, "cx-core: cannot open the sandbox: %s\n", fileError.FileErrorText)
 			return valuetypes.CXCompilationError

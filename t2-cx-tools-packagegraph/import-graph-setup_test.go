@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t0-cx-tools-packagestore"
 )
 
@@ -20,7 +21,11 @@ func run(m *testing.M) int {
 		return 1
 	}
 	defer os.RemoveAll(dir)
-	if err := packagestore.Init(filepath.Join(dir, "program_list.db")); err != nil {
+	databaseFile, err := hostpath.DatabaseFileNew(filepath.Join(dir, "program_list.db"))
+	if err == nil {
+		err = packagestore.Init(databaseFile)
+	}
+	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}

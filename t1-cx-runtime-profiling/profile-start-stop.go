@@ -9,6 +9,7 @@ import (
 	"time"
 
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 )
 
 // VIOLATION: state outside State. Owner: t1-cx-runtime-profiling; moves to ConfigMng in phase 2.
@@ -48,16 +49,23 @@ func ProfileStop(stage ProfileStageName) {
 // profRate samples per second. A rate of 0 does nothing. The returned
 // function stops the profile and closes the file.
 func CPUProfileStart(stage ProfileStageName, profRate int) (stop func() error, err error) {
-	return CPUProfileStartFile(fmt.Sprintf("%s_%s_cpu.pprof", os.Args[0], stage), profRate)
+	if profRate == 0 {
+		return func() error { return nil }, nil
+	}
+	profileFile, err := hostpath.ProfileFileNew(fmt.Sprintf("%s_%s_cpu.pprof", os.Args[0], stage))
+	if err != nil {
+		return nil, fmt.Errorf("create CPU profile: %w", err)
+	}
+	return CPUProfileStartFile(profileFile, profRate)
 }
 
-// CPUProfileStartFile is CPUProfileStart writing to path.
-func CPUProfileStartFile(path string, profRate int) (stop func() error, err error) {
+// CPUProfileStartFile is CPUProfileStart writing to profileFile.
+func CPUProfileStartFile(profileFile hostpath.ProfileFile, profRate int) (stop func() error, err error) {
 	if profRate == 0 {
 		return func() error { return nil }, nil
 	}
 
-	f, err := filelog.Create(path)
+	f, err := filelog.Create(profileFile.Path())
 	if err != nil {
 		return nil, fmt.Errorf("create CPU profile: %w", err)
 	}
@@ -93,7 +101,11 @@ func CPUProfileStartOnFile(f io.WriteCloser, profRate int) (stop func() error, e
 
 // DumpMemProfile writes a heap profile to <argv0>_<stage>_mem.pprof.
 func DumpMemProfile(stage ProfileStageName) (err error) {
-	f, err := filelog.Create(fmt.Sprintf("%s_%s_mem.pprof", os.Args[0], stage))
+	profileFile, err := hostpath.ProfileFileNew(fmt.Sprintf("%s_%s_mem.pprof", os.Args[0], stage))
+	if err != nil {
+		return fmt.Errorf("create MEM profile: %w", err)
+	}
+	f, err := filelog.Create(profileFile.Path())
 	if err != nil {
 		return fmt.Errorf("create MEM profile: %w", err)
 	}

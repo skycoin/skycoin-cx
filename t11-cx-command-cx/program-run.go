@@ -13,6 +13,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-terminal"
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-output"
 	"github.com/skycoin/skycoin-cx/t1-cx-library-terminalos"
 	sandbox "github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
@@ -227,7 +228,12 @@ func runProgram(options cxCmdFlags, cxArgs []string, sourceCode []*os.File) {
 // command, and returns the exit code.
 func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, host *ProgramRunOptions) int {
 	stderr := programRunStderrWriterOf(host)
-	fileSystem, fileError := sandbox.FileSystemOpen(sandbox.FileSystemBackingName(options.fileSystem), options.sandbox)
+	sandboxRoot, err := hostpath.SandboxRootNew(options.sandbox)
+	if err != nil {
+		fmt.Fprintf(stderr, "cannot open the sandbox: --sandbox %v\n", err)
+		return valuetypes.CXCompilationError
+	}
+	fileSystem, fileError := sandbox.FileSystemOpen(sandbox.FileSystemBackingName(options.fileSystem), sandboxRoot)
 	if fileError != nil {
 		fmt.Fprintf(stderr, "cannot open the sandbox: %s\n", fileError.FileErrorText)
 		return valuetypes.CXCompilationError
@@ -444,7 +450,7 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 	// Init 8: native packages in the program and the global opcode tables
 	libraries.PackagesRegister(astbuild.AST)
 	programRunHostApply(astbuild.AST, host)
-	astbuild.AST.ProgramSourcePath = sourceDirectory
+	astbuild.AST.ProgramSourcePath = sourceDirectory.Text()
 	astbuild.AST.ProgramDebugGoStack = options.debugGoStack
 	astbuild.AST.CxIrState.CxIrStateCompileTarget.CompileTargetExecutor = ast.CompileTargetExecutorName(options.executor)
 	// Init 9: built-in opcode and operator tables

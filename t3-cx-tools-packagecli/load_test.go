@@ -12,6 +12,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-compression"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t0-cx-tools-packagestore"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
 )
@@ -98,7 +99,11 @@ func TestIntegrationPackageLoadStoresTextForm(t *testing.T) {
 		}
 	}
 
-	if err := packagestore.Init(database); err != nil {
+	databaseFile, err := hostpath.DatabaseFileNew(database)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := packagestore.Init(databaseFile); err != nil {
 		t.Fatal(err)
 	}
 	defer func() {
@@ -255,7 +260,11 @@ func TestIntegrationPackageSaveRefusesUnsafeNames(t *testing.T) {
 	}
 	for _, testCase := range cases {
 		database := filepath.Join(t.TempDir(), "p.db")
-		if err := packagestore.Init(database); err != nil {
+		databaseFile, err := hostpath.DatabaseFileNew(database)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := packagestore.Init(databaseFile); err != nil {
 			t.Fatal(err)
 		}
 		packageStorePut(t, "file", packageloader.File{FileName: packageloader.SourceFileName(testCase.fileName), Content: []byte("package main\n")})

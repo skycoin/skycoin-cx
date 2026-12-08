@@ -13,6 +13,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	sandbox "github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-corearchive"
@@ -32,7 +33,7 @@ const buildCoreName = string(corearchive.CoreName)
 // buildOptions holds the flags of cx build. buildOptionsCompile are the
 // arguments left for the compiler, the source files and the cx flags.
 type buildOptions struct {
-	buildOptionsOutput           string
+	buildOptionsOutput           hostpath.BuiltProgramFile
 	buildOptionsCore             string
 	buildOptionsHelp             bool
 	buildOptionsTarget           string
@@ -69,7 +70,7 @@ func buildRun(command *cobra.Command, args []string) int {
 	if len(sourceCode) == 0 {
 		return buildFail("no source files, see cx build --help")
 	}
-	if options.buildOptionsOutput == "" {
+	if options.buildOptionsOutput == (hostpath.BuiltProgramFile{}) {
 		output, problem := buildOutputDefault(commandLine.Args())
 		if problem != "" {
 			return buildFail("no output file, " + problem + ", give one with -o, see cx build --help")
@@ -77,7 +78,11 @@ func buildRun(command *cobra.Command, args []string) int {
 		if options.buildOptionsTarget == buildTargetImage {
 			output = strings.TrimSuffix(output, ".exe") + buildImageExtension
 		}
-		options.buildOptionsOutput = output
+		outputFile, err := hostpath.BuiltProgramFileNew(output)
+		if err != nil {
+			return buildFail("no output file, " + err.Error() + ", give one with -o, see cx build --help")
+		}
+		options.buildOptionsOutput = outputFile
 	}
 	if options.buildOptionsTarget == buildTargetLlvm {
 		astbuild.AST.CxIrState.CxIrStateCompileTarget.CompileTargetExecutor = "llvm"
@@ -114,8 +119,8 @@ func buildRun(command *cobra.Command, args []string) int {
 	if problem != "" {
 		return buildFail(problem)
 	}
-	if buildPathSame(corePath, options.buildOptionsOutput) {
-		return buildFail(fmt.Sprintf("the output %s is the core binary", options.buildOptionsOutput))
+	if buildPathSame(corePath, options.buildOptionsOutput.Text()) {
+		return buildFail(fmt.Sprintf("the output %s is the core binary", options.buildOptionsOutput.Text()))
 	}
 	coreBinary, err := os.ReadFile(corePath)
 	if err != nil {
@@ -127,7 +132,7 @@ func buildRun(command *cobra.Command, args []string) int {
 		}
 	}
 
-	output := options.buildOptionsOutput
+	output := options.buildOptionsOutput.Text()
 	if err := os.WriteFile(output, core.TrailerAppend(coreBinary, program), 0o755); err != nil {
 		return buildFileFail(sandbox.FileErrorWrap(sandbox.FileOperationWrite, output, err))
 	}
@@ -155,6 +160,7 @@ func buildProgramImage() ([]byte, error) {
 // buildOptionsParse splits args into the flags of cx build and the rest. It
 // returns a problem with the arguments, or "".
 func buildOptionsParse(args []string) (options buildOptions, problem string) {
+	var outputText string
 	for index := 0; index < len(args); index++ {
 		arg := args[index]
 		flagName, flagValueText, valueGiven := strings.Cut(strings.TrimLeft(arg, "-"), "=")
@@ -172,7 +178,7 @@ func buildOptionsParse(args []string) (options buildOptions, problem string) {
 			options.buildOptionsHelp = true
 			continue
 		case "o", "output":
-			target = &options.buildOptionsOutput
+			target = &outputText
 		case "core":
 			target = &options.buildOptionsCore
 		case "llvm-linker":
@@ -211,6 +217,13 @@ func buildOptionsParse(args []string) (options buildOptions, problem string) {
 		}
 		*target = flagValueText
 	}
+	if outputText != "" {
+		outputFile, err := hostpath.BuiltProgramFileNew(outputText)
+		if err != nil {
+			return options, fmt.Sprintf("-o %s: %v", outputText, err)
+		}
+		options.buildOptionsOutput = outputFile
+	}
 	switch options.buildOptionsTarget {
 	case "":
 		options.buildOptionsTarget = buildTargetCore
@@ -248,7 +261,12 @@ func buildOutputDefault(sources []string) (string, string) {
 		if strings.HasPrefix(arg, "++") {
 			continue
 		}
-		if pathStat, err := filelog.Stat(filepath.Clean(arg)); err == nil && pathStat.IsDir() {
+		argumentDirectory := false
+		if argumentPath, err := hostpath.PathNew(filepath.Clean(arg)); err == nil {
+			pathStat, err := filelog.Stat(argumentPath)
+			argumentDirectory = err == nil && pathStat.IsDir()
+		}
+		if argumentDirectory {
 			directories = append(directories, arg)
 		} else {
 			files = append(files, arg)

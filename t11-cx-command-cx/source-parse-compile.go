@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t1-cx-runtime-profiling"
@@ -132,14 +132,19 @@ func printTokenize(options cxCmdFlags, fileNames []string, stdout io.Writer) {
 		if len(fileNames) > 1 {
 			fmt.Fprintln(os.Stderr, "Multiple source files detected. Ignoring all except", sourceFilename)
 		}
-		r, err = filelog.Open(sourceFilename)
+		sourcePath, pathError := hostpath.PathNew(sourceFilename)
+		if pathError != nil {
+			fmt.Fprintln(os.Stderr, "ProgramError reading:", sourceFilename, pathError)
+			return
+		}
+		r, err = filelog.Open(sourcePath)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "ProgramError reading:", sourceFilename, err)
 			return
 		}
 		defer r.Close()
 
-		bytesRead, err := os.ReadFile(sourceFilename)
+		bytesRead, err := os.ReadFile(sourcePath.Text())
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "ProgramError reading:", sourceFilename, err)
 			return
@@ -150,10 +155,14 @@ func printTokenize(options cxCmdFlags, fileNames []string, stdout io.Writer) {
 	}
 
 	if options.lexerOutput != "" {
-		tokenFilename := options.lexerOutput
-		tokenFile, err := filelog.Create(tokenFilename)
+		tokenPath, err := hostpath.PathNew(options.lexerOutput)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "ProgramError writing:", tokenFilename, err)
+			fmt.Fprintln(os.Stderr, "ProgramError writing:", options.lexerOutput, err)
+			return
+		}
+		tokenFile, err := filelog.Create(tokenPath)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "ProgramError writing:", options.lexerOutput, err)
 			return
 		}
 		defer tokenFile.Close()
@@ -231,23 +240,12 @@ type SourceCode struct {
 // WorkspaceSourceDirectory is the src directory of the workspace that imports
 // resolve under, from --cxpath, else CXPATH, else cx/ in the home directory.
 // It returns an error when none is known, as on js/wasm without HOME.
-func WorkspaceSourceDirectory(options cxCmdFlags) (string, error) {
-	cxPath := os.Getenv("CXPATH")
-	if options.cxpath != "" {
-		absolute, err := filepath.Abs(options.cxpath)
-		if err != nil {
-			return "", fmt.Errorf("--cxpath %s: %w", options.cxpath, err)
-		}
-		cxPath = absolute
+func WorkspaceSourceDirectory(options cxCmdFlags) (hostpath.Path, error) {
+	workspaceRoot, err := hostpath.WorkspaceRootResolve(options.cxpath, os.Getenv("CXPATH"), cxPathHomeDirectory)
+	if err != nil {
+		return hostpath.Path{}, err
 	}
-	if cxPath == "" {
-		home, err := cxPathHomeDirectory()
-		if err != nil {
-			return "", fmt.Errorf("CXPATH is not set and there is no home directory: %w", err)
-		}
-		cxPath = filepath.Join(home, "cx")
-	}
-	return filepath.Join(cxPath, "src/"), nil
+	return workspaceRoot.SourceDirectoryJoin()
 }
 
 // cxPathHomeDirectory is the home directory of the user, $HOME on Unix and

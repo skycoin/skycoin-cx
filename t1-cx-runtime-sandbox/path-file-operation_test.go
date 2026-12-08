@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 )
 
 func TestProgramFileSystemPathFromBytesRejects(t *testing.T) {
@@ -82,7 +84,11 @@ func programSandboxFixture(t *testing.T) (root *FileSystemOs, sandbox string, ou
 	if err := os.WriteFile(filepath.Join(outside, "secret.txt"), []byte("secret"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	root, fileError := FileSystemOsOpen(sandbox)
+	sandboxRoot, err := hostpath.SandboxRootNew(sandbox)
+	if err != nil {
+		t.Fatal(err)
+	}
+	root, fileError := FileSystemOsOpen(sandboxRoot)
 	if fileError != nil {
 		t.Fatal(fileError.FileErrorTextOf(nil))
 	}

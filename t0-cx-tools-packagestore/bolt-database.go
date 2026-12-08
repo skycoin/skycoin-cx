@@ -5,24 +5,26 @@ import (
 	"fmt"
 
 	bolt "go.etcd.io/bbolt"
+
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 )
 
 // VIOLATION: state outside State. Owner: t0-cx-tools-packagestore; moves to PackageDBMng in phase 2.
 var db *bolt.DB
 
-// Init is init 1 of the package loader tools. It opens the database file at
-// path, creating it and the program bucket if needed, and keeps it open until
+// Init is init 1 of the package loader tools. It opens databaseFile,
+// creating it and the program bucket if needed, and keeps it open until
 // Close. There is no default path, the caller chooses where the file lives.
-func Init(path string) error {
-	if path == "" {
+func Init(databaseFile hostpath.DatabaseFile) error {
+	if databaseFile == (hostpath.DatabaseFile{}) {
 		return errors.New("bolt: empty database path")
 	}
 	if db != nil {
 		return fmt.Errorf("bolt: %s is already open, call Close first", db.Path())
 	}
-	opened, err := bolt.Open(path, 0644, nil)
+	opened, err := bolt.Open(databaseFile.Text(), 0644, nil)
 	if err != nil {
-		return fmt.Errorf("bolt: open %s: %w", path, err)
+		return fmt.Errorf("bolt: open %s: %w", databaseFile.Text(), err)
 	}
 	err = opened.Update(func(tx *bolt.Tx) error {
 		_, err := tx.CreateBucketIfNotExists([]byte("program"))
@@ -30,7 +32,7 @@ func Init(path string) error {
 	})
 	if err != nil {
 		opened.Close()
-		return fmt.Errorf("bolt: create bucket in %s: %w", path, err)
+		return fmt.Errorf("bolt: create bucket in %s: %w", databaseFile.Text(), err)
 	}
 	db = opened
 	return nil

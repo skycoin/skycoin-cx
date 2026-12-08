@@ -1,0 +1,57 @@
+package hostpath
+
+// DatabaseFile is the bolt file of the package store tools. The zero value
+// is no file.
+type DatabaseFile struct {
+	pathText string
+}
+
+// DatabaseFileNew validates pathText as a host path that names a file.
+func DatabaseFileNew(pathText string) (DatabaseFile, error) {
+	if refusal := filePathTextCheck(pathText); refusal != nil {
+		return DatabaseFile{}, refusal
+	}
+	return DatabaseFile{pathText: pathText}, nil
+}
+
+// Text returns the path as given.
+func (databaseFile DatabaseFile) Text() string {
+	return databaseFile.pathText
+}
+
+// ProfileFile is a CPU or heap profile that cx writes.
+type ProfileFile struct {
+	pathText string
+}
+
+// ProfileFileNew validates pathText as a host path that names a file.
+func ProfileFileNew(pathText string) (ProfileFile, error) {
+	if refusal := filePathTextCheck(pathText); refusal != nil {
+		return ProfileFile{}, refusal
+	}
+	return ProfileFile{pathText: pathText}, nil
+}
+
+// BuiltProgramFile is the file cx build writes, a program appended to a core,
+// an image or an LLVM module or executable.
+type BuiltProgramFile struct {
+	pathText string
+}
+
+// BuiltProgramFileNew validates pathText as a host path that names a file.
+func BuiltProgramFileNew(pathText string) (BuiltProgramFile, error) {
+	if refusal := filePathTextCheck(pathText); refusal != nil {
+		return BuiltProgramFile{}, refusal
+	}
+	return BuiltProgramFile{pathText: pathText}, nil
+}
+
+// Text returns the path as given.
+func (builtProgramFile BuiltProgramFile) Text() string {
+	return builtProgramFile.pathText
+}
+
+// Path returns the profile as a host path, for the file log.
+func (profileFile ProfileFile) Path() Path {
+	return Path{pathText: profileFile.pathText}
+}

@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	sandbox "github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
 )
 
@@ -25,7 +26,7 @@ const fileLocalStorageShim = `globalThis.localStorage = (() => {
 
 func fileProviderLocalStorageOpen(t *testing.T) *FileSystemProvider {
 	t.Helper()
-	fileSystem, fileError := sandbox.FileSystemOpen(sandbox.FileSystemBackingLocalStorage, "")
+	fileSystem, fileError := sandbox.FileSystemOpen(sandbox.FileSystemBackingLocalStorage, hostpath.SandboxRoot{})
 	if fileError != nil {
 		t.Fatal(fileError.FileErrorTextOf(nil))
 	}

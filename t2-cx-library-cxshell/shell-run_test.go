@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	sandbox "github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
 )
 
@@ -223,7 +224,11 @@ func treeHash(t *testing.T, fileSystem sandbox.FileSystem) string {
 // directory and compares the output and the file tree. make test-wasm runs
 // it under Node too, where the host directory is the Node file system.
 func TestFunctionalDeterministicBackings(t *testing.T) {
-	osBacking, fileError := sandbox.FileSystemOsOpen(t.TempDir())
+	sandboxRoot, err := hostpath.SandboxRootNew(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	osBacking, fileError := sandbox.FileSystemOsOpen(sandboxRoot)
 	if fileError != nil {
 		t.Fatal(fileError)
 	}
@@ -272,7 +277,11 @@ func TestFunctionalSandboxEscape(t *testing.T) {
 		t.Fatal(err)
 	}
 	links := runtime.GOOS != "js" && os.Symlink(secret, filepath.Join(root, "absolute")) == nil && os.Symlink("../secret", filepath.Join(root, "relative")) == nil && os.Symlink(outside, filepath.Join(root, "directory")) == nil
-	osBacking, fileError := sandbox.FileSystemOsOpen(root)
+	sandboxRoot, err := hostpath.SandboxRootNew(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	osBacking, fileError := sandbox.FileSystemOsOpen(sandboxRoot)
 	if fileError != nil {
 		t.Fatal(fileError)
 	}

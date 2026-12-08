@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -63,7 +64,11 @@ func TestFunctionalRunCxirCurrentMatchesBuiltImage(t *testing.T) {
 	initProgram()
 	runCxirCompile(t, runCxirReadSource)
 	path := filepath.Join(t.TempDir(), "read.cximage")
-	if code := buildImage(buildOptions{buildOptionsOutput: path, buildOptionsDepthQuiet: true}); code != 0 {
+	outputFile, err := hostpath.BuiltProgramFileNew(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code := buildImage(buildOptions{buildOptionsOutput: outputFile, buildOptionsDepthQuiet: true}); code != 0 {
 		t.Fatalf("cx build --target=image exits %d", code)
 	}
 	file, err := os.ReadFile(path)

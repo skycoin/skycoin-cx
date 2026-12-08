@@ -5,6 +5,8 @@ import (
 	"io"
 	"strings"
 	"testing"
+
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 )
 
 // fileSystemTranscript runs one sequence of file operations on fileSystem
@@ -52,7 +54,11 @@ func fileSystemTranscript(t *testing.T, fileSystem FileSystem) string {
 
 // The ram disk gives the results of the OS backing (decision D170).
 func TestFileSystemMemoryMatchesOs(t *testing.T) {
-	osBacking, fileError := FileSystemOsOpen(t.TempDir())
+	sandboxRoot, err := hostpath.SandboxRootNew(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	osBacking, fileError := FileSystemOsOpen(sandboxRoot)
 	if fileError != nil {
 		t.Fatal(fileError.FileErrorTextOf(nil))
 	}

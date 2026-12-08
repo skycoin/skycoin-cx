@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-library-filetable"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 )
 
 // FileSystemPathText is a program path that PathClean has checked: relative,
@@ -78,15 +79,15 @@ const (
 )
 
 // FileSystemOpen returns the backing a host names, FileSystemBackingOs with
-// the host directory dir as its root, FileSystemBackingMemory, or
+// the host directory sandboxRoot as its root, FileSystemBackingMemory, or
 // FileSystemBackingDefault for "". It is how cx and the cores pick one.
-func FileSystemOpen(backing FileSystemBackingName, dir string) (FileSystem, *FileError) {
+func FileSystemOpen(backing FileSystemBackingName, sandboxRoot hostpath.SandboxRoot) (FileSystem, *FileError) {
 	if backing == "" {
 		backing = FileSystemBackingDefault
 	}
 	switch backing {
 	case FileSystemBackingOs:
-		fileSystem, fileError := FileSystemOsOpen(dir)
+		fileSystem, fileError := FileSystemOsOpen(sandboxRoot)
 		if fileError != nil {
 			return nil, fileError
 		}
@@ -118,15 +119,11 @@ type FileSystemOs struct {
 	fileSystemOsRoot *Root
 }
 
-// FileSystemOsOpen opens the host directory dir as the OS backing. An empty
-// dir means ".".
-func FileSystemOsOpen(dir string) (*FileSystemOs, *FileError) {
-	if dir == "" {
-		dir = "."
-	}
-	root, err := rootDirectoryOpen(dir)
+// FileSystemOsOpen opens the host directory sandboxRoot as the OS backing.
+func FileSystemOsOpen(sandboxRoot hostpath.SandboxRoot) (*FileSystemOs, *FileError) {
+	root, err := rootDirectoryOpen(sandboxRoot.Text())
 	if err != nil {
-		return nil, fileErrorFromFileSystemError(FileOperationSandboxRootOpen, []byte(dir), err)
+		return nil, fileErrorFromFileSystemError(FileOperationSandboxRootOpen, []byte(sandboxRoot.Text()), err)
 	}
 	return &FileSystemOs{fileSystemOsRoot: root}, nil
 }

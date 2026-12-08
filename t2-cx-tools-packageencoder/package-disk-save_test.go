@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
 )
 
@@ -18,7 +19,11 @@ func TestFunctionalSavePackage(t *testing.T) {
 		t.Fatal(err)
 	}
 	dir := filepath.Join(t.TempDir(), "out") + "/"
-	if err := PackagesToDiskSave("Test", dir); err != nil {
+	outputDirectory, err := hostpath.OutputDirectoryNew(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := PackagesToDiskSave("Test", outputDirectory); err != nil {
 		t.Fatal(err)
 	}
 	got, err := os.ReadFile(filepath.Join(dir, "src", "testimport2", "testimport2file.cx"))

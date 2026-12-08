@@ -11,6 +11,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	sandbox "github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
 	"github.com/skycoin/skycoin-cx/t2-cx-library-cxshell"
 )
@@ -109,7 +110,12 @@ func shellRun(command *cobra.Command, args []string) int {
 		}
 		text, stdin = cxshell.ScriptText(content), strings.NewReader("")
 	}
-	fileSystem, fileError := sandbox.FileSystemOpen(sandbox.FileSystemBackingName(*fileSystemName), *directory)
+	sandboxRoot, err := hostpath.SandboxRootNew(*directory)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "cx shell: cannot open the sandbox: %v\n", err)
+		return valuetypes.CXCompilationError
+	}
+	fileSystem, fileError := sandbox.FileSystemOpen(sandbox.FileSystemBackingName(*fileSystemName), sandboxRoot)
 	if fileError != nil {
 		fmt.Fprintf(os.Stderr, "cx shell: cannot open the sandbox: %s\n", fileError.FileErrorText)
 		return valuetypes.CXCompilationError

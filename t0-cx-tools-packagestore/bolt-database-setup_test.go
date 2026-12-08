@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 )
 
 var testDBPath string
@@ -21,7 +23,11 @@ func run(m *testing.M) int {
 	}
 	defer os.RemoveAll(dir)
 	testDBPath = filepath.Join(dir, "program_list.db")
-	if err := Init(testDBPath); err != nil {
+	databaseFile, err := hostpath.DatabaseFileNew(testDBPath)
+	if err == nil {
+		err = Init(databaseFile)
+	}
+	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}

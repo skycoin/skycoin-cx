@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"     // thin: only the DatabaseFile and OutputDirectory paths; no depth gain
 	"github.com/skycoin/skycoin-cx/t0-cx-tools-packagestore"   // thin: only Init and Close; no depth gain
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"  // thin: only LoadCXProgram; no depth gain
 	"github.com/skycoin/skycoin-cx/t2-cx-tools-packageencoder" // thin: only SavePackagesToDisk; no depth gain
@@ -27,7 +28,11 @@ func main() {
 	if *dbFlag == "" {
 		log.Fatal("-db is required")
 	}
-	if err := packagestore.Init(*dbFlag); err != nil {
+	databaseFile, err := hostpath.DatabaseFileNew(*dbFlag)
+	if err != nil {
+		log.Fatal("-db: ", err)
+	}
+	if err := packagestore.Init(databaseFile); err != nil {
 		log.Fatal(err)
 	}
 	defer packagestore.Close()
@@ -85,7 +90,11 @@ func main() {
 		return
 	}
 	if *saveFlag {
-		err := packageencoder.PackagesToDiskSave(programKey, path)
+		outputDirectory, err := hostpath.OutputDirectoryNew(path)
+		if err != nil {
+			log.Fatal("-path: ", err)
+		}
+		err = packageencoder.PackagesToDiskSave(programKey, outputDirectory)
 		if err != nil {
 			log.Fatal(err)
 		}

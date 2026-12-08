@@ -79,7 +79,7 @@ func buildLlvm(options buildOptions) int {
 	if problem != "" {
 		return buildFail(problem)
 	}
-	tinygoLink := linker == buildLlvmLinkerTinygo && !strings.HasSuffix(options.buildOptionsOutput, buildLlvmExtension)
+	tinygoLink := linker == buildLlvmLinkerTinygo && !strings.HasSuffix(options.buildOptionsOutput.Text(), buildLlvmExtension)
 	if tinygoLink {
 		llvmOptions.EntryName = buildLlvmTinygoEntryName
 	}
@@ -124,7 +124,7 @@ func buildLlvm(options buildOptions) int {
 	if options.buildOptionsStats {
 		buildLlvmStatsPrint(stats)
 	}
-	output := options.buildOptionsOutput
+	output := options.buildOptionsOutput.Text()
 	if strings.HasSuffix(output, buildLlvmExtension) {
 		if err := os.WriteFile(output, module, 0o644); err != nil {
 			return buildFail(err.Error())

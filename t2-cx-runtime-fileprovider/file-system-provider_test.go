@@ -14,6 +14,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-library-filetable"
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	sandbox "github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
 )
 
@@ -128,7 +129,11 @@ func fileScriptTranscript(entries []fileScriptEntry) string {
 
 func fileProviderOsMake(t *testing.T) *FileSystemProvider {
 	t.Helper()
-	fileSystem, fileError := sandbox.FileSystemOsOpen(t.TempDir())
+	sandboxRoot, err := hostpath.SandboxRootNew(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileSystem, fileError := sandbox.FileSystemOsOpen(sandboxRoot)
 	if fileError != nil {
 		t.Fatal(fileError.FileErrorTextOf(nil))
 	}
