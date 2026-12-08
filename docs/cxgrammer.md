@@ -7,8 +7,8 @@ cx grammer is used to generate cx parser which is used to generate program ast.
 `make build-parser` passes them to goyacc to regenerate the parsers:
 
 ```
-go tool goyacc -o t5-cx-compiler-partialparsing/cxpartialparsing.go -v /dev/null t5-cx-compiler-partialparsing/cxpartialparsing.y
-go tool goyacc -o t8-cx-compiler-fullparsing/parsingcompletor.go -v /dev/null t8-cx-compiler-fullparsing/parsingcompletor.y
+go tool goyacc -o t5-cx-compiler-partialparsing/partial-parser-yacc.go -v /dev/null t5-cx-compiler-partialparsing/cxpartialparsing.y
+go tool goyacc -o t8-cx-compiler-fullparsing/full-parser-yacc.go -v /dev/null t8-cx-compiler-fullparsing/parsingcompletor.y
 ```
 
 

@@ -13,7 +13,7 @@
         /*
         This is a computer generated file
         - partialparsing.go is generated from partialparsing.y via 
-        - go tool goyacc -o t5-cx-compiler-partialparsing/cxpartialparsing.go t5-cx-compiler-partialparsing/cxpartialparsing.y
+        - go tool goyacc -o t5-cx-compiler-partialparsing/partial-parser-yacc.go t5-cx-compiler-partialparsing/cxpartialparsing.y
         */
 
 	// OBJMODEL: *CxIrState passed as a parameter, owned by main, phase 5 #372.

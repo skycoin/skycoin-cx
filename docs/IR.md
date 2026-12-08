@@ -29,11 +29,11 @@ numbers quoted below are the same in every build. See [Opcodes](#opcodes).
 
 ## Pipeline
 
-The `cx` command (`t11-cx-command-cx/main.go`) builds the program in this order.
+The `cx` command (`t11-cx-command-cx/program-run.go`) builds the program in this order.
 
 1. `actions.ConstantsInit`, `cxos.ConstantsInit` and `cxfx.ConstantsInit`
    fill the constant tables.
-2. `cxinit.ProgramMake` (`t7-cx-runtime-libraries/init.go`) returns an empty
+2. `cxinit.ProgramMake` (`t7-cx-runtime-libraries/library-package-register.go`) returns an empty
    `*ast.CXProgram` and stores it in the package variable `actions.AST`.
    Every later stage writes into `actions.AST`.
 3. `cxinit.PackagesRegister` adds the native packages and registers the
@@ -46,20 +46,20 @@ The `cx` command (`t11-cx-command-cx/main.go`) builds the program in this order.
    of a name with the sorted names of `ast.NativeNames` once and caches the
    result by Gids in `CxIrState.CxIrStateNativeNames`. Constants such as
    `cx.SUCCESS` are found the same way in `actions.ConstNames`.
-4. `compileSourceStrings` (`t11-cx-command-cx/helpers.go`), which the cx command and
+4. `compileSourceStrings` (`t11-cx-command-cx/source-parse-compile.go`), which the cx command and
    the tests share, calls `cxparsing.SourceStringsParse`, which runs the
    two passes below.
-5. `cxparsing.SysInitFunctionAdd` (`t9-cx-compiler-parsing/utils.go`) adds the function
+5. `cxparsing.SysInitFunctionAdd` (`t9-cx-compiler-parsing/preliminary-stage.go`) adds the function
    `*init` (`constants.SYS_INIT_FUNC`) to package `main`. Its body is
    `CXProgram.SysInitExpressions`, the global initializers collected by
    `actions.GlobalInPackageDeclare`.
-6. `execute.RunCompiled` (`t4-cx-runtime-interpreter/execute.go`) calls
+6. `execute.RunCompiled` (`t4-cx-runtime-interpreter/program-run.go`) calls
    `CXProgram.EnsureMinimumHeapSize`, runs `*init`, pushes `main` onto the
    call stack and runs it.
 
 ### Pass 1, declarations
 
-`cxparsing.Preliminarystage` (`t9-cx-compiler-parsing/utils.go`) first scans every
+`cxparsing.Preliminarystage` (`t9-cx-compiler-parsing/preliminary-stage.go`) first scans every
 file with regular expressions for `package`, `type`, `var` and `import`
 lines. It then calls `cxparsing.Passone` for each file, which calls
 `cxpartialparsing.Parse` (`t5-cx-compiler-partialparsing`, generated from
@@ -81,7 +81,7 @@ example `actions.OperatorExpression`, `actions.PostfixExpressionFunCall`,
 
 A function is finished by `actions.FunctionHeader`, which adds the
 `CXFunction`, and `actions.FunctionDeclaration`
-(`t4-cx-compiler-astbuild/functions.go`), which
+(`t4-cx-compiler-astbuild/function-declaration.go`), which
 
 * adds the parameters with `FunctionAddParameters`,
 * resolves `goto` targets with `GoTosResolve`,
@@ -249,7 +249,7 @@ no outputs, and nested calls get temporaries named `*tmp_<n>`
 ### Jumps and labels
 
 All control flow uses four opcodes, each with handlers in
-`t4-cx-runtime-opcodes/op_misc.go`.
+`t4-cx-runtime-opcodes/control-flow-opcodes.go`.
 
 | Opcode | Number | Handler | Effect on `CXCall.ExpressionIndex` before the VM adds 1 |
 | --- | --- | --- | --- |
@@ -377,7 +377,7 @@ run, so the heap grows without a Go allocation (D42). `Stack.StartsAt` stays 0.
   `CXCall.FramePointer`. Parameters, then outputs, then locals and
   temporaries get offsets from 0 in declaration order. A local's
   `Offset` is relative to the frame.
-* Data. `actions.PrimaryWrite` (`t4-cx-compiler-astbuild/misc.go`) appends every
+* Data. `actions.PrimaryWrite` (`t4-cx-compiler-astbuild/primary-expression-write.go`) appends every
   literal and global to the data segment at compile time, grows
   `Data.Size` and moves `Heap.StartsAt` to `Data.StartsAt + Data.Size`.
   `libraries.ProgramMake` starts both at the stack size, so a program
@@ -553,7 +553,7 @@ per-expression native copies.
   section. They add up to the length of the uncompressed bytes.
 
 The CX functions `serialize(aff) []ui8` and `deserialize([]ui8)`
-(`t4-cx-runtime-opcodes/op_serialize.go`) serialize what an aff value selects, see
+(`t4-cx-runtime-opcodes/serialize-opcodes.go`) serialize what an aff value selects, see
 [Affordances](#affordances), and check that bytes hold a program this cx
 can load. Bytes that do not are the runtime error
 `CX_RUNTIME_INVALID_ARGUMENT`. Both take a slice, so they run on the old
@@ -675,7 +675,7 @@ after one, so a program only loads in a build with its pointer size
 
 ### Built programs
 
-`cx build` (`t11-cx-command-cx/build.go`) writes one executable file: the core binary
+`cx build` (`t11-cx-command-cx/build-command.go`) writes one executable file: the core binary
 of `t6-cx-command-core`, then the serialized program with its memory and no
 compression, then a 32 byte trailer, little endian.
 
@@ -690,7 +690,7 @@ compression, then a 32 byte trailer, little endian.
 The serialized form has no total length, so the trailer gives both the
 offset and the length, and the offset plus the length plus 32 must be the
 file size. `core.TrailerAppend` writes it and `core.TrailerRead`
-(`t5-cx-runtime-core/trailer.go`) reads it from `os.Executable()` when the
+(`t5-cx-runtime-core/trailer-append-read.go`) reads it from `os.Executable()` when the
 core starts. A file without the magic is no built program, and the core
 prints a message and exits with `CX_COMPILATION_ERROR`. A trailer that does
 not fit the file or whose checksum fails is `FileErrorCodeContentInvalid`.

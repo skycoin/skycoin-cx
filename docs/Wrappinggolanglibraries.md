@@ -17,7 +17,7 @@ outside the standard library is a system library instead, see
    signature
    `func(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)`.
    It reads its inputs and writes its outputs with the `CXValue` getters
-   and setters. `OpRegexpCompile` in [t4-cx-library-regexp/op_regexp.go](../t4-cx-library-regexp/op_regexp.go)
+   and setters. `OpRegexpCompile` in [t4-cx-library-regexp/regexp-opcodes.go](../t4-cx-library-regexp/regexp-opcodes.go)
    reads a string with `inputs[0].StrGet(prgrm)` and writes its error
    with `outputs[1].StrSet(prgrm, ...)`.
 
@@ -36,10 +36,10 @@ outside the standard library is a system library instead, see
    when there is one.
 
 4. **Write `PackageRegister(prgrm *ast.CXProgram)`** when the package has
-   types or structs. In [t4-cx-library-regexp/init.go](../t4-cx-library-regexp/init.go) it calls
+   types or structs. In [t4-cx-library-regexp/package-register.go](../t4-cx-library-regexp/package-register.go) it calls
    `ast.PackageMake(prgrm.CXProgramNameIntern("regexp"))`, then
    `prgrm.PackageAdd` and `StructAdd` for the `Regexp` struct. Call it from
-   `PackagesRegister` in [t7-cx-runtime-libraries/init.go](../t7-cx-runtime-libraries/init.go), next to
+   `PackagesRegister` in [t7-cx-runtime-libraries/library-package-register.go](../t7-cx-runtime-libraries/library-package-register.go), next to
    `regexp.PackageRegister(prgrm)`. There is no `func init`.
 
 5. **Make it importable.** Add the package name to `DefaultPackages` in

@@ -55,7 +55,7 @@ leaving `MIN_HEAP_FREE_RATIO` of it free. Past the heap cap it panics with
 `RuntimeOutOfMemory`, the runtime error `CX_RUNTIME_HEAP_EXHAUSTED_ERROR`.
 
 The old loop ticks after every step, one expression, in `runLoop` and
-`sysInitRun` (t4-cx-runtime-interpreter/execute.go). Between two steps every root is in a
+`sysInitRun` (t4-cx-runtime-interpreter/program-run.go). Between two steps every root is in a
 global or a frame slot, so no Go code holds a heap address.
 
 - `GarbageCollectorCheck` (t3-cx-core-ast/gc_tick.go) reports `Heap.Pressure >
@@ -179,7 +179,7 @@ Lines are as of this document. Regenerate them with `./check-gcreach.sh -l`.
 
 ### The tick and the collector
 
-- t4-cx-runtime-interpreter/execute.go:46 to :47 the tick in `runLoop`, :78 to :79 in
+- t4-cx-runtime-interpreter/program-run.go:46 to :47 the tick in `runLoop`, :78 to :79 in
   `sysInitRun`
 - t3-cx-core-ast/gc_tick.go:14 `GarbageCollectorCheck`, :26 and :29
   `GarbageCollectorPrepare` building the roots before the run, :50 to :63
@@ -188,14 +188,14 @@ Lines are as of this document. Regenerate them with `./check-gcreach.sh -l`.
 
 ### Imports of t3-cx-core-ast by the interpreter and the IR base
 
-- t4-cx-compiler-lower/lower.go:20, lower_printf.go:12. Reads only
-- t4-cx-runtime-interpreter/execute.go:11, callback.go:9
-- t5-cx-runtime-core/core.go:15, executor.go:12
-- t4-cx-runtime-opcodes, allocating: op_aff.go:11, op_f32.go:10, op_f64.go:10,
-  op_fmt.go:11, op_i8.go:9, op_i16.go:9, op_i32.go:9, op_i64.go:9,
-  op_serialize.go:8, op_slice.go:8, op_stdin.go:10, op_str.go:12,
-  op_testing.go:10, op_ui8.go:10, op_ui16.go:10, op_ui32.go:9, op_ui64.go:9
-- t4-cx-runtime-opcodes, not allocating: op_bool.go:8, op_format.go:8, op_misc.go:7,
+- t4-cx-compiler-lower/lower-program.go:20, lower-printf.go:12. Reads only
+- t4-cx-runtime-interpreter/program-run.go:11, callback-run.go:9
+- t5-cx-runtime-core/library-opcode-register.go:15, executor.go:12
+- t4-cx-runtime-opcodes, allocating: op_aff.go:11, f32-opcodes.go:10, f64-opcodes.go:10,
+  format-print-opcodes.go:11, i8-opcodes.go:9, i16-opcodes.go:9, i32-opcodes.go:9, i64-opcodes.go:9,
+  serialize-opcodes.go:8, slice-opcodes.go:8, stdin-read-output-flush.go:10, str-opcodes.go:12,
+  assert-panic-opcodes.go:10, ui8-opcodes.go:10, ui16-opcodes.go:10, ui32-opcodes.go:9, ui64-opcodes.go:9
+- t4-cx-runtime-opcodes, not allocating: bool-opcodes.go:8, format-buffer.go:8, control-flow-opcodes.go:7,
   opcodes.go:11, opcodes_init.go:8
 
 ### Allocation, which adds to the pressure
@@ -212,15 +212,15 @@ Lines are as of this document. Regenerate them with `./check-gcreach.sh -l`.
   t3-cx-core-ast/ast_cxcall.go:96 in `stepDeclarationRun`
 - t3-cx-core-ast/mem_slice.go:104 `SliceResizeEx`, :152 `SliceResize`, :271
   `SliceWrite`
-- t4-cx-runtime-interpreter/execute.go:97 `osArgsWrite`
+- t4-cx-runtime-interpreter/program-run.go:97 `osArgsWrite`
 - t4-cx-runtime-opcodes/op_aff.go, 27 lines in `queryParam`, `QueryExpressions`,
   `getSignatureSlice`, `queryStructsInPackage`, `QueryFunction`,
   `QueryCaller`, `QueryProgram` and `OpAffQuery`
-- t4-cx-runtime-opcodes/op_serialize.go:24 `OpSerialize`
-- t4-cx-runtime-opcodes/op_str.go:159 `OpStrBytesOfString`
-- t4-cx-library-regexp/op_regexp.go:32 `regexpCompile`
-- t6-cx-library-graphics/event.go:64, op_glfw_desktop.go:237, op_openal.go:47,
-  op_opengl.go:464
+- t4-cx-runtime-opcodes/serialize-opcodes.go:24 `OpSerialize`
+- t4-cx-runtime-opcodes/str-opcodes.go:159 `OpStrBytesOfString`
+- t4-cx-library-regexp/regexp-opcodes.go:32 `regexpCompile`
+- t6-cx-library-graphics/event-queue.go:64, glfw-opcodes.go:237, openal-wav-load.go:47,
+  opengl-opcodes.go:464
 
 Through these, every opcode that writes a str or grows a slice allocates.
 They are not marked one by one.
@@ -228,7 +228,7 @@ They are not marked one by one.
 ### GC root tables
 
 - t3-cx-core-ast/cxfunction_def.go:48 `ListOfPointers` and :57 `ListOfSlots`
-- t4-cx-compiler-astbuild/gcroot.go:31 adds to `ListOfSlots`, t4-cx-compiler-astbuild/functions.go:1223
+- t4-cx-compiler-astbuild/garbage-collector-root-declare.go:31 adds to `ListOfSlots`, t4-cx-compiler-astbuild/function-declaration.go:1223
   to :1308 reads and adds to `ListOfPointers`
 - t3-cx-core-ast/serialize.go:736 to :751 writes and :807 to :831 reads both tables
 
@@ -250,7 +250,7 @@ allocator ran the collector itself.
 - `StrAllocateAt` (t3-cx-core-ast/ast_memory.go:141) protected one such address by
   storing it in `Heap.Pinned` at line 142, and nothing else was protected.
 - t0-cx-core-valuetypes held a function variable `Allocator` (t0-cx-core-valuetypes/type-definition-read.go:149), which
-  t11-cx-command-cx/main.go:94 and t6-cx-command-core/main.go:27 set to `ast.SequenceAllocate`,
+  t11-cx-command-cx/program-run.go:94 and t6-cx-command-core/core-run.go:27 set to `ast.SequenceAllocate`,
   so the lowest tier reached the collector through a hook.
 - `MarkAndCompact` took the whole `*CXProgram`. It read the globals through
   `gcGlobalRoots` (t3-cx-core-ast/gc_type.go:276), walked `CallStack` and each
@@ -289,8 +289,8 @@ the collector between steps.
 - `SequenceAllocate` (t3-cx-core-ast/ast_memory.go:74) never collects. It grows the heap at
   line 84 when a request does not fit, adds the bytes to `Heap.Pressure` at
   line 87, and panics with `HEAP_EXHAUSTED_ERROR` past `MAX_HEAP_SIZE`.
-- `runLoop` (t4-cx-runtime-interpreter/execute.go:27) calls `GarbageCollectorCheck` after
-  every step at line 46, and `sysInitRun` (t4-cx-runtime-interpreter/execute.go:56) does
+- `runLoop` (t4-cx-runtime-interpreter/program-run.go:27) calls `GarbageCollectorCheck` after
+  every step at line 46, and `sysInitRun` (t4-cx-runtime-interpreter/program-run.go:56) does
   the same at line 78. The loop that `Callback` nests inside a native opcode
   does not tick, because `gcTick` at line 31 is false there.
 - `GarbageCollectorCheck` (t3-cx-core-ast/gc_tick.go:13) compares `Heap.Pressure` with

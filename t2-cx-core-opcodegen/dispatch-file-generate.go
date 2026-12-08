@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 )
@@ -22,19 +23,19 @@ type dispatchGroup struct {
 }
 
 var dispatchGroups = []dispatchGroup{
-	{opcodetable.OpcodeGroupOsCore, "t5-cx-runtime-core/core_dispatch_oscore", "core", "coreOpcodeDispatchOsCore", "!nocxos", "nocxos", "github.com/skycoin/skycoin-cx/t4-cx-library-osopcodes", "osopcodes"},
-	{opcodetable.OpcodeGroupRegexp, "t5-cx-runtime-core/core_dispatch_regexp", "core", "coreOpcodeDispatchRegexp", "!noregexp", "noregexp", "github.com/skycoin/skycoin-cx/t4-cx-library-regexp", "regexp"},
-	{opcodetable.OpcodeGroupTerminal, "t5-cx-runtime-core/core_dispatch_terminal", "core", "coreOpcodeDispatchTerminal", "", "", "github.com/skycoin/skycoin-cx/t4-cx-library-terminalopcodes", "terminalopcodes"},
-	{opcodetable.OpcodeGroupCxfx, "t6-cx-library-graphics/cxfx_dispatch", "graphics", "CxfxOpcodeDispatch", "cxfx", "!cxfx", "", ""},
-	{opcodetable.OpcodeGroupCipher, "t4-cx-library-cipher/cipher_dispatch", "cipher", "CipherOpcodeDispatch", "!nocipher", "nocipher", "", ""},
-	{opcodetable.OpcodeGroupNet, "t4-cx-library-netopcodes/net_dispatch", "netopcodes", "NetOpcodeDispatch", "", "", "", ""},
-	{opcodetable.OpcodeGroupFile, "t5-cx-library-fileopcodes/file_dispatch", "fileopcodes", "FileOpcodeDispatch", "!nocxos", "nocxos", "", ""},
-	{opcodetable.OpcodeGroupOsproc, "t5-cx-library-fileopcodes/osproc_dispatch", "fileopcodes", "OsprocOpcodeDispatch", "!nocxos", "nocxos", "", ""},
-	{opcodetable.OpcodeGroupReflect, "t4-cx-library-reflectopcodes/reflect_dispatch", "reflectopcodes", "ReflectOpcodeDispatch", "", "", "", ""},
-	{opcodetable.OpcodeGroupSerialize, "t4-cx-library-serializeopcodes/serialize_dispatch", "serializeopcodes", "SerializeOpcodeDispatch", "", "", "", ""},
-	{opcodetable.OpcodeGroupMeta, "t4-cx-library-metaopcodes/meta_dispatch", "metaopcodes", "MetaOpcodeDispatch", "", "", "", ""},
-	{opcodetable.OpcodeGroupCxir, "t4-cx-library-cxiropcodes/cxir_dispatch", "cxiropcodes", "CxirOpcodeDispatch", "", "", "", ""},
-	{opcodetable.OpcodeGroupCompiler, "t4-cx-library-compileropcodes/compiler_dispatch", "compileropcodes", "CompilerOpcodeDispatch", "", "", "", ""},
+	{opcodetable.OpcodeGroupOsCore, "t5-cx-runtime-core/core-opcode-dispatch-os-core", "core", "coreOpcodeDispatchOsCore", "!nocxos", "nocxos", "github.com/skycoin/skycoin-cx/t4-cx-library-osopcodes", "osopcodes"},
+	{opcodetable.OpcodeGroupRegexp, "t5-cx-runtime-core/core-opcode-dispatch-regexp", "core", "coreOpcodeDispatchRegexp", "!noregexp", "noregexp", "github.com/skycoin/skycoin-cx/t4-cx-library-regexp", "regexp"},
+	{opcodetable.OpcodeGroupTerminal, "t5-cx-runtime-core/core-opcode-dispatch-terminal", "core", "coreOpcodeDispatchTerminal", "", "", "github.com/skycoin/skycoin-cx/t4-cx-library-terminalopcodes", "terminalopcodes"},
+	{opcodetable.OpcodeGroupCxfx, "t6-cx-library-graphics/cxfx-opcode-dispatch", "graphics", "CxfxOpcodeDispatch", "cxfx", "!cxfx", "", ""},
+	{opcodetable.OpcodeGroupCipher, "t4-cx-library-cipher/cipher-opcode-dispatch", "cipher", "CipherOpcodeDispatch", "!nocipher", "nocipher", "", ""},
+	{opcodetable.OpcodeGroupNet, "t4-cx-library-netopcodes/net-opcode-dispatch", "netopcodes", "NetOpcodeDispatch", "", "", "", ""},
+	{opcodetable.OpcodeGroupFile, "t5-cx-library-fileopcodes/file-opcode-dispatch", "fileopcodes", "FileOpcodeDispatch", "!nocxos", "nocxos", "", ""},
+	{opcodetable.OpcodeGroupOsproc, "t5-cx-library-fileopcodes/osproc-opcode-dispatch", "fileopcodes", "OsprocOpcodeDispatch", "!nocxos", "nocxos", "", ""},
+	{opcodetable.OpcodeGroupReflect, "t4-cx-library-reflectopcodes/reflect-opcode-dispatch", "reflectopcodes", "ReflectOpcodeDispatch", "", "", "", ""},
+	{opcodetable.OpcodeGroupSerialize, "t4-cx-library-serializeopcodes/serialize-opcode-dispatch", "serializeopcodes", "SerializeOpcodeDispatch", "", "", "", ""},
+	{opcodetable.OpcodeGroupMeta, "t4-cx-library-metaopcodes/meta-opcode-dispatch", "metaopcodes", "MetaOpcodeDispatch", "", "", "", ""},
+	{opcodetable.OpcodeGroupCxir, "t4-cx-library-cxiropcodes/cxir-opcode-dispatch", "cxiropcodes", "CxirOpcodeDispatch", "", "", "", ""},
+	{opcodetable.OpcodeGroupCompiler, "t4-cx-library-compileropcodes/compiler-opcode-dispatch", "compileropcodes", "CompilerOpcodeDispatch", "", "", "", ""},
 }
 
 // coreImports are the handler packages of OpcodeGroupCore.
@@ -77,11 +78,11 @@ func (gen *generated) dispatchFiles() map[generatedFilePathText][]byte {
 		fmt.Fprintf(&b, ":\n\t\treturn %s(prgrm, code, inputs, outputs)\n", group.function)
 	}
 	b.WriteString("\tdefault:\n\t\treturn false\n\t}\n\treturn true\n}\n")
-	files["t5-cx-runtime-core/core_dispatch_gen.go"] = b.Bytes()
+	files["t5-cx-runtime-core/core-opcode-dispatch_gen.go"] = b.Bytes()
 	for _, group := range dispatchGroups {
 		files[group.path+"_gen.go"] = gen.dispatchGroupFile(group)
 		if group.tagOff != "" {
-			files[group.path+"_off_gen.go"] = dispatchGroupOffFile(group)
+			files[group.path+"_"+generatedFilePathText(strings.Replace(string(group.tagOff), "!", "no", 1))+"_gen.go"] = dispatchGroupOffFile(group)
 		}
 	}
 	return files

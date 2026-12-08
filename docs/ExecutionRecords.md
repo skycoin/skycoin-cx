@@ -10,7 +10,7 @@ See [skycoin-cx#507](https://github.com/skycoin/skycoin-cx/issues/507).
 
 | Hash | Of |
 | --- | --- |
-| program | the serialized program as `cx build` appends it to the core, from `buildProgramImage` in `t11-cx-command-cx/build.go` (decision D44) |
+| program | the serialized program as `cx build` appends it to the core, from `buildProgramImage` in `t11-cx-command-cx/build-command.go` (decision D44) |
 | source | the `.cx` files the program names on the command line, one after the other. It is kept beside the program hash for reference and is not part of the record hash |
 | input | the decimal number of arguments and a zero byte, each argument and a zero byte, then stdin, and for a program with a net replay record a zero byte, the decimal length of the record, a zero byte and the record (decision D53) |
 | output | stdout |

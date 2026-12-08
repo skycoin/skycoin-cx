@@ -20,8 +20,8 @@ type libraryDispatch struct {
 }
 
 var libraryDispatches = []libraryDispatch{
-	{opcodetable.LibraryCodeOsproc, "t5-cx-library-fileopcodes/library_osproc_dispatch_gen.go", "fileopcodes", "LibraryOsprocDispatch", "!nocxos"},
-	{opcodetable.LibraryCodeCxshell, "t5-cx-library-cxshellopcodes/library_cxshell_dispatch_gen.go", "cxshellopcodes", "LibraryCxshellDispatch", ""},
+	{opcodetable.LibraryCodeOsproc, "t5-cx-library-fileopcodes/library-osproc-dispatch_gen.go", "fileopcodes", "LibraryOsprocDispatch", "!nocxos"},
+	{opcodetable.LibraryCodeCxshell, "t5-cx-library-cxshellopcodes/library-cxshell-dispatch_gen.go", "cxshellopcodes", "LibraryCxshellDispatch", ""},
 }
 
 // librariesGenerated is everything opcodegen derives from

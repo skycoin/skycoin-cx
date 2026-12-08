@@ -322,8 +322,8 @@ check-parser: ## Check that the CX parsers are what make build-parser writes fro
 
 build-parser: ## Regenerate the CX parsers from the .y grammars
 	mkdir -p bin
-	go tool goyacc -o t5-cx-compiler-partialparsing/cxpartialparsing.go -v bin/goyacc.output t5-cx-compiler-partialparsing/cxpartialparsing.y
-	go tool goyacc -o t8-cx-compiler-fullparsing/parsingcompletor.go -v bin/goyacc.output t8-cx-compiler-fullparsing/parsingcompletor.y
+	go tool goyacc -o t5-cx-compiler-partialparsing/partial-parser-yacc.go -v bin/goyacc.output t5-cx-compiler-partialparsing/cxpartialparsing.y
+	go tool goyacc -o t8-cx-compiler-fullparsing/full-parser-yacc.go -v bin/goyacc.output t8-cx-compiler-fullparsing/parsingcompletor.y
 	gofmt -w t5-cx-compiler-partialparsing t8-cx-compiler-fullparsing
 
 clean: ## Remove binaries

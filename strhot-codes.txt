@@ -94,139 +94,139 @@ STRHOT-077 B removed t4-cx-runtime-opcodes/op_aff.go QueryFunction op_aff.go del
 STRHOT-078 B removed t4-cx-runtime-opcodes/op_aff.go QueryCaller op_aff.go deleted by decision D5, #500
 STRHOT-079 B removed t4-cx-runtime-opcodes/op_aff.go QueryProgram op_aff.go deleted by decision D5, #500
 STRHOT-080 B removed t4-cx-runtime-opcodes/op_aff.go OpAffQuery op_aff.go deleted by decision D5, #500
-STRHOT-081 O removed t4-cx-runtime-opcodes/op_bool.go OpBoolPrint fixed, byte views of CX memory and the format buffer
-STRHOT-082 O removed t4-cx-runtime-opcodes/op_f32.go OpF32ToStr fixed, byte views of CX memory and the format buffer
-STRHOT-083 O removed t4-cx-runtime-opcodes/op_f32.go OpF32Print fixed, byte views of CX memory and the format buffer
-STRHOT-084 O removed t4-cx-runtime-opcodes/op_f64.go OpF64ToStr fixed, byte views of CX memory and the format buffer
-STRHOT-085 O removed t4-cx-runtime-opcodes/op_f64.go OpF64Print fixed, byte views of CX memory and the format buffer
-STRHOT-086 P removed t4-cx-runtime-opcodes/op_fmt.go buildString the type name of an extra argument appends bytes, ValueTypeNameAppend, #412
-STRHOT-087 O removed t4-cx-runtime-opcodes/op_fmt.go OpSprintf fixed, byte views of CX memory and the format buffer
-STRHOT-088 O removed t4-cx-runtime-opcodes/op_fmt.go OpPrintf fixed, byte views of CX memory and the format buffer
-STRHOT-089 O removed t4-cx-runtime-opcodes/op_fmt.go CheckForEscapedChars not on the run path at dfcc46ab
-STRHOT-090 O removed t4-cx-runtime-opcodes/op_i16.go OpI16ToStr fixed, byte views of CX memory and the format buffer
-STRHOT-091 O removed t4-cx-runtime-opcodes/op_i16.go OpI16Print fixed, byte views of CX memory and the format buffer
-STRHOT-092 O removed t4-cx-runtime-opcodes/op_i32.go OpI32ToStr fixed, byte views of CX memory and the format buffer
-STRHOT-093 O removed t4-cx-runtime-opcodes/op_i32.go OpI32Print fixed, byte views of CX memory and the format buffer
-STRHOT-094 O removed t4-cx-runtime-opcodes/op_i64.go OpI64ToStr fixed, byte views of CX memory and the format buffer
-STRHOT-095 O removed t4-cx-runtime-opcodes/op_i64.go OpI64Print fixed, byte views of CX memory and the format buffer
-STRHOT-096 O removed t4-cx-runtime-opcodes/op_i8.go OpI8ToStr fixed, byte views of CX memory and the format buffer
-STRHOT-097 O removed t4-cx-runtime-opcodes/op_i8.go OpI8Print fixed, byte views of CX memory and the format buffer
-STRHOT-098 B removed t4-cx-runtime-opcodes/op_stdin.go OpReadStdin reads the line as bytes, D139 #621
-STRHOT-099 O removed t4-cx-runtime-opcodes/op_str.go OpStrToI8 fixed, byte views of CX memory and the format buffer
-STRHOT-100 O removed t4-cx-runtime-opcodes/op_str.go OpStrToI16 fixed, byte views of CX memory and the format buffer
-STRHOT-101 O removed t4-cx-runtime-opcodes/op_str.go OpStrToI32 fixed, byte views of CX memory and the format buffer
-STRHOT-102 O removed t4-cx-runtime-opcodes/op_str.go OpStrToI64 fixed, byte views of CX memory and the format buffer
-STRHOT-103 O removed t4-cx-runtime-opcodes/op_str.go OpStrToUI8 fixed, byte views of CX memory and the format buffer
-STRHOT-104 O removed t4-cx-runtime-opcodes/op_str.go OpStrToUI16 fixed, byte views of CX memory and the format buffer
-STRHOT-105 O removed t4-cx-runtime-opcodes/op_str.go OpStrToUI32 fixed, byte views of CX memory and the format buffer
-STRHOT-106 O removed t4-cx-runtime-opcodes/op_str.go OpStrToUI64 fixed, byte views of CX memory and the format buffer
-STRHOT-107 O removed t4-cx-runtime-opcodes/op_str.go OpStrToF32 fixed, floatparse.FloatParseBytes reads the bytes, D92
-STRHOT-108 O removed t4-cx-runtime-opcodes/op_str.go OpStrToF64 fixed, floatparse.FloatParseBytes reads the bytes, D92
-STRHOT-109 O removed t4-cx-runtime-opcodes/op_str.go OpStrPrint fixed, byte views of CX memory and the format buffer
-STRHOT-110 O removed t4-cx-runtime-opcodes/op_str.go OpStrConcat fixed, byte views of CX memory and the format buffer
-STRHOT-111 O removed t4-cx-runtime-opcodes/op_str.go OpStrSubstr fixed, byte views of CX memory and the format buffer
-STRHOT-112 O removed t4-cx-runtime-opcodes/op_str.go OpStrIndex fixed, byte views of CX memory and the format buffer
-STRHOT-113 O removed t4-cx-runtime-opcodes/op_str.go OpStrLastIndex fixed, byte views of CX memory and the format buffer
-STRHOT-114 O removed t4-cx-runtime-opcodes/op_str.go OpStrTrimSpace fixed, byte views of CX memory and the format buffer
-STRHOT-115 O removed t4-cx-runtime-opcodes/op_str.go OpStrEqualByValue fixed, byte views of CX memory and the format buffer
-STRHOT-116 O removed t4-cx-runtime-opcodes/op_str.go OpStrCompareByValue fixed, byte views of CX memory and the format buffer
-STRHOT-117 O removed t4-cx-runtime-opcodes/op_str.go OpStrByteLength fixed, byte views of CX memory and the format buffer
-STRHOT-118 E removed t4-cx-runtime-opcodes/op_testing.go assert appends the failure line to the format buffer, assertFailurePrint, #412
-STRHOT-119 O removed t4-cx-runtime-opcodes/op_testing.go panicIf not on the run path at dfcc46ab
-STRHOT-120 B removed t4-cx-runtime-opcodes/op_testing.go OpStrError writes ast.ErrorBytes, D139 #621
-STRHOT-121 O removed t4-cx-runtime-opcodes/op_ui16.go OpUI16ToStr fixed, byte views of CX memory and the format buffer
-STRHOT-122 O removed t4-cx-runtime-opcodes/op_ui16.go OpUI16Print fixed, byte views of CX memory and the format buffer
-STRHOT-123 O removed t4-cx-runtime-opcodes/op_ui32.go OpUI32ToStr fixed, byte views of CX memory and the format buffer
-STRHOT-124 O removed t4-cx-runtime-opcodes/op_ui32.go OpUI32Print fixed, byte views of CX memory and the format buffer
-STRHOT-125 O removed t4-cx-runtime-opcodes/op_ui64.go OpUI64ToStr fixed, byte views of CX memory and the format buffer
-STRHOT-126 O removed t4-cx-runtime-opcodes/op_ui64.go OpUI64Print fixed, byte views of CX memory and the format buffer
-STRHOT-127 O removed t4-cx-runtime-opcodes/op_ui8.go OpUI8ToStr fixed, byte views of CX memory and the format buffer
-STRHOT-128 O removed t4-cx-runtime-opcodes/op_ui8.go OpUI8Print fixed, byte views of CX memory and the format buffer
+STRHOT-081 O removed t4-cx-runtime-opcodes/bool-opcodes.go OpBoolPrint fixed, byte views of CX memory and the format buffer
+STRHOT-082 O removed t4-cx-runtime-opcodes/f32-opcodes.go OpF32ToStr fixed, byte views of CX memory and the format buffer
+STRHOT-083 O removed t4-cx-runtime-opcodes/f32-opcodes.go OpF32Print fixed, byte views of CX memory and the format buffer
+STRHOT-084 O removed t4-cx-runtime-opcodes/f64-opcodes.go OpF64ToStr fixed, byte views of CX memory and the format buffer
+STRHOT-085 O removed t4-cx-runtime-opcodes/f64-opcodes.go OpF64Print fixed, byte views of CX memory and the format buffer
+STRHOT-086 P removed t4-cx-runtime-opcodes/format-print-opcodes.go buildString the type name of an extra argument appends bytes, ValueTypeNameAppend, #412
+STRHOT-087 O removed t4-cx-runtime-opcodes/format-print-opcodes.go OpSprintf fixed, byte views of CX memory and the format buffer
+STRHOT-088 O removed t4-cx-runtime-opcodes/format-print-opcodes.go OpPrintf fixed, byte views of CX memory and the format buffer
+STRHOT-089 O removed t4-cx-runtime-opcodes/format-print-opcodes.go CheckForEscapedChars not on the run path at dfcc46ab
+STRHOT-090 O removed t4-cx-runtime-opcodes/i16-opcodes.go OpI16ToStr fixed, byte views of CX memory and the format buffer
+STRHOT-091 O removed t4-cx-runtime-opcodes/i16-opcodes.go OpI16Print fixed, byte views of CX memory and the format buffer
+STRHOT-092 O removed t4-cx-runtime-opcodes/i32-opcodes.go OpI32ToStr fixed, byte views of CX memory and the format buffer
+STRHOT-093 O removed t4-cx-runtime-opcodes/i32-opcodes.go OpI32Print fixed, byte views of CX memory and the format buffer
+STRHOT-094 O removed t4-cx-runtime-opcodes/i64-opcodes.go OpI64ToStr fixed, byte views of CX memory and the format buffer
+STRHOT-095 O removed t4-cx-runtime-opcodes/i64-opcodes.go OpI64Print fixed, byte views of CX memory and the format buffer
+STRHOT-096 O removed t4-cx-runtime-opcodes/i8-opcodes.go OpI8ToStr fixed, byte views of CX memory and the format buffer
+STRHOT-097 O removed t4-cx-runtime-opcodes/i8-opcodes.go OpI8Print fixed, byte views of CX memory and the format buffer
+STRHOT-098 B removed t4-cx-runtime-opcodes/stdin-read-output-flush.go OpReadStdin reads the line as bytes, D139 #621
+STRHOT-099 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrToI8 fixed, byte views of CX memory and the format buffer
+STRHOT-100 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrToI16 fixed, byte views of CX memory and the format buffer
+STRHOT-101 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrToI32 fixed, byte views of CX memory and the format buffer
+STRHOT-102 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrToI64 fixed, byte views of CX memory and the format buffer
+STRHOT-103 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrToUI8 fixed, byte views of CX memory and the format buffer
+STRHOT-104 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrToUI16 fixed, byte views of CX memory and the format buffer
+STRHOT-105 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrToUI32 fixed, byte views of CX memory and the format buffer
+STRHOT-106 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrToUI64 fixed, byte views of CX memory and the format buffer
+STRHOT-107 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrToF32 fixed, floatparse.FloatParseBytes reads the bytes, D92
+STRHOT-108 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrToF64 fixed, floatparse.FloatParseBytes reads the bytes, D92
+STRHOT-109 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrPrint fixed, byte views of CX memory and the format buffer
+STRHOT-110 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrConcat fixed, byte views of CX memory and the format buffer
+STRHOT-111 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrSubstr fixed, byte views of CX memory and the format buffer
+STRHOT-112 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrIndex fixed, byte views of CX memory and the format buffer
+STRHOT-113 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrLastIndex fixed, byte views of CX memory and the format buffer
+STRHOT-114 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrTrimSpace fixed, byte views of CX memory and the format buffer
+STRHOT-115 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrEqualByValue fixed, byte views of CX memory and the format buffer
+STRHOT-116 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrCompareByValue fixed, byte views of CX memory and the format buffer
+STRHOT-117 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrByteLength fixed, byte views of CX memory and the format buffer
+STRHOT-118 E removed t4-cx-runtime-opcodes/assert-panic-opcodes.go assert appends the failure line to the format buffer, assertFailurePrint, #412
+STRHOT-119 O removed t4-cx-runtime-opcodes/assert-panic-opcodes.go panicIf not on the run path at dfcc46ab
+STRHOT-120 B removed t4-cx-runtime-opcodes/assert-panic-opcodes.go OpStrError writes ast.ErrorBytes, D139 #621
+STRHOT-121 O removed t4-cx-runtime-opcodes/ui16-opcodes.go OpUI16ToStr fixed, byte views of CX memory and the format buffer
+STRHOT-122 O removed t4-cx-runtime-opcodes/ui16-opcodes.go OpUI16Print fixed, byte views of CX memory and the format buffer
+STRHOT-123 O removed t4-cx-runtime-opcodes/ui32-opcodes.go OpUI32ToStr fixed, byte views of CX memory and the format buffer
+STRHOT-124 O removed t4-cx-runtime-opcodes/ui32-opcodes.go OpUI32Print fixed, byte views of CX memory and the format buffer
+STRHOT-125 O removed t4-cx-runtime-opcodes/ui64-opcodes.go OpUI64ToStr fixed, byte views of CX memory and the format buffer
+STRHOT-126 O removed t4-cx-runtime-opcodes/ui64-opcodes.go OpUI64Print fixed, byte views of CX memory and the format buffer
+STRHOT-127 O removed t4-cx-runtime-opcodes/ui8-opcodes.go OpUI8ToStr fixed, byte views of CX memory and the format buffer
+STRHOT-128 O removed t4-cx-runtime-opcodes/ui8-opcodes.go OpUI8Print fixed, byte views of CX memory and the format buffer
 STRHOT-129 O removed t5-cx-library-fileopcodes/op_json.go opJsonOpen not on the run path at dfcc46ab
 STRHOT-130 B removed t5-cx-library-fileopcodes/op_json.go opJsonTokenStr deleted with the json functions, #509
-STRHOT-131 B removed t5-cx-library-fileopcodes/op_os.go OpOsReadAllText writes the file bytes to the str, D139 #620
-STRHOT-132 O removed t5-cx-library-fileopcodes/op_os.go OpOsOpen not on the run path at dfcc46ab
-STRHOT-133 O removed t5-cx-library-fileopcodes/op_os.go OpOsCreate not on the run path at dfcc46ab
-STRHOT-134 B removed t5-cx-library-fileopcodes/op_os.go OpOsReadStr writes the read bytes to the str, D139 #620
-STRHOT-135 B removed t5-cx-library-fileopcodes/op_os.go OpOsWriteStr writes the str bytes, D139 #620
-STRHOT-136 B removed t5-cx-library-fileopcodes/op_os.go OpOsGetWorkingDirectory the view moved into the file provider with the WorkingDirectoryRead command, STRHOT-376, D201
-STRHOT-137 B boundary t5-cx-library-fileopcodes/op_osproc_run.go OpOsprocRun exec.Command takes strings, the command words and directory are views of the osproc call pool, D139 #620
-STRHOT-138 B removed t5-cx-library-fileopcodes/op_os.go splitCommand osCommandSplit splits the bytes into the osproc call pool, D139 #620
-STRHOT-139 B removed t5-cx-library-fileopcodes/op_profile.go OpStartProfile the path is a Gid in the os pool, failures print through osProfileFailurePrint, D139 #620
-STRHOT-140 B removed t5-cx-library-fileopcodes/op_profile.go OpStopProfile OsProfileMng finds the profile by the Gid of its path, D139 #620
-STRHOT-141 O removed t4-cx-library-regexp/op_regexp.go expOffset not on the run path at dfcc46ab
-STRHOT-142 B boundary t4-cx-library-regexp/op_regexp.go regexpCompile regexp.Compile takes only a string, a view of the expression in the regexp pool, D139 #621
-STRHOT-143 B boundary t4-cx-library-regexp/op_regexp.go OpRegexpCompile Go gives the regexp error only as text, copied into the str, D139 #621
-STRHOT-144 B removed t4-cx-library-regexp/op_regexp.go OpRegexpFind finds the compiled form by the Gid of the expression, matches bytes, D139 #621
+STRHOT-131 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsReadAllText writes the file bytes to the str, D139 #620
+STRHOT-132 O removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsOpen not on the run path at dfcc46ab
+STRHOT-133 O removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsCreate not on the run path at dfcc46ab
+STRHOT-134 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsReadStr writes the read bytes to the str, D139 #620
+STRHOT-135 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsWriteStr writes the str bytes, D139 #620
+STRHOT-136 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsGetWorkingDirectory the view moved into the file provider with the WorkingDirectoryRead command, STRHOT-376, D201
+STRHOT-137 B boundary t5-cx-library-fileopcodes/osproc-run-opcode.go OpOsprocRun exec.Command takes strings, the command words and directory are views of the osproc call pool, D139 #620
+STRHOT-138 B removed t5-cx-library-fileopcodes/os-file-opcodes.go splitCommand osCommandSplit splits the bytes into the osproc call pool, D139 #620
+STRHOT-139 B removed t5-cx-library-fileopcodes/profile-opcodes.go OpStartProfile the path is a Gid in the os pool, failures print through osProfileFailurePrint, D139 #620
+STRHOT-140 B removed t5-cx-library-fileopcodes/profile-opcodes.go OpStopProfile OsProfileMng finds the profile by the Gid of its path, D139 #620
+STRHOT-141 O removed t4-cx-library-regexp/regexp-opcodes.go expOffset not on the run path at dfcc46ab
+STRHOT-142 B boundary t4-cx-library-regexp/regexp-opcodes.go regexpCompile regexp.Compile takes only a string, a view of the expression in the regexp pool, D139 #621
+STRHOT-143 B boundary t4-cx-library-regexp/regexp-opcodes.go OpRegexpCompile Go gives the regexp error only as text, copied into the str, D139 #621
+STRHOT-144 B removed t4-cx-library-regexp/regexp-opcodes.go OpRegexpFind finds the compiled form by the Gid of the expression, matches bytes, D139 #621
 STRHOT-145 B removed t5-tcp/op_tcp.go errString deleted with the blocking tcp functions, #508
 STRHOT-146 B removed t5-tcp/op_tcp.go opTCPDial deleted with the blocking tcp functions, #508
 STRHOT-147 B removed t5-tcp/op_tcp.go opTCPAccept deleted with the blocking tcp functions, #508
 STRHOT-148 B removed t5-tcp/op_tcp.go opTCPListen deleted with the blocking tcp functions, #508
-STRHOT-149 O removed t6-cx-library-graphics/cxgl_desktop.go getCString handles and byte views, #432
-STRHOT-150 O removed t6-cx-library-graphics/cxgl_desktop.go freeCString handles and byte views, #432
-STRHOT-151 O removed t6-cx-library-graphics/cxgl_desktop.go opGlDestroy handles and byte views, #432
-STRHOT-152 O removed t6-cx-library-graphics/cxgl_desktop.go opGlStrs handles and byte views, #432
-STRHOT-153 O removed t6-cx-library-graphics/cxgl_desktop.go opGlFree handles and byte views, #432
-STRHOT-154 O removed t6-cx-library-graphics/cxgl_desktop.go cxglBindAttribLocation handles and byte views, #432
-STRHOT-155 O removed t6-cx-library-graphics/cxgl_desktop.go cxglGetAttribLocation handles and byte views, #432
-STRHOT-156 O removed t6-cx-library-graphics/cxgl_desktop.go cxglGetProgramInfoLog handles and byte views, #432
-STRHOT-157 O removed t6-cx-library-graphics/cxgl_desktop.go cxglGetShaderInfoLog handles and byte views, #432
-STRHOT-158 O removed t6-cx-library-graphics/cxgl_desktop.go cxglGetUniformLocation handles and byte views, #432
-STRHOT-159 O removed t6-cx-library-graphics/cxgl_desktop.go cxglShaderSource handles and byte views, #432
-STRHOT-160 O removed t6-cx-library-graphics/event.go *CXCallback.init handles and byte views, #432
-STRHOT-161 O removed t6-cx-library-graphics/event.go *CXCallback.Init handles and byte views, #432
-STRHOT-162 O removed t6-cx-library-graphics/event.go *CXCallback.InitEx handles and byte views, #432
-STRHOT-163 O removed t6-cx-library-graphics/event.go *CXCallback.Call handles and byte views, #432
-STRHOT-164 O removed t6-cx-library-graphics/op_glfw_desktop.go OpGlfwFullscreen handles and byte views, #432
-STRHOT-165 O removed t6-cx-library-graphics/op_glfw_desktop.go OpGlfwSwapBuffers handles and byte views, #432
-STRHOT-166 O removed t6-cx-library-graphics/op_glfw_desktop.go OpGlfwMakeContextCurrent handles and byte views, #432
-STRHOT-167 O removed t6-cx-library-graphics/op_glfw_desktop.go OpGlfwSetInputMode handles and byte views, #432
-STRHOT-168 O removed t6-cx-library-graphics/op_glfw_desktop.go OpGlfwGetCursorPos handles and byte views, #432
-STRHOT-169 O removed t6-cx-library-graphics/op_glfw_desktop.go OpGlfwGetKey handles and byte views, #432
-STRHOT-170 B boundary t6-cx-library-graphics/op_glfw_desktop.go OpGlfwCreateWindow glfw.CreateWindow takes the title as a string, a view of program memory, D139 #623
-STRHOT-171 O removed t6-cx-library-graphics/op_glfw_desktop.go OpGlfwGetWindowContentScale handles and byte views, #432
-STRHOT-172 O removed t6-cx-library-graphics/op_glfw_desktop.go OpGlfwSetWindowPos handles and byte views, #432
-STRHOT-173 O removed t6-cx-library-graphics/op_glfw_desktop.go OpGlfwShouldClose handles and byte views, #432
-STRHOT-174 O removed t6-cx-library-graphics/op_glfw_desktop.go OpGlfwGetFramebufferSize handles and byte views, #432
-STRHOT-175 O removed t6-cx-library-graphics/op_glfw_desktop.go OpGlfwGetWindowPos handles and byte views, #432
-STRHOT-176 O removed t6-cx-library-graphics/op_glfw_desktop.go OpGlfwGetWindowSize handles and byte views, #432
-STRHOT-177 O removed t6-cx-library-graphics/op_glfw_desktop.go glfwSetKeyCallback handles and byte views, #432
-STRHOT-178 O removed t6-cx-library-graphics/op_glfw_desktop.go glfwSetCursorPosCallback handles and byte views, #432
-STRHOT-179 O removed t6-cx-library-graphics/op_glfw_desktop.go glfwSetMouseButtonCallback handles and byte views, #432
-STRHOT-180 O removed t6-cx-library-graphics/op_glfw_desktop.go OpGlfwSetFramebufferSizeCallback handles and byte views, #432
-STRHOT-181 O removed t6-cx-library-graphics/op_glfw_desktop.go OpGlfwSetWindowSizeCallback handles and byte views, #432
-STRHOT-182 O removed t6-cx-library-graphics/op_glfw_desktop.go OpGlfwSetWindowPosCallback handles and byte views, #432
-STRHOT-183 O removed t6-cx-library-graphics/op_glfw_desktop.go OpGlfwSetShouldClose handles and byte views, #432
-STRHOT-184 O removed t6-cx-library-graphics/op_gltext.go loadTrueType handles and byte views, #432
-STRHOT-185 B boundary t6-cx-library-graphics/op_gltext.go OpGltextPrintf gltext Printf takes the text as a string, a view of program memory, D139 #623
-STRHOT-186 B boundary t6-cx-library-graphics/op_gltext.go OpGltextMetrics gltext Metrics takes the text as a string, a view of program memory, D139 #623
-STRHOT-187 O removed t6-cx-library-graphics/op_gltext.go OpGltextTexture handles and byte views, #432
-STRHOT-188 O removed t6-cx-library-graphics/op_gltext.go OpGltextNextGlyph handles and byte views, #432
-STRHOT-189 O removed t6-cx-library-graphics/op_gltext.go OpGltextGlyphBounds handles and byte views, #432
-STRHOT-190 O removed t6-cx-library-graphics/op_gltext.go OpGltextGlyphMetrics handles and byte views, #432
-STRHOT-191 O removed t6-cx-library-graphics/op_gltext.go OpGltextGlyphInfo handles and byte views, #432
-STRHOT-192 B boundary t6-cx-library-graphics/op_openal_desktop.go OpAlExtensions OpenAL gives the text only as a Go string, viewed for the copy into the str, D139 #623
-STRHOT-193 B boundary t6-cx-library-graphics/op_openal_desktop.go OpAlRenderer OpenAL gives the text only as a Go string, viewed for the copy into the str, D139 #623
-STRHOT-194 B boundary t6-cx-library-graphics/op_openal_desktop.go OpAlVendor OpenAL gives the text only as a Go string, viewed for the copy into the str, D139 #623
-STRHOT-195 B boundary t6-cx-library-graphics/op_openal_desktop.go OpAlVersion OpenAL gives the text only as a Go string, viewed for the copy into the str, D139 #623
-STRHOT-196 B removed t6-cx-library-graphics/op_openal.go OpAlLoadWav a failed open ends through cxfxFileFailureReport, a STRHOT REPORTER, D139 #623
-STRHOT-197 E boundary t6-cx-library-graphics/op_opengl.go decodeHdr prints why an HDR file does not decode and goes on without the texture, failure branch only, D139 #623
-STRHOT-198 B removed t6-cx-library-graphics/op_opengl.go uploadTexture the extension is compared as bytes, failures end through cxfxFileFailureReport, D139 #623
-STRHOT-199 O removed t6-cx-library-graphics/op_opengl.go OpGlNewTexture handles and byte views, #432
-STRHOT-200 O removed t6-cx-library-graphics/op_opengl.go OpGlNewTextureCube handles and byte views, #432
-STRHOT-201 O removed t6-cx-library-graphics/op_opengl.go OpCxReleaseTexture handles and byte views, #432
-STRHOT-202 O removed t6-cx-library-graphics/op_opengl.go OpCxTextureGetPixel handles and byte views, #432
-STRHOT-203 O removed t6-cx-library-graphics/op_opengl.go OpGlUploadImageToTexture handles and byte views, #432
-STRHOT-204 B removed t6-cx-library-graphics/op_opengl.go OpGlNewGIF failures end through cxfxFileFailureReport, D139 #623
-STRHOT-205 O removed t6-cx-library-graphics/op_opengl.go OpGlFreeGIF handles and byte views, #432
-STRHOT-206 O removed t6-cx-library-graphics/op_opengl.go OpGlGIFFrameToTexture handles and byte views, #432
-STRHOT-207 O removed t6-cx-library-graphics/op_opengl.go OpGlBindAttribLocation handles and byte views, #432
-STRHOT-208 O removed t6-cx-library-graphics/op_opengl.go OpGlGetAttribLocation handles and byte views, #432
-STRHOT-209 O removed t6-cx-library-graphics/op_opengl.go OpGlGetProgramInfoLog handles and byte views, #432
-STRHOT-210 O removed t6-cx-library-graphics/op_opengl.go OpGlGetShaderInfoLog handles and byte views, #432
-STRHOT-211 O removed t6-cx-library-graphics/op_opengl.go OpGlGetUniformLocation handles and byte views, #432
-STRHOT-212 O removed t6-cx-library-graphics/op_opengl.go OpGlShaderSource handles and byte views, #432
-STRHOT-213 O removed t6-cx-library-graphics/utils.go OpGlfwFuncI32I32 handles and byte views, #432
+STRHOT-149 O removed t6-cx-library-graphics/gl-desktop-binding.go getCString handles and byte views, #432
+STRHOT-150 O removed t6-cx-library-graphics/gl-desktop-binding.go freeCString handles and byte views, #432
+STRHOT-151 O removed t6-cx-library-graphics/gl-desktop-binding.go opGlDestroy handles and byte views, #432
+STRHOT-152 O removed t6-cx-library-graphics/gl-desktop-binding.go opGlStrs handles and byte views, #432
+STRHOT-153 O removed t6-cx-library-graphics/gl-desktop-binding.go opGlFree handles and byte views, #432
+STRHOT-154 O removed t6-cx-library-graphics/gl-desktop-binding.go cxglBindAttribLocation handles and byte views, #432
+STRHOT-155 O removed t6-cx-library-graphics/gl-desktop-binding.go cxglGetAttribLocation handles and byte views, #432
+STRHOT-156 O removed t6-cx-library-graphics/gl-desktop-binding.go cxglGetProgramInfoLog handles and byte views, #432
+STRHOT-157 O removed t6-cx-library-graphics/gl-desktop-binding.go cxglGetShaderInfoLog handles and byte views, #432
+STRHOT-158 O removed t6-cx-library-graphics/gl-desktop-binding.go cxglGetUniformLocation handles and byte views, #432
+STRHOT-159 O removed t6-cx-library-graphics/gl-desktop-binding.go cxglShaderSource handles and byte views, #432
+STRHOT-160 O removed t6-cx-library-graphics/event-queue.go *CXCallback.init handles and byte views, #432
+STRHOT-161 O removed t6-cx-library-graphics/event-queue.go *CXCallback.Init handles and byte views, #432
+STRHOT-162 O removed t6-cx-library-graphics/event-queue.go *CXCallback.InitEx handles and byte views, #432
+STRHOT-163 O removed t6-cx-library-graphics/event-queue.go *CXCallback.Call handles and byte views, #432
+STRHOT-164 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwFullscreen handles and byte views, #432
+STRHOT-165 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwSwapBuffers handles and byte views, #432
+STRHOT-166 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwMakeContextCurrent handles and byte views, #432
+STRHOT-167 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwSetInputMode handles and byte views, #432
+STRHOT-168 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwGetCursorPos handles and byte views, #432
+STRHOT-169 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwGetKey handles and byte views, #432
+STRHOT-170 B boundary t6-cx-library-graphics/glfw-opcodes.go OpGlfwCreateWindow glfw.CreateWindow takes the title as a string, a view of program memory, D139 #623
+STRHOT-171 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwGetWindowContentScale handles and byte views, #432
+STRHOT-172 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwSetWindowPos handles and byte views, #432
+STRHOT-173 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwShouldClose handles and byte views, #432
+STRHOT-174 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwGetFramebufferSize handles and byte views, #432
+STRHOT-175 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwGetWindowPos handles and byte views, #432
+STRHOT-176 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwGetWindowSize handles and byte views, #432
+STRHOT-177 O removed t6-cx-library-graphics/glfw-opcodes.go glfwSetKeyCallback handles and byte views, #432
+STRHOT-178 O removed t6-cx-library-graphics/glfw-opcodes.go glfwSetCursorPosCallback handles and byte views, #432
+STRHOT-179 O removed t6-cx-library-graphics/glfw-opcodes.go glfwSetMouseButtonCallback handles and byte views, #432
+STRHOT-180 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwSetFramebufferSizeCallback handles and byte views, #432
+STRHOT-181 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwSetWindowSizeCallback handles and byte views, #432
+STRHOT-182 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwSetWindowPosCallback handles and byte views, #432
+STRHOT-183 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwSetShouldClose handles and byte views, #432
+STRHOT-184 O removed t6-cx-library-graphics/gltext-opcodes.go loadTrueType handles and byte views, #432
+STRHOT-185 B boundary t6-cx-library-graphics/gltext-opcodes.go OpGltextPrintf gltext Printf takes the text as a string, a view of program memory, D139 #623
+STRHOT-186 B boundary t6-cx-library-graphics/gltext-opcodes.go OpGltextMetrics gltext Metrics takes the text as a string, a view of program memory, D139 #623
+STRHOT-187 O removed t6-cx-library-graphics/gltext-opcodes.go OpGltextTexture handles and byte views, #432
+STRHOT-188 O removed t6-cx-library-graphics/gltext-opcodes.go OpGltextNextGlyph handles and byte views, #432
+STRHOT-189 O removed t6-cx-library-graphics/gltext-opcodes.go OpGltextGlyphBounds handles and byte views, #432
+STRHOT-190 O removed t6-cx-library-graphics/gltext-opcodes.go OpGltextGlyphMetrics handles and byte views, #432
+STRHOT-191 O removed t6-cx-library-graphics/gltext-opcodes.go OpGltextGlyphInfo handles and byte views, #432
+STRHOT-192 B boundary t6-cx-library-graphics/openal-opcodes.go OpAlExtensions OpenAL gives the text only as a Go string, viewed for the copy into the str, D139 #623
+STRHOT-193 B boundary t6-cx-library-graphics/openal-opcodes.go OpAlRenderer OpenAL gives the text only as a Go string, viewed for the copy into the str, D139 #623
+STRHOT-194 B boundary t6-cx-library-graphics/openal-opcodes.go OpAlVendor OpenAL gives the text only as a Go string, viewed for the copy into the str, D139 #623
+STRHOT-195 B boundary t6-cx-library-graphics/openal-opcodes.go OpAlVersion OpenAL gives the text only as a Go string, viewed for the copy into the str, D139 #623
+STRHOT-196 B removed t6-cx-library-graphics/openal-wav-load.go OpAlLoadWav a failed open ends through cxfxFileFailureReport, a STRHOT REPORTER, D139 #623
+STRHOT-197 E boundary t6-cx-library-graphics/opengl-opcodes.go decodeHdr prints why an HDR file does not decode and goes on without the texture, failure branch only, D139 #623
+STRHOT-198 B removed t6-cx-library-graphics/opengl-opcodes.go uploadTexture the extension is compared as bytes, failures end through cxfxFileFailureReport, D139 #623
+STRHOT-199 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlNewTexture handles and byte views, #432
+STRHOT-200 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlNewTextureCube handles and byte views, #432
+STRHOT-201 O removed t6-cx-library-graphics/opengl-opcodes.go OpCxReleaseTexture handles and byte views, #432
+STRHOT-202 O removed t6-cx-library-graphics/opengl-opcodes.go OpCxTextureGetPixel handles and byte views, #432
+STRHOT-203 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlUploadImageToTexture handles and byte views, #432
+STRHOT-204 B removed t6-cx-library-graphics/opengl-opcodes.go OpGlNewGIF failures end through cxfxFileFailureReport, D139 #623
+STRHOT-205 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlFreeGIF handles and byte views, #432
+STRHOT-206 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlGIFFrameToTexture handles and byte views, #432
+STRHOT-207 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlBindAttribLocation handles and byte views, #432
+STRHOT-208 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlGetAttribLocation handles and byte views, #432
+STRHOT-209 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlGetProgramInfoLog handles and byte views, #432
+STRHOT-210 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlGetShaderInfoLog handles and byte views, #432
+STRHOT-211 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlGetUniformLocation handles and byte views, #432
+STRHOT-212 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlShaderSource handles and byte views, #432
+STRHOT-213 O removed t6-cx-library-graphics/glfw-callback-i32.go OpGlfwFuncI32I32 handles and byte views, #432
 STRHOT-214 P removed t0-cx-core-valuetypes/types.go Code.Name not on the run path at dfcc46ab
 STRHOT-215 P removed t3-cx-core-ast/tostring.go valueAt appends bytes to the format buffer, PrintableValueAppend in print_value.go, #407
 STRHOT-216 P removed t3-cx-core-ast/tostring.go elementsAt appends bytes to the format buffer, PrintableValueAppend in print_value.go, #407
@@ -279,8 +279,8 @@ STRHOT-262 E removed t3-cx-core-ast/error.go ErrorHeader not on the run path at 
 STRHOT-263 E removed t3-cx-core-ast/error.go ErrorString not on the run path at dfcc46ab
 STRHOT-264 E removed t3-cx-core-ast/error.go RuntimeErrorInfo not on the run path at dfcc46ab
 STRHOT-265 B removed t3-cx-core-ast/serialize.go Deserialize a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-266 P removed t4-cx-runtime-printer/stack.go printerStackValueHeader folded into printerStackValueLine, which appends bytes
-STRHOT-267 P removed t4-cx-runtime-printer/stack.go StackPrint appends names viewed from the string pool and the built-in name tables, #412
+STRHOT-266 P removed t4-cx-runtime-printer/stack-print.go printerStackValueHeader folded into printerStackValueLine, which appends bytes
+STRHOT-267 P removed t4-cx-runtime-printer/stack-print.go StackPrint appends names viewed from the string pool and the built-in name tables, #412
 STRHOT-268 B boundary t1-cx-runtime-sandbox/file-error-code.go fileErrorFromFileSystemError a failed os call, os.Root tells a path escape only by the text of an unexported error, D139 #620
 STRHOT-269 B removed t1-cx-runtime-sandbox/path.go PathFromBytes validates and cleans the bytes into the pool of the calling library, reasons are codes, D139 #620
 STRHOT-270 B boundary t1-cx-runtime-sandbox/path-file-operation.go FileCreate os.Root.Create takes a string, the path is a view of pool bytes, D139 #620
@@ -329,28 +329,28 @@ STRHOT-312 E removed t3-cx-core-ast/serialize.go serializeUnusedManagersCheck fa
 STRHOT-313 E removed t3-cx-core-ast/sourcefilemng.go *SourceFileMng.SourceFilePath the check passes the Gid to objmodel.GidFirstGenerationFailureReport, a STRHOT REPORTER, #412
 STRHOT-314 P removed t3-cx-core-ast/tostring.go printPointer appends bytes to the format buffer, PrintableValueAppend in print_value.go, #407
 STRHOT-315 P removed t3-cx-core-ast/tostring.go printStructPointer appends bytes to the format buffer, PrintableValueAppend in print_value.go, #407
-STRHOT-316 E removed t4-cx-runtime-opcodes/libraries.go opLibraryCall removed with the opcode registration (D21)
+STRHOT-316 E removed t4-cx-runtime-opcodes/library-link.go opLibraryCall removed with the opcode registration (D21)
 STRHOT-317 B removed t4-cx-runtime-opcodes/op_aff.go affFunction op_aff.go deleted by decision D5, #500
-STRHOT-318 O removed t4-cx-runtime-opcodes/op_str.go OpStrBytesOfString fixed, byte views of CX memory and the format buffer
-STRHOT-319 O removed t4-cx-runtime-opcodes/op_str.go OpStrStringOfBytes fixed, byte views of CX memory and the format buffer
-STRHOT-320 P removed t4-cx-runtime-printer/stack.go printerStackValueLine appends names viewed from the string pool, #412
-STRHOT-321 E removed t4-cx-library-regexp/op_regexp.go OpRegexpMustCompile a failed compile calls regexpMustCompileFailureReport, a STRHOT REPORTER, #412
+STRHOT-318 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrBytesOfString fixed, byte views of CX memory and the format buffer
+STRHOT-319 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrStringOfBytes fixed, byte views of CX memory and the format buffer
+STRHOT-320 P removed t4-cx-runtime-printer/stack-print.go printerStackValueLine appends names viewed from the string pool, #412
+STRHOT-321 E removed t4-cx-library-regexp/regexp-opcodes.go OpRegexpMustCompile a failed compile calls regexpMustCompileFailureReport, a STRHOT REPORTER, #412
 STRHOT-322 B boundary-cxfx t2-cx-core-stringpool/string-view.go StringView the view of program bytes that the GLFW title and gltext calls take, D139 #623
-STRHOT-323 E removed t6-cx-library-graphics/state.go cxfxHandleAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
-STRHOT-324 E removed t6-cx-library-graphics/state.go cxfxTableFullAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
-STRHOT-325 B removed t6-cx-library-graphics/op_opengl.go decodeImg fixed, picks the decoder by the first bytes of the file, #432
+STRHOT-323 E removed t6-cx-library-graphics/cxfx-state.go cxfxHandleAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
+STRHOT-324 E removed t6-cx-library-graphics/cxfx-state.go cxfxTableFullAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
+STRHOT-325 B removed t6-cx-library-graphics/opengl-opcodes.go decodeImg fixed, picks the decoder by the first bytes of the file, #432
 STRHOT-326 E removed t1-cx-library-cipherstate/cipherstate.go hashStateAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
 STRHOT-327 E removed t1-cx-library-cipherstate/cipherstate.go hashStateFullAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
-STRHOT-328 E removed t4-cx-library-netopcodes/op_net.go netReplayEndAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
-STRHOT-329 B removed t4-cx-library-netopcodes/op_net.go OpNetTCPListen passes the address as bytes in the net call pool, D139 #621
-STRHOT-330 B removed t4-cx-library-netopcodes/op_net.go OpNetTCPDial passes the address as bytes in the net call pool, D139 #621
-STRHOT-331 B removed t4-cx-library-netopcodes/op_net.go OpNetUDPListen passes the address as bytes in the net call pool, D139 #621
-STRHOT-332 B removed t4-cx-library-netopcodes/op_net.go OpNetUDPDial passes the address as bytes in the net call pool, D139 #621
-STRHOT-333 B removed t4-cx-library-netopcodes/op_net.go OpNetUDPPeerResolve passes the address as bytes in the net call pool, D139 #621
-STRHOT-334 B removed t4-cx-library-netopcodes/op_net.go blockStr a vm form, not on the run path of the old loop
+STRHOT-328 E removed t4-cx-library-netopcodes/net-opcodes.go netReplayEndAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
+STRHOT-329 B removed t4-cx-library-netopcodes/net-opcodes.go OpNetTCPListen passes the address as bytes in the net call pool, D139 #621
+STRHOT-330 B removed t4-cx-library-netopcodes/net-opcodes.go OpNetTCPDial passes the address as bytes in the net call pool, D139 #621
+STRHOT-331 B removed t4-cx-library-netopcodes/net-opcodes.go OpNetUDPListen passes the address as bytes in the net call pool, D139 #621
+STRHOT-332 B removed t4-cx-library-netopcodes/net-opcodes.go OpNetUDPDial passes the address as bytes in the net call pool, D139 #621
+STRHOT-333 B removed t4-cx-library-netopcodes/net-opcodes.go OpNetUDPPeerResolve passes the address as bytes in the net call pool, D139 #621
+STRHOT-334 B removed t4-cx-library-netopcodes/net-opcodes.go blockStr a vm form, not on the run path of the old loop
 STRHOT-335 B removed t1-cx-library-networkbatch/socket.go netUDPReadLoop errors.Is compares error values, no text, D139 #621
-STRHOT-336 E removed t4-cx-library-netopcodes/op_net.go netBufferAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
-STRHOT-337 B removed t4-cx-library-netopcodes/op_net.go netAddress networkbatch.NetAddressAppend joins the bytes, D139 #621
+STRHOT-336 E removed t4-cx-library-netopcodes/net-opcodes.go netBufferAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
+STRHOT-337 B removed t4-cx-library-netopcodes/net-opcodes.go netAddress networkbatch.NetAddressAppend joins the bytes, D139 #621
 STRHOT-338 B removed t1-cx-library-networkbatch/socket.go netTCPReadLoop errors.Is compares error values, no text, D139 #621
 STRHOT-339 B boundary t1-cx-library-networkbatch/net-socket.go NetTCPListen net.Listen takes a string, a view of the address bytes, D139 #621
 STRHOT-340 B removed t1-cx-library-networkbatch/socket.go NetTCPDial copies the address bytes into the socket for the dial goroutine, D139 #621
@@ -372,7 +372,7 @@ STRHOT-355 B removed t1-cx-runtime-profiling/profiling_stderr_unix.go profilingS
 STRHOT-356 B removed t3-cx-core-ast/serialize.go deserializeOutputMode a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
 STRHOT-357 B boundary t1-cx-runtime-sandbox/path-file-operation.go fileLogPrint the file log to stdout, only while os.LogFile has turned it on, D139 #620
 STRHOT-358 B boundary t1-cx-runtime-sandbox/file-error-code.go *FileError.FileErrorTextOf builds the failure text for the file log and the callers that print it, D139 #620
-STRHOT-359 B boundary t5-cx-library-fileopcodes/op_profile.go osProfileFailurePrint Go gives the CPU profile failure only as error text, printed to stderr, D139 #620
+STRHOT-359 B boundary t5-cx-library-fileopcodes/profile-opcodes.go osProfileFailurePrint Go gives the CPU profile failure only as error text, printed to stderr, D139 #620
 STRHOT-360 B boundary t1-cx-library-networkbatch/net-socket-open.go netTCPListenerOpen net.Listen takes the address as a string, the view NetTCPListen passes, D139
 STRHOT-361 B boundary t1-cx-library-networkbatch/net-socket-open.go netTCPStreamOpen net.Dialer.Dial takes the address as a string, the view netTCPDialRun passes, D139
 STRHOT-362 B removed t1-cx-runtime-sandbox/root.go rootDirectoryTreeCreate os.Root.MkdirAll takes a string, reached through sandbox.FileSystem since D170, which check-strhot does not follow, the path is a view of pool bytes
@@ -381,9 +381,9 @@ STRHOT-364 B removed t1-cx-runtime-sandbox/root.go rootDirectoryEntriesRead os.R
 STRHOT-365 B boundary t1-cx-runtime-sandbox/path-file-operation.go DirectoryCreate os.Root.MkdirAll takes a string, the path is a view of pool bytes, D139
 STRHOT-366 B boundary t1-cx-runtime-sandbox/path-file-operation.go DirectoryRemove os.Root.RemoveAll takes a string, the path is a view of pool bytes, D139
 STRHOT-367 B boundary t1-cx-runtime-sandbox/path-file-operation.go DirectoryList os.Root.Open takes a string and Go gives the entry names as strings, sorted and copied into the caller's bytes, D139
-STRHOT-368 B boundary t5-cx-library-fileopcodes/op_osproc_command_run.go commandRunMake exec.Command takes the command words and the directory as Go strings, copied so a started process outlives the call pool, D139
-STRHOT-369 B boundary t5-cx-library-fileopcodes/op_osproc_command_run.go OpOsprocEnvironmentVariableRead os.LookupEnv takes the name as a view of program bytes and gives the value as a Go string, D139
-STRHOT-370 B boundary t5-cx-library-cxshellopcodes/op_cxshell_run.go OpCxshellRun websh takes the script and gives the output as Go strings, copied into the program strs, D139
+STRHOT-368 B boundary t5-cx-library-fileopcodes/osproc-command-run.go commandRunMake exec.Command takes the command words and the directory as Go strings, copied so a started process outlives the call pool, D139
+STRHOT-369 B boundary t5-cx-library-fileopcodes/osproc-command-run.go OpOsprocEnvironmentVariableRead os.LookupEnv takes the name as a view of program bytes and gives the value as a Go string, D139
+STRHOT-370 B boundary t5-cx-library-cxshellopcodes/cxshell-run-opcode.go OpCxshellRun websh takes the script and gives the output as Go strings, copied into the program strs, D139
 STRHOT-371 B boundary t2-cx-library-cxshell/shell-run.go Run cxshell runs the script with websh and 0magnet/sh, which take and give Go strings, D172
 STRHOT-372 B boundary t2-cx-library-cxshell/shell-run.go RunText cxshell runs the script with websh and 0magnet/sh, which take and give Go strings, D172
 STRHOT-373 B boundary t2-cx-library-cxshell/shell-run.go refusalOf cxshell checks the parsed script, whose names are Go strings, D172

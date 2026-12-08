@@ -18,7 +18,7 @@ func Passone(source string) int {
 }
 
 /*
-passtwo perform cxparsingcompletor parsing using parsingcompletor.y and parsingcompletor.go
+passtwo perform cxparsingcompletor parsing using parsingcompletor.y and full-parser-yacc.go
 */
 
 func Passtwo(b *bytes.Buffer) int {

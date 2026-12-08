@@ -117,13 +117,13 @@ execution record. Keys and terminal size are not recorded.
 
 `t6-cx-library-graphics` binds go-gl, glfw and OpenAL. Input arrives as glfw
 callbacks that call a CX function through the interpreter's `Callback`
-(`event.go`, event types `AppKeyboard` to `AppPaint`). Nothing is recorded,
+(`event-queue.go`, event types `AppKeyboard` to `AppPaint`). Nothing is recorded,
 and the order of events depends on the window system.
 
 ### Time, randomness and the environment
 
 `time.UnixMilli`, `time.UnixNano` and `time.Sleep` read the wall clock
-directly (`t4-cx-library-osopcodes/op_time.go`). The rand opcodes draw from
+directly (`t4-cx-library-osopcodes/time-opcodes.go`). The rand opcodes draw from
 `CXProgram.ProgramRandomSource`, a ChaCha8 that only chain mode seeds, from
 the hash of the state a step starts from. Otherwise they use the global
 source of `math/rand`, which differs every run. `CXProgram.ProgramStepCount`
@@ -134,7 +134,7 @@ init, and it is being removed.
 
 ### Chain mode (D179 to D181, D194)
 
-`t5-cx-runtime-chain/mode.go` refuses, before a chain program runs, every
+`t5-cx-runtime-chain/mode-refusal.go` refuses, before a chain program runs, every
 system library, every opcode outside the core and regexp groups (so
 `sys/time`, `sys/os` and graphics), host-dependent float functions in spec
 version 1, every float in spec version 2, and recursion. It clears the

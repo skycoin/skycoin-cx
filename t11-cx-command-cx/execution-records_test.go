@@ -287,7 +287,7 @@ func executionRecordPrograms(t *testing.T, tests string) []string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	harness, err := os.ReadFile(filepath.Join("..", "t1-cx-tools-programtest", "main.go"))
+	harness, err := os.ReadFile(filepath.Join("..", "t1-cx-tools-programtest", "program-test-run.go"))
 	if err != nil {
 		t.Fatal(err)
 	}

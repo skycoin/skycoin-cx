@@ -3154,7 +3154,7 @@ func ArgFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *ast
 	assignElement := sym.AssignmentElementGet(prgrm)
 	if (!arg.SliceTyped() || derefOpFound(sym, opcodetable.DerefArray)) && arg.StructType != nil && assignElement.SliceTyped() && assignElement.ArraySliceDimensions() == 0 && assignElement != sym {
 		for i, deref := range assignElement.DereferenceOperations {
-			// The cxgo when reading `foo[5]` in postfix.go does not know if `foo`
+			// The cxgo when reading `foo[5]` in postfix-expression.go does not know if `foo`
 			// is a slice or an array. At this point we now know it's a slice and we need
 			// to change those dereferences to cxcore.DerefSlice.
 			if deref == opcodetable.DerefArray {
@@ -3175,7 +3175,7 @@ func ArgFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *ast
 			sym.DereferenceOperations = append([]int{opcodetable.DerefPointer}, sym.DereferenceOperations...)
 		} else {
 			for i, deref := range sym.DereferenceOperations {
-				// The cxgo when reading `foo[5]` in postfix.go does not know if `foo`
+				// The cxgo when reading `foo[5]` in postfix-expression.go does not know if `foo`
 				// is a slice or an array. At this point we now know it's a slice and we need
 				// to change those dereferences to cxcore.DerefSlice.
 				if deref == opcodetable.DerefArray {

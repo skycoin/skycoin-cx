@@ -1,5 +1,5 @@
 t0-cx-core-valuetypes/type-definition-read.go:1 runtime: panicIf of the cast helpers unwinds the old loop to its run boundary
-t10-cx-tools-programgenerator/program_generator.go:2 tools: developer program generator, not on a run or chain path
+t10-cx-tools-programgenerator/program-random-generate.go:2 tools: developer program generator, not on a run or chain path
 t3-cx-core-ast/ast_cxargument.go:2 compiler: struct parameter of a package the compiler has just added
 t3-cx-core-ast/ast_cxexpression.go:4 unreachable: Deserialize checks the references of a state, the compiler those of source
 t3-cx-core-ast/ast_cxfunction.go:2 unreachable: Deserialize checks the references of a state, the compiler those of source
@@ -9,13 +9,13 @@ t3-cx-core-ast/ast_cxtype_signature.go:2 unreachable: Deserialize checks the kin
 t3-cx-core-ast/ast_memory.go:1 host: a run of a program whose memory the host released, a host bug
 t3-cx-core-ast/gc_type.go:2 unreachable: Deserialize checks the references of a state, the compiler those of source
 t3-cx-core-ast/print_value.go:1 runtime: unknown type code in a printed value
-t4-cx-runtime-printer/stack.go:3 unreachable: Deserialize checks the references of a state, the compiler those of source
-t5-cx-compiler-partialparsing/helpers.go:1 repl: a lexer error of the REPL unwinds to its recover, the compiler records it
-t6-cx-library-graphics/cxgl_desktop.go:14 graphics: GL loader failures of the cxfx build, never in a chain
-t6-cx-library-graphics/op_glfw_desktop.go:1 graphics: GLFW failures of the cxfx build, never in a chain
-t6-cx-library-graphics/op_gltext.go:1 graphics: font failures of the cxfx build, never in a chain
-t6-cx-library-graphics/op_openal.go:2 graphics: OpenAL failures of the cxfx build, never in a chain
-t6-cx-library-graphics/op_openal_desktop.go:1 graphics: OpenAL failures of the cxfx build, never in a chain
-t6-cx-library-graphics/op_opengl.go:2 graphics: GL failures of the cxfx build, never in a chain
-t6-cx-library-graphics/state.go:5 graphics: handle table failures of the cxfx build, never in a chain
-t8-cx-compiler-fullparsing/helpers.go:1 repl: a lexer error of the REPL unwinds to its recover, the compiler records it
+t4-cx-runtime-printer/stack-print.go:3 unreachable: Deserialize checks the references of a state, the compiler those of source
+t5-cx-compiler-partialparsing/lexer-token-value.go:1 repl: a lexer error of the REPL unwinds to its recover, the compiler records it
+t6-cx-library-graphics/cxfx-state.go:5 graphics: handle table failures of the cxfx build, never in a chain
+t6-cx-library-graphics/gl-desktop-binding.go:14 graphics: GL loader failures of the cxfx build, never in a chain
+t6-cx-library-graphics/glfw-opcodes.go:1 graphics: GLFW failures of the cxfx build, never in a chain
+t6-cx-library-graphics/gltext-opcodes.go:1 graphics: font failures of the cxfx build, never in a chain
+t6-cx-library-graphics/openal-opcodes.go:1 graphics: OpenAL failures of the cxfx build, never in a chain
+t6-cx-library-graphics/openal-wav-load.go:2 graphics: OpenAL failures of the cxfx build, never in a chain
+t6-cx-library-graphics/opengl-opcodes.go:2 graphics: GL failures of the cxfx build, never in a chain
+t8-cx-compiler-fullparsing/lexer-token-value.go:1 repl: a lexer error of the REPL unwinds to its recover, the compiler records it

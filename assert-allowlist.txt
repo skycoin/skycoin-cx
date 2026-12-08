@@ -18,6 +18,6 @@ t3-cx-core-ast/cxtypesignature_mng.go:6 objmodel: Get and Release of a stale Gid
 t3-cx-core-ast/cxtypesignaturearray_mng.go:6 objmodel: Get and Release of a stale Gid, which Deserialize rules out (#650) and program memory never holds, Init and Len invariants, cx bugs, and Alloc on a full fixed manager, a cx bug. A full growable manager adds an overflow page instead (#660)
 t3-cx-core-ast/cxtypesignaturestruct_mng.go:6 objmodel: Get and Release of a stale Gid, which Deserialize rules out (#650) and program memory never holds, Init and Len invariants, cx bugs, and Alloc on a full fixed manager, a cx bug. A full growable manager adds an overflow page instead (#660)
 t3-cx-core-ast/sourcefilemng.go:1 compiler: more source files than a Gid can index, 4G files, each a distinct interned path
-t4-cx-compiler-lower/lower.go:8 compiler: lowering checks of a program the compiler accepted, or of the program a core binary appends, which a CRC-32 checks (t5-cx-runtime-core/trailer.go). Chains run only the old loop, so a chain state is never lowered
-t4-cx-compiler-lower/lower_table.go:2 compiler: the opcode table of the lowering, checked at setup
-t6-cx-library-graphics/state.go:2 graphics: handle table failures of the cxfx build, never in a chain
+t4-cx-compiler-lower/lower-opcode-table.go:2 compiler: the opcode table of the lowering, checked at setup
+t4-cx-compiler-lower/lower-program.go:8 compiler: lowering checks of a program the compiler accepted, or of the program a core binary appends, which a CRC-32 checks (t5-cx-runtime-core/trailer-append-read.go). Chains run only the old loop, so a chain state is never lowered
+t6-cx-library-graphics/cxfx-state.go:2 graphics: handle table failures of the cxfx build, never in a chain

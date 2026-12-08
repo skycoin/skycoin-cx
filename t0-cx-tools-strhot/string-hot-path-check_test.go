@@ -133,7 +133,7 @@ func OpGraphicsName(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CX
 
 func graphicsName(s string) string { return s }
 `,
-	"t11-cx-command-cx/main.go": `package main
+	"t11-cx-command-cx/program-run.go": `package main
 
 import (
 	_ "github.com/skycoin/skycoin-cx/t4-cx-runtime-opcodes"

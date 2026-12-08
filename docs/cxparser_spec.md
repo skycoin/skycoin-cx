@@ -79,7 +79,7 @@ Output:
 `Package -> {Name: "main", LineNo: 2, FileName: "main.cx", SourceFiles: [{FileName: "main.cx", SourceCode: ...}]}`
 
 **Actions called**
- - [`actions.PackageDeclare`](../t4-cx-compiler-astbuild/packages.go)
+ - [`actions.PackageDeclare`](../t4-cx-compiler-astbuild/package-import-declare.go)
 
 ### Stage 2: Parse Struct and Enum types
 
@@ -109,7 +109,7 @@ Output:
 `Struct -> { PackageName: "main", Name: "Entry", LineNo: 8, FileName: "main.cx", Fields: {Name: age, Type: i32} }`
 
 **Actions called**
- - [`actions.StructDeclare`](../t4-cx-compiler-astbuild/structs.go)
+ - [`actions.StructDeclare`](../t4-cx-compiler-astbuild/struct-declare.go)
 
 ### Stage 3: Declare Global Variables
 
@@ -137,7 +137,7 @@ Output:
 `GlobalVariable -> { PackageName: "main", Name: "a", Type: i32, LineNo: 12, FileName: "main.cx", Offset: -1 }`.
 
 **Actions called**
- - [`actions.GlobalInPackageDeclare`](../t4-cx-compiler-astbuild/variables.go)
+ - [`actions.GlobalInPackageDeclare`](../t4-cx-compiler-astbuild/variable-declare.go)
 
 ### Stage 4: Parse Function Type Signatures
 
@@ -170,8 +170,8 @@ Output:
 `Function -> {PackageName: "main", Name: "main", InputParams: {}, ReturnParams: {i32}, ParentStruct: nil, LineNo: 14, FileName: "main.cx"}`
 
 **Actions called**
- - [`actions.FunctionDeclaration`](../t4-cx-compiler-astbuild/functions.go)
- - [`actions.FunctionHeader`](../t4-cx-compiler-astbuild/functions.go)
+ - [`actions.FunctionDeclaration`](../t4-cx-compiler-astbuild/function-declaration.go)
+ - [`actions.FunctionHeader`](../t4-cx-compiler-astbuild/function-declaration.go)
 
 ### Stage 5: Initialize Global Variables
 

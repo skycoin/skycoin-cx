@@ -286,7 +286,7 @@ func lowerComparePrograms(t *testing.T) []string {
 	}
 	sort.Strings(programs)
 
-	harness, err := os.ReadFile(filepath.Join("..", "t1-cx-tools-programtest", "main.go"))
+	harness, err := os.ReadFile(filepath.Join("..", "t1-cx-tools-programtest", "program-test-run.go"))
 	if err != nil {
 		t.Fatal(err)
 	}

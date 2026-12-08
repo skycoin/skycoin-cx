@@ -13,7 +13,7 @@ type osConstant struct {
 // constantCodeOsFirst is the constant code of os.ModeAppend, and each
 // constant of osConstants after it takes the next code. The six codes before
 // it were the os.RUN_* constants, which are the osproc.RUN_* constants of
-// osproc_constants.go since 2611290003 (decision D170).
+// osproc-constants.go since 2611290003 (decision D170).
 const constantCodeOsFirst = 0xFFFF + 6
 
 // osConstants are the os.* constants in the order of their codes. os.ModeDir

@@ -25,7 +25,7 @@ All built-in packages are imported as `sys/<name>`
 (`syspackages.SysPrefix`), whatever their kind. Libraries with a number in
 `LibraryTable` are off unless `--enable` names them, except `terminal`.
 Chain mode accepts the core and `regexp` opcode groups and refuses every
-numbered library (`t5-cx-runtime-chain/mode.go`). The command groups are
+numbered library (`t5-cx-runtime-chain/mode-refusal.go`). The command groups are
 those of docs/Sandbox.md section 2.
 
 | import | kind | `--enable` library | build tag | command groups | chain |
@@ -121,7 +121,7 @@ do not change.
 ### Local dependencies
 
 Today an import resolves only under `$CXPATH/src` (`--cxpath`, else
-`CXPATH`, else `~/cx`, in `t11-cx-command-cx/helpers.go`). That is one
+`CXPATH`, else `~/cx`, in `t11-cx-command-cx/source-parse-compile.go`). That is one
 global workspace per user, outside the project and not versioned with it.
 
 ```

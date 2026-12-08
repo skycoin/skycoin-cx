@@ -7,7 +7,7 @@ CSV files are in this folder, one per repository, header `repository,language,pa
 ## How the rows were made
 
 - Go: every `func Test*`, `Benchmark*`, `Fuzz*`, `Example*` in `*_test.go`, found with go/ast (no vendor). One row per function, table-driven tests are one row. `TestMain` is counted as a test function and classed trivial, it is a setup hook and not a test. Benchmarks are classed by what they exercise and their text starts with "Benchmark (no assertion)".
-- CX and other: skycoin-cx has one row per `.cx` file or script under `tests/` (all are run by `TestExecutionRecords` or are listed there as excluded, and 585 of them are also in the `cxtest` runner of `t1-cx-tools-programtest/main.go`, `line` is the runner line, 0 when none), the three generated families of that runner, and the `check-*.sh` scripts. The agent repositories keep a scenario as 3 to 12 fixture files with one prefix (`pair-read_file-then-edit_file.inbound.txt`, `.tape.txt`, `.expected-output.txt`), so there is **one row per scenario**, and one row per codingbench or imagebench task and per recorded run set. Emulator and browser tests are one row per test folder. This is a deliberate departure from one row per file, because per file would give about 18000 rows of fixtures.
+- CX and other: skycoin-cx has one row per `.cx` file or script under `tests/` (all are run by `TestExecutionRecords` or are listed there as excluded, and 585 of them are also in the `cxtest` runner of `t1-cx-tools-programtest/program-test-run.go`, `line` is the runner line, 0 when none), the three generated families of that runner, and the `check-*.sh` scripts. The agent repositories keep a scenario as 3 to 12 fixture files with one prefix (`pair-read_file-then-edit_file.inbound.txt`, `.tape.txt`, `.expected-output.txt`), so there is **one row per scenario**, and one row per codingbench or imagebench task and per recorded run set. Emulator and browser tests are one row per test folder. This is a deliberate departure from one row per file, because per file would give about 18000 rows of fixtures.
 - Class criteria used. unit is a function of an internal package called with hand-built inputs, including the exported functions of a package that only other packages of the same repository call. functional is a public entry point a real caller uses: a CLI or cx command in process, running CX or Forth source and checking output, an HTTP handler, the `Run` or `ProgramRun` entries. integration is several processes or components: built binaries, real sockets, httptest servers with a client, a browser, an emulator, wasm under Node, replay of whole sessions. trivial is no assertion, a constant compared with its literal, or a setup hook.
 - Bodies were read for the ambiguous groups and per-file rules were applied to the rest, so confidence is `medium` where a rule decided from a file read and `low` where the class is a judgement call (240 rows in skycoin-cx, 77 in skycoin-cx-agents, 69 in skycoin-cx-playground-android, 1 in skycoin-cx-playground). Process and socket use was found by following helper calls inside the package (exec, net, httptest), so a few classes follow that automatic signal.
 - `covered_elsewhere`: for skycoin-cx I named the `cxtest` CX programs or the Go functional or integration test that exercise the same behavior, by reading the package and the test names of `tests/`. Entries ending in `partial` cover the area only in part. For the other repositories I named a test only where the same package or end to end test clearly goes through the code. Entries that start with `possibly` come from a mechanical check that a functional or integration test calls the same long name, they are a lead and not proof. `none` means no test was found, so a replacement is needed before deletion.
@@ -130,14 +130,14 @@ These need a replacement functional or integration test before they are deleted.
 - `t1-cx-core-opcodetable/opcode-lifecycle-table_test.go`: TestLanguageVersionReassignable, TestLanguageVersionValid, TestOpcodeLifecycleHistoryMatchesTable, TestOpcodeLifecycleTableConsistent, TestOpcodeLifecycleTableMatchesCSV, TestOpcodeRenameTableConsistent, TestParseOpsBoundTheConversions
 - `t1-cx-library-networkbatch/net-batch-state_test.go`: TestNetAddressAppend, TestNetPayloadQuote, TestNetTimerWheel
 - `t1-cx-tools-packageloader/main_test.go`: TestMain
-- `t10-cx-tools-repl/repl_test.go`: TestMain
-- `t11-cx-command-cx/build_cores_test.go`: TestBuildCoreFindArchiveOtherPlatform, TestBuildCoreFindOrder, TestBuildCoreGiven, TestModuleVersionDevel
-- `t11-cx-command-cx/build_llvm_test.go`: TestLlvmOpcodeFacts
-- `t11-cx-command-cx/build_llvm_tinygo_test.go`: TestBuildLlvmLinkerChoose, TestBuildLlvmTinygoSchedulerArgs, TestBuildLlvmTinygoTripleClang
-- `t11-cx-command-cx/cxpath_test.go`: TestWorkspaceSourceDirectoryFlagFirst, TestWorkspaceSourceDirectoryWithoutUser
-- `t11-cx-command-cx/main_test.go`: TestMain
-- `t11-cx-command-cx/trace_test.go`: TestTraceOffWrapsNothing, TestTraceOnWrapsTheProvider
-- `t11-cx-command-cx/version_test.go`: TestVersionWithoutVcs
+- `t10-cx-tools-repl/repl-eval_test.go`: TestMain
+- `t11-cx-command-cx/build-core-cache_test.go`: TestBuildCoreFindArchiveOtherPlatform, TestBuildCoreFindOrder, TestBuildCoreGiven, TestModuleVersionDevel
+- `t11-cx-command-cx/build-llvm_test.go`: TestLlvmOpcodeFacts
+- `t11-cx-command-cx/build-llvm-tinygo-link_test.go`: TestBuildLlvmLinkerChoose, TestBuildLlvmTinygoSchedulerArgs, TestBuildLlvmTinygoTripleClang
+- `t11-cx-command-cx/workspace-source-directory_test.go`: TestWorkspaceSourceDirectoryFlagFirst, TestWorkspaceSourceDirectoryWithoutUser
+- `t11-cx-command-cx/program-run-setup_test.go`: TestMain
+- `t11-cx-command-cx/trace-file-writer_test.go`: TestTraceOffWrapsNothing, TestTraceOnWrapsTheProvider
+- `t11-cx-command-cx/version-build-info_test.go`: TestVersionWithoutVcs
 - `t2-cx-core-opcodegen/inline-case-generate_test.go`: TestInlineCase
 - `t2-cx-core-stringpool/string-pool-intern_test.go`: TestStringPoolAssertChild
 - `t2-cx-runtime-ir/opcode-name-table_test.go`: TestImageFileMagicBytes
@@ -165,10 +165,10 @@ These need a replacement functional or integration test before they are deleted.
 - `t3-cx-core-ast/sourcefilemng_test.go`: TestSourceFileMng, TestSourceFileMngAssert, TestSourceFileMngAssertChild
 - `t3-cx-tools-packagecli/main_test.go`: TestMain
 - `t4-cx-compiler-astbuild/constcodes_test.go`: TestConstantsHaveTheirOwnCodes
-- `t5-cx-tools-packagefiles/main_test.go`: TestMain
+- `t5-cx-tools-packagefiles/import-files-get-setup_test.go`: TestMain
 - `t6-cx-command-core/program_file_test.go`: TestCoreProgramLoadFile
-- `t6-cx-compiler-declarationextractor/main_test.go`: TestMain
-- `t8-cx-compiler-typechecker/main_test.go`: TestMain
+- `t6-cx-compiler-declarationextractor/declaration-extract-setup_test.go`: TestMain
+- `t8-cx-compiler-typechecker/declaration-parse-setup_test.go`: TestMain
 
 ### skycoin-cx-agents (43)
 
@@ -227,7 +227,7 @@ Two options per repository. Prefix: name each kept Go test `TestFunctional<Subje
 
 | repository | what it does today | proposal |
 |---|---|---|
-| skycoin-cx | Go tests sit beside the code in `t<N>-cx-<layer>-<name>/` packages with plain names, no type marker. CX tests are flat in `tests/` (`test-*.cx`, `issue-*.cx`, `examples/`, `deprecated/`), registered by name in `t1-cx-tools-programtest/main.go`, with name based switches already (`--disable-tests=gui,issue`). Only `make test-wasm`, `check-*.sh` and `test-386` split by host. | Go: prefix (`TestFunctional...`, `TestIntegration...`), because the biggest group, `t11-cx-command-cx`, is package `cx` and uses unexported helpers. CX: `tests/functional/` and `tests/integration/` under `cxtest --wdir`, with the integration ones being the net, osproc, cxshell and wasm programs. `execution-records.txt` is keyed by relative path, so it needs the new paths. |
+| skycoin-cx | Go tests sit beside the code in `t<N>-cx-<layer>-<name>/` packages with plain names, no type marker. CX tests are flat in `tests/` (`test-*.cx`, `issue-*.cx`, `examples/`, `deprecated/`), registered by name in `t1-cx-tools-programtest/program-test-run.go`, with name based switches already (`--disable-tests=gui,issue`). Only `make test-wasm`, `check-*.sh` and `test-386` split by host. | Go: prefix (`TestFunctional...`, `TestIntegration...`), because the biggest group, `t11-cx-command-cx`, is package `cx` and uses unexported helpers. CX: `tests/functional/` and `tests/integration/` under `cxtest --wdir`, with the integration ones being the net, osproc, cxshell and wasm programs. `execution-records.txt` is keyed by relative path, so it needs the new paths. |
 | skycoin-cx-agents | Go tests beside code. End to end tests are named `*_e2e_test.go` in `agent-server-cli-main-go` (a file name marker for integration). Agent scenarios are fixture sets in `t0-<agent>-cx.test/` named `<scenario>.<kind>.txt`, plus `codingbench-cx/` tasks. | Keep the `<name>.test` folders and add `integration/` (scenarios) and `functional/` (codingbench and imagebench tasks) inside. Go: prefix, since 51 of the 67 kept tests are in `package main`. |
 | skycoin-cx-fiber | All 14 Go tests are in `cmd/cx-fiber` (package main) and `fiberchain`. Names start `TestChain...`. | Prefix only. The 9 kept tests are in `package main` and cannot move. |
 | skycoin-cx-forth | Go tests next to the code in `forth`, `cxir`, `wire`, `host`, `gateway`, `agent`, plain names. | Prefix. The functional Forth tests use only `forth.Run`, so they can be put into an external `forth_test` package file `functional_test.go` or a `forth/functional/` folder. |
@@ -243,9 +243,9 @@ Counted over the tests that stay (functional and integration). "In package main"
 
 Kept Go tests: 186. Kept tests in `package main`, which cannot move to another folder: 6 tests in 4 files. Kept tests in a normal package that call unexported functions or types of their package: 44 tests in 14 files. Others are in an external `_test` package or use only exported names and can move to a folder.
 
-package main files: `t0-cx-tools-benchmarks/compare-program_test.go` (1), `t0-cx-tools-names/main_test.go` (2), `t3-cx-tools-packagecli/main_test.go` (2), `t6-cx-command-core/main_test.go` (1)
+package main files: `t0-cx-tools-benchmarks/compare-program_test.go` (1), `t0-cx-tools-names/main_test.go` (2), `t3-cx-tools-packagecli/main_test.go` (2), `t6-cx-command-core/core-run_test.go` (1)
 
-unexported-code files: `t11-cx-command-cx/build_callgraph_test.go` (1), `t11-cx-command-cx/build_cores_test.go` (1), `t11-cx-command-cx/build_llvm_test.go` (7), `t11-cx-command-cx/build_llvm_tinygo_test.go` (1), `t11-cx-command-cx/build_output_test.go` (2), `t11-cx-command-cx/chain_packages_test.go` (5), `t11-cx-command-cx/chain_state_damaged_test.go` (1), `t11-cx-command-cx/chain_test.go` (15), `t11-cx-command-cx/command_test.go` (5), `t11-cx-command-cx/compile_time_if_test.go` (2), `t11-cx-command-cx/execution_records_test.go` (1), `t11-cx-command-cx/run_cxir_test.go` (1), `t11-cx-command-cx/runtime_fault_regexp_test.go` (1), `t11-cx-command-cx/runtime_fault_test.go` (1)
+unexported-code files: `t11-cx-command-cx/build-call-graph-report_test.go` (1), `t11-cx-command-cx/build-core-cache_test.go` (1), `t11-cx-command-cx/build-llvm_test.go` (7), `t11-cx-command-cx/build-llvm-tinygo-link_test.go` (1), `t11-cx-command-cx/build-output-default_test.go` (2), `t11-cx-command-cx/chain-packages_test.go` (5), `t11-cx-command-cx/chain-state-damaged_test.go` (1), `t11-cx-command-cx/chain-command_test.go` (15), `t11-cx-command-cx/root-command_test.go` (5), `t11-cx-command-cx/compile-time-if-image_test.go` (2), `t11-cx-command-cx/execution-records_test.go` (1), `t11-cx-command-cx/run-cxir_test.go` (1), `t11-cx-command-cx/runtime-fault-regexp_test.go` (1), `t11-cx-command-cx/runtime-fault_test.go` (1)
 
 ### skycoin-cx-agents
 
