@@ -172,6 +172,8 @@ mv backup/pkg/delta.go backup/pkg/epsilon.go
 rm backup/pkg/gamma.go
 sed -i 's/one thing/two things/' src/pkg/alpha.go
 grep -rn 'func' src | sort > out/funcs.txt
+# find runs beside sort, so create files.txt first or it may miss itself.
+: > out/files.txt
 find . -type f | sort > out/files.txt
 cat docs/notes.md | grep beta | uniq -c > out/beta.txt
 cut -d' ' -f1 docs/notes.md | sort | uniq | tr a-z A-Z > out/words.txt
