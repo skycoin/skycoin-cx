@@ -4768,7 +4768,9 @@ to the virtual root of the backing, for `os` the working directory unless
 `cx --sandbox <dir>` names another. A path must be relative, use `/` as the
 separator, hold only printable ASCII (bytes 0x20 to 0x7e), be at most 255
 bytes and not leave the sandbox through `..` or a symlink. A rejected path
-fails like a missing file, `os.Open` returns -1 (#433).
+fails like a missing file, `os.Open` returns -1 (#433). The host directory
+of the sandbox may lie below a folder whose name is not ASCII, see
+[docs/HostPaths.md](docs/HostPaths.md).
 
 ### `os.GetWorkingDirectory`
 ### `os.Open`

@@ -12,13 +12,14 @@ const sourceDirectoryElementText = "src"
 // WorkspaceRoot is the workspace directory that imports resolve under, the
 // CXPATH of the cx command.
 type WorkspaceRoot struct {
-	rootText string
+	parts pathBaseRelative
 }
 
 // WorkspaceRootResolve picks the workspace from the --cxpath flag, made
 // absolute, else from the CXPATH environment value, else cx in the home
 // directory that homeDirectoryRead returns. The command reads the
-// environment and passes it in, as check-environment.sh asks.
+// environment and passes it in, as check-environment.sh asks. The workspace
+// is a project base, so an import below it is checked from the workspace down.
 func WorkspaceRootResolve(flagText string, environmentText string, homeDirectoryRead func() (string, error)) (WorkspaceRoot, error) {
 	rootText := environmentText
 	if flagText != "" {
@@ -38,13 +39,18 @@ func WorkspaceRootResolve(flagText string, environmentText string, homeDirectory
 		}
 		rootText = filepath.Join(home, "cx")
 	}
-	if refusal := pathTextCheck(rootText); refusal != nil {
+	parts, refusal := pathDirectorySplit(rootText, BaseKindProject)
+	if refusal != nil {
 		return WorkspaceRoot{}, fmt.Errorf("workspace: %w", refusal)
 	}
-	return WorkspaceRoot{rootText: rootText}, nil
+	return WorkspaceRoot{parts: parts}, nil
 }
 
 // SourceDirectoryJoin returns the src directory of the workspace.
 func (workspaceRoot WorkspaceRoot) SourceDirectoryJoin() (Path, error) {
-	return PathNew(filepath.Join(workspaceRoot.rootText, sourceDirectoryElementText))
+	parts, refusal := workspaceRoot.parts.childJoin(sourceDirectoryElementText)
+	if refusal != nil {
+		return Path{}, refusal
+	}
+	return Path{parts: parts}, nil
 }

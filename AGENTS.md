@@ -40,6 +40,13 @@ Tests are functional or integration tests. Unit and trivial tests are removed
 once what they check is covered by a functional or integration test. The
 classes, the inventory and the layout are in [docs/Testing.md](docs/Testing.md).
 
+## Host paths
+
+A host path is a base directory and a relative part. The part inside the
+project or working folder is printable ASCII of at most 255 bytes, and the
+system part above it may hold other bytes, with a warning. The policy, with
+Synth's decision of 2026-12-09, is [docs/HostPaths.md](docs/HostPaths.md).
+
 ## Changes
 
 - `make check` passes before every push.

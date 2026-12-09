@@ -14,12 +14,20 @@ type validatedSourceFile interface {
 	Text() string
 }
 
-// Parse splits args into "++" cx flags and .cx source files. A
-// directory argument adds every .cx file in it, and in its subdirectories
-// when alsoSubdirs is set. Every source file path passes sourceFileNew
-// before it is opened. On error every file it opened is closed again.
-// sourceFiles[i] is the path sourceCode[i] was opened from.
+// Parse is ProjectDirectoryParse with a sourceFileNew that does not take
+// the directory argument a file was found in.
 func Parse[SourceFile validatedSourceFile](args []string, alsoSubdirs bool, sourceFileNew func(pathText string) (SourceFile, error)) (cxArgs []string, sourceFiles []SourceFile, sourceCode []*os.File, err error) {
+	return ProjectDirectoryParse(args, alsoSubdirs, func(_ string, pathText string) (SourceFile, error) { return sourceFileNew(pathText) })
+}
+
+// ProjectDirectoryParse splits args into "++" cx flags and .cx source files.
+// A directory argument adds every .cx file in it, and in its subdirectories
+// when alsoSubdirs is set. Every source file path passes sourceFileNew with
+// the directory argument it was found in, its project folder, or "" for a
+// file argument, as hostpath.SourceFileInDirectoryNew takes them, before it
+// is opened. On error every file it opened is closed again. sourceFiles[i] is
+// the path sourceCode[i] was opened from.
+func ProjectDirectoryParse[SourceFile validatedSourceFile](args []string, alsoSubdirs bool, sourceFileNew func(directoryText string, pathText string) (SourceFile, error)) (cxArgs []string, sourceFiles []SourceFile, sourceCode []*os.File, err error) {
 	defer func() {
 		if err != nil {
 			for _, file := range sourceCode {
@@ -72,7 +80,7 @@ func Parse[SourceFile validatedSourceFile](args []string, alsoSubdirs bool, sour
 				return cxArgs, sourceFiles, sourceCode, fmt.Errorf("%s: list source files: %w", arg, err)
 			}
 		case mode.IsRegular():
-			sourceFile, err := sourceFileNew(arg)
+			sourceFile, err := sourceFileNew("", arg)
 			if err != nil {
 				return cxArgs, sourceFiles, sourceCode, fmt.Errorf("%s: source file path: %w", arg, err)
 			}
@@ -95,7 +103,7 @@ func Parse[SourceFile validatedSourceFile](args []string, alsoSubdirs bool, sour
 
 // directoryTreeSourceFilesList returns the .cx files below root, in its
 // subdirectories too, in lexical order.
-func directoryTreeSourceFilesList[SourceFile validatedSourceFile](root string, sourceFileNew func(pathText string) (SourceFile, error)) ([]SourceFile, error) {
+func directoryTreeSourceFilesList[SourceFile validatedSourceFile](root string, sourceFileNew func(directoryText string, pathText string) (SourceFile, error)) ([]SourceFile, error) {
 	var sourceFiles []SourceFile
 	err := filepath.Walk(root, func(pathText string, entryStat os.FileInfo, err error) error {
 		if err != nil {
@@ -104,7 +112,7 @@ func directoryTreeSourceFilesList[SourceFile validatedSourceFile](root string, s
 		if entryStat.IsDir() || filepath.Ext(pathText) != ".cx" {
 			return nil
 		}
-		sourceFile, err := sourceFileNew(pathText)
+		sourceFile, err := sourceFileNew(root, pathText)
 		if err != nil {
 			return fmt.Errorf("%s: source file path: %w", pathText, err)
 		}
@@ -115,7 +123,7 @@ func directoryTreeSourceFilesList[SourceFile validatedSourceFile](root string, s
 }
 
 // directorySourceFilesList returns the .cx files in root, in lexical order.
-func directorySourceFilesList[SourceFile validatedSourceFile](root string, sourceFileNew func(pathText string) (SourceFile, error)) ([]SourceFile, error) {
+func directorySourceFilesList[SourceFile validatedSourceFile](root string, sourceFileNew func(directoryText string, pathText string) (SourceFile, error)) ([]SourceFile, error) {
 	var sourceFiles []SourceFile
 	entries, err := ioutil.ReadDir(root)
 	if err != nil {
@@ -126,7 +134,7 @@ func directorySourceFilesList[SourceFile validatedSourceFile](root string, sourc
 			continue
 		}
 		pathText := filepath.Join(root, entry.Name())
-		sourceFile, err := sourceFileNew(pathText)
+		sourceFile, err := sourceFileNew(root, pathText)
 		if err != nil {
 			return sourceFiles, fmt.Errorf("%s: source file path: %w", pathText, err)
 		}

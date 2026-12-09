@@ -386,7 +386,7 @@ func preliminaryImportSourceFilesOpen(importDirectoryText string) ([]hostpath.So
 	if err != nil {
 		return nil, nil, err
 	}
-	_, sourceFiles, sourceCode, err := sourceargs.Parse([]string{importDirectory.Text()}, false, hostpath.SourceFileNew)
+	_, sourceFiles, sourceCode, err := sourceargs.ProjectDirectoryParse([]string{importDirectory.Text()}, false, hostpath.SourceFileInDirectoryNew)
 	return sourceFiles, sourceCode, err
 }
 

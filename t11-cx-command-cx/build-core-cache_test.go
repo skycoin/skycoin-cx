@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"runtime"
 	"sort"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -155,9 +154,9 @@ func TestBuildCoreFindOrder(t *testing.T) {
 		t.Fatalf("problem %q does not name cx cores and make build", problem)
 	}
 
-	// The cache directory of a version leaves room for its sums file and
-	// not for the core, so the core is not taken, and the archive is not
-	// unpacked under a directory over 255 bytes.
+	// The cores cache is a system path above the project (docs/HostPaths.md,
+	// dev group 2026-12-09), so a cache whose cores lie over 255 bytes from
+	// the root is used, for a cached core and for the archive cx carries.
 	key := coresCacheKey("v0.9.1", "")
 	longCache := filepath.Join(t.TempDir(), "x")
 	longCache += strings.Repeat("l", 255-1-len(corearchive.SumsFileName)-len(longCache)-1-len(key))
@@ -172,21 +171,12 @@ func TestBuildCoreFindOrder(t *testing.T) {
 		t.Fatal(err)
 	}
 	longSources := coresSources{coresSourcesCacheDirectory: coresTestCache(t, longCache), coresSourcesVersion: "v0.9.1"}
-	if path, problem := buildCoreFind(longSources, libraries); !strings.Contains(problem, "run cx cores") {
-		t.Errorf("a cached core over 255 bytes was found at %s, problem %q", path.Text(), problem)
+	if got := coresTestFound(t, longSources, libraries); got != "built "+name {
+		t.Errorf("a cached core over 255 bytes from the root: got %q, want the cached core", got)
 	}
 	longSources.coresSourcesArchive = archive
-	if path, problem := buildCoreFind(longSources, libraries); !strings.Contains(problem, "unpacking the core "+name+" that cx carries: path of") {
-		t.Errorf("the archive was unpacked under a directory over 255 bytes at %s, problem %q", path.Text(), problem)
-	}
-	// The directory of the archive is 255 bytes long, so the core in it is
-	// over.
-	archiveKey := coresCacheKey("v0.9.1", strings.Repeat("0", 16))
-	archiveCache := filepath.Join(t.TempDir(), "x")
-	archiveCache += strings.Repeat("a", 255-len(archiveCache)-1-len(archiveKey))
-	longSources.coresSourcesCacheDirectory = coresTestCache(t, archiveCache)
-	if path, problem := buildCoreFind(longSources, libraries); !strings.Contains(problem, "unpacking the core "+name+" that cx carries: path of "+strconv.Itoa(255+1+len(name))+" bytes") {
-		t.Errorf("the archive was unpacked to a core path over 255 bytes at %s, problem %q", path.Text(), problem)
+	if got := coresTestFound(t, longSources, libraries); got != "archived "+name {
+		t.Errorf("the archive in a cache over 255 bytes from the root: got %q, want it unpacked", got)
 	}
 }
 

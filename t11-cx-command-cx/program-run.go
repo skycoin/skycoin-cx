@@ -445,7 +445,7 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 	}
 
 	// options, file pointers, filenames
-	cxArgs, sourceFiles, sourceCode, err := sourceargs.Parse(commandLine.Args(), true, hostpath.SourceFileNew)
+	cxArgs, sourceFiles, sourceCode, err := sourceargs.ProjectDirectoryParse(commandLine.Args(), true, hostpath.SourceFileInDirectoryNew)
 	if err != nil {
 		fmt.Fprintln(stderr, err.Error())
 		return options, nil, nil, nil, false, valuetypes.CXCompilationError

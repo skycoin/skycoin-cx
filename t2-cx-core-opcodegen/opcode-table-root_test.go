@@ -53,7 +53,8 @@ func TestIntegrationOpcodeTableRoot(t *testing.T) {
 		want     string
 	}{
 		{"caf\u00e9", "opcodegen: -root: path \"caf\u00e9\" holds byte 0xc3 at offset 3"},
-		{filepath.Join(emptyRoot, strings.Repeat("r", max(1, 240-len(emptyRoot)-1))), "longer than 255"},
+		// A relative root is checked whole, and its files are over 255 bytes.
+		{strings.Repeat("r", 240), "longer than 255"},
 	} {
 		if code, errorOutput := opcodegenRun(t, "-root", refusal.rootText, "-check"); code != 1 || !strings.Contains(errorOutput, refusal.want) {
 			t.Errorf("opcodegen -root %s gave exit %d\n%s\nwant %q", refusal.rootText, code, errorOutput, refusal.want)

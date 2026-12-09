@@ -79,7 +79,7 @@ func main() {
 	path := filepath.Clean(*pathFlag)
 
 	if *loadFlag {
-		_, _, sourceCodes, err := sourceargs.Parse([]string{path}, true, hostpath.SourceFileNew)
+		_, _, sourceCodes, err := sourceargs.ProjectDirectoryParse([]string{path}, true, hostpath.SourceFileInDirectoryNew)
 		if err != nil {
 			log.Fatal(err)
 		}

@@ -177,9 +177,10 @@ func TestIntegrationCoreArchiveWriteRefusals(t *testing.T) {
 	if code, errorOutput := corearchivewriteRun(t, directory); code != 2 || !strings.Contains(errorOutput, "usage") {
 		t.Errorf("no -o gave exit %d\n%s", code, errorOutput)
 	}
-	// The core directory and -o are host paths, and a core path in a
-	// directory of 250 bytes is over 255.
-	longDirectory := filepath.Join(directory, strings.Repeat("d", max(1, 250-len(directory)-1)))
+	// The core directory and -o are host paths, and a core path in a relative
+	// directory of 250 bytes is over 255. An absolute directory outside the
+	// working folder is a system path, see docs/HostPaths.md.
+	longDirectory := strings.Repeat("d", 250)
 	for _, refusal := range []struct {
 		arguments []string
 		wantCode  int

@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -43,7 +44,7 @@ func sourceFilePathRun(t *testing.T, dir string, environment []string, arguments
 // A source file path, given on the command line, found in a directory tree
 // or in the directory of an import, is refused when it holds a byte that is
 // not printable ASCII. A file that is not .cx is skipped before its name is
-// checked. An import directory longer than 255 bytes is refused before it
+// checked. An import directory more than 255 bytes below the workspace is refused before it
 // is read, an error in an imported file names that file, and with no
 // workspace imports resolve under /src.
 func TestIntegrationSourceFilePathAscii(t *testing.T) {
@@ -53,10 +54,9 @@ func TestIntegrationSourceFilePathAscii(t *testing.T) {
 		return "package main\n\nimport \"" + packageName + "\"\n\nfunc main() {\n\ti32.print(" + packageName + ".Answer())\n}\n"
 	}
 	dir := t.TempDir()
-	longPackage := strings.Repeat("p", 60)
-	// The workspace and its src directory are under 255 bytes, and the
-	// import directory of longPackage below them is over.
-	workspace := filepath.Join(dir, strings.Repeat("w", max(1, 200-len(dir)-1)))
+	longPackage := strings.Repeat("p", 252)
+	// The import directory of longPackage is 256 bytes below the workspace.
+	workspace := filepath.Join(t.TempDir(), "ws")
 	sourceFilePathFilesWrite(t, dir, map[string]string{
 		"caf\u00e9.cx":                  mainSource,
 		"tree/main.cx":                  mainSource,
@@ -78,8 +78,8 @@ func TestIntegrationSourceFilePathAscii(t *testing.T) {
 	sourceFilePathFilesWrite(t, workspace, map[string]string{
 		"src/" + longPackage + "/library.cx": strings.Replace(librarySource, "library", longPackage, 1),
 	})
-	if len(filepath.Join(workspace, "src", longPackage)) <= 255 || len(filepath.Join(workspace, "src")) > 255 {
-		t.Fatalf("workspace of %d bytes does not put the import directory over 255 bytes", len(workspace))
+	if len("src/"+longPackage) <= 255 {
+		t.Fatalf("the import directory is %d bytes below the workspace, want over 255", len("src/"+longPackage))
 	}
 	treeFile := filepath.Join("tree", "sub", "\u00e9t\u00e9.cx")
 
@@ -151,5 +151,51 @@ func TestIntegrationSourceFileChainNames(t *testing.T) {
 	output, succeeded := sourceFilePathRun(t, dir, nil, "chain", "genesis", "--spec", "chain.spec", filepath.Join("bank", "main.cx"), filepath.Join("bank", "ledger", "ledger.cx"))
 	if succeeded || !strings.Contains(output, "ledger/ledger.cx:4") || !strings.Contains(output, "error: main.cx:4") {
 		t.Errorf("cx chain genesis succeeded %v, printed\n%s\nwant an error in ledger/ledger.cx:4 and main.cx:4", succeeded, output)
+	}
+}
+
+// sourceFilePathTemporaryDirectory is t.TempDir with its symlinks resolved,
+// as os.Getwd gives the working directory, such as /private/var on macOS.
+// Windows keeps the directory as given.
+func sourceFilePathTemporaryDirectory(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	if runtime.GOOS == "windows" {
+		return dir
+	}
+	resolved, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return resolved
+}
+
+// A folder above the project and working folder may hold bytes that are not
+// printable ASCII, with one warning per run, and a path inside the working
+// folder or inside a source directory named on the command line may not
+// (Synth, dev group 2026-12-09, docs/HostPaths.md).
+func TestIntegrationSourceFilePathProjectBoundary(t *testing.T) {
+	const mainSource = "package main\n\nfunc main() {\n\ti32.print(1234567)\n}\n"
+	parent := filepath.Join(sourceFilePathTemporaryDirectory(t), "josé")
+	work, other := filepath.Join(parent, "work"), filepath.Join(parent, "other")
+	sourceFilePathFilesWrite(t, work, map[string]string{"main.cx": mainSource, "tree/main.cx": mainSource, "tree/süb/x.cx": "package main\n"})
+	sourceFilePathFilesWrite(t, other, map[string]string{"main.cx": mainSource, "süb/x.cx": "package main\n"})
+	warning := "warning: host path " + strconv.Quote(parent) + " holds bytes that are not printable ASCII"
+	for _, run := range []struct {
+		arguments []string
+		succeeded bool
+		want      string
+	}{
+		{[]string{"main.cx"}, true, "1234567"},
+		{[]string{filepath.Join(work, "main.cx")}, true, "1234567"},
+		{[]string{filepath.Join(other, "main.cx")}, true, "1234567"},
+		{[]string{"tree"}, false, "holds byte 0xc3 at offset " + strconv.Itoa(len("tree/s"))},
+		{[]string{filepath.Join(work, "tree")}, false, "holds byte 0xc3 at offset " + strconv.Itoa(len(filepath.Join(work, "tree", "s")))},
+		{[]string{other}, false, "holds byte 0xc3 at offset " + strconv.Itoa(len(filepath.Join(other, "s")))},
+	} {
+		output, succeeded := sourceFilePathRun(t, work, nil, run.arguments...)
+		if succeeded != run.succeeded || !strings.Contains(output, run.want) || strings.Count(output, warning) != 1 {
+			t.Errorf("cx %s succeeded %v, printed\n%s\nwant success %v, %q and one warning naming %q", strings.Join(run.arguments, " "), succeeded, output, run.succeeded, run.want, parent)
+		}
 	}
 }
