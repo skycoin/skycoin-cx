@@ -14,11 +14,11 @@ trap 'rm -rf "$dir"' EXIT
 localstorage_run() {
 	storage=$1
 	shift
-	node --localstorage-file="$storage" "$exec_node" "$wasm" --enable=file --file-system=localstorage "$@"
+	node --experimental-webstorage --localstorage-file="$storage" "$exec_node" "$wasm" --enable=file --file-system=localstorage "$@"
 }
 
-if ! node --localstorage-file="$dir/probe" -e "" 2>/dev/null; then
-	echo "localstorage: needs Node 22.4 or later for --localstorage-file, have $(node --version)"
+if [ "$(node --experimental-webstorage --localstorage-file="$dir/probe" -e "console.log(typeof localStorage)" 2>/dev/null)" != object ]; then
+	echo "localstorage: needs Node 22.4 or later for --experimental-webstorage and --localstorage-file, have $(node --version)"
 	exit 1
 fi
 mkdir "$dir/sandbox"
