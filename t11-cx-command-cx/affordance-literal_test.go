@@ -22,7 +22,7 @@ func affordanceSource(body string) string {
 func affordanceCompile(t *testing.T, source string) []string {
 	t.Helper()
 	initProgram()
-	parsing.SourceStringsParse([]string{source}, []string{"aff.cx"})
+	parsing.SourceStringsParse([]string{source}, []ast.CXSourceFilePathText{"aff.cx"})
 	var errors []string
 	for _, record := range astbuild.AST.CxIrState.CompileErrorList.CompileErrorListRecords {
 		text := fmt.Sprintf("%d", record.CompileErrorRecordCode)

@@ -25,7 +25,7 @@ type globalDeferredKey struct {
 // other globals are declared, and a global whose value names another deferred
 // global is typed after it. A cycle among them is an initialization cycle
 // (https://go.dev/ref/spec#Package_initialization).
-func globalsDeferredInfer(prgrm *ast.CXProgram, sources []string, fileNames []string, from int) {
+func globalsDeferredInfer(prgrm *ast.CXProgram, sources []string, fileNames []ast.CXSourceFilePathText, from int) {
 	deferred := append([]ast.GlobalDeferred(nil), prgrm.CxIrState.CxIrStateGlobalsDeferred[from:]...)
 	prgrm.CxIrState.CxIrStateGlobalsDeferred = prgrm.CxIrState.CxIrStateGlobalsDeferred[:from]
 	if len(deferred) == 0 {
@@ -36,7 +36,7 @@ func globalsDeferredInfer(prgrm *ast.CXProgram, sources []string, fileNames []st
 	for i, source := range sources {
 		file := ast.SourceFileGidNil
 		if i < len(fileNames) {
-			file = prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(fileNames[i]))
+			file = prgrm.CXProgramSourceFileIntern(fileNames[i])
 		}
 		sourceOf[file] = source
 	}

@@ -62,7 +62,7 @@ func CompilerStateReset(prgrm *ast.CXProgram) {
 // ProgramCompile compiles sources, named by fileNames, into prgrm with its
 // *init, after CompilerStateReset. It returns the compile error lines as cx
 // prints them, and parsing.ErrCompilation when there are errors.
-func ProgramCompile(prgrm *ast.CXProgram, fileNames []string, sources []string) ([]string, error) {
+func ProgramCompile(prgrm *ast.CXProgram, fileNames []ast.CXSourceFilePathText, sources []string) ([]string, error) {
 	CompilerStateReset(prgrm)
 	err := parsing.SourceStringsParseQuiet(sources, fileNames)
 	if err == nil {

@@ -65,7 +65,7 @@ type compileTimeIfPass struct {
 // The directives and the branches not taken become spaces and the newlines
 // stay, so the taken code is where it was and compiles as if written plainly.
 // It records an error for each bad directive and returns false after one.
-func compileTimeIfExpand(prgrm *ast.CXProgram, sources []string, fileNames []string) ([]string, bool) {
+func compileTimeIfExpand(prgrm *ast.CXProgram, sources []string, fileNames []ast.CXSourceFilePathText) ([]string, bool) {
 	var constants map[string]*compileTimeIfConst
 	expanded := make([]string, len(sources))
 	succeeded := true
@@ -79,7 +79,7 @@ func compileTimeIfExpand(prgrm *ast.CXProgram, sources []string, fileNames []str
 		}
 		pass := compileTimeIfPass{program: prgrm, source: source, tokens: constTokensRead(source), output: []byte(source), constants: constants}
 		if i < len(fileNames) {
-			pass.file = prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(fileNames[i]))
+			pass.file = prgrm.CXProgramSourceFileIntern(fileNames[i])
 		} else {
 			pass.file = ast.SourceFileGidNil
 		}

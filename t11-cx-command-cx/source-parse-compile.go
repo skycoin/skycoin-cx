@@ -15,6 +15,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t1-cx-runtime-profiling"
 	"github.com/skycoin/skycoin-cx/t10-cx-compiler-embedding"
 	"github.com/skycoin/skycoin-cx/t10-cx-tools-repl" // thin: only Repl, TargetFunction; only user of cxrepl, could merge it here, max tier 11 to 10
+	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	printer "github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"
 	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries"    // thin: only MakeProgram, RegisterPackages; no depth gain
@@ -24,7 +25,7 @@ import (
 
 // parseProgram compiles the source files as parseProgramCode does and ends
 // the process when they do not compile.
-func parseProgram(options cxCmdFlags, fileNames []string, sourceCode []*os.File) bool {
+func parseProgram(options cxCmdFlags, fileNames []ast.CXSourceFilePathText, sourceCode []*os.File) bool {
 	run, code := parseProgramCode(options, fileNames, sourceCode, nil)
 	if !run {
 		profiling.CleanupAndExit(code)
@@ -35,7 +36,7 @@ func parseProgram(options cxCmdFlags, fileNames []string, sourceCode []*os.File)
 // parseProgramCode compiles the source files into astbuild.AST. It reports
 // false with the exit code when they do not compile. host is nil for the cx
 // command.
-func parseProgramCode(options cxCmdFlags, fileNames []string, sourceCode []*os.File, host *ProgramRunOptions) (run bool, code int) {
+func parseProgramCode(options cxCmdFlags, fileNames []ast.CXSourceFilePathText, sourceCode []*os.File, host *ProgramRunOptions) (run bool, code int) {
 	stderr := programRunStderrWriterOf(host)
 	stopCPUProfile, err := profiling.CPUProfileStart("parse", profiling.DebugProfileRate)
 	if err != nil {
@@ -92,17 +93,17 @@ func parseProgramCode(options cxCmdFlags, fileNames []string, sourceCode []*os.F
 
 // sourceFilesCompileNames returns the name the compiler gives each source
 // file, its host path as the command line or a directory listing gave it.
-func sourceFilesCompileNames(sourceFiles []hostpath.SourceFile) []string {
-	fileNames := make([]string, len(sourceFiles))
+func sourceFilesCompileNames(sourceFiles []hostpath.SourceFile) []ast.CXSourceFilePathText {
+	fileNames := make([]ast.CXSourceFilePathText, len(sourceFiles))
 	for index, sourceFile := range sourceFiles {
-		fileNames[index] = sourceFile.Text()
+		fileNames[index] = ast.CXSourceFilePathText(sourceFile.Text())
 	}
 	return fileNames
 }
 
 // compileSourceStrings compiles sources, named by fileNames, into actions.AST
 // with its *init. The cx command and the tests compile through it (#516).
-func compileSourceStrings(fileNames []string, sources []string) error {
+func compileSourceStrings(fileNames []ast.CXSourceFilePathText, sources []string) error {
 	embedding.CompilerStateReset(astbuild.AST)
 	if err := parsing.SourceStringsParse(sources, fileNames); err != nil {
 		return err
@@ -175,7 +176,7 @@ func printTokenize(options cxCmdFlags, sourceFiles []hostpath.SourceFile, stdout
 		w = tokenFile
 	}
 
-	fullparsing.Tokenize(r, w, lines, sourceFilename)
+	fullparsing.Tokenize(r, w, lines, ast.CXSourceFilePathText(sourceFilename))
 }
 
 // printProgramAST prints the program, or starts the REPL without source

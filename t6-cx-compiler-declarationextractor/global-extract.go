@@ -6,20 +6,22 @@ import (
 	"fmt"
 	"path/filepath"
 	"regexp"
+
+	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
 )
 
 // All units for offset/length are in counted in bytes
 
 type GlobalDeclaration struct {
-	PackageName        string // name of package
-	FileName           string // name of file
-	StartOffset        int    // offset with in the file starting from 'var' of file
-	SizeBytes          int    // length of entire declaration i.e. 'var [name] [type]'
-	LineSourceIndex    int    // line number of declaration
-	GlobalVariableName string // name of variable being declared
+	PackageName        string                       // name of package
+	FileName           packageloader.SourceFileName // name of file
+	StartOffset        int                          // offset with in the file starting from 'var' of file
+	SizeBytes          int                          // length of entire declaration i.e. 'var [name] [type]'
+	LineSourceIndex    int                          // line number of declaration
+	GlobalVariableName string                       // name of variable being declared
 }
 
-func GlobalsExtract(source []byte, fileName string) ([]GlobalDeclaration, error) {
+func GlobalsExtract(source []byte, sourceFileName packageloader.SourceFileName) ([]GlobalDeclaration, error) {
 
 	var GlobalDeclarationsArray []GlobalDeclaration
 	var pkg string
@@ -51,7 +53,7 @@ func GlobalsExtract(source []byte, fileName string) ([]GlobalDeclaration, error)
 			matchPkg := rePkgName.FindSubmatch(line)
 
 			if matchPkg == nil || !bytes.Equal(matchPkg[0], bytes.TrimSpace(line)) {
-				return GlobalDeclarationsArray, fmt.Errorf("%v:%v: syntax error: package declaration", filepath.Base(fileName), lineno)
+				return GlobalDeclarationsArray, fmt.Errorf("%v:%v: syntax error: package declaration", filepath.Base(string(sourceFileName)), lineno)
 			}
 
 			pkg = string(matchPkg[1])
@@ -75,7 +77,7 @@ func GlobalsExtract(source []byte, fileName string) ([]GlobalDeclaration, error)
 			matchGlobalIdx := reGlobalName.FindIndex(line)
 
 			if matchGlobal == nil || !bytes.Equal(matchGlobal[0], bytes.TrimSpace(line)) {
-				return GlobalDeclarationsArray, fmt.Errorf("%v:%v: syntax error: global declaration", filepath.Base(fileName), lineno)
+				return GlobalDeclarationsArray, fmt.Errorf("%v:%v: syntax error: global declaration", filepath.Base(string(sourceFileName)), lineno)
 			}
 
 			if inBlock == 0 {
@@ -83,7 +85,7 @@ func GlobalsExtract(source []byte, fileName string) ([]GlobalDeclaration, error)
 				var globalDeclaration GlobalDeclaration
 
 				globalDeclaration.PackageName = pkg
-				globalDeclaration.FileName = fileName
+				globalDeclaration.FileName = sourceFileName
 
 				globalDeclaration.StartOffset = matchGlobalIdx[0] + currentOffset // offset is match index + current line offset
 				globalDeclaration.SizeBytes = matchGlobalIdx[1] - matchGlobalIdx[0]

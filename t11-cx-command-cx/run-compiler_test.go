@@ -156,7 +156,7 @@ func runCompilerPrepare(t *testing.T, table []byte) *ir.ImageStore {
 }
 
 // TestFunctionalRunCompilerErrors checks the count, text and line of the errors of a
-// program with type errors and of one with a syntax error.
+// program with type errors, of one with a syntax error and of a second file.
 func TestFunctionalRunCompilerErrors(t *testing.T) {
 	initProgram()
 	store := runCompilerPrepare(t, nil)
@@ -192,6 +192,17 @@ func TestFunctionalRunCompilerErrors(t *testing.T) {
 	size := state.ErrorDescriptionRead(0, buffer)
 	if got := string(buffer[:max(size, 0)]); got != "error: errors.cx:2:12 syntax error: unexpected {, expected ( or ) or name" {
 		t.Errorf("syntax error text %q", got)
+	}
+	// An error in the second file of a program names that file.
+	first := store.ImageStoreStringPoolTextAppend([]byte("first.cx"))
+	state.SourceFileAppend(store, first, []byte("package main\n"), int32(len("package main\n")))
+	state.SourceFileAppend(store, name, []byte(runCompilerErrorsSource), int32(len(runCompilerErrorsSource)))
+	if ast := state.SourceParse(store); ast <= 0 || state.ProgramTypeCheck(ast) != 2 {
+		t.Fatalf("two files parse to %#x with %d errors, want 2", ast, state.ErrorCountGet())
+	}
+	size = state.ErrorDescriptionRead(0, buffer)
+	if got := string(buffer[:max(size, 0)]); got != want[0].text {
+		t.Errorf("error of the second file %q, want %q", got, want[0].text)
 	}
 }
 

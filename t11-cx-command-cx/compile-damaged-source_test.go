@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
 // compileDamagedEnv names the source file a child of TestIntegrationCompileDamagedSource
@@ -45,7 +46,7 @@ func compileDamagedChild(path string) {
 		os.Exit(valuetypes.CXInternalError)
 	}
 	initProgram()
-	if err := compileSourceStrings([]string{filepath.Base(path)}, []string{string(source)}); err != nil {
+	if err := compileSourceStrings([]ast.CXSourceFilePathText{ast.CXSourceFilePathText(filepath.Base(path))}, []string{string(source)}); err != nil {
 		os.Exit(valuetypes.CXCompilationError)
 	}
 	os.Exit(valuetypes.CXSuccess)

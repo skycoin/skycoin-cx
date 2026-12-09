@@ -6,15 +6,17 @@ import (
 	"fmt"
 	"path/filepath"
 	"regexp"
+
+	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
 )
 
 type StructDeclaration struct {
-	PackageName     string // name of package
-	FileName        string // name of file
-	StartOffset     int    // offset with in the file starting from 'type'
-	SizeBytes       int    // length of entire declaration i.e. 'type [name] [type]'
-	LineSourceIndex int    // line number of declaration
-	StructName      string // name of struct being declared
+	PackageName     string                       // name of package
+	FileName        packageloader.SourceFileName // name of file
+	StartOffset     int                          // offset with in the file starting from 'type'
+	SizeBytes       int                          // length of entire declaration i.e. 'type [name] [type]'
+	LineSourceIndex int                          // line number of declaration
+	StructName      string                       // name of struct being declared
 	// VIOLATION: pointer at rest; becomes StructFieldGid in phase 3.
 	StructFields []*StructField // array of fields
 }
@@ -26,7 +28,7 @@ type StructField struct {
 	StructFieldName string // name of variable being declared
 }
 
-func StructsExtract(source []byte, fileName string) ([]StructDeclaration, error) {
+func StructsExtract(source []byte, sourceFileName packageloader.SourceFileName) ([]StructDeclaration, error) {
 
 	var StructDeclarationsArray []StructDeclaration
 	var pkg string
@@ -61,7 +63,7 @@ func StructsExtract(source []byte, fileName string) ([]StructDeclaration, error)
 			matchPkg := rePkgName.FindSubmatch(line)
 
 			if matchPkg == nil || !bytes.Equal(matchPkg[0], bytes.TrimSpace(line)) {
-				return StructDeclarationsArray, fmt.Errorf("%v:%v: syntax error: package declaration", filepath.Base(fileName), lineno)
+				return StructDeclarationsArray, fmt.Errorf("%v:%v: syntax error: package declaration", filepath.Base(string(sourceFileName)), lineno)
 			}
 
 			pkg = string(matchPkg[1])
@@ -74,11 +76,11 @@ func StructsExtract(source []byte, fileName string) ([]StructDeclaration, error)
 
 			structHeader := reStructHeader.FindSubmatch(line)
 			if structHeader == nil || !bytes.Equal(structHeader[0], bytes.TrimSpace(line)) {
-				return StructDeclarationsArray, fmt.Errorf("%v:%v: syntax error: struct declaration", filepath.Base(fileName), lineno)
+				return StructDeclarationsArray, fmt.Errorf("%v:%v: syntax error: struct declaration", filepath.Base(string(sourceFileName)), lineno)
 			}
 
 			structDeclaration.PackageName = pkg
-			structDeclaration.FileName = fileName
+			structDeclaration.FileName = sourceFileName
 
 			structDeclaration.StartOffset = strct[0] + currentOffset // offset is current line offset + match index
 			structDeclaration.SizeBytes = strct[1] - strct[0]
@@ -106,7 +108,7 @@ func StructsExtract(source []byte, fileName string) ([]StructDeclaration, error)
 			matchStructFieldIdx := reStructField.FindSubmatchIndex(line)
 
 			if reNotSpace.Find(line) != nil && (matchStructField == nil || !bytes.Equal(matchStructField[0], bytes.TrimSpace(line))) {
-				return StructDeclarationsArray, fmt.Errorf("%v:%v: syntax error:struct field", filepath.Base(fileName), lineno)
+				return StructDeclarationsArray, fmt.Errorf("%v:%v: syntax error:struct field", filepath.Base(string(sourceFileName)), lineno)
 			}
 
 			if matchStructField != nil {

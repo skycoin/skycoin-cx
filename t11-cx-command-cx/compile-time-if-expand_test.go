@@ -120,7 +120,7 @@ func TestFunctionalCompileTimeIfChainLibraryEnabled(t *testing.T) {
 	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeCipher] = true
 	astbuild.TemporaryVariableCounter = 0
 	source := "package main\nfunc main() {\n#if cx.LibraryEnabled(\"cipher\") { i32.print(1) } #else { i32.print(2) }\n}\n"
-	if err := compileSourceStrings([]string{"main.cx"}, []string{source}); err != nil {
+	if err := compileSourceStrings([]ast.CXSourceFilePathText{"main.cx"}, []string{source}); err != nil {
 		t.Fatal(err)
 	}
 	printed := captureStdout(t, func() {

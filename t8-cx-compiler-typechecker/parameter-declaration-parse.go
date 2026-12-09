@@ -134,12 +134,12 @@ func DeclarationSpecifierParse(prgrm *ast.CXProgram, declarationSpecifierByte []
 }
 
 // Finds the SourceBytes from the files array
-func SourceBytesGet(files []*packageloader.File, fileName string) ([]byte, error) {
+func SourceBytesGet(files []*packageloader.File, sourceFileName packageloader.SourceFileName) ([]byte, error) {
 	for _, file := range files {
-		if string(file.FileName) == fileName {
+		if file.FileName == sourceFileName {
 			return file.Content, nil
 		}
 	}
 
-	return nil, fmt.Errorf("%s not found", fileName)
+	return nil, fmt.Errorf("%s not found", sourceFileName)
 }

@@ -15,7 +15,7 @@ import (
 
 // embeddingRun compiles sources into a new program and runs it on the old
 // loop, returning the compile errors, the exit code and what it printed.
-func embeddingRun(t *testing.T, fileNames []string, sources []string) ([]string, int32, string) {
+func embeddingRun(t *testing.T, fileNames []ast.CXSourceFilePathText, sources []string) ([]string, int32, string) {
 	t.Helper()
 	prgrm := ProgramNew()
 	prgrm.ProgramLibrariesEnabled = LibrariesDefault()
@@ -92,13 +92,13 @@ func main() {
 }
 `
 	for round := 0; round < 3; round++ {
-		if errorLines, code, printed := embeddingRun(t, []string{"square.cx"}, []string{square}); code != 0 || printed != "16\n" {
+		if errorLines, code, printed := embeddingRun(t, []ast.CXSourceFilePathText{"square.cx"}, []string{square}); code != 0 || printed != "16\n" {
 			t.Fatalf("round %d square: code %d, printed %q, errors %q", round, code, printed, errorLines)
 		}
-		if errorLines, code, printed := embeddingRun(t, []string{"pair.cx", "helper.cx", "other.cx"}, []string{pair, helper, "package main\n"}); code != 0 || printed != "42\n" {
+		if errorLines, code, printed := embeddingRun(t, []ast.CXSourceFilePathText{"pair.cx", "helper.cx", "other.cx"}, []string{pair, helper, "package main\n"}); code != 0 || printed != "42\n" {
 			t.Fatalf("round %d pair: code %d, printed %q, errors %q", round, code, printed, errorLines)
 		}
-		errorLines, code, _ := embeddingRun(t, []string{"broken.cx"}, []string{broken})
+		errorLines, code, _ := embeddingRun(t, []ast.CXSourceFilePathText{"broken.cx"}, []string{broken})
 		if code != valuetypes.CXCompilationError || len(errorLines) == 0 || !strings.HasPrefix(errorLines[0], "error: broken.cx:5") {
 			t.Fatalf("round %d broken: code %d, errors %q", round, code, errorLines)
 		}
@@ -107,7 +107,7 @@ func main() {
 
 func TestFunctionalCompilerStateReset(t *testing.T) {
 	LibrariesPrepare()
-	if _, err := ProgramCompile(ProgramNew(), []string{"a.cx", "b.cx", "c.cx"}, []string{"package main\n", "package main\n", "package main\nfunc main() {}\n"}); err != nil {
+	if _, err := ProgramCompile(ProgramNew(), []ast.CXSourceFilePathText{"a.cx", "b.cx", "c.cx"}, []string{"package main\n", "package main\n", "package main\nfunc main() {}\n"}); err != nil {
 		t.Fatal(err)
 	}
 	prgrm := ProgramNew()
@@ -135,7 +135,7 @@ func TestFunctionalProgramCompileCompilerLibrary(t *testing.T) {
 			}
 			prgrm.ProgramLibrariesEnabled[library.LibraryCode] = true
 		}
-		if errorLines, err := ProgramCompile(prgrm, []string{"test-compiler-compile.cx"}, []string{string(source)}); err != nil {
+		if errorLines, err := ProgramCompile(prgrm, []ast.CXSourceFilePathText{"test-compiler-compile.cx"}, []string{string(source)}); err != nil {
 			t.Fatalf("round %d: %v %q", round, err, errorLines)
 		}
 		prgrm.ProgramStdinInit(strings.NewReader("package main\n\nfunc main() {\n\ti32.print(6 * 7)\n}\n"))

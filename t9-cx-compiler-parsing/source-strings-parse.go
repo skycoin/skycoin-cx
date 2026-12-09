@@ -22,7 +22,7 @@ var ErrCompilation = errors.New("compilation error")
 // SourceStringsParse parses CX source held in memory into actions.AST.
 // It returns on errors instead of exiting, so the parser can be embedded in
 // a long running process.
-func SourceStringsParse(sourceCodeStrings []string, fileNames []string) error {
+func SourceStringsParse(sourceCodeStrings []string, fileNames []ast.CXSourceFilePathText) error {
 	// The compile errors print on return, and before a panic of the compiler.
 	defer func() { printer.CompileErrorsPrint(astbuild.AST) }()
 	return parseSourceStrings(sourceCodeStrings, fileNames)
@@ -30,13 +30,13 @@ func SourceStringsParse(sourceCodeStrings []string, fileNames []string) error {
 
 // SourceStringsParseQuiet is SourceStringsParse without printing the errors,
 // for the compiler library, which hands them to the CX program (D152).
-func SourceStringsParseQuiet(sourceCodeStrings []string, fileNames []string) error {
+func SourceStringsParseQuiet(sourceCodeStrings []string, fileNames []ast.CXSourceFilePathText) error {
 	return parseSourceStrings(sourceCodeStrings, fileNames)
 }
 
 // parseSourceStrings is SourceStringsParse without printing the errors, which
 // an imported package leaves to the program that imports it.
-func parseSourceStrings(sourceCodeStrings []string, fileNames []string) error {
+func parseSourceStrings(sourceCodeStrings []string, fileNames []ast.CXSourceFilePathText) error {
 	partialparsing.Program = astbuild.AST
 	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
 	sourceCodeStrings, fileNames = sourcesWithPackageClause(astbuild.AST, sourceCodeStrings, fileNames)
@@ -127,7 +127,7 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []string) error {
 
 		astbuild.CurrentFile = ast.SourceFileGidNil
 		if len(fileNames) > 0 {
-			astbuild.CurrentFile = astbuild.AST.CXProgramSourceFileIntern(ast.CXSourceFilePathText(fileNames[i]))
+			astbuild.CurrentFile = astbuild.AST.CXProgramSourceFileIntern(fileNames[i])
 		}
 
 		profiling.ProfileStart(profiling.ProfileStageName(astbuild.AST.CXProgramSourceFileText(astbuild.CurrentFile)))
@@ -151,8 +151,9 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []string) error {
 // sourcesWithPackageClause records an error at line 1 of each file that does
 // not start with a package clause and returns the other files. Go does not
 // parse such a file further, and its declarations would have no package.
-func sourcesWithPackageClause(prgrm *ast.CXProgram, sources []string, names []string) ([]string, []string) {
-	var keptSources, keptNames []string
+func sourcesWithPackageClause(prgrm *ast.CXProgram, sources []string, names []ast.CXSourceFilePathText) ([]string, []ast.CXSourceFilePathText) {
+	var keptSources []string
+	var keptNames []ast.CXSourceFilePathText
 	for i, source := range sources {
 		if sourceHasPackageClause(source) {
 			if keptSources != nil {
@@ -165,11 +166,11 @@ func sourcesWithPackageClause(prgrm *ast.CXProgram, sources []string, names []st
 		}
 		if keptSources == nil {
 			keptSources = append(make([]string, 0, len(sources)), sources[:i]...)
-			keptNames = append(make([]string, 0, len(names)), names[:min(i, len(names))]...)
+			keptNames = append(make([]ast.CXSourceFilePathText, 0, len(names)), names[:min(i, len(names))]...)
 		}
 		file := ast.SourceFileGidNil
 		if len(names) > i {
-			file = prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(names[i]))
+			file = prgrm.CXProgramSourceFileIntern(names[i])
 		}
 		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeNoPackageDefined, file, 1, 1, ast.CompileErrorOperands{})
 	}

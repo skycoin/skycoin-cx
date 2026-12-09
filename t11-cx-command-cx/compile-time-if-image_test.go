@@ -79,7 +79,7 @@ func compileTimeIfCompile(t *testing.T, target ast.CompileTarget, source string)
 	astbuild.AST.CxIrState.CxIrStateCompileTarget = target
 	astbuild.TemporaryVariableCounter = 0
 	var problems []string
-	if err := compileSourceStrings([]string{"main.cx"}, []string{source}); err != nil {
+	if err := compileSourceStrings([]ast.CXSourceFilePathText{"main.cx"}, []string{source}); err != nil {
 		_, texts := printer.CompileErrorsCollect(astbuild.AST)
 		for _, text := range texts {
 			problems = append(problems, string(text))
@@ -204,7 +204,7 @@ func main() {
 		libraries.PackagesRegister(astbuild.AST)
 		astbuild.AST.CxIrState.CxIrStateCompileTarget = test.target
 		astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeCipher] = test.cipher
-		if err := compileSourceStrings([]string{"main.cx"}, []string{source}); err != nil {
+		if err := compileSourceStrings([]ast.CXSourceFilePathText{"main.cx"}, []string{source}); err != nil {
 			t.Fatalf("%+v: %v", test.target, err)
 		}
 		printed := captureStdout(t, func() {

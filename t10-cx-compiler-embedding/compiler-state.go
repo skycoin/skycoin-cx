@@ -54,10 +54,10 @@ func (Compiler) CompilerSourcesParse(names [][]byte, sources [][]byte, operation
 	prgrm.ProgramOperationsEnabled = *operations
 	prgrm.ProgramOutputMode = mode
 	CompilerStateReset(prgrm)
-	fileNames := make([]string, len(names))
+	fileNames := make([]ast.CXSourceFilePathText, len(names))
 	texts := make([]string, len(sources))
 	for i := range names {
-		fileNames[i], texts[i] = string(names[i]), string(sources[i])
+		fileNames[i], texts[i] = ast.CXSourceFilePathText(names[i]), string(sources[i])
 	}
 	err := parsing.SourceStringsParseQuiet(texts, fileNames)
 	prgrm = astbuild.AST

@@ -6,16 +6,18 @@ import (
 	"fmt"
 	"path/filepath"
 	"regexp"
+
+	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
 )
 
 type ImportDeclaration struct {
-	PackageName     string // name of package
-	FileName        string // name of file
-	LineSourceIndex int    // line number of declaration
-	ImportName      string // name of import being declared
+	PackageName     string                       // name of package
+	FileName        packageloader.SourceFileName // name of file
+	LineSourceIndex int                          // line number of declaration
+	ImportName      string                       // name of import being declared
 }
 
-func ImportsExtract(source []byte, fileName string) ([]ImportDeclaration, error) {
+func ImportsExtract(source []byte, sourceFileName packageloader.SourceFileName) ([]ImportDeclaration, error) {
 
 	var ImportDeclarationsArray []ImportDeclaration
 	var pkg string
@@ -40,7 +42,7 @@ func ImportsExtract(source []byte, fileName string) ([]ImportDeclaration, error)
 			matchPkg := rePkgName.FindSubmatch(line)
 
 			if matchPkg == nil || !bytes.Equal(matchPkg[0], bytes.TrimSpace(line)) {
-				return ImportDeclarationsArray, fmt.Errorf("%v:%v: syntax error: package declaration", filepath.Base(fileName), lineno)
+				return ImportDeclarationsArray, fmt.Errorf("%v:%v: syntax error: package declaration", filepath.Base(string(sourceFileName)), lineno)
 			}
 
 			pkg = string(matchPkg[1])
@@ -54,7 +56,7 @@ func ImportsExtract(source []byte, fileName string) ([]ImportDeclaration, error)
 			var importDeclaration ImportDeclaration
 
 			importDeclaration.PackageName = pkg
-			importDeclaration.FileName = fileName
+			importDeclaration.FileName = sourceFileName
 			importDeclaration.LineSourceIndex = lineno
 
 			importDeclaration.ImportName = string(checkLine[1][1 : len(checkLine[1])-1])

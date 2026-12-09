@@ -210,7 +210,7 @@ func TestDeclarationExtractor_ExtractImports(t *testing.T) {
 				t.Fatal(filepath.Base(tc.testDir), err)
 			}
 
-			gotImports, gotErr := declarationextractor.ImportsExtract(ReplaceCommentsWithWhitespaces, tc.testDir)
+			gotImports, gotErr := declarationextractor.ImportsExtract(ReplaceCommentsWithWhitespaces, packageloader.SourceFileName(tc.testDir))
 
 			for _, wantImport := range tc.wantImports {
 
@@ -338,7 +338,7 @@ func TestDeclarationExtractor_ExtractGlobals(t *testing.T) {
 				t.Fatal(filepath.Base(tc.testDir), err)
 			}
 
-			gotGlobals, gotErr := declarationextractor.GlobalsExtract(ReplaceStringContentsWithWhitespaces, tc.testDir)
+			gotGlobals, gotErr := declarationextractor.GlobalsExtract(ReplaceStringContentsWithWhitespaces, packageloader.SourceFileName(tc.testDir))
 
 			for _, wantGlobal := range tc.wantGlobals {
 
@@ -543,7 +543,7 @@ func TestDeclarationExtractor_ExtractEnums(t *testing.T) {
 				t.Fatal(filepath.Base(tc.testDir), err)
 			}
 
-			gotEnums, gotErr := declarationextractor.EnumsExtract(ReplaceStringContentsWithWhitespaces, tc.testDir)
+			gotEnums, gotErr := declarationextractor.EnumsExtract(ReplaceStringContentsWithWhitespaces, packageloader.SourceFileName(tc.testDir))
 
 			for _, wantEnum := range tc.wantEnums {
 
@@ -679,7 +679,7 @@ func TestDeclarationExtractor_ExtractTypeDefinitions(t *testing.T) {
 				t.Fatal(filepath.Base(tc.testDir), err)
 			}
 
-			gotTypeDefinitions, gotErr := declarationextractor.TypeDefinitionsExtract(ReplaceStringContentsWithWhitespaces, tc.testDir)
+			gotTypeDefinitions, gotErr := declarationextractor.TypeDefinitionsExtract(ReplaceStringContentsWithWhitespaces, packageloader.SourceFileName(tc.testDir))
 
 			for _, wantTypeDef := range tc.wantTypeDefinitions {
 
@@ -913,7 +913,7 @@ func TestDeclarationExtractor_ExtractStructs(t *testing.T) {
 				t.Fatal(filepath.Base(tc.testDir), err)
 			}
 
-			gotStructs, gotErr := declarationextractor.StructsExtract(ReplaceStringContentsWithWhitespaces, tc.testDir)
+			gotStructs, gotErr := declarationextractor.StructsExtract(ReplaceStringContentsWithWhitespaces, packageloader.SourceFileName(tc.testDir))
 
 			for _, wantStruct := range tc.wantStructs {
 
@@ -1088,7 +1088,7 @@ func TestDeclarationExtractor_ExtractFuncs(t *testing.T) {
 				t.Fatal(filepath.Base(tc.testDir), err)
 			}
 
-			gotFuncs, gotErr := declarationextractor.FuncsExtract(ReplaceStringContentsWithWhitespaces, tc.testDir)
+			gotFuncs, gotErr := declarationextractor.FuncsExtract(ReplaceStringContentsWithWhitespaces, packageloader.SourceFileName(tc.testDir))
 
 			for _, wantFunc := range tc.wantFuncs {
 
@@ -1187,32 +1187,32 @@ func TestDeclarationExtractor_ReDeclarationCheck(t *testing.T) {
 				t.Fatal(filepath.Base(tc.testDir), err)
 			}
 
-			imports, err := declarationextractor.ImportsExtract(ReplaceCommentsWithWhitespaces, tc.testDir)
+			imports, err := declarationextractor.ImportsExtract(ReplaceCommentsWithWhitespaces, packageloader.SourceFileName(tc.testDir))
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			globals, err := declarationextractor.GlobalsExtract(ReplaceStringContentsWithWhitespaces, tc.testDir)
+			globals, err := declarationextractor.GlobalsExtract(ReplaceStringContentsWithWhitespaces, packageloader.SourceFileName(tc.testDir))
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			enums, err := declarationextractor.EnumsExtract(ReplaceStringContentsWithWhitespaces, tc.testDir)
+			enums, err := declarationextractor.EnumsExtract(ReplaceStringContentsWithWhitespaces, packageloader.SourceFileName(tc.testDir))
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			typeDefinitions, err := declarationextractor.TypeDefinitionsExtract(ReplaceStringContentsWithWhitespaces, tc.testDir)
+			typeDefinitions, err := declarationextractor.TypeDefinitionsExtract(ReplaceStringContentsWithWhitespaces, packageloader.SourceFileName(tc.testDir))
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			structs, err := declarationextractor.StructsExtract(ReplaceStringContentsWithWhitespaces, tc.testDir)
+			structs, err := declarationextractor.StructsExtract(ReplaceStringContentsWithWhitespaces, packageloader.SourceFileName(tc.testDir))
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			funcs, err := declarationextractor.FuncsExtract(ReplaceStringContentsWithWhitespaces, tc.testDir)
+			funcs, err := declarationextractor.FuncsExtract(ReplaceStringContentsWithWhitespaces, packageloader.SourceFileName(tc.testDir))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -1270,32 +1270,32 @@ func TestDeclarationExtractor_GetDeclarations(t *testing.T) {
 				t.Fatal(filepath.Base(tc.testDir), err)
 			}
 
-			imports, err := declarationextractor.ImportsExtract(ReplaceCommentsWithWhitespaces, tc.testDir)
+			imports, err := declarationextractor.ImportsExtract(ReplaceCommentsWithWhitespaces, packageloader.SourceFileName(tc.testDir))
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			globals, err := declarationextractor.GlobalsExtract(ReplaceStringContentsWithWhitespaces, tc.testDir)
+			globals, err := declarationextractor.GlobalsExtract(ReplaceStringContentsWithWhitespaces, packageloader.SourceFileName(tc.testDir))
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			enums, err := declarationextractor.EnumsExtract(ReplaceStringContentsWithWhitespaces, tc.testDir)
+			enums, err := declarationextractor.EnumsExtract(ReplaceStringContentsWithWhitespaces, packageloader.SourceFileName(tc.testDir))
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			typeDefinitions, err := declarationextractor.TypeDefinitionsExtract(ReplaceStringContentsWithWhitespaces, tc.testDir)
+			typeDefinitions, err := declarationextractor.TypeDefinitionsExtract(ReplaceStringContentsWithWhitespaces, packageloader.SourceFileName(tc.testDir))
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			structs, err := declarationextractor.StructsExtract(ReplaceStringContentsWithWhitespaces, tc.testDir)
+			structs, err := declarationextractor.StructsExtract(ReplaceStringContentsWithWhitespaces, packageloader.SourceFileName(tc.testDir))
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			funcs, err := declarationextractor.FuncsExtract(ReplaceStringContentsWithWhitespaces, tc.testDir)
+			funcs, err := declarationextractor.FuncsExtract(ReplaceStringContentsWithWhitespaces, packageloader.SourceFileName(tc.testDir))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -1507,7 +1507,7 @@ func BenchmarkDeclarationExtractor_ExtractFuncs(b *testing.B) {
 				b.Fatal(err)
 			}
 			for n := 0; n < b.N; n++ {
-				declarationextractor.FuncsExtract(srcBytes, bm.testDir)
+				declarationextractor.FuncsExtract(srcBytes, packageloader.SourceFileName(bm.testDir))
 			}
 		})
 	}

@@ -6,20 +6,22 @@ import (
 	"fmt"
 	"path/filepath"
 	"regexp"
+
+	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
 )
 
 type EnumDeclaration struct {
-	PackageName     string // name of package
-	FileName        string // name of file
-	StartOffset     int    // offset with in the file starting from '[name of enum]' of file
-	SizeBytes       int    // length of entire declaration i.e. '[name] [type]' or '[name]'
-	LineSourceIndex int    // line number of declaration
-	Type            string // type of enum
-	Value           int    // value of enum
-	EnumName        string // name of enum being declared
+	PackageName     string                       // name of package
+	FileName        packageloader.SourceFileName // name of file
+	StartOffset     int                          // offset with in the file starting from '[name of enum]' of file
+	SizeBytes       int                          // length of entire declaration i.e. '[name] [type]' or '[name]'
+	LineSourceIndex int                          // line number of declaration
+	Type            string                       // type of enum
+	Value           int                          // value of enum
+	EnumName        string                       // name of enum being declared
 }
 
-func EnumsExtract(source []byte, fileName string) ([]EnumDeclaration, error) {
+func EnumsExtract(source []byte, sourceFileName packageloader.SourceFileName) ([]EnumDeclaration, error) {
 
 	var EnumDeclarationsArray []EnumDeclaration
 	var pkg string
@@ -52,7 +54,7 @@ func EnumsExtract(source []byte, fileName string) ([]EnumDeclaration, error) {
 			matchPkg := rePkgName.FindSubmatch(line)
 
 			if matchPkg == nil || !bytes.Equal(matchPkg[0], bytes.TrimSpace(line)) {
-				return EnumDeclarationsArray, fmt.Errorf("%v:%v: syntax error: package declaration", filepath.Base(fileName), lineno)
+				return EnumDeclarationsArray, fmt.Errorf("%v:%v: syntax error: package declaration", filepath.Base(string(sourceFileName)), lineno)
 			}
 
 			pkg = string(matchPkg[1])
@@ -78,7 +80,7 @@ func EnumsExtract(source []byte, fileName string) ([]EnumDeclaration, error) {
 		if enumDec := reEnumDec.FindSubmatch(line); enumDec != nil && EnumInit {
 
 			if !bytes.Equal(enumDec[0], bytes.TrimSpace(line)) {
-				return EnumDeclarationsArray, fmt.Errorf("%v:%v: syntax error: enum declaration", filepath.Base(fileName), lineno)
+				return EnumDeclarationsArray, fmt.Errorf("%v:%v: syntax error: enum declaration", filepath.Base(string(sourceFileName)), lineno)
 			}
 
 			enumDecIdx := reEnumDec.FindIndex(line)
@@ -86,7 +88,7 @@ func EnumsExtract(source []byte, fileName string) ([]EnumDeclaration, error) {
 			var enumDeclaration EnumDeclaration
 
 			enumDeclaration.PackageName = pkg
-			enumDeclaration.FileName = fileName
+			enumDeclaration.FileName = sourceFileName
 
 			enumDeclaration.StartOffset = enumDecIdx[0] + currentOffset // offset is current line offset + match index
 			enumDeclaration.SizeBytes = enumDecIdx[1] - enumDecIdx[0]

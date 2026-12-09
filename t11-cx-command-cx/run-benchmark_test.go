@@ -157,7 +157,11 @@ func compileRunSources(tb testing.TB, names []string, sources []string) {
 	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1780 S1781.
 	astbuild.AST = libraries.ProgramMake()
 	libraries.PackagesRegister(astbuild.AST)
-	if err := compileSourceStrings(names, sources); err != nil {
+	fileNames := make([]ast.CXSourceFilePathText, len(names))
+	for index, name := range names {
+		fileNames[index] = ast.CXSourceFilePathText(name)
+	}
+	if err := compileSourceStrings(fileNames, sources); err != nil {
 		tb.Fatalf("%s: %v", names, err)
 	}
 	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()

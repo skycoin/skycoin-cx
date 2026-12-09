@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries"
 	"github.com/skycoin/skycoin-cx/t9-cx-compiler-parsing"
@@ -55,7 +56,7 @@ func BenchmarkCompile(b *testing.B) {
 				astbuild.AST = libraries.ProgramMake()
 				libraries.PackagesRegister(astbuild.AST)
 				b.StartTimer()
-				if err := parsing.SourceStringsParse([]string{string(source)}, []string{programPath}); err != nil {
+				if err := parsing.SourceStringsParse([]string{string(source)}, []ast.CXSourceFilePathText{ast.CXSourceFilePathText(programPath)}); err != nil {
 					b.Fatalf("%s: %v", programPath, err)
 				}
 				if err := parsing.SysInitFunctionAdd(astbuild.AST); err != nil {

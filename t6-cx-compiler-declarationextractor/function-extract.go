@@ -6,18 +6,20 @@ import (
 	"fmt"
 	"path/filepath"
 	"regexp"
+
+	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
 )
 
 type FuncDeclaration struct {
-	PackageName     string // name of package
-	FileName        string // name of file
-	StartOffset     int    // offset with in the file starting from 'func'
-	SizeBytes       int    // length of entire declaration i.e. 'func [name] ()' or 'func [name] ([params])' or 'func [name] ([params]) [returns]'
-	LineSourceIndex int    // line number of declaration
-	FuncName        string // name of function being declared
+	PackageName     string                       // name of package
+	FileName        packageloader.SourceFileName // name of file
+	StartOffset     int                          // offset with in the file starting from 'func'
+	SizeBytes       int                          // length of entire declaration i.e. 'func [name] ()' or 'func [name] ([params])' or 'func [name] ([params]) [returns]'
+	LineSourceIndex int                          // line number of declaration
+	FuncName        string                       // name of function being declared
 }
 
-func FuncsExtract(source []byte, fileName string) ([]FuncDeclaration, error) {
+func FuncsExtract(source []byte, sourceFileName packageloader.SourceFileName) ([]FuncDeclaration, error) {
 
 	var FuncDeclarationsArray []FuncDeclaration
 	var pkg string
@@ -62,7 +64,7 @@ func FuncsExtract(source []byte, fileName string) ([]FuncDeclaration, error) {
 			matchPkg := rePkgName.FindSubmatch(line)
 
 			if matchPkg == nil || !bytes.Equal(matchPkg[0], bytes.TrimSpace(line)) && reNotSpace.Find(line) != nil {
-				return FuncDeclarationsArray, fmt.Errorf("%v:%v: syntax error: package declaration", filepath.Base(fileName), lineno)
+				return FuncDeclarationsArray, fmt.Errorf("%v:%v: syntax error: package declaration", filepath.Base(string(sourceFileName)), lineno)
 			}
 
 			pkg = string(matchPkg[1])
@@ -81,12 +83,12 @@ func FuncsExtract(source []byte, fileName string) ([]FuncDeclaration, error) {
 			funcIdx := reFuncDec.FindSubmatchIndex(line)
 
 			if funcBytes == nil || !bytes.Equal(funcBytes[0], bytes.TrimSpace(line)) {
-				return FuncDeclarationsArray, fmt.Errorf("%v:%v: syntax error: func declaration", filepath.Base(fileName), lineno)
+				return FuncDeclarationsArray, fmt.Errorf("%v:%v: syntax error: func declaration", filepath.Base(string(sourceFileName)), lineno)
 			}
 
 			var funcDeclaration FuncDeclaration
 			funcDeclaration.PackageName = pkg
-			funcDeclaration.FileName = fileName
+			funcDeclaration.FileName = sourceFileName
 			funcDeclaration.StartOffset = funcIdx[2] + currentOffset
 			funcDeclaration.LineSourceIndex = lineno
 			funcDeclaration.FuncName = string(funcBytes[2])

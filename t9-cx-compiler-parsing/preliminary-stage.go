@@ -31,7 +31,7 @@ var preliminaryImportName = regexp.MustCompile(`(^|[\s])import\s+(?:[_a-zA-Z][_a
 // preliminarystage performs a first pass for the CX cxgo. Globals, packages and
 // custom types are added to `cxpartialparsing.Program`.
 // It returns the number of syntax errors and the packages the files declare.
-func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
+func Preliminarystage(srcStrs []string, srcNames []ast.CXSourceFilePathText) (int, []*ast.CXPackage) {
 	var prePkg *ast.CXPackage
 	var packages []*ast.CXPackage
 	parseErrors := 0
@@ -199,14 +199,14 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 					if _, err := partialparsing.Program.PackageGet(preliminaryImportIdent(partialparsing.Program, pkgName)); err != nil && !syspackages.ImportBuiltin(syspackages.PackageImportPathText(pkgName)) && !partialparsing.Program.CXProgramImportFailed(preliminaryImportIdent(partialparsing.Program, pkgName)) {
 						if partialparsing.Program.CxIrState.CxIrStateCompileTarget.CompileTargetChain {
 							// A chain program is the files it names, never CXPATH of the host (docs/Chain.md).
-							preliminaryImportFailed(partialparsing.Program, pkgName, srcNames[i], lineno, match[len(match)-2], "a chain program gives the files of every package it imports")
+							preliminaryImportFailed(partialparsing.Program, pkgName, partialparsing.Program.CXProgramSourceFileIntern(srcNames[i]), lineno, match[len(match)-2], "a chain program gives the files of every package it imports")
 							continue
 						}
 						importDirectoryText := filepath.Join(preliminarySourcePath(partialparsing.Program), pkgName)
 						sourceFiles, sourceCode, err := preliminaryImportSourceFilesOpen(importDirectoryText)
 						if err != nil {
 							// The column is the opening quote of the path.
-							preliminaryImportFailed(partialparsing.Program, pkgName, srcNames[i], lineno, match[len(match)-2], preliminaryImportReason(partialparsing.Program, importDirectoryText, err))
+							preliminaryImportFailed(partialparsing.Program, pkgName, partialparsing.Program.CXProgramSourceFileIntern(srcNames[i]), lineno, match[len(match)-2], preliminaryImportReason(partialparsing.Program, importDirectoryText, err))
 							continue
 						}
 						preliminaryImport(partialparsing.Program, pkgName, sourceFiles, sourceCode)
@@ -328,7 +328,7 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 		astbuild.AST.CurrentPackage = -1
 		partialparsing.CurrentFile = ast.SourceFileGidNil
 		if len(srcNames) > 0 {
-			partialparsing.CurrentFile = astbuild.AST.CXProgramSourceFileIntern(ast.CXSourceFilePathText(srcNames[i]))
+			partialparsing.CurrentFile = astbuild.AST.CXProgramSourceFileIntern(srcNames[i])
 		}
 		/*
 			passone
@@ -363,10 +363,10 @@ func SysInitFunctionAdd(prgrm *ast.CXProgram) error {
 }
 
 // preliminaryImportFailed records that the import of path at line and column
-// of the file fileName cannot be loaded, and adds an empty package in its place, so
+// of file cannot be loaded, and adds an empty package in its place, so
 // the passes import it and its members report no error of their own.
-func preliminaryImportFailed(prgrm *ast.CXProgram, path string, fileName string, line int, column int, reason string) {
-	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeImportFailed, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(fileName)), line, column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, path), ast.CompileErrorOperandIntern(prgrm, reason)})
+func preliminaryImportFailed(prgrm *ast.CXProgram, path string, file ast.SourceFileGid, line int, column int, reason string) {
+	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeImportFailed, file, line, column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, path), ast.CompileErrorOperandIntern(prgrm, reason)})
 	ident := preliminaryImportIdent(prgrm, path)
 	prgrm.CXProgramImportFailedAdd(ident)
 	if _, err := prgrm.PackageGet(ident); err != nil {
@@ -396,7 +396,7 @@ func preliminaryImportSourceFilesOpen(importDirectoryText string) ([]hostpath.So
 // report no error of their own.
 func preliminaryImport(prgrm *ast.CXProgram, path string, sourceFiles []hostpath.SourceFile, sourceCode []*os.File) {
 	sources := make([]string, len(sourceCode))
-	fileNames := make([]string, len(sourceCode))
+	fileNames := make([]ast.CXSourceFilePathText, len(sourceCode))
 	for index, file := range sourceCode {
 		text, err := io.ReadAll(file)
 		file.Close()
@@ -442,27 +442,27 @@ func preliminarySourcePath(prgrm *ast.CXProgram) string {
 // preliminaryImportPath is path relative to the working directory, or to
 // the parent of the source path of prgrm as $CXPATH/..., so the errors do not depend on where
 // the program is.
-func preliminaryImportPath(prgrm *ast.CXProgram, path string) string {
+func preliminaryImportPath(prgrm *ast.CXProgram, path string) ast.CXSourceFilePathText {
 	if abs, err := filepath.Abs(path); err == nil {
 		path = abs
 	}
 	if wd, err := os.Getwd(); err == nil {
 		if rel, err := filepath.Rel(wd, path); err == nil && filepath.IsLocal(rel) {
-			return filepath.ToSlash(rel)
+			return ast.CXSourceFilePathText(filepath.ToSlash(rel))
 		}
 	}
 	if root, err := filepath.Abs(filepath.Dir(preliminarySourcePath(prgrm))); err == nil {
 		if rel, err := filepath.Rel(root, path); err == nil && filepath.IsLocal(rel) {
-			return "$CXPATH/" + filepath.ToSlash(rel)
+			return ast.CXSourceFilePathText("$CXPATH/" + filepath.ToSlash(rel))
 		}
 	}
-	return filepath.ToSlash(path)
+	return ast.CXSourceFilePathText(filepath.ToSlash(path))
 }
 
 // preliminaryImportReason is the text of err, which loading dir returned,
 // with dir as preliminaryImportPath prints it.
 func preliminaryImportReason(prgrm *ast.CXProgram, dir string, err error) string {
-	shown := preliminaryImportPath(prgrm, dir)
+	shown := string(preliminaryImportPath(prgrm, dir))
 	if errors.Is(err, fs.ErrNotExist) {
 		return shown + ": source file or library not found"
 	}
