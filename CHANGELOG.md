@@ -162,6 +162,7 @@
 
 #### Removed
 
+- `astapi.PackageFunctionRemove` and `CXPackage.FunctionRemove`, and the `ast.NativeNameIndex` methods `NativeNameIndexReset`, `NativeNameIndexAll`, `NativeNameIndexLen` and `NativeNameIndexCodeBytes` with the field `NativeNameEntryBytes`. Only tests called them. Each built-in name no longer keeps a second copy of its text as bytes.
 - `cx.SourceCode`, an exported struct of `t11-cx-command-cx` that nothing used (#415).
 - `t1-cx-runtime-hostrecord` and `cx record print`, #753. The host command record, a hash chained and optionally signed file starting with `CXRECORD`, was never written by a run, only by its own tests. The codes of `hostcommand.RecordErrorCode` that only the record used are removed with it. docs/Sandbox.md section 4 marks the record as removed.
 - `t7-cx-command-mobile`, the gomobile Android command. It had not compiled since the mobile files of t6-cx-library-graphics were removed in #432, and no target or CI job built it (#35). With it go `golang.org/x/mobile/app` and the vendored `golang.org/x/exp/shiny`. `golang.org/x/mobile` stays only for the OpenAL binding of `sys/al`. CX on mobile runs in the Gio app of skycoin-cx-playground-android through `sys/app`

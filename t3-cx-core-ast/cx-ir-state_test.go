@@ -78,7 +78,7 @@ func TestCxIrState(t *testing.T) {
 	}
 }
 
-func TestCxIrStateAssertChild(t *testing.T) {
+func TestGuardCxIrStateAssertChild(t *testing.T) {
 	if objmodelTestCaseName() != "teardown2 with a live object" {
 		t.Skip("subprocess only")
 	}
@@ -90,6 +90,6 @@ func TestCxIrStateAssertChild(t *testing.T) {
 	t.Fatal("returned after a failed assert")
 }
 
-func TestCxIrStateAssert(t *testing.T) {
-	objmodelTestAssertSubprocess(t, "TestCxIrStateAssertChild", "teardown2 with a live object", "CXLineMngTeardown with 1 live objects")
+func TestGuardCxIrStateAssert(t *testing.T) {
+	objmodelTestAssertSubprocess(t, "TestGuardCxIrStateAssertChild", "teardown2 with a live object", "CXLineMngTeardown with 1 live objects")
 }

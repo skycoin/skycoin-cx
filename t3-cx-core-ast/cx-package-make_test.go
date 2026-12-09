@@ -36,11 +36,6 @@ func TestCXPackageMethods(t *testing.T) {
 	if _, err := pkg.MethodGet(prgrm, dist, point); err == nil {
 		t.Error("GetMethod(dist, Point) found a method")
 	}
-
-	pkg.FunctionRemove(prgrm, fullName)
-	if _, err := pkg.MethodGet(prgrm, point, dist); err == nil {
-		t.Error("GetMethod found a removed method")
-	}
 }
 
 func methodFunction(prgrm *CXProgram, name stringpool.StringGid) *CXFunction {

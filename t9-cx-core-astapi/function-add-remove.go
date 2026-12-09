@@ -40,40 +40,6 @@ func PackageEmptyFunctionAdd(cxprogram *ast.CXProgram, packageName, functionName
 	return nil
 }
 
-// PackageFunctionRemove removes a function from a package in cx program.
-//
-// The inputs are
-// cxprogram - in the form of cxast.CXProgram.
-// packageName - the name of the package where the
-//
-//	function to be removed is located.
-//
-// functionName - the name of the function to be removed.
-//
-// Example:
-// We have this CX Program:
-// 0.- Package: main
-//
-//	Functions
-//	    0.- Function: TestFunction()()
-//
-// We use PackageFunctionRemove(cxprogram, "main", "TestFunction").
-// The Result will be:
-// 0.- Package: main
-//
-// Note the TestFunction was removed from the package.
-func PackageFunctionRemove(cxprogram *ast.CXProgram, packageName, functionName ast.CXNameText) error {
-	pkg, err := PackageFind(cxprogram, packageName)
-	if err != nil {
-		return err
-	}
-	if functionNameGid, found := cxprogram.CXProgramNameFind(functionName); found {
-		pkg.FunctionRemove(cxprogram, functionNameGid)
-	}
-
-	return nil
-}
-
 // FunctionNativeInputAdd adds a native input to a function in cx program.
 //
 // The inputs are

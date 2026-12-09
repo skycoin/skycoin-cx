@@ -98,10 +98,4 @@ func TestFunctionalASTAPINames(t *testing.T) {
 	if _, err := astapi.FunctionFind(cxprogram, "inputOne"); err == nil {
 		t.Error("FunctionFind(inputOne) found a function")
 	}
-	if err := astapi.PackageFunctionRemove(cxprogram, "main", "TestFunction"); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := astapi.FunctionFind(cxprogram, "TestFunction"); err == nil {
-		t.Error("FunctionFind(TestFunction) found the function after PackageFunctionRemove")
-	}
 }

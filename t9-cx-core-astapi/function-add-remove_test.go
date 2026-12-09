@@ -83,15 +83,4 @@ func TestFunctionalASTAPIFunctions(t *testing.T) {
 	t.Run("print program", func(t *testing.T) {
 		cxprogram.ProgramPrint()
 	})
-
-	t.Run("remove function from package", func(t *testing.T) {
-		err := astapi.PackageFunctionRemove(cxprogram, "main", "TestFunction")
-		if err != nil {
-			t.Errorf("want no error, got %v", err)
-		}
-	})
-
-	t.Run("print program", func(t *testing.T) {
-		cxprogram.ProgramPrint()
-	})
 }

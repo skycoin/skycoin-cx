@@ -221,7 +221,7 @@ func {{.Object}}MngTestCheck(t *testing.T, manager *{{.Object}}Mng, step string,
 	}
 }
 
-func Test{{.Object}}MngRetirement(t *testing.T) {
+func TestGuard{{.Object}}MngRetirement(t *testing.T) {
 	var manager {{.Object}}Mng
 	manager.{{.Object}}MngInit(2, false)
 	manager.{{.Object}}Alloc()
@@ -298,9 +298,9 @@ var {{.Object}}MngTestAsserts = map[string]struct {
 	}, "invariant violated"},
 }
 
-// Test{{.Object}}MngAssertChild is the subprocess body. It does nothing in a
+// TestGuard{{.Object}}MngAssertChild is the subprocess body. It does nothing in a
 // normal run.
-func Test{{.Object}}MngAssertChild(t *testing.T) {
+func TestGuard{{.Object}}MngAssertChild(t *testing.T) {
 	name := objmodelTestCaseName()
 	if name == "" {
 		t.Skip("subprocess only")
@@ -311,11 +311,11 @@ func Test{{.Object}}MngAssertChild(t *testing.T) {
 	t.Fatal("returned after a failed assert")
 }
 
-func Test{{.Object}}MngAsserts(t *testing.T) {
+func TestGuard{{.Object}}MngAsserts(t *testing.T) {
 	for name, testCase := range {{.Object}}MngTestAsserts {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			objmodelTestAssertSubprocess(t, "Test{{.Object}}MngAssertChild", name, testCase.want)
+			objmodelTestAssertSubprocess(t, "TestGuard{{.Object}}MngAssertChild", name, testCase.want)
 		})
 	}
 }

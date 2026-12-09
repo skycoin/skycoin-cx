@@ -208,25 +208,6 @@ func (prgrm *CXProgram) FunctionDeclarationAt(fnIdx CXFunctionGid, file SourceFi
 	return fnIdx
 }
 
-// FunctionRemove removes the function fnName from pkg and releases it.
-func (pkg *CXPackage) FunctionRemove(prgrm *CXProgram, fnName stringpool.StringGid) {
-	fnIdx, ok := pkg.Functions[fnName]
-	if !ok {
-		return
-	}
-	for key, methodIdx := range pkg.Methods {
-		if methodIdx == fnIdx {
-			delete(pkg.Methods, key)
-		}
-	}
-
-	delete(pkg.Functions, fnName)
-	if pkg.CurrentFunction == fnIdx {
-		pkg.CurrentFunction = CXFunctionGidNil
-	}
-	prgrm.CXProgramFunctionRelease(fnIdx)
-}
-
 // StructAdd ...
 func (pkg *CXPackage) StructAdd(prgrm *CXProgram, strct *CXStruct) *CXPackage {
 	if _, ok := pkg.Structs[strct.NameGid]; ok {

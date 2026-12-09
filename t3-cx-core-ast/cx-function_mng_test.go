@@ -16,7 +16,7 @@ func CXFunctionMngTestCheck(t *testing.T, manager *CXFunctionMng, step string, w
 	}
 }
 
-func TestCXFunctionMngRetirement(t *testing.T) {
+func TestGuardCXFunctionMngRetirement(t *testing.T) {
 	var manager CXFunctionMng
 	manager.CXFunctionMngInit(2, false)
 	manager.CXFunctionAlloc()
@@ -93,9 +93,9 @@ var CXFunctionMngTestAsserts = map[string]struct {
 	}, "invariant violated"},
 }
 
-// TestCXFunctionMngAssertChild is the subprocess body. It does nothing in a
+// TestGuardCXFunctionMngAssertChild is the subprocess body. It does nothing in a
 // normal run.
-func TestCXFunctionMngAssertChild(t *testing.T) {
+func TestGuardCXFunctionMngAssertChild(t *testing.T) {
 	name := objmodelTestCaseName()
 	if name == "" {
 		t.Skip("subprocess only")
@@ -106,11 +106,11 @@ func TestCXFunctionMngAssertChild(t *testing.T) {
 	t.Fatal("returned after a failed assert")
 }
 
-func TestCXFunctionMngAsserts(t *testing.T) {
+func TestGuardCXFunctionMngAsserts(t *testing.T) {
 	for name, testCase := range CXFunctionMngTestAsserts {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			objmodelTestAssertSubprocess(t, "TestCXFunctionMngAssertChild", name, testCase.want)
+			objmodelTestAssertSubprocess(t, "TestGuardCXFunctionMngAssertChild", name, testCase.want)
 		})
 	}
 }

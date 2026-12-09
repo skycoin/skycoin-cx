@@ -18,8 +18,8 @@ import (
 type NativeNameIndex struct {
 	NativeNameIndexEntries []NativeNameEntry
 	NativeNameIndexSorted  bool
-	// NativeNameIndexGeneration changes whenever an entry is added or the
-	// index is reset, which invalidates the lookups programs cached.
+	// NativeNameIndexGeneration changes whenever an entry is added, which
+	// invalidates the lookups programs cached.
 	NativeNameIndexGeneration uint32
 	// NativeNameIndexLinkedOnly hides the entries NativeLinked does not report.
 	NativeNameIndexLinkedOnly bool
@@ -29,8 +29,6 @@ type NativeNameIndex struct {
 type NativeNameEntry struct {
 	NativeNameEntryText opcodetable.CXBuiltinName
 	NativeNameEntryCode int
-	// NativeNameEntryBytes is the text as bytes, for printing without a string.
-	NativeNameEntryBytes []byte
 }
 
 // NativeNameKey is the name a program looks a built-in up by, the Gids of its
@@ -60,7 +58,7 @@ func nativeNamesMake() NativeNameIndex {
 	entries := make([]NativeNameEntry, len(opcodetable.NativeNameTable))
 	for i, row := range opcodetable.NativeNameTable {
 		text := row.NativeNameText
-		entries[i] = NativeNameEntry{NativeNameEntryText: text, NativeNameEntryCode: row.NativeNameCode, NativeNameEntryBytes: []byte(text)[:len(text):len(text)]}
+		entries[i] = NativeNameEntry{NativeNameEntryText: text, NativeNameEntryCode: row.NativeNameCode}
 	}
 	return NativeNameIndex{NativeNameIndexEntries: entries, NativeNameIndexSorted: true, NativeNameIndexLinkedOnly: true}
 }
@@ -88,7 +86,7 @@ func (index *NativeNameIndex) NativeNameIndexAdd(code int, text opcodetable.CXBu
 			return
 		}
 	}
-	index.NativeNameIndexEntries = append(index.NativeNameIndexEntries, NativeNameEntry{NativeNameEntryText: text, NativeNameEntryCode: code, NativeNameEntryBytes: []byte(text)[:len(text):len(text)]})
+	index.NativeNameIndexEntries = append(index.NativeNameIndexEntries, NativeNameEntry{NativeNameEntryText: text, NativeNameEntryCode: code})
 	index.NativeNameIndexSorted = false
 	index.NativeNameIndexGeneration++
 }
@@ -97,26 +95,6 @@ func (index *NativeNameIndex) NativeNameIndexAdd(code int, text opcodetable.CXBu
 // what NativeLinked reports changes.
 func (index *NativeNameIndex) NativeNameIndexChanged() {
 	index.NativeNameIndexGeneration++
-}
-
-// NativeNameIndexReset removes every entry.
-func (index *NativeNameIndex) NativeNameIndexReset() {
-	index.NativeNameIndexEntries = nil
-	index.NativeNameIndexSorted = false
-	index.NativeNameIndexGeneration++
-}
-
-// NativeNameIndexAll returns every entry in name order. The caller must not
-// change them.
-func (index *NativeNameIndex) NativeNameIndexAll() []NativeNameEntry {
-	index.nativeNameIndexSort()
-	return index.NativeNameIndexEntries
-}
-
-// NativeNameIndexLen returns the number of names.
-func (index *NativeNameIndex) NativeNameIndexLen() int {
-	index.nativeNameIndexSort()
-	return len(index.NativeNameIndexEntries)
 }
 
 // nativeNameIndexSort sorts the entries by name. Of a name added twice since
@@ -160,19 +138,6 @@ func (index *NativeNameIndex) NativeNameIndexCodeText(code int) opcodetable.CXBu
 		}
 	}
 	return ""
-}
-
-// NativeNameIndexCodeBytes returns the bytes of NativeNameIndexCodeText
-// without building a string, nil when no name is. The caller must not write
-// to them.
-func (index *NativeNameIndex) NativeNameIndexCodeBytes(code int) []byte {
-	for i := range index.NativeNameIndexEntries {
-		entry := &index.NativeNameIndexEntries[i]
-		if entry.NativeNameEntryCode == code {
-			return entry.NativeNameEntryBytes
-		}
-	}
-	return nil
 }
 
 // NativeNameIndexPackage returns the entries whose name is "pkg." followed by
