@@ -9,14 +9,14 @@ require (
 	github.com/ivanpirog/coloredcobra v1.0.2-0.20261108023330-9f19e1d2ab67
 	github.com/klauspost/compress v1.20.5
 	github.com/madelynnblue/go-dsp v1.0.0
-	github.com/pierrec/lz4/v4 v4.1.34
+	github.com/pierrec/lz4/v4 v4.1.35
 	github.com/skycoin/gltext v0.0.0-20200425002731-afdd8ff94e14
 	github.com/skycoin/skycoin v0.28.9-0.20261202205804-946a7d56e0a5
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
 	github.com/urfave/cli/v3 v3.14.0
 	go.etcd.io/bbolt v1.5.0
-	golang.org/x/crypto v0.59.0
+	golang.org/x/crypto v0.60.0
 	golang.org/x/mobile v0.0.0-20261117202452-47699113848a
 	golang.org/x/term v0.48.0
 	lukechampine.com/blake3 v1.5.3
