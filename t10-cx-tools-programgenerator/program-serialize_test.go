@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t10-cx-tools-programgenerator"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries"    // thin: tests use only MakeProgram, RegisterPackages; no depth gain
@@ -110,7 +111,7 @@ func generateSampleProgramFromCXEvolves(t *testing.T, withLiteral bool) *ast.CXP
 	if err != nil {
 		t.Errorf("want no error, got %v", err)
 	}
-	functionSetNames := []string{"i32.add", "i32.mul", "i32.sub", "i32.eq", "i32.uneq", "i32.gt", "i32.gteq", "i32.lt", "i32.lteq", "bool.not", "bool.or", "bool.and", "bool.uneq", "bool.eq", "i32.neg", "i32.abs", "i32.bitand", "i32.bitor", "i32.bitxor", "i32.bitclear", "i32.bitshl", "i32.bitshr", "i32.max", "i32.min", "i32.rand"}
+	functionSetNames := []opcodetable.CXBuiltinName{"i32.add", "i32.mul", "i32.sub", "i32.eq", "i32.uneq", "i32.gt", "i32.gteq", "i32.lt", "i32.lteq", "bool.not", "bool.or", "bool.and", "bool.uneq", "bool.eq", "i32.neg", "i32.abs", "i32.bitand", "i32.bitor", "i32.bitxor", "i32.bitclear", "i32.bitshl", "i32.bitshr", "i32.max", "i32.min", "i32.rand"}
 	fns := programgenerator.FunctionSetGet(cxProgram, functionSetNames)
 
 	fn, _ := cxProgram.FunctionGet(cxProgram.CXProgramNameIntern("TestFunction"), cxProgram.CxIrState.CxIrStateNameMain)

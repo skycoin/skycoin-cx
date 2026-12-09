@@ -14,7 +14,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t1-cx-runtime-profiling"
 	"github.com/skycoin/skycoin-cx/t10-cx-compiler-embedding"
-	"github.com/skycoin/skycoin-cx/t10-cx-tools-repl" // thin: only Repl, TargetFunction; only user of cxrepl, could merge it here, max tier 11 to 10
+	"github.com/skycoin/skycoin-cx/t10-cx-tools-repl" // thin: only Repl, TargetFunctionName; only user of cxrepl, could merge it here, max tier 11 to 10
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	printer "github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"
@@ -79,7 +79,7 @@ func parseProgramCode(options cxCmdFlags, fileNames []ast.CXSourceFilePathText, 
 	}
 
 	// Setting what function to start in if using the REPL.
-	repl.TargetFunction = opcodetable.MainFunction
+	repl.TargetFunctionName = opcodetable.MainFunction
 
 	if err := compileSourceStrings(fileNames, sources); err != nil {
 		if err != parsing.ErrCompilation {

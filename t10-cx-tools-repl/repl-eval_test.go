@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/skycoin/skycoin-cx/t10-cx-tools-repl"
+	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t5-cx-library-fileopcodes"
 	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries"
@@ -127,5 +128,35 @@ func TestFunctionalEvalInitCycleDoesNotRun(t *testing.T) {
 	}
 	if out := eval(t, hello); out != "hi\n" {
 		t.Fatalf("Eval after an init cycle: got %q, want %q", out, "hi\n")
+	}
+}
+
+// With a target function the prompt names it, and the first end of input
+// leaves the function before the second ends the REPL.
+func TestFunctionalReplTargetFunctionPrompt(t *testing.T) {
+	stdin, stdout := os.Stdin, os.Stdout
+	inputReader, inputWriter, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	inputWriter.Close()
+	outputReader, outputWriter, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		os.Stdin, os.Stdout = stdin, stdout
+		ast.InREPL = false
+		repl.TargetFunctionName = ""
+	})
+	os.Stdin, os.Stdout = inputReader, outputWriter
+	repl.TargetFunctionName = "loop"
+	repl.Repl()
+	os.Stdin, os.Stdout = stdin, stdout
+	outputWriter.Close()
+	printed, _ := io.ReadAll(outputReader)
+	const want = "\n:func loop {...\n\t* * \nBye!\n"
+	if !strings.HasSuffix(string(printed), want) || repl.TargetFunctionName != "" {
+		t.Errorf("printed %q, target %q, want the suffix %q and no target", printed, repl.TargetFunctionName, want)
 	}
 }

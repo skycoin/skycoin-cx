@@ -24,14 +24,9 @@ import (
 	"github.com/skycoin/skycoin-cx/t9-cx-compiler-parsing"        // thin: only AddInitFunction, ErrCompilation; could move AddInitFunction to t4-cx-compiler-astbuild
 )
 
+// TargetFunctionName is the function a line typed at the REPL is added to.
 // VIOLATION: state outside State. Owner: t10-cx-tools-repl; moves to ReplMng in phase 2.
-var TargetFunction string = ""
-
-// VIOLATION: state outside State. Owner: t10-cx-tools-repl; moves to ReplMng in phase 2.
-var TargetStruct string = ""
-
-// VIOLATION: state outside State. Owner: t10-cx-tools-repl; moves to ReplMng in phase 2.
-var TargetModule string = ""
+var TargetFunctionName ast.CXNameText
 
 func unsafeEval(code string) (out string) {
 	// Each fresh program keeps the --debug-go-stack setting of the one before.
@@ -201,14 +196,8 @@ func Repl() {
 		printPrompt()
 
 		if inp, ok = readline(fi); ok {
-			if TargetFunction != "" {
-				inp = fmt.Sprintf(":func %s {\n%s\n}\n", TargetFunction, inp)
-			}
-			if TargetModule != "" {
-				inp = fmt.Sprintf("%s", inp)
-			}
-			if TargetStruct != "" {
-				inp = fmt.Sprintf(":struct %s {\n%s\n}\n", TargetStruct, inp)
+			if TargetFunctionName != "" {
+				inp = fmt.Sprintf(":func %s {\n%s\n}\n", TargetFunctionName, inp)
 			}
 
 			b := bytes.NewBufferString(inp)
@@ -217,18 +206,8 @@ func Repl() {
 			printer.CompileErrorsPrint(astbuild.AST)
 			//yyParse(LexerNew(b))
 		} else {
-			if TargetFunction != "" {
-				TargetFunction = ""
-				continue
-			}
-
-			if TargetStruct != "" {
-				TargetStruct = ""
-				continue
-			}
-
-			if TargetModule != "" {
-				TargetModule = ""
+			if TargetFunctionName != "" {
+				TargetFunctionName = ""
 				continue
 			}
 
@@ -239,14 +218,8 @@ func Repl() {
 }
 
 func printPrompt() {
-	if TargetModule != "" {
-		fmt.Println(fmt.Sprintf(":package %s ...", TargetModule))
-		fmt.Printf("* ")
-	} else if TargetFunction != "" {
-		fmt.Println(fmt.Sprintf(":func %s {...", TargetFunction))
-		fmt.Printf("\t* ")
-	} else if TargetStruct != "" {
-		fmt.Println(fmt.Sprintf(":struct %s {...", TargetStruct))
+	if TargetFunctionName != "" {
+		fmt.Println(fmt.Sprintf(":func %s {...", TargetFunctionName))
 		fmt.Printf("\t* ")
 	} else {
 		fmt.Printf("* ")
