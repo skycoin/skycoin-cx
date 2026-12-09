@@ -137,27 +137,31 @@ func sourceOffset(source string, line int, column int) int {
 // cycle, each of which refers to the next and the last to the first, at the
 // first.
 func globalsCycleReport(prgrm *ast.CXProgram, deferred []ast.GlobalDeferred, cycle []int) {
-	names := make([]string, len(cycle))
+	globalNameGids := make([]stringpool.StringGid, len(cycle))
 	for i, index := range cycle {
-		names[i] = string(prgrm.CXProgramNameText(prgrm.CXArgGet(deferred[index].GlobalDeferredDeclarator).NameGid))
+		globalNameGids[i] = prgrm.CXArgGet(deferred[index].GlobalDeferredDeclarator).NameGid
 	}
 	first := prgrm.CXArgGet(deferred[cycle[0]].GlobalDeferredDeclarator)
 	file, line, column := ast.CXArgumentDebugPosition(prgrm, first.ArgDetails)
-	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeInitializationCycle, file, line, column, ast.CompileErrorOperands{int64(first.NameGid), ast.CompileErrorOperandIntern(prgrm, globalsCycleText(names))})
+	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeInitializationCycle, file, line, column, ast.CompileErrorOperands{int64(first.NameGid), ast.CompileErrorOperandIntern(prgrm, globalsCycleText(prgrm, globalNameGids))})
 }
 
-// globalsCycleText is the chain of references of the cycle of names, as Go
-// prints it.
-func globalsCycleText(names []string) string {
-	if len(names) == 1 {
-		return names[0] + " refers to itself"
-	}
+// globalsCycleText is the chain of references of the cycle of the globals
+// named by globalNameGids, as Go prints it.
+func globalsCycleText(prgrm *ast.CXProgram, globalNameGids []stringpool.StringGid) string {
 	var text strings.Builder
-	for i, globalName := range names {
+	if len(globalNameGids) == 1 {
+		text.Write(prgrm.CXProgramNameBytes(globalNameGids[0]))
+		text.WriteString(" refers to itself")
+		return text.String()
+	}
+	for i, globalNameGid := range globalNameGids {
 		if i > 0 {
 			text.WriteString(", ")
 		}
-		text.WriteString(globalName + " refers to " + names[(i+1)%len(names)])
+		text.Write(prgrm.CXProgramNameBytes(globalNameGid))
+		text.WriteString(" refers to ")
+		text.Write(prgrm.CXProgramNameBytes(globalNameGids[(i+1)%len(globalNameGids)]))
 	}
 	return text.String()
 }
@@ -261,18 +265,18 @@ func globalDeferredType(prgrm *ast.CXProgram, pkg *ast.CXPackage, deferred *ast.
 	return spec, false
 }
 
-// globalsUnusedName is a name that starts with prefix, is not in text and is
-// not taken.
-func globalsUnusedName(prgrm *ast.CXProgram, prefix string, text string, taken func(stringpool.StringGid) bool) stringpool.StringGid {
-	candidateName := prefix
+// globalsUnusedName is a name that starts with namePrefix, is not in text and
+// is not taken.
+func globalsUnusedName(prgrm *ast.CXProgram, namePrefix ast.CXNameText, text string, taken func(stringpool.StringGid) bool) stringpool.StringGid {
+	candidateName := namePrefix
 	for i := 1; ; i++ {
-		if !strings.Contains(text, candidateName) {
-			gid := prgrm.CXProgramNameIntern(ast.CXNameText(candidateName))
+		if !strings.Contains(text, string(candidateName)) {
+			gid := prgrm.CXProgramNameIntern(candidateName)
 			if taken == nil || !taken(gid) {
 				return gid
 			}
 		}
-		candidateName = prefix + strconv.Itoa(i)
+		candidateName = namePrefix + ast.CXNameText(strconv.Itoa(i))
 	}
 }
 

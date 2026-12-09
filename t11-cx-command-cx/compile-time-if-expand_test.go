@@ -50,6 +50,7 @@ func TestFunctionalCompileTimeIfBranches(t *testing.T) {
 		{"string order", "", "#if \"b\" > \"a\" && \"a\" <= \"a\" && \"x\" != \"y\" { i32.print(5) }\n", "5\n"},
 		{"version", "", "#if cx.Version >= 2612020001 && !cx.ChainMode { i32.print(6) }\n", "6\n"},
 		{"library", "", "#if cx.LibraryEnabled(\"net\") { i32.print(1) } #else { i32.print(7) }\n", "7\n"},
+		{"precedence", "", "#if (true || false && false) && 1 + 2 * 3 == 7 && 1 << 2 + 1 == 5 { i32.print(9) }\n", "9\n"},
 		{"arithmetic", "", "#if 7 % 4 == 3 && 7 / 2 == 3 && (6 | 1) ^ 2 == 5 && 6 & 3 == 2 && 1 << 4 >> 2 == 4 { i32.print(8) }\n", "8\n"},
 	}
 	for _, c := range cases {
@@ -88,6 +89,8 @@ func TestFunctionalCompileTimeIfRefusals(t *testing.T) {
 		{"unbalanced", "", "#if true {\n\tf(]\n}\n", "main.cx:4:4 unexpected ] in the branch of #if"},
 		{"library", "", "#if cx.LibraryEnabled(\"gfx\") {\n}\n", "main.cx:3:5 the condition of #if is not constant: cx.LibraryEnabled(\"gfx\") names no library"},
 		{"builtin", "", "#if cx.Clock {\n}\n", "main.cx:3:5 the condition of #if is not constant: cx.Clock is not a built-in constant"},
+		{"float const", "const F f64 = 2.0\n", "#if F > 1 {\n}\n", "main.cx:4:5 the condition of #if is not constant: the const F is a float"},
+		{"f32 const", "const G f32 = 2.0\n", "#if G > 1 {\n}\n", "main.cx:4:5 the condition of #if is not constant: the const G is a float"},
 		{"division", "", "#if 1/0 == 1 {\n}\n", "main.cx:3:5 the condition of #if is not constant: division by zero"},
 	}
 	for _, c := range cases {
@@ -154,5 +157,28 @@ func TestFunctionalCompileTimeIfLibraryOperationEnabled(t *testing.T) {
 		if err != nil || string(out) != test.printed {
 			t.Errorf("%s: output %q, %v, want %q", test.flag, out, err, test.printed)
 		}
+	}
+}
+
+// A condition reads a const of its own package by its bare name and a const
+// of another package as package.name, and the value of that const reads the
+// consts of its own package, so two packages may declare the same name.
+func TestFunctionalCompileTimeIfPackageConstants(t *testing.T) {
+	initProgram()
+	astbuild.AST = libraries.ProgramMake()
+	libraries.PackagesRegister(astbuild.AST)
+	astbuild.TemporaryVariableCounter = 0
+	librarySource := "package lib\nconst N = 1\nconst M = N + 10\nfunc Zero() (zero i32) {\n\treturn 0\n}\n"
+	mainSource := "package main\nimport \"lib\"\nconst N = 2\nfunc main() {\n\ti32.print(lib.Zero())\n#if lib.M == 11 && lib.N == 1 && N == 2 { i32.print(1) } #else { i32.print(2) }\n}\n"
+	if err := compileSourceStrings([]ast.CXSourceFilePathText{"lib.cx", "main.cx"}, []string{librarySource, mainSource}); err != nil {
+		t.Fatal(err)
+	}
+	printed := captureStdout(t, func() {
+		if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if printed != "0\n1\n" {
+		t.Errorf("printed %q, want 0 and 1", printed)
 	}
 }

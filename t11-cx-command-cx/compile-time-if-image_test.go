@@ -153,10 +153,20 @@ func TestFunctionalCompileTimeIfChainGenesis(t *testing.T) {
 // TestFunctionalCompileTimeIfChainHostFact refuses cx.OS, cx.ARCH and cx.Executor in
 // chain mode, also inside a branch not taken, and allows them otherwise.
 func TestFunctionalCompileTimeIfChainHostFact(t *testing.T) {
-	for _, condition := range []string{`cx.OS == "linux"`, `cx.ARCH != ""`, `cx.Executor == "vm" || true`, `false && cx.OS == "js"`} {
+	for _, test := range []struct {
+		condition   string
+		builtinText string
+	}{
+		{`cx.OS == "linux"`, "OS"},
+		{`cx.ARCH != ""`, "ARCH"},
+		{`cx.Executor == "vm" || true`, "Executor"},
+		{`false && cx.OS == "js"`, "OS"},
+	} {
+		condition := test.condition
+		refusal := "a chain program cannot read cx." + test.builtinText + " in #if"
 		source := "package main\nfunc main() {\n\t#if " + condition + " {\n\t\ti32.print(1)\n\t}\n\t#if false {\n\t\t#if " + condition + " {\n\t\t}\n\t}\n}\n"
 		problems := compileTimeIfCompile(t, ast.CompileTarget{CompileTargetChain: true}, source)
-		if len(problems) != 2 || !strings.Contains(problems[0], "main.cx:3:6 the condition of #if is not constant: a chain program cannot read cx.") || !strings.Contains(problems[1], "main.cx:7:") || !strings.Contains(problems[1], "a chain program cannot read cx.") {
+		if len(problems) != 2 || !strings.Contains(problems[0], "main.cx:3:6 the condition of #if is not constant: "+refusal) || !strings.Contains(problems[1], "main.cx:7:") || !strings.Contains(problems[1], refusal) {
 			t.Errorf("%s in chain mode: %q", condition, problems)
 		}
 		if problems := compileTimeIfCompile(t, ast.CompileTarget{}, source); problems != nil {

@@ -36,18 +36,102 @@ type compileTimeIfValue struct {
 // compileTimeIfConst is a package-level const a condition may read, with the
 // tokens of its value after constDeclarationsExpand.
 type compileTimeIfConst struct {
-	constPackage string
-	constType    string
-	constTokens  []constToken
-	constVisited bool
-	constDone    bool
-	constValue   compileTimeIfValue
-	constProblem string
+	constPackageName ast.CXNameText
+	constFloat       bool
+	constTokens      []constToken
+	constVisited     bool
+	constDone        bool
+	constValue       compileTimeIfValue
+	constProblem     string
 }
 
-// compileTimeIfHostFacts are the built-ins whose value depends on the host
-// or the build, which a chain program may not read.
-var compileTimeIfHostFacts = map[string]bool{"OS": true, "ARCH": true, "Executor": true}
+// compileTimeIfConstKey is the package and the name of a const a condition
+// may read.
+type compileTimeIfConstKey struct {
+	constKeyPackageName ast.CXNameText
+	constKeyConstName   ast.CXNameText
+}
+
+// compileTimeIfBuiltinCode is a built-in constant cx.<name> of a condition,
+// see the Compile-time if section of LanguageGuide.md.
+type compileTimeIfBuiltinCode int32
+
+const (
+	compileTimeIfBuiltinCodeOperatingSystem compileTimeIfBuiltinCode = iota
+	compileTimeIfBuiltinCodeArchitecture
+	compileTimeIfBuiltinCodeExecutor
+	compileTimeIfBuiltinCodeChainMode
+	compileTimeIfBuiltinCodeVersion
+	compileTimeIfBuiltinCodeLibraryEnabled
+	compileTimeIfBuiltinCodeCount
+)
+
+// compileTimeIfBuiltinTexts is the name a program writes after cx. for each
+// built-in.
+var compileTimeIfBuiltinTexts = [compileTimeIfBuiltinCodeCount]string{"OS", "ARCH", "Executor", "ChainMode", "Version", "LibraryEnabled"}
+
+// compileTimeIfBuiltinHostFacts are the built-ins whose value depends on the
+// host or the build, which a chain program may not read.
+var compileTimeIfBuiltinHostFacts = [compileTimeIfBuiltinCodeCount]bool{
+	compileTimeIfBuiltinCodeOperatingSystem: true,
+	compileTimeIfBuiltinCodeArchitecture:    true,
+	compileTimeIfBuiltinCodeExecutor:        true,
+}
+
+// compileTimeIfBuiltinCodeFind returns the built-in named builtinText.
+func compileTimeIfBuiltinCodeFind(builtinText string) (compileTimeIfBuiltinCode, bool) {
+	for code, text := range compileTimeIfBuiltinTexts {
+		if text == builtinText {
+			return compileTimeIfBuiltinCode(code), true
+		}
+	}
+	return 0, false
+}
+
+// compileTimeIfOperatorCode is a binary operator of a condition, named as in
+// the Go specification (https://go.dev/ref/spec#Operators).
+type compileTimeIfOperatorCode int32
+
+const (
+	compileTimeIfOperatorCodeConditionalOr compileTimeIfOperatorCode = iota
+	compileTimeIfOperatorCodeConditionalAnd
+	compileTimeIfOperatorCodeEqual
+	compileTimeIfOperatorCodeNotEqual
+	compileTimeIfOperatorCodeLess
+	compileTimeIfOperatorCodeLessOrEqual
+	compileTimeIfOperatorCodeGreater
+	compileTimeIfOperatorCodeGreaterOrEqual
+	compileTimeIfOperatorCodeSum
+	compileTimeIfOperatorCodeDifference
+	compileTimeIfOperatorCodeBitwiseOr
+	compileTimeIfOperatorCodeBitwiseXor
+	compileTimeIfOperatorCodeProduct
+	compileTimeIfOperatorCodeQuotient
+	compileTimeIfOperatorCodeRemainder
+	compileTimeIfOperatorCodeLeftShift
+	compileTimeIfOperatorCodeRightShift
+	compileTimeIfOperatorCodeBitwiseAnd
+	compileTimeIfOperatorCodeBitClear
+	compileTimeIfOperatorCodeCount
+)
+
+// compileTimeIfOperatorTexts is how a program writes each binary operator.
+var compileTimeIfOperatorTexts = [compileTimeIfOperatorCodeCount]string{"||", "&&", "==", "!=", "<", "<=", ">", ">=", "+", "-", "|", "^", "*", "/", "%", "<<", ">>", "&", "&^"}
+
+// compileTimeIfOperatorPrecedences is the binding of each binary operator, as
+// in Go (https://go.dev/ref/spec#Operator_precedence).
+var compileTimeIfOperatorPrecedences = [compileTimeIfOperatorCodeCount]int{1, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5}
+
+// compileTimeIfOperatorCodeFind returns the binary operator written
+// operatorText.
+func compileTimeIfOperatorCodeFind(operatorText string) (compileTimeIfOperatorCode, bool) {
+	for code, text := range compileTimeIfOperatorTexts {
+		if text == operatorText {
+			return compileTimeIfOperatorCode(code), true
+		}
+	}
+	return 0, false
+}
 
 // compileTimeIfPass removes the compile-time #if of one source file.
 type compileTimeIfPass struct {
@@ -56,8 +140,8 @@ type compileTimeIfPass struct {
 	source      string
 	tokens      []constToken
 	output      []byte
-	packageName string
-	constants   map[string]*compileTimeIfConst
+	packageName ast.CXNameText
+	constants   map[compileTimeIfConstKey]*compileTimeIfConst
 	failed      bool
 }
 
@@ -66,7 +150,7 @@ type compileTimeIfPass struct {
 // stay, so the taken code is where it was and compiles as if written plainly.
 // It records an error for each bad directive and returns false after one.
 func compileTimeIfExpand(prgrm *ast.CXProgram, sources []string, fileNames []ast.CXSourceFilePathText) ([]string, bool) {
-	var constants map[string]*compileTimeIfConst
+	var constants map[compileTimeIfConstKey]*compileTimeIfConst
 	expanded := make([]string, len(sources))
 	succeeded := true
 	for i, source := range sources {
@@ -92,10 +176,10 @@ func compileTimeIfExpand(prgrm *ast.CXProgram, sources []string, fileNames []ast
 }
 
 // compileTimeIfPackageName returns the name of the package clause of tokens.
-func compileTimeIfPackageName(tokens []constToken) string {
+func compileTimeIfPackageName(tokens []constToken) ast.CXNameText {
 	for i := 0; i+1 < len(tokens); i++ {
 		if tokens[i].constTokenText == "package" {
-			return tokens[i+1].constTokenText
+			return ast.CXNameText(tokens[i+1].constTokenText)
 		}
 	}
 	return ""
@@ -103,8 +187,8 @@ func compileTimeIfPackageName(tokens []constToken) string {
 
 // compileTimeIfConstantsRead returns the package-level consts of sources
 // outside any #if, keyed by package and name.
-func compileTimeIfConstantsRead(sources []string) map[string]*compileTimeIfConst {
-	constants := map[string]*compileTimeIfConst{}
+func compileTimeIfConstantsRead(sources []string) map[compileTimeIfConstKey]*compileTimeIfConst {
+	constants := map[compileTimeIfConstKey]*compileTimeIfConst{}
 	for _, source := range sources {
 		tokens := constTokensRead(constDeclarationsExpand(source))
 		packageName := compileTimeIfPackageName(tokens)
@@ -132,11 +216,11 @@ func compileTimeIfConstantsRead(sources []string) map[string]*compileTimeIfConst
 }
 
 // compileTimeIfConstSpecRead adds the names of one const spec to constants.
-func compileTimeIfConstSpecRead(constants map[string]*compileTimeIfConst, packageName string, spec []constToken) {
-	var names []string
+func compileTimeIfConstSpecRead(constants map[compileTimeIfConstKey]*compileTimeIfConst, packageName ast.CXNameText, spec []constToken) {
+	var names []ast.CXNameText
 	i := 0
 	for i < len(spec) && constIdentifier(spec[i].constTokenText) {
-		names = append(names, spec[i].constTokenText)
+		names = append(names, ast.CXNameText(spec[i].constTokenText))
 		i++
 		if i < len(spec) && spec[i].constTokenText == "," {
 			i++
@@ -173,7 +257,7 @@ func compileTimeIfConstSpecRead(constants map[string]*compileTimeIfConst, packag
 	}
 	for index, constName := range names {
 		if index < len(values) {
-			constants[packageName+"."+constName] = &compileTimeIfConst{constPackage: packageName, constType: typeName, constTokens: values[index]}
+			constants[compileTimeIfConstKey{packageName, constName}] = &compileTimeIfConst{constPackageName: packageName, constFloat: typeName == "f32" || typeName == "f64", constTokens: values[index]}
 		}
 	}
 }
@@ -369,15 +453,18 @@ func (pass *compileTimeIfPass) conditionCheckUntaken(condition [2]int) {
 		return
 	}
 	for i := condition[0]; i+2 < condition[1]; i++ {
-		if pass.tokens[i].constTokenText == "cx" && pass.tokens[i+1].constTokenText == "." && compileTimeIfHostFacts[pass.tokens[i+2].constTokenText] {
-			pass.errorAt(pass.tokens[i].constTokenStart, compileTimeIfChainRefusal(pass.tokens[i+2].constTokenText))
+		if pass.tokens[i].constTokenText != "cx" || pass.tokens[i+1].constTokenText != "." {
+			continue
+		}
+		if builtin, found := compileTimeIfBuiltinCodeFind(pass.tokens[i+2].constTokenText); found && compileTimeIfBuiltinHostFacts[builtin] {
+			pass.errorAt(pass.tokens[i].constTokenStart, compileTimeIfChainRefusal(builtin))
 		}
 	}
 }
 
 // compileTimeIfChainRefusal is the error of a host fact in a chain program.
-func compileTimeIfChainRefusal(builtinName string) string {
-	return "a chain program cannot read cx." + builtinName + " in #if, which depends on the host, as every node must compile the same program"
+func compileTimeIfChainRefusal(builtin compileTimeIfBuiltinCode) string {
+	return "a chain program cannot read cx." + compileTimeIfBuiltinTexts[builtin] + " in #if, which depends on the host, as every node must compile the same program"
 }
 
 // conditionEvaluate returns the value of the condition of tokens, which
@@ -409,16 +496,7 @@ type compileTimeIfReader struct {
 	pass        *compileTimeIfPass
 	tokens      []constToken
 	position    int
-	packageName string
-}
-
-// compileTimeIfPrecedence is the binding of each binary operator, as in Go
-// (https://go.dev/ref/spec#Operator_precedence).
-var compileTimeIfPrecedence = map[string]int{
-	"||": 1, "&&": 2,
-	"==": 3, "!=": 3, "<": 3, "<=": 3, ">": 3, ">=": 3,
-	"+": 4, "-": 4, "|": 4, "^": 4,
-	"*": 5, "/": 5, "%": 5, "<<": 5, ">>": 5, "&": 5, "&^": 5,
+	packageName ast.CXNameText
 }
 
 // peek returns the text of the next token, or "".
@@ -433,14 +511,13 @@ func (reader *compileTimeIfReader) peek() string {
 func (reader *compileTimeIfReader) expressionRead(minimum int) (compileTimeIfValue, string) {
 	left, problem := reader.unaryRead()
 	for problem == "" {
-		operator := reader.peek()
-		precedence, found := compileTimeIfPrecedence[operator]
-		if !found || precedence <= minimum {
+		operator, found := compileTimeIfOperatorCodeFind(reader.peek())
+		if !found || compileTimeIfOperatorPrecedences[operator] <= minimum {
 			break
 		}
 		reader.position++
 		var right compileTimeIfValue
-		right, problem = reader.expressionRead(precedence)
+		right, problem = reader.expressionRead(compileTimeIfOperatorPrecedences[operator])
 		if problem == "" {
 			left, problem = compileTimeIfBinary(operator, left, right)
 		}
@@ -511,20 +588,24 @@ func (reader *compileTimeIfReader) operandRead() (compileTimeIfValue, string) {
 	if reader.peek() == "." && reader.position+1 < len(reader.tokens) {
 		member := reader.tokens[reader.position+1].constTokenText
 		reader.position += 2
-		if text == "cx" {
-			return reader.builtinRead(member)
+		if text != "cx" {
+			return reader.constRead(ast.CXNameText(text), ast.CXNameText(member))
 		}
-		return reader.constRead(text, member)
+		builtin, found := compileTimeIfBuiltinCodeFind(member)
+		if !found {
+			return compileTimeIfValue{}, "cx." + member + " is not a built-in constant"
+		}
+		return reader.builtinRead(builtin)
 	}
-	return reader.constRead(reader.packageName, text)
+	return reader.constRead(reader.packageName, ast.CXNameText(text))
 }
 
-// builtinRead reads the built-in cx.builtinName, see the Compile-time if section
-// of LanguageGuide.md.
-func (reader *compileTimeIfReader) builtinRead(builtinName string) (compileTimeIfValue, string) {
+// builtinRead reads the built-in cx.<name> of builtin, see the Compile-time
+// if section of LanguageGuide.md.
+func (reader *compileTimeIfReader) builtinRead(builtin compileTimeIfBuiltinCode) (compileTimeIfValue, string) {
 	target := reader.pass.program.CxIrState.CxIrStateCompileTarget
-	if compileTimeIfHostFacts[builtinName] && target.CompileTargetChain {
-		return compileTimeIfValue{}, compileTimeIfChainRefusal(builtinName)
+	if compileTimeIfBuiltinHostFacts[builtin] && target.CompileTargetChain {
+		return compileTimeIfValue{}, compileTimeIfChainRefusal(builtin)
 	}
 	text := func(targetText string, fallback string) (compileTimeIfValue, string) {
 		if targetText == "" {
@@ -532,64 +613,63 @@ func (reader *compileTimeIfReader) builtinRead(builtinName string) (compileTimeI
 		}
 		return compileTimeIfValue{valueKind: compileTimeIfKindStr, valueUnquotedText: targetText}, ""
 	}
-	switch builtinName {
-	case "OS":
+	switch builtin {
+	case compileTimeIfBuiltinCodeOperatingSystem:
 		return text(string(target.CompileTargetOS), runtime.GOOS)
-	case "ARCH":
+	case compileTimeIfBuiltinCodeArchitecture:
 		return text(string(target.CompileTargetArch), runtime.GOARCH)
-	case "Executor":
+	case compileTimeIfBuiltinCodeExecutor:
 		return text(string(target.CompileTargetExecutor), "auto")
-	case "ChainMode":
+	case compileTimeIfBuiltinCodeChainMode:
 		return compileTimeIfValue{valueKind: compileTimeIfKindBool, valueTruth: target.CompileTargetChain}, ""
-	case "Version":
+	case compileTimeIfBuiltinCodeVersion:
 		return compileTimeIfValue{valueKind: compileTimeIfKindInteger, valueInteger: opcodetable.LanguageVersionCurrent}, ""
-	case "LibraryEnabled":
-		if reader.peek() != "(" {
-			return compileTimeIfValue{}, "cx.LibraryEnabled takes the name of a library, as cx.LibraryEnabled(\"net\")"
-		}
-		reader.position++
-		argument, problem := reader.expressionRead(0)
-		if problem == "" && (reader.peek() != ")" || argument.valueKind != compileTimeIfKindStr) {
-			problem = "cx.LibraryEnabled takes one str"
-		}
-		reader.position++
-		if problem != "" {
-			return argument, problem
-		}
-		library, found := opcodetable.LibraryByName(syspackages.PackageLibraryName(argument.valueUnquotedText))
-		if !found {
-			return argument, fmt.Sprintf("cx.LibraryEnabled(%q) names no library", argument.valueUnquotedText)
-		}
-		prgrm := reader.pass.program
-		enabled := !target.CompileTargetChain && (prgrm.ProgramLibrariesEnabled[library.LibraryCode] || prgrm.ProgramOperationsEnabled.OpcodeSetLibraryAny(library.LibraryCode))
-		return compileTimeIfValue{valueKind: compileTimeIfKindBool, valueTruth: enabled}, ""
 	}
-	return compileTimeIfValue{}, "cx." + builtinName + " is not a built-in constant"
+	// compileTimeIfBuiltinCodeLibraryEnabled
+	if reader.peek() != "(" {
+		return compileTimeIfValue{}, "cx.LibraryEnabled takes the name of a library, as cx.LibraryEnabled(\"net\")"
+	}
+	reader.position++
+	argument, problem := reader.expressionRead(0)
+	if problem == "" && (reader.peek() != ")" || argument.valueKind != compileTimeIfKindStr) {
+		problem = "cx.LibraryEnabled takes one str"
+	}
+	reader.position++
+	if problem != "" {
+		return argument, problem
+	}
+	library, found := opcodetable.LibraryByName(syspackages.PackageLibraryName(argument.valueUnquotedText))
+	if !found {
+		return argument, fmt.Sprintf("cx.LibraryEnabled(%q) names no library", argument.valueUnquotedText)
+	}
+	prgrm := reader.pass.program
+	enabled := !target.CompileTargetChain && (prgrm.ProgramLibrariesEnabled[library.LibraryCode] || prgrm.ProgramOperationsEnabled.OpcodeSetLibraryAny(library.LibraryCode))
+	return compileTimeIfValue{valueKind: compileTimeIfKindBool, valueTruth: enabled}, ""
 }
 
 // constRead returns the value of the const constName of packageName.
-func (reader *compileTimeIfReader) constRead(packageName string, constName string) (compileTimeIfValue, string) {
+func (reader *compileTimeIfReader) constRead(packageName ast.CXNameText, constName ast.CXNameText) (compileTimeIfValue, string) {
 	if reader.peek() == "(" {
-		return compileTimeIfValue{}, "it calls " + constName
+		return compileTimeIfValue{}, "it calls " + string(constName)
 	}
-	constant, found := reader.pass.constants[packageName+"."+constName]
+	constant, found := reader.pass.constants[compileTimeIfConstKey{packageName, constName}]
 	if !found {
-		return compileTimeIfValue{}, constName + " is not a const declared outside #if"
+		return compileTimeIfValue{}, string(constName) + " is not a const declared outside #if"
 	}
 	if constant.constDone {
 		return constant.constValue, constant.constProblem
 	}
 	if constant.constVisited {
-		return compileTimeIfValue{}, "the const " + constName + " refers to itself"
+		return compileTimeIfValue{}, "the const " + string(constName) + " refers to itself"
 	}
 	constant.constVisited = true
-	if constant.constType == "f32" || constant.constType == "f64" {
-		constant.constProblem = "the const " + constName + " is a float"
+	if constant.constFloat {
+		constant.constProblem = "the const " + string(constName) + " is a float"
 	} else {
-		inner := compileTimeIfReader{pass: reader.pass, tokens: constant.constTokens, packageName: constant.constPackage}
+		inner := compileTimeIfReader{pass: reader.pass, tokens: constant.constTokens, packageName: constant.constPackageName}
 		constant.constValue, constant.constProblem = inner.expressionRead(0)
 		if constant.constProblem == "" && inner.position < len(inner.tokens) {
-			constant.constProblem = "the const " + constName + " is not constant"
+			constant.constProblem = "the const " + string(constName) + " is not constant"
 		}
 	}
 	constant.constDone = true
@@ -630,9 +710,9 @@ func compileTimeIfLiteralInteger(text string) (compileTimeIfValue, string) {
 }
 
 // compileTimeIfBinary applies the binary operator to left and right.
-func compileTimeIfBinary(operator string, left compileTimeIfValue, right compileTimeIfValue) (compileTimeIfValue, string) {
+func compileTimeIfBinary(operator compileTimeIfOperatorCode, left compileTimeIfValue, right compileTimeIfValue) (compileTimeIfValue, string) {
 	if left.valueKind != right.valueKind {
-		return left, fmt.Sprintf("%s %s %s", compileTimeIfKindNames[left.valueKind], operator, compileTimeIfKindNames[right.valueKind])
+		return left, fmt.Sprintf("%s %s %s", compileTimeIfKindNames[left.valueKind], compileTimeIfOperatorTexts[operator], compileTimeIfKindNames[right.valueKind])
 	}
 	truth := func(operationTruth bool) (compileTimeIfValue, string) {
 		return compileTimeIfValue{valueKind: compileTimeIfKindBool, valueTruth: operationTruth}, ""
@@ -643,84 +723,84 @@ func compileTimeIfBinary(operator string, left compileTimeIfValue, right compile
 	switch left.valueKind {
 	case compileTimeIfKindBool:
 		switch operator {
-		case "&&":
+		case compileTimeIfOperatorCodeConditionalAnd:
 			return truth(left.valueTruth && right.valueTruth)
-		case "||":
+		case compileTimeIfOperatorCodeConditionalOr:
 			return truth(left.valueTruth || right.valueTruth)
-		case "==":
+		case compileTimeIfOperatorCodeEqual:
 			return truth(left.valueTruth == right.valueTruth)
-		case "!=":
+		case compileTimeIfOperatorCodeNotEqual:
 			return truth(left.valueTruth != right.valueTruth)
 		}
 	case compileTimeIfKindStr:
 		switch operator {
-		case "==":
+		case compileTimeIfOperatorCodeEqual:
 			return truth(left.valueUnquotedText == right.valueUnquotedText)
-		case "!=":
+		case compileTimeIfOperatorCodeNotEqual:
 			return truth(left.valueUnquotedText != right.valueUnquotedText)
-		case "<":
+		case compileTimeIfOperatorCodeLess:
 			return truth(left.valueUnquotedText < right.valueUnquotedText)
-		case "<=":
+		case compileTimeIfOperatorCodeLessOrEqual:
 			return truth(left.valueUnquotedText <= right.valueUnquotedText)
-		case ">":
+		case compileTimeIfOperatorCodeGreater:
 			return truth(left.valueUnquotedText > right.valueUnquotedText)
-		case ">=":
+		case compileTimeIfOperatorCodeGreaterOrEqual:
 			return truth(left.valueUnquotedText >= right.valueUnquotedText)
-		case "+":
+		case compileTimeIfOperatorCodeSum:
 			return compileTimeIfValue{valueKind: compileTimeIfKindStr, valueUnquotedText: left.valueUnquotedText + right.valueUnquotedText}, ""
 		}
 	case compileTimeIfKindInteger:
 		a, b := left.valueInteger, right.valueInteger
 		switch operator {
-		case "==":
+		case compileTimeIfOperatorCodeEqual:
 			return truth(a == b)
-		case "!=":
+		case compileTimeIfOperatorCodeNotEqual:
 			return truth(a != b)
-		case "<":
+		case compileTimeIfOperatorCodeLess:
 			return truth(a < b)
-		case "<=":
+		case compileTimeIfOperatorCodeLessOrEqual:
 			return truth(a <= b)
-		case ">":
+		case compileTimeIfOperatorCodeGreater:
 			return truth(a > b)
-		case ">=":
+		case compileTimeIfOperatorCodeGreaterOrEqual:
 			return truth(a >= b)
-		case "+":
+		case compileTimeIfOperatorCodeSum:
 			return integer(a + b)
-		case "-":
+		case compileTimeIfOperatorCodeDifference:
 			return integer(a - b)
-		case "*":
+		case compileTimeIfOperatorCodeProduct:
 			return integer(a * b)
-		case "/", "%":
+		case compileTimeIfOperatorCodeQuotient, compileTimeIfOperatorCodeRemainder:
 			if b == 0 {
 				return left, "division by zero"
 			}
-			if operator == "/" {
+			if operator == compileTimeIfOperatorCodeQuotient {
 				return integer(a / b)
 			}
 			return integer(a % b)
-		case "&":
+		case compileTimeIfOperatorCodeBitwiseAnd:
 			return integer(a & b)
-		case "|":
+		case compileTimeIfOperatorCodeBitwiseOr:
 			return integer(a | b)
-		case "^":
+		case compileTimeIfOperatorCodeBitwiseXor:
 			return integer(a ^ b)
-		case "&^":
+		case compileTimeIfOperatorCodeBitClear:
 			return integer(a &^ b)
-		case "<<", ">>":
+		case compileTimeIfOperatorCodeLeftShift, compileTimeIfOperatorCodeRightShift:
 			if b < 0 {
 				return left, "a negative shift count"
 			}
 			if b > 63 {
-				if operator == "<<" {
+				if operator == compileTimeIfOperatorCodeLeftShift {
 					return integer(0)
 				}
 				return integer(a >> 63)
 			}
-			if operator == "<<" {
+			if operator == compileTimeIfOperatorCodeLeftShift {
 				return integer(a << uint(b))
 			}
 			return integer(a >> uint(b))
 		}
 	}
-	return left, fmt.Sprintf("%s %s %s", compileTimeIfKindNames[left.valueKind], operator, compileTimeIfKindNames[right.valueKind])
+	return left, fmt.Sprintf("%s %s %s", compileTimeIfKindNames[left.valueKind], compileTimeIfOperatorTexts[operator], compileTimeIfKindNames[right.valueKind])
 }
