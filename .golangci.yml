@@ -132,8 +132,6 @@ linters:
         linters: [errcheck, staticcheck]
       - path: ^t1-cx-runtime-sandbox/path-file-operation\.go$
         linters: [errcheck]
-      - path: ^t1-cx-runtime-sandbox/path-file-operation_test\.go$
-        linters: [errcheck]
       - path: ^t10-cx-tools-repl/repl-eval\.go$
         linters: [errcheck, staticcheck]
       - path: ^t10-cx-tools-repl/repl-eval_test\.go$

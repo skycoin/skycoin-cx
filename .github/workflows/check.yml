@@ -116,7 +116,6 @@ jobs:
           echo "$RUNNER_TEMP/tinygo/bin" >> "$GITHUB_PATH"
           sudo apt-get update
           sudo apt-get install -y qemu-system-arm
-      - run: tinygo test ./t1-cx-runtime-sandbox
       - run: go test -count=1 -run 'TestIntegrationBuildLlvmToolchainChoice|TestIntegrationBuildLlvmTinygo' ./t11-cx-command-cx
       - run: make run-mcu MCU_TARGET=cortex-m-qemu
       - run: make build-mcu MCU_TARGET=pico
@@ -128,3 +127,5 @@ jobs:
           ./bin/cx-tinygo tests/examples/hello-world.cx | grep -qx "Hello World!"
       - name: hash the BLAKE3 vectors with the portable hash of the TinyGo cx
         run: CX_EXECUTION_RECORDS_CX="$PWD/bin/cx-tinygo" go test -count=1 -run '^TestFunctionalCipherHashMatchesBlake3Vectors$' ./t11-cx-command-cx
+      - name: run the sandbox tests with the TinyGo cx, whose root checks paths in Go
+        run: CX_EXECUTION_RECORDS_CX="$PWD/bin/cx-tinygo" go test -count=1 -run '^TestIntegrationProgramSandbox' ./t11-cx-command-cx

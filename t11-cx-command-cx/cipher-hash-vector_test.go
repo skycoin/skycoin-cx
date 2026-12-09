@@ -127,9 +127,9 @@ func sumThenWritePrint() {
 }
 `
 
-// cipherHashExecutable is the cx the program runs with, the cx that
+// programRunExecutable is the cx a test program runs with, the cx that
 // CX_EXECUTION_RECORDS_CX names, such as a TinyGo build, or the test binary.
-func cipherHashExecutable() (string, []string) {
+func programRunExecutable() (string, []string) {
 	if executable := os.Getenv(executionRecordsCxEnv); executable != "" {
 		return executable, nil
 	}
@@ -167,7 +167,7 @@ func TestFunctionalCipherHashMatchesBlake3Vectors(t *testing.T) {
 	if err := os.WriteFile(path, []byte(source.String()), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	executable, environment := cipherHashExecutable()
+	executable, environment := programRunExecutable()
 	run := executionRecordProcess(t, executable, environment, directory, "", "--enable=cipher", path)
 	if run.exitCode != 0 {
 		t.Fatalf("cx exit code %d\n%s", run.exitCode, run.stderr)
