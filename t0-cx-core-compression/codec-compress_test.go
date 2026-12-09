@@ -47,7 +47,7 @@ func BenchmarkCodecCompressDecompress(b *testing.B) {
 
 // The package loader sizes MaxInput to the text and MaxOutput to the most a
 // block can expand to, so no database value reaches either limit.
-func TestGuardCodecLimits(t *testing.T) {
+func TestUnreachableAssertCodecLimits(t *testing.T) {
 	c := newCodec(t, compression.Config{MaxInput: 16, MaxOutput: 1 << 10})
 	if _, err := c.Compress(make([]byte, 17)); err == nil {
 		t.Error("want an error for input over MaxInput")
@@ -63,7 +63,7 @@ func TestGuardCodecLimits(t *testing.T) {
 }
 
 // The package loader always passes positive limits.
-func TestGuardCodecInitConfigRefused(t *testing.T) {
+func TestUnreachableAssertCodecInitConfigRefused(t *testing.T) {
 	for _, cfg := range []compression.Config{{}, {MaxInput: 1}, {MaxOutput: 1}, {MaxInput: -1, MaxOutput: 1}} {
 		c := &compression.Codec{}
 		if err := c.Init(cfg); err == nil {
@@ -77,7 +77,7 @@ func TestGuardCodecInitConfigRefused(t *testing.T) {
 
 // The package loader makes, uses and closes each codec in one function, so
 // no codec is used nil, before Init, after Close or initialized twice.
-func TestGuardCodecMisuse(t *testing.T) {
+func TestUnreachableAssertCodecMisuse(t *testing.T) {
 	cfg := compression.Config{MaxInput: 64, MaxOutput: 64}
 	check := func(t *testing.T, c *compression.Codec, want error) {
 		t.Helper()

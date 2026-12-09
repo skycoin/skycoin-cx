@@ -6,7 +6,7 @@ import (
 
 // The package command refuses an empty -name before it opens the database,
 // and the loader keys every file and package by its hash.
-func TestGuardBucketKeyEmpty(t *testing.T) {
+func TestUnreachableAssertBucketKeyEmpty(t *testing.T) {
 	if err := Add("", []byte("v")); err == nil {
 		t.Error("Add with an empty key: want an error, got nil")
 	}
@@ -16,7 +16,7 @@ func TestGuardBucketKeyEmpty(t *testing.T) {
 }
 
 // The package command refuses an empty -db and calls Init once a run.
-func TestGuardInitPathEmptyOrOpen(t *testing.T) {
+func TestUnreachableAssertInitPathEmptyOrOpen(t *testing.T) {
 	if err := Init(testDatabaseFile("")); err == nil {
 		t.Error("Init with an empty path: want an error, got nil")
 	}

@@ -16,7 +16,7 @@ func CXLineMngTestCheck(t *testing.T, manager *CXLineMng, step string, wantLen i
 	}
 }
 
-func TestGuardCXLineMngRetirement(t *testing.T) {
+func TestUnreachableAssertCXLineMngRetirement(t *testing.T) {
 	var manager CXLineMng
 	manager.CXLineMngInit(2, false)
 	manager.CXLineAlloc()
@@ -93,9 +93,9 @@ var CXLineMngTestAsserts = map[string]struct {
 	}, "invariant violated"},
 }
 
-// TestGuardCXLineMngAssertChild is the subprocess body. It does nothing in a
-// normal run.
-func TestGuardCXLineMngAssertChild(t *testing.T) {
+// TestUnreachableAssertCXLineMngAssertChild is the subprocess body. It
+// does nothing in a normal run.
+func TestUnreachableAssertCXLineMngAssertChild(t *testing.T) {
 	name := objmodelTestCaseName()
 	if name == "" {
 		t.Skip("subprocess only")
@@ -106,11 +106,11 @@ func TestGuardCXLineMngAssertChild(t *testing.T) {
 	t.Fatal("returned after a failed assert")
 }
 
-func TestGuardCXLineMngAsserts(t *testing.T) {
+func TestUnreachableAssertCXLineMngAsserts(t *testing.T) {
 	for name, testCase := range CXLineMngTestAsserts {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			objmodelTestAssertSubprocess(t, "TestGuardCXLineMngAssertChild", name, testCase.want)
+			objmodelTestAssertSubprocess(t, "TestUnreachableAssertCXLineMngAssertChild", name, testCase.want)
 		})
 	}
 }

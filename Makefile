@@ -248,7 +248,7 @@ check-tiers: ## Check that packages only import lower tiers and sit at <dir>/<fi
 check-file-names: ## Check that every Go file of a tier folder is named in lower case words joined by hyphens, see file-names-allowlist.txt
 	./check-file-names.sh
 
-check-test-names: ## Check that every Go test of a tier folder is named TestFunctional, TestIntegration or TestGuard, see test-names-allowlist.txt and docs/Testing.md
+check-test-names: ## Check that every Go test of a tier folder is named TestFunctional, TestIntegration or TestUnreachableAssert, see test-names-allowlist.txt and docs/Testing.md
 	./check-test-names.sh
 
 check-inits: ## Check that no package outside main has func init(), see init-allowlist.txt

@@ -39,7 +39,7 @@ func TestSourceFileMng(t *testing.T) {
 	}
 }
 
-func TestGuardSourceFileMngAssertChild(t *testing.T) {
+func TestUnreachableAssertSourceFileMngAssertChild(t *testing.T) {
 	if objmodelTestCaseName() != "path of an unknown file" {
 		t.Skip("subprocess only")
 	}
@@ -49,6 +49,6 @@ func TestGuardSourceFileMngAssertChild(t *testing.T) {
 	t.Fatal("returned after a failed assert")
 }
 
-func TestGuardSourceFileMngAssert(t *testing.T) {
-	objmodelTestAssertSubprocess(t, "TestGuardSourceFileMngAssertChild", "path of an unknown file", "SourceFile Gid")
+func TestUnreachableAssertSourceFileMngAssert(t *testing.T) {
+	objmodelTestAssertSubprocess(t, "TestUnreachableAssertSourceFileMngAssertChild", "path of an unknown file", "SourceFile Gid")
 }

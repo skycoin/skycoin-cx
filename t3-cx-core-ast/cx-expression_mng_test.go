@@ -16,7 +16,7 @@ func CXExpressionMngTestCheck(t *testing.T, manager *CXExpressionMng, step strin
 	}
 }
 
-func TestGuardCXExpressionMngRetirement(t *testing.T) {
+func TestUnreachableAssertCXExpressionMngRetirement(t *testing.T) {
 	var manager CXExpressionMng
 	manager.CXExpressionMngInit(2, false)
 	manager.CXExpressionAlloc()
@@ -93,9 +93,9 @@ var CXExpressionMngTestAsserts = map[string]struct {
 	}, "invariant violated"},
 }
 
-// TestGuardCXExpressionMngAssertChild is the subprocess body. It does nothing in a
-// normal run.
-func TestGuardCXExpressionMngAssertChild(t *testing.T) {
+// TestUnreachableAssertCXExpressionMngAssertChild is the subprocess body. It
+// does nothing in a normal run.
+func TestUnreachableAssertCXExpressionMngAssertChild(t *testing.T) {
 	name := objmodelTestCaseName()
 	if name == "" {
 		t.Skip("subprocess only")
@@ -106,11 +106,11 @@ func TestGuardCXExpressionMngAssertChild(t *testing.T) {
 	t.Fatal("returned after a failed assert")
 }
 
-func TestGuardCXExpressionMngAsserts(t *testing.T) {
+func TestUnreachableAssertCXExpressionMngAsserts(t *testing.T) {
 	for name, testCase := range CXExpressionMngTestAsserts {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			objmodelTestAssertSubprocess(t, "TestGuardCXExpressionMngAssertChild", name, testCase.want)
+			objmodelTestAssertSubprocess(t, "TestUnreachableAssertCXExpressionMngAssertChild", name, testCase.want)
 		})
 	}
 }
