@@ -249,7 +249,7 @@ func Run(prgrm int) {
 
 import "testing"
 
-func TestRun(t *testing.T) {
+func TestFunctionalRun(t *testing.T) {
 	tmp := 1
 	_ = tmp
 }
@@ -263,7 +263,7 @@ type Thing struct{}
 
 import "testing"
 
-func TestArguments(t *testing.T) {}
+func TestFunctionalArguments(t *testing.T) {}
 `,
 }
 

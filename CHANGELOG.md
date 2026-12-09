@@ -162,6 +162,7 @@
 
 #### Removed
 
+- `filetable.FileSync`, `compression.Codec.Config` and `hostcommand.CommandClassValid`. Only tests called them. The vm runs `os.Sync` through the file provider. The `Point` and `Structs` types of t0-cx-tools-benchmarkserialize, which it built and never serialized, go with their commented out timings.
 - `astapi.PackageFunctionRemove` and `CXPackage.FunctionRemove`, and the `ast.NativeNameIndex` methods `NativeNameIndexReset`, `NativeNameIndexAll`, `NativeNameIndexLen` and `NativeNameIndexCodeBytes` with the field `NativeNameEntryBytes`. Only tests called them. Each built-in name no longer keeps a second copy of its text as bytes.
 - `cx.SourceCode`, an exported struct of `t11-cx-command-cx` that nothing used (#415).
 - `t1-cx-runtime-hostrecord` and `cx record print`, #753. The host command record, a hash chained and optionally signed file starting with `CXRECORD`, was never written by a run, only by its own tests. The codes of `hostcommand.RecordErrorCode` that only the record used are removed with it. docs/Sandbox.md section 4 marks the record as removed.

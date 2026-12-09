@@ -87,11 +87,6 @@ const (
 	CommandClassOutput CommandClass = 4
 )
 
-// CommandClassValid reports whether class is one of the four classes.
-func CommandClassValid(class CommandClass) bool {
-	return class >= CommandClassPure && class <= CommandClassOutput
-}
-
 // CommandClassRecordName is the name of a command class in the record text.
 type CommandClassRecordName string
 

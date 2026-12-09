@@ -1,13 +1,12 @@
 package main
 
 import (
+	"encoding/hex"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/skycoin/skycoin/src/cipher/encoder"
 )
 
 func TestMain(m *testing.M) {
@@ -38,7 +37,13 @@ func TestFunctionalBenchmarkSerializeWritesFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := encoder.Serialize(Arrays{Ints: []int32{1, 2, 3}, Floats: []float32{1.0, 2.0, 3.0}})
+	// Each slice is a little endian u32 count and its elements, Ints and then
+	// Floats. A field the encoder skips, as the unexported fields of #178, is
+	// missing from it.
+	want, err := hex.DecodeString("03000000" + "010000000200000003000000" + "03000000" + "0000803f0000004000004040")
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(written) == 0 || string(written) != string(want) {
 		t.Errorf("serial holds %x, want %x", written, want)
 	}
@@ -48,15 +53,5 @@ func TestFunctionalBenchmarkSerializeWritesFile(t *testing.T) {
 	}
 	if fileStat.Mode()&os.ModeSticky != 0 || fileStat.Mode().Perm()&0o400 == 0 {
 		t.Errorf("mode %v, want 0644 before the umask", fileStat.Mode())
-	}
-}
-
-// The structs had only unexported fields, which the encoder skips, so the
-// benchmark serialized and wrote nothing. See #178.
-func TestStructsSerializeToBytes(t *testing.T) {
-	for name, v := range map[string]interface{}{"Point": Point{}, "Arrays": Arrays{}, "Structs": Structs{}} {
-		if n := len(encoder.Serialize(v)); n == 0 {
-			t.Errorf("%s serialized to 0 bytes", name)
-		}
 	}
 }

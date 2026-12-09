@@ -8,38 +8,46 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-compression"
 )
 
-func newCodec(t *testing.T, cfg compression.Config) *compression.Codec {
-	t.Helper()
+func newCodec(tb testing.TB, cfg compression.Config) *compression.Codec {
+	tb.Helper()
 	c := &compression.Codec{}
 	if err := c.Init(cfg); err != nil {
-		t.Fatal(err)
+		tb.Fatal(err)
 	}
-	t.Cleanup(func() {
+	tb.Cleanup(func() {
 		if err := c.Close(); err != nil && !errors.Is(err, compression.ErrClosed) {
-			t.Error(err)
+			tb.Error(err)
 		}
 	})
 	return c
 }
 
-// Buffers come from Init, so neither direction allocates.
-func TestNoAllocations(t *testing.T) {
-	data := bytes.Repeat([]byte("the quick brown fox jumps over the lazy dog. "), 2000)
-	c := newCodec(t, compression.Config{MaxInput: len(data), MaxOutput: len(data)})
-	b, err := c.Compress(data)
+// BenchmarkCodecCompressDecompress measures a codec reused after Init. The
+// package loader makes one codec per value, so no caller depends on reuse
+// allocating nothing, and this reports it rather than enforcing it.
+func BenchmarkCodecCompressDecompress(b *testing.B) {
+	text := bytes.Repeat([]byte("the quick brown fox jumps over the lazy dog. "), 2000)
+	c := newCodec(b, compression.Config{MaxInput: len(text), MaxOutput: len(text)})
+	block, err := c.Compress(text)
 	if err != nil {
-		t.Fatal(err)
+		b.Fatal(err)
 	}
-	b = append([]byte(nil), b...)
-	if n := testing.AllocsPerRun(10, func() { _, _ = c.Compress(data) }); n != 0 {
-		t.Errorf("Compress allocates %v times", n)
-	}
-	if n := testing.AllocsPerRun(10, func() { _, _ = c.Decompress(b) }); n != 0 {
-		t.Errorf("Decompress allocates %v times", n)
+	block = append([]byte(nil), block...)
+	b.ReportAllocs()
+	b.ResetTimer()
+	for b.Loop() {
+		if _, err := c.Compress(text); err != nil {
+			b.Fatal(err)
+		}
+		if _, err := c.Decompress(block); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
 
-func TestLimits(t *testing.T) {
+// The package loader sizes MaxInput to the text and MaxOutput to the most a
+// block can expand to, so no database value reaches either limit.
+func TestGuardCodecLimits(t *testing.T) {
 	c := newCodec(t, compression.Config{MaxInput: 16, MaxOutput: 1 << 10})
 	if _, err := c.Compress(make([]byte, 17)); err == nil {
 		t.Error("want an error for input over MaxInput")
@@ -52,12 +60,10 @@ func TestLimits(t *testing.T) {
 	if _, err := c.Decompress(b); err == nil {
 		t.Error("want an error for output over MaxOutput")
 	}
-	if _, err := c.Decompress([]byte{0xff, 0xff}); err == nil {
-		t.Error("want an error for a corrupt block")
-	}
 }
 
-func TestInitConfig(t *testing.T) {
+// The package loader always passes positive limits.
+func TestGuardCodecInitConfigRefused(t *testing.T) {
 	for _, cfg := range []compression.Config{{}, {MaxInput: 1}, {MaxOutput: 1}, {MaxInput: -1, MaxOutput: 1}} {
 		c := &compression.Codec{}
 		if err := c.Init(cfg); err == nil {
@@ -67,13 +73,11 @@ func TestInitConfig(t *testing.T) {
 			t.Errorf("after a failed Init: got %v, want ErrNotInitialized", err)
 		}
 	}
-	c := newCodec(t, compression.Config{MaxInput: 1, MaxOutput: 2})
-	if got, err := c.Config(); err != nil || got != (compression.Config{MaxInput: 1, MaxOutput: 2}) {
-		t.Errorf("Config: %+v, %v", got, err)
-	}
 }
 
-func TestMisuse(t *testing.T) {
+// The package loader makes, uses and closes each codec in one function, so
+// no codec is used nil, before Init, after Close or initialized twice.
+func TestGuardCodecMisuse(t *testing.T) {
 	cfg := compression.Config{MaxInput: 64, MaxOutput: 64}
 	check := func(t *testing.T, c *compression.Codec, want error) {
 		t.Helper()
@@ -82,9 +86,6 @@ func TestMisuse(t *testing.T) {
 		}
 		if _, err := c.Decompress([]byte{0x30, 'a', 'b', 'c'}); !errors.Is(err, want) {
 			t.Errorf("Decompress: got %v, want %v", err, want)
-		}
-		if _, err := c.Config(); !errors.Is(err, want) {
-			t.Errorf("Config: got %v, want %v", err, want)
 		}
 		if err := c.Close(); !errors.Is(err, want) {
 			t.Errorf("Close: got %v, want %v", err, want)

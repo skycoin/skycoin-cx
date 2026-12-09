@@ -84,14 +84,6 @@ func (c *Codec) Close() error {
 	return nil
 }
 
-// Config returns the limits set at Init.
-func (c *Codec) Config() (Config, error) {
-	if err := c.ready(); err != nil {
-		return Config{}, err
-	}
-	return c.cfg, nil
-}
-
 func (c *Codec) ready() error {
 	if c == nil {
 		return ErrNilCodec

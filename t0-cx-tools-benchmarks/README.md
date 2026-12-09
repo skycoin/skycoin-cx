@@ -37,4 +37,4 @@ the Go versions against it. `make bench-compare` builds cx and a cx with
 `cx build --target=llvm`.
 
 `../t0-cx-tools-benchmarkserialize` is the 2021 Go program that serializes
-the same structs with the encoder of Skycoin.
+an Arrays struct of two slices with the encoder of Skycoin.
