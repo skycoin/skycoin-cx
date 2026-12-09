@@ -89,7 +89,7 @@ func TestIntegrationSourceFilePathAscii(t *testing.T) {
 		wants       []string
 	}{
 		{nil, []string{"caf\u00e9.cx"}, []string{"caf\u00e9.cx: source file path: path \"caf\u00e9.cx\" holds byte 0xc3 at offset 3"}},
-		{nil, []string{"tree"}, []string{treeFile + ": source file path: path \"" + treeFile + "\" holds byte 0xc3 at offset " + strconv.Itoa(strings.IndexByte(treeFile, 0xc3))}},
+		{nil, []string{"tree"}, []string{treeFile + ": source file path: path " + strconv.Quote(treeFile) + " holds byte 0xc3 at offset " + strconv.Itoa(strings.IndexByte(treeFile, 0xc3))}},
 		{nil, []string{"--cxpath", dir, "bad.cx"}, []string{"refused", "d\u00e9j\u00e0.cx\" holds byte 0xc3 at offset"}},
 		{nil, []string{"--cxpath", workspace, "long.cx"}, []string{longPackage, "longer than 255"}},
 		// An error in the second file of an import names that file.
