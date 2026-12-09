@@ -148,7 +148,7 @@ with `math/big`, VMALLOC-024. A verify makes 108 allocations there, and
 `TestFunctionalRunCipherAllocs` requires that the library adds none. Removing them
 means fixed size field arithmetic in Skycoin's secp256k1, see decision D76.
 
-Measured on an Intel i7-3770S. The run is `BenchmarkRunCipher` in
+Measured on an Intel i7-3770S on 2026-11-24 (#520). The run is `BenchmarkRunCipher` in
 `t11-cx-command-cx`, a run of the old loop divided by its 100 calls, which includes
 about 2000 ns per call of run start and loop, its `LoopWithoutCalls`. The
 Go call is `BenchmarkCxHashOfBytes` in `t0-cx-core-digest` and

@@ -2692,8 +2692,7 @@ program's entry point. You need to be careful with arrays, as those
 can easily fill up your memory, especially with multi-dimensional
 arrays (or matrices).
 
-Also, another point to consider is performance. While accessing arrays
-is almost as fast as accessing an atomic variable, arrays can be
+Also, another point to consider is performance. Arrays can be
 troublesome when being sent/received as to/from functions. The reason
 behind this is that an array needs to be copied whenever it is sent to
 another function. If you're working with arrays of millions of
