@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -42,13 +43,33 @@ func coresTestArchive(t *testing.T, goos string, goarch string) []byte {
 	return archive.Bytes()
 }
 
+// coresTestDirectory returns directoryText as a core directory.
+func coresTestDirectory(t *testing.T, directoryText string) hostpath.CoreDirectory {
+	t.Helper()
+	directory, err := hostpath.CoreDirectoryNew(directoryText)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return directory
+}
+
+// coresTestCache returns cacheText as the cores cache.
+func coresTestCache(t *testing.T, cacheText string) hostpath.Path {
+	t.Helper()
+	cache, err := hostpath.PathNew(cacheText)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return cache
+}
+
 // coresTestRead returns the content of the core at path, or the problem.
-func coresTestRead(t *testing.T, path string, problem string) string {
+func coresTestRead(t *testing.T, path hostpath.Path, problem string) string {
 	t.Helper()
 	if problem != "" {
 		t.Fatalf("no core: %s", problem)
 	}
-	content, err := os.ReadFile(path)
+	content, err := os.ReadFile(path.Text())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,9 +90,9 @@ func TestBuildCoreFindOrder(t *testing.T) {
 	cache := t.TempDir()
 	archive := coresTestArchive(t, runtime.GOOS, runtime.GOARCH)
 	sources := coresSources{
-		coresSourcesExecutableDirectory: executableDirectory,
+		coresSourcesExecutableDirectory: coresTestDirectory(t, executableDirectory),
 		coresSourcesArchive:             archive,
-		coresSourcesCacheDirectory:      cache,
+		coresSourcesCacheDirectory:      coresTestCache(t, cache),
 		coresSourcesVersion:             "v0.9.1",
 	}
 
@@ -97,19 +118,19 @@ func TestBuildCoreFindOrder(t *testing.T) {
 	}
 
 	// Then the archive cx carries, unpacked into the cache.
-	sources.coresSourcesExecutableDirectory = t.TempDir()
+	sources.coresSourcesExecutableDirectory = coresTestDirectory(t, t.TempDir())
 	path, problem := buildCoreFind(sources, libraries)
 	if got := coresTestRead(t, path, problem); got != "archived "+name {
 		t.Fatalf("with an archive, got %q", got)
 	}
-	if !strings.HasPrefix(path, cache) || !strings.Contains(filepath.Base(filepath.Dir(path)), "v0.9.1-"+runtime.GOOS+"-"+runtime.GOARCH+"-") {
-		t.Fatalf("unpacked to %s, want a directory of v0.9.1 and the archive hash in %s", path, cache)
+	if !strings.HasPrefix(path.Text(), cache) || !strings.Contains(filepath.Base(filepath.Dir(path.Text())), "v0.9.1-"+runtime.GOOS+"-"+runtime.GOARCH+"-") {
+		t.Fatalf("unpacked to %s, want a directory of v0.9.1 and the archive hash in %s", path.Text(), cache)
 	}
-	if pathStat, err := os.Stat(path); err != nil || runtime.GOOS != "windows" && pathStat.Mode().Perm()&0o100 == 0 {
-		t.Fatalf("unpacked core %s is not executable: %v", path, err)
+	if pathStat, err := os.Stat(path.Text()); err != nil || runtime.GOOS != "windows" && pathStat.Mode().Perm()&0o100 == 0 {
+		t.Fatalf("unpacked core %s is not executable: %v", path.Text(), err)
 	}
 	// A damaged unpacked core is unpacked again.
-	if err := os.WriteFile(path, []byte("damaged"), 0o755); err != nil {
+	if err := os.WriteFile(path.Text(), []byte("damaged"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if got := coresTestFound(t, sources, libraries); got != "archived "+name {
@@ -133,6 +154,40 @@ func TestBuildCoreFindOrder(t *testing.T) {
 	if _, problem := buildCoreFind(sources, libraries); !strings.Contains(problem, "run cx cores") || !strings.Contains(problem, "make build") {
 		t.Fatalf("problem %q does not name cx cores and make build", problem)
 	}
+
+	// The cache directory of a version leaves room for its sums file and
+	// not for the core, so the core is not taken, and the archive is not
+	// unpacked under a directory over 255 bytes.
+	key := coresCacheKey("v0.9.1", "")
+	longCache := filepath.Join(t.TempDir(), "x")
+	longCache += strings.Repeat("l", 255-1-len(corearchive.SumsFileName)-len(longCache)-1-len(key))
+	longBuilt := filepath.Join(longCache, key)
+	if err := os.MkdirAll(longBuilt, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(longBuilt, name), cores[corearchive.EntryFileName(name)], 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(longBuilt, string(corearchive.SumsFileName)), corearchive.SumsFormat(cores), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	longSources := coresSources{coresSourcesCacheDirectory: coresTestCache(t, longCache), coresSourcesVersion: "v0.9.1"}
+	if path, problem := buildCoreFind(longSources, libraries); !strings.Contains(problem, "run cx cores") {
+		t.Errorf("a cached core over 255 bytes was found at %s, problem %q", path.Text(), problem)
+	}
+	longSources.coresSourcesArchive = archive
+	if path, problem := buildCoreFind(longSources, libraries); !strings.Contains(problem, "unpacking the core "+name+" that cx carries: path of") {
+		t.Errorf("the archive was unpacked under a directory over 255 bytes at %s, problem %q", path.Text(), problem)
+	}
+	// The directory of the archive is 255 bytes long, so the core in it is
+	// over.
+	archiveKey := coresCacheKey("v0.9.1", strings.Repeat("0", 16))
+	archiveCache := filepath.Join(t.TempDir(), "x")
+	archiveCache += strings.Repeat("a", 255-len(archiveCache)-1-len(archiveKey))
+	longSources.coresSourcesCacheDirectory = coresTestCache(t, archiveCache)
+	if path, problem := buildCoreFind(longSources, libraries); !strings.Contains(problem, "unpacking the core "+name+" that cx carries: path of "+strconv.Itoa(255+1+len(name))+" bytes") {
+		t.Errorf("the archive was unpacked to a core path over 255 bytes at %s, problem %q", path.Text(), problem)
+	}
 }
 
 func TestBuildCoreFindArchiveOtherPlatform(t *testing.T) {
@@ -142,7 +197,7 @@ func TestBuildCoreFindArchiveOtherPlatform(t *testing.T) {
 	}
 	sources := coresSources{
 		coresSourcesArchive:        coresTestArchive(t, runtime.GOOS, goarch),
-		coresSourcesCacheDirectory: t.TempDir(),
+		coresSourcesCacheDirectory: coresTestCache(t, t.TempDir()),
 		coresSourcesVersion:        "v0.9.1",
 	}
 	if _, problem := buildCoreFind(sources, nil); !strings.Contains(problem, runtime.GOOS+"/"+goarch) {

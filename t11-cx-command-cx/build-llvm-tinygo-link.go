@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	llvm "github.com/skycoin/skycoin-cx/t3-cx-compiler-llvm"
 )
 
@@ -237,25 +238,25 @@ func main() {
 // TinyGo for target, the host when it is empty, and builds it with the C
 // runtime into a TinyGo program at output. The extension of output picks
 // the file format of an embedded target, as tinygo build does.
-func buildLlvmTinygoNative(modulePath string, output string, target string, debug bool) int {
+func buildLlvmTinygoNative(modulePath hostpath.BuiltProgramFile, output hostpath.BuiltProgramFile, target string, debug bool) int {
 	tinygo := buildLlvmTinygo()
 	if tinygo == "" {
-		return buildFail(fmt.Sprintf("wrote %s but found no tinygo to build it into %s, install TinyGo or set %s", modulePath, output, buildLlvmTinygoEnv))
+		return buildFail(fmt.Sprintf("wrote %s but found no tinygo to build it into %s, install TinyGo or set %s", modulePath.Text(), output.Text(), buildLlvmTinygoEnv))
 	}
 	codeGeneration, err := buildLlvmTinygoTargetRead(tinygo, target)
 	if err != nil {
 		return buildFail(err.Error())
 	}
-	directory, err := os.MkdirTemp("", "cx-tinygo-")
+	directory, err := buildLlvmTemporaryDirectoryMake("cx-tinygo-")
 	if err != nil {
 		return buildFail(err.Error())
 	}
 	defer func() {
-		if err := os.RemoveAll(directory); err != nil {
-			fmt.Fprintf(os.Stderr, "cx build: cannot remove %s: %v\n", directory, err)
+		if err := os.RemoveAll(directory.Text()); err != nil {
+			fmt.Fprintf(os.Stderr, "cx build: cannot remove %s: %v\n", directory.Text(), err)
 		}
 	}()
-	programObjectPath := filepath.Join(directory, "program.o")
+	programObjectPath := filepath.Join(directory.Text(), "program.o")
 	args := []string{"clang", "-c", "-O2", "-w", "--target=" + codeGeneration.buildLlvmTinygoTargetTriple}
 	if codeGeneration.buildLlvmTinygoTargetCpu != "" && codeGeneration.buildLlvmTinygoTargetCpu != "generic" {
 		args = append(args, "-Xclang", "-target-cpu", "-Xclang", codeGeneration.buildLlvmTinygoTargetCpu)
@@ -268,8 +269,8 @@ func buildLlvmTinygoNative(modulePath string, output string, target string, debu
 	if debug {
 		args = append(args, "-g")
 	}
-	args = append(args, "-o", programObjectPath, modulePath)
-	if err := buildLlvmTinygoRun(tinygo, "", args); err != nil {
+	args = append(args, "-o", programObjectPath, modulePath.Text())
+	if err := buildLlvmTinygoRun(tinygo, hostpath.Path{}, args); err != nil {
 		return buildFail(err.Error())
 	}
 	files := map[string][]byte{
@@ -278,15 +279,15 @@ func buildLlvmTinygoNative(modulePath string, output string, target string, debu
 		llvm.RuntimeFileName: llvm.RuntimeC,
 	}
 	for fileName, content := range files {
-		if err := os.WriteFile(filepath.Join(directory, fileName), content, 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(directory.Text(), fileName), content, 0o644); err != nil {
 			return buildFail(err.Error())
 		}
 	}
-	output, err = filepath.Abs(output)
+	outputAbsoluteText, err := filepath.Abs(output.Text())
 	if err != nil {
 		return buildFail(err.Error())
 	}
-	args = []string{"build", "-o", output}
+	args = []string{"build", "-o", outputAbsoluteText}
 	if target != "" {
 		args = append(args, "-target="+target)
 	}
@@ -314,12 +315,13 @@ func buildLlvmTinygoSchedulerArgs(triple string) []string {
 	return nil
 }
 
-// buildLlvmTinygoRun runs tinygo with args in directory, its output on
-// stderr. GOFLAGS and GOWORK of the caller would apply to the generated
-// module, so they are cleared.
-func buildLlvmTinygoRun(tinygo string, directory string, args []string) error {
+// buildLlvmTinygoRun runs tinygo with args in directory, the working
+// directory when it is the zero value, its output on stderr. GOFLAGS and
+// GOWORK of the caller would apply to the generated module, so they are
+// cleared.
+func buildLlvmTinygoRun(tinygo string, directory hostpath.Path, args []string) error {
 	command := exec.Command(tinygo, args...)
-	command.Dir = directory
+	command.Dir = directory.Text()
 	command.Env = append(os.Environ(), "GOFLAGS=", "GOWORK=off")
 	command.Stdout, command.Stderr = os.Stderr, os.Stderr
 	if err := command.Run(); err != nil {

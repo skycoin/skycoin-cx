@@ -26,3 +26,9 @@ func (directory CoreDirectory) Text() string {
 func (directory CoreDirectory) CoreFileJoin(coreFileNameText string) (Path, error) {
 	return PathNew(filepath.Join(directory.directoryText, coreFileNameText))
 }
+
+// CoreDirectory returns the path as a core directory, which has the same
+// rules, for a --core that names a directory.
+func (path Path) CoreDirectory() CoreDirectory {
+	return CoreDirectory{directoryText: path.pathText}
+}

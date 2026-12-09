@@ -2,6 +2,7 @@ package cx
 
 import (
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-digest"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-output"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
@@ -124,15 +126,18 @@ func buildLlvm(options buildOptions) int {
 	if options.buildOptionsStats {
 		buildLlvmStatsPrint(stats)
 	}
-	output := options.buildOptionsOutput.Text()
-	if strings.HasSuffix(output, buildLlvmExtension) {
-		if err := os.WriteFile(output, module, 0o644); err != nil {
+	output := options.buildOptionsOutput
+	if strings.HasSuffix(output.Text(), buildLlvmExtension) {
+		if err := os.WriteFile(output.Text(), module, 0o644); err != nil {
 			return buildFail(err.Error())
 		}
 		return valuetypes.CXSuccess
 	}
-	modulePath := strings.TrimSuffix(output, ".exe") + buildLlvmExtension
-	if err := os.WriteFile(modulePath, module, 0o644); err != nil {
+	modulePath, err := hostpath.BuiltProgramFileNew(strings.TrimSuffix(output.Text(), ".exe") + buildLlvmExtension)
+	if err != nil {
+		return buildFail(fmt.Sprintf("the LLVM module beside -o %s: %v", output.Text(), err))
+	}
+	if err := os.WriteFile(modulePath.Text(), module, 0o644); err != nil {
 		return buildFail(err.Error())
 	}
 	if tinygoLink {
@@ -161,18 +166,33 @@ func buildLlvmClang() string {
 	return path
 }
 
+// buildLlvmTemporaryDirectoryMake makes a directory for the files of one
+// native build under the temporary directory of the system, named by
+// pattern, and refuses one that is not a valid host path.
+func buildLlvmTemporaryDirectoryMake(pattern string) (hostpath.Path, error) {
+	directoryText, err := os.MkdirTemp("", pattern)
+	if err != nil {
+		return hostpath.Path{}, err
+	}
+	directory, err := hostpath.PathNew(directoryText)
+	if err != nil {
+		return hostpath.Path{}, errors.Join(fmt.Errorf("temporary directory: %w", err), os.RemoveAll(directoryText))
+	}
+	return directory, nil
+}
+
 // buildLlvmNative compiles the module at modulePath and links it with the
 // C runtime into the executable output.
-func buildLlvmNative(modulePath string, output string, debug bool, thread bool) int {
+func buildLlvmNative(modulePath hostpath.BuiltProgramFile, output hostpath.BuiltProgramFile, debug bool, thread bool) int {
 	clang := buildLlvmClang()
 	if clang == "" {
-		return buildFail(fmt.Sprintf("wrote %s but found no clang to compile it into %s, install clang or TinyGo, set %s or give an output ending in .ll", modulePath, output, buildLlvmClangEnv))
+		return buildFail(fmt.Sprintf("wrote %s but found no clang to compile it into %s, install clang or TinyGo, set %s or give an output ending in .ll", modulePath.Text(), output.Text(), buildLlvmClangEnv))
 	}
-	directory, err := os.MkdirTemp("", "cx-llvm-")
+	directory, err := buildLlvmTemporaryDirectoryMake("cx-llvm-")
 	if err != nil {
 		return buildFail(err.Error())
 	}
-	defer os.RemoveAll(directory)
+	defer os.RemoveAll(directory.Text())
 	var defines []string
 	if thread && runtime.GOOS != "windows" {
 		// The writing thread of thread mode, see runtime.c.txt. Windows
@@ -183,7 +203,7 @@ func buildLlvmNative(modulePath string, output string, debug bool, thread bool) 
 	if err != nil {
 		return buildFail(err.Error())
 	}
-	args := append([]string{"-O2", "-w", "-o", output, modulePath, runtimePath}, defines...)
+	args := append([]string{"-O2", "-w", "-o", output.Text(), modulePath.Text(), runtimePath}, defines...)
 	if debug {
 		args = append(args, "-g")
 	}
@@ -230,10 +250,11 @@ func buildLlvmStatsPrint(stats llvm.Stats) {
 
 // buildLlvmRuntime returns the C runtime compiled by clang, an object kept in
 // the user cache under the hash of the runtime and the path of clang, so
-// only the first native build compiles it. Without a cache it returns the C
-// source written to directory, which clang then compiles with the module.
-func buildLlvmRuntime(clang string, directory string, defines []string) (string, error) {
-	source := filepath.Join(directory, llvm.RuntimeFileName)
+// only the first native build compiles it. Without a cache, or with one that
+// is not a valid host path, it returns the C source written to directory,
+// which clang then compiles with the module.
+func buildLlvmRuntime(clang string, directory hostpath.Path, defines []string) (string, error) {
+	source := filepath.Join(directory.Text(), llvm.RuntimeFileName)
 	if err := os.WriteFile(source, llvm.RuntimeC, 0o644); err != nil {
 		return "", err
 	}
@@ -246,16 +267,20 @@ func buildLlvmRuntime(clang string, directory string, defines []string) (string,
 		key = append(append(key, define...), 0)
 	}
 	hash := digest.CxHashOfBytes(append(key, llvm.RuntimeC...))
-	runtimeObjectPath := filepath.Join(cache, "cx", "llvm-runtime-"+hex.EncodeToString(hash[:8])+".o")
-	if _, err := os.Stat(runtimeObjectPath); err == nil {
-		return runtimeObjectPath, nil
+	runtimeObjectPath, err := hostpath.PathNew(filepath.Join(cache, "cx", "llvm-runtime-"+hex.EncodeToString(hash[:8])+".o"))
+	if err != nil {
+		return source, nil
 	}
-	if err := os.MkdirAll(filepath.Dir(runtimeObjectPath), 0o755); err != nil {
+	if _, err := os.Stat(runtimeObjectPath.Text()); err == nil {
+		return runtimeObjectPath.Text(), nil
+	}
+	runtimeObjectDirectoryText := filepath.Dir(runtimeObjectPath.Text())
+	if err := os.MkdirAll(runtimeObjectDirectoryText, 0o755); err != nil {
 		return source, nil
 	}
 	// Each build compiles to its own file and renames it into place, so
 	// parallel builds never read a half written object.
-	partialFile, err := os.CreateTemp(filepath.Dir(runtimeObjectPath), "llvm-runtime-*.o")
+	partialFile, err := os.CreateTemp(runtimeObjectDirectoryText, "llvm-runtime-*.o")
 	if err != nil {
 		return source, nil
 	}
@@ -267,11 +292,11 @@ func buildLlvmRuntime(clang string, directory string, defines []string) (string,
 		os.Remove(partial)
 		return "", fmt.Errorf("%s: compiling the runtime: %v", clang, err)
 	}
-	if err := os.Rename(partial, runtimeObjectPath); err != nil {
+	if err := os.Rename(partial, runtimeObjectPath.Text()); err != nil {
 		os.Remove(partial)
 		return source, nil
 	}
-	return runtimeObjectPath, nil
+	return runtimeObjectPath.Text(), nil
 }
 
 // buildLlvmOutputThread reports whether mode writes the output from a

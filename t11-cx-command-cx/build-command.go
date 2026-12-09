@@ -34,7 +34,7 @@ const buildCoreName = string(corearchive.CoreName)
 // arguments left for the compiler, the source files and the cx flags.
 type buildOptions struct {
 	buildOptionsOutput           hostpath.BuiltProgramFile
-	buildOptionsCore             string
+	buildOptionsCore             hostpath.Path
 	buildOptionsHelp             bool
 	buildOptionsTarget           string
 	buildOptionsStats            bool
@@ -119,16 +119,16 @@ func buildRun(command *cobra.Command, args []string) int {
 	if problem != "" {
 		return buildFail(problem)
 	}
-	if buildPathSame(corePath, options.buildOptionsOutput.Text()) {
+	if buildPathSame(corePath.Text(), options.buildOptionsOutput.Text()) {
 		return buildFail(fmt.Sprintf("the output %s is the core binary", options.buildOptionsOutput.Text()))
 	}
-	coreBinary, err := os.ReadFile(corePath)
+	coreBinary, err := os.ReadFile(corePath.Text())
 	if err != nil {
-		return buildFileFail(sandbox.FileErrorWrap(sandbox.FileOperationRead, corePath, err))
+		return buildFileFail(sandbox.FileErrorWrap(sandbox.FileOperationRead, corePath.Text(), err))
 	}
 	if len(coreBinary) >= core.TrailerSizeBytes {
 		if _, found, _ := core.TrailerDecode(coreBinary[len(coreBinary)-core.TrailerSizeBytes:], uint64(len(coreBinary))); found {
-			return buildFail(fmt.Sprintf("%s is a built program, not a core binary", corePath))
+			return buildFail(fmt.Sprintf("%s is a built program, not a core binary", corePath.Text()))
 		}
 	}
 
@@ -160,7 +160,7 @@ func buildProgramImage() ([]byte, error) {
 // buildOptionsParse splits args into the flags of cx build and the rest. It
 // returns a problem with the arguments, or "".
 func buildOptionsParse(args []string) (options buildOptions, problem string) {
-	var outputText string
+	var outputText, coreText string
 	for index := 0; index < len(args); index++ {
 		arg := args[index]
 		flagName, flagValueText, valueGiven := strings.Cut(strings.TrimLeft(arg, "-"), "=")
@@ -180,7 +180,7 @@ func buildOptionsParse(args []string) (options buildOptions, problem string) {
 		case "o", "output":
 			target = &outputText
 		case "core":
-			target = &options.buildOptionsCore
+			target = &coreText
 		case "llvm-linker":
 			target = &options.buildOptionsLlvmLinker
 		case "llvm-tinygo-target":
@@ -223,6 +223,13 @@ func buildOptionsParse(args []string) (options buildOptions, problem string) {
 			return options, fmt.Sprintf("-o %s: %v", outputText, err)
 		}
 		options.buildOptionsOutput = outputFile
+	}
+	if coreText != "" {
+		corePath, err := hostpath.PathNew(coreText)
+		if err != nil {
+			return options, fmt.Sprintf("--core %s: %v", coreText, err)
+		}
+		options.buildOptionsCore = corePath
 	}
 	switch options.buildOptionsTarget {
 	case "":
