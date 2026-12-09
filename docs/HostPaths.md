@@ -62,7 +62,9 @@ warning about their directory. The name of the file itself is still chosen by
 cx or by the user, and stays printable ASCII.
 
 The working directory is read with `os.Getwd` when a path is split, so a
-path is split against the working directory of the moment.
+path is split against the working directory of the moment. Bases are
+compared as text, so a path that reaches a project folder through another
+spelling, such as `/var` for `/private/var` on macOS, is outside it.
 
 ## The warning
 

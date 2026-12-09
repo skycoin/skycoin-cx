@@ -53,7 +53,7 @@ func TestIntegrationSourceFilePathAscii(t *testing.T) {
 	importSource := func(packageName string) string {
 		return "package main\n\nimport \"" + packageName + "\"\n\nfunc main() {\n\ti32.print(" + packageName + ".Answer())\n}\n"
 	}
-	dir := t.TempDir()
+	dir := sourceFilePathTemporaryDirectory(t)
 	longPackage := strings.Repeat("p", 252)
 	// The import directory of longPackage is 256 bytes below the workspace.
 	workspace := filepath.Join(t.TempDir(), "ws")
