@@ -221,7 +221,8 @@ vet: ## go vet with default and ptr64 tags, and gofmt
 vet-gui: ## go vet with the cxfx tag (needs cgo and X11/GL/OpenAL headers)
 	go vet -tags cxfx ./t6-cx-library-graphics ./t7-cx-runtime-libraries ./t11-cx-command-cx
 
-test-gui: ## Build cx with cxfx and run the gui CX program tests, under xvfb-run when DISPLAY is unset (needs cgo, X11/GL/OpenAL headers and a GL driver)
+test-gui: ## Run the cxfx Go tests of t6-cx-library-graphics, build cx with cxfx and run the gui CX program tests, under xvfb-run when DISPLAY is unset (needs cgo, X11/GL/OpenAL headers and a GL driver)
+	go test -tags="$(TAGS) $(GUI_TAGS)" ./t6-cx-library-graphics
 	go build -tags="$(TAGS) $(GUI_TAGS)" -o ./bin/cx-gui$(EXE) .
 	go build -o ./bin/cxtest ./t1-cx-tools-programtest
 	$(if $(DISPLAY),,xvfb-run -a) ./bin/cxtest --cxpath=$(CURDIR)/bin/cx-gui$(EXE) --wdir=./tests --log=fail,stderr --enable-tests=gui

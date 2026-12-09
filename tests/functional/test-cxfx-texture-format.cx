@@ -1,0 +1,18 @@
+// A texture file in no image format stops the program (skycoin-cx#432).
+// Needs a cx built with make build-gui and a display, make test-gui runs it.
+
+package main
+
+import "sys/gl"
+import "sys/glfw"
+
+func main() {
+	glfw.Init()
+	var window i32
+	window = glfw.CreateWindow(16, 16, "format")
+	glfw.MakeContextCurrent(window)
+	gl.Init()
+	var texture i32
+	texture = gl.NewTexture("testdata/texture-unknown.png")
+	printf("returned %d\n", texture)
+}

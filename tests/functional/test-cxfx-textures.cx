@@ -1,0 +1,64 @@
+// Textures, pixel handles and long GL names of the cxfx library (skycoin-cx#432).
+// Needs a cx built with make build-gui and a display, make test-gui runs it.
+
+package main
+
+import "sys/gl"
+import "sys/glfw"
+
+func pixelPrint(name str, pixels i32, x i32, y i32) {
+	var r f32
+	var g f32
+	var b f32
+	var a f32
+	r, g, b, a = gl.CxTextureGetPixel(pixels, x, y)
+	printf("%s %d %d %f %f %f %f\n", name, x, y, r, g, b, a)
+}
+
+func main() {
+	glfw.Init()
+	var window i32
+	window = glfw.CreateWindow(16, 16, "textures")
+	glfw.MakeContextCurrent(window)
+	gl.Init()
+
+	var texture i32
+	texture = gl.NewTexture("testdata/texture.jpg")
+	printf("texture error %d\n", gl.GetError())
+
+	var jpeg i32
+	jpeg = gl.UploadImageToTexture("testdata/texture.jpg", gl.TEXTURE_2D, 0, true)
+	pixelPrint("jpeg", jpeg, 0, 0)
+	pixelPrint("jpeg", jpeg, 2, 1)
+
+	var gif i32
+	gif = gl.UploadImageToTexture("testdata/texture-gif.png", gl.TEXTURE_2D, 0, true)
+	pixelPrint("gif", gif, 1, 0)
+	pixelPrint("gif", gif, 2, 1)
+	printf("handles %d %d\n", jpeg, gif)
+
+	var none i32
+	none = gl.UploadImageToTexture("testdata/texture.jpg", gl.TEXTURE_2D, 0, false)
+	printf("no copy %d\n", none)
+
+	gl.CxReleaseTexture(jpeg)
+	var again i32
+	again = gl.UploadImageToTexture("testdata/texture-gif.png", gl.TEXTURE_2D, 0, true)
+	printf("reused %v\n", again == jpeg)
+	pixelPrint("reused", again, 2, 1)
+
+	var shader i32
+	shader = gl.CreateShader(gl.VERTEX_SHADER)
+	gl.ShaderSource(shader, 1, "uniform float uxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx; uniform float s; void main() { gl_Position = vec4(uxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx * s); }")
+	gl.CompileShader(shader)
+	var program i32
+	program = gl.CreateProgram()
+	gl.AttachShader(program, shader)
+	gl.LinkProgram(program)
+	printf("short uniform %v\n", gl.GetUniformLocation(program, "s") >= 0)
+	printf("long uniform %v\n", gl.GetUniformLocation(program, "uxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx") >= 0)
+	printf("short uniform after long %v\n", gl.GetUniformLocation(program, "s") >= 0)
+	printf("missing uniform %d\n", gl.GetUniformLocation(program, "uxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxy"))
+	printf("error %d\n", gl.GetError())
+	glfw.SetShouldClose(window, true)
+}

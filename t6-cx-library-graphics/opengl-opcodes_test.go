@@ -3,13 +3,6 @@
 package graphics
 
 import (
-	"bytes"
-	"image"
-	"image/color"
-	"image/draw"
-	"image/gif"
-	"image/jpeg"
-	"image/png"
 	"os"
 	"path/filepath"
 	"testing"
@@ -55,39 +48,5 @@ func TestDecodeHdr(t *testing.T) {
 		if data, _, _ := decodeHdr(decodeTestFile(t, []byte(bad))); data != nil {
 			t.Errorf("%q decoded", bad)
 		}
-	}
-}
-
-func TestDecodeImg(t *testing.T) {
-	source := image.NewRGBA(image.Rect(0, 0, 3, 2))
-	draw.Draw(source, source.Bounds(), &image.Uniform{color.RGBA{200, 100, 50, 255}}, image.Point{}, draw.Src)
-	source.Set(1, 1, color.RGBA{10, 20, 30, 255})
-	encoders := []struct {
-		name   string
-		encode func(*bytes.Buffer) error
-	}{
-		{"png", func(b *bytes.Buffer) error { return png.Encode(b, source) }},
-		{"gif", func(b *bytes.Buffer) error { return gif.Encode(b, source, nil) }},
-		{"jpeg", func(b *bytes.Buffer) error { return jpeg.Encode(b, source, nil) }},
-	}
-	for _, encoder := range encoders {
-		name, encode := encoder.name, encoder.encode
-		var encoded bytes.Buffer
-		if err := encode(&encoded); err != nil {
-			t.Fatal(err)
-		}
-		decoded, _, err := image.Decode(bytes.NewReader(encoded.Bytes()))
-		if err != nil {
-			t.Fatal(err)
-		}
-		want := image.NewRGBA(decoded.Bounds())
-		draw.Draw(want, want.Bounds(), decoded, image.Point{}, draw.Src)
-		data, width, height, pixels := decodeImg(decodeTestFile(t, encoded.Bytes()), true)
-		if width != 3 || height != 2 || !bytes.Equal(data, want.Pix) || len(pixels) != 3*2*4 {
-			t.Errorf("%s: %dx%d, %d pixels, data %v, want %v", name, width, height, len(pixels), data, want.Pix)
-		}
-	}
-	if _, err := imageDecode(decodeTestFile(t, []byte("BM not an image"))); err != image.ErrFormat {
-		t.Errorf("an unknown format is %v", err)
 	}
 }

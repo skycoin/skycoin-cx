@@ -769,6 +769,8 @@ compile test-const-type-errors.cx
 gui test-cxfx-callback-name.cx
 gui test-cxfx-events.cx
 gui test-cxfx-handles.cx
+gui test-cxfx-texture-format.cx
+gui test-cxfx-textures.cx
 compile test-dereference-non-pointer.cx
 compile test-error-assign-once.cx
 compile test-error-call-count-continue.cx

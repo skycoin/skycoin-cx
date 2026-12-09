@@ -729,6 +729,11 @@ func runTestCases(t *testrunner.TestRunner) {
 		"metrics 152 45\n", "shader log length 0\n", "shader compiled 1\n", "program linked 1 attrib 3 uniform 0\n", "closing false error 0\n", "closing true\n")
 	t.RunWantEx("test-cxfx-events.cx", valuetypes.CXSuccess, "cxfx window callbacks get the window handle (skycoin-cx#432)", testrunner.TestGui, "pos 0 30 40\n", "size 0 matches\n", "framebuffer 0 matches\n")
 	t.RunWantEx("test-cxfx-callback-name.cx", valuetypes.CXCompilationError, "a cxfx callback takes a function name (skycoin-cx#432)", testrunner.TestGui, "test-cxfx-callback-name.cx:10 function 'glfw.SetKeyboardCallback' expected a function name as input argument 2; 'str' was provided")
+	t.RunWantEx("test-cxfx-textures.cx", valuetypes.CXSuccess, "cxfx textures by their first bytes, reused pixel handles and GL names past the text scratch (skycoin-cx#432)", testrunner.TestGui,
+		"texture error 0\n", "jpeg 0 0 0.7843137 0.3921569 0.1960784 1.0000000\n", "jpeg 2 1 0.2039216 0.0078431 0.4117647 1.0000000\n", "gif 1 0 0.8000000 0.5333334 0.2666667 1.0000000\n",
+		"gif 2 1 0.0000000 0.0000000 1.0000000 1.0000000\n", "handles 0 1\n", "no copy -1\n", "reused true\n", "reused 2 1 0.0000000 0.0000000 1.0000000 1.0000000\n",
+		"short uniform true\n", "long uniform true\n", "short uniform after long true\n", "missing uniform -1\n", "error 0\n")
+	t.RunWantEx("test-cxfx-texture-format.cx", valuetypes.CXRuntimeError, "a cxfx texture in no image format stops the program (skycoin-cx#432)", testrunner.TestGui, "test-cxfx-texture-format.cx:16, CX_RUNTIME_ERROR, image: unknown format")
 	t.RunWant("-h", valuetypes.CXSuccess, "cx -h names the real flags (skycoin/cx#567)", "Available Commands:", "-l, --lexer", "--heap-initial string", "Also -hi.", "--lexer-output string")
 	t.RunWant("build -h", valuetypes.CXSuccess, "cx build -h lists the flags of cx build", "Usage:\n  cx build", "-o, --output file", "--llvm-stack-guard")
 	t.RunWant("test-append-struct-field.cx", valuetypes.CXSuccess, "append and len on a slice field of a struct and of a struct pointer",
