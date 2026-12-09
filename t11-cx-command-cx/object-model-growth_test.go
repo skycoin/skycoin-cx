@@ -47,15 +47,13 @@ func TestFunctionalObjectModelManagersGrowPastCap(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// A manager whose free slots are under half of its Cap grows to the next
-	// power of two above it, overflow pages included.
+	// A manager with overflow pages is merged into an array of the slots it
+	// used plus a quarter more.
 	for _, growth := range []string{
-		"CXFunctionMng grew from Cap 2048 to 8192",
-		"CXFunctionMng grew from Cap 8192 to 16384",
-		"CXLineMng grew from Cap 2048 to 16384",
-		"CXLineMng grew from Cap 16384 to 32768",
-		"CXArgumentMng grew from Cap 8192 to 32768",
-		"CXArgumentMng grew from Cap 32768 to 65536",
+		"CXFunctionMng grew from Cap 2048 to 3751",
+		"CXFunctionMng grew from Cap 3751 to 7502",
+		"CXLineMng grew from Cap 2048 to 15002",
+		"CXArgumentMng grew from Cap 8192 to 30006",
 	} {
 		if !strings.Contains(string(warnings), "warning: object model "+growth+"\n") {
 			t.Errorf("no warning %q in:\n%s", growth, warnings)

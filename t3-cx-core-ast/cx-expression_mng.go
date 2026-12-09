@@ -71,7 +71,7 @@ func (manager *CXExpressionMng) CXExpressionMngOverflowAdd() {
 		assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("CXExpressionAlloc on a full manager, Cap %d", capacity)))
 	}
 	if len(manager.CXExpressionMngOverflow) == 0 {
-		manager.CXExpressionMngOverflowPageSize = max(len(manager.CXExpressionMngObjects), 16)
+		manager.CXExpressionMngOverflowPageSize = max(len(manager.CXExpressionMngObjects)/4, 16)
 	}
 	pageSize := manager.CXExpressionMngOverflowPageSize
 	manager.CXExpressionMngOverflow = append(manager.CXExpressionMngOverflow, make([]CXExpression, pageSize))
@@ -145,27 +145,17 @@ func (manager *CXExpressionMng) CXExpressionCap() int {
 	return len(manager.CXExpressionMngGenerations)
 }
 
-// CXExpressionMngGrowBoundary merges the overflow pages into one array, grows a
-// growable manager whose free slots are under half of its Cap to the next
-// power of two, and returns the old and new len of the array. It moves the
-// array, so it runs only where no Get pointer is held.
+// CXExpressionMngGrowBoundary merges the overflow pages into one array that
+// holds every slot used so far plus a quarter more, and returns the old and
+// new len of the array. It moves the array, so it runs only where no Get
+// pointer is held.
 func (manager *CXExpressionMng) CXExpressionMngGrowBoundary() (int, int) {
 	stored := len(manager.CXExpressionMngObjects)
-	capacity := len(manager.CXExpressionMngGenerations)
-	free := capacity - int(manager.CXExpressionMngNext) + len(manager.CXExpressionMngFree)
-	grown := uint64(capacity)
-	if manager.CXExpressionMngGrowable && (2*free < capacity || capacity == 0) && uint64(capacity) < objmodel.GidCapMax {
-		grown = 1
-		for grown <= uint64(capacity) {
-			grown *= 2
-		}
-		if grown > objmodel.GidCapMax {
-			grown = objmodel.GidCapMax
-		}
-	}
-	if int(grown) == stored {
+	if len(manager.CXExpressionMngOverflow) == 0 {
 		return stored, stored
 	}
+	used := uint64(manager.CXExpressionMngNext)
+	grown := min(used+used/4, objmodel.GidCapMax)
 	objects := make([]CXExpression, grown)
 	copied := copy(objects, manager.CXExpressionMngObjects)
 	for _, page := range manager.CXExpressionMngOverflow {

@@ -71,7 +71,7 @@ func (manager *CXFunctionMng) CXFunctionMngOverflowAdd() {
 		assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("CXFunctionAlloc on a full manager, Cap %d", capacity)))
 	}
 	if len(manager.CXFunctionMngOverflow) == 0 {
-		manager.CXFunctionMngOverflowPageSize = max(len(manager.CXFunctionMngObjects), 16)
+		manager.CXFunctionMngOverflowPageSize = max(len(manager.CXFunctionMngObjects)/4, 16)
 	}
 	pageSize := manager.CXFunctionMngOverflowPageSize
 	manager.CXFunctionMngOverflow = append(manager.CXFunctionMngOverflow, make([]CXFunction, pageSize))
@@ -145,27 +145,17 @@ func (manager *CXFunctionMng) CXFunctionCap() int {
 	return len(manager.CXFunctionMngGenerations)
 }
 
-// CXFunctionMngGrowBoundary merges the overflow pages into one array, grows a
-// growable manager whose free slots are under half of its Cap to the next
-// power of two, and returns the old and new len of the array. It moves the
-// array, so it runs only where no Get pointer is held.
+// CXFunctionMngGrowBoundary merges the overflow pages into one array that
+// holds every slot used so far plus a quarter more, and returns the old and
+// new len of the array. It moves the array, so it runs only where no Get
+// pointer is held.
 func (manager *CXFunctionMng) CXFunctionMngGrowBoundary() (int, int) {
 	stored := len(manager.CXFunctionMngObjects)
-	capacity := len(manager.CXFunctionMngGenerations)
-	free := capacity - int(manager.CXFunctionMngNext) + len(manager.CXFunctionMngFree)
-	grown := uint64(capacity)
-	if manager.CXFunctionMngGrowable && (2*free < capacity || capacity == 0) && uint64(capacity) < objmodel.GidCapMax {
-		grown = 1
-		for grown <= uint64(capacity) {
-			grown *= 2
-		}
-		if grown > objmodel.GidCapMax {
-			grown = objmodel.GidCapMax
-		}
-	}
-	if int(grown) == stored {
+	if len(manager.CXFunctionMngOverflow) == 0 {
 		return stored, stored
 	}
+	used := uint64(manager.CXFunctionMngNext)
+	grown := min(used+used/4, objmodel.GidCapMax)
 	objects := make([]CXFunction, grown)
 	copied := copy(objects, manager.CXFunctionMngObjects)
 	for _, page := range manager.CXFunctionMngOverflow {

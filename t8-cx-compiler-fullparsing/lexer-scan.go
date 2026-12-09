@@ -187,7 +187,7 @@ func (s *Lexer) next() {
 	}
 redonext:
 	s.stop()
-	s.tok = &yySymType{}
+	s.tokenClear()
 
 	for s.ch == ' ' || s.ch == '\t' || s.ch == '\n' && !nlsemi || s.ch == '\r' {
 		s.nextch()
@@ -483,7 +483,7 @@ func (s *Lexer) ident() {
 
 	// possibly a keyword
 	lit := s.segment()
-	s.tok = &yySymType{line: s.tok.line, column: s.tok.column, lineText: s.tok.lineText}
+	*s.tok = yySymType{line: s.tok.line, column: s.tok.column, lineText: s.tok.lineText}
 	if len(lit) >= 2 {
 		if tok := KeywordMap[string(lit)]; tok != 0 {
 			switch tok {
@@ -699,7 +699,7 @@ func (s *Lexer) number(seenPoint bool) {
 		ok = false
 	}
 
-	s.tok = &yySymType{line: s.tok.line, column: s.tok.column, lineText: s.tok.lineText}
+	*s.tok = yySymType{line: s.tok.line, column: s.tok.column, lineText: s.tok.lineText}
 	switch kind {
 	case INT_LITERAL:
 		parsedInt, err := s.numberSignedParse(yylex, base, 32)
@@ -977,4 +977,14 @@ func (s *Lexer) numberNegated() bool {
 		return false
 	}
 	return true
+}
+
+// tokenClear zeroes tok for the next token. Lex copies tok into the parser's
+// value before the next token, so the storage is reused, not allocated.
+func (s *Lexer) tokenClear() {
+	if s.tok == nil {
+		s.tok = &yySymType{}
+		return
+	}
+	*s.tok = yySymType{}
 }

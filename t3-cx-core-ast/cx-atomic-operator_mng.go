@@ -71,7 +71,7 @@ func (manager *CXAtomicOperatorMng) CXAtomicOperatorMngOverflowAdd() {
 		assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("CXAtomicOperatorAlloc on a full manager, Cap %d", capacity)))
 	}
 	if len(manager.CXAtomicOperatorMngOverflow) == 0 {
-		manager.CXAtomicOperatorMngOverflowPageSize = max(len(manager.CXAtomicOperatorMngObjects), 16)
+		manager.CXAtomicOperatorMngOverflowPageSize = max(len(manager.CXAtomicOperatorMngObjects)/4, 16)
 	}
 	pageSize := manager.CXAtomicOperatorMngOverflowPageSize
 	manager.CXAtomicOperatorMngOverflow = append(manager.CXAtomicOperatorMngOverflow, make([]CXAtomicOperator, pageSize))
@@ -145,27 +145,17 @@ func (manager *CXAtomicOperatorMng) CXAtomicOperatorCap() int {
 	return len(manager.CXAtomicOperatorMngGenerations)
 }
 
-// CXAtomicOperatorMngGrowBoundary merges the overflow pages into one array, grows a
-// growable manager whose free slots are under half of its Cap to the next
-// power of two, and returns the old and new len of the array. It moves the
-// array, so it runs only where no Get pointer is held.
+// CXAtomicOperatorMngGrowBoundary merges the overflow pages into one array that
+// holds every slot used so far plus a quarter more, and returns the old and
+// new len of the array. It moves the array, so it runs only where no Get
+// pointer is held.
 func (manager *CXAtomicOperatorMng) CXAtomicOperatorMngGrowBoundary() (int, int) {
 	stored := len(manager.CXAtomicOperatorMngObjects)
-	capacity := len(manager.CXAtomicOperatorMngGenerations)
-	free := capacity - int(manager.CXAtomicOperatorMngNext) + len(manager.CXAtomicOperatorMngFree)
-	grown := uint64(capacity)
-	if manager.CXAtomicOperatorMngGrowable && (2*free < capacity || capacity == 0) && uint64(capacity) < objmodel.GidCapMax {
-		grown = 1
-		for grown <= uint64(capacity) {
-			grown *= 2
-		}
-		if grown > objmodel.GidCapMax {
-			grown = objmodel.GidCapMax
-		}
-	}
-	if int(grown) == stored {
+	if len(manager.CXAtomicOperatorMngOverflow) == 0 {
 		return stored, stored
 	}
+	used := uint64(manager.CXAtomicOperatorMngNext)
+	grown := min(used+used/4, objmodel.GidCapMax)
 	objects := make([]CXAtomicOperator, grown)
 	copied := copy(objects, manager.CXAtomicOperatorMngObjects)
 	for _, page := range manager.CXAtomicOperatorMngOverflow {

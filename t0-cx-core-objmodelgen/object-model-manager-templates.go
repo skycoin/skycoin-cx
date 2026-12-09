@@ -92,7 +92,7 @@ func (manager *{{.Object}}Mng) {{.Object}}MngOverflowAdd() {
 		assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("{{.Object}}Alloc on a full manager, Cap %d", capacity)))
 	}
 	if len(manager.{{.Object}}MngOverflow) == 0 {
-		manager.{{.Object}}MngOverflowPageSize = max(len(manager.{{.Object}}MngObjects), 16)
+		manager.{{.Object}}MngOverflowPageSize = max(len(manager.{{.Object}}MngObjects)/4, 16)
 	}
 	pageSize := manager.{{.Object}}MngOverflowPageSize
 	manager.{{.Object}}MngOverflow = append(manager.{{.Object}}MngOverflow, make([]{{.Object}}, pageSize))
@@ -166,27 +166,17 @@ func (manager *{{.Object}}Mng) {{.Object}}Cap() int {
 	return len(manager.{{.Object}}MngGenerations)
 }
 
-// {{.Object}}MngGrowBoundary merges the overflow pages into one array, grows a
-// growable manager whose free slots are under half of its Cap to the next
-// power of two, and returns the old and new len of the array. It moves the
-// array, so it runs only where no Get pointer is held.
+// {{.Object}}MngGrowBoundary merges the overflow pages into one array that
+// holds every slot used so far plus a quarter more, and returns the old and
+// new len of the array. It moves the array, so it runs only where no Get
+// pointer is held.
 func (manager *{{.Object}}Mng) {{.Object}}MngGrowBoundary() (int, int) {
 	stored := len(manager.{{.Object}}MngObjects)
-	capacity := len(manager.{{.Object}}MngGenerations)
-	free := capacity - int(manager.{{.Object}}MngNext) + len(manager.{{.Object}}MngFree)
-	grown := uint64(capacity)
-	if manager.{{.Object}}MngGrowable && (2*free < capacity || capacity == 0) && uint64(capacity) < objmodel.GidCapMax {
-		grown = 1
-		for grown <= uint64(capacity) {
-			grown *= 2
-		}
-		if grown > objmodel.GidCapMax {
-			grown = objmodel.GidCapMax
-		}
-	}
-	if int(grown) == stored {
+	if len(manager.{{.Object}}MngOverflow) == 0 {
 		return stored, stored
 	}
+	used := uint64(manager.{{.Object}}MngNext)
+	grown := min(used+used/4, objmodel.GidCapMax)
 	objects := make([]{{.Object}}, grown)
 	copied := copy(objects, manager.{{.Object}}MngObjects)
 	for _, page := range manager.{{.Object}}MngOverflow {

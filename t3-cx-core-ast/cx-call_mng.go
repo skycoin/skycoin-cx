@@ -71,7 +71,7 @@ func (manager *CXCallMng) CXCallMngOverflowAdd() {
 		assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("CXCallAlloc on a full manager, Cap %d", capacity)))
 	}
 	if len(manager.CXCallMngOverflow) == 0 {
-		manager.CXCallMngOverflowPageSize = max(len(manager.CXCallMngObjects), 16)
+		manager.CXCallMngOverflowPageSize = max(len(manager.CXCallMngObjects)/4, 16)
 	}
 	pageSize := manager.CXCallMngOverflowPageSize
 	manager.CXCallMngOverflow = append(manager.CXCallMngOverflow, make([]CXCall, pageSize))
@@ -145,27 +145,17 @@ func (manager *CXCallMng) CXCallCap() int {
 	return len(manager.CXCallMngGenerations)
 }
 
-// CXCallMngGrowBoundary merges the overflow pages into one array, grows a
-// growable manager whose free slots are under half of its Cap to the next
-// power of two, and returns the old and new len of the array. It moves the
-// array, so it runs only where no Get pointer is held.
+// CXCallMngGrowBoundary merges the overflow pages into one array that
+// holds every slot used so far plus a quarter more, and returns the old and
+// new len of the array. It moves the array, so it runs only where no Get
+// pointer is held.
 func (manager *CXCallMng) CXCallMngGrowBoundary() (int, int) {
 	stored := len(manager.CXCallMngObjects)
-	capacity := len(manager.CXCallMngGenerations)
-	free := capacity - int(manager.CXCallMngNext) + len(manager.CXCallMngFree)
-	grown := uint64(capacity)
-	if manager.CXCallMngGrowable && (2*free < capacity || capacity == 0) && uint64(capacity) < objmodel.GidCapMax {
-		grown = 1
-		for grown <= uint64(capacity) {
-			grown *= 2
-		}
-		if grown > objmodel.GidCapMax {
-			grown = objmodel.GidCapMax
-		}
-	}
-	if int(grown) == stored {
+	if len(manager.CXCallMngOverflow) == 0 {
 		return stored, stored
 	}
+	used := uint64(manager.CXCallMngNext)
+	grown := min(used+used/4, objmodel.GidCapMax)
 	objects := make([]CXCall, grown)
 	copied := copy(objects, manager.CXCallMngObjects)
 	for _, page := range manager.CXCallMngOverflow {

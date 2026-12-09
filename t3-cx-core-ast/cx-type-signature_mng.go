@@ -71,7 +71,7 @@ func (manager *CXTypeSignatureMng) CXTypeSignatureMngOverflowAdd() {
 		assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("CXTypeSignatureAlloc on a full manager, Cap %d", capacity)))
 	}
 	if len(manager.CXTypeSignatureMngOverflow) == 0 {
-		manager.CXTypeSignatureMngOverflowPageSize = max(len(manager.CXTypeSignatureMngObjects), 16)
+		manager.CXTypeSignatureMngOverflowPageSize = max(len(manager.CXTypeSignatureMngObjects)/4, 16)
 	}
 	pageSize := manager.CXTypeSignatureMngOverflowPageSize
 	manager.CXTypeSignatureMngOverflow = append(manager.CXTypeSignatureMngOverflow, make([]CXTypeSignature, pageSize))
@@ -145,27 +145,17 @@ func (manager *CXTypeSignatureMng) CXTypeSignatureCap() int {
 	return len(manager.CXTypeSignatureMngGenerations)
 }
 
-// CXTypeSignatureMngGrowBoundary merges the overflow pages into one array, grows a
-// growable manager whose free slots are under half of its Cap to the next
-// power of two, and returns the old and new len of the array. It moves the
-// array, so it runs only where no Get pointer is held.
+// CXTypeSignatureMngGrowBoundary merges the overflow pages into one array that
+// holds every slot used so far plus a quarter more, and returns the old and
+// new len of the array. It moves the array, so it runs only where no Get
+// pointer is held.
 func (manager *CXTypeSignatureMng) CXTypeSignatureMngGrowBoundary() (int, int) {
 	stored := len(manager.CXTypeSignatureMngObjects)
-	capacity := len(manager.CXTypeSignatureMngGenerations)
-	free := capacity - int(manager.CXTypeSignatureMngNext) + len(manager.CXTypeSignatureMngFree)
-	grown := uint64(capacity)
-	if manager.CXTypeSignatureMngGrowable && (2*free < capacity || capacity == 0) && uint64(capacity) < objmodel.GidCapMax {
-		grown = 1
-		for grown <= uint64(capacity) {
-			grown *= 2
-		}
-		if grown > objmodel.GidCapMax {
-			grown = objmodel.GidCapMax
-		}
-	}
-	if int(grown) == stored {
+	if len(manager.CXTypeSignatureMngOverflow) == 0 {
 		return stored, stored
 	}
+	used := uint64(manager.CXTypeSignatureMngNext)
+	grown := min(used+used/4, objmodel.GidCapMax)
 	objects := make([]CXTypeSignature, grown)
 	copied := copy(objects, manager.CXTypeSignatureMngObjects)
 	for _, page := range manager.CXTypeSignatureMngOverflow {

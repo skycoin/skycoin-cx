@@ -291,11 +291,13 @@ ones, and nothing that is already allocated moves. A grow boundary,
 `CxIrStateMngGrowBoundary`, runs where no Get pointer is held and merges
 the pages back into one array.
 
-* At a boundary, every growable manager whose free slots, never used or
-  released, are under half of its Cap grows to the next power of two above
-  its Cap, the overflow pages are copied into the new array, and a warning
-  with the manager's name and its old and new array size is printed to
-  stderr.
+* At a boundary, every manager with overflow pages is copied into one new
+  array that holds every slot used so far plus a quarter more, and a
+  warning with the manager's name and its old and new array size is
+  printed to stderr. A manager without pages stays as it is. An overflow
+  page holds a quarter of the array, at least 16 slots. Doubling at the
+  boundary instead left about 60% of the array bytes of the cx-agent
+  program unused (skycoin-cx-agents#35).
 * Alloc on a full fixed manager, or on one at `GidCapMax`, asserts.
 * Between two boundaries Get is one index into the array, plus one compare
   that sends a slot in an overflow page to the page. After a boundary there

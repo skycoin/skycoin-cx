@@ -71,7 +71,7 @@ func (manager *CXArgumentDebugMng) CXArgumentDebugMngOverflowAdd() {
 		assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("CXArgumentDebugAlloc on a full manager, Cap %d", capacity)))
 	}
 	if len(manager.CXArgumentDebugMngOverflow) == 0 {
-		manager.CXArgumentDebugMngOverflowPageSize = max(len(manager.CXArgumentDebugMngObjects), 16)
+		manager.CXArgumentDebugMngOverflowPageSize = max(len(manager.CXArgumentDebugMngObjects)/4, 16)
 	}
 	pageSize := manager.CXArgumentDebugMngOverflowPageSize
 	manager.CXArgumentDebugMngOverflow = append(manager.CXArgumentDebugMngOverflow, make([]CXArgumentDebug, pageSize))
@@ -145,27 +145,17 @@ func (manager *CXArgumentDebugMng) CXArgumentDebugCap() int {
 	return len(manager.CXArgumentDebugMngGenerations)
 }
 
-// CXArgumentDebugMngGrowBoundary merges the overflow pages into one array, grows a
-// growable manager whose free slots are under half of its Cap to the next
-// power of two, and returns the old and new len of the array. It moves the
-// array, so it runs only where no Get pointer is held.
+// CXArgumentDebugMngGrowBoundary merges the overflow pages into one array that
+// holds every slot used so far plus a quarter more, and returns the old and
+// new len of the array. It moves the array, so it runs only where no Get
+// pointer is held.
 func (manager *CXArgumentDebugMng) CXArgumentDebugMngGrowBoundary() (int, int) {
 	stored := len(manager.CXArgumentDebugMngObjects)
-	capacity := len(manager.CXArgumentDebugMngGenerations)
-	free := capacity - int(manager.CXArgumentDebugMngNext) + len(manager.CXArgumentDebugMngFree)
-	grown := uint64(capacity)
-	if manager.CXArgumentDebugMngGrowable && (2*free < capacity || capacity == 0) && uint64(capacity) < objmodel.GidCapMax {
-		grown = 1
-		for grown <= uint64(capacity) {
-			grown *= 2
-		}
-		if grown > objmodel.GidCapMax {
-			grown = objmodel.GidCapMax
-		}
-	}
-	if int(grown) == stored {
+	if len(manager.CXArgumentDebugMngOverflow) == 0 {
 		return stored, stored
 	}
+	used := uint64(manager.CXArgumentDebugMngNext)
+	grown := min(used+used/4, objmodel.GidCapMax)
 	objects := make([]CXArgumentDebug, grown)
 	copied := copy(objects, manager.CXArgumentDebugMngObjects)
 	for _, page := range manager.CXArgumentDebugMngOverflow {

@@ -71,7 +71,7 @@ func (manager *CXNativeFunctionMng) CXNativeFunctionMngOverflowAdd() {
 		assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("CXNativeFunctionAlloc on a full manager, Cap %d", capacity)))
 	}
 	if len(manager.CXNativeFunctionMngOverflow) == 0 {
-		manager.CXNativeFunctionMngOverflowPageSize = max(len(manager.CXNativeFunctionMngObjects), 16)
+		manager.CXNativeFunctionMngOverflowPageSize = max(len(manager.CXNativeFunctionMngObjects)/4, 16)
 	}
 	pageSize := manager.CXNativeFunctionMngOverflowPageSize
 	manager.CXNativeFunctionMngOverflow = append(manager.CXNativeFunctionMngOverflow, make([]CXNativeFunction, pageSize))
@@ -145,27 +145,17 @@ func (manager *CXNativeFunctionMng) CXNativeFunctionCap() int {
 	return len(manager.CXNativeFunctionMngGenerations)
 }
 
-// CXNativeFunctionMngGrowBoundary merges the overflow pages into one array, grows a
-// growable manager whose free slots are under half of its Cap to the next
-// power of two, and returns the old and new len of the array. It moves the
-// array, so it runs only where no Get pointer is held.
+// CXNativeFunctionMngGrowBoundary merges the overflow pages into one array that
+// holds every slot used so far plus a quarter more, and returns the old and
+// new len of the array. It moves the array, so it runs only where no Get
+// pointer is held.
 func (manager *CXNativeFunctionMng) CXNativeFunctionMngGrowBoundary() (int, int) {
 	stored := len(manager.CXNativeFunctionMngObjects)
-	capacity := len(manager.CXNativeFunctionMngGenerations)
-	free := capacity - int(manager.CXNativeFunctionMngNext) + len(manager.CXNativeFunctionMngFree)
-	grown := uint64(capacity)
-	if manager.CXNativeFunctionMngGrowable && (2*free < capacity || capacity == 0) && uint64(capacity) < objmodel.GidCapMax {
-		grown = 1
-		for grown <= uint64(capacity) {
-			grown *= 2
-		}
-		if grown > objmodel.GidCapMax {
-			grown = objmodel.GidCapMax
-		}
-	}
-	if int(grown) == stored {
+	if len(manager.CXNativeFunctionMngOverflow) == 0 {
 		return stored, stored
 	}
+	used := uint64(manager.CXNativeFunctionMngNext)
+	grown := min(used+used/4, objmodel.GidCapMax)
 	objects := make([]CXNativeFunction, grown)
 	copied := copy(objects, manager.CXNativeFunctionMngObjects)
 	for _, page := range manager.CXNativeFunctionMngOverflow {
