@@ -9,7 +9,7 @@ import (
 
 // ParserActionAssignmentExpression is the action of an assignment, shared by
 // assignment_expression and the for clauses.
-func ParserActionAssignmentExpression(left []ast.CXExpression, operator string, right []ast.CXExpression) []ast.CXExpression {
+func ParserActionAssignmentExpression(left []ast.CXExpression, operator astbuild.CXOperatorSymbolText, right []ast.CXExpression) []ast.CXExpression {
 	if operator == ":=" {
 		left = astbuild.ImportScopedShortDeclaration(astbuild.AST, left)
 	}
@@ -80,7 +80,7 @@ func ParserActionAssignmentExpression(left []ast.CXExpression, operator string, 
 					}
 					assignmentExpressions = astbuild.StructLiteralAssignment(astbuild.AST, left, right)
 				} else {
-					assignmentExpressions = astbuild.AssignmentStatement(astbuild.AST, left, astbuild.CXOperatorSymbolText(operator), right)
+					assignmentExpressions = astbuild.AssignmentStatement(astbuild.AST, left, operator, right)
 				}
 
 				break
@@ -150,8 +150,8 @@ func ParserActionLoopCondition(exprs []ast.CXExpression) []ast.CXExpression {
 
 // ParserActionLabeledStatement labels every expression of a statement that
 // has no label yet, so a nested goto keeps its target and a nested label stays.
-func ParserActionLabeledStatement(label string, exprs []ast.CXExpression) []ast.CXExpression {
-	labelGid := astbuild.AST.CXProgramNameIntern(ast.CXNameText(label))
+func ParserActionLabeledStatement(label ast.CXNameText, exprs []ast.CXExpression) []ast.CXExpression {
+	labelGid := astbuild.AST.CXProgramNameIntern(label)
 	first := -1
 	labeled := false
 	for i, expr := range exprs {
@@ -174,7 +174,7 @@ func ParserActionLabeledStatement(label string, exprs []ast.CXExpression) []ast.
 
 // ParserActionMultipleAssignment is the action of a, b = x, y and a, b := x, y.
 // Every value is held in a variable before any target is assigned, as in Go.
-func ParserActionMultipleAssignment(targets [][]ast.CXExpression, operator string, values [][]ast.CXExpression) []ast.CXExpression {
+func ParserActionMultipleAssignment(targets [][]ast.CXExpression, operator astbuild.CXOperatorSymbolText, values [][]ast.CXExpression) []ast.CXExpression {
 	if operator == ":=" {
 		for index := range targets {
 			targets[index] = astbuild.ImportScopedShortDeclaration(astbuild.AST, targets[index])
@@ -186,7 +186,7 @@ func ParserActionMultipleAssignment(targets [][]ast.CXExpression, operator strin
 		}
 	}
 	if len(values) == 1 {
-		assignmentExpressions := astbuild.MultipleAssignmentCall(astbuild.AST, targets, astbuild.CXOperatorSymbolText(operator), values[0])
+		assignmentExpressions := astbuild.MultipleAssignmentCall(astbuild.AST, targets, operator, values[0])
 		if operator == ":=" {
 			astbuild.ShortDeclarationShare(astbuild.AST, targets, assignmentExpressions)
 		}

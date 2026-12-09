@@ -42,13 +42,11 @@ build-parser: ## Generate lexer and parser for CX grammar
 	f64 float64
 	tok string
 	bool bool
-	string string
-	stringA []string
 	ints    []int
 
 	line int
 	column int
-        lineText string
+        lineText ast.CXSourceLineText
 
 	// OBJMODEL: CXArgumentGid, the parser value stack lives across Allocs, phase 4 #326.
 	// Now a pointer at rest, site S1468.
@@ -1294,7 +1292,7 @@ assignment_expression:
 	|       unary_expression assignment_operator assignment_expression
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionAssignmentExpression($1, $2, $3)
+			$$ = ParserActionAssignmentExpression($1, astbuild.CXOperatorSymbolText($2), $3)
 			astbuild.TokenPositionPop(position)
                 }
                 ;
@@ -1318,13 +1316,13 @@ expression:     assignment_expression
 	|       assignment_target_list ASSIGN assignment_value_list
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionMultipleAssignment($1, $2, $3)
+			$$ = ParserActionMultipleAssignment($1, astbuild.CXOperatorSymbolText($2), $3)
 			astbuild.TokenPositionPop(position)
                 }
 	|       assignment_target_list CASSIGN assignment_value_list
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionMultipleAssignment($1, $2, $3)
+			$$ = ParserActionMultipleAssignment($1, astbuild.CXOperatorSymbolText($2), $3)
 			astbuild.TokenPositionPop(position)
                 }
                 ;
@@ -1436,7 +1434,7 @@ statement:      labeled_statement
 labeled_statement:
                 IDENTIFIER COLON block_item
                 {
-			$$ = ParserActionLabeledStatement($1, $3)
+			$$ = ParserActionLabeledStatement(ast.CXNameText($1), $3)
                 }
 	|       CASE constant_expression COLON statement
                 { $$ = nil }
@@ -1594,7 +1592,7 @@ for_clause_assignment:
 	|       unary_nc assignment_operator for_clause_assignment
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionAssignmentExpression($1, $2, $3)
+			$$ = ParserActionAssignmentExpression($1, astbuild.CXOperatorSymbolText($2), $3)
 			astbuild.TokenPositionPop(position)
                 }
                 ;
@@ -1613,7 +1611,7 @@ for_post_expression:
 	|       assignment_target_list_nc ASSIGN for_assignment_value_list
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionMultipleAssignment($1, $2, $3)
+			$$ = ParserActionMultipleAssignment($1, astbuild.CXOperatorSymbolText($2), $3)
 			astbuild.TokenPositionPop(position)
                 }
                 ;
@@ -1623,7 +1621,7 @@ for_init_assignment:
 	|       unary_nc assignment_operator assignment_expression
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionAssignmentExpression($1, $2, $3)
+			$$ = ParserActionAssignmentExpression($1, astbuild.CXOperatorSymbolText($2), $3)
 			astbuild.TokenPositionPop(position)
                 }
                 ;
@@ -1633,13 +1631,13 @@ for_init_expression:
 	|       assignment_target_list_nc ASSIGN for_assignment_value_list
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionMultipleAssignment($1, $2, $3)
+			$$ = ParserActionMultipleAssignment($1, astbuild.CXOperatorSymbolText($2), $3)
 			astbuild.TokenPositionPop(position)
                 }
 	|       assignment_target_list_nc CASSIGN for_assignment_value_list
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionMultipleAssignment($1, $2, $3)
+			$$ = ParserActionMultipleAssignment($1, astbuild.CXOperatorSymbolText($2), $3)
 			astbuild.TokenPositionPop(position)
                 }
                 ;

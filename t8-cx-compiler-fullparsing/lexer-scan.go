@@ -8,13 +8,15 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
 type Lexer struct {
-	line, column                       int    //line and column numbers
-	lineText                           string // text of the current source line
-	bufferBegin, bufferRead, bufferEnd int    //used for buffer mechanics
-	buf                                []byte //buffer
+	line, column                       int                  //line and column numbers
+	lineText                           ast.CXSourceLineText // text of the current source line
+	bufferBegin, bufferRead, bufferEnd int                  //used for buffer mechanics
+	buf                                []byte               //buffer
 	scan                               io.Reader
 	ch                                 rune //most recently read character
 	chw                                int  //width of character, in bytes
@@ -83,7 +85,7 @@ redo:
 	s.column += int(s.chw)
 
 	if s.ch != '\n' {
-		s.lineText = s.lineText + string(s.ch)
+		s.lineText = s.lineText + ast.CXSourceLineText(string(s.ch))
 		s.tok.lineText = s.lineText
 	}
 	s.tok.lineText = s.lineText

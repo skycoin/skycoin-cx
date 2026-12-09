@@ -50,7 +50,7 @@ func globalsDeferredInfer(prgrm *ast.CXProgram, sources []string, fileNames []as
 	for i := range deferred {
 		texts[i] = globalDeferredText(sourceOf[deferred[i].GlobalDeferredFile], &deferred[i])
 		for _, identifierText := range fullparsing.Identifiers(texts[i]) {
-			key := globalDeferredKey{deferred[i].GlobalDeferredPackage, prgrm.CXProgramNameIntern(ast.CXNameText(identifierText))}
+			key := globalDeferredKey{deferred[i].GlobalDeferredPackage, prgrm.CXProgramNameIntern(identifierText)}
 			if j, found := byName[key]; found {
 				dependencies[i] = append(dependencies[i], j)
 			}
@@ -199,7 +199,7 @@ func globalDeferredDeclare(prgrm *ast.CXProgram, deferred *ast.GlobalDeferred, t
 // is invalid, whose error is recorded.
 func globalsInvalidNamed(prgrm *ast.CXProgram, pkg *ast.CXPackage, text string) bool {
 	for _, identifierText := range fullparsing.Identifiers(text) {
-		glbl, err := pkg.GlobalGet(prgrm, prgrm.CXProgramNameIntern(ast.CXNameText(identifierText)))
+		glbl, err := pkg.GlobalGet(prgrm, prgrm.CXProgramNameIntern(identifierText))
 		if err != nil {
 			continue
 		}

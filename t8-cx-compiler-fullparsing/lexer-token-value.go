@@ -27,7 +27,7 @@ func (yylex *Lexer) Lex(lval *yySymType) int {
 	yylex.next()
 	lval.scancopy(yylex.tok)
 	astbuild.LineNo = lval.line
-	astbuild.LineText = ast.CXSourceLineText(lval.lineText)
+	astbuild.LineText = lval.lineText
 	astbuild.AST.CXProgramCompileErrorTokenSet(astbuild.CurrentFile, lval.line, lval.column)
 	return lval.yys
 }
@@ -36,7 +36,7 @@ func (yylex *Lexer) LexPrint(lval *yySymType) (int, int) {
 	yylex.next()
 	lval.scancopy(yylex.tok)
 	astbuild.LineNo = lval.line
-	astbuild.LineText = ast.CXSourceLineText(lval.lineText)
+	astbuild.LineText = lval.lineText
 	astbuild.AST.CXProgramCompileErrorTokenSet(astbuild.CurrentFile, lval.line, lval.column)
 
 	return lval.yys, lval.line
@@ -87,8 +87,6 @@ func (lval *yySymType) scancopy(tok *yySymType) {
 	lval.line = tok.line
 	lval.column = tok.column
 	lval.lineText = tok.lineText
-	lval.string = tok.string
-	lval.stringA = tok.stringA
 	lval.tok = tok.tok
 	lval.ui16 = tok.ui16
 	lval.ui32 = tok.ui32
@@ -100,11 +98,11 @@ func (lval *yySymType) scancopy(tok *yySymType) {
 // Identifiers returns the identifiers of the expression text that can name a
 // global or a function. A name after a period is a field or a member of a
 // package, and a name before a colon is a key of a struct literal.
-func Identifiers(text string) []string {
+func Identifiers(text string) []ast.CXNameText {
 	lexer := LexerNew(bytes.NewBufferString(text))
-	var identifierNames []string
+	var identifierNames []ast.CXNameText
 	previous := 0
-	pending := ""
+	pending := ast.CXNameText("")
 	for {
 		kind := lexer.Next()
 		if pending != "" && kind != COLON {
@@ -115,7 +113,7 @@ func Identifiers(text string) []string {
 			return identifierNames
 		}
 		if kind == IDENTIFIER && previous != PERIOD {
-			pending = lexer.tok.tok
+			pending = ast.CXNameText(lexer.tok.tok)
 		}
 		previous = kind
 	}
