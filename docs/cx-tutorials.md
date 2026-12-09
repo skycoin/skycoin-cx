@@ -42,10 +42,14 @@ This is the CX REPL
 ([read-eval-print loop](https://en.wikipedia.org/wiki/Read%E2%80%93eval%E2%80%93print_loop)),
 where you can debug and modify CX programs. The CX REPL starts with a
 barebones CX structure (a `main` package and a `main` function) that
-you can use to start building a program.
+you can use to start building a program. Each line you enter is added to
+the program, which is then compiled and run again, and the REPL prints only
+the output the line adds. A line with an open brace reads on until the
+braces close.
 
 Let's create a small program to test the REPL. First, write
-`string.PrintLine("Testing the REPL")` after the `*`, and press enter. After
+`import "sys/string"` after the `*` and press enter, then write
+`string.PrintLine("Testing the REPL")` and press enter. After
 pressing enter you'll see the message "Testing the REPL" on the screen. If you
 then write `:dp` (short for `:dProgram` or *debug program*), you
 should get the current program AST printed:

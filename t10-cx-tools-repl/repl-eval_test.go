@@ -160,3 +160,67 @@ func TestFunctionalReplTargetFunctionPrompt(t *testing.T) {
 		t.Errorf("printed %q, target %q, want the suffix %q and no target", printed, repl.TargetFunctionName, want)
 	}
 }
+
+// replRunPiped runs the REPL on input as piped stdin with main selected and
+// returns what it printed.
+func replRunPiped(t *testing.T, input string) string {
+	t.Helper()
+	stdin, stdout := os.Stdin, os.Stdout
+	inputReader, inputWriter, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	outputReader, outputWriter, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	printed := make(chan []byte, 1)
+	go func() {
+		text, _ := io.ReadAll(outputReader)
+		printed <- text
+	}()
+	go func() {
+		io.WriteString(inputWriter, input)
+		inputWriter.Close()
+	}()
+	t.Cleanup(func() {
+		os.Stdin, os.Stdout = stdin, stdout
+		repl.TargetFunctionName = ""
+	})
+	os.Stdin, os.Stdout = inputReader, outputWriter
+	repl.TargetFunctionName = "main"
+	repl.Repl()
+	os.Stdin, os.Stdout = stdin, stdout
+	outputWriter.Close()
+	return string(<-printed)
+}
+
+// Every line typed at the REPL used to fail with "unexpected COLON", because
+// it was wrapped in a ":func main {" the grammar no longer has. See #804.
+func TestFunctionalReplPipedStdinLines(t *testing.T) {
+	printed := replRunPiped(t, `func double(x i32) (y i32) {
+	y = x * 2
+}
+var n i32 = 21
+i32.print(double(n))
+var zero i32
+i32.print(n / zero)
+i32.print(n)
+:dp
+`)
+	const want = "\t* ... ... :func main {...\n" +
+		"\t* :func main {...\n" +
+		"\t* 42\n" +
+		":func main {...\n\t* :func main {...\n" +
+		"\t* error: repl:10, CX_RUNTIME_ERROR, runtime error: integer divide by zero\n"
+	if !strings.Contains(printed, want) {
+		t.Fatalf("printed\n%s\nwant it to hold\n%s", printed, want)
+	}
+	// A runtime error leaves the line out and the REPL goes on.
+	if want := "\n:func main {...\n\t* 21\n:func main {...\n\t* 0.- Package: main\n"; !strings.Contains(printed, want) {
+		t.Fatalf("printed\n%s\nwant it to hold\n%s", printed, want)
+	}
+	if !strings.Contains(printed, "Function: double (1:x i32) (2:y i32)") || !strings.HasSuffix(printed, "\t* * \nBye!\n") {
+		t.Fatalf("printed\n%s\nwant the syntax tree to hold double, then the end of input", printed)
+	}
+}

@@ -1,7 +1,5 @@
 package repl
 
-//put the repo command stuff here
-
 import (
 	"bufio"
 	"bytes"
@@ -13,31 +11,43 @@ import (
 	"time"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
-	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"            // thin: only InREPL, ProgramMemoryRelease, SourceFileGidNil; no depth gain
+	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"            // thin: only ProgramMemoryRelease, SourceFileGidNil; no depth gain
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-interpreter" // thin: only RunCompiled; no depth gain
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"     // thin: only CompileErrorsPrint, RuntimeErrorPrint; no depth gain
 	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries"   // thin: only MakeProgram, RegisterPackages; no depth gain
 
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"       // thin: only AST, LineNo; no depth gain
-	"github.com/skycoin/skycoin-cx/t5-cx-compiler-partialparsing" // thin: only CurrentFile, Parse, Program; no depth gain
-	"github.com/skycoin/skycoin-cx/t8-cx-compiler-fullparsing"    // thin: only Lexer, NewLexer, Parse; no depth gain
-	"github.com/skycoin/skycoin-cx/t9-cx-compiler-parsing"        // thin: only AddInitFunction, ErrCompilation; could move AddInitFunction to t4-cx-compiler-astbuild
+	"github.com/skycoin/skycoin-cx/t5-cx-compiler-partialparsing" // thin: only CurrentFile, Program; no depth gain
+	"github.com/skycoin/skycoin-cx/t9-cx-compiler-parsing"        // thin: only SourceStringsParse, SysInitFunctionAdd, ErrCompilation; could move SysInitFunctionAdd to t4-cx-compiler-astbuild
 )
 
 // TargetFunctionName is the function a line typed at the REPL is added to.
 // VIOLATION: state outside State. Owner: t10-cx-tools-repl; moves to ReplMng in phase 2.
 var TargetFunctionName ast.CXNameText
 
-func unsafeEval(code string) (out string) {
-	// Each fresh program keeps the --debug-go-stack setting of the one before.
+// programReset makes a fresh program for the next evaluation, keeping the
+// --debug-go-stack setting of the one before.
+func programReset(debugGoStack bool) {
+	// VIOLATION: init chaining. Init 7-8 again, a fresh program on REPL reset.
+	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0001 S0002.
+	astbuild.AST = libraries.ProgramMake()
+	libraries.PackagesRegister(astbuild.AST)
+	astbuild.AST.ProgramDebugGoStack = debugGoStack
+}
+
+// programEvaluate compiles sources, named by sourceNames, as one CX program
+// and runs it, or prints its syntax tree when printTree is set. It returns
+// what the program printed, or the error, and whether it compiled and ran
+// without an error. A runtime error is in the output and ends nothing more.
+func programEvaluate(sources []string, sourceNames []ast.CXSourceFilePathText, printTree bool) (outputText string, succeeded bool) {
 	debugGoStack := astbuild.AST.ProgramDebugGoStack
-	var lexer *fullparsing.Lexer
 
 	// storing strings sent to standard output
 	old := os.Stdout
 	r, w, err := os.Pipe()
 	if err != nil {
-		return fmt.Sprintf("%s", err)
+		return fmt.Sprintf("%s", err), false
 	}
 	// Drain the pipe while the program runs, or output larger than the
 	// pipe buffer blocks it.
@@ -65,147 +75,122 @@ func unsafeEval(code string) (out string) {
 		if r := recover(); r != nil {
 			printer.CompileErrorsPrint(astbuild.AST)
 			restore()
-			out = fmt.Sprintf("%v", r)
-			// lexer.Stop()
+			outputText, succeeded = fmt.Sprintf("%v", r), false
 		}
 	}()
 
 	astbuild.LineNo = 0
-	// Eval code has no file, and a file Gid of an earlier program is stale.
+	// A file Gid of an earlier program is stale.
 	astbuild.CurrentFile = ast.SourceFileGidNil
 	partialparsing.CurrentFile = ast.SourceFileGidNil
 
-	// VIOLATION: init chaining. Init 7-8 again, a fresh program on REPL reset.
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0001 S0002.
-	astbuild.AST = libraries.ProgramMake()
-	libraries.PackagesRegister(astbuild.AST)
-	astbuild.AST.ProgramDebugGoStack = debugGoStack
-	partialparsing.Program = astbuild.AST
+	programReset(debugGoStack)
+	astbuild.AST.CxIrState.CompileErrorList.CompileErrorListFailed = false
+	astbuild.AST.Heap.GlobalsOffset = 0
+	astbuild.TemporaryVariableCounter = 0
 
-	parseErrors := partialparsing.Parse(partialparsing.CXSourceText(code))
-
-	astbuild.AST = partialparsing.Program
-
-	lexer = fullparsing.LexerNew(bytes.NewBufferString(code))
-	parseErrors += fullparsing.Parse(lexer)
-	printer.CompileErrorsPrint(astbuild.AST)
-	if parseErrors > 0 || astbuild.AST.CxIrState.CompileErrorList.CompileErrorListFailed {
-		restore()
-		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-		// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0003 S0004.
-		astbuild.AST = libraries.ProgramMake()
-		libraries.PackagesRegister(astbuild.AST)
-		astbuild.AST.ProgramDebugGoStack = debugGoStack
-		return parsing.ErrCompilation.Error()
-	}
-	err = parsing.SysInitFunctionAdd(astbuild.AST)
-	if err != nil {
-		restore()
-		return fmt.Sprintf("%s", err)
+	parseError := parsing.SourceStringsParse(sources, sourceNames)
+	if parseError == nil {
+		parseError = parsing.SysInitFunctionAdd(astbuild.AST)
 	}
 	// SysInitFunctionAdd records initialization cycles and global type errors (#519).
-	if astbuild.AST.CxIrState.CompileErrorList.CompileErrorListFailed {
-		printer.CompileErrorsPrint(astbuild.AST)
+	if parseError == nil && astbuild.AST.CxIrState.CompileErrorList.CompileErrorListFailed {
+		parseError = parsing.ErrCompilation
+	}
+	printer.CompileErrorsPrint(astbuild.AST)
+	if parseError != nil {
 		restore()
-		astbuild.AST = libraries.ProgramMake()
-		libraries.PackagesRegister(astbuild.AST)
-		astbuild.AST.ProgramDebugGoStack = debugGoStack
-		return parsing.ErrCompilation.Error()
+		programReset(debugGoStack)
+		return parseError.Error(), false
 	}
 
 	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
 	astbuild.AST.CxIrState.StringPool.StringPoolFreeze()
-	//err = actions.AST.RunCompiled(0, nil);
-	err = interpreter.RunCompiled(astbuild.AST, 0, nil)
-	if astbuild.AST.RuntimeError.RuntimeErrorRecordRaised {
-		os.Exit(printer.RuntimeErrorPrint(astbuild.AST))
+	succeeded = true
+	if printTree {
+		astbuild.AST.ProgramPrint()
+	} else {
+		err = interpreter.RunCompiled(astbuild.AST, 0, nil)
+		if astbuild.AST.RuntimeError.RuntimeErrorRecordRaised {
+			printer.RuntimeErrorPrint(astbuild.AST)
+			succeeded = false
+		}
+	}
+	outputText = restore()
+	if !succeeded && !strings.HasSuffix(outputText, "\n") {
+		outputText += "\n"
 	}
 	if err != nil {
-		restore()
-		// VIOLATION: init chaining. Init 7-8 again, a fresh program on REPL reset.
-		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-		// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0005 S0006.
-		ast.ProgramMemoryRelease(astbuild.AST)
-		astbuild.AST = libraries.ProgramMake()
-		libraries.PackagesRegister(astbuild.AST)
-		astbuild.AST.ProgramDebugGoStack = debugGoStack
-		return fmt.Sprintf("%s", err)
+		outputText, succeeded = fmt.Sprintf("%s", err), false
 	}
-	//Tod: If error equals nill?
-
-	out = restore()
 
 	// VIOLATION: init chaining. Init 7-8 again, a fresh program on REPL reset.
 	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0007 S0008.
 	ast.ProgramMemoryRelease(astbuild.AST)
-	astbuild.AST = libraries.ProgramMake()
-	libraries.PackagesRegister(astbuild.AST)
-	astbuild.AST.ProgramDebugGoStack = debugGoStack
-	return out
+	programReset(debugGoStack)
+	return outputText, succeeded
 }
 
-// Eval runs code as a CX program and returns its output. The caller must
-// first run the init in t11-cx-command-cx Run: ConstantsInit, ProgramMake, PackagesRegister.
-func Eval(code string) string {
+// programEvaluateTimed is programEvaluate that gives up after 20 seconds.
+func programEvaluateTimed(sources []string, sourceNames []ast.CXSourceFilePathText, printTree bool) (string, bool) {
 	debugGoStack := astbuild.AST.ProgramDebugGoStack
 	runtime.GOMAXPROCS(2)
-	ch := make(chan string, 1)
-
-	var outputText string
+	type evaluation struct {
+		outputText string
+		succeeded  bool
+	}
+	ch := make(chan evaluation, 1)
 
 	go func() {
-		outputText = unsafeEval(code)
-		ch <- outputText
+		outputText, succeeded := programEvaluate(sources, sourceNames, printTree)
+		ch <- evaluation{outputText, succeeded}
 	}()
 
 	timer := time.NewTimer(20 * time.Second)
 	defer timer.Stop()
 
 	select {
-	case <-ch:
-		return outputText
+	case finishedEvaluation := <-ch:
+		return finishedEvaluation.outputText, finishedEvaluation.succeeded
 	case <-timer.C:
 		// VIOLATION: init chaining. Init 7-8 again, a fresh program on REPL reset.
 		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 		// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0009 S0010.
-		astbuild.AST = libraries.ProgramMake()
-		libraries.PackagesRegister(astbuild.AST)
-		astbuild.AST.ProgramDebugGoStack = debugGoStack
-		return "Timed out."
+		programReset(debugGoStack)
+		return "Timed out.", false
 	}
 }
 
+// Eval runs code as a CX program and returns its output. The caller must
+// first run the init in t11-cx-command-cx Run: ConstantsInit, ProgramMake, PackagesRegister.
+func Eval(code string) string {
+	outputText, _ := programEvaluateTimed([]string{code}, []ast.CXSourceFilePathText{""}, false)
+	return outputText
+}
+
+// Repl reads CX from stdin, a line or a block with open braces at a time,
+// and adds it to the session, see sessionInputRun.
 func Repl() {
 	fmt.Println("CX", buildversion.Version())
 	fmt.Println("More information about CX is available at https://github.com/skycoin/skycoin-cx")
 
-	ast.InREPL = true
-
-	// fi := bufio.NewReader(os.NewFile(0, "stdin"))
 	fi := bufio.NewReader(os.Stdin)
 	astbuild.AST.ProgramStdinInit(fi)
-	// scanner := bufio.NewScanner(os.Stdin)
+	session := sessionStart()
 
 	for {
-		astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
-		var inp string
-		var ok bool
-
 		printPrompt()
 
-		if inp, ok = readline(fi); ok {
-			if TargetFunctionName != "" {
-				inp = fmt.Sprintf(":func %s {\n%s\n}\n", TargetFunctionName, inp)
+		inp, ok := readline(fi)
+		for ok && sessionInputBraceDepth(inp) > 0 {
+			fmt.Printf("... ")
+			var more string
+			if more, ok = readline(fi); ok {
+				inp += "\n" + more
 			}
-
-			b := bytes.NewBufferString(inp)
-
-			fullparsing.Parse(fullparsing.LexerNew(b))
-			printer.CompileErrorsPrint(astbuild.AST)
-			//yyParse(LexerNew(b))
-		} else {
+		}
+		if !ok {
 			if TargetFunctionName != "" {
 				TargetFunctionName = ""
 				continue
@@ -214,6 +199,7 @@ func Repl() {
 			fmt.Printf("\nBye!\n")
 			break
 		}
+		fmt.Print(session.sessionInputRun(inp))
 	}
 }
 
@@ -235,14 +221,12 @@ func readline(fi *bufio.Reader) (string, bool) {
 	s = strings.Replace(s, "\n", "", -1)
 	s = strings.Replace(s, "\r", "", -1)
 
-	for _, ch := range s {
-		if ch == rune(4) {
-			err = io.EOF
-			break
-		}
+	// A Ctrl+D in the line ends the input.
+	if strings.ContainsRune(s, rune(4)) {
+		return "", false
 	}
-
-	if err != nil {
+	// The last line of piped input may have no newline.
+	if err != nil && (err != io.EOF || s == "") {
 		return "", false
 	}
 
