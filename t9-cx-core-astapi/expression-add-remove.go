@@ -29,7 +29,7 @@ import (
 //	        0.- Expression: add()
 //
 // Note the new expression add() added in TestFunction.
-func FunctionNativeExpressionAdd(cxprogram *ast.CXProgram, functionName string, expressionType int) error {
+func FunctionNativeExpressionAdd(cxprogram *ast.CXProgram, functionName ast.CXNameText, expressionType int) error {
 	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 	// Now a constructor call, site S1591.
 	expCXLine := ast.CXLineExpressionMake(cxprogram, ast.SourceFileGidNil, -1, stringpool.StringGidNil)
@@ -78,7 +78,7 @@ func FunctionNativeExpressionAdd(cxprogram *ast.CXProgram, functionName string, 
 //	    0.- Function: TestFunction (inputOne i32) (outputOne i16)
 //
 // Note the add() expression was removed.
-func FunctionExpressionRemove(cxprogram *ast.CXProgram, functionName string, expressionIndex int) error {
+func FunctionExpressionRemove(cxprogram *ast.CXProgram, functionName ast.CXNameText, expressionIndex int) error {
 	fn, err := FunctionFind(cxprogram, functionName)
 	if err != nil {
 		return err
@@ -119,7 +119,7 @@ func FunctionExpressionRemove(cxprogram *ast.CXProgram, functionName string, exp
 //	        2.- Expression: div()
 //
 // Note the new expression sub() is added at index 1.
-func FunctionNativeExpressionAddAtLine(cxprogram *ast.CXProgram, functionName string, expressionType, expressionIndex int) error {
+func FunctionNativeExpressionAddAtLine(cxprogram *ast.CXProgram, functionName ast.CXNameText, expressionType, expressionIndex int) error {
 	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 	// Now a constructor call, site S1595.
 	expCXLine := ast.CXLineExpressionMake(cxprogram, ast.SourceFileGidNil, -1, stringpool.StringGidNil)

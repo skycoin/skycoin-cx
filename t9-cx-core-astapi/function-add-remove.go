@@ -27,13 +27,13 @@ import (
 //	    0.- Function: TestFunction()()
 //
 // Note the new function added to the package.
-func PackageEmptyFunctionAdd(cxprogram *ast.CXProgram, packageName, functionName string) error {
+func PackageEmptyFunctionAdd(cxprogram *ast.CXProgram, packageName, functionName ast.CXNameText) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
 	}
 
-	_, fn := ast.FunctionMake(cxprogram, cxprogram.CXProgramNameIntern(ast.CXNameText(functionName)), ast.SourceFileGidNil, -1)
+	_, fn := ast.FunctionMake(cxprogram, cxprogram.CXProgramNameIntern(functionName), ast.SourceFileGidNil, -1)
 
 	pkg.FunctionAdd(cxprogram, fn)
 
@@ -62,12 +62,12 @@ func PackageEmptyFunctionAdd(cxprogram *ast.CXProgram, packageName, functionName
 // 0.- Package: main
 //
 // Note the TestFunction was removed from the package.
-func PackageFunctionRemove(cxprogram *ast.CXProgram, packageName, functionName string) error {
+func PackageFunctionRemove(cxprogram *ast.CXProgram, packageName, functionName ast.CXNameText) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
 	}
-	if functionNameGid, found := cxprogram.CXProgramNameFind(ast.CXNameText(functionName)); found {
+	if functionNameGid, found := cxprogram.CXProgramNameFind(functionName); found {
 		pkg.FunctionRemove(cxprogram, functionNameGid)
 	}
 
@@ -104,7 +104,7 @@ func PackageFunctionRemove(cxprogram *ast.CXProgram, packageName, functionName s
 //	    0.- Function: TestFunction(inputOne i32) ()
 //
 // Note the new inputOne i32 input to the TestFunction.
-func FunctionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionName, inputName string, inputType valuetypes.Code) error {
+func FunctionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionName, inputName ast.CXNameText, inputType valuetypes.Code) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
@@ -115,7 +115,7 @@ func FunctionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionName,
 		return err
 	}
 
-	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(ast.CXNameText(inputName)), inputType, ast.SourceFileGidNil, -1)
+	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(inputName), inputType, ast.SourceFileGidNil, -1)
 	arg.TypeSet(valuetypes.Code(inputType))
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 	fn.InputAdd(cxprogram, arg)
@@ -184,7 +184,7 @@ func FunctionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionName,
 //	    0.- Function: TestFunction() (outputOne i32)
 //
 // Note the new outputOne i32 output of the TestFunction.
-func FunctionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionName, outputName string, outputType valuetypes.Code) error {
+func FunctionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionName, outputName ast.CXNameText, outputType valuetypes.Code) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
@@ -194,7 +194,7 @@ func FunctionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionName
 	if err != nil {
 		return err
 	}
-	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(ast.CXNameText(outputName)), outputType, ast.SourceFileGidNil, -1)
+	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(outputName), outputType, ast.SourceFileGidNil, -1)
 	arg.TypeSet(valuetypes.Code(outputType))
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 	fn.OutputAdd(cxprogram, arg)

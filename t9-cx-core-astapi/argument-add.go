@@ -36,7 +36,7 @@ import (
 //	        0.- Expression: z i16 = add(x i16, y i16)
 //
 // Note the y i16 added as an input to the expression in line 0.
-func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionName, inputName string, inputType valuetypes.Code, expressionIndex int) error {
+func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionName, inputName ast.CXNameText, inputType valuetypes.Code, expressionIndex int) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
@@ -52,7 +52,7 @@ func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionNam
 		return err
 	}
 
-	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(ast.CXNameText(inputName)), inputType, ast.SourceFileGidNil, -1)
+	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(inputName), inputType, ast.SourceFileGidNil, -1)
 	arg.TypeSet(valuetypes.Code(inputType))
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 	argIdx := ast.CXArgumentIndex(arg.Index)
@@ -142,7 +142,7 @@ func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionNam
 //	        0.- Expression: z i16 = add(x i16, y i16)
 //
 // Note the z i16 added as an output of the expression in line 0.
-func ExpressionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionName, outputName string, outputType valuetypes.Code, expressionIndex int) error {
+func ExpressionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionName, outputName ast.CXNameText, outputType valuetypes.Code, expressionIndex int) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
@@ -158,7 +158,7 @@ func ExpressionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionNa
 		return err
 	}
 
-	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(ast.CXNameText(outputName)), outputType, ast.SourceFileGidNil, -1)
+	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(outputName), outputType, ast.SourceFileGidNil, -1)
 	arg.TypeSet(valuetypes.Code(outputType))
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 	argIdx := ast.CXArgumentIndex(arg.Index)
@@ -246,7 +246,7 @@ func ExpressionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionNa
 //	        0.- Expression: z i16 = add(x i16, y *i16)
 //
 // Note that y *i16 became a pointer.
-func ExpressionInputPointerMake(cxprogram *ast.CXProgram, functionName string, expressionIndex, inputIndex int) error {
+func ExpressionInputPointerMake(cxprogram *ast.CXProgram, functionName ast.CXNameText, expressionIndex, inputIndex int) error {
 	fn, err := FunctionFind(cxprogram, functionName)
 	if err != nil {
 		return err
@@ -302,7 +302,7 @@ func ExpressionInputPointerMake(cxprogram *ast.CXProgram, functionName string, e
 //	        0.- Expression: z *i16 = add(x i16, y i16)
 //
 // Note that z *i16 became a pointer.
-func ExpressionOutputPointerMake(cxprogram *ast.CXProgram, functionName string, expressionIndex, outputIndex int) error {
+func ExpressionOutputPointerMake(cxprogram *ast.CXProgram, functionName ast.CXNameText, expressionIndex, outputIndex int) error {
 	fn, err := FunctionFind(cxprogram, functionName)
 	if err != nil {
 		return err
@@ -356,7 +356,7 @@ func ExpressionOutputPointerMake(cxprogram *ast.CXProgram, functionName string, 
 // We then get a result of
 // 1. testGlobal i16 arg in the form of cxast.CXTypeSignature.
 // 2. x i16 arg in the form of cxast.CXTypeSignature.
-func FunctionAccessibleArgsByTypeGet(cxprogram *ast.CXProgram, packageLocationName, functionName string, argType valuetypes.Code) ([]*ast.CXTypeSignature, error) {
+func FunctionAccessibleArgsByTypeGet(cxprogram *ast.CXProgram, packageLocationName, functionName ast.CXNameText, argType valuetypes.Code) ([]*ast.CXTypeSignature, error) {
 	var argsList []*ast.CXTypeSignature
 
 	// Get all globals
@@ -431,7 +431,7 @@ func appendArgsByType(cxprogram *ast.CXProgram, argsList []*ast.CXTypeSignature,
 	return argsList
 }
 
-func ExpressionLiteralInputAdd(cxprogram *ast.CXProgram, packageName, functionName string, bytes []byte, argType valuetypes.Code, expressionIndex int) error {
+func ExpressionLiteralInputAdd(cxprogram *ast.CXProgram, packageName, functionName ast.CXNameText, bytes []byte, argType valuetypes.Code, expressionIndex int) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err

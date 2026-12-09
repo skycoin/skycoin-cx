@@ -17,8 +17,8 @@ import (
 //
 // We use PackagesNameListGet(cxprogram).
 // The Result will be the list of package names:
-// []string{"main", "secondpackage", "thirdpackage"}
-func PackagesNameListGet(cxprogram *ast.CXProgram) (list []string) {
+// []ast.CXNameText{"main", "secondpackage", "thirdpackage"}
+func PackagesNameListGet(cxprogram *ast.CXProgram) (list []ast.CXNameText) {
 	for _, pkgIdx := range cxprogram.Packages {
 		// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
 		// Now an arena getter, site S1610.
@@ -27,7 +27,7 @@ func PackagesNameListGet(cxprogram *ast.CXProgram) (list []string) {
 			continue
 		}
 
-		list = append(list, string(cxprogram.CXProgramNameText(pkg.NameGid)))
+		list = append(list, cxprogram.CXProgramNameText(pkg.NameGid))
 	}
 	return list
 }
@@ -36,7 +36,7 @@ func PackagesNameListGet(cxprogram *ast.CXProgram) (list []string) {
 //
 // The inputs are
 // cxprogram - in the form of cxast.CXProgram.
-// pkgName - the name of the package to be added.
+// packageName - the name of the package to be added.
 //
 // Example:
 // We have an empty program.
@@ -45,10 +45,10 @@ func PackagesNameListGet(cxprogram *ast.CXProgram) (list []string) {
 // 0.- Package: main
 //
 // Note the new main package added to the cx program.
-func EmptyPackageAdd(cxprogram *ast.CXProgram, pkgName string) error {
+func EmptyPackageAdd(cxprogram *ast.CXProgram, packageName ast.CXNameText) error {
 	// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
 	// Now a constructor call, site S1611.
-	pkg := ast.PackageMake(cxprogram.CXProgramNameIntern(ast.CXNameText(pkgName)))
+	pkg := ast.PackageMake(cxprogram.CXProgramNameIntern(packageName))
 	// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
 	// Now an arena insert, site S1612.
 	cxprogram.PackageAdd(pkg)

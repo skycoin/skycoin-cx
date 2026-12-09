@@ -8,8 +8,8 @@ import (
 
 // PackageFind returns the package named packageName. It does not intern
 // the name, since a name that was never interned names no package.
-func PackageFind(cxprogram *ast.CXProgram, packageName string) (*ast.CXPackage, error) {
-	packageNameGid, found := cxprogram.CXProgramNameFind(ast.CXNameText(packageName))
+func PackageFind(cxprogram *ast.CXProgram, packageName ast.CXNameText) (*ast.CXPackage, error) {
+	packageNameGid, found := cxprogram.CXProgramNameFind(packageName)
 	if !found {
 		return nil, errors.New("package not found")
 	}
@@ -22,8 +22,8 @@ func PackageFind(cxprogram *ast.CXProgram, packageName string) (*ast.CXPackage, 
 }
 
 // FunctionFind returns the function named functionName in any package.
-func FunctionFind(cxprogram *ast.CXProgram, functionName string) (*ast.CXFunction, error) {
-	functionNameGid, found := cxprogram.CXProgramNameFind(ast.CXNameText(functionName))
+func FunctionFind(cxprogram *ast.CXProgram, functionName ast.CXNameText) (*ast.CXFunction, error) {
+	functionNameGid, found := cxprogram.CXProgramNameFind(functionName)
 	if !found {
 		return nil, errors.New("function not found")
 	}
