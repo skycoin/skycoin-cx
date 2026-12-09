@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-textsections"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 )
 
 // NetReplayFormatVersion is the version of the replay record format.
@@ -29,9 +30,9 @@ type netRecordWriter struct {
 	recordPayload []byte
 }
 
-// recordOpen creates the record at path and writes its header.
-func (record *netRecordWriter) recordOpen(path string) error {
-	file, err := os.Create(path)
+// recordOpen creates the record recordFile and writes its header.
+func (record *netRecordWriter) recordOpen(recordFile hostpath.NetReplayRecordFile) error {
+	file, err := os.Create(recordFile.Text())
 	if err != nil {
 		return err
 	}
@@ -128,29 +129,30 @@ type netReplay struct {
 	// replaySockets are made at load for the accepted entries, so a replayed
 	// update allocates nothing.
 	replaySockets []netSocket
-	replayPath    string
+	replayFile    hostpath.NetReplayRecordFile
 }
 
-// replayLoad reads the record at path.
-func (replay *netReplay) replayLoad(path string) error {
-	content, err := os.ReadFile(path)
+// replayLoad reads the record recordFile.
+func (replay *netReplay) replayLoad(recordFile hostpath.NetReplayRecordFile) error {
+	recordPathText := recordFile.Text()
+	content, err := os.ReadFile(recordPathText)
 	if err != nil {
 		return err
 	}
-	*replay = netReplay{replayPath: path}
+	*replay = netReplay{replayFile: recordFile}
 	sections, err := textsections.TextSectionsRead(content)
 	if err != nil {
-		return fmt.Errorf("%s: %w", path, err)
+		return fmt.Errorf("%s: %w", recordPathText, err)
 	}
 	format, found := textsections.TextSectionFind(sections, "format")
 	if !found || len(format.TextSectionEntries) != 1 || format.TextSectionEntries[0].TextSectionEntryText != textsections.TextSectionEntryLineText(strconv.Itoa(NetReplayFormatVersion)) {
-		return fmt.Errorf("%s: not a net replay record of format %d", path, NetReplayFormatVersion)
+		return fmt.Errorf("%s: not a net replay record of format %d", recordPathText, NetReplayFormatVersion)
 	}
 	updates, _ := textsections.TextSectionFind(sections, "updates")
 	accepted := 0
 	for _, line := range updates.TextSectionEntries {
 		fail := func(problem string) error {
-			return fmt.Errorf("%s:%d: %s: %q", path, line.TextSectionEntryLine, problem, line.TextSectionEntryText)
+			return fmt.Errorf("%s:%d: %s: %q", recordPathText, line.TextSectionEntryLine, problem, line.TextSectionEntryText)
 		}
 		fields := strings.SplitN(string(line.TextSectionEntryText), " ", 6)
 		switch {

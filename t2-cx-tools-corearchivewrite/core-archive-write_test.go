@@ -177,4 +177,20 @@ func TestIntegrationCoreArchiveWriteRefusals(t *testing.T) {
 	if code, errorOutput := corearchivewriteRun(t, directory); code != 2 || !strings.Contains(errorOutput, "usage") {
 		t.Errorf("no -o gave exit %d\n%s", code, errorOutput)
 	}
+	// The core directory and -o are host paths, and a core path in a
+	// directory of 250 bytes is over 255.
+	longDirectory := filepath.Join(directory, strings.Repeat("d", max(1, 250-len(directory)-1)))
+	for _, refusal := range []struct {
+		arguments []string
+		wantCode  int
+		want      string
+	}{
+		{[]string{"-o", output, "caf\u00e9"}, 2, "core directory: path \"caf\u00e9\" holds byte 0xc3 at offset 3"},
+		{[]string{"-o", "caf\u00e9.tar.zst", directory}, 2, "-o: path \"caf\u00e9.tar.zst\" holds byte 0xc3 at offset 3"},
+		{[]string{"-o", output, longDirectory}, 1, "longer than 255"},
+	} {
+		if code, errorOutput := corearchivewriteRun(t, refusal.arguments...); code != refusal.wantCode || !strings.Contains(errorOutput, refusal.want) {
+			t.Errorf("corearchivewrite %s gave exit %d\n%s\nwant exit %d and %q", strings.Join(refusal.arguments, " "), code, errorOutput, refusal.wantCode, refusal.want)
+		}
+	}
 }

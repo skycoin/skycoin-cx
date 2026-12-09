@@ -7,6 +7,7 @@ import (
 	"os"
 	"strconv"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	. "github.com/skycoin/skycoin-cx/t8-cx-compiler-fullparsing" // thin: lexer tokens, keep
 )
 
@@ -234,6 +235,11 @@ func main() {
 	commandLine.IntVar(&tbits, "b", tbits, "how to chunk the generator")
 	commandLine.IntVar(&tchunks, "c", tchunks, "how many chunks to perform")
 	commandLine.Parse(os.Args[1:])
+	outputPath, err := hostpath.PathNew(outfile)
+	if err != nil {
+		fmt.Printf("invalid -o: %v\n", err)
+		os.Exit(-1)
+	}
 	if tbits > 8 || tbits < 0 {
 		fmt.Printf("invalid tbits: %d\n", tbits)
 		os.Exit(-1)
@@ -267,6 +273,9 @@ func main() {
 	for i := 0; i <= sidx; i++ {
 		src2 += src[i]
 	}
-	os.WriteFile(outfile, []byte(src2), 0644)
+	if err := os.WriteFile(outputPath.Text(), []byte(src2), 0644); err != nil {
+		fmt.Printf("cannot write -o: %v\n", err)
+		os.Exit(-1)
+	}
 	fmt.Printf("Completed. Total size: %d bytes.\n", len(src2))
 }

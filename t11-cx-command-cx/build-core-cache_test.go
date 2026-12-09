@@ -16,6 +16,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-corearchive"
 )
 
@@ -23,10 +24,14 @@ import (
 // name, and returns the archive of them for goos/goarch.
 func coresTestArchive(t *testing.T, goos string, goarch string) []byte {
 	t.Helper()
-	directory := t.TempDir()
+	directoryText := t.TempDir()
+	directory, err := hostpath.CoreDirectoryNew(directoryText)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, libraries := range corearchive.LibrarySets {
 		name := string(corearchive.FileName(libraries, corearchive.PlatformOperatingSystemName(goos)))
-		if err := os.WriteFile(filepath.Join(directory, name), []byte("archived "+name), 0o755); err != nil {
+		if err := os.WriteFile(filepath.Join(directoryText, name), []byte("archived "+name), 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}

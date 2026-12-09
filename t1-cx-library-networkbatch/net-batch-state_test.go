@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"testing"
 	"time"
+
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 )
 
 // testEntry is one entry a test saw, with its payload.
@@ -93,9 +95,16 @@ func testPayload(entries []testEntry, handle int32) string {
 	return payload
 }
 
-func testRunStart(t *testing.T, mode NetMode, path string) {
+func testRunStart(t *testing.T, mode NetMode, recordPathText string) {
 	t.Helper()
-	if err := NetRunStart(mode, path); err != nil {
+	var recordFile hostpath.NetReplayRecordFile
+	if recordPathText != "" {
+		var err error
+		if recordFile, err = hostpath.NetReplayRecordFileNew(recordPathText); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := NetRunStart(mode, recordFile); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(NetRunStop)
@@ -537,7 +546,7 @@ func BenchmarkNetUpdate(b *testing.B) {
 				continue
 			}
 			b.Run(fmt.Sprintf("sockets=%d/ready=%d", count, ready), func(b *testing.B) {
-				if err := NetRunStart(NetModeLive, ""); err != nil {
+				if err := NetRunStart(NetModeLive, hostpath.NetReplayRecordFile{}); err != nil {
 					b.Fatal(err)
 				}
 				defer NetRunStop()

@@ -28,6 +28,8 @@ func TestFunctionalHostPathConstructorsRefuse(t *testing.T) {
 		{"ProfileFileNew", func(pathText string) error { _, err := ProfileFileNew(pathText); return err }},
 		{"BuiltProgramFileNew", func(pathText string) error { _, err := BuiltProgramFileNew(pathText); return err }},
 		{"SourceFileNew", func(pathText string) error { _, err := SourceFileNew(pathText); return err }},
+		{"NetReplayRecordFileNew", func(pathText string) error { _, err := NetReplayRecordFileNew(pathText); return err }},
+		{"CoreDirectoryNew", func(pathText string) error { _, err := CoreDirectoryNew(pathText); return err }},
 		{"OutputDirectoryNew", func(pathText string) error { _, err := OutputDirectoryNew(pathText); return err }},
 		{"SandboxRootNew", func(pathText string) error { _, err := SandboxRootNew(pathText); return err }},
 		{"PathElementNameNew", func(pathText string) error { _, err := PathElementNameNew(pathText); return err }},
@@ -85,6 +87,10 @@ func TestFunctionalHostPathFileAndElementRefuse(t *testing.T) {
 		"ProfileFileNew":      func(pathText string) error { _, err := ProfileFileNew(pathText); return err },
 		"BuiltProgramFileNew": func(pathText string) error { _, err := BuiltProgramFileNew(pathText); return err },
 		"SourceFileNew":       func(pathText string) error { _, err := SourceFileNew(pathText); return err },
+		"NetReplayRecordFileNew": func(pathText string) error {
+			_, err := NetReplayRecordFileNew(pathText)
+			return err
+		},
 	}
 	for constructorName, construct := range fileConstructors {
 		for _, pathText := range []string{"out/", "out/.", "out/..", ".", ".."} {
@@ -117,6 +123,17 @@ func TestFunctionalHostPathFileAndElementRefuse(t *testing.T) {
 	filePath, err := sourceDirectory.ChildFileJoin(element)
 	if err != nil || filePath.Text() != filepath.Join("saved", "src", "main.cx") {
 		t.Errorf("ChildFileJoin: %q %v, want %q", filePath.Text(), err, filepath.Join("saved", "src", "main.cx"))
+	}
+	coreDirectory, err := CoreDirectoryNew("bin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	corePath, err := coreDirectory.CoreFileJoin("cxcore-cipher")
+	if err != nil || corePath.Text() != filepath.Join("bin", "cxcore-cipher") {
+		t.Errorf("CoreFileJoin: %q %v, want %q", corePath.Text(), err, filepath.Join("bin", "cxcore-cipher"))
+	}
+	if _, err := coreDirectory.CoreFileJoin(strings.Repeat("c", 252)); pathRefusalCodeOf(err) != PathRefusalCodeTooLong {
+		t.Errorf("CoreFileJoin over 255 bytes: %v, want a length refusal", err)
 	}
 }
 

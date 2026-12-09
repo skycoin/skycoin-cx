@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t1-cx-library-networkbatch"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -55,7 +56,7 @@ func main() { global buffer
 // side to plain Go peers on loopback and returns the peers.
 func runNetPeers(t *testing.T, count int) []net.Conn {
 	t.Helper()
-	if err := networkbatch.NetRunStart(networkbatch.NetModeLive, ""); err != nil {
+	if err := networkbatch.NetRunStart(networkbatch.NetModeLive, hostpath.NetReplayRecordFile{}); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(networkbatch.NetRunStop)

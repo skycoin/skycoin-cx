@@ -16,6 +16,8 @@ import (
 	"slices"
 	"sync"
 	"time"
+
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 )
 
 // Fixed capacities. Each is allocated once, by NetPrepare or when a socket
@@ -266,8 +268,9 @@ func NetPrepare() {
 }
 
 // NetRunStart closes what an earlier run left open and starts a run in
-// mode. recordPath names the replay record to write or read.
-func NetRunStart(mode NetMode, recordPath string) error {
+// mode. recordFile names the replay record to write or read, and is the
+// zero value in NetModeLive.
+func NetRunStart(mode NetMode, recordFile hostpath.NetReplayRecordFile) error {
 	NetPrepare()
 	NetRunStop()
 	s := &netState
@@ -275,9 +278,9 @@ func NetRunStart(mode NetMode, recordPath string) error {
 	s.netClockStart = time.Now()
 	switch mode {
 	case NetModeRecord:
-		return s.netRecord.recordOpen(recordPath)
+		return s.netRecord.recordOpen(recordFile)
 	case NetModeReplay:
-		return s.netReplay.replayLoad(recordPath)
+		return s.netReplay.replayLoad(recordFile)
 	}
 	return nil
 }
@@ -823,5 +826,5 @@ func NetArrivalsPending() int {
 // VIOLATION: state outside State. Owner: t1-cx-library-networkbatch; moves to a per program state with the cxfx and cipher tables, see D45.
 var (
 	NetRunMode       = NetModeLive
-	NetRunRecordPath string
+	NetRunRecordPath hostpath.NetReplayRecordFile
 )

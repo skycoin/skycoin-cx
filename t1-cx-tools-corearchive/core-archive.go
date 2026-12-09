@@ -12,13 +12,13 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"sort"
 
 	"github.com/klauspost/compress/zstd"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-digest"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 )
 
 // EntryFileName is the file name of an archive entry, a core, the sums file
@@ -123,12 +123,16 @@ func SumMatches(hashes map[EntryFileName]EntryHashHexText, coreFileName EntryFil
 // Write writes the archive of the cores of directory for goos and goarch,
 // every core of LibrarySets, to w. The same cores always give the same
 // archive.
-func Write(w io.Writer, directory string, goos PlatformOperatingSystemName, goarch PlatformArchitectureName) error {
+func Write(w io.Writer, directory hostpath.CoreDirectory, goos PlatformOperatingSystemName, goarch PlatformArchitectureName) error {
 	cores := map[EntryFileName][]byte{}
 	var coreFileNames []EntryFileName
 	for _, libraries := range LibrarySets {
 		coreFileName := FileName(libraries, goos)
-		core, err := os.ReadFile(filepath.Join(directory, string(coreFileName)))
+		corePath, err := directory.CoreFileJoin(string(coreFileName))
+		if err != nil {
+			return err
+		}
+		core, err := os.ReadFile(corePath.Text())
 		if err != nil {
 			return err
 		}

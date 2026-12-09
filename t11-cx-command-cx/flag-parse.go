@@ -12,6 +12,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t1-cx-library-networkbatch"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -242,17 +243,27 @@ func librariesEnabledParse(list string) (enabled [opcodetable.LibraryCount]bool,
 }
 
 // netModeSet sets where the net library takes its batches from, by
-// --net-record and --net-replay, and returns a problem when both are given.
+// --net-record and --net-replay, and returns a problem when both are given
+// or the record is not a valid host path.
 func netModeSet(options cxCmdFlags) string {
-	networkbatch.NetRunMode, networkbatch.NetRunRecordPath = networkbatch.NetModeLive, ""
+	networkbatch.NetRunMode, networkbatch.NetRunRecordPath = networkbatch.NetModeLive, hostpath.NetReplayRecordFile{}
+	var mode networkbatch.NetMode
+	var flagName, recordPathText string
 	switch {
 	case options.netRecord != "" && options.netReplay != "":
 		return "--net-record and --net-replay cannot both be given"
 	case options.netRecord != "":
-		networkbatch.NetRunMode, networkbatch.NetRunRecordPath = networkbatch.NetModeRecord, options.netRecord
+		mode, flagName, recordPathText = networkbatch.NetModeRecord, "--net-record", options.netRecord
 	case options.netReplay != "":
-		networkbatch.NetRunMode, networkbatch.NetRunRecordPath = networkbatch.NetModeReplay, options.netReplay
+		mode, flagName, recordPathText = networkbatch.NetModeReplay, "--net-replay", options.netReplay
+	default:
+		return ""
 	}
+	recordFile, err := hostpath.NetReplayRecordFileNew(recordPathText)
+	if err != nil {
+		return fmt.Sprintf("%s: %v", flagName, err)
+	}
+	networkbatch.NetRunMode, networkbatch.NetRunRecordPath = mode, recordFile
 	return ""
 }
 

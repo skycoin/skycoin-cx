@@ -74,3 +74,22 @@ func (sourceFile SourceFile) Text() string {
 func (profileFile ProfileFile) Path() Path {
 	return Path(profileFile)
 }
+
+// NetReplayRecordFile is the replay record of the net library that a run
+// writes with --net-record or reads with --net-replay or CX_NET_REPLAY.
+type NetReplayRecordFile struct {
+	pathText string
+}
+
+// NetReplayRecordFileNew validates pathText as a host path that names a file.
+func NetReplayRecordFileNew(pathText string) (NetReplayRecordFile, error) {
+	if refusal := filePathTextCheck(pathText); refusal != nil {
+		return NetReplayRecordFile{}, refusal
+	}
+	return NetReplayRecordFile{pathText: pathText}, nil
+}
+
+// Text returns the path as given.
+func (recordFile NetReplayRecordFile) Text() string {
+	return recordFile.pathText
+}

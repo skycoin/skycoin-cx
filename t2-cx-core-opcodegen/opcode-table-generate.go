@@ -19,6 +19,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 )
 
@@ -84,9 +85,14 @@ type generated struct {
 }
 
 func main() {
-	root := flag.String("root", "..", "the repository root")
+	rootText := flag.String("root", "..", "the repository root")
 	check := flag.Bool("check", false, "fail when a generated file is out of date")
 	flag.Parse()
+	root, err := hostpath.PathNew(*rootText)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "opcodegen: -root:", err)
+		os.Exit(1)
+	}
 	gen, err := generate()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "opcodegen:", err)
@@ -125,16 +131,20 @@ func main() {
 			fmt.Fprintln(os.Stderr, "opcodegen:", path, err)
 			os.Exit(1)
 		}
-		full := filepath.Join(*root, string(path))
+		full, err := hostpath.PathNew(filepath.Join(root.Text(), string(path)))
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "opcodegen:", err)
+			os.Exit(1)
+		}
 		if *check {
-			old, _ := os.ReadFile(full)
+			old, _ := os.ReadFile(full.Text())
 			if !bytes.Equal(old, source) {
 				fmt.Fprintf(os.Stderr, "opcodegen: %s is out of date, run make generate-opcodes\n", path)
 				failed = true
 			}
 			continue
 		}
-		if err := os.WriteFile(full, source, 0o644); err != nil {
+		if err := os.WriteFile(full.Text(), source, 0o644); err != nil {
 			fmt.Fprintln(os.Stderr, "opcodegen:", err)
 			os.Exit(1)
 		}

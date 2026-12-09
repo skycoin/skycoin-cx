@@ -12,6 +12,7 @@ import (
 	"os"
 	"runtime"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-corearchive"
 )
 
@@ -24,12 +25,22 @@ func main() {
 		fmt.Fprintln(os.Stderr, "usage: corearchivewrite -o archive [-goos goos] [-goarch goarch] core-directory")
 		os.Exit(2)
 	}
+	archivePath, err := hostpath.PathNew(*output)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "corearchivewrite: -o:", err)
+		os.Exit(2)
+	}
+	coreDirectory, err := hostpath.CoreDirectoryNew(flag.Arg(0))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "corearchivewrite: core directory:", err)
+		os.Exit(2)
+	}
 	var archive bytes.Buffer
-	if err := corearchive.Write(&archive, flag.Arg(0), corearchive.PlatformOperatingSystemName(*goos), corearchive.PlatformArchitectureName(*goarch)); err != nil {
+	if err := corearchive.Write(&archive, coreDirectory, corearchive.PlatformOperatingSystemName(*goos), corearchive.PlatformArchitectureName(*goarch)); err != nil {
 		fmt.Fprintln(os.Stderr, "corearchivewrite:", err)
 		os.Exit(1)
 	}
-	if err := os.WriteFile(*output, archive.Bytes(), 0o644); err != nil {
+	if err := os.WriteFile(archivePath.Text(), archive.Bytes(), 0o644); err != nil {
 		fmt.Fprintln(os.Stderr, "corearchivewrite:", err)
 		os.Exit(1)
 	}
