@@ -128,6 +128,7 @@ func TestIntegrationBuildLlvmToolchainChoice(t *testing.T) {
 		{name: "tinygo without clang", clang: missing, tinygo: tinygo, triple: "x86_64-unknown-linux", calls: []string{"tinygo info -json\n", "tinygo build "}, absent: []string{"\nclang ", "-scheduler"}},
 		{name: "neither", clang: missing, tinygo: missing, problem: "found no clang"},
 		{name: "linker flag", clang: clang, tinygo: tinygo, arguments: []string{"--llvm-linker=tinygo"}, triple: "x86_64-unknown-linux", calls: []string{"tinygo build "}, absent: []string{"\nclang "}},
+		{name: "clang flag without clang", clang: missing, tinygo: tinygo, arguments: []string{"--llvm-linker=clang"}, problem: "found no clang"},
 		{name: "unknown linker", clang: clang, tinygo: tinygo, arguments: []string{"--llvm-linker=gcc"}, problem: `unknown --llvm-linker "gcc"`},
 		{name: "target with clang", clang: clang, tinygo: tinygo, arguments: []string{"--llvm-linker=clang", "--llvm-tinygo-target=pico"}, problem: "--llvm-tinygo-target needs --llvm-linker=tinygo"},
 		{name: "board", clang: clang, tinygo: tinygo, arguments: []string{"--llvm-tinygo-target=pico"}, triple: "thumbv6m-unknown-unknown-eabi", cpu: "cortex-m0plus", features: "+armv6-m,+soft-float", stack: `, "default-stack-size": 4096`,

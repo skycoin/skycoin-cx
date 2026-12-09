@@ -33,19 +33,49 @@ const buildCoreName = string(corearchive.CoreName)
 // buildOptions holds the flags of cx build. buildOptionsCompile are the
 // arguments left for the compiler, the source files and the cx flags.
 type buildOptions struct {
-	buildOptionsOutput           hostpath.BuiltProgramFile
-	buildOptionsCore             hostpath.Path
-	buildOptionsHelp             bool
-	buildOptionsTarget           string
-	buildOptionsStats            bool
-	buildOptionsDebug            bool
-	buildOptionsDepthQuiet       bool
-	buildOptionsLlvmLinker       string
-	buildOptionsLlvmTinygoTarget string
-	buildOptionsLlvmStackBytes   string
-	buildOptionsLlvmStackGuard   bool
-	buildOptionsRecursionRefuse  bool
-	buildOptionsCompile          []string
+	buildOptionsOutput             hostpath.BuiltProgramFile
+	buildOptionsCore               hostpath.Path
+	buildOptionsHelp               bool
+	buildOptionsTarget             buildTargetCode
+	buildOptionsStats              bool
+	buildOptionsDebug              bool
+	buildOptionsDepthQuiet         bool
+	buildOptionsLlvmLinkerName     string
+	buildOptionsLlvmTinygoTarget   string
+	buildOptionsLlvmStackBytesText string
+	buildOptionsLlvmStackGuard     bool
+	buildOptionsRecursionRefuse    bool
+	buildOptionsCompile            []string
+}
+
+// buildTargetCode is a --target of cx build, read from its text by
+// buildTargetCodeFind. The zero value is the default, core.
+type buildTargetCode int32
+
+const (
+	buildTargetCodeCore buildTargetCode = iota
+	buildTargetCodeLlvm
+	buildTargetCodeImage
+)
+
+// buildTargetTexts are the --target spellings of the codes.
+var buildTargetTexts = [...]string{
+	buildTargetCodeCore:  buildTargetCore,
+	buildTargetCodeLlvm:  buildTargetLlvm,
+	buildTargetCodeImage: buildTargetImage,
+}
+
+// buildTargetCodeFind returns the code of a --target text, core for "".
+func buildTargetCodeFind(targetText string) (buildTargetCode, bool) {
+	if targetText == "" {
+		return buildTargetCodeCore, true
+	}
+	for code, text := range buildTargetTexts {
+		if text == targetText {
+			return buildTargetCode(code), true
+		}
+	}
+	return buildTargetCodeCore, false
 }
 
 // buildRun runs cx build with args, the arguments after "build", and returns
@@ -75,7 +105,7 @@ func buildRun(command *cobra.Command, args []string) int {
 		if problem != "" {
 			return buildFail("no output file, " + problem + ", give one with -o, see cx build --help")
 		}
-		if options.buildOptionsTarget == buildTargetImage {
+		if options.buildOptionsTarget == buildTargetCodeImage {
 			output = strings.TrimSuffix(output, ".exe") + buildImageExtension
 		}
 		outputFile, err := hostpath.BuiltProgramFileNew(output)
@@ -84,7 +114,7 @@ func buildRun(command *cobra.Command, args []string) int {
 		}
 		options.buildOptionsOutput = outputFile
 	}
-	if options.buildOptionsTarget == buildTargetLlvm {
+	if options.buildOptionsTarget == buildTargetCodeLlvm {
 		astbuild.AST.CxIrState.CxIrStateCompileTarget.CompileTargetExecutor = "llvm"
 	}
 	if !parseProgram(compileOptions, sourceFilesCompileNames(sourceFiles), sourceCode) {
@@ -93,10 +123,10 @@ func buildRun(command *cobra.Command, args []string) int {
 	if astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryCodeCxshell] {
 		return buildFail(buildCxshellRefusal)
 	}
-	if options.buildOptionsTarget == buildTargetImage {
+	if options.buildOptionsTarget == buildTargetCodeImage {
 		return buildImage(options)
 	}
-	if options.buildOptionsTarget == buildTargetLlvm {
+	if options.buildOptionsTarget == buildTargetCodeLlvm {
 		return buildLlvm(options)
 	}
 	if astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryCodeCompiler] {
@@ -160,7 +190,7 @@ func buildProgramImage() ([]byte, error) {
 // buildOptionsParse splits args into the flags of cx build and the rest. It
 // returns a problem with the arguments, or "".
 func buildOptionsParse(args []string) (options buildOptions, problem string) {
-	var outputText, coreText string
+	var outputText, coreText, targetText string
 	for index := 0; index < len(args); index++ {
 		arg := args[index]
 		flagName, flagValueText, valueGiven := strings.Cut(strings.TrimLeft(arg, "-"), "=")
@@ -182,13 +212,13 @@ func buildOptionsParse(args []string) (options buildOptions, problem string) {
 		case "core":
 			target = &coreText
 		case "llvm-linker":
-			target = &options.buildOptionsLlvmLinker
+			target = &options.buildOptionsLlvmLinkerName
 		case "llvm-tinygo-target":
 			target = &options.buildOptionsLlvmTinygoTarget
 		case "llvm-stack-bytes":
-			target = &options.buildOptionsLlvmStackBytes
+			target = &options.buildOptionsLlvmStackBytesText
 		case "target":
-			target = &options.buildOptionsTarget
+			target = &targetText
 		case "llvm-stats":
 			options.buildOptionsStats = true
 			continue
@@ -231,17 +261,15 @@ func buildOptionsParse(args []string) (options buildOptions, problem string) {
 		}
 		options.buildOptionsCore = corePath
 	}
-	switch options.buildOptionsTarget {
-	case "":
-		options.buildOptionsTarget = buildTargetCore
-	case buildTargetCore, buildTargetLlvm, buildTargetImage:
-	default:
-		return options, fmt.Sprintf("unknown --target %q, want %s, %s or %s", options.buildOptionsTarget, buildTargetCore, buildTargetLlvm, buildTargetImage)
+	targetCode, found := buildTargetCodeFind(targetText)
+	if !found {
+		return options, fmt.Sprintf("unknown --target %q, want %s, %s or %s", targetText, buildTargetCore, buildTargetLlvm, buildTargetImage)
 	}
-	if options.buildOptionsLlvmStackBytes != "" && !options.buildOptionsLlvmStackGuard {
+	options.buildOptionsTarget = targetCode
+	if options.buildOptionsLlvmStackBytesText != "" && !options.buildOptionsLlvmStackGuard {
 		return options, "--llvm-stack-bytes needs --llvm-stack-guard"
 	}
-	if options.buildOptionsRecursionRefuse && options.buildOptionsTarget == buildTargetCore {
+	if options.buildOptionsRecursionRefuse && options.buildOptionsTarget == buildTargetCodeCore {
 		return options, "--recursion-refuse needs --target=llvm or image, which build the call graph"
 	}
 	return options, ""

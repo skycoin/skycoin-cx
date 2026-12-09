@@ -134,26 +134,26 @@ func printTokenize(options cxCmdFlags, sourceFiles []hostpath.SourceFile, stdout
 	w := stdout
 	var err error
 	var lines []string
-	var sourceFilename string
+	var sourceFilePathText ast.CXSourceFilePathText
 
 	if len(sourceFiles) == 0 {
 		r = os.Stdin
 	} else {
 		sourceFile := sourceFiles[0]
-		sourceFilename = sourceFile.Text()
+		sourceFilePathText = ast.CXSourceFilePathText(sourceFile.Text())
 		if len(sourceFiles) > 1 {
-			fmt.Fprintln(os.Stderr, "Multiple source files detected. Ignoring all except", sourceFilename)
+			fmt.Fprintln(os.Stderr, "Multiple source files detected. Ignoring all except", sourceFilePathText)
 		}
 		r, err = filelog.Open(sourceFile)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "ProgramError reading:", sourceFilename, err)
+			fmt.Fprintln(os.Stderr, "ProgramError reading:", sourceFilePathText, err)
 			return
 		}
 		defer r.Close()
 
 		bytesRead, err := os.ReadFile(sourceFile.Text())
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "ProgramError reading:", sourceFilename, err)
+			fmt.Fprintln(os.Stderr, "ProgramError reading:", sourceFilePathText, err)
 			return
 		}
 
@@ -176,7 +176,7 @@ func printTokenize(options cxCmdFlags, sourceFiles []hostpath.SourceFile, stdout
 		w = tokenFile
 	}
 
-	fullparsing.Tokenize(r, w, lines, ast.CXSourceFilePathText(sourceFilename))
+	fullparsing.Tokenize(r, w, lines, sourceFilePathText)
 }
 
 // printProgramAST prints the program, or starts the REPL without source
@@ -202,14 +202,14 @@ func printProgramAST(options cxCmdFlags, cxArgs []string, sourceCode []*os.File)
 // Used for the -heap-initial, -heap-max and -stack-size flags.
 // This function parses, for example, "1M" to 1048576 (the corresponding number of bytes)
 // Possible suffixes are: G or g (gigabytes), M or m (megabytes), K or k (kilobytes)
-func parseMemoryString(s string) valuetypes.Pointer {
-	suffix := s[len(s)-1]
+func parseMemoryString(memorySizeText string) valuetypes.Pointer {
+	suffix := memorySizeText[len(memorySizeText)-1]
 	_, notSuffix := strconv.ParseFloat(string(suffix), 64)
 
 	if notSuffix == nil {
 		// then we don't have a suffix
 		// A negative size or one wider than a pointer is malformed.
-		parsedUint, err := strconv.ParseUint(s, 10, int(valuetypes.PointerSizeBytes)*8)
+		parsedUint, err := strconv.ParseUint(memorySizeText, 10, int(valuetypes.PointerSizeBytes)*8)
 
 		if err != nil {
 			// malformed size
@@ -219,7 +219,7 @@ func parseMemoryString(s string) valuetypes.Pointer {
 		return valuetypes.UI64ToPtrCast(parsedUint)
 	} else {
 		// then we have a suffix
-		parsedFloat, err := strconv.ParseFloat(s[:len(s)-1], 64)
+		parsedFloat, err := strconv.ParseFloat(memorySizeText[:len(memorySizeText)-1], 64)
 
 		if err != nil {
 			// malformed size
@@ -238,10 +238,6 @@ func parseMemoryString(s string) valuetypes.Pointer {
 			return valuetypes.InvalidPointer
 		}
 	}
-}
-
-type SourceCode struct {
-	Code string //Unused?
 }
 
 // WorkspaceSourceDirectory is the src directory of the workspace that imports

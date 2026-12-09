@@ -23,6 +23,15 @@ const (
 	buildLlvmLinkerTinygo = "tinygo"
 )
 
+// buildLlvmLinkerCode is the linker of a build, chosen by
+// buildLlvmLinkerChoose from --llvm-linker and the tools found.
+type buildLlvmLinkerCode int32
+
+const (
+	buildLlvmLinkerCodeClang buildLlvmLinkerCode = iota
+	buildLlvmLinkerCodeTinygo
+)
+
 // buildLlvmTinygoEnv names the tinygo cx build runs, tinygo when unset.
 const buildLlvmTinygoEnv = "CX_TINYGO"
 
@@ -50,21 +59,21 @@ func buildLlvmTinygo() string {
 // buildLlvmLinkerChoose returns the linker of a build, or a problem. A
 // TinyGo target needs tinygo. Without --llvm-linker it is clang, or tinygo
 // when there is no clang and there is a tinygo.
-func buildLlvmLinkerChoose(options buildOptions) (string, string) {
-	linker := options.buildOptionsLlvmLinker
+func buildLlvmLinkerChoose(options buildOptions) (buildLlvmLinkerCode, string) {
+	linkerName := options.buildOptionsLlvmLinkerName
 	switch {
-	case linker != "" && linker != buildLlvmLinkerClang && linker != buildLlvmLinkerTinygo:
-		return "", fmt.Sprintf("unknown --llvm-linker %q, want %s or %s", linker, buildLlvmLinkerClang, buildLlvmLinkerTinygo)
-	case options.buildOptionsLlvmTinygoTarget != "" && linker == buildLlvmLinkerClang:
-		return "", "--llvm-tinygo-target needs --llvm-linker=tinygo"
-	case options.buildOptionsLlvmTinygoTarget != "":
-		return buildLlvmLinkerTinygo, ""
-	case linker != "":
-		return linker, ""
+	case linkerName != "" && linkerName != buildLlvmLinkerClang && linkerName != buildLlvmLinkerTinygo:
+		return buildLlvmLinkerCodeClang, fmt.Sprintf("unknown --llvm-linker %q, want %s or %s", linkerName, buildLlvmLinkerClang, buildLlvmLinkerTinygo)
+	case options.buildOptionsLlvmTinygoTarget != "" && linkerName == buildLlvmLinkerClang:
+		return buildLlvmLinkerCodeClang, "--llvm-tinygo-target needs --llvm-linker=tinygo"
+	case options.buildOptionsLlvmTinygoTarget != "", linkerName == buildLlvmLinkerTinygo:
+		return buildLlvmLinkerCodeTinygo, ""
+	case linkerName == buildLlvmLinkerClang:
+		return buildLlvmLinkerCodeClang, ""
 	case buildLlvmClang() == "" && buildLlvmTinygo() != "":
-		return buildLlvmLinkerTinygo, ""
+		return buildLlvmLinkerCodeTinygo, ""
 	}
-	return buildLlvmLinkerClang, ""
+	return buildLlvmLinkerCodeClang, ""
 }
 
 // buildLlvmTinygoTarget is the code generation of a TinyGo target, from
