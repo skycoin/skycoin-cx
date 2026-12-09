@@ -14,6 +14,7 @@ Every test belongs to one class.
 | unit | Calls one internal function, method or type directly with hand-built input and checks its return value | removed |
 | functional | Exercises one feature through its public entry point and checks what a caller sees, for example compiling and running CX source and checking the output | kept |
 | integration | Runs several parts or processes together, such as built binaries on files, HTTP servers and clients, a browser, wasm under Node or a replay of a whole session | kept |
+| guard | Checks a defensive assert that no real input can reach, see Guard tests below | kept |
 
 A unit test is removed only after the behavior it checks is covered by a
 functional or integration test. Where nothing covers it, the functional or
@@ -21,6 +22,27 @@ integration test is written first, in the same pull request.
 
 The static `check-*.sh` guards check source, not behavior, so they are not
 tests in this sense and stay.
+
+### Guard tests
+
+A guard test checks a defensive assert that no real input can reach, such as
+the misuse, retirement and assert tests that t0-cx-core-objmodelgen generates
+beside each `_mng` file, or a lookup of an unknown Gid. No CX program can
+trigger these asserts, so a functional test cannot cover them, and the guard
+test is the only thing that keeps them working. It is named
+`TestGuard<Subject>`.
+
+A test qualifies only when the path it checks is unreachable from any program
+or public entry point. A guard test is not a substitute for functional
+coverage. Behavior a program can reach is covered by a functional or
+integration test, even when a guard test exercises the same code.
+
+### Benchmarks and fuzz targets
+
+Benchmark and Fuzz functions are measurements, not tests, so they are kept
+and are not classed. A benchmark measures speed or allocations and a fuzz
+target searches for crashing input. Example functions are documentation and
+are kept too.
 
 ## Inventory
 
@@ -35,8 +57,8 @@ marked `confidence=low` is checked by hand before its test is removed.
 ## Layout
 
 A kept test says its class by its name or its folder. A Go test is named
-`TestFunctional<Subject>` or `TestIntegration<Subject>`, so `go test -run
-TestIntegration` selects one class. `make check-test-names` runs
+`TestFunctional<Subject>`, `TestIntegration<Subject>` or
+`TestGuard<Subject>`, so `go test -run TestIntegration` selects one class. `make check-test-names` runs
 [check-test-names.sh](../check-test-names.sh) on the Go tests of the tier
 folders, leaving out TestMain and the Benchmark, Fuzz and Example functions.
 The tests in [test-names-allowlist.txt](../test-names-allowlist.txt) are still
