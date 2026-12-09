@@ -96,7 +96,12 @@ func shellRun(command *cobra.Command, args []string) int {
 	switch {
 	case scriptGiven:
 	case len(arguments) > 0:
-		content, err := os.ReadFile(arguments[0])
+		scriptFile, err := hostpath.ShellScriptFileNew(arguments[0])
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "cx shell: script: %v\n", err)
+			return valuetypes.CXCompilationError
+		}
+		content, err := os.ReadFile(scriptFile.Text())
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "cx shell: %v\n", err)
 			return valuetypes.CXCompilationError

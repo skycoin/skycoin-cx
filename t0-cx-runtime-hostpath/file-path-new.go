@@ -93,3 +93,60 @@ func NetReplayRecordFileNew(pathText string) (NetReplayRecordFile, error) {
 func (recordFile NetReplayRecordFile) Text() string {
 	return recordFile.pathText
 }
+
+// HostTraceFile is the file cx --trace appends the host commands of a run
+// to, in the text form of t1-cx-runtime-hosttrace.
+type HostTraceFile struct {
+	pathText string
+}
+
+// HostTraceFileNew validates pathText as a host path that names a file.
+func HostTraceFileNew(pathText string) (HostTraceFile, error) {
+	if refusal := filePathTextCheck(pathText); refusal != nil {
+		return HostTraceFile{}, refusal
+	}
+	return HostTraceFile{pathText: pathText}, nil
+}
+
+// Text returns the path as given, or "" for the zero value, no trace.
+func (traceFile HostTraceFile) Text() string {
+	return traceFile.pathText
+}
+
+// ChainFile is a file cx chain reads or writes: the spec, a state, the
+// calls, the log, the secret key or the output of -o.
+type ChainFile struct {
+	pathText string
+}
+
+// ChainFileNew validates pathText as a host path that names a file.
+func ChainFileNew(pathText string) (ChainFile, error) {
+	if refusal := filePathTextCheck(pathText); refusal != nil {
+		return ChainFile{}, refusal
+	}
+	return ChainFile{pathText: pathText}, nil
+}
+
+// Text returns the path as given, or "" for the zero value, a flag not given.
+func (chainFile ChainFile) Text() string {
+	return chainFile.pathText
+}
+
+// ShellScriptFile is the script cx shell reads when it is named as the
+// first argument.
+type ShellScriptFile struct {
+	pathText string
+}
+
+// ShellScriptFileNew validates pathText as a host path that names a file.
+func ShellScriptFileNew(pathText string) (ShellScriptFile, error) {
+	if refusal := filePathTextCheck(pathText); refusal != nil {
+		return ShellScriptFile{}, refusal
+	}
+	return ShellScriptFile{pathText: pathText}, nil
+}
+
+// Text returns the path as given.
+func (scriptFile ShellScriptFile) Text() string {
+	return scriptFile.pathText
+}

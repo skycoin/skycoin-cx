@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-runtime-hosttrace"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
@@ -38,13 +39,17 @@ func (writer *traceFileWriter) TraceProgramRunWrite(run *hosttrace.TraceProgramR
 }
 
 // traceStart traces the host commands and osproc runs of prgrm to the file
-// at path when path is not empty. Without --trace nothing is wrapped, so
-// the run is the same as before tracing existed.
-func traceStart(prgrm *ast.CXProgram, path string) (stop func(), problem string) {
-	if path == "" {
+// that --trace names in traceText, when it is not empty. Without --trace
+// nothing is wrapped, so the run is the same as before tracing existed.
+func traceStart(prgrm *ast.CXProgram, traceText string) (stop func(), problem string) {
+	if traceText == "" {
 		return func() {}, ""
 	}
-	file, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+	traceFile, err := hostpath.HostTraceFileNew(traceText)
+	if err != nil {
+		return nil, fmt.Sprintf("cannot open the --trace file: %v", err)
+	}
+	file, err := os.OpenFile(traceFile.Text(), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		return nil, fmt.Sprintf("cannot open the --trace file: %v", err)
 	}
