@@ -8579,5 +8579,5 @@ Expressions
 
 >>> main()
 Expressions
- 	test-vm-stack-overflow.cx:5 : recur() : 0
+ 	test-vm-stack-overflow.cx:147 : recur() : 0
 

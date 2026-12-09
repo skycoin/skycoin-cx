@@ -8,5 +8,5 @@ ProgramOutput
 >>> main()
 Expressions
  	test-runtime-error-return-line.cx:9 : g() : []
-	test-runtime-error-return-line.cx:3 : g() : 0
+	test-runtime-error-return-line.cx:9 : g() : 0
 

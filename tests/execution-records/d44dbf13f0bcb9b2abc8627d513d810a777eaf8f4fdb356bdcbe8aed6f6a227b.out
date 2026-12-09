@@ -18,8 +18,5 @@ ProgramOutput
 	test-vm-divide-callee.cx:11 : middle() : 0
 >>> main()
 Expressions
- 	test-vm-divide-callee.cx:8 : i32.div() : 0
-	test-vm-divide-callee.cx:8 : i32.div() : 0
-	test-vm-divide-callee.cx:8 : i32.div() : 0
-	test-vm-divide-callee.cx:18 : middle() : 0
+ 	test-vm-divide-callee.cx:18 : middle() : 0
 

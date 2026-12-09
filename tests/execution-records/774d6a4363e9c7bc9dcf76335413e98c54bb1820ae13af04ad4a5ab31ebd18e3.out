@@ -11,5 +11,5 @@ Expressions
 >>> main()
 Expressions
  	test-runtime-error-return-line-index.cx:9 : i32.neg() : -1
-	test-runtime-error-return-line-index.cx:3 : g() : 0
+	test-runtime-error-return-line-index.cx:9 : g() : 0
 

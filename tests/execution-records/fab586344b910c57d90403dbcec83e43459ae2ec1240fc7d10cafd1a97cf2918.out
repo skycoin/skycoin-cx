@@ -11,6 +11,3 @@ Expressions
  	test-array-bounds-2d.cx:7 : identity() : <index out of range>
 
 >>> main()
-Expressions
- 	test-array-bounds-2d.cx:7 : identity() : <index out of range>
-

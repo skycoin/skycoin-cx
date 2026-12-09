@@ -2,7 +2,7 @@ error: issue-297b.cx:37, CX_RUNTIME_HEAP_EXHAUSTED_ERROR, out of memory: 81 byte
 ===Callstack===
 >>> main()
 Expressions
- 	issue-297b.cx:10 : append() : [1, 1, 1, 1, 1, 1, 1, 1]
-	issue-297b.cx:22 : identity() : 100
-	:-1 : i32.lt() : false
+ 	issue-297b.cx:22 : identity() : 100
+	issue-297b.cx:22 : i32.lt() : false
+	issue-297b.cx:29 : append() : [1, 1, 1, 1, 1, 1, 1, 1]
 

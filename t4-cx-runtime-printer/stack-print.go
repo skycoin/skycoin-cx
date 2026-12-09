@@ -15,10 +15,9 @@ var printerStackValueBadIndex = []byte("<index out of range>")
 var printerStackHeader = []byte("\n===Callstack===\n")
 
 // printerStackValueLine appends "\tfile:line : name() : value\n" for the
-// value of argTypeSig in the frame at fp. A value whose index is bad, often
-// the one that failed, prints as a placeholder instead of panicking again.
-func printerStackValueLine(dst []byte, prgrm *ast.CXProgram, fp valuetypes.Pointer, argTypeSig *ast.CXTypeSignature, variableName []byte) []byte {
-	fileName, fileLine := ast.CXArgumentDebugFileLine(prgrm, argTypeSig.ArgDetails)
+// value of argTypeSig in the frame at fp, at fileName and fileLine. A value
+// whose index is bad, often the one that failed, prints as a placeholder.
+func printerStackValueLine(dst []byte, prgrm *ast.CXProgram, fp valuetypes.Pointer, argTypeSig *ast.CXTypeSignature, variableName []byte, fileName []byte, fileLine int) []byte {
 	dst = append(dst, '\t')
 	dst = append(dst, fileName...)
 	dst = append(dst, ':')
@@ -81,6 +80,9 @@ func printerStackShownBefore(cxprogram *ast.CXProgram, op *ast.CXFunction, sig *
 		}
 	}
 	for e := 0; e <= exprIndex; e++ {
+		if op.Expressions[e].Type == ast.CXOperationTypeLine {
+			continue
+		}
 		cxAtomicOp, operator := printerStackAtomicOp(cxprogram, &op.Expressions[e])
 		arg := 0
 		for k, args := range [2][]ast.CXTypeSignatureIndex{cxAtomicOp.InputsGet(cxprogram), cxAtomicOp.OutputsGet(cxprogram)} {
@@ -129,7 +131,8 @@ func StackPrint(cxprogram *ast.CXProgram) {
 				} else {
 					text = append(text, "ProgramOutput\n"...)
 				}
-				text = printerStackValueLine(text, cxprogram, fp, param, opName)
+				fileName, fileLine := ast.CXArgumentDebugFileLine(cxprogram, param.ArgDetails)
+				text = printerStackValueLine(text, cxprogram, fp, param, opName, fileName, fileLine)
 				// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
 				// Now an arena getter, site S0466.
 				if _, err := cxprogram.PackageFromArrayGet(param.Package); err != nil {
@@ -141,7 +144,17 @@ func StackPrint(cxprogram *ast.CXProgram) {
 		exprsStart := len(text)
 		text = append(text, "Expressions\n "...)
 		exprsShown := false
+		// An expression's values print at the line of the expression, not at
+		// the declaration of a callee's parameter, see #805.
+		var exprFileName []byte
+		exprFileLine := -1
 		for e := range op.Expressions {
+			if op.Expressions[e].Type == ast.CXOperationTypeLine {
+				if cxLine, err := cxprogram.CXLineGet(op.Expressions[e].Index); err == nil {
+					exprFileName, exprFileLine = cxprogram.CXProgramSourceFileBytes(cxLine.FileName), cxLine.LineSourceIndex
+				}
+				continue
+			}
 			cxAtomicOp, operator := printerStackAtomicOp(cxprogram, &op.Expressions[e])
 			arg := 0
 			for k, args := range [2][]ast.CXTypeSignatureIndex{cxAtomicOp.InputsGet(cxprogram), cxAtomicOp.OutputsGet(cxprogram)} {
@@ -162,7 +175,11 @@ func StackPrint(cxprogram *ast.CXProgram) {
 					if printerStackShownBefore(cxprogram, op, sig, e, index) {
 						continue
 					}
-					text = printerStackValueLine(text, cxprogram, fp, sig, cxAtomicOp.OperatorNameBytesGet(cxprogram))
+					fileName, fileLine := exprFileName, exprFileLine
+					if fileLine < 0 {
+						fileName, fileLine = ast.CXArgumentDebugFileLine(cxprogram, sig.ArgDetails)
+					}
+					text = printerStackValueLine(text, cxprogram, fp, sig, cxAtomicOp.OperatorNameBytesGet(cxprogram), fileName, fileLine)
 					exprsShown = true
 				}
 			}

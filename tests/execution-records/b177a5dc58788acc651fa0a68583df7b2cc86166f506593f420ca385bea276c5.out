@@ -9,6 +9,5 @@ Expressions
 
 >>> main()
 Expressions
- 	test-array-index-negative.cx:7 : identity() : <index out of range>
-	test-array-index-negative.cx:13 : i32.neg() : -1
+ 	test-array-index-negative.cx:13 : i32.neg() : -1
 

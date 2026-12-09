@@ -7,7 +7,7 @@ ProgramInput
 Expressions
  	issue-297a.cx:7 : identity() : 1
 	issue-297a.cx:7 : identity() : [1, 2]
-	issue-297a.cx:12 : i32.gt() : true
+	issue-297a.cx:10 : i32.gt() : true
 	issue-297a.cx:11 : i32.sub() : 9
 
 >>> main()

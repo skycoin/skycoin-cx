@@ -8,6 +8,3 @@ Expressions
  	test-array-bounds-local-100-gap.cx:7 : identity() : <index out of range>
 
 >>> main()
-Expressions
- 	test-array-bounds-local-100-gap.cx:7 : identity() : <index out of range>
-

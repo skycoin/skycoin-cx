@@ -6,5 +6,5 @@ Expressions
 	test-slices-remove-out-of-range-e.cx:5 : identity() : []
 	test-slices-remove-out-of-range-e.cx:6 : remove() : []
 	test-slices-remove-out-of-range-e.cx:6 : remove() : []
-	:-1 : len() : 0
+	test-slices-remove-out-of-range-e.cx:6 : len() : 0
 

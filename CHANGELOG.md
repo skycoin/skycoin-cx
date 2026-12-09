@@ -265,6 +265,7 @@
 
 #### Fixed
 
+- The call stack printed the values of a function's expressions at the line that declares the callee's output, `b.cx:3 : helper() : 42` under `main()`, and also read the line entries of the function as operators, which listed the `i32.div` of another function under `main()` (#805). The values now print at the line of their own expression, and line entries are skipped.
 - A program with no data segment, one without any literal or global, had its heap at address 0, inside the stack, because only the compiler's write of a literal or global set `Heap.StartsAt`. Its `append` and escaped locals wrote over the locals of `main`. The heap now starts after the data for every program, and such programs run on vm (D214).
 - A compound assignment whose value is a call, `a[i] += len(s)` or `x += f(y)`, did not compile when the result type of the call was not the type of its first argument (#683). The value now takes the result type of the call.
 - A string literal fooled the first passes of the compiler, which find packages, types, globals and imports line by line. `" type Ghost is a word"` declared an empty struct `Ghost`, `"the package other is here"` sent the types and globals after it in the file to a package `other`, and a brace in a string hid the globals after it. Those passes now read each source with the text of its string literals blanked.

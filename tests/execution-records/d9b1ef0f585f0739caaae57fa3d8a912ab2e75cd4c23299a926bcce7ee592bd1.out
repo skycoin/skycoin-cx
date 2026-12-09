@@ -10,6 +10,3 @@ Expressions
 	test-array-bounds-global-100-gap.cx:13 : i32.print() : 0
 
 >>> main()
-Expressions
- 	test-array-bounds-global-100-gap.cx:13 : i32.print() : 0
-

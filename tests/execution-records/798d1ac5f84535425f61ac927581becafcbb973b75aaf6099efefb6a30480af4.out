@@ -5996,7 +5996,3 @@ Expressions
  	test-vm-call-depth.cx:7 : i32.add() : 2
 
 >>> main()
-Expressions
- 	test-vm-call-depth.cx:7 : i32.add() : 1
-	test-vm-call-depth.cx:7 : i32.add() : 2
-

@@ -3,5 +3,5 @@ error: test-heap-cap-exceeded.cx:7, CX_RUNTIME_HEAP_EXHAUSTED_ERROR, out of memo
 >>> main()
 Expressions
  	test-heap-cap-exceeded.cx:7 : resize() : []
-	:-1 : len() : 0
+	test-heap-cap-exceeded.cx:8 : len() : 0
 

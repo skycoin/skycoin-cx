@@ -3,5 +3,5 @@ error: test-slice-resize-huge.cx:5, CX_RUNTIME_HEAP_EXHAUSTED_ERROR, out of memo
 >>> main()
 Expressions
  	test-slice-resize-huge.cx:5 : resize() : []
-	:-1 : len() : 0
+	test-slice-resize-huge.cx:7 : len() : 0
 
