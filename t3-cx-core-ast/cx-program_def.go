@@ -8,6 +8,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-output"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-runtime-hosttrace"
@@ -162,8 +163,9 @@ type CXProgram struct {
 	ProgramDebugGoStack bool
 
 	// ProgramSourcePath is the directory imports resolve under, $CXPATH/src.
-	// The cx command sets it. Compiler only, never serialized.
-	ProgramSourcePath string
+	// The cx command sets it, and the zero value is /src. Compiler only, never
+	// serialized.
+	ProgramSourcePath hostpath.Path
 
 	// Used by the REPL and cxgo
 	CurrentPackage CXPackageIndex // Represents the currently active package in the REPL or when parsing a CX file.

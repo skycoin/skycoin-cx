@@ -4,12 +4,13 @@ import (
 	"testing"
 
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
 )
 
 func TestFunctionalGraph(t *testing.T) {
 	const want = "id=0, module=main, imports=4,1,2,\nid=1, module=testimport2, imports=2,3,\nid=2, module=testimport1, imports=5,\nid=3, module=testimport3, imports=2,\nid=4, module=sys/os, imports=,\nid=5, module=sys/gl, imports=,\n"
-	_, sourceCodes, perr := sourceargs.Parse([]string{"test_tree"}, true)
+	_, _, sourceCodes, perr := sourceargs.Parse([]string{"test_tree"}, true, hostpath.SourceFileNew)
 	if perr != nil {
 		t.Fatal(perr)
 	}

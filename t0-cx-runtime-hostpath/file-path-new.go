@@ -51,6 +51,25 @@ func (builtProgramFile BuiltProgramFile) Text() string {
 	return builtProgramFile.pathText
 }
 
+// SourceFile is a CX source file that cx or a tool reads from the host, as
+// the command line names it or a directory listing finds it.
+type SourceFile struct {
+	pathText string
+}
+
+// SourceFileNew validates pathText as a host path that names a file.
+func SourceFileNew(pathText string) (SourceFile, error) {
+	if refusal := filePathTextCheck(pathText); refusal != nil {
+		return SourceFile{}, refusal
+	}
+	return SourceFile{pathText: pathText}, nil
+}
+
+// Text returns the path as given.
+func (sourceFile SourceFile) Text() string {
+	return sourceFile.pathText
+}
+
 // Path returns the profile as a host path, for the file log.
 func (profileFile ProfileFile) Path() Path {
 	return Path(profileFile)

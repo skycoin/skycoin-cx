@@ -27,6 +27,7 @@ func TestFunctionalHostPathConstructorsRefuse(t *testing.T) {
 		{"DatabaseFileNew", func(pathText string) error { _, err := DatabaseFileNew(pathText); return err }},
 		{"ProfileFileNew", func(pathText string) error { _, err := ProfileFileNew(pathText); return err }},
 		{"BuiltProgramFileNew", func(pathText string) error { _, err := BuiltProgramFileNew(pathText); return err }},
+		{"SourceFileNew", func(pathText string) error { _, err := SourceFileNew(pathText); return err }},
 		{"OutputDirectoryNew", func(pathText string) error { _, err := OutputDirectoryNew(pathText); return err }},
 		{"SandboxRootNew", func(pathText string) error { _, err := SandboxRootNew(pathText); return err }},
 		{"PathElementNameNew", func(pathText string) error { _, err := PathElementNameNew(pathText); return err }},
@@ -83,6 +84,7 @@ func TestFunctionalHostPathFileAndElementRefuse(t *testing.T) {
 		"DatabaseFileNew":     func(pathText string) error { _, err := DatabaseFileNew(pathText); return err },
 		"ProfileFileNew":      func(pathText string) error { _, err := ProfileFileNew(pathText); return err },
 		"BuiltProgramFileNew": func(pathText string) error { _, err := BuiltProgramFileNew(pathText); return err },
+		"SourceFileNew":       func(pathText string) error { _, err := SourceFileNew(pathText); return err },
 	}
 	for constructorName, construct := range fileConstructors {
 		for _, pathText := range []string{"out/", "out/.", "out/..", ".", ".."} {

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t0-cx-tools-packagestore"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild" // thin: tests use only AST; tests only set actions.AST = nil, could drop it, tier 5 to 2
@@ -41,7 +42,7 @@ func TestFile_Output_GetImportFiles(t *testing.T) {
 
 			astbuild.AST = nil
 
-			_, sourceCodes, perr := sourceargs.Parse([]string{tc.testDir}, true)
+			_, _, sourceCodes, perr := sourceargs.Parse([]string{tc.testDir}, true, hostpath.SourceFileNew)
 			if perr != nil {
 				t.Fatal(perr)
 			}

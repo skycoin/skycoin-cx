@@ -194,7 +194,7 @@ func programRunStderrWriterOf(host *ProgramRunOptions) io.Writer {
 // runMain compiles and runs the source files of args, or starts the REPL,
 // and returns the exit code. host is nil for the cx command.
 func runMain(args []string, host *ProgramRunOptions) int {
-	options, cxArgs, sourceCode, fileNames, start, code := runStartCode(args, host)
+	options, cxArgs, sourceCode, sourceFiles, start, code := runStartCode(args, host)
 	defer func() {
 		for _, file := range sourceCode {
 			_ = file.Close()
@@ -208,7 +208,7 @@ func runMain(args []string, host *ProgramRunOptions) int {
 		return valuetypes.CXCompilationError
 	}
 
-	if run, code := parseProgramCode(options, fileNames, sourceCode, host); !run {
+	if run, code := parseProgramCode(options, sourceFilesCompileNames(sourceFiles), sourceCode, host); !run {
 		return code
 	}
 
@@ -217,13 +217,13 @@ func runMain(args []string, host *ProgramRunOptions) int {
 	}
 
 	if options.tokenizeMode {
-		printTokenize(options, fileNames, programRunStdoutWriterOf(host))
+		printTokenize(options, sourceFiles, programRunStdoutWriterOf(host))
 		return valuetypes.CXSuccess
 	}
 
 	//if strings.Contains(args[0], "tokenize") {
 	if checktokenizeMode(args) {
-		printTokenize(options, fileNames, programRunStdoutWriterOf(host))
+		printTokenize(options, sourceFiles, programRunStdoutWriterOf(host))
 		return valuetypes.CXSuccess
 	}
 
@@ -310,22 +310,22 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 // runStart reads the flags and sets up the program state for args as
 // runStartCode does, for the cx command, which runs on the main thread for
 // the graphics library. It ends the process when the flags are wrong.
-func runStart(args []string) (options cxCmdFlags, cxArgs []string, sourceCode []*os.File, fileNames []string, start bool) {
+func runStart(args []string) (options cxCmdFlags, cxArgs []string, sourceCode []*os.File, sourceFiles []hostpath.SourceFile, start bool) {
 	runtime.LockOSThread()
 
 	runtime.GOMAXPROCS(2)
 
-	options, cxArgs, sourceCode, fileNames, start, code := runStartCode(args, nil)
+	options, cxArgs, sourceCode, sourceFiles, start, code := runStartCode(args, nil)
 	if code != valuetypes.CXSuccess {
 		os.Exit(code)
 	}
-	return options, cxArgs, sourceCode, fileNames, start
+	return options, cxArgs, sourceCode, sourceFiles, start
 }
 
 // runStartCode reads the flags and sets up the program state for args, the
 // part of a run before parsing. It returns false when there is nothing to
 // run, with the exit code. host is nil for the cx command.
-func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, cxArgs []string, sourceCode []*os.File, fileNames []string, start bool, code int) {
+func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, cxArgs []string, sourceCode []*os.File, sourceFiles []hostpath.SourceFile, start bool, code int) {
 	stderr := programRunStderrWriterOf(host)
 	options = defaultCmdFlags()
 
@@ -445,7 +445,7 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 	}
 
 	// options, file pointers, filenames
-	cxArgs, sourceCode, err := sourceargs.Parse(commandLine.Args(), true)
+	cxArgs, sourceFiles, sourceCode, err := sourceargs.Parse(commandLine.Args(), true, hostpath.SourceFileNew)
 	if err != nil {
 		fmt.Fprintln(stderr, err.Error())
 		return options, nil, nil, nil, false, valuetypes.CXCompilationError
@@ -467,7 +467,7 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 	// Init 8: native packages in the program and the global opcode tables
 	libraries.PackagesRegister(astbuild.AST)
 	programRunHostApply(astbuild.AST, host)
-	astbuild.AST.ProgramSourcePath = sourceDirectory.Text()
+	astbuild.AST.ProgramSourcePath = sourceDirectory
 	astbuild.AST.ProgramDebugGoStack = options.debugGoStack
 	astbuild.AST.CxIrState.CxIrStateCompileTarget.CompileTargetExecutor = ast.CompileTargetExecutorName(options.executor)
 	// Init 9: built-in opcode and operator tables
@@ -495,8 +495,5 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 		return options, nil, sourceCode, nil, false, valuetypes.CXCompilationError
 	}
 
-	for _, file := range sourceCode {
-		fileNames = append(fileNames, file.Name())
-	}
-	return options, cxArgs, sourceCode, fileNames, true, valuetypes.CXSuccess
+	return options, cxArgs, sourceCode, sourceFiles, true, valuetypes.CXSuccess
 }

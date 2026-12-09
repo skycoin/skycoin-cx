@@ -15,6 +15,7 @@ import (
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages" // thin: only IsBuiltinImport; no depth gain
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-runtime-profiling" // thin: only CleanupAndExit, StartProfile, StopProfile; no depth gain
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -201,14 +202,14 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 							preliminaryImportFailed(partialparsing.Program, pkgName, srcNames[i], lineno, match[len(match)-2], "a chain program gives the files of every package it imports")
 							continue
 						}
-						dir := filepath.Join(preliminarySourcePath(partialparsing.Program), pkgName)
-						_, sourceCode, err := sourceargs.Parse([]string{dir}, false)
+						importDirectoryText := filepath.Join(preliminarySourcePath(partialparsing.Program), pkgName)
+						sourceFiles, sourceCode, err := preliminaryImportSourceFilesOpen(importDirectoryText)
 						if err != nil {
 							// The column is the opening quote of the path.
-							preliminaryImportFailed(partialparsing.Program, pkgName, srcNames[i], lineno, match[len(match)-2], preliminaryImportReason(partialparsing.Program, dir, err))
+							preliminaryImportFailed(partialparsing.Program, pkgName, srcNames[i], lineno, match[len(match)-2], preliminaryImportReason(partialparsing.Program, importDirectoryText, err))
 							continue
 						}
-						preliminaryImport(partialparsing.Program, pkgName, sourceCode)
+						preliminaryImport(partialparsing.Program, pkgName, sourceFiles, sourceCode)
 					}
 				}
 			}
@@ -378,10 +379,22 @@ func preliminaryImportIdent(prgrm *ast.CXProgram, path string) stringpool.String
 	return prgrm.CXProgramNameIntern(ast.CXNameText(path[strings.LastIndexByte(path, '/')+1:]))
 }
 
-// preliminaryImport compiles the files of the package of the import path.
-// Their errors print with the errors of the program, and a package with
-// errors is a failed import, whose members report no error of their own.
-func preliminaryImport(prgrm *ast.CXProgram, path string, sourceCode []*os.File) {
+// preliminaryImportSourceFilesOpen opens the .cx files of the import
+// directory. The directory and every file are validated host paths.
+func preliminaryImportSourceFilesOpen(importDirectoryText string) ([]hostpath.SourceFile, []*os.File, error) {
+	importDirectory, err := hostpath.PathNew(importDirectoryText)
+	if err != nil {
+		return nil, nil, err
+	}
+	_, sourceFiles, sourceCode, err := sourceargs.Parse([]string{importDirectory.Text()}, false, hostpath.SourceFileNew)
+	return sourceFiles, sourceCode, err
+}
+
+// preliminaryImport compiles the files of the package of the import path,
+// sourceCode opened from sourceFiles. Their errors print with the errors of
+// the program, and a package with errors is a failed import, whose members
+// report no error of their own.
+func preliminaryImport(prgrm *ast.CXProgram, path string, sourceFiles []hostpath.SourceFile, sourceCode []*os.File) {
 	sources := make([]string, len(sourceCode))
 	fileNames := make([]string, len(sourceCode))
 	for index, file := range sourceCode {
@@ -394,8 +407,8 @@ func preliminaryImport(prgrm *ast.CXProgram, path string, sourceCode []*os.File)
 		}
 		sources[index] = string(text)
 	}
-	for index, file := range sourceCode {
-		fileNames[index] = preliminaryImportPath(prgrm, file.Name())
+	for index, sourceFile := range sourceFiles {
+		fileNames[index] = preliminaryImportPath(prgrm, sourceFile.Text())
 	}
 	records := prgrm.CXProgramCompileErrorCount()
 	// The error return also counts the errors recorded before the import.
@@ -417,12 +430,13 @@ func preliminaryImport(prgrm *ast.CXProgram, path string, sourceCode []*os.File)
 // host set no ProgramSourcePath, the $CXPATH/src/ of an unset CXPATH.
 const preliminarySourcePathDefault = "/src/"
 
-// preliminarySourcePath is the directory the imports of prgrm resolve under.
+// preliminarySourcePath is the directory the imports of prgrm resolve under,
+// as text for filepath.
 func preliminarySourcePath(prgrm *ast.CXProgram) string {
-	if prgrm.ProgramSourcePath == "" {
+	if prgrm.ProgramSourcePath == (hostpath.Path{}) {
 		return preliminarySourcePathDefault
 	}
-	return prgrm.ProgramSourcePath
+	return prgrm.ProgramSourcePath.Text()
 }
 
 // preliminaryImportPath is path relative to the working directory, or to

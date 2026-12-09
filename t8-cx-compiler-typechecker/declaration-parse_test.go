@@ -8,6 +8,7 @@ import (
 
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages" // thin: tests use only IsDefaultPackage; no depth gain
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: tests use only LoadCXProgram; no depth gain
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
@@ -530,7 +531,7 @@ func TestTypeChecker_ParseGlobals(t *testing.T) {
 			astbuild.AST = libraries.ProgramMake()
 			libraries.PackagesRegister(astbuild.AST)
 
-			_, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true)
+			_, _, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true, hostpath.SourceFileNew)
 			if perr != nil {
 				t.Fatal(perr)
 			}
@@ -696,7 +697,7 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 			astbuild.AST = libraries.ProgramMake()
 			libraries.PackagesRegister(astbuild.AST)
 
-			_, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true)
+			_, _, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true, hostpath.SourceFileNew)
 			if perr != nil {
 				t.Fatal(perr)
 			}
@@ -875,7 +876,7 @@ func TestTypeChecker_ParseFuncHeaders(t *testing.T) {
 			astbuild.AST = libraries.ProgramMake()
 			libraries.PackagesRegister(astbuild.AST)
 
-			_, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true)
+			_, _, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true, hostpath.SourceFileNew)
 			if perr != nil {
 				t.Fatal(perr)
 			}
@@ -1209,7 +1210,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 
 			astbuild.AST = nil
 
-			_, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true)
+			_, _, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true, hostpath.SourceFileNew)
 			if perr != nil {
 				t.Fatal(perr)
 			}

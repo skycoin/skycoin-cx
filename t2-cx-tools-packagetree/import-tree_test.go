@@ -5,12 +5,13 @@ import (
 
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
 )
 
 func TestFunctionalTree(t *testing.T) {
 	const want = "main\n|--sys/os\n|--testimport2\n|  |--testimport1\n|  |  `--sys/gl\n|  `--testimport3\n|     `--testimport1\n|        `--sys/gl\n`--testimport1\n   `--sys/gl\n"
-	_, sourceCodes, perr := sourceargs.Parse([]string{"test_tree"}, true)
+	_, _, sourceCodes, perr := sourceargs.Parse([]string{"test_tree"}, true, hostpath.SourceFileNew)
 	if perr != nil {
 		t.Fatal(perr)
 	}

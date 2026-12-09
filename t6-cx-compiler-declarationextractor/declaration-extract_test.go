@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: tests use only LoadCXProgram; no depth gain
 	"github.com/skycoin/skycoin-cx/t5-cx-tools-packagefiles"  // thin: tests use only GetImportFiles; tests only, could move the test to t5-cx-tools-packagefiles, tier 6 to 2
 	"github.com/skycoin/skycoin-cx/t6-cx-compiler-declarationextractor"
@@ -1431,7 +1432,7 @@ func TestDeclarationExtractor_ExtractAllDeclarations(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.scenario, func(t *testing.T) {
 
-			_, sourceCodes, perr := sourceargs.Parse([]string{tc.testDir}, true)
+			_, _, sourceCodes, perr := sourceargs.Parse([]string{tc.testDir}, true, hostpath.SourceFileNew)
 			if perr != nil {
 				t.Fatal(perr)
 			}

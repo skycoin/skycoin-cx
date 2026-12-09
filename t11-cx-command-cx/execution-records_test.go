@@ -944,8 +944,8 @@ func executionRecordReason(t *testing.T, harness executionRecordHarness, program
 // executionRecordsProgramHashChild prints the program hash of the program
 // args name and exits, with CXCompilationError when it does not compile.
 func executionRecordsProgramHashChild(args []string) {
-	options, _, sourceCode, fileNames, start := runStart(args)
-	if !start || !parseProgram(options, fileNames, sourceCode) {
+	options, _, sourceCode, sourceFiles, start := runStart(args)
+	if !start || !parseProgram(options, sourceFilesCompileNames(sourceFiles), sourceCode) {
 		os.Exit(valuetypes.CXCompilationError)
 	}
 	image, err := buildProgramImage()
@@ -961,8 +961,8 @@ func executionRecordsProgramHashChild(args []string) {
 // program goes through the image cx build appends, as a built program
 // loads it, before it runs.
 func executionRecordsImageChild(args []string) {
-	options, cxArgs, sourceCode, fileNames, start := runStart(args)
-	if !start || !parseProgram(options, fileNames, sourceCode) {
+	options, cxArgs, sourceCode, sourceFiles, start := runStart(args)
+	if !start || !parseProgram(options, sourceFilesCompileNames(sourceFiles), sourceCode) {
 		os.Exit(valuetypes.CXCompilationError)
 	}
 	image, err := buildProgramImage()

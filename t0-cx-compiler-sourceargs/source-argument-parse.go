@@ -8,24 +8,28 @@ import (
 	"strings"
 )
 
+// validatedSourceFile is hostpath.SourceFile. Both packages are tier 0, so
+// this one cannot import it, and the caller passes hostpath.SourceFileNew.
+type validatedSourceFile interface {
+	Text() string
+}
+
 // Parse splits args into "++" cx flags and .cx source files. A
 // directory argument adds every .cx file in it, and in its subdirectories
-// when alsoSubdirs is set. On error every file it opened is closed again.
-// The name of each source file is its os.File.Name.
-func Parse(args []string, alsoSubdirs bool) (cxArgs []string, sourceCode []*os.File, err error) {
+// when alsoSubdirs is set. Every source file path passes sourceFileNew
+// before it is opened. On error every file it opened is closed again.
+// sourceFiles[i] is the path sourceCode[i] was opened from.
+func Parse[SourceFile validatedSourceFile](args []string, alsoSubdirs bool, sourceFileNew func(pathText string) (SourceFile, error)) (cxArgs []string, sourceFiles []SourceFile, sourceCode []*os.File, err error) {
 	defer func() {
 		if err != nil {
 			for _, file := range sourceCode {
 				file.Close()
 			}
-			cxArgs, sourceCode = nil, nil
+			cxArgs, sourceFiles, sourceCode = nil, nil, nil
 		}
 	}()
-
 	skip := false // flag for skipping arg
-
 	for _, arg := range args {
-
 		// skip arg if skip flag is specified
 		if skip {
 			skip = false
@@ -52,74 +56,81 @@ func Parse(args []string, alsoSubdirs bool) (cxArgs []string, sourceCode []*os.F
 		arg = filepath.Clean(arg)
 		fi, err := os.Stat(arg)
 		if err != nil {
-			return cxArgs, sourceCode, fmt.Errorf("%s: source file or library not found: %w", arg, err)
+			return cxArgs, sourceFiles, sourceCode, fmt.Errorf("%s: source file or library not found: %w", arg, err)
 		}
 
+		var argumentSourceFiles []SourceFile
 		switch mode := fi.Mode(); {
 		case mode.IsDir():
-			var fileList []string
-
 			// Checking if we want to check all subdirectories.
 			if alsoSubdirs {
-				fileList, err = listDirRecursive(arg)
+				argumentSourceFiles, err = directoryTreeSourceFilesList(arg, sourceFileNew)
 			} else {
-				fileList, err = listDir(arg)
+				argumentSourceFiles, err = directorySourceFilesList(arg, sourceFileNew)
 			}
 			if err != nil {
-				return cxArgs, sourceCode, fmt.Errorf("%s: list source files: %w", arg, err)
-			}
-
-			for _, path := range fileList {
-				// only loading .cx files
-				if filepath.Ext(path) != ".cx" {
-					continue
-				}
-				file, err := os.Open(path)
-				if err != nil {
-					return cxArgs, sourceCode, fmt.Errorf("%s: open source file: %w", path, err)
-				}
-				sourceCode = append(sourceCode, file)
+				return cxArgs, sourceFiles, sourceCode, fmt.Errorf("%s: list source files: %w", arg, err)
 			}
 		case mode.IsRegular():
-			file, err := os.Open(arg)
+			sourceFile, err := sourceFileNew(arg)
 			if err != nil {
-				return cxArgs, sourceCode, fmt.Errorf("%s: open source file: %w", arg, err)
+				return cxArgs, sourceFiles, sourceCode, fmt.Errorf("%s: source file path: %w", arg, err)
 			}
-			sourceCode = append(sourceCode, file)
+			argumentSourceFiles = []SourceFile{sourceFile}
 		default:
-			return cxArgs, sourceCode, fmt.Errorf("%s: not a regular file or directory", arg)
+			return cxArgs, sourceFiles, sourceCode, fmt.Errorf("%s: not a regular file or directory", arg)
+		}
+		for _, sourceFile := range argumentSourceFiles {
+			file, err := os.Open(sourceFile.Text())
+			if err != nil {
+				return cxArgs, sourceFiles, sourceCode, fmt.Errorf("%s: open source file: %w", sourceFile.Text(), err)
+			}
+			sourceFiles = append(sourceFiles, sourceFile)
+			sourceCode = append(sourceCode, file)
 		}
 	}
 
-	return cxArgs, sourceCode, nil
+	return cxArgs, sourceFiles, sourceCode, nil
 }
 
-func listDirRecursive(root string) ([]string, error) {
-	var files []string
-	err := filepath.Walk(root, func(path string, entryStat os.FileInfo, err error) error {
+// directoryTreeSourceFilesList returns the .cx files below root, in its
+// subdirectories too, in lexical order.
+func directoryTreeSourceFilesList[SourceFile validatedSourceFile](root string, sourceFileNew func(pathText string) (SourceFile, error)) ([]SourceFile, error) {
+	var sourceFiles []SourceFile
+	err := filepath.Walk(root, func(pathText string, entryStat os.FileInfo, err error) error {
 		if err != nil {
 			return err
 		}
-		if !entryStat.IsDir() {
-			files = append(files, path)
+		if entryStat.IsDir() || filepath.Ext(pathText) != ".cx" {
+			return nil
 		}
+		sourceFile, err := sourceFileNew(pathText)
+		if err != nil {
+			return fmt.Errorf("%s: source file path: %w", pathText, err)
+		}
+		sourceFiles = append(sourceFiles, sourceFile)
 		return nil
 	})
-	return files, err
+	return sourceFiles, err
 }
 
-func listDir(root string) ([]string, error) {
-	var files []string
+// directorySourceFilesList returns the .cx files in root, in lexical order.
+func directorySourceFilesList[SourceFile validatedSourceFile](root string, sourceFileNew func(pathText string) (SourceFile, error)) ([]SourceFile, error) {
+	var sourceFiles []SourceFile
 	entries, err := ioutil.ReadDir(root)
 	if err != nil {
-		return files, err
+		return sourceFiles, err
 	}
-
-	for _, file := range entries {
-		if file.IsDir() {
+	for _, entry := range entries {
+		if entry.IsDir() || filepath.Ext(entry.Name()) != ".cx" {
 			continue
 		}
-		files = append(files, filepath.Join(root, file.Name()))
+		pathText := filepath.Join(root, entry.Name())
+		sourceFile, err := sourceFileNew(pathText)
+		if err != nil {
+			return sourceFiles, fmt.Errorf("%s: source file path: %w", pathText, err)
+		}
+		sourceFiles = append(sourceFiles, sourceFile)
 	}
-	return files, nil
+	return sourceFiles, nil
 }

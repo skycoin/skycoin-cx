@@ -90,6 +90,16 @@ func parseProgramCode(options cxCmdFlags, fileNames []string, sourceCode []*os.F
 	return true, valuetypes.CXSuccess
 }
 
+// sourceFilesCompileNames returns the name the compiler gives each source
+// file, its host path as the command line or a directory listing gave it.
+func sourceFilesCompileNames(sourceFiles []hostpath.SourceFile) []string {
+	fileNames := make([]string, len(sourceFiles))
+	for index, sourceFile := range sourceFiles {
+		fileNames[index] = sourceFile.Text()
+	}
+	return fileNames
+}
+
 // compileSourceStrings compiles sources, named by fileNames, into actions.AST
 // with its *init. The cx command and the tests compile through it (#516).
 func compileSourceStrings(fileNames []string, sources []string) error {
@@ -118,33 +128,29 @@ func compileSourceStrings(fileNames []string, sources []string) error {
 }
 
 // optionTokenize checks if the user wants to use CX to generate the lexer tokens
-func printTokenize(options cxCmdFlags, fileNames []string, stdout io.Writer) {
+func printTokenize(options cxCmdFlags, sourceFiles []hostpath.SourceFile, stdout io.Writer) {
 	var r *os.File
 	w := stdout
 	var err error
 	var lines []string
 	var sourceFilename string
 
-	if len(fileNames) == 0 {
+	if len(sourceFiles) == 0 {
 		r = os.Stdin
 	} else {
-		sourceFilename = fileNames[0]
-		if len(fileNames) > 1 {
+		sourceFile := sourceFiles[0]
+		sourceFilename = sourceFile.Text()
+		if len(sourceFiles) > 1 {
 			fmt.Fprintln(os.Stderr, "Multiple source files detected. Ignoring all except", sourceFilename)
 		}
-		sourcePath, pathError := hostpath.PathNew(sourceFilename)
-		if pathError != nil {
-			fmt.Fprintln(os.Stderr, "ProgramError reading:", sourceFilename, pathError)
-			return
-		}
-		r, err = filelog.Open(sourcePath)
+		r, err = filelog.Open(sourceFile)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "ProgramError reading:", sourceFilename, err)
 			return
 		}
 		defer r.Close()
 
-		bytesRead, err := os.ReadFile(sourcePath.Text())
+		bytesRead, err := os.ReadFile(sourceFile.Text())
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "ProgramError reading:", sourceFilename, err)
 			return

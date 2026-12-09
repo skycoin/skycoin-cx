@@ -60,7 +60,7 @@ func buildRun(command *cobra.Command, args []string) int {
 	if problem != "" {
 		return buildFail(problem + ", see cx build --help")
 	}
-	compileOptions, cxArgs, sourceCode, fileNames, start := runStart(options.buildOptionsCompile)
+	compileOptions, cxArgs, sourceCode, sourceFiles, start := runStart(options.buildOptionsCompile)
 	if !start {
 		return valuetypes.CXSuccess
 	}
@@ -87,7 +87,7 @@ func buildRun(command *cobra.Command, args []string) int {
 	if options.buildOptionsTarget == buildTargetLlvm {
 		astbuild.AST.CxIrState.CxIrStateCompileTarget.CompileTargetExecutor = "llvm"
 	}
-	if !parseProgram(compileOptions, fileNames, sourceCode) {
+	if !parseProgram(compileOptions, sourceFilesCompileNames(sourceFiles), sourceCode) {
 		return valuetypes.CXCompilationError
 	}
 	if astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryCodeCxshell] {
