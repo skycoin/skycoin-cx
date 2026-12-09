@@ -63,6 +63,8 @@ type Library struct {
 // when it became osproc (decision D170). clock, random and graphics gate
 // opcodes that always ran before (#822), so their opcode numbers did not
 // change and they carry the language version of that time. Read only.
+// CX loads no external library. Each one is wrapped by hand and gated with
+// --enable, and no --unsafe flag to load outside code is planned (#822).
 var LibraryTable = [...]Library{
 	{LibraryCodeFile, "file", 2611230001, false, false},
 	{LibraryCodeNet, "net", 2611230001, false, false},

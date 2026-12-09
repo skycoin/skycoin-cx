@@ -68,6 +68,11 @@ default and has a deterministic alternative.
 | `random` | draws from `math/rand` unless the run seeds it | a generator written in CX from a seed argument. Chain mode seeds it and allows it |
 | `graphics` | opens host windows and reads host input, nothing is recorded | the `terminal` library for a text interface |
 
+CX does not load external libraries. Each library is wrapped by hand and
+gated with `--enable`, so every one of the table above, `osproc` included,
+needs only its own `--enable`. An `--unsafe` flag to load outside code is
+not planned (#822).
+
 Not libraries of skycoin-cx:
 
 - math is the type functions of the core, such as `f64.sqrt` and
