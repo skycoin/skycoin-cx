@@ -57,6 +57,12 @@ windows, and the `terminal` library draws a text interface instead. A
 `random` or `graphics` operation keeps its package in its name,
 `--enable=random.i32.rand` or `--enable=graphics.gl.Clear`.
 
+CX does not load external libraries. There is no plugin, `dlopen` or
+foreign function call. Each library is wrapped by hand, as a built-in
+library of `LibraryTable` or as a Go module registered into a cx binary
+(docs/Wrappinggolanglibraries.md), and gated with `--enable`. An `--unsafe`
+flag to load outside code is not planned (#822).
+
 Today three things decide what a program can do, and they are separate.
 Build tags decide what is linked. `--enable` decides what is allowed. The
 host decides where a call goes, such as `--file-system` for files. The

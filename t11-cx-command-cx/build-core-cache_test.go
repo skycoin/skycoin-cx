@@ -196,7 +196,7 @@ func TestBuildCoreFindArchiveOtherPlatform(t *testing.T) {
 }
 
 func TestModuleVersionDevel(t *testing.T) {
-	for version, want := range map[string]bool{
+	for version, want := range map[buildversion.ModuleVersionText]bool{
 		"": true, "(devel)": true, "v0.9.0-alpha2.0.20261202172759-4a4c118ae81c+dirty": true,
 		"v0.9.1": false, "v0.9.0-alpha2.0.20261202172759-4a4c118ae81c": false,
 	} {
@@ -215,11 +215,15 @@ func TestIntegrationCoresRunCheckout(t *testing.T) {
 	if len(buildCoresArchive()) > 0 {
 		t.Skip("this cx carries its cores")
 	}
-	if version := buildversion.ModuleVersion(); !moduleVersionDevel(string(version)) {
+	if version := buildversion.ModuleVersion(); !moduleVersionDevel(version) {
 		t.Skipf("the test binary has the version %s", version)
 	}
 	if code := coresRun(commandCores(), nil); code != valuetypes.CXCompilationError {
 		t.Fatalf("cx cores from a checkout gave %d", code)
+	}
+	output, succeeded := sourceFilePathRun(t, t.TempDir(), nil, coresCommand)
+	if succeeded || !strings.Contains(output, "this cx was built from a checkout (version \""+string(buildversion.ModuleVersion())+"\")") {
+		t.Fatalf("cx cores from a checkout succeeded %v, printed\n%s", succeeded, output)
 	}
 }
 
@@ -316,5 +320,57 @@ func TestFunctionalBuildCoreDirectoryWithoutCore(t *testing.T) {
 	want := "no core " + filepath.Join(empty, string(buildCoreFileName(nil)))
 	if build.exitCode == valuetypes.CXSuccess || !strings.Contains(string(build.stderr), want) || !strings.Contains(string(build.stderr), "give one with --core") {
 		t.Fatalf("exit code %d stderr %q, want a failure naming %q", build.exitCode, build.stderr, want)
+	}
+}
+
+// coresBuildStandInScript takes the place of go for coresBuild. It logs each
+// call, names CX_STAND_IN_MODULE as the module directory and writes the
+// file of -o.
+const coresBuildStandInScript = `#!/bin/sh
+echo "go $*" >> "$CX_STAND_IN_LOG"
+if [ "$1" = list ]; then echo "$CX_STAND_IN_MODULE"; fi
+while [ $# -gt 0 ]; do
+	if [ "$1" = "-o" ]; then echo core > "$2"; fi
+	shift
+done
+`
+
+// TestFunctionalCoresBuildVersion checks that cx cores downloads and lists
+// the module at its version and puts every core under the cache key of
+// that version. A stand-in script takes the place of go.
+func TestFunctionalCoresBuildVersion(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the stand-in go is a shell script")
+	}
+	tools := t.TempDir()
+	goTool := filepath.Join(tools, "go")
+	if err := os.WriteFile(goTool, []byte(coresBuildStandInScript), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	log := filepath.Join(tools, "calls.txt")
+	t.Setenv("CX_STAND_IN_LOG", log)
+	t.Setenv("CX_STAND_IN_MODULE", t.TempDir())
+	cache := t.TempDir()
+	directory, err := coresBuild(goTool, "v0.9.1", coresTestCache(t, cache))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := filepath.Join(cache, coresCacheKey("v0.9.1", "")); directory.Text() != want {
+		t.Errorf("the cores are in %s, want %s", directory.Text(), want)
+	}
+	calls, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	module := buildversion.ModulePath + "@v0.9.1"
+	for _, want := range []string{"go mod download " + module + "\n", "go list -m -f {{.Dir}} " + module + "\n"} {
+		if !strings.Contains(string(calls), want) {
+			t.Errorf("the calls lack %q:\n%s", want, calls)
+		}
+	}
+	for _, libraries := range corearchive.LibrarySets {
+		if _, err := os.Stat(filepath.Join(directory.Text(), string(buildCoreFileName(libraries)))); err != nil {
+			t.Errorf("no core %s: %v", buildCoreFileName(libraries), err)
+		}
 	}
 }

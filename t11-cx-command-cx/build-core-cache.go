@@ -44,24 +44,24 @@ type coresSources struct {
 	coresSourcesExecutableDirectory hostpath.CoreDirectory
 	coresSourcesArchive             []byte
 	coresSourcesCacheDirectory      hostpath.Path
-	coresSourcesVersion             string
+	coresSourcesVersion             buildversion.ModuleVersionText
 }
 
 // moduleVersionDevel reports whether version names no source that go can
 // download: a build from a checkout, with or without local changes.
-func moduleVersionDevel(version string) bool {
-	return version == "" || version == "(devel)" || strings.Contains(version, "+dirty")
+func moduleVersionDevel(version buildversion.ModuleVersionText) bool {
+	return version == "" || version == "(devel)" || strings.Contains(string(version), "+dirty")
 }
 
 // coresCacheKey returns the directory name of the cores of version under the
 // cores cache, with the platform, and with suffix when it is not "".
-func coresCacheKey(version string, suffix string) string {
+func coresCacheKey(version buildversion.ModuleVersionText, suffix string) string {
 	key := strings.Map(func(r rune) rune {
 		if r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '.' || r == '-' {
 			return r
 		}
 		return '_'
-	}, version) + "-" + runtime.GOOS + "-" + runtime.GOARCH
+	}, string(version)) + "-" + runtime.GOOS + "-" + runtime.GOARCH
 	if suffix != "" {
 		key += "-" + suffix
 	}
@@ -91,7 +91,7 @@ func buildCorePath(coreGiven hostpath.Path, libraries []syspackages.PackageLibra
 	if coreGiven.Text() != "" {
 		return buildCoreGiven(coreGiven, libraries)
 	}
-	sources := coresSources{coresSourcesArchive: buildCoresArchive(), coresSourcesVersion: string(buildversion.ModuleVersion())}
+	sources := coresSources{coresSourcesArchive: buildCoresArchive(), coresSourcesVersion: buildversion.ModuleVersion()}
 	if executable, err := os.Executable(); err == nil {
 		if directory, err := hostpath.CoreDirectoryNew(filepath.Dir(executable)); err == nil {
 			sources.coresSourcesExecutableDirectory = directory
@@ -251,7 +251,7 @@ func coresRun(cores *cobra.Command, args []string) int {
 		fmt.Println("cx cores: this cx carries its cores, cx build unpacks them, nothing to do")
 		return valuetypes.CXSuccess
 	}
-	version := string(buildversion.ModuleVersion())
+	version := buildversion.ModuleVersion()
 	if moduleVersionDevel(version) {
 		return coresFail(fmt.Sprintf("this cx was built from a checkout (version %q), which go cannot download, run make build in the checkout, which puts the cores next to cx", version))
 	}
@@ -273,7 +273,7 @@ func coresRun(cores *cobra.Command, args []string) int {
 
 // coresBuild builds every core of version with goTool from the source in the
 // module cache, into the cores cache under cache, and returns the directory.
-func coresBuild(goTool string, version string, cache hostpath.Path) (directory hostpath.CoreDirectory, err error) {
+func coresBuild(goTool string, version buildversion.ModuleVersionText, cache hostpath.Path) (directory hostpath.CoreDirectory, err error) {
 	directory, err = coresCacheKeyDirectory(cache, coresCacheKey(version, ""))
 	if err != nil {
 		return hostpath.CoreDirectory{}, err
@@ -290,14 +290,14 @@ func coresBuild(goTool string, version string, cache hostpath.Path) (directory h
 	environment := append(os.Environ(), "GOWORK=off", "GOFLAGS=", "CGO_ENABLED=0", "GOOS="+runtime.GOOS, "GOARCH="+runtime.GOARCH)
 
 	fmt.Fprintf(os.Stderr, "cx cores: go mod download %s@%s\n", buildversion.ModulePath, version)
-	download := exec.Command(goTool, "mod", "download", buildversion.ModulePath+"@"+version)
+	download := exec.Command(goTool, "mod", "download", buildversion.ModulePath+"@"+string(version))
 	download.Dir, download.Env, download.Stdout, download.Stderr = scratch, environment, os.Stderr, os.Stderr
 	if err := download.Run(); err != nil {
 		return hostpath.CoreDirectory{}, fmt.Errorf("go mod download %s@%s: %v", buildversion.ModulePath, version, err)
 	}
 	// encoding/json is not used outside the t0 tools (skycoin-cx#509), so the
 	// module directory comes from go list instead of go mod download -json.
-	list := exec.Command(goTool, "list", "-m", "-f", "{{.Dir}}", buildversion.ModulePath+"@"+version)
+	list := exec.Command(goTool, "list", "-m", "-f", "{{.Dir}}", buildversion.ModulePath+"@"+string(version))
 	list.Dir, list.Env, list.Stderr = scratch, environment, os.Stderr
 	listed, err := list.Output()
 	moduleDirectory := strings.TrimSpace(string(listed))

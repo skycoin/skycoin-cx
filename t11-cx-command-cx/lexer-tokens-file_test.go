@@ -26,6 +26,13 @@ func TestFunctionalLexerTokensToFile(t *testing.T) {
 	if strings.Contains(tokens, "\n7\n") {
 		t.Errorf("cx -lexer ran the program\n%s", tokens)
 	}
+	if err := os.WriteFile(filepath.Join(directory, "other.cx"), []byte("package main\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	two := executionRecordProcess(t, os.Args[0], []string{"CX_TEST_RUN_MAIN=1"}, directory, "", "-lexer", "tokens.cx", "other.cx")
+	if two.exitCode != 0 || string(two.stdout) != tokens || !strings.Contains(string(two.stderr), "Ignoring all except tokens.cx\n") {
+		t.Errorf("cx -lexer with two files: exit code %d, stderr %q, want the tokens of tokens.cx alone", two.exitCode, two.stderr)
+	}
 	written := executionRecordProcess(t, os.Args[0], []string{"CX_TEST_RUN_MAIN=1"}, directory, "", "-lexer", "-lexer-output", "tokens.txt", "tokens.cx")
 	file, err := os.ReadFile(filepath.Join(directory, "tokens.txt"))
 	if written.exitCode != 0 || len(written.stdout) != 0 || err != nil || string(file) != tokens {

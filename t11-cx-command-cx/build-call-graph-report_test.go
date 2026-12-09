@@ -55,6 +55,30 @@ func main() {
 	i32.print(count(3))
 }
 `, false, true, "cx build: error: direct.cx:5: recursive call of count from count, the call depth of this program is not known at build time\n", true},
+		{"repeated.cx", `package main
+
+func down(n i32) (out i32) {
+	if n > 0 {
+		out = down(n-1) + up(n-1)
+	}
+}
+
+func up(n i32) (out i32) {
+	if n > 0 {
+		out = down(n-1) + down(n-2)
+		out = out + up(n-1)
+		out = out + up(n-2) + down(n-3)
+	}
+}
+
+func main() {
+	i32.print(down(3))
+}
+`, false, false, "cx build: warning: repeated.cx:5: recursive call of down from down, the call depth of this program is not known at build time\n" +
+			"cx build: warning: repeated.cx:11: recursive call of down from up, the call depth of this program is not known at build time\n" +
+			"cx build: warning: repeated.cx:12: recursive call of up from up, the call depth of this program is not known at build time\n" +
+			"cx build: warning: repeated.cx:13: recursive call of up from up, the call depth of this program is not known at build time\n" +
+			"cx build: warning: repeated.cx:13: recursive call of down from up, the call depth of this program is not known at build time\n", true},
 		{"chain.cx", `package main
 
 func leaf(n i32) (out i32) {
