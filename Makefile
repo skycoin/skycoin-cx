@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-file-names check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-vmsize check-strhot check-strhot-gui test-gui generate-objmodel generate-gidtags check-gidtags names-csv check build-parser bench-compare clean help
+.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-file-names check-test-names check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-vmsize check-strhot check-strhot-gui test-gui generate-objmodel generate-gidtags check-gidtags names-csv check build-parser bench-compare clean help
 
 CXEXE := cx
 EXE :=
@@ -248,6 +248,9 @@ check-tiers: ## Check that packages only import lower tiers and sit at <dir>/<fi
 check-file-names: ## Check that every Go file of a tier folder is named in lower case words joined by hyphens, see file-names-allowlist.txt
 	./check-file-names.sh
 
+check-test-names: ## Check that every Go test of a tier folder is named TestFunctional or TestIntegration, see test-names-allowlist.txt and docs/Testing.md
+	./check-test-names.sh
+
 check-inits: ## Check that no package outside main has func init(), see init-allowlist.txt
 	./check-inits.sh
 
@@ -309,7 +312,7 @@ check-gidtags: ## Check that t0-cx-core-gidtag/gid-tag-constants_gen.go is up to
 generate-objmodel: ## Regenerate the Gid, manager and manager test files of t3-cx-core-ast and the site counts of docs/ObjectModel.md
 	go run ./t0-cx-core-objmodelgen -dir t3-cx-core-ast
 
-check: check-tiers check-file-names llvm-clang check-inits check-ifaces check-names check-parser check-json check-environment check-dependencies check-recovers check-panic check-assert check-objmodel check-gidtags check-opcodes check-gcreach check-vmloop check-vmsize check-strhot vet test-go test test-ptr64 test-386 ## tier, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop and STRHOT checks, vet, Go tests and CX program tests (default, ptr64 and 386)
+check: check-tiers check-file-names check-test-names llvm-clang check-inits check-ifaces check-names check-parser check-json check-environment check-dependencies check-recovers check-panic check-assert check-objmodel check-gidtags check-opcodes check-gcreach check-vmloop check-vmsize check-strhot vet test-go test test-ptr64 test-386 ## tier, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop and STRHOT checks, vet, Go tests and CX program tests (default, ptr64 and 386)
 
 bench-compare: ## Time the t0-cx-tools-benchmarks/compare programs in cx and Go (needs taskset, and clang for cx native)
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .
