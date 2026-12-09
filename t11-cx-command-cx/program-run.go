@@ -143,11 +143,11 @@ func programRunMemoryLimitsSet(limits programRunMemoryLimits) {
 }
 
 // programRunStateShared reports whether prgrm calls a system library whose
-// state the process shares, any library but osproc, so its run holds
-// programRunStateLock to its end.
+// state the process shares, any library but osproc, clock and random, so
+// its run holds programRunStateLock to its end.
 func programRunStateShared(prgrm *ast.CXProgram) bool {
 	for library, used := range prgrm.ProgramLibrariesUsed {
-		if used && library != opcodetable.LibraryCodeOsproc {
+		if used && library != opcodetable.LibraryCodeOsproc && library != opcodetable.LibraryCodeClock && library != opcodetable.LibraryCodeRandom {
 			return true
 		}
 	}

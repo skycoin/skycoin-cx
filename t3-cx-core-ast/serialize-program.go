@@ -1227,22 +1227,31 @@ func deserializeMemory(prgrm *CXProgram, decoder *serializeDecoder) {
 }
 
 // serializeLibraries writes a set of system libraries as its length and one
-// bool per library number.
+// bool per library number. The libraries from clock on are written only up
+// to the last one marked, so a program that uses none keeps its bytes (#822).
 func serializeLibraries(encoder *serializeEncoder, libraries *[opcodetable.LibraryCount]bool) {
-	encoder.serializeEncoderUint(uint64(len(libraries)))
-	for _, marked := range libraries {
+	count := opcodetable.LibraryCodeClock
+	for library := opcodetable.LibraryCodeClock; library < len(libraries); library++ {
+		if libraries[library] {
+			count = library + 1
+		}
+	}
+	encoder.serializeEncoderUint(uint64(count))
+	for _, marked := range libraries[:count] {
 		encoder.serializeEncoderBool(marked)
 	}
 }
 
 // deserializeLibraries reads a set that serializeLibraries wrote. A program
-// with another number of libraries fails.
+// with fewer libraries than clock or more than this cx knows fails.
 func deserializeLibraries(decoder *serializeDecoder, libraries *[opcodetable.LibraryCount]bool) {
-	if count := decoder.serializeDecoderUint(); decoder.serializeDecoderError == nil && count != uint64(len(libraries)) {
+	count := decoder.serializeDecoderUint()
+	if decoder.serializeDecoderError == nil && (count < opcodetable.LibraryCodeClock || count > uint64(len(libraries))) {
 		decoder.serializeDecoderFailWith(serializeFailureLibraries, count, len(libraries))
 		return
 	}
-	for library := range libraries {
+	*libraries = [opcodetable.LibraryCount]bool{}
+	for library := range libraries[:min(count, uint64(len(libraries)))] {
 		libraries[library] = decoder.serializeDecoderBool()
 	}
 }

@@ -1,0 +1,11 @@
+// The clock is the system library clock, off unless --enable=clock names it.
+// A program that reads it without is refused before it runs (#822, D119).
+
+package main
+
+import "sys/time"
+
+func main() {
+	var start i64 = time.UnixNano()
+	bool.print(start > 0L)
+}

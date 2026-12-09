@@ -163,8 +163,8 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.Run("test-ui16.cx", valuetypes.CXSuccess, "i32")
 	t.Run("test-ui32.cx", valuetypes.CXSuccess, "i32")
 	t.Run("test-ui64.cx", valuetypes.CXSuccess, "i64")
-	t.Run("test-f32.cx", valuetypes.CXSuccess, "f32")
-	t.Run("test-f64.cx", valuetypes.CXSuccess, "f64")
+	t.Run("--enable=random test-f32.cx", valuetypes.CXSuccess, "f32")
+	t.Run("--enable=random test-f64.cx", valuetypes.CXSuccess, "f64")
 	t.Run("test-bool.cx", valuetypes.CXSuccess, "bool")
 	t.Run("test-array.cx", valuetypes.CXSuccess, "array")
 	t.Run("test-function.cx", valuetypes.CXSuccess, "function")
@@ -211,8 +211,8 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWant("--enable=file.DirectoryCreate,file.DirectoryList,file.DirectoryRemove test-os-directory.cx", valuetypes.CXRuntimeLibraryDisabled, "the directory functions are single operations of the file library (D119)", "operation file.Open is not enabled, enable it with --enable=file.Open")
 	t.RunWant("--enable=file --executor=vm test-os-directory.cx", valuetypes.CXRuntimeNotImplemented, "the typed file writes stay on the old loop", "cannot run on vm: opcode outside subset os.WriteUI8 in fileWrite")
 	t.Run("--enable=osproc test-osproc-run-empty.cx", valuetypes.CXSuccess, "osproc.Run with an empty command returns osproc.RUN_EMPTY_CMD")
-	t.RunWant("--enable=file,osproc --executor=old test-vm-host.cx", 3, "os.Args, the clock, os.Create, os.WriteStr, os.WriteUI8Slice, os.ReadAllText, os.Remove, osproc.Run and os.Exit, on the old loop", "0\nbefore exit\n")
-	t.RunWant("--enable=file,osproc --executor=vm test-vm-host.cx", 3, "the same host calls on vm", "0\nbefore exit\n")
+	t.RunWant("--enable=file,osproc,clock --executor=old test-vm-host.cx", 3, "os.Args, the clock, os.Create, os.WriteStr, os.WriteUI8Slice, os.ReadAllText, os.Remove, osproc.Run and os.Exit, on the old loop", "0\nbefore exit\n")
+	t.RunWant("--enable=file,osproc,clock --executor=vm test-vm-host.cx", 3, "the same host calls on vm", "0\nbefore exit\n")
 	t.Run("test-cx-constants.cx", valuetypes.CXSuccess, "cx package constants (skycoin-cx#84)")
 	t.RunWant("--enable=net --executor=old test-net-tcp.cx", valuetypes.CXSuccess, "TCP through the batched net library on the old loop (skycoin-cx#508)", "server read 2 bytes, first 104\nclient read 3 bytes, last 33\nclosed\n")
 	t.RunWant("--enable=net --executor=vm test-net-tcp.cx", valuetypes.CXSuccess, "TCP through the batched net library on vm (skycoin-cx#508)", "server read 2 bytes, first 104\nclient read 3 bytes, last 33\nclosed\n")
@@ -224,6 +224,13 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWant("--executor=old test-library-disabled.cx", valuetypes.CXRuntimeLibraryDisabled, "a program that uses a library that is not enabled is refused before the old loop runs it (D119)", "error: CX_RUNTIME_LIBRARY_DISABLED, library file is not enabled, enable it with --enable=file")
 	t.RunWant("--enable=net,osproc test-library-disabled.cx", valuetypes.CXRuntimeLibraryDisabled, "enabling other libraries leaves file disabled (skycoin-cx#492)", "library file is not enabled")
 	t.RunWant("--enable=file test-library-disabled.cx", valuetypes.CXSuccess, "an enabled library runs (skycoin-cx#492)", "1\n2\n")
+	t.RunWant("--executor=old test-library-clock.cx", valuetypes.CXRuntimeLibraryDisabled, "a program that reads the clock without --enable=clock is refused before the old loop runs it (#822)", "error: CX_RUNTIME_LIBRARY_DISABLED, library clock is not enabled, enable it with --enable=clock\n")
+	t.RunWant("--executor=vm test-library-clock.cx", valuetypes.CXRuntimeLibraryDisabled, "a program that reads the clock without --enable=clock is refused before vm runs it (#822)", "error: CX_RUNTIME_LIBRARY_DISABLED, library clock is not enabled, enable it with --enable=clock\n")
+	t.RunWant("--enable=clock --executor=vm test-library-clock.cx", valuetypes.CXSuccess, "--enable=clock lets vm read the clock (#822)", "true\n")
+	t.RunWant("--enable=clock.UnixNano test-library-clock.cx", valuetypes.CXSuccess, "--enable takes one clock operation (#822)", "true\n")
+	t.RunWant("test-library-random.cx", valuetypes.CXRuntimeLibraryDisabled, "a program that draws a random number without --enable=random is refused before it runs (#822)", "error: CX_RUNTIME_LIBRARY_DISABLED, library random is not enabled, enable it with --enable=random\n")
+	t.RunWant("--enable=random test-library-random.cx", valuetypes.CXSuccess, "--enable=random lets a program draw (#822)", "5\n")
+	t.RunWant("--enable=random --disable=random.i32.rand test-library-random.cx", valuetypes.CXRuntimeLibraryDisabled, "a random operation keeps the type in its name (#822)", "operation random.i32.rand is not enabled")
 	t.RunWant("--enable=cipher test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "a library entry of --enable enables every operation of the library (D119)", "0 1 0\n")
 	t.RunWant("--enable=cipher.HashStateNew,cipher.HashStateRelease test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "operation entries of --enable enable those operations (D119)", "0 1 0\n")
 	t.RunWant("--enable=file,cipher.HashStateNew,cipher.HashStateRelease test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "--enable mixes library and operation entries (D119)", "0 1 0\n")
@@ -724,16 +731,17 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWantInput("issue-110.cx", "abc\ndef\n", valuetypes.CXSuccess, "a second read() on a piped stdin (skycoin/cx#110)", "Hello, abc!\ndef\n")
 	t.RunWantInput("test-read-eof.cx", "one\ntwo", valuetypes.CXSuccess, "read() returns an unterminated last line, then \"\" at the end of input", "[one]\n[two]\n[]\n[]\n")
 	t.RunWant("issue-432.cx", valuetypes.CXCompilationError, "sys/gl in a cx built without cxfx (skycoin/cx#432)", "issue-432.cx:6 package \"sys/gl\" needs a GUI build of cx, build it with make build-gui")
-	t.RunWantEx("--enable=file --sandbox=.. test-cxfx-handles.cx", valuetypes.CXSuccess, "cxfx handles and compile time callbacks (skycoin-cx#432)", testrunner.TestGui,
+	t.RunWantEx("--enable=file,graphics --sandbox=.. test-cxfx-handles.cx", valuetypes.CXSuccess, "cxfx handles and compile time callbacks (skycoin-cx#432)", testrunner.TestGui,
 		"window 64 48\n", "start callback 0 1\n", "callback sum 42\n", "pixel 1.0000000 0.8509804 0.2862745 1.0000000\n", "gif 3 2 4 2\n", "gif frame 20 2 error 0\n",
 		"metrics 152 45\n", "shader log length 0\n", "shader compiled 1\n", "program linked 1 attrib 3 uniform 0\n", "closing false error 0\n", "closing true\n")
-	t.RunWantEx("test-cxfx-events.cx", valuetypes.CXSuccess, "cxfx window callbacks get the window handle (skycoin-cx#432)", testrunner.TestGui, "pos 0 30 40\n", "size 0 matches\n", "framebuffer 0 matches\n")
+	t.RunWantEx("--enable=graphics test-cxfx-events.cx", valuetypes.CXSuccess, "cxfx window callbacks get the window handle (skycoin-cx#432)", testrunner.TestGui, "pos 0 30 40\n", "size 0 matches\n", "framebuffer 0 matches\n")
+	t.RunWantEx("test-cxfx-events.cx", valuetypes.CXRuntimeLibraryDisabled, "a program that opens a window without --enable=graphics is refused before it runs (#822)", testrunner.TestGui, "error: CX_RUNTIME_LIBRARY_DISABLED, library graphics is not enabled, enable it with --enable=graphics\n")
 	t.RunWantEx("test-cxfx-callback-name.cx", valuetypes.CXCompilationError, "a cxfx callback takes a function name (skycoin-cx#432)", testrunner.TestGui, "test-cxfx-callback-name.cx:10 function 'glfw.SetKeyboardCallback' expected a function name as input argument 2; 'str' was provided")
-	t.RunWantEx("test-cxfx-textures.cx", valuetypes.CXSuccess, "cxfx textures by their first bytes, reused pixel handles and GL names past the text scratch (skycoin-cx#432)", testrunner.TestGui,
+	t.RunWantEx("--enable=graphics test-cxfx-textures.cx", valuetypes.CXSuccess, "cxfx textures by their first bytes, reused pixel handles and GL names past the text scratch (skycoin-cx#432)", testrunner.TestGui,
 		"texture error 0\n", "jpeg 0 0 0.7843137 0.3921569 0.1960784 1.0000000\n", "jpeg 2 1 0.2039216 0.0078431 0.4117647 1.0000000\n", "gif 1 0 0.8000000 0.5333334 0.2666667 1.0000000\n",
 		"gif 2 1 0.0000000 0.0000000 1.0000000 1.0000000\n", "handles 0 1\n", "no copy -1\n", "reused true\n", "reused 2 1 0.0000000 0.0000000 1.0000000 1.0000000\n",
 		"short uniform true\n", "long uniform true\n", "short uniform after long true\n", "missing uniform -1\n", "error 0\n")
-	t.RunWantEx("test-cxfx-texture-format.cx", valuetypes.CXRuntimeError, "a cxfx texture in no image format stops the program (skycoin-cx#432)", testrunner.TestGui, "test-cxfx-texture-format.cx:16, CX_RUNTIME_ERROR, image: unknown format")
+	t.RunWantEx("--enable=graphics test-cxfx-texture-format.cx", valuetypes.CXRuntimeError, "a cxfx texture in no image format stops the program (skycoin-cx#432)", testrunner.TestGui, "test-cxfx-texture-format.cx:16, CX_RUNTIME_ERROR, image: unknown format")
 	t.RunWant("-h", valuetypes.CXSuccess, "cx -h names the real flags (skycoin/cx#567)", "Available Commands:", "-l, --lexer", "--heap-initial string", "Also -hi.", "--lexer-output string")
 	t.RunWant("build -h", valuetypes.CXSuccess, "cx build -h lists the flags of cx build", "Usage:\n  cx build", "-o, --output file", "--llvm-stack-guard")
 	t.RunWant("test-append-struct-field.cx", valuetypes.CXSuccess, "append and len on a slice field of a struct and of a struct pointer",
@@ -1175,7 +1183,7 @@ func runTestCases(t *testrunner.TestRunner) {
 	// FAILING: panics, gl and glfw only exist with -tags cxfx; see #31
 	// t.RunEx("issue-216.cx", types.CXCompilationError, "Panic when calling gl.BindBuffer with only one argument.", runner.TestGui|runner.TestStable, 0)
 	// FAILING: gl.BufferData takes []ui8, so a []f32 is a compile error.
-	t.RunEx("issue-217.cx", valuetypes.CXSuccess, "Panic when giving []f32 argument to gl.BufferData", testrunner.TestGui|testrunner.TestIssue, 0)
+	t.RunEx("--enable=graphics issue-217.cx", valuetypes.CXSuccess, "Panic when giving []f32 argument to gl.BufferData", testrunner.TestGui|testrunner.TestIssue, 0)
 	t.Run("issue-218.cx", valuetypes.CXSuccess, "Struct field crushed")
 	t.Run("issue-219.cx", valuetypes.CXSuccess, "Failed to modify value in an array")
 	t.Run("issue-220.cx", valuetypes.CXSuccess, "Panic when trying to index (using a var) an array, member of a struct passed as a function argument")
@@ -1231,7 +1239,7 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.Run("issue-265.cx", valuetypes.CXSuccess, "CX Parser does not recognize method")
 	t.Run("issue-266.cx", valuetypes.CXSuccess, "Goto not working on windows")
 	t.Run("issue-267.cx", valuetypes.CXSuccess, "Methods with pointer receivers don't work")
-	t.RunEx("issue-268.cx", valuetypes.CXSuccess, "when using 2 f32 out parameters, only the value of the 2nd gets through", testrunner.TestGui, 0)
+	t.RunEx("--enable=graphics issue-268.cx", valuetypes.CXSuccess, "when using 2 f32 out parameters, only the value of the 2nd gets through", testrunner.TestGui, 0)
 	t.Run("issue-269.cx", valuetypes.CXCompilationError, "Variable redeclaration should not be allowed")
 	t.Run("issue-270.cx", valuetypes.CXSuccess, "Short variable declarations are not working with calls to methods or functions")
 	t.Run("issue-271.cx", valuetypes.CXCompilationError, "Panic when using equality operator between a bool and an i32")
@@ -1378,7 +1386,7 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.Run("issue-struct-b.cx", valuetypes.CXSuccess, "struct printf uninitialized")
 
 	// Examples
-	t.RunEx("./examples/bubble-sort.cx", valuetypes.CXSuccess, "", testrunner.TestExamples, 0)
+	t.RunEx("--enable=random ./examples/bubble-sort.cx", valuetypes.CXSuccess, "", testrunner.TestExamples, 0)
 	t.RunEx("--enable=cipher ./examples/cipher.cx", valuetypes.CXSuccess, "", testrunner.TestExamples, 0)
 	t.RunEx("./examples/concatenating-strings.cx", valuetypes.CXSuccess, "", testrunner.TestExamples, 0)
 	t.RunEx("./examples/conversions.cx", valuetypes.CXSuccess, "", testrunner.TestExamples, 0)
@@ -1387,7 +1395,7 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunEx("./examples/errors.cx", valuetypes.CXRuntimeError, "", testrunner.TestExamples, 0)
 	t.RunEx("./examples/even-or-odd.cx", valuetypes.CXSuccess, "", testrunner.TestExamples, 0)
 	t.RunEx("./examples/expressions.cx", valuetypes.CXSuccess, "", testrunner.TestExamples, 0)
-	t.RunEx("./examples/factorial.cx", valuetypes.CXSuccess, "", testrunner.TestExamples, 0)
+	t.RunEx("--enable=clock ./examples/factorial.cx", valuetypes.CXSuccess, "", testrunner.TestExamples, 0)
 	t.RunEx("./examples/fibonacci-recursive.cx", valuetypes.CXSuccess, "", testrunner.TestExamples, 0)
 	t.RunEx("./examples/function-to-function-call.cx", valuetypes.CXSuccess, "", testrunner.TestExamples, 0)
 	t.RunEx("./examples/hello-world.cx", valuetypes.CXSuccess, "", testrunner.TestExamples, 0)

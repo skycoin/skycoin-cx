@@ -25,7 +25,8 @@ All built-in packages are imported as `sys/<name>`
 (`syspackages.SysPrefix`), whatever their kind. Libraries with a number in
 `LibraryTable` are off unless `--enable` names them, except `terminal`.
 Chain mode accepts the core and `regexp` opcode groups and refuses every
-numbered library (`t5-cx-runtime-chain/mode-refusal.go`). The command groups are
+numbered library but `random`, which it seeds (`t5-cx-runtime-chain/mode-refusal.go`).
+The command groups are
 those of docs/Sandbox.md section 2.
 
 | import | kind | `--enable` library | build tag | command groups | chain |
@@ -36,11 +37,11 @@ those of docs/Sandbox.md section 2.
 | `sys/net` (`t1-cx-library-networkbatch`) | system | `net` (2) | `cxcorelibrarynet` | net 201 to 210 | no |
 | `sys/osproc` | system | `osproc` (3) | `cxcorelibraryosproc`, `nocxos` drops | program 301 to 305, environment 1001 | no |
 | `sys/cxshell` | system | `cxshell` (11) | none, `cx build` refuses | shell 401 | no |
-| `sys/time` | system | none, always runs | `nocxos` drops | clock 801 and 802 | no |
-| `sys/gl` | system | none | `cxfx`, cgo | graphics 601 to 605 | no |
-| `sys/gltext` | system | none | `cxfx`, cgo | graphics 601 to 605 | no |
-| `sys/glfw` | system | none | `cxfx`, cgo | graphics 601 and 602, input 701 | no |
-| `sys/al` (OpenAL audio) | system | none | `cxfx`, cgo | none yet | no |
+| `sys/time` | system | `clock` (12), discouraged | `nocxos` drops | clock 801 and 802 | no |
+| `sys/gl` | system | `graphics` (14), discouraged | `cxfx`, cgo | graphics 601 to 605 | no |
+| `sys/gltext` | system | `graphics` (14), discouraged | `cxfx`, cgo | graphics 601 to 605 | no |
+| `sys/glfw` | system | `graphics` (14), discouraged | `cxfx`, cgo | graphics 601 and 602, input 701 | no |
+| `sys/al` (OpenAL audio) | system | `graphics` (14), discouraged | `cxfx`, cgo | none yet | no |
 | `sys/cipher` | utility | `cipher` (4) | `cxcorelibrarycipher`, `nocipher` drops | none | no |
 | `sys/string` | utility | none, core | every build | none | yes |
 | `sys/regexp` | utility | none | `noregexp` drops | none | yes |
@@ -53,9 +54,19 @@ those of docs/Sandbox.md section 2.
 
 That is 18 import names, 9 system and 9 utility. `sys/os` holds three
 system areas. Printing is core and maps to `TerminalOutputWrite` (503). The
-`i8.rand` to `f64.rand` opcodes are core and draw from
+`i8.rand` to `f64.rand` opcodes are the `random` library (13), off unless
+`--enable=random`, and draw from
 `CXProgram.ProgramRandomSource`, which maps to `RandomSeedRead` (901) once
 every run is seeded.
+
+Discouraged, because they break self-containment (#822). Each is off by
+default and has a deterministic alternative.
+
+| library | why | instead |
+|---|---|---|
+| `clock` | reads the host clock, nothing is recorded | take the time as a program argument, or read `net.Clock` under `--net-replay` |
+| `random` | draws from `math/rand` unless the run seeds it | a generator written in CX from a seed argument. Chain mode seeds it and allows it |
+| `graphics` | opens host windows and reads host input, nothing is recorded | the `terminal` library for a text interface |
 
 Not libraries of skycoin-cx:
 

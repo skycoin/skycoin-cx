@@ -1094,10 +1094,17 @@ cx --enable=file,net program.cx
 | `meta` | every function of `sys/meta`, see [The meta library](#the-meta-library) |
 | `cxir` | every function of `sys/cxir`, see [The cxir library](#the-cxir-library) |
 | `compiler` | every function of `sys/compiler`, see [The compiler library](#the-compiler-library) |
+| `clock` | `time.Sleep`, `time.UnixMilli` and `time.UnixNano` of `sys/time`. Discouraged, see below |
+| `random` | `i8.rand` to `f64.rand`, named `random.i32.rand` for one operation. Discouraged, see below |
+| `graphics` | every function of `sys/gl`, `sys/glfw`, `sys/gltext` and `sys/al`, in the `cxfx` build. Discouraged, see below |
 
-`os.Exit`, `sys/time`, `sys/regexp` and `sys/string` are not system
-libraries. They end the program, read the clock or compute, and always
-run.
+`os.Exit`, `sys/regexp` and `sys/string` are not system libraries. They
+end the program or compute, and always run.
+
+`clock`, `random` and `graphics` break the self-containment of a program,
+so they are discouraged and off by default (#822). Pass the time in as a
+program argument, carry a generator in CX seeded from an argument, and draw
+a text interface with the `terminal` library instead. See docs/Libraries.md.
 
 A call into a library that is not enabled is the runtime error
 `CX_RUNTIME_LIBRARY_DISABLED` (12), on the old loop and on vm, and the
@@ -4705,7 +4712,8 @@ Built in, import with `import "sys/time"`.
 
 The functions in the `time` package deal with real-time in your
 programs. They are used to measure and stop time. Using them without
-the import is a compile error.
+the import is a compile error. They are the `clock` library, off unless
+`--enable=clock` names it, and discouraged (see System libraries).
 
 ### `time.Sleep`
 ### `time.UnixMilli`

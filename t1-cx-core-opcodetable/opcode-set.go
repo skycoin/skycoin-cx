@@ -48,14 +48,16 @@ type LibraryOperationEnableName string
 // LibraryOperationName returns the name --enable takes for the library
 // opcode code, the library name and the CX function name after its
 // package, cipher.HashStateNew for cipher.HashStateNew and file.Open for
-// os.Open. It returns "" for an opcode of no library.
+// os.Open. The random and graphics libraries span several packages, so
+// theirs keep the package, random.i32.rand and graphics.gl.Clear. It
+// returns "" for an opcode of no library.
 func LibraryOperationName(code int) LibraryOperationEnableName {
 	library := OpcodeLibraryOf(code)
 	if library == 0 {
 		return ""
 	}
 	builtinName := string(OpcodeNameOf(code))
-	if dot := strings.LastIndexByte(builtinName, '.'); dot >= 0 {
+	if dot := strings.LastIndexByte(builtinName, '.'); dot >= 0 && library != LibraryCodeRandom && library != LibraryCodeGraphics {
 		builtinName = builtinName[dot+1:]
 	}
 	return LibraryOperationEnableName(string(LibraryNameOf(library)) + "." + builtinName)

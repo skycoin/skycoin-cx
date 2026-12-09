@@ -50,7 +50,8 @@ func buildTestCores(t *testing.T, dir string) map[string]string {
 	cores := map[string]string{}
 	var tagged []opcodetable.Library
 	for _, library := range opcodetable.LibraryTable {
-		if !library.LibraryLinkedEveryCore {
+		// No core links graphics, cx build refuses its opcodes first.
+		if !library.LibraryLinkedEveryCore && library.LibraryCode != opcodetable.LibraryCodeGraphics {
 			tagged = append(tagged, library)
 		}
 	}

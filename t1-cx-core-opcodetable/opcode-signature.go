@@ -213,13 +213,51 @@ var opcodeGroupLibrary = [OpcodeGroupCount]int{
 	OpcodeGroupCxir:      LibraryCodeCxir,
 	OpcodeGroupCompiler:  LibraryCodeCompiler,
 	OpcodeGroupOsproc:    LibraryCodeOsproc,
+	OpcodeGroupCxfx:      LibraryCodeGraphics,
+}
+
+// OpcodeLibraryAssignment is one row of opcodeLibraryAssignmentTable, an opcode of
+// a group that is not a library which is gated as a library.
+type OpcodeLibraryAssignment struct {
+	OpcodeLibraryAssignmentBuiltinName CXBuiltinName
+	OpcodeLibraryAssignmentLibraryCode int
+}
+
+// opcodeLibraryAssignmentTable lists by hand the opcodes of the clock and random
+// libraries, whose groups hold ungated opcodes too (#822).
+var opcodeLibraryAssignmentTable = [...]OpcodeLibraryAssignment{
+	{"time.Sleep", LibraryCodeClock}, {"time.UnixMilli", LibraryCodeClock}, {"time.UnixNano", LibraryCodeClock},
+	{"i8.rand", LibraryCodeRandom}, {"i16.rand", LibraryCodeRandom}, {"i32.rand", LibraryCodeRandom}, {"i64.rand", LibraryCodeRandom},
+	{"ui8.rand", LibraryCodeRandom}, {"ui16.rand", LibraryCodeRandom}, {"ui32.rand", LibraryCodeRandom}, {"ui64.rand", LibraryCodeRandom},
+	{"f32.rand", LibraryCodeRandom}, {"f64.rand", LibraryCodeRandom},
+}
+
+// opcodeLibraryByCode is the library of each opcode of
+// opcodeLibraryAssignmentTable by its number, built while the package
+// initializes.
+var opcodeLibraryByCode = opcodeLibraryByCodeMake()
+
+func opcodeLibraryByCodeMake() [OpcodeSignatureTableSize]uint8 {
+	var libraries [OpcodeSignatureTableSize]uint8
+	for _, row := range opcodeLibraryAssignmentTable {
+		if opcode, found := OpcodeLifecycleLiveByName(row.OpcodeLibraryAssignmentBuiltinName); found {
+			libraries[opcode.Code] = uint8(row.OpcodeLibraryAssignmentLibraryCode)
+		}
+	}
+	return libraries
 }
 
 // OpcodeLibraryOf returns the system library whose function opcode code is,
 // 0 for an opcode of no library. A run calls it only when it enables the
 // library, which the loader checks once before the run (decision D119).
 func OpcodeLibraryOf(code int) int {
-	return opcodeGroupLibrary[OpcodeSignatureOf(code).OpcodeSignatureGroup]
+	if library := opcodeGroupLibrary[OpcodeSignatureOf(code).OpcodeSignatureGroup]; library != 0 {
+		return library
+	}
+	if code > 0 && code < OpcodeSignatureTableSize {
+		return int(opcodeLibraryByCode[code])
+	}
+	return 0
 }
 
 // OpcodeLinked reports whether opcode code has a definition row and this

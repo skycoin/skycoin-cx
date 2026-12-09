@@ -41,12 +41,21 @@ that uses an operation that is not enabled is refused at load with
 | `reflect`, `serialize`, `meta`, `cxir` | 6 to 9 | off | 880 to 957 | every core |
 | `compiler` | 10 | off | 958 to 974 | none |
 | `cxshell` | 11 | off | `cxshell.Run` | none, `cx build` refuses it |
+| `clock` | 12 | off | `sys/time`, 135 to 137 | every core |
+| `random` | 13 | off | `i8.rand` to `f64.rand`, 343 to 558 | every core |
+| `graphics` | 14 | off | the `cxfx` opcodes of `sys/gl`, `sys/glfw`, `sys/gltext` and `sys/al` | none, needs the `cxfx` build of cx |
 
 `nocxos` drops the os opcodes entirely. The graphics opcodes of
-`t6-cx-library-graphics` (`sys/gl`, `sys/glfw`, `sys/gltext`, OpenAL) are
-linked only with the `cxfx` tag and need cgo. They are not a system library,
-so no `--enable` gates them. `sys/time` and the rand opcodes are not a system
-library either and always run.
+`t6-cx-library-graphics` are linked only with the `cxfx` tag and need cgo.
+`clock`, `random` and `graphics` always ran until #822. They are gated
+because they break the determinism and self-containment of a program, and
+are discouraged. `clock` reads the host clock, so a program should take the
+time as an argument. `random` draws from `math/rand` unless the run seeds
+it, so a program should carry its own generator from a seed argument, and
+chain mode seeds it from the state and allows it. `graphics` opens host
+windows, and the `terminal` library draws a text interface instead. A
+`random` or `graphics` operation keeps its package in its name,
+`--enable=random.i32.rand` or `--enable=graphics.gl.Clear`.
 
 Today three things decide what a program can do, and they are separate.
 Build tags decide what is linked. `--enable` decides what is allowed. The
@@ -122,11 +131,13 @@ and the order of events depends on the window system.
 
 ### Time, randomness and the environment
 
-`time.UnixMilli`, `time.UnixNano` and `time.Sleep` read the wall clock
-directly (`t4-cx-library-osopcodes/time-opcodes.go`). The rand opcodes draw from
+`time.UnixMilli`, `time.UnixNano` and `time.Sleep` are the `clock` library
+and read the wall clock directly (`t4-cx-library-osopcodes/time-opcodes.go`),
+with nothing recorded. The rand opcodes are the `random` library and draw from
 `CXProgram.ProgramRandomSource`, a ChaCha8 that only chain mode seeds, from
 the hash of the state a step starts from. Otherwise they use the global
-source of `math/rand`, which differs every run. `CXProgram.ProgramStepCount`
+source of `math/rand`, which differs every run. A seeded run may draw without
+`--enable=random`, as it draws the same numbers every time. `CXProgram.ProgramStepCount`
 and `ProgramStepLimit` count old-loop steps, and only chains set a limit.
 `osproc.EnvironmentVariableRead` is the one way to read the host
 environment. `t2-cx-core-environment/globals.go` still reads `CXPATH` at

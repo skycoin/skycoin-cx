@@ -1,0 +1,8 @@
+// The rand functions are the system library random, off unless
+// --enable=random names it. A program that draws without is refused (#822).
+
+package main
+
+func main() {
+	i32.print(i32.rand(5, 6))
+}

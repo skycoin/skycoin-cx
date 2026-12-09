@@ -145,9 +145,11 @@ func runBenchPrograms(tb testing.TB) []runBenchProgram {
 	return programs
 }
 
-// compileRunProgram compiles source into a fresh actions.AST, ready to run.
+// compileRunProgram compiles source into a fresh actions.AST, ready to run,
+// with the random library on, as examples/bubble-sort.cx draws its input.
 func compileRunProgram(tb testing.TB, p runBenchProgram) {
 	compileRunSources(tb, []string{p.name}, []string{p.source})
+	astbuild.AST.ProgramOperationsEnabled.OpcodeSetLibraryAdd(opcodetable.LibraryCodeRandom)
 }
 
 // compileRunSources compiles the files of one program into a fresh

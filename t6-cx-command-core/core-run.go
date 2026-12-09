@@ -42,6 +42,8 @@ var coreLibraryOpcodesLinked = [opcodetable.LibraryCount]bool{
 	opcodetable.LibraryCodeSerialize: true,
 	opcodetable.LibraryCodeMeta:      true,
 	opcodetable.LibraryCodeCxir:      true,
+	opcodetable.LibraryCodeClock:     true,
+	opcodetable.LibraryCodeRandom:    true,
 }
 
 // coreOpcodeDispatch is the opcode switch of this core, the switch of

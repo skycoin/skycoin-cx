@@ -23,7 +23,12 @@ func (prgrm *CXProgram) CXProgramOperationRefused() int {
 			}
 			continue
 		}
-		if code == 0 || opcodetable.OpcodeLibraryOf(code) == 0 || prgrm.ProgramOperationsEnabled.OpcodeSetContains(code) {
+		library := opcodetable.OpcodeLibraryOf(code)
+		if code == 0 || library == 0 || prgrm.ProgramOperationsEnabled.OpcodeSetContains(code) {
+			continue
+		}
+		// A seeded source draws the same numbers on every run (chain mode).
+		if library == opcodetable.LibraryCodeRandom && prgrm.ProgramRandomSource != nil {
 			continue
 		}
 		if refused == 0 || code < refused {

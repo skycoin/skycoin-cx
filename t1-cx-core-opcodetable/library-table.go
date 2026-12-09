@@ -35,7 +35,10 @@ const (
 	LibraryCodeCxir      = 9
 	LibraryCodeCompiler  = 10
 	LibraryCodeCxshell   = 11
-	LibraryCount         = 12
+	LibraryCodeClock     = 12
+	LibraryCodeRandom    = 13
+	LibraryCodeGraphics  = 14
+	LibraryCount         = 15
 )
 
 // LibraryPolicyEnabledWhenImported is the default policy for a library that
@@ -57,7 +60,9 @@ type Library struct {
 
 // LibraryTable is every system library, in number order. LibraryName is the
 // name --enable and --disable take. Library 3 was process until 2611290003,
-// when it became osproc (decision D170). Read only.
+// when it became osproc (decision D170). clock, random and graphics gate
+// opcodes that always ran before (#822), so their opcode numbers did not
+// change and they carry the language version of that time. Read only.
 var LibraryTable = [...]Library{
 	{LibraryCodeFile, "file", 2611230001, false, false},
 	{LibraryCodeNet, "net", 2611230001, false, false},
@@ -70,6 +75,9 @@ var LibraryTable = [...]Library{
 	{LibraryCodeCxir, "cxir", 2611280004, false, true},
 	{LibraryCodeCompiler, "compiler", 2611280005, false, false},
 	{LibraryCodeCxshell, "cxshell", 2612010002, false, false},
+	{LibraryCodeClock, "clock", 2612020001, false, true},
+	{LibraryCodeRandom, "random", 2612020001, false, true},
+	{LibraryCodeGraphics, "graphics", 2612020001, false, false},
 }
 
 // LibraryByName returns the library named libraryName.

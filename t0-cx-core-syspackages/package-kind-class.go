@@ -62,7 +62,7 @@ var PackageClassTable = [...]PackageClass{
 	{"cx", PackageKindUtility, nil, nil, nil, true, []PackageImportPathText{"cx"}},
 	{"cxir", PackageKindUtility, []PackageLibraryName{"cxir"}, []PackageModuleDirectoryName{"t4-cx-library-cxiropcodes"}, nil, false, []PackageImportPathText{"cxir"}},
 	{"cxshell", PackageKindSystem, []PackageLibraryName{"cxshell"}, []PackageModuleDirectoryName{"t2-cx-library-cxshell", "t5-cx-library-cxshellopcodes"}, []PackageHostCommandGroupName{"shell"}, false, []PackageImportPathText{"sys/shell"}},
-	{"gl", PackageKindSystem, nil, []PackageModuleDirectoryName{"t6-cx-library-graphics"}, []PackageHostCommandGroupName{"graphics"}, false, []PackageImportPathText{"sys/gpu"}},
+	{"gl", PackageKindSystem, []PackageLibraryName{"graphics"}, []PackageModuleDirectoryName{"t6-cx-library-graphics"}, []PackageHostCommandGroupName{"graphics"}, false, []PackageImportPathText{"sys/gpu"}},
 	{"glfw", PackageKindSystem, nil, []PackageModuleDirectoryName{"t6-cx-library-graphics"}, []PackageHostCommandGroupName{"graphics", "input"}, false, []PackageImportPathText{"sys/window"}},
 	{"gltext", PackageKindSystem, nil, []PackageModuleDirectoryName{"t6-cx-library-graphics"}, []PackageHostCommandGroupName{"graphics"}, false, []PackageImportPathText{"sys/gputext"}},
 	{"meta", PackageKindUtility, []PackageLibraryName{"meta"}, []PackageModuleDirectoryName{"t4-cx-library-metaopcodes"}, nil, false, []PackageImportPathText{"meta"}},
@@ -73,7 +73,7 @@ var PackageClassTable = [...]PackageClass{
 	{"regexp", PackageKindUtility, nil, []PackageModuleDirectoryName{"t4-cx-library-regexp"}, nil, true, []PackageImportPathText{"regexp"}},
 	{"serialize", PackageKindUtility, []PackageLibraryName{"serialize"}, []PackageModuleDirectoryName{"t4-cx-library-serializeopcodes"}, nil, false, []PackageImportPathText{"serialize"}},
 	{"string", PackageKindUtility, nil, nil, nil, true, []PackageImportPathText{"string"}},
-	{"time", PackageKindSystem, nil, []PackageModuleDirectoryName{"t4-cx-library-osopcodes"}, []PackageHostCommandGroupName{"clock"}, false, []PackageImportPathText{"sys/time"}},
+	{"time", PackageKindSystem, []PackageLibraryName{"clock"}, []PackageModuleDirectoryName{"t4-cx-library-osopcodes"}, []PackageHostCommandGroupName{"clock"}, false, []PackageImportPathText{"sys/time"}},
 }
 
 // PackageKindOf returns the kind of the built-in package packageName, without

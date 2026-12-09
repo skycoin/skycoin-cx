@@ -1,5 +1,8 @@
 package opcodes
 
+// The random library draws from here, discouraged unseeded as it breaks
+// self-containment. A generator written in CX from a seed argument replays.
+
 import (
 	"math/bits"
 	"math/rand"

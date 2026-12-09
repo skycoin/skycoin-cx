@@ -612,13 +612,23 @@ compile --cxpath test-import-errors test-error-invalid-method-call.cx
 gostack --debug-go-stack test-debug-go-stack.cx
 varies --enable=cipher examples/cipher.cx
 compile --enable=cipher.NoSuch test-cipher-hash-state-vm.cx
+clock --enable=clock examples/factorial.cx
+clock --enable=clock test-library-clock.cx
+clock --enable=clock.UnixNano test-library-clock.cx
 shared --enable=file test-os-directory.cx
 compile --enable=file,nosuch test-library-call.cx
-clock --enable=file,osproc test-vm-host.cx
+clock --enable=file,osproc,clock test-vm-host.cx
+gui --enable=graphics issue-217.cx
+gui --enable=graphics issue-268.cx
 compile --enable=osproc --disable=osproc.RunKill test-osproc-run-child.cx
 process --enable=osproc test-osproc-run-empty.cx
 process --enable=osproc test-osproc-run.cx ++cx=
 process --enable=osproc.EnvironmentVariableRead test-osproc-run.cx
+random --enable=random --disable=random.i32.rand test-library-random.cx
+random --enable=random examples/bubble-sort.cx
+random --enable=random test-f32.cx
+random --enable=random test-f64.cx
+random --enable=random test-library-random.cx
 compile --net-record=a.netreplay --net-replay=b.netreplay test-net-tcp.cx
 compile --output-mode=fast test-output-flush.cx
 ast -ast --cxpath test-workspace test-struct-literal-external-ref.cx
@@ -849,6 +859,8 @@ compile test-incdec-prefix.cx
 compile test-incdec-value.cx
 compile test-index-comma.cx
 compile test-index-too-many.cx
+clock test-library-clock.cx
+random test-library-random.cx
 compile test-literal-elided-errors.cx
 compile test-literal-signed-overflow.cx
 compile test-loop-break-outside.cx
