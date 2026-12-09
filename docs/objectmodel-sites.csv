@@ -1,10 +1,6 @@
 site,object,category,file,line,function,current_form,target,phase,issue,depends_on
 S0001,CXProgram,ctor-call,t10-cx-tools-repl/repl-eval.go,82,unsafeEval,cxinit.MakeProgram(),state.CXProgramMng.CXProgramAlloc(),4-alloc,371,CXProgram phase 2-mng
 S0002,CXProgram,drop,t10-cx-tools-repl/repl-eval.go,82,unsafeEval,actions.AST = cxinit.MakeProgram(),state.CXProgramMng.CXProgramRelease(gid),4-alloc,371,CXProgram phase 2-mng
-S0003,CXProgram,ctor-call,t10-cx-tools-repl/repl-eval.go,96,unsafeEval,cxinit.MakeProgram(),state.CXProgramMng.CXProgramAlloc(),4-alloc,371,CXProgram phase 2-mng
-S0004,CXProgram,drop,t10-cx-tools-repl/repl-eval.go,96,unsafeEval,actions.AST = cxinit.MakeProgram(),state.CXProgramMng.CXProgramRelease(gid),4-alloc,371,CXProgram phase 2-mng
-S0005,CXProgram,ctor-call,t10-cx-tools-repl/repl-eval.go,114,unsafeEval,cxinit.MakeProgram(),state.CXProgramMng.CXProgramAlloc(),4-alloc,371,CXProgram phase 2-mng
-S0006,CXProgram,drop,t10-cx-tools-repl/repl-eval.go,114,unsafeEval,actions.AST = cxinit.MakeProgram(),state.CXProgramMng.CXProgramRelease(gid),4-alloc,371,CXProgram phase 2-mng
 S0007,CXProgram,ctor-call,t10-cx-tools-repl/repl-eval.go,125,unsafeEval,cxinit.MakeProgram(),state.CXProgramMng.CXProgramAlloc(),4-alloc,371,CXProgram phase 2-mng
 S0008,CXProgram,drop,t10-cx-tools-repl/repl-eval.go,125,unsafeEval,actions.AST = cxinit.MakeProgram(),state.CXProgramMng.CXProgramRelease(gid),4-alloc,371,CXProgram phase 2-mng
 S0009,CXProgram,ctor-call,t10-cx-tools-repl/repl-eval.go,153,Eval,cxinit.MakeProgram(),state.CXProgramMng.CXProgramAlloc(),4-alloc,371,CXProgram phase 2-mng
