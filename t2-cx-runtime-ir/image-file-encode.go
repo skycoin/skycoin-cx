@@ -31,7 +31,7 @@ func ImageFileEncodedSize(image *Image) int {
 
 // ImageFileEncodeInto writes the file of image into file, which holds at
 // least ImageFileEncodedSize bytes, and returns its size, -1 when file is
-// shorter. It allocates nothing, so sys/cxir encodes in the run (D153).
+// shorter. It allocates nothing (D153).
 func ImageFileEncodeInto(file []byte, image *Image) int {
 	fileSizeBytes := ImageFileEncodedSize(image)
 	if len(file) < fileSizeBytes {

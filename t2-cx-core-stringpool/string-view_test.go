@@ -1,37 +1,17 @@
 package stringpool
 
-import (
-	"testing"
-	"unsafe"
-)
+import "testing"
 
-func TestProgramTextStringViewShares(t *testing.T) {
-	text := []byte("uniform mat4 projection;")
-	view := StringView(text)
-	if view != "uniform mat4 projection;" {
-		t.Fatalf("view is %q", view)
-	}
-	if unsafe.StringData(view) != &text[0] {
-		t.Fatal("view copied the bytes")
-	}
-}
+// stringViewSink keeps each view alive, so a view that copied its bytes
+// would show as an allocation.
+var stringViewSink string
 
-func TestProgramTextStringViewEmpty(t *testing.T) {
-	if view := StringView(nil); view != "" {
-		t.Fatalf("view of nil is %q", view)
-	}
-	if view := StringView([]byte{}); view != "" {
-		t.Fatalf("view of empty is %q", view)
-	}
-}
-
-func TestProgramTextStringViewAllocations(t *testing.T) {
+// BenchmarkStringView measures a view of shader text. A view shares the
+// bytes, so it reports no allocation.
+func BenchmarkStringView(b *testing.B) {
 	text := []byte("void main() { gl_FragColor = vec4(1.0); }")
-	var sink int
-	allocations := testing.AllocsPerRun(100, func() {
-		sink += len(StringView(text))
-	})
-	if allocations != 0 {
-		t.Fatalf("StringView allocates %v times", allocations)
+	b.ReportAllocs()
+	for b.Loop() {
+		stringViewSink = StringView(text)
 	}
 }

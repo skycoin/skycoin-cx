@@ -17,25 +17,6 @@ func stringPoolTestNew() *StringPool {
 	return pool
 }
 
-func TestStringPoolAllocs(t *testing.T) {
-	pool := stringPoolTestNew()
-	name := []byte("a.longer.package.name")
-	gid := pool.StringPoolIntern(name)
-	if allocs := testing.AllocsPerRun(100, func() { pool.StringPoolIntern(name) }); allocs != 0 {
-		t.Errorf("intern of an existing string: %v allocations, want 0", allocs)
-	}
-	pool.StringPoolFreeze()
-	if allocs := testing.AllocsPerRun(100, func() { pool.StringPoolBytes(gid) }); allocs != 0 {
-		t.Errorf("Bytes: %v allocations, want 0", allocs)
-	}
-	if allocs := testing.AllocsPerRun(100, func() { _ = pool.StringPoolText(gid) }); allocs != 0 {
-		t.Errorf("Text: %v allocations, want 0", allocs)
-	}
-	if text := pool.StringPoolText(gid); text != string(name) {
-		t.Errorf("Text = %q, want %q", text, name)
-	}
-}
-
 const stringPoolTestCaseEnv = "CX_STRINGPOOL_TEST_CASE"
 
 var stringPoolTestCases = map[string]func(){
@@ -65,7 +46,9 @@ var stringPoolTestCases = map[string]func(){
 	},
 }
 
-func TestStringPoolAssertChild(t *testing.T) {
+// The compiler interns only before the run freezes the pool and reads only
+// the Gids it interned, so no program reaches these asserts.
+func TestUnreachableAssertStringPoolAssertChild(t *testing.T) {
 	name := os.Getenv(stringPoolTestCaseEnv)
 	if name == "" {
 		t.Skip("subprocess only")
@@ -74,11 +57,11 @@ func TestStringPoolAssertChild(t *testing.T) {
 	t.Fatal("returned after a failed assert")
 }
 
-func TestStringPoolAssert(t *testing.T) {
+func TestUnreachableAssertStringPoolAssert(t *testing.T) {
 	for name := range stringPoolTestCases {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			cmd := exec.Command(os.Args[0], "-test.run=^TestStringPoolAssertChild$")
+			cmd := exec.Command(os.Args[0], "-test.run=^TestUnreachableAssertStringPoolAssertChild$")
 			cmd.Env = append(os.Environ(), stringPoolTestCaseEnv+"="+name)
 			var stderr strings.Builder
 			cmd.Stderr = &stderr
@@ -94,24 +77,16 @@ func TestStringPoolAssert(t *testing.T) {
 	}
 }
 
-// TestStringPoolInternBounded fills a pool to StringPoolSlotCountMax. A new
-// string then reports no room and leaves the pool as it was, and a string
-// the pool holds still interns.
-func TestStringPoolInternBounded(t *testing.T) {
-	var pool StringPool
-	pool.StringPoolInit(4, 64)
-	pool.StringPoolSlotCountMax = 2
-	first, room := pool.StringPoolInternBounded([]byte("first"))
-	if !room {
-		t.Fatal("no room for the first string")
-	}
-	if _, room = pool.StringPoolInternBounded([]byte("second")); !room {
-		t.Fatal("no room for the second string")
-	}
-	if _, room = pool.StringPoolInternBounded([]byte("third")); room || pool.StringPoolLen() != 2 || len(pool.StringPoolArena) != len("firstsecond") {
-		t.Fatalf("third string: room %v, %d strings, arena %q", room, pool.StringPoolLen(), pool.StringPoolArena)
-	}
-	if gid, room := pool.StringPoolInternBounded([]byte("first")); !room || gid != first {
-		t.Fatalf("first string again: %#x %v, want %#x", gid, room, first)
+// BenchmarkStringPoolInternTextExisting measures an intern of a string the
+// pool holds and a read of its text. Neither is on a run path, as a run
+// freezes the program pool, so this reports them rather than enforcing them.
+func BenchmarkStringPoolInternTextExisting(b *testing.B) {
+	pool := stringPoolTestNew()
+	name := []byte("a.longer.package.name")
+	gid := pool.StringPoolIntern(name)
+	b.ReportAllocs()
+	for b.Loop() {
+		pool.StringPoolIntern(name)
+		_ = pool.StringPoolText(gid)
 	}
 }

@@ -162,6 +162,7 @@
 
 #### Removed
 
+- `packagetree.DependenciesRecursiveAdd`. Only a test called it. The `-tree` of t3-cx-tools-packagecli still marks an import cycle in a stored program.
 - `filetable.FileSync`, `compression.Codec.Config` and `hostcommand.CommandClassValid`. Only tests called them. The vm runs `os.Sync` through the file provider. The `Point` and `Structs` types of t0-cx-tools-benchmarkserialize, which it built and never serialized, go with their commented out timings.
 - `astapi.PackageFunctionRemove` and `CXPackage.FunctionRemove`, and the `ast.NativeNameIndex` methods `NativeNameIndexReset`, `NativeNameIndexAll`, `NativeNameIndexLen` and `NativeNameIndexCodeBytes` with the field `NativeNameEntryBytes`. Only tests called them. Each built-in name no longer keeps a second copy of its text as bytes.
 - `cx.SourceCode`, an exported struct of `t11-cx-command-cx` that nothing used (#415).

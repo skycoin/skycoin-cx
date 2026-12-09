@@ -74,6 +74,24 @@ func TestFunctionalRuntimeFaultRegexpPoolFull(t *testing.T) {
 	}
 }
 
+// TestFunctionalRuntimeFaultRegexpPoolFullExistingExpression fills the regexp
+// pool and compiles an expression it holds, which still compiles. Only the
+// next new expression is the runtime error.
+func TestFunctionalRuntimeFaultRegexpPoolFullExistingExpression(t *testing.T) {
+	initProgram()
+	compileRunSources(t, []string{"regexp-existing.cx"}, []string{"package main\nimport \"sys/regexp\"\nfunc main() { var r regexp.Regexp; for i := 0; i < 4; i++ { r = regexp.MustCompile(sprintf(\"existing%dheld\", i)) }; r = regexp.MustCompile(\"existing0held\"); printf(\"existing compiled\\n\"); r = regexp.MustCompile(\"existing4new\"); printf(\"new compiled\\n\") }\n"})
+	runtimeFaultRegexpPoolLimit(t, 4)
+	prgrm := astbuild.AST
+	var runError error
+	printed := captureStdout(t, func() { runError = interpreter.RunCompiled(prgrm, 0, nil) })
+	if runError != nil || !prgrm.RuntimeError.RuntimeErrorRecordRaised {
+		t.Fatalf("run returned %v, runtime error %+v, want a recorded runtime error", runError, prgrm.RuntimeError)
+	}
+	if !strings.Contains(printed, "existing compiled\n") || strings.Contains(printed, "new compiled") {
+		t.Fatalf("printed %q, want the existing expression compiled and the new one refused", printed)
+	}
+}
+
 // TestFunctionalRuntimeFaultRegexpPoolFullChainCallRefused fills the regexp pool, which
 // a node keeps across calls, from a chain call. The call is refused with a
 // run refusal, the state is unchanged and the node goes on.

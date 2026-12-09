@@ -45,11 +45,7 @@ func ImportTreeGet(programKey packagestore.BucketKeyText) (output ImportTreeText
 	return output, nil
 }
 
-func DependenciesRecursiveAdd(importMap map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText, dependencies []syspackages.PackageImportPathText, depth int, layers map[int]bool) (output ImportTreeText) {
-	return addDependencies(importMap, dependencies, depth, layers, map[syspackages.PackageImportPathText]bool{})
-}
-
-// addDependencies is DependenciesRecursiveAdd with the packages on the current
+// addDependencies prints dependencies at depth, with the packages on the current
 // branch in onPath. The import map comes from stored data, so a cycle is
 // printed once with a marker instead of recursing forever.
 func addDependencies(importMap map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText, dependencies []syspackages.PackageImportPathText, depth int, layers map[int]bool, onPath map[syspackages.PackageImportPathText]bool) (output ImportTreeText) {

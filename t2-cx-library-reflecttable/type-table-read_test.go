@@ -22,9 +22,9 @@ func testTable() []byte {
 	return builder.BuilderEncode()
 }
 
-// TestTableTruncatedReadsNothing checks that a table cut short reads as no
-// type and no name. Every table a program reads is built whole.
-func TestTableTruncatedReadsNothing(t *testing.T) {
+// A table cut short reads as no type and no name. Every table a program
+// reads is built whole.
+func TestUnreachableAssertTableTruncated(t *testing.T) {
 	table := testTable()
 	node := TypeOfIndex(table, 2)
 	if TypeKindGet(table[:20], node) != KindInvalid || NameTextRead(table[:20], TypeNameGet(table, node), make([]byte, 8)) != -1 {

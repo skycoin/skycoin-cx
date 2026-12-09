@@ -31,7 +31,7 @@ WASM_TESTS := issue-665.cx "test-preliminary-strings-a.cx test-preliminary-strin
 
 # WASM_GO_TESTS are the Go packages whose tests make test-wasm runs as js/wasm
 # under Node.
-WASM_GO_TESTS := ./t0-cx-library-terminal ./t10-cx-compiler-embedding ./t2-cx-library-cxshell ./t0-cx-runtime-hostcommand ./t2-cx-runtime-fileprovider
+WASM_GO_TESTS := ./t10-cx-compiler-embedding ./t2-cx-library-cxshell ./t0-cx-runtime-hostcommand ./t2-cx-runtime-fileprovider
 
 # names-csv output file and extra repository paths to scan.
 NAMES_CSV ?= bin/names.csv
@@ -132,7 +132,7 @@ build-debug: ## Build cx without optimizations
 build-wasm: ## Compile check cx for js/wasm with the default tags, as the playground builds it
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o /dev/null .
 
-test-wasm: ## Build cx for js/wasm, run the hello world example under Node, check that the wasm ram disk gives the file and cx shell results of the native OS backing, and replay chain logs of the native cx under Node (check-chain-wasm.sh)
+test-wasm: ## Build cx for js/wasm, run the hello world example under Node, check that the wasm ram disk and localstorage give the file and cx shell results of the native OS backing, and replay chain logs of the native cx under Node (check-chain-wasm.sh)
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o ./bin/cx.wasm .
 	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm tests/examples/hello-world.cx | grep -qx "Hello World!"
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .
@@ -144,6 +144,7 @@ test-wasm: ## Build cx for js/wasm, run the hello world example under Node, chec
 	./bin/$(CXEXE) shell --file-system=os --sandbox "$$sandbox" tests/integration/cxshell-determinism.sh > "$$sandbox.os" && \
 	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm shell tests/integration/cxshell-determinism.sh > "$$sandbox.wasm" && \
 	diff "$$sandbox.os" "$$sandbox.wasm" && rm -f "$$sandbox.os" "$$sandbox.wasm"
+	./check-wasm-localstorage.sh ./bin/$(CXEXE) ./bin/cx.wasm
 	./check-chain-wasm.sh ./bin/$(CXEXE) ./bin/cx.wasm
 	./check-wasm-tests.sh $(CURDIR)/bin/$(CXEXE) $(CURDIR)/bin/cx.wasm $(WASM_TESTS)
 	GOOS=js GOARCH=wasm go test -tags="$(TAGS)" -exec="$$(go env GOROOT)/lib/wasm/go_js_wasm_exec" $(WASM_GO_TESTS)

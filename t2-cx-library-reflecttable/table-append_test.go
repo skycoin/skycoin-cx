@@ -20,9 +20,9 @@ func compilerSourceTable() []byte {
 	return builder.BuilderEncode()
 }
 
-// TestTableAppendShortMapRefused refuses maps shorter than the source, which
-// no caller passes, as the compiler library sizes them from the source.
-func TestTableAppendShortMapRefused(t *testing.T) {
+// TableAppend refuses maps shorter than the source, which no caller passes,
+// as the compiler library sizes them from the source.
+func TestUnreachableAssertTableAppendShortMap(t *testing.T) {
 	table, _, _ := metaTestTable()
 	if TableAppend(table, compilerSourceTable(), make([]int32, 2), make([]int32, 1)) {
 		t.Errorf("a short type map was accepted")

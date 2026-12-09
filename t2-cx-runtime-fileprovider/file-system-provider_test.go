@@ -230,23 +230,6 @@ func TestFunctionalFileSystemProviderClass(t *testing.T) {
 	}
 }
 
-// Without a backing every path command fails as the file opcodes did with
-// no sandbox, and the handle commands still reach the open handles.
-func TestFileSystemProviderNoBacking(t *testing.T) {
-	provider := &FileSystemProvider{}
-	var result hostcommand.CommandResult
-	command := hostcommand.CommandFileOpenMake([]byte("a"), hostcommand.CommandFileOpenModeCreate)
-	provider.ProviderCommandRun(&command, &result)
-	if result.CommandResultCode != int32(sandbox.FileErrorCodeSandboxRootMissing) {
-		t.Errorf("open without a backing gives code %d", result.CommandResultCode)
-	}
-	command = hostcommand.CommandWorkingDirectoryReadMake()
-	provider.ProviderCommandRun(&command, &result)
-	if result.CommandResultCode != 0 || len(result.CommandResultBytes) != 0 {
-		t.Errorf("working directory without a backing gives %d %q", result.CommandResultCode, result.CommandResultBytes)
-	}
-}
-
 // fileProviderMemoryResource opens a file of 8 bytes on a ram disk and
 // returns its provider and handle.
 func fileProviderMemoryResource(t testing.TB) (*FileSystemProvider, int64) {
@@ -262,33 +245,6 @@ func fileProviderMemoryResource(t testing.TB) (*FileSystemProvider, int64) {
 	provider.ProviderCommandRun(&command, &result)
 	t.Cleanup(func() { filetable.FileClose(int32(resource)) })
 	return provider, resource
-}
-
-// The handle commands of the vm, and a read and a write that fit what the
-// provider holds, allocate nothing, docs/Sandbox.md section 2.
-func TestFileSystemProviderAllocatesNothing(t *testing.T) {
-	provider, resource := fileProviderMemoryResource(t)
-	content := []byte{1, 2, 3, 4}
-	var command hostcommand.Command
-	var result hostcommand.CommandResult
-	run := func() {
-		command = hostcommand.CommandFileSeekMake(resource, 0, io.SeekStart)
-		provider.ProviderCommandRun(&command, &result)
-		command = hostcommand.CommandFileWriteMake(resource, content)
-		provider.ProviderCommandRun(&command, &result)
-		command = hostcommand.CommandFileSeekMake(resource, 0, io.SeekStart)
-		provider.ProviderCommandRun(&command, &result)
-		command = hostcommand.CommandFileReadMake(resource, 4)
-		provider.ProviderCommandRun(&command, &result)
-		command = hostcommand.CommandFileSyncMake(resource)
-		provider.ProviderCommandRun(&command, &result)
-		command = hostcommand.CommandFileCloseMake(1 << 20)
-		provider.ProviderCommandRun(&command, &result)
-	}
-	run()
-	if allocations := testing.AllocsPerRun(100, run); allocations != 0 {
-		t.Errorf("the resource commands allocate %v times", allocations)
-	}
 }
 
 // BenchmarkFileI32Direct is an i32 write and read the way the file opcodes

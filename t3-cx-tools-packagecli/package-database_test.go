@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -153,5 +154,23 @@ func TestIntegrationPackageLoadBuiltinImports(t *testing.T) {
 				t.Errorf("ok %v, output %q, want a refusal with %q", ok, out, imported.refusal)
 			}
 		})
+	}
+}
+
+// TestIntegrationPackageDatabaseImportCycle stores a program whose packages a
+// and b import each other, which -load refuses to write. -tree prints the
+// cycle once on each branch with a marker, and b again under c and d.
+func TestIntegrationPackageDatabaseImportCycle(t *testing.T) {
+	databasePath := packageDatabaseLoad(t)
+	packageDatabaseValueWrite(t, databasePath, "P", packageDatabaseCompressed(t, "[packages] key\nKmain\nKa\nKb\nKc\nKd\n"))
+	for _, name := range []string{"main", "a", "b", "c", "d"} {
+		imported := map[string]string{"main": "a\"\nimport \"c", "a": "b", "b": "a", "c": "b\"\nimport \"d", "d": "b"}[name]
+		content := fmt.Sprintf("package %s\nimport \"%s\"\n", name, imported)
+		packageDatabaseValueWrite(t, databasePath, "K"+name, packageDatabaseCompressed(t, fmt.Sprintf("[package] blake2-hash name\n\"h\" %q\n\n[files] key\nF%s\n", name, name)))
+		packageDatabaseValueWrite(t, databasePath, "F"+name, packageDatabaseCompressed(t, fmt.Sprintf("[file] length blake2-hash name\n%d \"h\" %q\n\n[content] quoted\n%q\n", len(content), name+".cx", content)))
+	}
+	out, ok := packageCommandRun(t, "-db", databasePath, "-tree", "-name", "P")
+	if want := "main\n|--a\n|  `--b\n|     `--a (import cycle)\n`--c\n   |--b\n   |  `--a\n   |     `--b (import cycle)\n   `--d\n      `--b\n         `--a\n            `--b (import cycle)\n"; !ok || out != want {
+		t.Errorf("-tree: ok %v, output %q, want %q", ok, out, want)
 	}
 }
