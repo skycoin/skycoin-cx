@@ -11,19 +11,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-tools-testrunner"
 )
 
-// cxSourceText is CX source that a test program is built from.
-type cxSourceText string
-
-// compoundType is a type made of pointers, slices, arrays and structs, a
-// body that sets the result r of a function to a value of it, a statement
-// that prints the value v, and the line the statement prints.
-type compoundType struct {
-	compoundTypeName          valuetypes.CXTypeName
-	compoundTypeValueBody     cxSourceText
-	compoundTypeShowStatement cxSourceText
-	compoundTypeWantLine      testrunner.OutputMatchText
-}
-
 var compoundTypes = []compoundType{
 	{"i32", "r = 7", `printf("%d\n", v)`, "7"},
 	{"str", `r = "s"`, `printf("%s\n", v)`, "s"},

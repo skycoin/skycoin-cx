@@ -113,7 +113,7 @@ linters:
       - path: ^t0-cx-tools-testrunner/test-runner\.go$
         linters: [gosec]
       - path: ^t0-cx-tools-names/name-command\.go$
-        linters: [errcheck, gosec]
+        linters: [errcheck]
       - path: ^t0-cx-tools-strhot/string-hot-path-check\.go$
         linters: [errcheck, gosec]
       - path: ^t0-cx-tools-interfacecheck/interface-embedding-check\.go$
@@ -186,7 +186,7 @@ linters:
         linters: [errcheck]
       - path: ^t1-cx-library-networkbatch/net-batch-state_test\.go$
         linters: [errcheck]
-      - path: ^t1-cx-library-networkbatch/net-replay-record\.go$
+      - path: ^t1-cx-library-networkbatch/net-record-writer\.go$
         linters: [errcheck]
       - path: ^t1-cx-library-networkbatch/net-socket\.go$
         linters: [errcheck]

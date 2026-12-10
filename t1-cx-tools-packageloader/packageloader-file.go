@@ -11,12 +11,6 @@ import (
 	"golang.org/x/crypto/blake2b"
 )
 
-// Blake2HashHexText is a BLAKE2b-512 digest in hex.
-type Blake2HashHexText string
-
-// SourceFileName is the base name of a CX source file.
-type SourceFileName string
-
 type File struct {
 	FileName         SourceFileName
 	ContentSizeBytes uint32
