@@ -218,9 +218,7 @@ linters:
         linters: [gosec]
       - path: ^t3-cx-core-ast/syntax-tree-text\.go$
         linters: [errcheck]
-      - path: ^t3-cx-compiler-llvm/debug-metadata-emit\.go$
-        linters: [staticcheck]
-      - path: ^t3-cx-compiler-llvm/llvm-module-emit\.go$
+      - path: ^t3-cx-compiler-llvm/llvm-emitter\.go$
         linters: [unparam]
       - path: ^t3-cx-runtime-vm/machine-loop\.go$
         linters: [unconvert, unparam]

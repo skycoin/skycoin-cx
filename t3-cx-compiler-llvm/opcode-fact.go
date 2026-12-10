@@ -6,14 +6,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
-// OpcodeOperationName is the part of a scalar opcode name after the dot,
-// such as add or the target type of a conversion.
-type OpcodeOperationName string
-
-// OpcodeTemplateText is the inline LLVM IR of a scalar opcode with its
-// placeholders, such as {r} = add {T} {a}, {b}.
-type OpcodeTemplateText string
-
 // OpcodeFact is what the LLVM target knows of a scalar image opcode, taken
 // from its row of constants.OpcodeDefinitionTable by t2-cx-core-opcodegen.
 // OpcodeFactOperation is the part of the name after the dot, the target
