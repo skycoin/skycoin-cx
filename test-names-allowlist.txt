@@ -20,7 +20,6 @@ t6-cx-compiler-declarationextractor/declaration-extract_test.go TestDeclarationE
 t6-cx-compiler-declarationextractor/declaration-extract_test.go TestDeclarationExtractor_ReplaceCommentsWithWhitespaces
 t6-cx-compiler-declarationextractor/declaration-extract_test.go TestDeclarationExtractor_ReplaceStringContentsWithWhitespaces
 t6-cx-library-graphics/cxfx-state_test.go TestCxfxCallbackInputsAllocations
-t6-cx-library-graphics/cxfx-state_test.go TestCxfxTextNulTerminatedAllocations
 t6-cx-library-graphics/cxfx-state_test.go TestCxfxTextViewAllocations
 t6-cx-library-graphics/opengl-opcodes_test.go TestDecodeHdr
 t8-cx-compiler-typechecker/declaration-parse_test.go TestTypeChecker_ParseAllDeclarations

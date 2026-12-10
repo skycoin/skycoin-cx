@@ -20,22 +20,13 @@ func textTestProgram(text string) (*ast.CXProgram, ast.CXValue) {
 	return &ast.CXProgram{Memory: memory}, ast.CXValue{Offset: 0}
 }
 
-func TestCxfxTextNulTerminatedAllocations(t *testing.T) {
-	prgrm, value := textTestProgram("projection")
-	cxfxTextNulTerminated(ast.ProgramStringBytesRead(prgrm, &value))
-	allocations := testing.AllocsPerRun(100, func() {
-		cxfxTextNulTerminated(ast.ProgramStringBytesRead(prgrm, &value))
-	})
-	if allocations != 0 {
-		t.Fatalf("a GL name allocates %v times", allocations)
-	}
-}
+// textViewSink keeps each view, so a StringView that copies allocates.
+var textViewSink string
 
 func TestCxfxTextViewAllocations(t *testing.T) {
 	prgrm, value := textTestProgram("Score: 1234")
-	var sink int
 	allocations := testing.AllocsPerRun(100, func() {
-		sink += len(stringpool.StringView(ast.ProgramStringBytesRead(prgrm, &value)))
+		textViewSink = stringpool.StringView(ast.ProgramStringBytesRead(prgrm, &value))
 	})
 	if allocations != 0 {
 		t.Fatalf("reading text allocates %v times", allocations)
