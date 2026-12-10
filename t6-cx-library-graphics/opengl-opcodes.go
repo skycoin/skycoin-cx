@@ -341,7 +341,7 @@ func uploadTexture(prgrm *ast.CXProgram, pathBytes []byte, target uint32, level 
 	}
 	defer file.Close()
 
-	pixelsHandle := int32(-1)
+	texturePixelsIndex := int32(-1)
 	ext := texturePathExtension(pathBytes)
 	var pixelBytes []byte
 	var internalFormat int32
@@ -356,7 +356,7 @@ func uploadTexture(prgrm *ast.CXProgram, pathBytes []byte, target uint32, level 
 		inputType = cxglUNSIGNED_BYTE
 		pixelBytes, width, height, pixels = decodeImg(file, cpuCopy)
 		if len(pixels) > 0 {
-			pixelsHandle = cxfxTexturePixelsAdd(TexturePixels{
+			texturePixelsIndex = cxfxTexturePixelsAdd(TexturePixels{
 				TexturePixelsWidth:  width,
 				TexturePixelsHeight: height,
 				TexturePixelsLevel:  level,
@@ -373,7 +373,7 @@ func uploadTexture(prgrm *ast.CXProgram, pathBytes []byte, target uint32, level 
 	if len(pixelBytes) > 0 {
 		cxglTexImage2D(target, int32(level), internalFormat, width, height, 0, inputFormat, inputType, pixelBytes)
 	}
-	return pixelsHandle
+	return texturePixelsIndex
 }
 
 // gogl
@@ -460,9 +460,9 @@ func OpGlNewGIF(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 }
 
 func OpGlFreeGIF(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	handle := inputs[0].I32Get(prgrm)
-	cxfxGifGet(handle)
-	cxfxState.CxfxGifTable[handle] = nil
+	gifIndex := inputs[0].I32Get(prgrm)
+	cxfxGifGet(gifIndex)
+	cxfxState.CxfxGifTable[gifIndex] = nil
 }
 
 // GCREACH: draws the frame into a new RGBA image, see docs/GarbageCollector.md.

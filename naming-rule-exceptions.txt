@@ -23,11 +23,9 @@
 # FileSystemOs.fileSystemOsRoot is an *os.Root on Go and a *Root under
 # TinyGo, and t1-cx-runtime-sandbox/file-system.go calls its Name.
 #
-# handle is the i32 handle of the cxfx tables, the term the libraries and
-# their CX programs use.
 # The OpenGL, OpenAL and gltext wrappers keep the name of the library
 # function they wrap, as the CX library functions do.
-# x and y are coordinates, and R, G, B and E the channels of RGBE.
+# R, G, B and E are the channels of RGBE.
 
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCompilerCxCompilerErrorMessageRead
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCxirCxProgramImageDataRead
@@ -85,10 +83,7 @@ t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglUniform4iv|value
 t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglUniformMatrix2fv|value
 t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglUniformMatrix3fv|value
 t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglUniformMatrix4fv|value
-t6-cx-library-graphics/event-queue.go|field|Event|x
-t6-cx-library-graphics/event-queue.go|field|Event|y
 t6-cx-library-graphics/gltext-opcodes.go|function||OpGltextGlyphInfo
-t6-cx-library-graphics/gltext-opcodes.go|local_variable|loadTrueType|handle
 t6-cx-library-graphics/openal-opcodes.go|function||OpAlBufferData
 t6-cx-library-graphics/opengl-opcodes.go|constant||B
 t6-cx-library-graphics/opengl-opcodes.go|constant||E
@@ -99,34 +94,11 @@ t6-cx-library-graphics/opengl-opcodes.go|function||OpGlBufferSubData
 t6-cx-library-graphics/opengl-opcodes.go|function||OpGlGetProgramInfoLog
 t6-cx-library-graphics/opengl-opcodes.go|function||OpGlGetShaderInfoLog
 t6-cx-library-graphics/opengl-opcodes.go|local_variable|hdrDecimal|value
-t6-cx-library-graphics/opengl-opcodes.go|local_variable|OpGlFreeGIF|handle
 t6-cx-library-graphics/opengl-opcodes.go|local_variable|unpack|value
-t6-cx-library-graphics/opengl-opcodes.go|local_variable|uploadTexture|pixelsHandle
 t6-cx-library-graphics/opengl-opcodes.go|parameter|SliceF32ToPtr|value
 t6-cx-library-graphics/opengl-opcodes.go|parameter|SliceI32ToPtr|value
 t6-cx-library-graphics/opengl-opcodes.go|parameter|SliceUI32ToPtr|value
 t6-cx-library-graphics/opengl-opcodes.go|parameter|SliceUI8ToPtr|value
-t6-cx-library-graphics/cxfx-state.go|enum||CxfxHandleKind
-t6-cx-library-graphics/cxfx-state.go|enum_value||CxfxHandleKindCallbackI32I32
-t6-cx-library-graphics/cxfx-state.go|enum_value||CxfxHandleKindFont
-t6-cx-library-graphics/cxfx-state.go|enum_value||CxfxHandleKindGif
-t6-cx-library-graphics/cxfx-state.go|enum_value||CxfxHandleKindTexturePixels
-t6-cx-library-graphics/cxfx-state.go|enum_value||CxfxHandleKindWindow
-t6-cx-library-graphics/cxfx-state.go|function||cxfxHandleAssertFailure
-t6-cx-library-graphics/cxfx-state.go|local_variable|cxfxCallbackI32I32Add|handle
-t6-cx-library-graphics/cxfx-state.go|loop_variable|cxfxFontAdd|handle
-t6-cx-library-graphics/cxfx-state.go|loop_variable|cxfxGifAdd|handle
-t6-cx-library-graphics/cxfx-state.go|loop_variable|cxfxTexturePixelsAdd|handle
-t6-cx-library-graphics/cxfx-state.go|loop_variable|cxfxWindowAdd|handle
-t6-cx-library-graphics/cxfx-state.go|parameter|cxfxCallbackI32I32Get|handle
-t6-cx-library-graphics/cxfx-state.go|parameter|cxfxCallbackInputsF64|value
-t6-cx-library-graphics/cxfx-state.go|parameter|cxfxCallbackInputsI32|value
-t6-cx-library-graphics/cxfx-state.go|parameter|cxfxCallbackInputsI64|value
-t6-cx-library-graphics/cxfx-state.go|parameter|cxfxFontGet|handle
-t6-cx-library-graphics/cxfx-state.go|parameter|cxfxGifGet|handle
-t6-cx-library-graphics/cxfx-state.go|parameter|cxfxHandleAssertFailure|handle
-t6-cx-library-graphics/cxfx-state.go|parameter|cxfxTexturePixelsGet|handle
-t6-cx-library-graphics/cxfx-state.go|parameter|cxfxWindowGet|handle
 
 # Added with the R6 check. The last word of a value name is a
 # representation outside the closed list of rule R6 in
