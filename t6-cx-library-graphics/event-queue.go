@@ -4,51 +4,10 @@ package graphics
 
 import (
 	"sync"
-	"time"
 
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-interpreter" // thin: only Callback; no depth gain
 )
-
-const (
-	ActionRelease ActionType = 0 // TODO : break from glfw.Action
-	ActionPress              = 1
-	ActionRepeat             = 2
-	ActionMove               = 3
-)
-
-const (
-	AppNone EventType = iota
-	AppStart
-	AppStop
-	AppKeyboard
-	AppMouse
-	AppFocusOn
-	AppFocusOff
-	AppFramebufferSize
-	AppWindowSize
-	AppWindowPosition
-	AppPaint
-	AppCursorPos   // TODO : to deprecate
-	AppMouseButton // TODO : to deprecate
-	// AppEventCount is one past the last event type.
-	AppEventCount
-)
-
-type ActionType uint32
-type EventType uint32
-type Event struct {
-	eventType EventType
-	action    ActionType
-	time      uint64
-	// horizontal and vertical are the width and height of a size event and
-	// the x and y of a position, cursor or mouse event.
-	horizontal float64
-	vertical   float64
-	key        int32
-	scancode   int64
-	mods       int32
-}
 
 // cxfxAppCallbackSet records the CX function the events of eventType call and
 // the window handle they pass. The compiler resolved the function, see #432.
@@ -83,29 +42,6 @@ var polledCount int
 
 // VIOLATION: state outside State. Owner: t6-cx-library-graphics; moves to EventMng in phase 1.
 var mutex sync.Mutex
-
-func EventPush(eventType EventType) {
-	mutex.Lock()
-	defer mutex.Unlock()
-
-	// VIOLATION: created outside manager; phase 1.
-	event := Event{
-		eventType,
-		ActionRelease, // TODO : ACTION_NONE
-		uint64(time.Now().UnixNano()),
-		0.0,
-		0.0,
-		0,
-		0,
-		0,
-	}
-	if eventCount < len(events) {
-		events[eventCount] = event
-	} else {
-		events = append(events, event)
-	}
-	eventCount++
-}
 
 func WindowSizeEventPush(width float64, height float64) {
 	index := eventCount

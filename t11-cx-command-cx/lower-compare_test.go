@@ -42,39 +42,6 @@ const lowerCompareHeapInitialZeroEnv = "CX_LOWER_COMPARE_HEAP_INITIAL_ZERO"
 // lowerCompareMarker starts each result line a child prints.
 const lowerCompareMarker = "LOWERCOMPARE "
 
-// lowerCompareStage is how far a child got with its program.
-type lowerCompareStage string
-
-const (
-	lowerCompareStageCompiled lowerCompareStage = "compiled"
-	lowerCompareStageOutside  lowerCompareStage = "outside"
-	lowerCompareStageLowered  lowerCompareStage = "lowered"
-	lowerCompareStageMatch    lowerCompareStage = "match"
-	lowerCompareStageMismatch lowerCompareStage = "mismatch"
-)
-
-// lowerCompareFailure is one function of a program that did not lower.
-type lowerCompareFailure struct {
-	Function string
-	Reason   string
-	Opcode   string
-}
-
-// lowerCompareResult is one result line of a child.
-type lowerCompareResult struct {
-	Stage    lowerCompareStage
-	Failures []lowerCompareFailure
-	VmCode   int32
-	Mismatch string
-}
-
-// lowerCompareRun is one run of cx on a program.
-type lowerCompareRun struct {
-	stdout   []byte
-	exitCode int
-	timedOut bool
-}
-
 // TestIntegrationLowerCompare lowers every CX program in tests/ and, for each program
 // whose functions all lower, compares the memory after the old loop and
 // after vm, steps 4 and 5 of #408. TestIntegrationExecutionRecords compares their

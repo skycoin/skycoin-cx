@@ -2,27 +2,20 @@ package cx
 
 import (
 	"bytes"
-	"context"
-	"encoding/binary"
-	"encoding/hex"
 	"fmt"
-	"io/fs"
 	"maps"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"runtime"
 	"slices"
 	"sort"
-	"strconv"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-digest"
-	"github.com/skycoin/skycoin-cx/t0-cx-core-textsections"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-tools-testrunner"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -70,25 +63,6 @@ const executionRecordsFormatVersion = 2
 // cipher library and the records at once.
 const executionRecordHashName = digest.CxHashName
 
-// executionRecordHash is the one hash function of the execution records.
-func executionRecordHash(data []byte) string {
-	sum := digest.CxHashOfBytes(data)
-	return hex.EncodeToString(sum[:])
-}
-
-// executionRecordForm is one way of running a program.
-type executionRecordForm string
-
-const (
-	executionRecordFormOld       executionRecordForm = "old"
-	executionRecordFormVm        executionRecordForm = "vm"
-	executionRecordFormImageOld  executionRecordForm = "image-old"
-	executionRecordFormImageVm   executionRecordForm = "image-vm"
-	executionRecordFormBuilt     executionRecordForm = "built"
-	executionRecordFormNative    executionRecordForm = "native"
-	executionRecordFormImageCore executionRecordForm = "image-core"
-)
-
 var executionRecordForms = []executionRecordForm{executionRecordFormOld, executionRecordFormVm, executionRecordFormImageOld, executionRecordFormImageVm, executionRecordFormBuilt, executionRecordFormNative, executionRecordFormImageCore}
 
 // executionRecordCallStack starts the call stack vm prints after a runtime
@@ -100,51 +74,6 @@ var executionRecordCallStack = []byte("\n===Callstack===\n")
 // A native program stops at its own stack limit, not at the 1000 frames of
 // vm, so its line may name another place and adds the limit (D143).
 var executionRecordStackOverflow = regexp.MustCompile(`(?m)^error: [^\n]*:\d+, CX_RUNTIME_STACK_OVERFLOW_ERROR, stack overflow(, native stack limit \d+ bytes)?\n\z`)
-
-// executionRecordNativeMatches reports whether the stdout of a native run
-// is the recorded stdout cut at the call stack, the stack overflow line
-// aside.
-func executionRecordNativeMatches(native []byte, recorded []byte) bool {
-	if bytes.Equal(native, recorded) {
-		return true
-	}
-	nativeAt := executionRecordStackOverflow.FindIndex(native)
-	recordedAt := executionRecordStackOverflow.FindIndex(recorded)
-	return nativeAt != nil && recordedAt != nil && bytes.Equal(native[:nativeAt[0]], recorded[:recordedAt[0]])
-}
-
-// executionRecord is one line of the records section.
-type executionRecord struct {
-	recordHash  string
-	programHash string
-	sourceHash  string
-	inputHash   string
-	outputHash  string
-	exitCode    int
-	name        string
-}
-
-// executionRecordInput is the input of one program, its os.Args, stdin and
-// the replay record of the net library beside its first .cx file, if any.
-type executionRecordInput struct {
-	stdin      string
-	arguments  []string
-	replayPath string
-	replay     []byte
-}
-
-// executionRecordExclusion is one line of the excluded section.
-type executionRecordExclusion struct {
-	reason string
-	name   string
-}
-
-// executionRecordFile is the parsed record file.
-type executionRecordFile struct {
-	inputs   map[string]executionRecordInput
-	records  []executionRecord
-	excluded []executionRecordExclusion
-}
 
 // executionRecordReasons are the keys of the excluded section and their text.
 var executionRecordReasons = map[string]string{
@@ -188,412 +117,14 @@ var executionRecordExcludedByHand = map[string]string{
 	"examples/cipher.cx":        "path",
 }
 
-// executionRecordFormOutcome is the run of one form, or why it did not
-// apply. A run that applies with a note failed before the program ran.
-type executionRecordFormOutcome struct {
-	run        executionRecordRun
-	applicable bool
-	note       string
-}
-
-// executionRecordRun is one run of a process.
-type executionRecordRun struct {
-	stdout   []byte
-	stderr   []byte
-	exitCode int
-	timedOut bool
-}
-
-// executionRecordInputHash hashes the input: the decimal argument count and
-// a zero byte, each argument and a zero byte, then stdin, and for a program
-// with a replay record a zero byte, its decimal length, a zero byte and the
-// record (decision D53).
-func executionRecordInputHash(input executionRecordInput) string {
-	var data bytes.Buffer
-	data.WriteString(strconv.Itoa(len(input.arguments)))
-	data.WriteByte(0)
-	for _, argument := range input.arguments {
-		data.WriteString(argument)
-		data.WriteByte(0)
-	}
-	data.WriteString(input.stdin)
-	if input.replayPath != "" {
-		data.WriteByte(0)
-		data.WriteString(strconv.Itoa(len(input.replay)))
-		data.WriteByte(0)
-		data.Write(input.replay)
-	}
-	return executionRecordHash(data.Bytes())
-}
-
-// executionRecordRecordHash hashes the program, input and output hashes as
-// 32 bytes each, then the exit code as a little endian int32.
-func executionRecordRecordHash(record executionRecord) string {
-	var data []byte
-	for _, text := range []string{record.programHash, record.inputHash, record.outputHash} {
-		digest, err := hex.DecodeString(text)
-		if err != nil {
-			return ""
-		}
-		data = append(data, digest...)
-	}
-	data = binary.LittleEndian.AppendUint32(data, uint32(int32(record.exitCode)))
-	return executionRecordHash(data)
-}
-
-// executionRecordSourceHash hashes the .cx files a program names, in order,
-// one after the other.
-func executionRecordSourceHash(tests string, name string) (string, error) {
-	var data []byte
-	for _, arg := range strings.Fields(name) {
-		if !strings.HasSuffix(arg, ".cx") {
-			continue
-		}
-		source, err := os.ReadFile(filepath.Join(tests, arg))
-		if err != nil {
-			return "", err
-		}
-		data = append(data, source...)
-	}
-	return executionRecordHash(data), nil
-}
-
-// executionRecordPrograms lists each .cx file under tests/ alone, then each
-// t1-cx-tools-programtest entry that passes flags or several files, without its executor
-// flag, which the forms choose. A program is its cx arguments relative to
-// tests/, or to the class folder that holds it, joined by spaces.
-func executionRecordPrograms(t *testing.T, tests string) []string {
-	seen := map[string]bool{}
-	err := filepath.WalkDir(tests, func(path string, entry fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if !entry.IsDir() && strings.HasSuffix(path, ".cx") {
-			name, err := filepath.Rel(tests, path)
-			if err != nil {
-				return err
-			}
-			name = filepath.ToSlash(name)
-			for _, className := range testrunner.TestClassDirectoryNames {
-				name = strings.TrimPrefix(name, string(className)+"/")
-			}
-			if seen[name] {
-				t.Errorf("%s is in two class folders of tests/", name)
-			}
-			seen[name] = true
-		}
-		return nil
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	harness, err := os.ReadFile(filepath.Join("..", "t1-cx-tools-programtest", "program-test-run.go"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, match := range lowerCompareHarnessRun.FindAllStringSubmatch(string(harness), -1) {
-		var args []string
-		files := 0
-		for _, arg := range strings.Fields(match[1]) {
-			if strings.HasPrefix(arg, "--executor=") {
-				continue
-			}
-			if strings.HasSuffix(arg, ".cx") {
-				files++
-			}
-			args = append(args, strings.TrimPrefix(arg, "./"))
-		}
-		if files > 0 && len(args) > 1 {
-			seen[strings.Join(args, " ")] = true
-		}
-	}
-	return slices.Sorted(maps.Keys(seen))
-}
-
-// executionRecordProcess runs executable in dir with stdin and returns its
-// stdout, stderr and exit code.
-func executionRecordProcess(t *testing.T, executable string, env []string, dir string, stdin string, args ...string) executionRecordRun {
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, executable, args...)
-	cmd.Env = append(os.Environ(), env...)
-	cmd.Dir = dir
-	cmd.Stdin = strings.NewReader(stdin)
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
-	err := cmd.Run()
-	run := executionRecordRun{stdout: stdout.Bytes(), stderr: stderr.Bytes(), timedOut: ctx.Err() != nil}
-	if exitError, ok := err.(*exec.ExitError); ok {
-		run.exitCode = exitError.ExitCode()
-	} else if err != nil {
-		t.Error(err)
-	}
-	return run
-}
-
-// executionRecordHarness runs the test binary as cx. cxExecutable runs the
-// forms that run cx itself, the test binary or the cx that
-// executionRecordsCxEnv names.
-type executionRecordHarness struct {
-	t            *testing.T
-	executable   string
-	cxExecutable string
-	tests        string
-}
-
 // executionRecordsCxEnv names a cx binary, such as a TinyGo build, to run
 // the old, vm, built, native and image-core forms with. The image-old and image-vm
 // forms and the program hashes still run in the test binary.
 const executionRecordsCxEnv = "CX_EXECUTION_RECORDS_CX"
 
-func executionRecordHarnessNew(t *testing.T) executionRecordHarness {
-	tests, err := filepath.Abs(filepath.Join("..", "tests"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	executable, err := filepath.Abs(os.Args[0])
-	if err != nil {
-		t.Fatal(err)
-	}
-	cxExecutable := executable
-	if path := os.Getenv(executionRecordsCxEnv); path != "" {
-		cxExecutable = path
-	}
-	return executionRecordHarness{t: t, executable: executable, cxExecutable: cxExecutable, tests: tests}
-}
-
-// directory returns the folder name runs in, the class folder of tests/
-// that holds its first program, or tests/ itself.
-func (harness executionRecordHarness) directory(name string) string {
-	return string(testrunner.ProgramDirectoryPathFind(testrunner.DirectoryPathText(harness.tests), strings.Fields(name)))
-}
-
-// cxArguments returns the cx arguments of name with the program arguments
-// of input after them.
-func (harness executionRecordHarness) cxArguments(name string, input executionRecordInput) []string {
-	var args []string
-	if input.replayPath != "" {
-		args = append(args, "--net-replay="+input.replayPath)
-	}
-	return append(append(args, strings.Fields(name)...), input.arguments...)
-}
-
 // executionRecordReplaySuffix replaces .cx in the name of the replay record
 // of the net library beside a program, see docs/Networking.md.
 const executionRecordReplaySuffix = ".netreplay"
-
-// inputOf returns the input of name, with the replay record beside its first
-// .cx file when there is one.
-func (harness executionRecordHarness) inputOf(inputs map[string]executionRecordInput, name string) executionRecordInput {
-	input := inputs[name]
-	for _, arg := range strings.Fields(name) {
-		if !strings.HasSuffix(arg, ".cx") {
-			continue
-		}
-		replayPath := strings.TrimSuffix(arg, ".cx") + executionRecordReplaySuffix
-		if replay, err := os.ReadFile(filepath.Join(harness.directory(name), replayPath)); err == nil {
-			input.replayPath, input.replay = replayPath, replay
-		}
-		break
-	}
-	return input
-}
-
-// programHash compiles name in a child and returns the hash of the image cx
-// build would append, or the child's exit code when it does not compile.
-func (harness executionRecordHarness) programHash(name string) (string, executionRecordRun) {
-	run := executionRecordProcess(harness.t, harness.executable, []string{executionRecordsProgramHashEnv + "=" + strings.Join(strings.Fields(name), executionRecordsArgumentSeparator)}, harness.directory(name), "")
-	if run.exitCode != valuetypes.CXSuccess {
-		return "", run
-	}
-	lines := strings.Fields(string(run.stdout))
-	if len(lines) == 0 {
-		return "", run
-	}
-	return lines[len(lines)-1], run
-}
-
-// cx runs cx with the executor on name.
-func (harness executionRecordHarness) cx(executor string, name string, input executionRecordInput) executionRecordRun {
-	args := append([]string{"--executor=" + executor}, harness.cxArguments(name, input)...)
-	return executionRecordProcess(harness.t, harness.cxExecutable, []string{"CX_TEST_RUN_MAIN=1"}, harness.directory(name), input.stdin, args...)
-}
-
-// image runs name with the executor after a round trip through the image
-// cx build appends.
-func (harness executionRecordHarness) image(executor string, name string, input executionRecordInput) executionRecordRun {
-	args := append([]string{"--executor=" + executor}, harness.cxArguments(name, input)...)
-	return executionRecordProcess(harness.t, harness.executable, []string{executionRecordsImageEnv + "=" + strings.Join(args, executionRecordsArgumentSeparator)}, harness.directory(name), input.stdin)
-}
-
-// executionRecordVmOutside reports whether run is vm refusing a program that
-// does not lower.
-func executionRecordVmOutside(run executionRecordRun) bool {
-	return run.exitCode == valuetypes.CXRuntimeNotImplemented && bytes.Contains(run.stderr, []byte("cannot run on vm:"))
-}
-
-// executionRecordGoPanic reports whether run ended in a Go panic.
-func executionRecordGoPanic(run executionRecordRun) bool {
-	return bytes.Contains(run.stderr, []byte("goroutine ")) && bytes.Contains(run.stderr, []byte("panic"))
-}
-
-// executionRecordRunFlag returns the first cx flag of name that only changes
-// how cx runs a program, or "". A built program runs with their defaults.
-func executionRecordRunFlag(name string) string {
-	for _, arg := range strings.Fields(name) {
-		flag, _, _ := strings.Cut(strings.TrimLeft(arg, "-"), "=")
-		if strings.HasPrefix(arg, "-") && buildTestRunFlags[flag] {
-			return arg
-		}
-	}
-	return ""
-}
-
-// executionRecordFirstDifference returns the first line, counted from 1,
-// where got and want differ, and both lines.
-func executionRecordFirstDifference(got, want []byte) (int, string, string) {
-	gotLines := strings.SplitAfter(string(got), "\n")
-	wantLines := strings.SplitAfter(string(want), "\n")
-	for i := 0; i < len(gotLines) || i < len(wantLines); i++ {
-		gotLine, wantLine := "(end of output)", "(end of output)"
-		if i < len(gotLines) {
-			gotLine = gotLines[i]
-		}
-		if i < len(wantLines) {
-			wantLine = wantLines[i]
-		}
-		if gotLine != wantLine {
-			return i + 1, gotLine, wantLine
-		}
-	}
-	return 0, "", ""
-}
-
-// executionRecordFileRead parses the record file, in the text form of
-// t0-cx-core-textsections.
-func executionRecordFileRead(path string) (executionRecordFile, error) {
-	file := executionRecordFile{inputs: map[string]executionRecordInput{}}
-	content, err := os.ReadFile(path)
-	if err != nil {
-		return file, err
-	}
-	sections, err := textsections.TextSectionsRead(content)
-	if err != nil {
-		return file, fmt.Errorf("%s: %w", path, err)
-	}
-	for _, section := range sections {
-		for _, entry := range section.TextSectionEntries {
-			line := entry.TextSectionEntryText
-			fail := func(problem string) error {
-				return fmt.Errorf("%s:%d: %s: %q", path, entry.TextSectionEntryLine, problem, line)
-			}
-			fields := strings.Fields(string(line))
-			switch section.TextSectionName {
-			case "format":
-				if len(fields) != 2 || fields[0] != strconv.Itoa(executionRecordsFormatVersion) || fields[1] != executionRecordHashName {
-					return file, fail(fmt.Sprintf("want format %d and hash %s", executionRecordsFormatVersion, executionRecordHashName))
-				}
-			case "inputs":
-				var input executionRecordInput
-				rest := string(line)
-				quoted := func() (string, bool) {
-					prefix, err := strconv.QuotedPrefix(rest)
-					if err != nil {
-						return "", false
-					}
-					rest = strings.TrimLeft(rest[len(prefix):], " ")
-					value, err := strconv.Unquote(prefix)
-					return value, err == nil
-				}
-				stdin, ok := quoted()
-				if !ok {
-					return file, fail("stdin is not a quoted string")
-				}
-				input.stdin = stdin
-				countText, after, _ := strings.Cut(rest, " ")
-				count, err := strconv.Atoi(countText)
-				if err != nil {
-					return file, fail("no argument count")
-				}
-				rest = after
-				for range count {
-					argument, ok := quoted()
-					if !ok {
-						return file, fail("an argument is not a quoted string")
-					}
-					input.arguments = append(input.arguments, argument)
-				}
-				if rest == "" {
-					return file, fail("no program name")
-				}
-				file.inputs[rest] = input
-			case "records":
-				if len(fields) < 7 {
-					return file, fail("want 7 columns")
-				}
-				exitCode, err := strconv.Atoi(fields[5])
-				if err != nil {
-					return file, fail("the exit code is not a number")
-				}
-				file.records = append(file.records, executionRecord{
-					recordHash: fields[0], programHash: fields[1], sourceHash: fields[2], inputHash: fields[3],
-					outputHash: fields[4], exitCode: exitCode, name: strings.Join(fields[6:], " "),
-				})
-			case "excluded":
-				if len(fields) < 2 {
-					return file, fail("want a reason and a name")
-				}
-				file.excluded = append(file.excluded, executionRecordExclusion{reason: fields[0], name: strings.Join(fields[1:], " ")})
-			case "reasons":
-			default:
-				return file, fail("a line outside a known section")
-			}
-		}
-	}
-	return file, nil
-}
-
-// executionRecordFileWrite writes the record file.
-func executionRecordFileWrite(path string, file executionRecordFile) error {
-	section := func(name textsections.TextSectionHeaderName, columns string, lines []string) textsections.TextSection {
-		entries := make([]textsections.TextSectionEntry, len(lines))
-		for index, line := range lines {
-			entries[index].TextSectionEntryText = textsections.TextSectionEntryLineText(line)
-		}
-		return textsections.TextSection{TextSectionName: name, TextSectionColumns: textsections.TextSectionColumnsParse(columns), TextSectionEntries: entries}
-	}
-	var inputs, records, reasons, excluded []string
-	for _, name := range slices.Sorted(maps.Keys(file.inputs)) {
-		input := file.inputs[name]
-		line := strconv.Quote(input.stdin) + " " + strconv.Itoa(len(input.arguments))
-		for _, argument := range input.arguments {
-			line += " " + strconv.Quote(argument)
-		}
-		inputs = append(inputs, line+" "+name)
-	}
-	for _, record := range file.records {
-		records = append(records, fmt.Sprintf("%s %s %s %s %s %d %s", record.recordHash, record.programHash, record.sourceHash, record.inputHash, record.outputHash, record.exitCode, record.name))
-	}
-	for _, key := range slices.Sorted(maps.Keys(executionRecordReasons)) {
-		reasons = append(reasons, key+" "+executionRecordReasons[key])
-	}
-	for _, exclusion := range file.excluded {
-		excluded = append(excluded, exclusion.reason+" "+exclusion.name)
-	}
-	content := textsections.TextSectionsWrite([]textsections.TextSectionCommentText{
-		"Execution records of the CX programs in tests/, see docs/ExecutionRecords.md.",
-		"make records writes this file from the old loop and keeps the inputs",
-		"section, which is edited by hand. Review the diff before committing it.",
-	}, []textsections.TextSection{
-		section("format", "version hash", []string{fmt.Sprintf("%d %s", executionRecordsFormatVersion, executionRecordHashName)}),
-		section("inputs", "stdin argument-count arguments name", inputs),
-		section("records", "record-hash program-hash source-hash input-hash output-hash exit-code name", records),
-		section("reasons", "key text", reasons),
-		section("excluded", "reason name", excluded),
-	})
-	return os.WriteFile(path, content, 0o644)
-}
 
 // TestIntegrationExecutionRecords checks every execution record of
 // tests/execution-records.txt: each program runs on its input in every form
@@ -883,64 +414,6 @@ func executionRecordsWrite(t *testing.T, harness executionRecordHarness, path st
 	t.Logf("wrote %d records and %d exclusions to %s", len(file.records), len(file.excluded), path)
 }
 
-// executionRecordReason fills record and stdout for program from two runs
-// on the old loop, or returns the reason it is excluded.
-func executionRecordReason(t *testing.T, harness executionRecordHarness, program string, input executionRecordInput, record *executionRecord, stdout *[]byte) string {
-	for _, arg := range strings.Fields(program) {
-		if arg == "-ast" {
-			return "ast"
-		}
-		if !strings.HasSuffix(arg, ".cx") {
-			continue
-		}
-		source, err := os.ReadFile(filepath.Join(harness.directory(program), arg))
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, exclusion := range executionRecordSourcePatterns {
-			// A network program with a replay record runs without the network.
-			if exclusion.reason == "network" && input.replayPath != "" {
-				continue
-			}
-			if exclusion.pattern.Match(source) {
-				return exclusion.reason
-			}
-		}
-	}
-	programHash, compile := harness.programHash(program)
-	if programHash == "" {
-		if compile.timedOut {
-			return "timeout"
-		}
-		return "compile"
-	}
-	first := harness.cx("old", program, input)
-	second := harness.cx("old", program, input)
-	switch {
-	case first.timedOut || second.timedOut:
-		return "timeout"
-	case executionRecordGoPanic(first) || executionRecordGoPanic(second):
-		return "crash"
-	case first.exitCode != second.exitCode || !bytes.Equal(first.stdout, second.stdout):
-		return "varies"
-	}
-	sourceHash, err := executionRecordSourceHash(harness.directory(program), program)
-	if err != nil {
-		t.Fatal(err)
-	}
-	*record = executionRecord{
-		programHash: programHash,
-		sourceHash:  sourceHash,
-		inputHash:   executionRecordInputHash(input),
-		outputHash:  executionRecordHash(first.stdout),
-		exitCode:    first.exitCode,
-		name:        program,
-	}
-	record.recordHash = executionRecordRecordHash(*record)
-	*stdout = first.stdout
-	return ""
-}
-
 // executionRecordsProgramHashChild prints the program hash of the program
 // args name and exits, with CXCompilationError when it does not compile.
 func executionRecordsProgramHashChild(args []string) {
@@ -986,39 +459,6 @@ func executionRecordsChildArguments(value string) []string {
 	return strings.Split(value, executionRecordsArgumentSeparator)
 }
 
-// native builds name with cx build --target=llvm into dir and runs the
-// executable on input. A program that calls a system library has no native
-// form. It builds with --llvm-stack-guard, so a runaway recursion stops
-// with the stack overflow of vm.
-func (harness executionRecordHarness) native(dir string, index int, name string, input executionRecordInput) executionRecordFormOutcome {
-	output := filepath.Join(dir, fmt.Sprintf("native-%d", index))
-	if runtime.GOOS == "windows" {
-		output += ".exe"
-	}
-	buildArgs := append([]string{buildCommand, "--target=" + buildTargetLlvm, "--llvm-stack-guard"}, strings.Fields(name)...)
-	buildArgs = append(buildArgs, "-o", output)
-	build := executionRecordProcess(harness.t, harness.cxExecutable, []string{"CX_TEST_RUN_MAIN=1"}, harness.directory(name), "", buildArgs...)
-	switch {
-	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmCxirRefusal)):
-		return executionRecordFormOutcome{note: "uses the cxir library, which has no native form"}
-	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmCompilerRefusal)):
-		return executionRecordFormOutcome{note: "uses the compiler library, which has no native form"}
-	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmHeapRefusal)):
-		return executionRecordFormOutcome{note: "uses the heap or a str operation, which have no native form yet"}
-	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmHostRefusal)):
-		return executionRecordFormOutcome{note: "reads the clock or calls os.Exit, which have no native form yet"}
-	case build.exitCode != valuetypes.CXSuccess:
-		return executionRecordFormOutcome{run: build, applicable: true, note: "cx build --target=llvm failed"}
-	}
-	defer os.Remove(output)
-	defer os.Remove(strings.TrimSuffix(output, ".exe") + buildLlvmExtension)
-	var env []string
-	if input.replayPath != "" {
-		env = append(env, "CX_NET_REPLAY="+input.replayPath)
-	}
-	return executionRecordFormOutcome{run: executionRecordProcess(harness.t, output, env, harness.directory(name), input.stdin, input.arguments...), applicable: true}
-}
-
 // executionRecordsImageCoreEnv names a cx-core-image to run the image-core
 // form with in place of the Go build, such as a TinyGo build or a script
 // that runs one under wasmtime or QEMU, see docs/Microcontrollers.md.
@@ -1027,48 +467,6 @@ const executionRecordsImageCoreEnv = "CX_EXECUTION_RECORDS_IMAGE_CORE"
 // executionRecordsImageFlagsEnv holds cx flags for the image build of the
 // image-core form, such as -stack-size=16K for a microcontroller.
 const executionRecordsImageFlagsEnv = "CX_EXECUTION_RECORDS_IMAGE_FLAGS"
-
-// executionRecordImageCore returns the runner of the image-core form, the
-// one executionRecordsImageCoreEnv names or cx-core-image built into dir.
-func executionRecordImageCore(t *testing.T, dir string) string {
-	if path := os.Getenv(executionRecordsImageCoreEnv); path != "" {
-		return path
-	}
-	path := filepath.Join(dir, "cx-core-image")
-	if runtime.GOOS == "windows" {
-		path += ".exe"
-	}
-	tags := "cxcore"
-	if valuetypes.PointerSizeBytes == 8 {
-		tags += ",ptr64"
-	}
-	if out, err := exec.Command("go", "build", "-o", path, "-tags", tags, "../t4-cx-command-image").CombinedOutput(); err != nil {
-		t.Fatalf("go build of cx-core-image: %v\n%s", err, out)
-	}
-	return path
-}
-
-// imageCore writes the image of name with cx build --target=image and runs
-// it with runner, the image-core form.
-func (harness executionRecordHarness) imageCore(dir string, index int, runner string, name string, input executionRecordInput) executionRecordFormOutcome {
-	output := filepath.Join(dir, fmt.Sprintf("image-%d.cximage", index))
-	buildArgs := append([]string{buildCommand, "--target=" + buildTargetImage}, strings.Fields(os.Getenv(executionRecordsImageFlagsEnv))...)
-	buildArgs = append(buildArgs, strings.Fields(name)...)
-	buildArgs = append(buildArgs, "-o", output)
-	build := executionRecordProcess(harness.t, harness.cxExecutable, []string{"CX_TEST_RUN_MAIN=1"}, harness.directory(name), "", buildArgs...)
-	switch {
-	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte("which cx-core-image does not link")):
-		return executionRecordFormOutcome{note: "uses the file, net or compiler library"}
-	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(core.ExecutorImageHeapRefusal)):
-		return executionRecordFormOutcome{note: "uses the heap, which an image file cannot collect yet"}
-	case build.exitCode == valuetypes.CXRuntimeLibraryDisabled:
-		return executionRecordFormOutcome{note: "is refused before it runs"}
-	case build.exitCode != valuetypes.CXSuccess:
-		return executionRecordFormOutcome{run: build, applicable: true, note: "cx build --target=image failed"}
-	}
-	defer os.Remove(output)
-	return executionRecordFormOutcome{run: executionRecordProcess(harness.t, runner, nil, harness.directory(name), input.stdin, append([]string{output}, input.arguments...)...), applicable: true}
-}
 
 // testsProgramPathText returns the path of name, a program of tests/ named
 // without its class folder, from this package's folder.

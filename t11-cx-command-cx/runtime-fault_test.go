@@ -15,15 +15,6 @@ import (
 	chain "github.com/skycoin/skycoin-cx/t5-cx-runtime-chain"
 )
 
-// runtimeFaultProgram is a program that ends with one class of runtime
-// fault, the exit code it gives and the -heap-max it runs with, 0 for the default.
-type runtimeFaultProgram struct {
-	name     string
-	source   string
-	exitCode int
-	heapCap  valuetypes.Pointer
-}
-
 var runtimeFaultPrograms = []runtimeFaultProgram{
 	{"divide-by-zero", "package main\nfunc d(a i32, b i32) (c i32) { c = a / b }\nfunc main() { i32.print(d(1, 0)) }\n", valuetypes.CXRuntimeError, 0},
 	{"modulo-by-zero", "package main\nfunc main() { var a i64; var b i64; a = 7L; b = 0L; i64.print(a % b) }\n", valuetypes.CXRuntimeError, 0},
@@ -183,17 +174,6 @@ func TestFunctionalRuntimeFaultChainCallRefused(t *testing.T) {
 			}
 		})
 	}
-}
-
-// runtimeFaultLibraryProgram is a program that ends with the runtime error
-// of a system library, run by cx with args. A replay record, when given, is
-// written beside it and passed with --net-replay.
-type runtimeFaultLibraryProgram struct {
-	name    string
-	source  string
-	args    []string
-	replay  string
-	message string
 }
 
 const (

@@ -55,30 +55,6 @@ func Run(args []string) {
 	commandRun(RootCommand(), args)
 }
 
-// ProgramRunOptions are what the host gives a run of ProgramRun. A nil field
-// takes what the cx command takes.
-type ProgramRunOptions struct {
-	// ProgramRunOptionsStdoutWriter and ProgramRunOptionsStderrWriter take
-	// the output of the run, os.Stdout and os.Stderr when nil.
-	ProgramRunOptionsStdoutWriter io.Writer
-	ProgramRunOptionsStderrWriter io.Writer
-	// ProgramRunOptionsStdinReader is the input of read() and of the terminal
-	// library. Nil reads as the end of input.
-	ProgramRunOptionsStdinReader io.Reader
-	// ProgramRunOptionsOsprocCommandRun answers osproc.Run in place of a
-	// started process. Nil starts a process, as cx does.
-	ProgramRunOptionsOsprocCommandRun ast.OsprocCommandRunFunction
-	// ProgramRunOptionsStopContext stops the run when it is done, even a run
-	// that makes no host calls. The old loop stops before its next step and
-	// vm at its next backward jump. The run prints no error and ProgramRun
-	// returns valuetypes.CXRuntimeStopped. Nil never stops the run.
-	ProgramRunOptionsStopContext context.Context
-
-	// programRunStateRelease ends the part of the run that holds
-	// programRunStateLock. ProgramRun sets it.
-	programRunStateRelease func()
-}
-
 // programRunStateLock is held while a ProgramRun reads or writes the state
 // the compiler, the flags of cx and the system libraries share in the
 // process: astbuild.AST and the parser, the heap and stack flags in
@@ -112,34 +88,6 @@ func ProgramRun(args []string, options ProgramRunOptions) int {
 	compileropcodes.LibraryCompilerSet(embedding.Compiler{})
 	// parseFlags rewrites args in place.
 	return runMain(append([]string(nil), args...), &options)
-}
-
-// programRunMemoryLimits are the heap and stack sizes of opcodetable, which
-// the flags of a ProgramRun change for its own program only.
-type programRunMemoryLimits struct {
-	programRunMemoryLimitsHeapInitialSizeBytes valuetypes.Pointer
-	programRunMemoryLimitsHeapMaximumSizeBytes valuetypes.Pointer
-	programRunMemoryLimitsStackSizeBytes       valuetypes.Pointer
-	programRunMemoryLimitsHeapFreeRatioMinimum float32
-	programRunMemoryLimitsHeapFreeRatioMaximum float32
-}
-
-func programRunMemoryLimitsOf() programRunMemoryLimits {
-	return programRunMemoryLimits{opcodetable.HeapSizeInit, opcodetable.HeapSizeMaxBytes, opcodetable.StackSizeBytes, opcodetable.MinHeapFreeRatio, opcodetable.MaxHeapFreeRatio}
-}
-
-// programRunMemoryLimitsSet puts limits back into opcodetable. It writes only
-// what differs, so a run that reads opcodetable races with nothing when the
-// flags set none.
-func programRunMemoryLimitsSet(limits programRunMemoryLimits) {
-	if programRunMemoryLimitsOf() == limits {
-		return
-	}
-	opcodetable.HeapSizeInit = limits.programRunMemoryLimitsHeapInitialSizeBytes
-	opcodetable.HeapSizeMaxBytes = limits.programRunMemoryLimitsHeapMaximumSizeBytes
-	opcodetable.StackSizeBytes = limits.programRunMemoryLimitsStackSizeBytes
-	opcodetable.MinHeapFreeRatio = limits.programRunMemoryLimitsHeapFreeRatioMinimum
-	opcodetable.MaxHeapFreeRatio = limits.programRunMemoryLimitsHeapFreeRatioMaximum
 }
 
 // programRunStateShared reports whether prgrm calls a system library whose

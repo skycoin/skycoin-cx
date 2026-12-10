@@ -148,6 +148,8 @@ linters:
         linters: [errcheck]
       - path: ^t11-cx-command-cx/execution-records_test\.go$
         linters: [errcheck]
+      - path: ^t11-cx-command-cx/execution-record-harness_test\.go$
+        linters: [errcheck]
       - path: ^t11-cx-command-cx/flag-parse\.go$
         linters: [errcheck, staticcheck]
       - path: ^t11-cx-command-cx/source-parse-compile\.go$

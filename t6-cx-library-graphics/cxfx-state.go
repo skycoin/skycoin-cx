@@ -5,14 +5,12 @@ package graphics
 import (
 	"fmt"
 	"image/gif"
-	"runtime"
 
 	"github.com/go-gl/glfw/v3.3/glfw"
 	"github.com/skycoin/gltext"
 
 	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	sandbox "github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
@@ -32,81 +30,6 @@ const (
 	// copied into to end it with a NUL.
 	TextBufferSizeInitial = 256
 )
-
-// CxfxTableKind names the table an i32 index of a cxfx program points
-// into, the value its CX functions call a handle, for the assert text.
-type CxfxTableKind int32
-
-const (
-	CxfxTableKindWindow CxfxTableKind = iota
-	CxfxTableKindFont
-	CxfxTableKindTexturePixels
-	CxfxTableKindGif
-	CxfxTableKindCallbackI32I32
-)
-
-// TexturePixels is the CPU copy of a texture that gl.UploadImageToTexture
-// keeps when asked, read by gl.CxTextureGetPixel. A nil pixels is a free slot.
-type TexturePixels struct {
-	TexturePixelsWidth  int32
-	TexturePixelsHeight int32
-	TexturePixelsLevel  uint32
-	TexturePixelsValues []float32
-}
-
-// ShaderSourceArgument is the source pointer and length glShaderSource
-// reads.
-type ShaderSourceArgument struct {
-	CxfxShaderSourcePointer   *uint8
-	CxfxShaderSourceSizeBytes int32
-}
-
-// Callback is the CX function an event calls and the window it passes.
-type Callback struct {
-	CallbackWindow int32
-	// CallbackFunction is the function, resolved at compile time.
-	CallbackFunction ast.CXFunctionGid
-	CallbackSet      bool
-}
-
-// State holds every resource a cxfx program creates, in fixed tables an
-// i32 handle indexes. GLFW and GL objects belong to the process, so there is
-// one state, see #432.
-type State struct {
-	CxfxWindowTable        [WindowCountMax]*glfw.Window
-	CxfxFontTable          [FontCountMax]*gltext.Font
-	CxfxTexturePixelsTable [TexturePixelsCountMax]TexturePixels
-	CxfxGifTable           [GifCountMax]*gif.GIF
-
-	// CxfxCallbackI32I32Table holds the functions of the i32 callbacks, resolved
-	// at compile time.
-	CxfxCallbackI32I32Table [CallbackI32I32CountMax]ast.CXFunctionGid
-	CxfxCallbackI32I32Count int32
-
-	// CxfxAppCallbackTable is the callback of each event type.
-	CxfxAppCallbackTable [AppEventCount]Callback
-
-	// CxfxCallbackInputs are views of CxfxCallbackInputBytes that a callback
-	// passes to execute.Callback, so an event allocates nothing.
-	CxfxCallbackInputBytes [CallbackInputCountMax][8]byte
-	CxfxCallbackInputs     [CallbackInputCountMax][]byte
-
-	// CxfxTextBuffer is the scratch a GL name is copied into with a NUL.
-	CxfxTextBuffer []byte
-
-	// CxfxShaderSource holds the arguments of glShaderSource. It is on the
-	// heap, since cgo rejects a pointer to a global that holds a pointer, and
-	// CxfxShaderSourcePinner pins program memory while GL reads the source.
-	CxfxShaderSource       *ShaderSourceArgument
-	CxfxShaderSourcePinner runtime.Pinner
-
-	// CxfxCallPool holds the text of one opcode call, a cleaned program path,
-	// and is reset when the call starts, see D139 on #412.
-	CxfxCallPool stringpool.StringPool
-
-	// CxfxGlfwInitialized is set once glfw.Init has run.
-	CxfxGlfwInitialized bool
-}
 
 // VIOLATION: state outside State. Owner: t6-cx-library-graphics; GLFW and GL are per process, see D45.
 var cxfxState State
@@ -262,37 +185,4 @@ func cxfxCallbackInputsF64(index int, inputValue float64) {
 func cxfxCallPoolReset() *stringpool.StringPool {
 	cxfxState.CxfxCallPool.StringPoolReset()
 	return &cxfxState.CxfxCallPool
-}
-
-// cxfxFileFailure is why a cxfx opcode could not load the file at a program
-// path, with the format cxfxFileFailureReport builds its text from.
-type cxfxFileFailure uint8
-
-const (
-	cxfxFileFailureWavOpen cxfxFileFailure = iota
-	cxfxFileFailureTexturePath
-	cxfxFileFailureTextureOpen
-	cxfxFileFailureGifOpen
-	cxfxFileFailureGifDecode
-)
-
-// cxfxFileFailureReport ends the program that could not load the file at
-// pathBytes, with the text of fileError or of the Go error cause.
-// STRHOT REPORTER: builds the text of a file a cxfx opcode could not load, #412.
-func cxfxFileFailureReport(failure cxfxFileFailure, pathBytes []byte, fileError *sandbox.FileError, cause error) {
-	var reason string
-	if fileError != nil {
-		reason = string(fileError.FileErrorTextOf(pathBytes))
-	}
-	switch failure {
-	case cxfxFileFailureWavOpen:
-		panic(reason)
-	case cxfxFileFailureTexturePath:
-		panic(fmt.Sprintf("texture %q: %s\n", pathBytes, reason))
-	case cxfxFileFailureTextureOpen:
-		panic(fmt.Sprintf("texture %q not found on disk: %s\n", pathBytes, reason))
-	case cxfxFileFailureGifOpen:
-		panic(fmt.Sprintf("file not found %q, %s", pathBytes, reason))
-	}
-	panic(fmt.Sprintf("failed to decode file %q, %v", pathBytes, cause))
 }

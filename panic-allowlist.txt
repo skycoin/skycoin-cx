@@ -11,7 +11,7 @@ t3-cx-core-ast/printable-value-append.go:1 runtime: unknown type code in a print
 t3-cx-core-ast/program-memory-allocate.go:1 host: a run of a program whose memory the host released, a host bug
 t4-cx-runtime-printer/stack-print.go:3 unreachable: Deserialize checks the references of a state, the compiler those of source
 t5-cx-compiler-partialparsing/lexer-token-value.go:1 repl: a lexer error of the REPL unwinds to its recover, the compiler records it
-t6-cx-library-graphics/cxfx-state.go:5 graphics: handle table failures of the cxfx build, never in a chain
+t6-cx-library-graphics/cxfx-file-failure.go:5 graphics: handle table failures of the cxfx build, never in a chain
 t6-cx-library-graphics/gl-desktop-binding.go:14 graphics: GL loader failures of the cxfx build, never in a chain
 t6-cx-library-graphics/glfw-opcodes.go:1 graphics: GLFW failures of the cxfx build, never in a chain
 t6-cx-library-graphics/gltext-opcodes.go:1 graphics: font failures of the cxfx build, never in a chain

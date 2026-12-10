@@ -1,16 +1,2 @@
-t10-cx-compiler-embedding/compiler-state.go
-t11-cx-command-cx/build-command.go
-t11-cx-command-cx/build-llvm-tinygo-link.go
-t11-cx-command-cx/execution-records_test.go
-t11-cx-command-cx/flag-parse.go
-t11-cx-command-cx/lower-compare_test.go
-t11-cx-command-cx/program-run.go
-t11-cx-command-cx/runtime-fault_test.go
 t5-cx-compiler-partialparsing/partial-parser-yacc.go
-t6-cx-compiler-declarationextractor/struct-extract.go
-t6-cx-library-graphics/cxfx-state.go
-t6-cx-library-graphics/event-queue.go
 t8-cx-compiler-fullparsing/full-parser-yacc.go
-t9-cx-compiler-parsing/compile-time-if.go
-t9-cx-compiler-parsing/constant-declaration-expand.go
-t9-cx-compiler-parsing/global-deferred-infer.go
