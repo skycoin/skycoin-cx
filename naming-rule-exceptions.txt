@@ -48,9 +48,9 @@ t3-cx-core-ast/affordance-memory.go|enum_value||AffordanceMemoryData
 t3-cx-core-ast/data-segment-struct.go|struct||DataSegmentStruct
 t3-cx-core-ast/cx-program_def.go|field|CXProgram|Data
 t3-cx-runtime-vm/vm-machine.go|field|Machine|machineDataEnd
-t4-cx-compiler-lower/lower-program.go|enum_value||ReasonOperandOutsideData
-t4-cx-compiler-lower/lower-program.go|field|state|stateDataEnd
-t4-cx-compiler-lower/lower-program.go|field|state|stateDataStart
+t4-cx-compiler-lower/reason-code.go|enum_value||ReasonOperandOutsideData
+t4-cx-compiler-lower/lower-state.go|field|state|stateDataEnd
+t4-cx-compiler-lower/lower-state.go|field|state|stateDataStart
 t4-cx-library-compileropcodes/compiler-opcodes.go|function||OpCxCompilerErrorMessageRead
 t4-cx-library-cxiropcodes/cxir-opcodes.go|function||OpCxProgramImageDataRead
 t4-cx-library-cxiropcodes/cxir-opcodes.go|function||OpCxProgramImageDataStartGet

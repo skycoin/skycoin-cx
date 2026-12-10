@@ -19,10 +19,6 @@ import (
 // a microcontroller has little memory, and the run drains it when full.
 const coreImageOutputSizeBytes = 1024
 
-// coreImageOutputText is a line cx-core-image writes to stdout or stderr
-// itself, a problem, a test failure, an error or a marker.
-type coreImageOutputText string
-
 func main() {
 	coreImageMarkerBegin()
 	code := coreImageRun()
@@ -140,13 +136,6 @@ func coreImageErrorPrint(machine *vm.Machine, stop vm.Stop) {
 		errorText = opcodetable.ErrorStrings[valuetypes.CXRuntimeError]
 	}
 	coreImageWrite(os.Stdout, "error: "+fileName+":"+lineSourceIndexText+", "+coreImageOutputText(errorText)+", "+coreImageOutputText(vm.StopDescriptions[stop])+"\n")
-}
-
-// coreImageLibrary is a system library and the range of its opcodes.
-type coreImageLibrary struct {
-	coreImageLibraryCode        int
-	coreImageLibraryOpcodeFirst int
-	coreImageLibraryOpcodeLast  int
 }
 
 // coreImageLibrariesUnlinked are the system libraries whose opcodes the vm

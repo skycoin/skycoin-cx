@@ -260,11 +260,11 @@ linters:
         linters: [errcheck]
       - path: ^t5-cx-library-fileopcodes/os-file-opcodes\.go$
         linters: [errcheck, nakedret, unconvert, unparam]
-      - path: ^t5-cx-compiler-partialparsing/lexer-scan\.go$
+      - path: ^t5-cx-compiler-partialparsing/partialparsing-lexer\.go$
         linters: [ineffassign, unconvert]
-      - path: ^t5-cx-runtime-core/executor-run\.go$
+      - path: ^t5-cx-runtime-core/executor-run-plan\.go$
         linters: [errcheck]
-      - path: ^t5-cx-runtime-core/trailer-append-read\.go$
+      - path: ^t5-cx-runtime-core/core-trailer\.go$
         linters: [errcheck]
       - path: ^t5-cx-tools-packagefiles/import-files-get_test\.go$
         linters: [staticcheck]
