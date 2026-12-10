@@ -54,7 +54,6 @@ library function names, CX constants, serialized fields, flags and JSON.
 | `Root.Name` under TinyGo, the method set of `os.Root` | 1 |
 | `handle` is the i32 handle of the cxfx tables | 21 |
 | GL, AL and gltext wrappers named after the library function they wrap, and the `cxgl` GL constants spelled as in GL | 20 |
-| `CONST_<library>_<NAME>`, the index of a CX constant, spelled as the constant | 231 |
 | `x` and `y` coordinates and the `R`, `G`, `B` and `E` channels of RGBE | 6 |
 | Bare `value` and `name` parameters and locals of the graphics library | 26 |
 
