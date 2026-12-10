@@ -23,14 +23,6 @@ var fileCommandsGoldenWrite = flag.Bool("golden-write", false, "write testdata/f
 // fileScriptResourceNone marks a step that names no handle.
 const fileScriptResourceNone = -1
 
-// fileScriptStep is one command of the script. fileScriptStepResource is the
-// index of the earlier step whose result resource is the handle, so the
-// script does not depend on the handles other tests hold.
-type fileScriptStep struct {
-	fileScriptStepCommand  hostcommand.Command
-	fileScriptStepResource int
-}
-
 // fileScriptSteps is a run of every file kind, its failures included.
 func fileScriptSteps() []fileScriptStep {
 	none := fileScriptResourceNone
@@ -75,13 +67,6 @@ func fileScriptSteps() []fileScriptStep {
 		{hostcommand.CommandWorkingDirectoryReadMake(), none},
 		{hostcommand.Command{CommandKind: hostcommand.CommandKindNetUpdate}, none},
 	}
-}
-
-// fileScriptEntry is one step as it ran, with the handles numbered by the
-// step that opened them.
-type fileScriptEntry struct {
-	fileScriptEntryCommand hostcommand.Command
-	fileScriptEntryResult  hostcommand.CommandResult
 }
 
 // fileScriptRun runs the script on provider and closes what it left open.

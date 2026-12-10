@@ -12,13 +12,6 @@ import (
 // llvmFile is the generated opcode table of the LLVM target, decision D10.
 const llvmFile generatedFilePathText = "t3-cx-compiler-llvm/llvm-opcode-facts_gen.go"
 
-// cxOperationName is the part of a built-in name after the type, as add is
-// in i32.add.
-type cxOperationName string
-
-// irOpcodeName is the Go name of an ir.Opcode constant, as OpcodeI32Add.
-type irOpcodeName string
-
 // llvmScalarIdents spells each scalar type as the ir.Opcode names do.
 var llvmScalarIdents = map[valuetypes.Code]goNamePartText{
 	valuetypes.BOOL: "Bool", valuetypes.I8: "I8", valuetypes.I16: "I16", valuetypes.I32: "I32", valuetypes.I64: "I64",
@@ -34,18 +27,6 @@ var llvmOperationIdents = map[cxOperationName]goNamePartText{
 	"gteq": "Gteq", "bitand": "BitAnd", "bitor": "BitOr", "bitxor": "BitXor", "bitclear": "BitClear",
 	"bitshl": "BitShl", "bitshr": "BitShr", "bitnot": "BitNot", "print": "Print", "not": "Not", "and": "And", "or": "Or",
 	"Bits": "Bits", "OfBits": "OfBits",
-}
-
-// llvmRow is one scalar image opcode and the definition row it lowers from.
-type llvmRow struct {
-	ident     irOpcodeName
-	row       opcodetable.OpcodeDefinition
-	operation cxOperationName
-	operand   valuetypes.Code
-	// output is the type of the one output, UNDEFINED for none.
-	output valuetypes.Code
-	// conversion is a row named from.to.
-	conversion bool
 }
 
 // llvmRows finds the definition rows named type.operation or type.type

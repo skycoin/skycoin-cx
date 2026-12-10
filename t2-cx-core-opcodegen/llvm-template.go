@@ -4,13 +4,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 )
 
-// llvmTemplateText is the LLVM IR template of an opcode, in the form
-// llvmTemplate describes.
-type llvmTemplateText string
-
-// llvmPredicateName is the condition word of an LLVM icmp or fcmp.
-type llvmPredicateName string
-
 // llvmTemplate returns the LLVM IR an opcode of the LLVM target compiles to
 // inline, decision D10, or "" for an opcode that calls its runtime function.
 // A template moves one opcode from its runtime function to inline code, and

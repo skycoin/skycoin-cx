@@ -2,39 +2,6 @@ package reflecttable
 
 import "encoding/binary"
 
-// Type is a type record as the compiler builds it.
-type Type struct {
-	TypeKind         int32
-	TypeSizeBytes    int32
-	TypeAlignment    int32
-	TypeName         int32
-	TypeElement      int32
-	TypeElementCount int32
-	TypeFields       []Field
-	TypeMethods      []Method
-	TypeFunction     int32
-}
-
-// Field is a field record, its name a member name number.
-type Field struct {
-	FieldName   int32
-	FieldType   int32
-	FieldOffset int32
-}
-
-// Method is a method record, its name a member name number.
-type Method struct {
-	MethodName     int32
-	MethodFunction int32
-}
-
-// Function is a function record. FunctionName is -1 for a function type.
-type Function struct {
-	FunctionName    int32
-	FunctionInputs  []int32
-	FunctionOutputs []int32
-}
-
 // Builder collects the records of a table. The compiler fills it before the
 // run, so nothing here runs in the run loop.
 type Builder struct {
@@ -45,30 +12,6 @@ type Builder struct {
 	// BuilderMetaRoom keeps room for the records the meta library adds at run
 	// time, set when the program calls it (decision D151).
 	BuilderMetaRoom bool
-}
-
-// CXReflectionName is the name of a CX type, field, method or function as
-// the reflection table holds it.
-type CXReflectionName string
-
-// NamePool interns names in the order they are first seen.
-type NamePool struct {
-	NamePoolTexts   []CXReflectionName
-	NamePoolNumbers map[CXReflectionName]int32
-}
-
-// NamePoolIntern returns the number of text, adding it when new.
-func (pool *NamePool) NamePoolIntern(text CXReflectionName) int32 {
-	if nameIndex, found := pool.NamePoolNumbers[text]; found {
-		return nameIndex
-	}
-	if pool.NamePoolNumbers == nil {
-		pool.NamePoolNumbers = map[CXReflectionName]int32{}
-	}
-	nameIndex := int32(len(pool.NamePoolTexts))
-	pool.NamePoolTexts = append(pool.NamePoolTexts, text)
-	pool.NamePoolNumbers[text] = nameIndex
-	return nameIndex
 }
 
 // BuilderTypeAdd appends record and returns its type number.
