@@ -6,9 +6,9 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 )
 
-// TestStructAddFieldDuplicate checks that a repeated field is recorded once
-// and left out, so the compiler goes on.
-func TestStructAddFieldDuplicate(t *testing.T) {
+// StructDeclare refuses a repeated field first, so no program reaches the
+// duplicate branch of FieldAdd, which records it once and goes on.
+func TestUnreachableAssertStructFieldAddDuplicate(t *testing.T) {
 	state := &CxIrState{}
 	state.CxIrStateInit()
 	prgrm := &CXProgram{CxIrState: state}

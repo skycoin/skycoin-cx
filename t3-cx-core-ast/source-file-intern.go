@@ -63,8 +63,3 @@ func (mng *SourceFileMng) SourceFilePath(gid SourceFileGid) stringpool.StringGid
 	}
 	return mng.SourceFileMngPaths[slot]
 }
-
-// SourceFileLen returns the number of registered files.
-func (mng *SourceFileMng) SourceFileLen() int {
-	return len(mng.SourceFileMngPaths)
-}

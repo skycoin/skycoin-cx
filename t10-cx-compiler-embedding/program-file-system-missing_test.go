@@ -13,11 +13,25 @@ func TestFunctionalProgramFileSystemMissing(t *testing.T) {
 	prgrm := ProgramNew()
 	prgrm.ProgramLibrariesEnabled = LibrariesDefault()
 	prgrm.ProgramLibrariesEnabled[opcodetable.LibraryCodeFile] = true
-	source := "package main\nimport \"sys/os\"\nfunc main() {\n\tprintf(\"create %d\\n\", os.Create(\"a.txt\"))\n\tprintf(\"open %d\\n\", os.Open(\"a.txt\"))\n\tprintf(\"directory [%s]\\n\", os.GetWorkingDirectory())\n}\n"
+	source := `package main
+import "sys/os"
+func main() {
+	printf("create %d\n", os.Create("a.txt"))
+	printf("open %d\n", os.Open("a.txt"))
+	printf("open read write %d\n", os.OpenReadWrite("a.txt"))
+	printf("remove %v\n", os.Remove("a.txt"))
+	printf("directory create %v\n", os.DirectoryCreate("d"))
+	printf("directory remove %v\n", os.DirectoryRemove("d"))
+	names, listed := os.DirectoryList(".")
+	printf("directory list [%s] %v\n", names, listed)
+	printf("directory [%s]\n", os.GetWorkingDirectory())
+}
+`
 	if errorLines, err := ProgramCompile(prgrm, []ast.CXSourceFilePathText{"file-system-missing.cx"}, []string{source}); err != nil {
 		t.Fatalf("%v %q", err, errorLines)
 	}
-	if code, printed := embeddingOldLoopRun(t, prgrm); code != 0 || printed != "create -1\nopen -1\ndirectory []\n" {
+	const want = "create -1\nopen -1\nopen read write -1\nremove false\ndirectory create false\ndirectory remove false\ndirectory list [] false\ndirectory []\n"
+	if code, printed := embeddingOldLoopRun(t, prgrm); code != 0 || printed != want {
 		t.Errorf("code %d, printed %q", code, printed)
 	}
 }

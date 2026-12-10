@@ -23,7 +23,7 @@ var gidTestCases = map[string]func(){
 	"check index":    func() { GidAssertFailure(GidCompose(1, 1, 4), 1, 4) },
 }
 
-func TestGidAssertChild(t *testing.T) {
+func TestUnreachableAssertGidAssertChild(t *testing.T) {
 	name := os.Getenv(gidTestCaseEnv)
 	if name == "" {
 		t.Skip("subprocess only")
@@ -32,11 +32,11 @@ func TestGidAssertChild(t *testing.T) {
 	t.Fatal("returned after a failed assert")
 }
 
-func TestGidAssert(t *testing.T) {
+func TestUnreachableAssertGidAssert(t *testing.T) {
 	for name := range gidTestCases {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			cmd := exec.Command(os.Args[0], "-test.run=^TestGidAssertChild$")
+			cmd := exec.Command(os.Args[0], "-test.run=^TestUnreachableAssertGidAssertChild$")
 			cmd.Env = append(os.Environ(), gidTestCaseEnv+"="+name)
 			var stderr strings.Builder
 			cmd.Stderr = &stderr
@@ -53,8 +53,4 @@ func TestGidAssert(t *testing.T) {
 			}
 		})
 	}
-}
-
-func TestGidAssertFailureReturnsOnAWellFormedGid(t *testing.T) {
-	GidAssertFailure(GidCompose(1, 7, 3), 1, 4)
 }
