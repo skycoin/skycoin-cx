@@ -33,7 +33,7 @@ func captureStdout(t *testing.T, fn func()) string {
 
 // RunCompiled with an op limit steps out of nested calls (#81), stops at
 // the limit, and neither traces to stdout nor grows the program (#110).
-func TestRunCompiledMaxOps(t *testing.T) {
+func TestFunctionalRunCompiledMaxOps(t *testing.T) {
 	initProgram()
 	src := "package main\nimport \"sys/string\"\nfunc f() {\n\tstring.PrintLine(\"in f\")\n}\nfunc main() {\n\tf()\n\tf()\n\tfor true {\n\t}\n}\n"
 	if err := parsing.SourceStringsParse([]string{src}, []ast.CXSourceFilePathText{"step.cx"}); err != nil {

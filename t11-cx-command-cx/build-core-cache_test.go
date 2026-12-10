@@ -82,7 +82,7 @@ func coresTestFound(t *testing.T, sources coresSources, libraries []syspackages.
 	return coresTestRead(t, path, problem)
 }
 
-func TestBuildCoreFindOrder(t *testing.T) {
+func TestIntegrationBuildCoreFindOrder(t *testing.T) {
 	libraries := []syspackages.PackageLibraryName{"file", "net"}
 	name := string(buildCoreFileName(libraries))
 	executableDirectory := t.TempDir()
@@ -154,6 +154,44 @@ func TestBuildCoreFindOrder(t *testing.T) {
 		t.Fatalf("problem %q does not name cx cores and make build", problem)
 	}
 
+	// No module version and a dirty tree are checkouts too, which skip a sound
+	// cache. A clean pseudo-version is a release, and + becomes _ in the key.
+	platform := runtime.GOOS + "-" + runtime.GOARCH
+	for _, cached := range []struct {
+		version   buildversion.ModuleVersionText
+		directory string
+		found     bool
+	}{
+		{"", "-" + platform, false},
+		{"v0.9.0-alpha2.0.20261202172759-4a4c118ae81c+dirty", "v0.9.0-alpha2.0.20261202172759-4a4c118ae81c_dirty-" + platform, false},
+		{"v0.9.0-alpha2.0.20261202172759-4a4c118ae81c", "v0.9.0-alpha2.0.20261202172759-4a4c118ae81c-" + platform, true},
+		{"v0.9.1+meta", "v0.9.1_meta-" + platform, true},
+	} {
+		directory := filepath.Join(cache, cached.directory)
+		if err := os.MkdirAll(directory, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(directory, name), cores[corearchive.EntryFileName(name)], 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(directory, string(corearchive.SumsFileName)), corearchive.SumsFormat(cores), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		sources.coresSourcesVersion = cached.version
+		if _, problem := buildCoreFind(sources, libraries); (problem == "") != cached.found {
+			t.Errorf("version %q with a sound cache in %s: problem %q, want found %v", cached.version, cached.directory, problem, cached.found)
+		}
+	}
+
+	// A cx from a checkout unpacks the archive it carries under devel.
+	sources.coresSourcesVersion = "(devel)"
+	sources.coresSourcesArchive = archive
+	path, problem = buildCoreFind(sources, libraries)
+	if problem != "" || !strings.HasPrefix(filepath.Base(filepath.Dir(path.Text())), "devel-"+platform+"-") {
+		t.Errorf("a checkout cx unpacked its archive to %s, problem %q", path.Text(), problem)
+	}
+	sources.coresSourcesArchive = nil
+
 	// The cores cache is a system path above the project (docs/HostPaths.md,
 	// dev group 2026-12-09), so a cache whose cores lie over 255 bytes from
 	// the root is used, for a cached core and for the archive cx carries.
@@ -180,7 +218,7 @@ func TestBuildCoreFindOrder(t *testing.T) {
 	}
 }
 
-func TestBuildCoreFindArchiveOtherPlatform(t *testing.T) {
+func TestIntegrationBuildCoreFindArchiveOtherPlatform(t *testing.T) {
 	goarch := "arm64"
 	if runtime.GOARCH == goarch {
 		goarch = "amd64"
@@ -192,20 +230,6 @@ func TestBuildCoreFindArchiveOtherPlatform(t *testing.T) {
 	}
 	if _, problem := buildCoreFind(sources, nil); !strings.Contains(problem, runtime.GOOS+"/"+goarch) {
 		t.Fatalf("an archive of %s/%s gave problem %q", runtime.GOOS, goarch, problem)
-	}
-}
-
-func TestModuleVersionDevel(t *testing.T) {
-	for version, want := range map[buildversion.ModuleVersionText]bool{
-		"": true, "(devel)": true, "v0.9.0-alpha2.0.20261202172759-4a4c118ae81c+dirty": true,
-		"v0.9.1": false, "v0.9.0-alpha2.0.20261202172759-4a4c118ae81c": false,
-	} {
-		if got := moduleVersionDevel(version); got != want {
-			t.Errorf("moduleVersionDevel(%q) = %v, want %v", version, got, want)
-		}
-	}
-	if key := coresCacheKey("(devel)", "ab"); key != "_devel_-"+runtime.GOOS+"-"+runtime.GOARCH+"-ab" {
-		t.Errorf("coresCacheKey gave %q", key)
 	}
 }
 

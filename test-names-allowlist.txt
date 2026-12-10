@@ -1,7 +1,3 @@
-t11-cx-command-cx/build-core-cache_test.go TestBuildCoreFindArchiveOtherPlatform
-t11-cx-command-cx/build-core-cache_test.go TestBuildCoreFindOrder
-t11-cx-command-cx/build-core-cache_test.go TestModuleVersionDevel
-t11-cx-command-cx/run-compiled-max-ops_test.go TestRunCompiledMaxOps
 t11-cx-command-cx/trace-file-writer_test.go TestTraceOffWrapsNothing
 t3-cx-core-ast/cx-ir-state_test.go TestCxIrState
 t3-cx-core-ast/native-name-index_test.go TestNativeNameIndex
