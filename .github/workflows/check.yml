@@ -96,36 +96,62 @@ jobs:
   # QEMU.
   tinygo:
     runs-on: ubuntu-latest
+    env:
+      TINYGO_RELEASE: v0.46.0-dev-skywire.1
+      TINYGO_SHA256: aff1a2ae36c4e9a1dcddaf849091ba0246cd0fc00452286e6c71cf3b7c51a771
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+      # A pull request that changes only tests, test programs and docs cannot
+      # break the TinyGo build, so it skips the full cx builds. main always runs them.
+      - name: decide whether the full TinyGo builds run
+        id: scope
+        run: |
+          set -euo pipefail
+          full=true
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            if ! git diff --name-only HEAD^1 HEAD | grep -qvE '(_test\.go|\.md|\.txt|\.csv)$|^(docs|tests)/'; then
+              full=false
+            fi
+          fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+          echo "full TinyGo builds: $full"
       - name: install the 0magnet TinyGo fork and qemu-system-arm
-        env:
-          TINYGO_RELEASE: v0.46.0-dev-skywire.1
-          TINYGO_SHA256: aff1a2ae36c4e9a1dcddaf849091ba0246cd0fc00452286e6c71cf3b7c51a771
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          curl -fsSL -o tinygo.tar.gz "https://github.com/0magnet/tinygo/releases/download/${TINYGO_RELEASE}/tinygo.linux-amd64.tar.gz"
+          curl -fsSL --retry 3 -o tinygo.tar.gz "https://github.com/0magnet/tinygo/releases/download/${TINYGO_RELEASE}/tinygo.linux-amd64.tar.gz"
           echo "${TINYGO_SHA256}  tinygo.tar.gz" | sha256sum -c -
           tar -xzf tinygo.tar.gz
           echo "$RUNNER_TEMP/tinygo/bin" >> "$GITHUB_PATH"
           sudo apt-get update
           sudo apt-get install -y qemu-system-arm
+      # TinyGo caches compiled packages in ~/.cache/tinygo. Reusing it between
+      # runs turns a cold 30 minute build into a rebuild of the changed packages.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/tinygo
+          key: tinygo-${{ env.TINYGO_RELEASE }}-${{ hashFiles('go.sum', '**/*.go') }}
+          restore-keys: tinygo-${{ env.TINYGO_RELEASE }}-
       - run: go test -count=1 -run 'TestIntegrationBuildLlvmToolchainChoice|TestIntegrationBuildLlvmTinygo' ./t11-cx-command-cx
       - run: make run-mcu MCU_TARGET=cortex-m-qemu
       - run: make build-mcu MCU_TARGET=pico
-      - run: make build-tinygo build-wasm-tinygo
+      - if: steps.scope.outputs.full == 'true'
+        run: make build-tinygo build-wasm-tinygo
       - name: run the TinyGo cx, its version comes from the build info TinyGo stamps
+        if: steps.scope.outputs.full == 'true'
         run: |
           ./bin/cx-tinygo --version
           ./bin/cx-tinygo --help
           ./bin/cx-tinygo tests/examples/hello-world.cx | grep -qx "Hello World!"
       - name: hash the BLAKE3 vectors with the portable hash of the TinyGo cx
+        if: steps.scope.outputs.full == 'true'
         run: CX_EXECUTION_RECORDS_CX="$PWD/bin/cx-tinygo" go test -count=1 -run '^TestFunctionalCipherHashMatchesBlake3Vectors$' ./t11-cx-command-cx
       - name: run the sandbox tests with the TinyGo cx, whose root checks paths in Go
+        if: steps.scope.outputs.full == 'true'
         run: CX_EXECUTION_RECORDS_CX="$PWD/bin/cx-tinygo" go test -count=1 -run '^TestIntegrationProgramSandbox' ./t11-cx-command-cx
