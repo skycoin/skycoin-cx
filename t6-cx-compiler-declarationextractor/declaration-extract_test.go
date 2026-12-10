@@ -400,7 +400,7 @@ func TestDeclarationExtractor_ExtractEnums(t *testing.T) {
 					SizeBytes:       17,
 					LineSourceIndex: 4,
 					Type:            "int",
-					Value:           0,
+					EnumValue:       0,
 					EnumName:        "Summer",
 				},
 				{
@@ -410,7 +410,7 @@ func TestDeclarationExtractor_ExtractEnums(t *testing.T) {
 					SizeBytes:       6,
 					LineSourceIndex: 5,
 					Type:            "int",
-					Value:           1,
+					EnumValue:       1,
 					EnumName:        "Autumn",
 				},
 				{
@@ -420,7 +420,7 @@ func TestDeclarationExtractor_ExtractEnums(t *testing.T) {
 					SizeBytes:       6,
 					LineSourceIndex: 6,
 					Type:            "int",
-					Value:           2,
+					EnumValue:       2,
 					EnumName:        "Winter",
 				},
 				{
@@ -430,7 +430,7 @@ func TestDeclarationExtractor_ExtractEnums(t *testing.T) {
 					SizeBytes:       6,
 					LineSourceIndex: 7,
 					Type:            "int",
-					Value:           3,
+					EnumValue:       3,
 					EnumName:        "Spring",
 				},
 				{
@@ -440,7 +440,7 @@ func TestDeclarationExtractor_ExtractEnums(t *testing.T) {
 					SizeBytes:       11,
 					LineSourceIndex: 11,
 					Type:            "",
-					Value:           0,
+					EnumValue:       0,
 					EnumName:        "Apples",
 				},
 				{
@@ -450,7 +450,7 @@ func TestDeclarationExtractor_ExtractEnums(t *testing.T) {
 					SizeBytes:       11,
 					LineSourceIndex: 12,
 					Type:            "",
-					Value:           1,
+					EnumValue:       1,
 					EnumName:        "Oranges",
 				},
 			},
@@ -472,7 +472,7 @@ func TestDeclarationExtractor_ExtractEnums(t *testing.T) {
 					SizeBytes:       17,
 					LineSourceIndex: 4,
 					Type:            "int",
-					Value:           0,
+					EnumValue:       0,
 					EnumName:        "Summer",
 				},
 				{
@@ -482,7 +482,7 @@ func TestDeclarationExtractor_ExtractEnums(t *testing.T) {
 					SizeBytes:       6,
 					LineSourceIndex: 5,
 					Type:            "int",
-					Value:           1,
+					EnumValue:       1,
 					EnumName:        "Autumn",
 				},
 				{
@@ -492,7 +492,7 @@ func TestDeclarationExtractor_ExtractEnums(t *testing.T) {
 					SizeBytes:       6,
 					LineSourceIndex: 6,
 					Type:            "int",
-					Value:           2,
+					EnumValue:       2,
 					EnumName:        "Winter",
 				},
 				{
@@ -502,7 +502,7 @@ func TestDeclarationExtractor_ExtractEnums(t *testing.T) {
 					SizeBytes:       6,
 					LineSourceIndex: 7,
 					Type:            "int",
-					Value:           3,
+					EnumValue:       3,
 					EnumName:        "Spring",
 				},
 				{
@@ -512,7 +512,7 @@ func TestDeclarationExtractor_ExtractEnums(t *testing.T) {
 					SizeBytes:       11,
 					LineSourceIndex: 11,
 					Type:            "",
-					Value:           0,
+					EnumValue:       0,
 					EnumName:        "Apples",
 				},
 				{
@@ -522,7 +522,7 @@ func TestDeclarationExtractor_ExtractEnums(t *testing.T) {
 					SizeBytes:       11,
 					LineSourceIndex: 12,
 					Type:            "",
-					Value:           1,
+					EnumValue:       1,
 					EnumName:        "Oranges",
 				},
 			},

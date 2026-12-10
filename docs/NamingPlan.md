@@ -49,12 +49,14 @@ library function names, CX constants, serialized fields, flags and JSON.
 
 | Reason | Names |
 |---|---|
-| `handle` is the i32 handle of the file, net, cipher and cxfx libraries | 13 |
-| The data segment that `mem("data")` selects, beside the stack and the heap | 12 |
-| GL, AL and gltext wrappers named after the library function they wrap, and the `cxgl` GL constants spelled as in GL | 21 |
-| The sys/process library, and `NetTriggerData` for the CX constant `net.TriggerData` | 4 |
+| Opcode constants and `Op` functions that spell the CX function they number, `cxir.CxProgramImageData*`, `compiler.CxCompilerErrorMessageRead`, `os.ReadStr` and `os.WriteStr` | 14 |
+| The data segment that `mem(data)` selects, beside the stack and the heap, the word the cxir functions spell | 12 |
+| `Root.Name` under TinyGo, the method set of `os.Root` | 1 |
+| `handle` is the i32 handle of the cxfx tables | 21 |
+| GL, AL and gltext wrappers named after the library function they wrap, and the `cxgl` GL constants spelled as in GL | 20 |
 | `CONST_<library>_<NAME>`, the index of a CX constant, spelled as the constant | 231 |
 | `x` and `y` coordinates and the `R`, `G`, `B` and `E` channels of RGBE | 6 |
+| Bare `value` and `name` parameters and locals of the graphics library | 26 |
 
 ## Pull requests
 

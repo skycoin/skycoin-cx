@@ -17,7 +17,7 @@ type EnumDeclaration struct {
 	SizeBytes       int                          // length of entire declaration i.e. '[name] [type]' or '[name]'
 	LineSourceIndex int                          // line number of declaration
 	Type            string                       // type of enum
-	Value           int                          // value of enum
+	EnumValue       int                          // value of enum
 	EnumName        string                       // name of enum being declared
 }
 
@@ -106,7 +106,7 @@ func EnumsExtract(source []byte, sourceFileName packageloader.SourceFileName) ([
 			// otherwise set it to previous type
 			enumDeclaration.Type = Type
 
-			enumDeclaration.Value = Index
+			enumDeclaration.EnumValue = Index
 			EnumDeclarationsArray = append(EnumDeclarationsArray, enumDeclaration)
 			Index++
 		}

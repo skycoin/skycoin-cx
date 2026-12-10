@@ -236,7 +236,7 @@ func netTCPReadLoop(socket *netSocket) {
 			socket.socketRingUsed += read
 			s.netMutex.Unlock()
 			socket.socketRingWrite = (start + read) % len(socket.socketRing)
-			if !netArrivalSend(socket, netArrival{arrivalSocket: socket, arrivalTrigger: NetTriggerData, arrivalOffset: int32(start), arrivalSizeBytes: int32(read)}) {
+			if !netArrivalSend(socket, netArrival{arrivalSocket: socket, arrivalTrigger: NetTriggerReceived, arrivalOffset: int32(start), arrivalSizeBytes: int32(read)}) {
 				return
 			}
 		}
@@ -285,7 +285,7 @@ func netUDPReadLoop(socket *netSocket) {
 		copy(ring, socket.socketDatagram[copied:read])
 		socket.socketRingUsed += read
 		s.netMutex.Unlock()
-		arrival := netArrival{arrivalSocket: socket, arrivalTrigger: NetTriggerData, arrivalOffset: int32(start), arrivalSizeBytes: int32(read), arrivalPeer: netip.AddrPortFrom(peer.Addr().Unmap(), peer.Port())}
+		arrival := netArrival{arrivalSocket: socket, arrivalTrigger: NetTriggerReceived, arrivalOffset: int32(start), arrivalSizeBytes: int32(read), arrivalPeer: netip.AddrPortFrom(peer.Addr().Unmap(), peer.Port())}
 		select {
 		case s.netArrivals <- arrival:
 			socket.socketRingWrite = (start + read) % len(ring)

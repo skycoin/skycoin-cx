@@ -55,8 +55,9 @@ type NetTrigger int32
 const (
 	// NetTriggerNone is the entry NetReadyNext returns after the last one.
 	NetTriggerNone NetTrigger = iota
-	// NetTriggerData is a received payload. The detail is its length.
-	NetTriggerData
+	// NetTriggerReceived is a received payload, the CX constant
+	// net.TriggerData. The detail is its length.
+	NetTriggerReceived
 	// NetTriggerAccepted is a connection a TCP listener accepted. The detail
 	// is the socket index of the new connection.
 	NetTriggerAccepted
@@ -416,7 +417,7 @@ func netPayloadEntry(socketIndex int32, entryIndex int32) *NetEntry {
 		return nil
 	}
 	entry := &s.netBatch[entryIndex]
-	if entry.EntryTrigger != NetTriggerData || entry.EntrySocketIndex != socketIndex || !NetSocketIndexValid(socketIndex) || s.netSockets[socketIndex] != entry.entrySocket {
+	if entry.EntryTrigger != NetTriggerReceived || entry.EntrySocketIndex != socketIndex || !NetSocketIndexValid(socketIndex) || s.netSockets[socketIndex] != entry.entrySocket {
 		return nil
 	}
 	return entry
@@ -661,7 +662,7 @@ func netBatchFinish() {
 			if NetSocketIndexValid(entry.EntryDetail) {
 				s.netSockets[entry.EntryDetail].socketConnectedVisible = true
 			}
-		case NetTriggerData:
+		case NetTriggerReceived:
 			if entry.entrySocket.socketKind == netSocketKindUDP {
 				entry.EntryPeer = s.netPeers.PeerFind(entry.entryAddress, true)
 			}
@@ -699,7 +700,7 @@ func netArrivalAdd(arrival netArrival) {
 		entryAddress:     arrival.arrivalPeer,
 	}
 	switch arrival.arrivalTrigger {
-	case NetTriggerData:
+	case NetTriggerReceived:
 		entry.EntryDetail = arrival.arrivalSizeBytes
 		socket.socketVisibleBytes += int(arrival.arrivalSizeBytes)
 		if !socket.socketTouched {

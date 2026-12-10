@@ -41,7 +41,7 @@ func testUpdate(t *testing.T, waitMilliseconds int32) []testEntry {
 			break
 		}
 		entry := testEntry{handle: handle, trigger: trigger, detail: detail}
-		if trigger == NetTriggerData {
+		if trigger == NetTriggerReceived {
 			length, peer := NetUDPReadFrom(handle, messageID, buffer[:], 0)
 			if peer == 0 {
 				length = NetRead(handle, messageID, buffer[:], 0)
@@ -88,7 +88,7 @@ func testFind(entries []testEntry, handle int32, trigger NetTrigger) (testEntry,
 func testPayload(entries []testEntry, handle int32) string {
 	var payload string
 	for _, entry := range entries {
-		if entry.handle == handle && entry.trigger == NetTriggerData {
+		if entry.handle == handle && entry.trigger == NetTriggerReceived {
 			payload += entry.payload
 		}
 	}
@@ -203,7 +203,7 @@ func TestIntegrationNetUDP(t *testing.T) {
 	entries := testUpdateUntil(t, func(entries []testEntry) bool {
 		return testPayload(entries, server) == "ping"
 	})
-	ping, _ := testFind(entries, server, NetTriggerData)
+	ping, _ := testFind(entries, server, NetTriggerReceived)
 	if ping.peer != 1 {
 		t.Fatalf("first peer is %d, want 1", ping.peer)
 	}
@@ -240,7 +240,7 @@ func TestIntegrationNetUDPDropped(t *testing.T) {
 	received, dropped := 0, 0
 	for _, entry := range entries {
 		switch entry.trigger {
-		case NetTriggerData:
+		case NetTriggerReceived:
 			received++
 		case NetTriggerDropped:
 			dropped += int(entry.detail)
@@ -285,7 +285,7 @@ func TestIntegrationNetTCPBackpressure(t *testing.T) {
 	deadline := time.Now().Add(20 * time.Second)
 	for received < total && time.Now().Before(deadline) {
 		for _, entry := range testUpdate(t, 20) {
-			if entry.handle == accepted.detail && entry.trigger == NetTriggerData {
+			if entry.handle == accepted.detail && entry.trigger == NetTriggerReceived {
 				received += len(entry.payload)
 			}
 		}
@@ -372,7 +372,7 @@ func testRecordReplay(t *testing.T, request string, reply string) {
 		entries := testUpdate(t, 0)
 		replayed = append(replayed, entries...)
 		for _, entry := range entries {
-			if entry.trigger == NetTriggerData && entry.handle != client {
+			if entry.trigger == NetTriggerReceived && entry.handle != client {
 				NetWrite(entry.handle, []byte(reply))
 				NetClose(entry.handle)
 			}

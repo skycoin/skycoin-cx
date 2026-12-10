@@ -1,34 +1,40 @@
 # Go names that break the Naming section of AGENTS.md, one per line as
 # file|kind|parent|name. make check-names fails on a finding missing here and
 # on an entry that is fixed, so the list only shrinks. docs/NamingPlan.md has
-# the rules and the plan, skycoin-cx#569.
-# handle is the i32 handle of the system libraries (file, net, cipher,
-# cxfx), the term the libraries and their CX programs use.
-# net.TriggerData is the CX constant this value is.
+# the rules and the plan, skycoin-cx#569. Each name below stays because it
+# spells a name that leaves the process (rule R10 of docs/NamingStandard.md).
+#
+# Opcode constants and Op functions spell the CX function they number, as
+# every row of OpcodeLifecycleTable does: cxir.CxProgramImageDataStartGet,
+# Read and Write (rows 929 to 931, decision D153),
+# compiler.CxCompilerErrorMessageRead (row 964), and os.ReadStr and
+# os.WriteStr. CX programs call them by these names, as
+# t11-cx-command-cx/run-cxir_test.go does. The ir constants are
+# ir.OpcodeNameTable without the Opcode prefix, the text that
+# cxir.CxOpcodeNameGet returns to a program and cxir.CxOpcodeByNameGet looks
+# up.
+#
+# The data segment is the memory segment that mem(data) selects in CX
+# (ast.AffordanceMemoryNames), beside the stack and the heap, and the word
+# the cxir functions above spell. The ir, vm, lowering, llvm and ast names
+# keep that word, so one concept has one word in CX and Go (rule R3).
+#
+# Root under TinyGo keeps the method set of os.Root, as
+# FileSystemOs.fileSystemOsRoot is an *os.Root on Go and a *Root under
+# TinyGo, and t1-cx-runtime-sandbox/file-system.go calls its Name.
+#
+# handle is the i32 handle of the cxfx tables, the term the libraries and
+# their CX programs use.
 # The OpenGL, OpenAL and gltext wrappers keep the name of the library
 # function they wrap, as the CX library functions do.
-# process is the name of the CX system library sys/process.
-# The data segment is the memory segment that mem("data") selects in CX,
-# beside the stack and the heap. ir.Image keeps the word for that segment,
-# as the vm and the lowering do, so one concept has one word (rule R3).
-# The sys/cxir functions that read and write the data segment of an image,
-# named in the proposal of decision D153. The ir opcode constants of these
-# functions, and the Op functions the opcode table names, spell the names
-# sys/cxir looks the opcodes up by.
 # CONST_<library>_<NAME> is the index of the CX constant <library>.<NAME>
 # and is spelled as the constant.
 # x and y are coordinates, and R, G, B and E the channels of RGBE.
-# OpcodeCompilerCxCompilerErrorMessageRead and the Op function the opcode
-# table names for it spell the CX function
-# compiler.CxCompilerErrorMessageRead that programs call.
-# Root under TinyGo keeps the method set of os.Root, whose Name the OS
-# backing calls.
 
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCompilerCxCompilerErrorMessageRead
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCxirCxProgramImageDataRead
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCxirCxProgramImageDataStartGet
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCxirCxProgramImageDataWrite
-t1-cx-library-networkbatch/net-batch-state.go|enum_value||NetTriggerData
 t1-cx-runtime-sandbox/root-directory_tinygo.go|method|Root|Name
 t2-cx-runtime-ir/image-layout.go|enum_value||OpcodeCompilerCxCompilerErrorMessageRead
 t2-cx-runtime-ir/image-layout.go|enum_value||OpcodeCxirCxProgramImageDataRead
@@ -50,7 +56,6 @@ t4-cx-library-compileropcodes/compiler-opcodes.go|function||OpCxCompilerErrorMes
 t4-cx-library-cxiropcodes/cxir-opcodes.go|function||OpCxProgramImageDataRead
 t4-cx-library-cxiropcodes/cxir-opcodes.go|function||OpCxProgramImageDataStartGet
 t4-cx-library-cxiropcodes/cxir-opcodes.go|function||OpCxProgramImageDataWrite
-t6-cx-compiler-declarationextractor/enum-extract.go|field|EnumDeclaration|Value
 t6-cx-library-graphics/gl-constants.go|enum_value||CONST_AL_EXPONENT_DISTANCE
 t6-cx-library-graphics/gl-constants.go|enum_value||CONST_AL_EXPONENT_DISTANCE_CLAMPED
 t6-cx-library-graphics/gl-constants.go|enum_value||CONST_AL_FORMAT_MONO_16

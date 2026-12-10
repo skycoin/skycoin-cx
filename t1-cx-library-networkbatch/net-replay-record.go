@@ -77,7 +77,7 @@ func (record *netRecordWriter) recordUpdate(updateCount int64, clock int64, entr
 			line = append(line, '-')
 		}
 		line = append(line, ' ')
-		if entry.EntryTrigger == NetTriggerData {
+		if entry.EntryTrigger == NetTriggerReceived {
 			payload := record.recordPayload[:entry.entrySizeBytes]
 			netRingCopy(payload, entry.entrySocket.socketRing, int(entry.entryOffset))
 			line = netPayloadQuote(line, payload)
@@ -186,7 +186,7 @@ func (replay *netReplay) replayLoad(recordFile hostpath.NetReplayRecordFile) err
 			}
 			if fields[5] != "-" {
 				payload, payloadErr := strconv.Unquote(fields[5])
-				if payloadErr != nil || entry.EntryTrigger != NetTriggerData || len(payload) != int(entry.EntryDetail) {
+				if payloadErr != nil || entry.EntryTrigger != NetTriggerReceived || len(payload) != int(entry.EntryDetail) {
 					return fail("bad payload")
 				}
 				entry.entryPayload = []byte(payload)
