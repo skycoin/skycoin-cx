@@ -15,14 +15,24 @@ import (
 // versionDependencyFiles are the files of skycoin-cx that a program printing
 // buildversion.Version needs, keyed by slash separated path.
 func versionDependencyFiles(t *testing.T) map[string][]byte {
-	source, err := os.ReadFile(filepath.Join("..", "t0-cx-runtime-buildversion", "build-version-record.go"))
+	files := map[string][]byte{
+		"go.mod": []byte("module " + buildversion.ModulePath + "\n\ngo 1.24\n"),
+	}
+	sourcePaths, err := filepath.Glob(filepath.Join("..", "t0-cx-runtime-buildversion", "*.go"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	return map[string][]byte{
-		"go.mod": []byte("module " + buildversion.ModulePath + "\n\ngo 1.24\n"),
-		"t0-cx-runtime-buildversion/build-version-record.go": source,
+	for _, sourcePath := range sourcePaths {
+		if strings.HasSuffix(sourcePath, "_test.go") {
+			continue
+		}
+		source, err := os.ReadFile(sourcePath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		files["t0-cx-runtime-buildversion/"+filepath.Base(sourcePath)] = source
 	}
+	return files
 }
 
 // versionProxyModuleWrite writes the module modulePath at version into the
