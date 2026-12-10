@@ -11,33 +11,6 @@ import (
 	"strings"
 )
 
-// objmodelgenSiteCategoryName is a category column of the sites CSV and of
-// the counts table, such as ctor-call.
-type objmodelgenSiteCategoryName string
-
-// objmodelgenSitePhaseName is the phase column of the sites CSV.
-type objmodelgenSitePhaseName string
-
-// The phases of the sites CSV that a site is counted under.
-const (
-	objmodelgenSitePhaseAllocation objmodelgenSitePhaseName = "4-alloc"
-	objmodelgenSitePhaseGid        objmodelgenSitePhaseName = "5-gid"
-)
-
-// objmodelgenSiteIdentifier is the id of a site, S and four digits.
-type objmodelgenSiteIdentifier string
-
-// objmodelgenDocumentPartName is a part of docs/ObjectModel.md that
-// objmodelgenSitesDoc replaces.
-type objmodelgenDocumentPartName string
-
-// The parts of docs/ObjectModel.md that objmodelgenSitesDoc replaces.
-const (
-	objmodelgenDocumentPartSteps  objmodelgenDocumentPartName = "steps"
-	objmodelgenDocumentPartCounts objmodelgenDocumentPartName = "counts"
-	objmodelgenDocumentPartTotal  objmodelgenDocumentPartName = "total"
-)
-
 // objmodelgenSiteSteps are the steps of the Phases 4 and 5 table of
 // docs/ObjectModel.md, contained objects first.
 var objmodelgenSiteSteps = [][]objmodelgenObjectTypeName{
@@ -54,15 +27,6 @@ var objmodelgenSiteCategories = []objmodelgenSiteCategoryName{
 	"ctor-def", "ctor-call", "arena-add", "arena-append", "alloc-literal-heap",
 	"alloc-literal-value", "alloc-copy", "alloc-var", "make-slice", "release-call",
 	"drop", "get-call", "get-addr-arena", "ptr-field", "ptr-global", "value-field",
-}
-
-// objmodelgenSiteCounts counts the rows of the sites CSV by object and
-// category, and by object and phase. A row with no phase needs no change.
-type objmodelgenSiteCounts struct {
-	category map[objmodelgenObjectTypeName]map[objmodelgenSiteCategoryName]int
-	phase4   map[objmodelgenObjectTypeName]int
-	phase5   map[objmodelgenObjectTypeName]int
-	total    int
 }
 
 func objmodelgenSitesRead(path objmodelgenFilePathText) (*objmodelgenSiteCounts, error) {

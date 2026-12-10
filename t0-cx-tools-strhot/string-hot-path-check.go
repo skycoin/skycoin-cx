@@ -30,143 +30,6 @@ import (
 // and Go type strings.
 const modulePath = "github.com/skycoin/skycoin-cx"
 
-// packageImportPathText is the import path of a package of go list.
-type packageImportPathText string
-
-// packageDirectoryPathText is the directory of a package of go list.
-type packageDirectoryPathText string
-
-// packageGoFileName is the name of a Go file of a package, without its
-// directory.
-type packageGoFileName string
-
-// packageExportPathText is the export data file of a package of go list.
-type packageExportPathText string
-
-// packageModulePathText is the path of the module of a package.
-type packageModulePathText string
-
-// functionQualifiedName is the full name of a function from go/types, such
-// as (*pkg.Type).Method.
-type functionQualifiedName string
-
-// functionShortName is the name of a function as the code table writes it,
-// Type.Method or Function.
-type functionShortName string
-
-// sourceFilePathText is the slash separated path of a Go file from the
-// working directory.
-type sourceFilePathText string
-
-// declarationPositionText is file:first line-last line of a declaration.
-type declarationPositionText string
-
-// commentText is the text of a comment group.
-type commentText string
-
-// codeIdentifier is a code of the code table, STRHOT- and three digits.
-type codeIdentifier string
-
-// codeStatusName is the status column of the code table.
-type codeStatusName string
-
-// The statuses of the code table, see readCodes.
-const (
-	codeStatusOpen         codeStatusName = "open"
-	codeStatusRemoved      codeStatusName = "removed"
-	codeStatusCxfx         codeStatusName = "cxfx"
-	codeStatusBoundary     codeStatusName = "boundary"
-	codeStatusBoundaryCxfx codeStatusName = "boundary-cxfx"
-)
-
-// siteClassName is the class of a site, docs/StringsHotPath.md section
-// Codes, one letter.
-type siteClassName string
-
-// The classes of docs/StringsHotPath.md section Codes.
-const (
-	siteClassInstruction siteClassName = "I"
-	siteClassOpcode      siteClassName = "O"
-	siteClassPrint       siteClassName = "P"
-	siteClassFailure     siteClassName = "E"
-	siteClassBoundary    siteClassName = "B"
-)
-
-// siteCategoryName is what kind of string operation a site is.
-type siteCategoryName string
-
-// The kinds of string operation, and the fmt, strings, log and errors
-// packages whose calls count as one.
-const (
-	siteCategoryConcatenation  siteCategoryName = "concat"
-	siteCategoryComparison     siteCategoryName = "compare"
-	siteCategoryMapLookup      siteCategoryName = "maplookup"
-	siteCategoryIndex          siteCategoryName = "index"
-	siteCategorySlice          siteCategoryName = "slice"
-	siteCategoryRange          siteCategoryName = "range"
-	siteCategoryConversion     siteCategoryName = "conv"
-	siteCategoryStringResult   siteCategoryName = "strresult"
-	siteCategoryStringArgument siteCategoryName = "strarg"
-)
-
-// siteLineText is file:line of a site, the unit the check counts.
-type siteLineText string
-
-// reporterProblemText says why a reporter breaks the reporter rule.
-type reporterProblemText string
-
-// reportLineText is one line of the report.
-type reportLineText string
-
-// callChainText is the call chain from a root to a function, for -why.
-type callChainText string
-
-// runRoot is the run loop. Every function with the OpcodeGoFunction signature
-// is a root as well, and every ProviderCommandRun method, which the host
-// opcodes call through the hostcommand.Provider interface.
-const runRoot functionQualifiedName = modulePath + "/t4-cx-runtime-interpreter.RunCxAst"
-
-// listedPackage is the part of `go list -json` the tool reads.
-type listedPackage struct {
-	ImportPath packageImportPathText
-	Dir        packageDirectoryPathText
-	GoFiles    []packageGoFileName
-	Export     packageExportPathText
-	Module     *struct{ Path packageModulePathText }
-}
-
-// site is one string operation on one line.
-type site struct {
-	file     sourceFilePathText
-	line     int
-	function functionShortName
-	category siteCategoryName
-	class    siteClassName
-	code     codeIdentifier
-	owner    functionQualifiedName
-	// commentClass is the class the VIOLATION comment names.
-	commentClass siteClassName
-}
-
-// function is a declared function of the module with its calls and sites.
-type function struct {
-	qualifiedName    functionQualifiedName
-	calls            []functionQualifiedName
-	sites            []site
-	opcodeGoFunction bool
-	// providerCommandRun is a ProviderCommandRun method, which the host
-	// opcodes reach through hostcommand.Provider, so a root as well.
-	providerCommandRun bool
-	// reporter is a function whose doc comment says STRHOT REPORTER. The
-	// walk does not enter it, see docs/StringsHotPath.md.
-	reporter bool
-	// reporterProblem is why a reporter breaks the reporter rule, or "".
-	reporterProblem reporterProblemText
-	parent          functionQualifiedName // the caller it was first reached from
-	// position is file:first line-last line of the declaration.
-	position declarationPositionText
-}
-
 var codePattern = regexp.MustCompile(`VIOLATION (STRHOT-[0-9]{3}): ([A-Z]?)`)
 
 // reporterMarker in a doc comment makes a function a reporter.
@@ -223,15 +86,6 @@ func codesCxfxOpen(codes map[codeIdentifier]codeEntry) {
 		entry.cxfx = false
 		codes[code] = entry
 	}
-}
-
-// codeEntry is one line of the code table. A boundary code is an accepted
-// site where a Go or OS call takes a string, see docs/StringsHotPath.md.
-type codeEntry struct {
-	class    siteClassName
-	removed  bool
-	cxfx     bool
-	boundary bool
 }
 
 // readCodes reads the code table, one "STRHOT-nnn CLASS STATUS file function"
@@ -682,19 +536,6 @@ func reachable(functions map[functionQualifiedName]*function) []*function {
 	}
 	return out
 }
-
-// report prints the sites without a code and the code table mismatches, and
-// returns the exit status.
-// reportMode is what report prints.
-type reportMode int
-
-const (
-	reportCheck reportMode = iota
-	reportList
-	reportInventory
-	reportInventoryWhy
-	reportFunctions
-)
 
 func report(w io.Writer, functions map[functionQualifiedName]*function, codes map[codeIdentifier]codeEntry, mode reportMode) int {
 	if mode == reportFunctions {

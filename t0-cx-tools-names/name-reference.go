@@ -14,28 +14,6 @@ import (
 	"strings"
 )
 
-// NameReferenceRoleName says whether a reference declares a name or uses it.
-type NameReferenceRoleName string
-
-// The roles of a reference.
-const (
-	NameReferenceRoleDefinition NameReferenceRoleName = "definition"
-	NameReferenceRoleUse        NameReferenceRoleName = "use"
-)
-
-// NameReferenceFormatName is the output format of -references.
-type NameReferenceFormatName string
-
-// The output formats of -references.
-const (
-	NameReferenceFormatText NameReferenceFormatName = "text"
-	NameReferenceFormatCSV  NameReferenceFormatName = "csv"
-)
-
-// NameReferencePathText is the path of a file as the user passed its
-// repository, so a text line opens from the working directory.
-type NameReferencePathText string
-
 // NameReference is one occurrence of a name in a Go or CX source file. Kind
 // and Parent are the declaration's, set for a definition only. Enclosing is
 // the function or Type.Method the occurrence is in, empty at package level.
@@ -56,22 +34,6 @@ type NameReference struct {
 
 // NameReferenceHeader is the CSV header of -references -format csv.
 var NameReferenceHeader = []string{"repository", "language", "file", "line", "column", "name", "role", "kind", "parent", "enclosing", "test_file"}
-
-// NameReferenceToken is an identifier or a bracket of a source file, the
-// tokens that locate a name and the function around it.
-type NameReferenceToken struct {
-	Text   CXTokenText
-	Line   int
-	Column int
-}
-
-// NameReferencePosition is where a declaration starts in its repository.
-type NameReferencePosition struct {
-	Repository NameRepositoryName
-	File       NameFilePathText
-	Line       int
-	Column     int
-}
 
 // NameReferenceNamesRead returns the names of -references, comma separated,
 // followed by those of -references-file, without repeats. A file line is a

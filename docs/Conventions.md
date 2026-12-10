@@ -37,6 +37,13 @@ document or check script.
    against [file-names-allowlist.txt](../file-names-allowlist.txt), which
    only shrinks. See
    [skycoin-cx#754](https://github.com/skycoin/skycoin-cx/issues/754).
+   A Go file declares at most one package level type and is named after it,
+   with the type's methods and its `<Type>...` functions beside it, so the
+   files of a system sort together. `make check-file-types` runs
+   [check-file-types.sh](../check-file-types.sh) against
+   [file-types-allowlist.txt](../file-types-allowlist.txt), which only
+   shrinks. See
+   [skycoin-cx#756](https://github.com/skycoin/skycoin-cx/issues/756).
 7. **Opcode numbers are fixed.** Every opcode has a fixed number in
    `constants.OpcodeLifecycleTable` in
    [t1-cx-core-opcodetable/opcode-lifecycle-table.go](../t1-cx-core-opcodetable/opcode-lifecycle-table.go), mirrored in

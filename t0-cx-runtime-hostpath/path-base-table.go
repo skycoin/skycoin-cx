@@ -9,33 +9,6 @@ import (
 	"sync"
 )
 
-// BaseGid is the index of a base directory in the base table of the
-// process, see docs/HostPaths.md. It never leaves the process, so it is not
-// a tagged CX handle of docs/GidVariants.md.
-type BaseGid int32
-
-// BaseGidWorkingDirectory is the base of a relative path, the working
-// directory the OS resolves it against. Its relative part is the whole path.
-const BaseGidWorkingDirectory BaseGid = 0
-
-// BaseKind says whether an absolute path below a base is split at it.
-type BaseKind uint8
-
-const (
-	// BaseKindProject is a project or working folder. An absolute path below
-	// it is split there, so the part below it is checked.
-	BaseKindProject BaseKind = iota + 1
-	// BaseKindSystem is a directory the system gives, such as TMPDIR or the
-	// user cache. Only a path joined to it by its Gid is below it.
-	BaseKindSystem
-)
-
-// baseRow is one base of the table.
-type baseRow struct {
-	baseText string
-	baseKind BaseKind
-}
-
 // baseTable holds every base of the process, indexed by BaseGid. Row 0 is
 // BaseGidWorkingDirectory, whose text is empty.
 // VIOLATION: state outside State. Owner: t0-cx-runtime-hostpath; the bases are host state shared by every program of the process.

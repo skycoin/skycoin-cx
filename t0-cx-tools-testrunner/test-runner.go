@@ -12,32 +12,6 @@ import (
 	"time"
 )
 
-// ExecutablePathText is the path of the cx binary the tests run.
-type ExecutablePathText string
-
-// DirectoryPathText is the directory the tests run cx in.
-type DirectoryPathText string
-
-// CommandLineText is the arguments of one cx run, split at each space.
-type CommandLineText string
-
-// StandardInputText is what a test pipes to the standard input of cx.
-type StandardInputText string
-
-// TestDescriptionText says what a test checks, for the report.
-type TestDescriptionText string
-
-// OutputMatchText is a text the output of a test must contain, or must not.
-type OutputMatchText string
-
-type Config struct {
-	CxPath                ExecutablePathText
-	WorkingDir            DirectoryPathText
-	TestsMask             Bits
-	LogMask               Bits
-	TimeoutDefaultSeconds int
-}
-
 type TestRunner struct {
 	// VIOLATION: pointer at rest; becomes TestConfigGid in phase 3.
 	cfg         *Config

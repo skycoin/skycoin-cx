@@ -21,39 +21,6 @@ import (
 	"unicode"
 )
 
-// objmodelgenObjectTypeName is the Go name of a managed object type, such as
-// CXProgram, which is also the name of its gidtag constant.
-type objmodelgenObjectTypeName string
-
-// objmodelgenTemplateName names one template of objmodelgenTemplates.
-type objmodelgenTemplateName string
-
-// The templates of objmodelgenTemplates, one for each generated file.
-const (
-	objmodelgenTemplateGid  objmodelgenTemplateName = "gid"
-	objmodelgenTemplateMng  objmodelgenTemplateName = "mng"
-	objmodelgenTemplateTest objmodelgenTemplateName = "test"
-)
-
-// objmodelgenFileBaseName is the start of the name of a generated file, the
-// words of the object type name in lower case joined by hyphens.
-type objmodelgenFileBaseName string
-
-// objmodelgenFileSuffixText ends the name of a generated file, such as
-// _mng.go.
-type objmodelgenFileSuffixText string
-
-// objmodelgenFilePathText is the path of a generated or checked file.
-type objmodelgenFilePathText string
-
-// objmodelgenProblemText is one line of the -check report.
-type objmodelgenProblemText string
-
-// objmodelgenObject is one managed type.
-type objmodelgenObject struct {
-	ObjectTypeName objmodelgenObjectTypeName
-}
-
 // objmodelgenObjects is the type table of docs/ObjectModel.md. The type tag
 // of each is the constant of its name in t0-cx-core-gidtag.
 var objmodelgenObjects = []objmodelgenObject{

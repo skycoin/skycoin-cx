@@ -16,22 +16,6 @@ import (
 	"strings"
 )
 
-// EmbeddingLineText is one output line, "<file> <interface> <embedded>".
-type EmbeddingLineText string
-
-// EmbeddingOwnerName is the name of the interface type that embeds, or
-// anonymous for an interface literal.
-type EmbeddingOwnerName string
-
-// SourceFilePathText is the slash separated path of a Go file from the
-// repository root.
-type SourceFilePathText string
-
-// PredeclaredTypeName is the name of a predeclared Go type, such as int.
-type PredeclaredTypeName string
-
-const embeddingOwnerAnonymous EmbeddingOwnerName = "anonymous"
-
 func main() {
 	var out []EmbeddingLineText
 	err := filepath.WalkDir(".", func(p string, d fs.DirEntry, err error) error {

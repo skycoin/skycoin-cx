@@ -7,12 +7,6 @@ import (
 	bolt "go.etcd.io/bbolt"
 )
 
-// validatedDatabaseFile is hostpath.DatabaseFile of t0-cx-runtime-hostpath.
-// Both packages are tier 0, so this one cannot import it.
-type validatedDatabaseFile interface {
-	Text() string
-}
-
 // VIOLATION: state outside State. Owner: t0-cx-tools-packagestore; moves to PackageDBMng in phase 2.
 var db *bolt.DB
 
@@ -58,10 +52,6 @@ func open() (*bolt.DB, error) {
 	}
 	return db, nil
 }
-
-// BucketKeyText is a key of the program bucket: a program name, or the key
-// the package loader makes from a package or file hash.
-type BucketKeyText string
 
 // Add stores programBytes under key in the program bucket.
 func Add(key BucketKeyText, programBytes []byte) error {
