@@ -23,9 +23,12 @@
 # FileSystemOs.fileSystemOsRoot is an *os.Root on Go and a *Root under
 # TinyGo, and t1-cx-runtime-sandbox/file-system.go calls its Name.
 #
-# The OpenGL, OpenAL and gltext wrappers keep the name of the library
-# function they wrap, as the CX library functions do.
-# R, G, B and E are the channels of RGBE.
+# The graphics Op functions spell the CX function they run, as every row
+# of t1-cx-core-opcodetable/opcode-definitions.go does: gl.BufferData,
+# gl.BufferSubData, gl.GetProgramInfoLog and gl.GetShaderInfoLog (rows
+# 660, 661, 677 and 679), gltext.GlyphInfo (768) and al.BufferData (785).
+# The cxgl functions keep the name of the OpenGL function they wrap,
+# glBufferData and so on, as every cxgl wrapper does.
 
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCompilerCxCompilerErrorMessageRead
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCxirCxProgramImageDataRead
@@ -52,53 +55,16 @@ t4-cx-library-compileropcodes/compiler-opcodes.go|function||OpCxCompilerErrorMes
 t4-cx-library-cxiropcodes/cxir-opcodes.go|function||OpCxProgramImageDataRead
 t4-cx-library-cxiropcodes/cxir-opcodes.go|function||OpCxProgramImageDataStartGet
 t4-cx-library-cxiropcodes/cxir-opcodes.go|function||OpCxProgramImageDataWrite
-t6-cx-library-graphics/gl-desktop-binding.go|constant||cxglCLAMP_TO_EDGE
-t6-cx-library-graphics/gl-desktop-binding.go|constant||cxglTEXTURE_2D
-t6-cx-library-graphics/gl-desktop-binding.go|constant||cxglTEXTURE_CUBE_MAP
-t6-cx-library-graphics/gl-desktop-binding.go|constant||cxglTEXTURE_CUBE_MAP_POSITIVE_X
-t6-cx-library-graphics/gl-desktop-binding.go|constant||cxglTEXTURE_MAG_FILTER
-t6-cx-library-graphics/gl-desktop-binding.go|constant||cxglTEXTURE_MIN_FILTER
-t6-cx-library-graphics/gl-desktop-binding.go|constant||cxglTEXTURE_WRAP_R
-t6-cx-library-graphics/gl-desktop-binding.go|constant||cxglTEXTURE_WRAP_S
-t6-cx-library-graphics/gl-desktop-binding.go|constant||cxglTEXTURE_WRAP_T
-t6-cx-library-graphics/gl-desktop-binding.go|constant||cxglUNSIGNED_BYTE
 t6-cx-library-graphics/gl-desktop-binding.go|function||cxglBufferData
 t6-cx-library-graphics/gl-desktop-binding.go|function||cxglBufferSubData
 t6-cx-library-graphics/gl-desktop-binding.go|function||cxglGetProgramInfoLog
 t6-cx-library-graphics/gl-desktop-binding.go|function||cxglGetShaderInfoLog
-t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglBindAttribLocation|name
-t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglClearBufferfv|value
-t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglClearBufferiv|value
-t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglClearBufferuiv|value
-t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglGetAttribLocation|name
-t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglGetUniformLocation|name
-t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglUniform1fv|value
-t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglUniform1iv|value
-t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglUniform2fv|value
-t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglUniform2iv|value
-t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglUniform3fv|value
-t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglUniform3iv|value
-t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglUniform4fv|value
-t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglUniform4iv|value
-t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglUniformMatrix2fv|value
-t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglUniformMatrix3fv|value
-t6-cx-library-graphics/gl-desktop-binding.go|parameter|cxglUniformMatrix4fv|value
 t6-cx-library-graphics/gltext-opcodes.go|function||OpGltextGlyphInfo
 t6-cx-library-graphics/openal-opcodes.go|function||OpAlBufferData
-t6-cx-library-graphics/opengl-opcodes.go|constant||B
-t6-cx-library-graphics/opengl-opcodes.go|constant||E
-t6-cx-library-graphics/opengl-opcodes.go|constant||G
-t6-cx-library-graphics/opengl-opcodes.go|constant||R
 t6-cx-library-graphics/opengl-opcodes.go|function||OpGlBufferData
 t6-cx-library-graphics/opengl-opcodes.go|function||OpGlBufferSubData
 t6-cx-library-graphics/opengl-opcodes.go|function||OpGlGetProgramInfoLog
 t6-cx-library-graphics/opengl-opcodes.go|function||OpGlGetShaderInfoLog
-t6-cx-library-graphics/opengl-opcodes.go|local_variable|hdrDecimal|value
-t6-cx-library-graphics/opengl-opcodes.go|local_variable|unpack|value
-t6-cx-library-graphics/opengl-opcodes.go|parameter|SliceF32ToPtr|value
-t6-cx-library-graphics/opengl-opcodes.go|parameter|SliceI32ToPtr|value
-t6-cx-library-graphics/opengl-opcodes.go|parameter|SliceUI32ToPtr|value
-t6-cx-library-graphics/opengl-opcodes.go|parameter|SliceUI8ToPtr|value
 
 # Added with the R6 check. The last word of a value name is a
 # representation outside the closed list of rule R6 in

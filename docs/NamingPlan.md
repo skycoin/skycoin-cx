@@ -52,9 +52,7 @@ library function names, CX constants, serialized fields, flags and JSON.
 | Opcode constants and `Op` functions that spell the CX function they number, `cxir.CxProgramImageData*`, `compiler.CxCompilerErrorMessageRead`, `os.ReadStr` and `os.WriteStr` | 14 |
 | The data segment that `mem(data)` selects, beside the stack and the heap, the word the cxir functions spell | 12 |
 | `Root.Name` under TinyGo, the method set of `os.Root` | 1 |
-| GL, AL and gltext wrappers named after the library function they wrap, and the `cxgl` GL constants spelled as in GL | 20 |
-| The `R`, `G`, `B` and `E` channels of RGBE | 4 |
-| Bare `value` and `name` parameters and locals of the graphics library | 23 |
+| Graphics `Op` functions that spell the CX function they run, and `cxgl` wrappers named after the OpenGL function they wrap | 10 |
 
 ## Pull requests
 
