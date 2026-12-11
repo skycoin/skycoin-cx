@@ -4,10 +4,11 @@ Approved by the lead developer on 2026-12-03. The Naming section of [AGENTS.md](
 
 ## Purpose
 
-This document is the naming standard for the CX code, skycoin-cx and skycoin-cx-agents, and states the source behind each rule. A name is accepted when it passes every rule. A name that is challenged is defended by citing the rule and its source, or it is changed and the rule is corrected, so the same name is not argued twice. The document has four sections:
+This document is the naming standard for the CX code, skycoin-cx and skycoin-cx-agents, and states the source behind each rule. A name is accepted when it passes every rule. A name that is challenged is defended by citing the rule and its source, or it is changed and the rule is corrected, so the same name is not argued twice. The document has five sections:
 
 - The sources lists each source once, with what it establishes.
 - The rules states each rule, the sources that support it, and an example from this code.
+- The structure rules states how projects, systems and objects are named, numbered and allowed to import each other.
 - The conflicts records where the sources disagree and which side this standard takes, and why.
 - The procedure describes how a name is checked before it is proposed.
 
@@ -26,6 +27,7 @@ This section lists the sources the rules cite. Each entry says what the source s
 - S9, the Google Java Style Guide, section 5.2 (google.github.io/styleguide/javaguide.html), and Oracle's Java Code Conventions, section 9. Class names are nouns or noun phrases, and method names are verbs or verb phrases.
 - S10, Eric Evans, Domain-Driven Design (2003), Ubiquitous Language, as summarized by Martin Fowler (martinfowler.com/bliki/UbiquitousLanguage.html). The team builds one rigorous vocabulary, uses it in speech and in code, and resolves ambiguity in the vocabulary rather than in each name.
 - S11, this project's own rules. Synth set these in the skycoin-cx group between 2026-11-19 and 2026-12-03: names are verbose, specific and lexicographically prefixed, subject first, for example ProgramCompile; there are no generic names such as Error, Code or Unwrap; Message and tool name were rejected as vague; and a name must say what kind of thing it is, answering what kind of tool, a tool for what, and whether it is an MCP tool. On 2026-12-03 he chose "Java style but with lexicographic common prefixing; add/remove is at end": a name takes the Java class-name form (UpperCamelCase noun phrase), subject first so related names share a prefix, and the verb is the last word, as in AgentChatUserRequestQueueAdd and AgentChatUserRequestQueueRemove. On 2026-12-05 he added "Test names must be strictly seperated": one name holds one concept, so a variable that holds a test name never also holds a chain or other name. On 2026-12-10 he rejected Log, Record and Checkpoint as vague, and for the file operation journal chose "FileLogRe, FileLogUn for shorter name": Re means redo only, the forward-only sequence of operations, and Un means undoable, the sequence that keeps both the redo and the undo of each operation, as in FileLogReOperationSequence and FileLogUnOperationPairSequence.
+- S12, Synth's structure rules of 2026-12-11 in the skycoin-cx group, stated as R11 to R20 below. Quoted words are his.
 
 ## The rules
 
@@ -42,6 +44,39 @@ This section states each rule with its sources and an example.
 - R9, a name is unique and searchable. No two declarations share a full name, so a word-bounded search finds one thing. Source is S7.
 - R10, wire words are held, not renamed. A word fixed by a protocol or file format, such as tool_use or ++model, stays as it is in data and is held in a typed value whose name follows these rules. Renaming it would break programs outside the repository. Source is this repository's AGENTS.md rule never to rename anything that leaves the process.
 
+## The structure rules
+
+Synth set these rules on 2026-12-11 (S12). They govern the names of projects, systems and objects, such as modules, package folders, CX packages and CX files, and the imports between them. Identifiers inside the code keep the UpperCamelCase form of R4 and R5. Where an earlier rule or example disagrees, the rule here wins.
+
+- R11, three levels. A name is "project", "project.system" or "project.system.object". The dot separates levels and is used for nothing else, so a name has at most two dots, and one for project.system. Words inside one level are joined with a hyphen, as in cxos.file-log.re and cxos.network-ordered. Every name starts with its project, and "Project missing as prefix" is a defect. An org prefix such as skycoin. is dropped, because it adds a dot.
+- R12, "related things share prefix, not folder." Systems are "separate, independent". Grouping comes from the shared name prefix, not from nesting folders.
+- R13, "No cross imports allowed." A system never imports another system of the same project. Objects inside one system may depend on each other.
+- R14, "Minimal and constant depth of import." The import chain is as short as it can be, and the same length for items at the same level.
+- R15, a lower item never imports a higher one. Projects and systems are numbered in import order, as 01, 01.01, 01.02, 02 and so on, so an item imports only items with a smaller number.
+- R16, cycles are banned.
+- R17, the number order (import order) and the lexicographic, general to specific name order (R4) agree. An item where they disagree is banned until a rename or a reorder resolves it.
+- R18, cross-layer imports inside a project, which skip a layer, are discouraged.
+- R19, clean core. The CX compiler and interpreter are pure. They use no file system, no network and no OS. The caller fills a struct and feeds it in. The Go CLI may open files, gather them and inject them, "as needed for bootstrap".
+- R20, vague names are rejected. Synth rejected these on 2026-12-11. cx-driver became cxos. cxshell became shellscript. blockimage breaks the prefix rule (R11) and became cxos.file-block. program is "shit lang, vague", so cx.program, programhost and ProgramRun are not used. Each is an example of a name that says neither its project nor what it does.
+
+The agreed projects, in import order, are these.
+
+| Number | Project | Systems |
+|---|---|---|
+| 01 | cxos | the base drivers file, file-log, file-block, host-execution, input, network-ordered, network-stream, network-unordered, render and terminal. cxos imports nothing |
+| 02 | websh | |
+| 03 | cx | |
+| 04 | cx-server | |
+| 05 | cx-agent | |
+| 06 | cx-playground | |
+
+These rules supersede the following.
+
+- The example ProgramCompile of S11 and R5, and the names CXProgramNew and ProgramCompile in [NamingWorkflow.md](NamingWorkflow.md), use the word program, which R20 rejects. They stay examples of word order only, and new names do not use program.
+- The package folder form `t<N>-cx-<layer>-<subject>` and the CX file form `N00202-tui-terminal-input-line-read.cx` of NamingWorkflow.md join levels with hyphens and carry a tier number. Under R11 the levels are joined with dots and hyphens join words inside one level. Existing folders and files are renamed in their own changes, as AGENTS.md requires for renames.
+- The tier number of a package (Conventions.md, rule 1) is one plus the highest tier it imports. It is a depth, not the import order number of R15. Where the two disagree, R15 orders projects and systems.
+- R10 holds names that leave the process. The library name cxshell leaves the process, as programs import `sys/cxshell`, yet R20 renames it to shellscript by the owner's decision. The rename is a language change with its own version and changelog entry.
+
 ## The conflicts
 
 This section records where the sources disagree, so the choice is deliberate and does not have to be argued again.
@@ -57,4 +92,5 @@ This section describes how a name is checked before it is proposed or committed.
 - First, each word of the name is checked against the glossary and the noise list (R1, R2, R8).
 - Second, the name is checked for the order namespace, subsystem, object, property, representation (R4), and its last word against the representation list (R6).
 - Third, a reader with no context answers what the name holds, who produces it and what kind of thing it is. A wrong or vague answer fails R7.
+- For a project, system or object, the levels, dots, prefix and number are checked against R11 to R20, and its imports against R13 to R18. The procedure is in [.claude/skills/cx-naming/review-checklist.md](../.claude/skills/cx-naming/review-checklist.md).
 - A proposal to Synth lists each name with the rules it satisfies, so an objection points at a rule. If he objects, either the name breaks a rule and is fixed, or the rule is incomplete and is amended here with his wording as a new S11 entry, so the next name follows the amended rule.
