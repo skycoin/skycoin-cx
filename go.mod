@@ -12,7 +12,7 @@ require (
 	github.com/pierrec/lz4/v4 v4.1.35
 	github.com/skycoin/gltext v0.0.0-20200425002731-afdd8ff94e14
 	github.com/skycoin/skycoin v0.28.9-0.20261202205804-946a7d56e0a5
-	github.com/skycoin/skycoin-cx/t0-cx-library-driver v0.0.0-20261211071825-58410d06deb1
+	github.com/skycoin/skycoin-cx/t0-cx-library-driver v0.0.0-20261211143647-de46dae70142
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
 	github.com/urfave/cli/v3 v3.14.0
