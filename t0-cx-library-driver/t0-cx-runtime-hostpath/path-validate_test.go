@@ -33,7 +33,7 @@ func TestFunctionalHostPathConstructorsRefuse(t *testing.T) {
 		{"NetReplayRecordFileNew", func(pathText string) error { _, err := NetReplayRecordFileNew(pathText); return err }},
 		{"CoreDirectoryNew", func(pathText string) error { _, err := CoreDirectoryNew(pathText); return err }},
 		{"HostTraceFileNew", func(pathText string) error { _, err := HostTraceFileNew(pathText); return err }},
-		{"ChainFileNew", func(pathText string) error { _, err := ChainFileNew(pathText); return err }},
+		{"PathFileNew", func(pathText string) error { _, err := PathFileNew(pathText); return err }},
 		{"ShellScriptFileNew", func(pathText string) error { _, err := ShellScriptFileNew(pathText); return err }},
 		{"OutputDirectoryNew", func(pathText string) error { _, err := OutputDirectoryNew(pathText); return err }},
 		{"SandboxRootNew", func(pathText string) error { _, err := SandboxRootNew(pathText); return err }},
@@ -97,7 +97,7 @@ func TestFunctionalHostPathFileAndElementRefuse(t *testing.T) {
 			return err
 		},
 		"HostTraceFileNew":   func(pathText string) error { _, err := HostTraceFileNew(pathText); return err },
-		"ChainFileNew":       func(pathText string) error { _, err := ChainFileNew(pathText); return err },
+		"PathFileNew":        func(pathText string) error { _, err := PathFileNew(pathText); return err },
 		"ShellScriptFileNew": func(pathText string) error { _, err := ShellScriptFileNew(pathText); return err },
 	}
 	for constructorName, construct := range fileConstructors {

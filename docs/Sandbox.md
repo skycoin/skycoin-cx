@@ -151,7 +151,7 @@ init, and it is being removed.
 
 ### Chain mode (D179 to D181, D194)
 
-`t5-cx-runtime-chain/mode-refusal.go` refuses, before a chain program runs, every
+`cx-chain.state/mode-refusal.go` of [cx-chain](https://github.com/skycoin/cx-chain) refuses, before a chain program runs, every
 system library, every opcode outside the core and regexp groups (so
 `sys/time`, `sys/os` and graphics), host-dependent float functions in spec
 version 1, every float in spec version 2, and recursion. It clears the

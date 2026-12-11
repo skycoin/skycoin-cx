@@ -135,25 +135,6 @@ func TestIntegrationSourceFileLexerName(t *testing.T) {
 	}
 }
 
-// cx chain names each file of a program by its path below the directory
-// that holds them all, and an error names the file it is in.
-func TestIntegrationSourceFileChainNames(t *testing.T) {
-	dir := t.TempDir()
-	sourceFilePathFilesWrite(t, dir, map[string]string{
-		"bank/main.cx":          "package main\n\nfunc main() {\n\tvar broken i32 = undefinedMain\n}\n",
-		"bank/ledger/ledger.cx": "package ledger\n\nfunc Broken() {\n\tvar broken i32 = undefinedName\n}\n",
-	})
-	spec, succeeded := sourceFilePathRun(t, dir, nil, "chain", "spec")
-	if !succeeded {
-		t.Fatalf("cx chain spec failed:\n%s", spec)
-	}
-	sourceFilePathFilesWrite(t, dir, map[string]string{"chain.spec": spec})
-	output, succeeded := sourceFilePathRun(t, dir, nil, "chain", "genesis", "--spec", "chain.spec", filepath.Join("bank", "main.cx"), filepath.Join("bank", "ledger", "ledger.cx"))
-	if succeeded || !strings.Contains(output, "ledger/ledger.cx:4") || !strings.Contains(output, "error: main.cx:4") {
-		t.Errorf("cx chain genesis succeeded %v, printed\n%s\nwant an error in ledger/ledger.cx:4 and main.cx:4", succeeded, output)
-	}
-}
-
 // sourceFilePathTemporaryDirectory is t.TempDir with its symlinks resolved,
 // as os.Getwd gives the working directory, such as /private/var on macOS.
 // Windows keeps the directory as given.

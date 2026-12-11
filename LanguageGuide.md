@@ -348,7 +348,7 @@ the compile error `the value of const N is not constant`, and a const
 without a value is `missing init expr for const declaration`. The value is
 computed in the type of the const, so `const B ui8 = 256` is refused as a
 literal but `250 + iota` wraps in a group of ten as `ui8` arithmetic does.
-A float const is a float, which a chain program refuses (decision D194).
+A float const is a float, which a chain of cx-chain refuses (decision D194).
 
 ```cx
 package main
@@ -1281,7 +1281,7 @@ cx shell --file-system=memory script.sh arg1 arg2
 cx shell --builtins
 ```
 
-Chain mode refuses `cxshell` as it refuses every system library, and
+The chain mode of cx-chain refuses `cxshell` as it refuses every system library, and
 `cx build` refuses a program that calls it, as no core links the shell.
 
 ### [The terminal library](#table-of-contents)
@@ -2078,7 +2078,7 @@ bit operators on integers, `+` on strs, and these built-in constants.
 | `cx.OS` | the GOOS of the cx that compiles, such as `linux`, `windows` or `js` for cx.wasm |
 | `cx.ARCH` | the GOARCH of the cx that compiles, such as `amd64` or `wasm` |
 | `cx.Executor` | `auto`, `old` or `vm` as `--executor` gives, and `llvm` for `cx build --target=llvm` |
-| `cx.ChainMode` | true when `cx chain` compiles the program |
+| `cx.HostIndependent` | true when the host compiles the program to be the same on every host, as cx-chain does |
 | `cx.LibraryEnabled("name")` | whether `--enable` turns on the library, by the name `--enable` takes: `file`, `net`, `osproc`, `cipher`, `terminal`, `reflect`, `serialize`, `meta`, `cxir`, `compiler` or `cxshell` |
 | `cx.Version` | the language version, an integer |
 
@@ -2097,11 +2097,12 @@ The directives and the branches not taken are read as spaces, so the lines
 and columns of the rest stay where they were. A program compiles to the same
 serialized program as the program with its taken branches written plainly.
 
-A chain program must compile the same on every node, so in chain mode
-`cx.OS`, `cx.ARCH` and `cx.Executor` are refused in every condition, also in
-a branch not taken. `cx.ChainMode`, `cx.Version`, consts and literals are
-allowed, and `cx.LibraryEnabled` is false for every library, since chain mode
-enables none.
+A host that needs the same program on every host sets
+`ast.CompileTarget.CompileTargetHostIndependent`. Then `cx.OS`, `cx.ARCH`
+and `cx.Executor` are refused in every condition, also in a branch not
+taken. `cx.HostIndependent`, `cx.Version`, consts and literals are allowed,
+and `cx.LibraryEnabled` is false for every library. cx-chain compiles every
+chain program this way.
 
 The alternatives considered were `comptime if` as in Zig and `if const`.
 `#if` was chosen because it leaves the runtime `if` and its grammar alone.

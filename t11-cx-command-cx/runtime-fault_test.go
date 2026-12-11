@@ -12,7 +12,6 @@ import (
 	opcodetable "github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	astbuild "github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	interpreter "github.com/skycoin/skycoin-cx/t4-cx-runtime-interpreter"
-	chain "github.com/skycoin/skycoin-cx/t5-cx-runtime-chain"
 )
 
 var runtimeFaultPrograms = []runtimeFaultProgram{
@@ -34,7 +33,7 @@ var runtimeFaultPrograms = []runtimeFaultProgram{
 func TestFunctionalRuntimeFaultRaised(t *testing.T) {
 	initProgram()
 	for _, p := range runtimeFaultPrograms {
-		// A failed assert also clears a flag of the process, which the chain tests read.
+		// A failed assert also clears a flag of the process that other tests read.
 		if p.exitCode == valuetypes.CXAssert {
 			continue
 		}
@@ -90,87 +89,6 @@ func TestIntegrationRuntimeFaultExitCode(t *testing.T) {
 			}
 			if text := string(out); strings.Contains(text, "goroutine ") || strings.Contains(text, "panic:") {
 				t.Fatalf("cx printed a Go panic\n%s", out)
-			}
-		})
-	}
-}
-
-// runtimeFaultChainSource keeps a counter and has a function for each
-// runtime fault class a chain call can meet.
-const runtimeFaultChainSource = `package bc
-
-var counter i32
-var values []i32
-
-func add(amount i32) { global counter
-	counter = counter + amount
-}
-
-func divide(divisor i32) { global counter
-	counter = counter / divisor
-}
-
-func read(index i32) { global counter, values
-	counter = values[index]
-}
-
-func overflow(index i32) {
-	var frame [300000]i32
-	frame[index] = index
-}
-
-func grow(count i32) { global values
-	for i := 0; i < count; i++ {
-		values = append(values, i)
-	}
-}
-
-package cx
-
-func main() {
-}
-`
-
-// TestFunctionalRuntimeFaultChainCallRefused applies a call that faults to a chain
-// state. The call is refused with a run refusal, the process keeps running,
-// and the state is unchanged: a good call after it reaches the same hash as
-// the same good call without the failed one.
-func TestFunctionalRuntimeFaultChainCallRefused(t *testing.T) {
-	spec := chainSpecDefault()
-	// bc.grow fills the heap in about 80 million steps, past the default limit.
-	spec.SpecStepLimit = 1_000_000_000
-	initProgram()
-	chain.SpecMemoryApply(spec)
-	astbuild.TemporaryVariableCounter = 0
-	compileRunSources(t, []string{"faults.cx"}, []string{runtimeFaultChainSource})
-	var genesis chain.Step
-	var problem *chain.Refusal
-	captureStdout(t, func() { genesis, problem = chain.StepGenesis(astbuild.AST, spec) })
-	if problem != nil {
-		t.Fatalf("genesis: %s", problem.RefusalDescriptionText)
-	}
-	state := append([]byte(nil), genesis.StepState...)
-	good, _ := chainTestApply(t, spec, genesis.StepState, "bc.add 5")
-	for _, text := range []string{"bc.divide 0", "bc.read 3", "bc.read -1", "bc.overflow 0", "bc.grow 100000000"} {
-		t.Run(text, func(t *testing.T) {
-			call, problem := chain.CallParse(chain.CallLineText(text))
-			if problem != nil {
-				t.Fatal(problem.RefusalDescriptionText)
-			}
-			var step chain.Step
-			captureStdout(t, func() { step, problem = chain.StepApply(genesis.StepState, spec, call) })
-			if problem == nil || problem.RefusalCode != chain.RefusalCodeRun {
-				t.Fatalf("call %s gave refusal %+v, want a run refusal", text, problem)
-			}
-			if step.StepState != nil {
-				t.Fatalf("call %s gave a state", text)
-			}
-			if string(genesis.StepState) != string(state) {
-				t.Fatalf("call %s changed the state it was applied to", text)
-			}
-			after, _ := chainTestApply(t, spec, genesis.StepState, "bc.add 5")
-			if after.StepHash != good.StepHash {
-				t.Fatalf("after call %s the good call reaches %x, want %x", text, after.StepHash, good.StepHash)
 			}
 		})
 	}

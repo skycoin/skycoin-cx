@@ -30,7 +30,7 @@ packages() {
 table() {
 	tags=$1
 	packages "$tags" ./t11-cx-command-cx >"$out.cx"
-	for root in t8-cx-compiler-fullparsing:compiler t6-cx-command-core:executor t5-cx-runtime-chain:chain; do
+	for root in t8-cx-compiler-fullparsing:compiler t6-cx-command-core:executor; do
 		packages "$tags" "./${root%%:*}" | awk -F'\t' -v p="${root#*:}" '{ print $2 "\t" p }'
 	done | sort -u >"$out.paths"
 	printf '\n## %s\n\n' "$2"
@@ -77,10 +77,11 @@ this file is out of date or when cx needs cgo. The reason of each module is in
 dependencies-reasons.txt.
 
 A package is on the compiler path when t8-cx-compiler-fullparsing imports it,
-on the executor path for t6-cx-command-core, the bare executor of cx build, and
-on the chain path for t5-cx-runtime-chain. cx only means only the cx command
-links it. Vendored lines count the files of the packages linked, in vendor/.
+and on the executor path for t6-cx-command-core, the bare executor of cx build.
+cx only means only the cx command links it. Vendored lines count the files
+of the packages linked, in vendor/.
 
+The chain of a signed log is in [cx-chain](https://github.com/skycoin/cx-chain).
 The Skycoin fiber chain node, with the Skycoin daemon, visor, coin, params,
 util/fee and util/useragent packages, is in
 [skycoin-cx-fiber](https://github.com/skycoin/skycoin-cx-fiber). No package

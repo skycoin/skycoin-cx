@@ -47,7 +47,7 @@ func main() {
 	i32.print(buffer[15])
 	string.PrintLine(transport())
 
-	#if !cx.ChainMode && cx.Version >= 2612020001 {
+	#if !cx.HostIndependent && cx.Version >= 2612020001 {
 		string.PrintLine("version")
 	}
 

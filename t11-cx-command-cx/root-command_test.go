@@ -87,36 +87,25 @@ func TestFunctionalRootCommandAliasesSetTheirFlag(t *testing.T) {
 	}
 }
 
-// Every flag the help of cx build and cx chain shows is a flag their own
-// parsers take, not a source file or a call argument. cx build may still
-// refuse a flag that needs another one.
+// Every flag the help of cx build shows is a flag its own parser takes, not
+// a source file. cx build may still refuse a flag that needs another one.
 func TestFunctionalRootCommandSubcommandFlagsParse(t *testing.T) {
 	root := RootCommand()
-	for _, name := range []string{buildCommand, chainCommand} {
-		command, _, err := root.Find([]string{name})
-		if err != nil || command.Name() != name {
-			t.Fatalf("cx %s: %v", name, err)
-		}
-		command.Flags().VisitAll(func(helpFlag *pflag.Flag) {
-			for _, spelling := range commandHelpFlagArguments(helpFlag) {
-				if helpFlag.Name == "target" {
-					spelling[len(spelling)-1] = strings.Replace(spelling[len(spelling)-1], "1", buildTargetCore, 1)
-				}
-				switch name {
-				case buildCommand:
-					options, problem := buildOptionsParse(spelling)
-					if len(options.buildOptionsCompile) != 0 || strings.Contains(problem, "needs a value") {
-						t.Errorf("cx build %s: problem %q, compile arguments %q", strings.Join(spelling, " "), problem, options.buildOptionsCompile)
-					}
-				case chainCommand:
-					options, problem := chainOptionsParse(spelling)
-					if problem != "" || len(options.chainOptionsRest) != 0 {
-						t.Errorf("cx chain %s: problem %q, rest %q", strings.Join(spelling, " "), problem, options.chainOptionsRest)
-					}
-				}
-			}
-		})
+	command, _, err := root.Find([]string{buildCommand})
+	if err != nil || command.Name() != buildCommand {
+		t.Fatalf("cx %s: %v", buildCommand, err)
 	}
+	command.Flags().VisitAll(func(helpFlag *pflag.Flag) {
+		for _, spelling := range commandHelpFlagArguments(helpFlag) {
+			if helpFlag.Name == "target" {
+				spelling[len(spelling)-1] = strings.Replace(spelling[len(spelling)-1], "1", buildTargetCore, 1)
+			}
+			options, problem := buildOptionsParse(spelling)
+			if len(options.buildOptionsCompile) != 0 || strings.Contains(problem, "needs a value") {
+				t.Errorf("cx build %s: problem %q, compile arguments %q", strings.Join(spelling, " "), problem, options.buildOptionsCompile)
+			}
+		}
+	})
 }
 
 // The help of cx has the banner, the version line, the commands and the
@@ -130,7 +119,7 @@ func TestFunctionalRootCommandHelp(t *testing.T) {
 	}
 	for _, want := range []string{
 		commandVersionLine(), " built with go", "Usage:\n  cx [flags] [source-files]", "Available Commands:",
-		"\n  build ", "\n  chain ", "\n  shell ", "\n  help ",
+		"\n  build ", "\n  shell ", "\n  help ",
 		"-l, --lexer", "-v, --version", "-r, --repl", "-h, --help", "--heap-max string", "Also -hm.", "Also -Dp.",
 	} {
 		if !strings.Contains(help.String(), want) {

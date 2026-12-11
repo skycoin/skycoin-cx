@@ -10,7 +10,7 @@ The rows are ranked by the work they add, the checks made on every
 operation first, then those made on every call, then the rest. "Drop" marks
 a check that could be left out by default or moved to compile time. Chain
 mode keeps its step counter, which is part of the chain spec and makes runs
-deterministic, see [Chain.md](Chain.md).
+deterministic, see [docs/Chain.md of cx-chain](https://github.com/skycoin/cx-chain/blob/main/docs/Chain.md).
 
 Only the native stack guard and `--recursion-refuse` change in this round
 (D143, D207 and the 2026-12-02 principle). Every other row is a proposal

@@ -25,7 +25,7 @@ All built-in packages are imported as `sys/<name>`
 (`syspackages.SysPrefix`), whatever their kind. Libraries with a number in
 `LibraryTable` are off unless `--enable` names them, except `terminal`.
 Chain mode accepts the core and `regexp` opcode groups and refuses every
-numbered library but `random`, which it seeds (`t5-cx-runtime-chain/mode-refusal.go`).
+numbered library but `random`, which it seeds (`cx-chain.state/mode-refusal.go` of [cx-chain](https://github.com/skycoin/cx-chain)).
 The command groups are
 those of docs/Sandbox.md section 2.
 

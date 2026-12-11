@@ -223,14 +223,14 @@ Five error records exist.
   failed lookup in a table of the program, a `CXProgramLookupErrorCode` from
   8001 and the index. The program getters return it or panic with it, and its
   `Error` method builds the text only when it is printed (#412).
-- `Refusal` in `t5-cx-runtime-chain/refusal-code.go` is a chain spec, state, call
+- `Refusal` of [cx-chain](https://github.com/skycoin/cx-chain), in `cx-chain.state/refusal-code.go`, is a chain spec, state, call
   or log entry that a node refuses, a `RefusalCode` and a message. A peer
   can send any of them, so they are returned and never panic. The codes
   are `RefusalCodeSpec` (2001) to `RefusalCodeRecursion` (2008), and 2009
   `RefusalCodeCallNotListed` is a call to a function that the `[calls]`
   section of the chain spec does not list. They sit in the block planned
   for paths, which moves when `PathError` is added. The table of every
-  code is in docs/Chain.md.
+  code is in docs/Chain.md of cx-chain.
 
 The two records are described in [CX programs](#cx-programs) below.
 

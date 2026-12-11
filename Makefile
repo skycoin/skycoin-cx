@@ -132,7 +132,7 @@ build-debug: ## Build cx without optimizations
 build-wasm: ## Compile check cx for js/wasm with the default tags, as the playground builds it
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o /dev/null .
 
-test-wasm: ## Build cx for js/wasm, run the hello world example under Node, check that the wasm ram disk and localstorage give the file and cx shell results of the native OS backing, and replay chain logs of the native cx under Node (check-chain-wasm.sh)
+test-wasm: ## Build cx for js/wasm, run the hello world example under Node and check that the wasm ram disk and localstorage give the file and cx shell results of the native OS backing
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o ./bin/cx.wasm .
 	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm tests/examples/hello-world.cx | grep -qx "Hello World!"
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .
@@ -145,7 +145,6 @@ test-wasm: ## Build cx for js/wasm, run the hello world example under Node, chec
 	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm shell tests/integration/cxshell-determinism.sh > "$$sandbox.wasm" && \
 	diff "$$sandbox.os" "$$sandbox.wasm" && rm -f "$$sandbox.os" "$$sandbox.wasm"
 	./check-wasm-localstorage.sh ./bin/$(CXEXE) ./bin/cx.wasm
-	./check-chain-wasm.sh ./bin/$(CXEXE) ./bin/cx.wasm
 	./check-wasm-tests.sh $(CURDIR)/bin/$(CXEXE) $(CURDIR)/bin/cx.wasm $(WASM_TESTS)
 	GOOS=js GOARCH=wasm go test -tags="$(TAGS)" -exec="$$(go env GOROOT)/lib/wasm/go_js_wasm_exec" $(WASM_GO_TESTS)
 
@@ -200,15 +199,13 @@ test-ptr64: ## Run the stable CX program tests with a ptr64 build
 	go build -o ./bin/cxtest ./t1-cx-tools-programtest
 	./bin/cxtest --cxpath=$(CURDIR)/bin/cx64$(EXE) --wdir=./tests --log=fail,stderr --disable-tests=gui,issue
 
-test-386: ## Run the stable CX program tests with a GOARCH=386 build, where the Go int is 32 bits as on TinyGo js/wasm and microcontrollers, and check that it publishes the chain examples with the step counts and hashes of the native cx (check-chain-386.sh). Runs on linux/amd64 only, which runs 386 binaries natively
+test-386: ## Run the stable CX program tests with a GOARCH=386 build, where the Go int is 32 bits as on TinyGo js/wasm and microcontrollers. Runs on linux/amd64 only, which runs 386 binaries natively
 	@case "$$(go env GOHOSTOS)/$$(go env GOHOSTARCH)" in linux/amd64) ;; *) echo "test-386: skipped on $$(go env GOHOSTOS)/$$(go env GOHOSTARCH)"; exit 0;; esac; \
 	set -e; \
 	GOARCH=386 go build -tags="$(TAGS)" -o ./bin/cx386$(EXE) .; \
 	GOARCH=386 go test ./t0-cx-runtime-hostcommand; \
 	go build -o ./bin/cxtest ./t1-cx-tools-programtest; \
-	./bin/cxtest --cxpath=$(CURDIR)/bin/cx386$(EXE) --wdir=./tests --log=fail,stderr --disable-tests=gui,issue; \
-	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .; \
-	./check-chain-386.sh ./bin/$(CXEXE) ./bin/cx386$(EXE)
+	./bin/cxtest --cxpath=$(CURDIR)/bin/cx386$(EXE) --wdir=./tests --log=fail,stderr --disable-tests=gui,issue
 
 # t11 takes 6 to 9 minutes on the macOS and Windows runners, close to the 10 minute default.
 test-go: ## Run the Go unit tests of the cx module, the t0-cx-library-driver module and the t12-cx-runtime-cxos module

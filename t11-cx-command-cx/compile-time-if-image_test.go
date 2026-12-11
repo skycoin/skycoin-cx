@@ -10,7 +10,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-interpreter"
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"
-	chain "github.com/skycoin/skycoin-cx/t5-cx-runtime-chain"
 	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries"
 )
 
@@ -112,10 +111,10 @@ func compileTimeIfImage(t *testing.T, target ast.CompileTarget, source string) [
 }
 
 // TestFunctionalCompileTimeIfImageIdentical compiles a program with #if and the same
-// program with its taken branches written plainly, in a run and in chain
-// mode, and wants the same serialized program.
+// program with its taken branches written plainly, in a run and in a host
+// independent compile, and wants the same serialized program.
 func TestFunctionalCompileTimeIfImageIdentical(t *testing.T) {
-	for _, target := range []ast.CompileTarget{{}, {CompileTargetExecutor: "vm"}, {CompileTargetChain: true}} {
+	for _, target := range []ast.CompileTarget{{}, {CompileTargetExecutor: "vm"}, {CompileTargetHostIndependent: true}} {
 		withIf := compileTimeIfImage(t, target, compileTimeIfSource)
 		plain := compileTimeIfImage(t, target, compileTimeIfSourcePlain)
 		for index := range withIf {
@@ -126,33 +125,10 @@ func TestFunctionalCompileTimeIfImageIdentical(t *testing.T) {
 	}
 }
 
-// TestFunctionalCompileTimeIfChainGenesis runs genesis of the program with #if and of
-// the plain one in chain mode and wants the same hashes.
-func TestFunctionalCompileTimeIfChainGenesis(t *testing.T) {
-	spec := chainSpecDefault()
-	var steps [2]chain.Step
-	for index, source := range []string{compileTimeIfSource, compileTimeIfSourcePlain} {
-		chain.SpecMemoryApply(spec)
-		if problems := compileTimeIfCompile(t, ast.CompileTarget{CompileTargetChain: true}, source); problems != nil {
-			t.Fatalf("compile errors: %q", problems)
-		}
-		var problem *chain.Refusal
-		printed := captureStdout(t, func() { steps[index], problem = chain.StepGenesis(astbuild.AST, spec) })
-		if problem != nil {
-			t.Fatalf("genesis: %s", problem.RefusalDescriptionText)
-		}
-		if printed != "22\n" {
-			t.Fatalf("genesis printed %q, want %q", printed, "22\n")
-		}
-	}
-	if steps[0].StepPreviousHash != steps[1].StepPreviousHash || steps[0].StepHash != steps[1].StepHash {
-		t.Fatalf("hashes with #if %x %x, plain %x %x", steps[0].StepPreviousHash, steps[0].StepHash, steps[1].StepPreviousHash, steps[1].StepHash)
-	}
-}
-
-// TestFunctionalCompileTimeIfChainHostFact refuses cx.OS, cx.ARCH and cx.Executor in
-// chain mode, also inside a branch not taken, and allows them otherwise.
-func TestFunctionalCompileTimeIfChainHostFact(t *testing.T) {
+// TestFunctionalCompileTimeIfHostIndependentHostFact refuses cx.OS, cx.ARCH
+// and cx.Executor in a host independent compile, also inside a branch not
+// taken, and allows them otherwise.
+func TestFunctionalCompileTimeIfHostIndependentHostFact(t *testing.T) {
 	for _, test := range []struct {
 		condition   string
 		builtinText string
@@ -163,14 +139,14 @@ func TestFunctionalCompileTimeIfChainHostFact(t *testing.T) {
 		{`false && cx.OS == "js"`, "OS"},
 	} {
 		condition := test.condition
-		refusal := "a chain program cannot read cx." + test.builtinText + " in #if"
+		refusal := "a host independent program cannot read cx." + test.builtinText + " in #if"
 		source := "package main\nfunc main() {\n\t#if " + condition + " {\n\t\ti32.print(1)\n\t}\n\t#if false {\n\t\t#if " + condition + " {\n\t\t}\n\t}\n}\n"
-		problems := compileTimeIfCompile(t, ast.CompileTarget{CompileTargetChain: true}, source)
+		problems := compileTimeIfCompile(t, ast.CompileTarget{CompileTargetHostIndependent: true}, source)
 		if len(problems) != 2 || !strings.Contains(problems[0], "main.cx:3:6 the condition of #if is not constant: "+refusal) || !strings.Contains(problems[1], "main.cx:7:") || !strings.Contains(problems[1], refusal) {
-			t.Errorf("%s in chain mode: %q", condition, problems)
+			t.Errorf("%s host independent: %q", condition, problems)
 		}
 		if problems := compileTimeIfCompile(t, ast.CompileTarget{}, source); problems != nil {
-			t.Errorf("%s outside chain mode: %q", condition, problems)
+			t.Errorf("%s not host independent: %q", condition, problems)
 		}
 	}
 }
@@ -192,7 +168,7 @@ func main() {
 	} #else if cx.Executor == "auto" {
 		i32.print(5)
 	}
-	#if cx.ChainMode {
+	#if cx.HostIndependent {
 		i32.print(6)
 	}
 	#if cx.LibraryEnabled("cipher") {

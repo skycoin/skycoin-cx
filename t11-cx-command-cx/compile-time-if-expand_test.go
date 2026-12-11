@@ -48,7 +48,7 @@ func TestFunctionalCompileTimeIfBranches(t *testing.T) {
 		{"nested", "", "#if true {\n#if false { i32.print(1) } #else { i32.print(2) }\n}\n", "2\n"},
 		{"strings and comments", "", "#if true { printf(\"%s\\n\", \"} #else {\") } // #if x {\n", "} #else {\n"},
 		{"string order", "", "#if \"b\" > \"a\" && \"a\" <= \"a\" && \"x\" != \"y\" { i32.print(5) }\n", "5\n"},
-		{"version", "", "#if cx.Version >= 2612020001 && !cx.ChainMode { i32.print(6) }\n", "6\n"},
+		{"version", "", "#if cx.Version >= 2612020001 && !cx.HostIndependent { i32.print(6) }\n", "6\n"},
 		{"library", "", "#if cx.LibraryEnabled(\"net\") { i32.print(1) } #else { i32.print(7) }\n", "7\n"},
 		{"precedence", "", "#if (true || false && false) && 1 + 2 * 3 == 7 && 1 << 2 + 1 == 5 { i32.print(9) }\n", "9\n"},
 		{"arithmetic", "", "#if 7 % 4 == 3 && 7 / 2 == 3 && (6 | 1) ^ 2 == 5 && 6 & 3 == 2 && 1 << 4 >> 2 == 4 { i32.print(8) }\n", "8\n"},
@@ -104,22 +104,22 @@ func TestFunctionalCompileTimeIfRefusals(t *testing.T) {
 	}
 }
 
-// In chain mode #if reads consts, cx.Version and cx.ChainMode, and no
-// library is enabled.
-func TestFunctionalCompileTimeIfChainConstants(t *testing.T) {
-	source := "package main\nconst N = 2\nfunc main() {\n#if cx.ChainMode && !cx.LibraryEnabled(\"terminal\") && N == 2 && cx.Version > 0 { i32.print(1) } #else { i32.print(2) }\n}\n"
-	if printed, problems := sourceCompileRunOutput(t, ast.CompileTarget{CompileTargetChain: true}, source); problems != nil || printed != "1\n" {
-		t.Errorf("chain mode: printed %q, errors %q, want 1", printed, problems)
+// In a host independent compile #if reads consts, cx.Version and
+// cx.HostIndependent, and no library is enabled.
+func TestFunctionalCompileTimeIfHostIndependentConstants(t *testing.T) {
+	source := "package main\nconst N = 2\nfunc main() {\n#if cx.HostIndependent && !cx.LibraryEnabled(\"terminal\") && N == 2 && cx.Version > 0 { i32.print(1) } #else { i32.print(2) }\n}\n"
+	if printed, problems := sourceCompileRunOutput(t, ast.CompileTarget{CompileTargetHostIndependent: true}, source); problems != nil || printed != "1\n" {
+		t.Errorf("host independent: printed %q, errors %q, want 1", printed, problems)
 	}
 }
 
-// In chain mode cx.LibraryEnabled is false even for a library --enable
-// names, since every node compiles the same program.
-func TestFunctionalCompileTimeIfChainLibraryEnabled(t *testing.T) {
+// In a host independent compile cx.LibraryEnabled is false even for a
+// library --enable names, so every host compiles the same program.
+func TestFunctionalCompileTimeIfHostIndependentLibraryEnabled(t *testing.T) {
 	initProgram()
 	astbuild.AST = libraries.ProgramMake()
 	libraries.PackagesRegister(astbuild.AST)
-	astbuild.AST.CxIrState.CxIrStateCompileTarget = ast.CompileTarget{CompileTargetChain: true}
+	astbuild.AST.CxIrState.CxIrStateCompileTarget = ast.CompileTarget{CompileTargetHostIndependent: true}
 	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeCipher] = true
 	astbuild.TemporaryVariableCounter = 0
 	source := "package main\nfunc main() {\n#if cx.LibraryEnabled(\"cipher\") { i32.print(1) } #else { i32.print(2) }\n}\n"

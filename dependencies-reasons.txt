@@ -1,7 +1,7 @@
 # The reason of each module in docs/dependencies.md, one line each: the
 # module path, a space and the reason. check-dependencies.sh fails on a module
 # without a line here.
-github.com/skycoin/skycoin secp256k1 keys and signatures of the sys/cipher library and of the signed chain log, with their base58 and ripemd160 address encoding, and the banner font of the cx help
+github.com/skycoin/skycoin secp256k1 keys and signatures of the sys/cipher library, with their base58 and ripemd160 address encoding, and the banner font of the cx help
 golang.org/x/crypto chacha20poly1305 of the sys/cipher Noise operations
 golang.org/x/sys CPU feature checks of x/crypto and the terminal calls of x/term
 golang.org/x/term raw mode and terminal size of the sys/os terminal functions

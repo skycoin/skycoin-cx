@@ -392,6 +392,9 @@ and these lists only shrink.
 - [skycoin-cx-forth](https://github.com/skycoin/skycoin-cx-forth), a small
   Forth VM that runs a subset of the CX IR, for the host and for ESP32 with
   TinyGo.
+- [cx-chain](https://github.com/skycoin/cx-chain), `cx-chain`, which runs a CX
+  program as the state of a signed chain that any node checks by replaying
+  it. It was `cx chain` and `t5-cx-runtime-chain`.
 - [skycoin-cx-fiber](https://github.com/skycoin/skycoin-cx-fiber), `cx-fiber`,
   which runs a CX chain on a Skycoin fiber chain. It was `cx chain fiber`,
   `node`, `call`, `split` and `state`.
