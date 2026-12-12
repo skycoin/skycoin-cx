@@ -96,6 +96,7 @@
 
 #### Added
 
+- `cxos -mcp-http` and `TaskServer.MCPHTTPRoutes` serve the cxos MCP tools over HTTP at `/mcp` and nothing else, so an agent on another machine can run CX. Over HTTP a task takes source text only, no host path, and may not enable `osproc` or `net`
 - `cxos -mcp` and `TaskServer.MCPServe` serve the cxos tasks over the Model Context Protocol on stdio, so a coding agent such as Crush can compile and run CX and read the output. The tools are `task_run`, `task_start`, `task_list`, `task_status_read`, `task_output_read`, `task_stop` and `health_read`. See the t12-cx-runtime-cxos README
 - docs/NamingStandard.md has the structure rules R11 to R20 that Synth set on 2026-12-11: names are project, project.system or project.system.object with the dot only between levels and hyphens inside one, no imports between systems of one project, projects and systems numbered in import order with no upward imports or cycles, a pure compiler and interpreter, and the vague names cx-driver, cxshell, blockimage and program with their replacements. The skill `.claude/skills/cx-naming` applies the standard and reviews names (#860)
 - Two FileLog conversions. `filelogre.FileLogReOperationSequenceDifferenceCompute(fromTree, toTree)` returns the Re operations that turn one file tree into another, a line delta for a changed text file and a byte remove and insert for a changed binary file. `filelogun.FileLogUnOperationPairSequenceReConvert(sequence)` returns the Redo of each applied pair of a Un sequence as a Re sequence

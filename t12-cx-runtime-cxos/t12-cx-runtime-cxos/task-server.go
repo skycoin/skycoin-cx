@@ -32,6 +32,8 @@ type TaskServer struct {
 	taskServerTasks   map[TaskIdentifier]*taskRecord
 	taskServerOrder   []TaskIdentifier
 	taskServerClosed  bool
+
+	taskServerMCPSourceFolder string
 }
 
 // ErrTaskNotFound is the error of a call that names a task the server does
@@ -234,6 +236,13 @@ func (server *TaskServer) Close(ctx context.Context) error {
 		case <-ctx.Done():
 			return ctx.Err()
 		}
+	}
+	server.taskServerLock.Lock()
+	sourceFolder := server.taskServerMCPSourceFolder
+	server.taskServerMCPSourceFolder = ""
+	server.taskServerLock.Unlock()
+	if sourceFolder != "" {
+		return os.RemoveAll(sourceFolder)
 	}
 	return nil
 }

@@ -92,6 +92,13 @@ In `crush.json`:
 }
 ```
 
+`cxos -mcp-http -address 127.0.0.1:7481` serves the same tools over HTTP at
+`/mcp`, the Streamable HTTP transport with JSON answers, and serves
+nothing else, so it can be offered to an agent on another machine, such as
+Crush in the skywire wasm desk through `skywire cli serve`.
+`TaskServer.MCPHTTPRoutes` is the same from Go. Over HTTP a task takes CX
+source text only, never a host path, and may not enable `osproc` or `net`.
+
 ## Why each task is a child process
 
 The CX VM keeps state per process. The compiler, the library tables and

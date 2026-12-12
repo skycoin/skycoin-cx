@@ -2,14 +2,16 @@ package cxos
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
-	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -74,9 +76,64 @@ type mcpToolArguments struct {
 type mcpSession struct {
 	mcpSessionServer        *TaskServer
 	mcpSessionSourceFolder  string
-	mcpSessionSourceCount   int
+	mcpSessionRemote        bool
 	mcpSessionWriterLock    sync.Mutex
 	mcpSessionWriterEncoder *json.Encoder
+}
+
+// mcpRemoteLibraryRefused names the libraries an HTTP client may not
+// enable: they reach host processes or the host network.
+var mcpRemoteLibraryRefused = map[string]bool{"osproc": true, "net": true}
+
+// MCPHTTPRoutes answers the Model Context Protocol over HTTP, the Streamable
+// HTTP transport with JSON answers only (Basic, Transports). A task it
+// starts takes CX source text only and may not enable osproc or net, so
+// the routes can be served to other machines. It serves only MCP, never
+// the /tasks routes.
+func (server *TaskServer) MCPHTTPRoutes() http.Handler {
+	return http.HandlerFunc(server.mcpHTTPServe)
+}
+
+func (server *TaskServer) mcpHTTPServe(writer http.ResponseWriter, request *http.Request) {
+	if request.Method != http.MethodPost {
+		writer.Header().Set("Allow", http.MethodPost)
+		http.Error(writer, "MCP takes POST", http.StatusMethodNotAllowed)
+		return
+	}
+	var mcpRequestRead mcpRequest
+	if err := json.NewDecoder(http.MaxBytesReader(writer, request.Body, mcpLineBytesLimit)).Decode(&mcpRequestRead); err != nil {
+		taskServerJSONWrite(writer, http.StatusBadRequest, mcpResponse{MCPResponseVersionText: "2.0", MCPResponseIdentifier: json.RawMessage("null"), MCPResponseError: &mcpError{MCPErrorCode: mcpErrorParse, MCPErrorDescriptionText: err.Error()}})
+		return
+	}
+	if len(mcpRequestRead.MCPRequestIdentifier) == 0 {
+		writer.WriteHeader(http.StatusAccepted)
+		return
+	}
+	sourceFolder, err := server.mcpSourceFolderRead()
+	if err != nil {
+		http.Error(writer, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	var answerBuffer bytes.Buffer
+	session := &mcpSession{mcpSessionServer: server, mcpSessionSourceFolder: sourceFolder, mcpSessionRemote: true, mcpSessionWriterEncoder: json.NewEncoder(&answerBuffer)}
+	session.mcpSessionRequestAnswer(request.Context(), mcpRequestRead)
+	writer.Header().Set("Content-Type", "application/json")
+	writer.Write(answerBuffer.Bytes()) //nolint:errcheck
+}
+
+// mcpSourceFolderRead makes the folder of the source text that HTTP
+// clients send, once, and Close removes it.
+func (server *TaskServer) mcpSourceFolderRead() (string, error) {
+	server.taskServerLock.Lock()
+	defer server.taskServerLock.Unlock()
+	if server.taskServerMCPSourceFolder == "" {
+		sourceFolder, err := os.MkdirTemp("", "cxos-mcp-")
+		if err != nil {
+			return "", fmt.Errorf("cxos: the source folder: %w", err)
+		}
+		server.taskServerMCPSourceFolder = sourceFolder
+	}
+	return server.taskServerMCPSourceFolder, nil
 }
 
 // MCPServe answers Model Context Protocol requests read from reader on
@@ -259,18 +316,24 @@ func (session *mcpSession) mcpSessionStartRequestBuild(arguments mcpToolArgument
 		TaskStartRequestProgramArguments: arguments.MCPToolArgumentsProgram,
 		TaskStartRequestEnableText:       arguments.MCPToolArgumentsEnableText,
 	}
+	if session.mcpSessionRemote {
+		if len(request.TaskStartRequestSourcePathTexts) > 0 {
+			return request, errors.New("over HTTP a task takes source text, not host paths")
+		}
+		for _, libraryName := range strings.Split(request.TaskStartRequestEnableText, ",") {
+			if mcpRemoteLibraryRefused[strings.TrimSpace(libraryName)] {
+				return request, fmt.Errorf("over HTTP the %s library is refused, as it reaches the host", libraryName)
+			}
+		}
+	}
 	if len(request.TaskStartRequestSourcePathTexts) > 0 {
 		return request, nil
 	}
 	if arguments.MCPToolArgumentsSourceText == "" {
 		return request, errors.New("give source text or sources paths")
 	}
-	session.mcpSessionWriterLock.Lock()
-	session.mcpSessionSourceCount++
-	count := session.mcpSessionSourceCount
-	session.mcpSessionWriterLock.Unlock()
-	folder := filepath.Join(session.mcpSessionSourceFolder, strconv.Itoa(count))
-	if err := os.Mkdir(folder, 0o700); err != nil {
+	folder, err := os.MkdirTemp(session.mcpSessionSourceFolder, "source-")
+	if err != nil {
 		return request, err
 	}
 	path := filepath.Join(folder, "main.cx")

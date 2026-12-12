@@ -5,6 +5,8 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -78,4 +80,63 @@ func TestFunctionalTaskServerMCP(t *testing.T) {
 		t.Fatalf("an unknown method gives no error: %v", unknown)
 	}
 	requestWriter.Close() //nolint:errcheck
+}
+
+// TestFunctionalTaskServerMCPHTTP runs a program through the HTTP handler
+// and checks that it refuses host paths and the osproc library.
+func TestFunctionalTaskServerMCPHTTP(t *testing.T) {
+	server, err := TaskServerNew(TaskServerOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer server.Close(context.Background()) //nolint:errcheck
+	httpServer := httptest.NewServer(server.MCPHTTPRoutes())
+	defer httpServer.Close()
+	call := func(request string) (int, map[string]any) {
+		t.Helper()
+		response, err := http.Post(httpServer.URL, "application/json", strings.NewReader(request))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer response.Body.Close() //nolint:errcheck
+		var answer map[string]any
+		if response.StatusCode == http.StatusOK {
+			if err := json.NewDecoder(response.Body).Decode(&answer); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return response.StatusCode, answer
+	}
+	toolText := func(answer map[string]any) (string, bool) {
+		toolResult := answer["result"].(map[string]any)
+		return toolResult["content"].([]any)[0].(map[string]any)["text"].(string), toolResult["isError"] == true
+	}
+
+	if statusCode, _ := call(`{"jsonrpc":"2.0","method":"notifications/initialized"}`); statusCode != http.StatusAccepted {
+		t.Fatalf("a notification gives %d, want 202", statusCode)
+	}
+	sourceJSONText, err := json.Marshal(taskTestHelloSource)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, hello := call(`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"task_run","arguments":{"source":` + string(sourceJSONText) + `}}}`)
+	if helloText, failed := toolText(hello); failed || !strings.Contains(helloText, `"stdout": "hello\n"`) {
+		t.Fatalf("task_run over HTTP: %v", hello)
+	}
+	_, hostPath := call(`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"task_run","arguments":{"sources":["/etc/passwd"]}}}`)
+	if hostPathText, failed := toolText(hostPath); !failed || !strings.Contains(hostPathText, "host paths") {
+		t.Fatalf("a host path over HTTP is not refused: %v", hostPath)
+	}
+	_, osproc := call(`{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"task_run","arguments":{"source":` + string(sourceJSONText) + `,"enable":"clock,osproc"}}}`)
+	if osprocText, failed := toolText(osproc); !failed || !strings.Contains(osprocText, "osproc") {
+		t.Fatalf("osproc over HTTP is not refused: %v", osproc)
+	}
+	response, err := http.Get(httpServer.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	response.Body.Close() //nolint:errcheck
+	if response.StatusCode != http.StatusMethodNotAllowed {
+		t.Fatalf("GET gives %d, want 405", response.StatusCode)
+	}
 }

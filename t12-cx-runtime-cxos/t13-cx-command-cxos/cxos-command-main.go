@@ -22,6 +22,7 @@ func main() {
 	address := flag.String("address", "127.0.0.1:7480", "address the HTTP API listens on")
 	outputLimitBytes := flag.Int("output-limit-bytes", 1<<20, "bytes of stdout and of stderr each task keeps")
 	mcp := flag.Bool("mcp", false, "serve the Model Context Protocol on stdin and stdout in place of HTTP, for agents such as Crush")
+	mcpHTTP := flag.Bool("mcp-http", false, "serve only the Model Context Protocol at /mcp of -address, with no /tasks routes, for agents on other machines")
 	flag.Parse()
 	server, err := cxos.TaskServerNew(cxos.TaskServerOptions{TaskServerOptionsOutputLimitBytes: *outputLimitBytes})
 	if err != nil {
@@ -31,7 +32,13 @@ func main() {
 	if *mcp {
 		os.Exit(mcpServe(server))
 	}
-	httpServer := &http.Server{Addr: *address, Handler: server, ReadHeaderTimeout: 10 * time.Second}
+	var rootRoutes http.Handler = server
+	if *mcpHTTP {
+		mcpRoutes := http.NewServeMux()
+		mcpRoutes.Handle("/mcp", server.MCPHTTPRoutes())
+		rootRoutes = mcpRoutes
+	}
+	httpServer := &http.Server{Addr: *address, Handler: rootRoutes, ReadHeaderTimeout: 10 * time.Second}
 	interrupt, interruptStop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer interruptStop()
 	go func() {
