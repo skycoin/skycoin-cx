@@ -75,28 +75,30 @@ func ReDeclarationCheck(Import []ImportDeclaration, Glbl []GlobalDeclaration, En
 	return nil
 }
 
-func DeclarationsGet(source []byte, Glbls []GlobalDeclaration, Enums []EnumDeclaration, TypeDefs []TypeDefinitionDeclaration, Strcts []StructDeclaration, Funcs []FuncDeclaration) []string {
+// DeclarationsGet returns the source text of each declaration, as slices of
+// source, which they share.
+func DeclarationsGet(source []byte, Glbls []GlobalDeclaration, Enums []EnumDeclaration, TypeDefs []TypeDefinitionDeclaration, Strcts []StructDeclaration, Funcs []FuncDeclaration) [][]byte {
 
-	var declarations []string
+	var declarations [][]byte
 
 	for _, glbl := range Glbls {
-		declarations = append(declarations, string(source[glbl.StartOffset:glbl.StartOffset+glbl.SizeBytes]))
+		declarations = append(declarations, source[glbl.StartOffset:glbl.StartOffset+glbl.SizeBytes])
 	}
 
 	for _, enum := range Enums {
-		declarations = append(declarations, string(source[enum.StartOffset:enum.StartOffset+enum.SizeBytes]))
+		declarations = append(declarations, source[enum.StartOffset:enum.StartOffset+enum.SizeBytes])
 	}
 
 	for _, typeDef := range TypeDefs {
-		declarations = append(declarations, string(source[typeDef.StartOffset:typeDef.StartOffset+typeDef.SizeBytes]))
+		declarations = append(declarations, source[typeDef.StartOffset:typeDef.StartOffset+typeDef.SizeBytes])
 	}
 
 	for _, strct := range Strcts {
-		declarations = append(declarations, string(source[strct.StartOffset:strct.StartOffset+strct.SizeBytes]))
+		declarations = append(declarations, source[strct.StartOffset:strct.StartOffset+strct.SizeBytes])
 	}
 
 	for _, fun := range Funcs {
-		declarations = append(declarations, string(source[fun.StartOffset:fun.StartOffset+fun.SizeBytes]))
+		declarations = append(declarations, source[fun.StartOffset:fun.StartOffset+fun.SizeBytes])
 	}
 
 	return declarations
