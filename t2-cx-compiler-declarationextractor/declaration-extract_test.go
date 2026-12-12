@@ -1306,7 +1306,7 @@ func TestDeclarationExtractor_GetDeclarations(t *testing.T) {
 			declarations := declarationextractor.DeclarationsGet(ReplaceCommentsWithWhitespaces, globals, enums, typeDefinitions, structs, funcs)
 
 			for i := range declarations {
-				if declarations[i] != tc.wantDeclarations[i] {
+				if string(declarations[i]) != tc.wantDeclarations[i] {
 					t.Errorf("want declaration %v, got %v", tc.wantDeclarations[i], declarations[i])
 				}
 			}
