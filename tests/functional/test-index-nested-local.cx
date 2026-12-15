@@ -1,0 +1,65 @@
+// An index whose own index is a local, names[route[i]], reads the operand
+// of the current frame, not frame offset 0.
+
+package main
+
+import "sys/string"
+
+var names []str = []str{"HOME", "OSLO", "CAIRO"}
+var route []i32 = []i32{0, 1, 2}
+
+type Trip struct {
+	stops []i32
+}
+
+func joined() (s str) {
+	global names, route
+	var i i32 = 1
+	s = names[route[i]]
+}
+
+func path() (s str) {
+	global names, route
+	var i i32
+	s = names[route[0]]
+	for i = 1; i < 3; i++ {
+		s = sprintf("%s > %s", s, names[route[i]])
+	}
+}
+
+func deep() (r i32) {
+	global route
+	var pad i32 = 7
+	var i i32 = 2
+	var hops [3]i32 = [3]i32{2, 0, 1}
+	r = route[hops[route[i]]] + pad - 7
+}
+
+func store() (s str) {
+	global route
+	var out []str = []str{"", "", ""}
+	var i i32 = 2
+	out[route[i]] = "CAIRO"
+	s = out[2]
+}
+
+func field() (s str) {
+	global names
+	var t Trip
+	t.stops = []i32{2, 1}
+	var i i32 = 1
+	s = names[t.stops[i]]
+}
+
+func main() {
+	global names, route
+	string.PrintLine(joined())
+	string.PrintLine(path())
+	i32.print(deep())
+	string.PrintLine(store())
+	string.PrintLine(field())
+	var pad i32 = 5
+	var i i32 = 2
+	string.PrintLine(names[route[i]])
+	i32.print(pad)
+}

@@ -1212,6 +1212,39 @@ func checkIndexType(prgrm *ast.CXProgram, idxIdx ast.CXTypeSignatureIndex) {
 	}
 }
 
+// indexOperandResolve gives the index operand idxIdx its offset, and then the
+// operands of its own indexes, so the i of a[b[i]] is not left at offset 0.
+func indexOperandResolve(prgrm *ast.CXProgram, symbolTable *SymbolTable, offset *valuetypes.Pointer, idxIdx ast.CXTypeSignatureIndex) {
+	SymbolsTableUpdate(prgrm, symbolTable, idxIdx, offset, true)
+	GiveOffset(prgrm, symbolTable, idxIdx)
+	idxTypeSig := prgrm.CXTypeSignatureFromArrayGet(idxIdx)
+	switch idxTypeSig.Type {
+	case ast.TypeCXArgumentDeprecate:
+		idxArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(idxTypeSig.Meta))
+		for _, innerIdx := range idxArg.Indexes {
+			indexOperandResolve(prgrm, symbolTable, offset, innerIdx)
+			checkIndexType(prgrm, innerIdx)
+		}
+		for _, fldIdx := range idxArg.Fields {
+			for _, innerIdx := range prgrm.CXArgFromArrayGet(fldIdx).Indexes {
+				indexOperandResolve(prgrm, symbolTable, offset, innerIdx)
+			}
+		}
+	case ast.TypeArrayAtomic, ast.TypePointerArrayAtomic, ast.TypeSliceAtomic, ast.TypePointerSliceAtomic:
+		// GiveOffset moved the indexes of an array or slice operand into its details.
+		for _, innerIdx := range prgrm.CXTypeSignatureArrayFromArrayGet(idxTypeSig.Meta).Indexes {
+			indexOperandResolve(prgrm, symbolTable, offset, innerIdx)
+			checkIndexType(prgrm, innerIdx)
+		}
+	case ast.TypeStruct, ast.TypePointerStruct:
+		for _, fldIdx := range prgrm.CXTypeSignatureStructFromArrayGet(idxTypeSig.Meta).Fields {
+			for _, innerIdx := range prgrm.CXArgFromArrayGet(fldIdx).Indexes {
+				indexOperandResolve(prgrm, symbolTable, offset, innerIdx)
+			}
+		}
+	}
+}
+
 // ExpressionArgumentsResolve performs a series of checks and processes to an expresion's inputs and outputs.
 // Some of these checks are: checking if a an input has not been declared, assign a relative offset to the argument,
 // and calculate the correct size of the argument.
@@ -1273,8 +1306,7 @@ func ExpressionArgumentsResolve(prgrm *ast.CXProgram, symbolTable *SymbolTable, 
 
 		if arg != nil {
 			for _, idxIdx := range arg.Indexes {
-				SymbolsTableUpdate(prgrm, symbolTable, idxIdx, offset, true)
-				GiveOffset(prgrm, symbolTable, idxIdx)
+				indexOperandResolve(prgrm, symbolTable, offset, idxIdx)
 				checkIndexType(prgrm, idxIdx)
 			}
 			for _, fldIdx := range arg.Fields {
@@ -1282,8 +1314,7 @@ func ExpressionArgumentsResolve(prgrm *ast.CXProgram, symbolTable *SymbolTable, 
 				// Now an arena getter, site S0803.
 				fld := prgrm.CXArgFromArrayGet(fldIdx)
 				for _, idxIdx := range fld.Indexes {
-					SymbolsTableUpdate(prgrm, symbolTable, idxIdx, offset, true)
-					GiveOffset(prgrm, symbolTable, idxIdx)
+					indexOperandResolve(prgrm, symbolTable, offset, idxIdx)
 				}
 			}
 		} else if typeSignature.Type == ast.TypeSliceAtomic {
