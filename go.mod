@@ -15,11 +15,11 @@ require (
 	github.com/skycoin/skycoin-cx/t0-cx-library-driver v0.0.0-20261211143647-de46dae70142
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
-	github.com/urfave/cli/v3 v3.14.0
-	go.etcd.io/bbolt v1.5.0
-	golang.org/x/crypto v0.60.0
+	github.com/urfave/cli/v3 v3.15.0
+	go.etcd.io/bbolt v1.5.1
+	golang.org/x/crypto v0.61.0
 	golang.org/x/mobile v0.0.0-20261117202452-47699113848a
-	golang.org/x/term v0.48.0
+	golang.org/x/term v0.49.0
 	lukechampine.com/blake3 v1.5.3
 	mvdan.cc/sh/v3 v3.15.0
 )
@@ -41,9 +41,9 @@ require (
 	github.com/mattn/go-runewidth v0.0.31 // indirect
 	github.com/u-root/u-root v0.16.1-0.20261202061034-b65ce18830e6 // indirect
 	golang.org/x/image v0.48.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
-	golang.org/x/tools v0.53.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
+	golang.org/x/tools v0.54.0 // indirect
 )
 
 tool golang.org/x/tools/cmd/goyacc
