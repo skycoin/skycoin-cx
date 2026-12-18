@@ -1,3 +1,134 @@
+BufferAvailable
+0
+Hello, Gopher 42
+BufferAvailableBuffer
+0
+Hello, Gopher 42
+BufferBytes
+16
+72
+101
+108
+108
+111
+44
+32
+71
+111
+112
+104
+101
+114
+32
+52
+50
+Hello, Gopher 42
+BufferCap
+16
+Hello, Gopher 42
+BufferGrow
+Hello, Gopher 42
+BufferLen
+16
+Hello, Gopher 42
+BufferNext
+3
+72
+101
+108
+lo, Gopher 42
+BufferPeek
+3
+72
+101
+108
+
+Hello, Gopher 42
+BufferRead
+9
+
+pher 42
+9
+72
+101
+108
+108
+111
+44
+32
+71
+111
+BufferReadByte
+72
+
+ello, Gopher 42
+BufferReadBytes
+16
+72
+101
+108
+108
+111
+44
+32
+71
+111
+112
+104
+101
+114
+32
+52
+50
+EOF
+
+BufferReadRune
+72
+1
+
+ello, Gopher 42
+BufferReadString
+Hello, Gopher 42
+EOF
+
+BufferReset
+
+BufferString
+Hello, Gopher 42
+Hello, Gopher 42
+BufferTruncate
+Hel
+BufferUnreadByte
+bytes.Buffer: UnreadByte: previous operation was not a successful read
+Hello, Gopher 42
+BufferUnreadRune
+bytes.Buffer: UnreadRune: previous operation was not a successful ReadRune
+Hello, Gopher 42
+BufferWrite
+9
+
+Hello, Gopher 42Hi, CX 7!
+9
+72
+105
+44
+32
+67
+88
+32
+55
+33
+BufferWriteByte
+
+Hello, Gopher 42g
+BufferWriteRune
+1
+
+Hello, Gopher 42g
+BufferWriteString
+16
+
+Hello, Gopher 42Hello, Gopher 42
 Clone
 9
 72
@@ -404,6 +535,97 @@ LastIndexByte
 32
 55
 33
+NewBuffer
+Hi, CX 7!
+9
+72
+105
+44
+32
+67
+88
+32
+55
+33
+NewBufferString
+Hello, Gopher 42
+NewReader
+9
+9
+72
+105
+44
+32
+67
+88
+32
+55
+33
+ReaderLen
+6
+6
+ReaderRead
+6
+
+0
+9
+72
+105
+44
+32
+67
+88
+32
+55
+33
+ReaderReadAt
+0
+EOF
+6
+9
+72
+105
+44
+32
+67
+88
+32
+55
+33
+ReaderReadByte
+72
+
+5
+ReaderReadRune
+72
+1
+
+5
+ReaderReset
+9
+9
+72
+105
+44
+32
+67
+88
+32
+55
+33
+ReaderSeek
+0
+bytes.Reader.Seek: invalid whence
+6
+ReaderSize
+6
+6
+ReaderUnreadByte
+bytes.Reader.UnreadByte: at beginning of slice
+6
+ReaderUnreadRune
+bytes.Reader.UnreadRune: at beginning of slice
+6
 Repeat
 27
 72

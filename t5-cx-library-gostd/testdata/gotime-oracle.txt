@@ -8,6 +8,22 @@ import (
 
 var _ = printstrconv.Itoa
 
+func callDate() {
+	printfmt.Print("\x00section Date\n")
+	var input0 int = 3
+	var input1 time.Month = 2
+	var input2 int = 5
+	var input3 int = 3
+	var input4 int = 2
+	var input5 int = 5
+	var input6 int = 3
+	var input7 *time.Location = time.FixedZone("CET", 3600)
+	output0 := time.Date(input0, input1, input2, input3, input4, input5, input6, input7)
+	printfmt.Println("Date")
+	printfmt.Println(int64(int64(output0.UnixNano())))
+	printfmt.Println(string(input7.String()))
+}
+
 func callDurationAbs() {
 	printfmt.Print("\x00section DurationAbs\n")
 	var input0 time.Duration = 1234567
@@ -90,12 +106,44 @@ func callDurationTruncate() {
 	printfmt.Println(int64(int64(output0)))
 }
 
+func callFixedZone() {
+	printfmt.Print("\x00section FixedZone\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 int = 3
+	output0 := time.FixedZone(input0, input1)
+	printfmt.Println("FixedZone")
+	printfmt.Println(string(output0.String()))
+}
+
+func callLocationString() {
+	printfmt.Print("\x00section LocationString\n")
+	var input0 *time.Location = time.FixedZone("CET", 3600)
+	output0 := input0.String()
+	printfmt.Println("LocationString")
+	printfmt.Println(string(output0))
+	printfmt.Println(string(input0.String()))
+}
+
 func callMonthString() {
 	printfmt.Print("\x00section MonthString\n")
 	var input0 time.Month = 3
 	output0 := input0.String()
 	printfmt.Println("MonthString")
 	printfmt.Println(string(output0))
+}
+
+func callParse() {
+	printfmt.Print("\x00section Parse\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 string = "o"
+	output0, output1 := time.Parse(input0, input1)
+	printfmt.Println("Parse")
+	printfmt.Println(int64(int64(output0.UnixNano())))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
 }
 
 func callParseDuration() {
@@ -109,6 +157,572 @@ func callParseDuration() {
 	} else {
 		printfmt.Println()
 	}
+}
+
+func callParseInLocation() {
+	printfmt.Print("\x00section ParseInLocation\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 string = "o"
+	var input2 *time.Location = time.FixedZone("CET", 3600)
+	output0, output1 := time.ParseInLocation(input0, input1, input2)
+	printfmt.Println("ParseInLocation")
+	printfmt.Println(int64(int64(output0.UnixNano())))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(string(input2.String()))
+}
+
+func callTimeAdd() {
+	printfmt.Print("\x00section TimeAdd\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	var input1 time.Duration = 1234567
+	output0 := input0.Add(input1)
+	printfmt.Println("TimeAdd")
+	printfmt.Println(int64(int64(output0.UnixNano())))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeAddDate() {
+	printfmt.Print("\x00section TimeAddDate\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	var input1 int = 3
+	var input2 int = 2
+	var input3 int = 5
+	output0 := input0.AddDate(input1, input2, input3)
+	printfmt.Println("TimeAddDate")
+	printfmt.Println(int64(int64(output0.UnixNano())))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeAfter() {
+	printfmt.Print("\x00section TimeAfter\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	var input1 time.Time = time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))
+	output0 := input0.After(input1)
+	printfmt.Println("TimeAfter")
+	printfmt.Println(bool(output0))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+	printfmt.Println(int64(int64(input1.UnixNano())))
+}
+
+func callTimeAppendBinary() {
+	printfmt.Print("\x00section TimeAppendBinary\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.AppendBinary(input1)
+	printfmt.Println("TimeAppendBinary")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(int64(int64(input0.UnixNano())))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callTimeAppendFormat() {
+	printfmt.Print("\x00section TimeAppendFormat\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input2 string = "Hello, Gopher 42"
+	output0 := input0.AppendFormat(input1, input2)
+	printfmt.Println("TimeAppendFormat")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(int64(int64(input0.UnixNano())))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callTimeAppendText() {
+	printfmt.Print("\x00section TimeAppendText\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.AppendText(input1)
+	printfmt.Println("TimeAppendText")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(int64(int64(input0.UnixNano())))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callTimeBefore() {
+	printfmt.Print("\x00section TimeBefore\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	var input1 time.Time = time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))
+	output0 := input0.Before(input1)
+	printfmt.Println("TimeBefore")
+	printfmt.Println(bool(output0))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+	printfmt.Println(int64(int64(input1.UnixNano())))
+}
+
+func callTimeClock() {
+	printfmt.Print("\x00section TimeClock\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0, output1, output2 := input0.Clock()
+	printfmt.Println("TimeClock")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int32(output1)))
+	printfmt.Println(int64(int32(output2)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeCompare() {
+	printfmt.Print("\x00section TimeCompare\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	var input1 time.Time = time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))
+	output0 := input0.Compare(input1)
+	printfmt.Println("TimeCompare")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+	printfmt.Println(int64(int64(input1.UnixNano())))
+}
+
+func callTimeDate() {
+	printfmt.Print("\x00section TimeDate\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0, output1, output2 := input0.Date()
+	printfmt.Println("TimeDate")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int32(output1)))
+	printfmt.Println(int64(int32(output2)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeDay() {
+	printfmt.Print("\x00section TimeDay\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.Day()
+	printfmt.Println("TimeDay")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeEqual() {
+	printfmt.Print("\x00section TimeEqual\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	var input1 time.Time = time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))
+	output0 := input0.Equal(input1)
+	printfmt.Println("TimeEqual")
+	printfmt.Println(bool(output0))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+	printfmt.Println(int64(int64(input1.UnixNano())))
+}
+
+func callTimeFormat() {
+	printfmt.Print("\x00section TimeFormat\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	var input1 string = "Hello, Gopher 42"
+	output0 := input0.Format(input1)
+	printfmt.Println("TimeFormat")
+	printfmt.Println(string(output0))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeGoString() {
+	printfmt.Print("\x00section TimeGoString\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.GoString()
+	printfmt.Println("TimeGoString")
+	printfmt.Println(string(output0))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeGobDecode() {
+	printfmt.Print("\x00section TimeGobDecode\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := input0.GobDecode(input1)
+	printfmt.Println("TimeGobDecode")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(int64(int64(input0.UnixNano())))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callTimeGobEncode() {
+	printfmt.Print("\x00section TimeGobEncode\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0, output1 := input0.GobEncode()
+	printfmt.Println("TimeGobEncode")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeHour() {
+	printfmt.Print("\x00section TimeHour\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.Hour()
+	printfmt.Println("TimeHour")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeISOWeek() {
+	printfmt.Print("\x00section TimeISOWeek\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0, output1 := input0.ISOWeek()
+	printfmt.Println("TimeISOWeek")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int32(output1)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeIn() {
+	printfmt.Print("\x00section TimeIn\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	var input1 *time.Location = time.FixedZone("CET", 3600)
+	output0 := input0.In(input1)
+	printfmt.Println("TimeIn")
+	printfmt.Println(int64(int64(output0.UnixNano())))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+	printfmt.Println(string(input1.String()))
+}
+
+func callTimeIsDST() {
+	printfmt.Print("\x00section TimeIsDST\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.IsDST()
+	printfmt.Println("TimeIsDST")
+	printfmt.Println(bool(output0))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeIsZero() {
+	printfmt.Print("\x00section TimeIsZero\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.IsZero()
+	printfmt.Println("TimeIsZero")
+	printfmt.Println(bool(output0))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeLocation() {
+	printfmt.Print("\x00section TimeLocation\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.Location()
+	printfmt.Println("TimeLocation")
+	printfmt.Println(string(output0.String()))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeMarshalBinary() {
+	printfmt.Print("\x00section TimeMarshalBinary\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0, output1 := input0.MarshalBinary()
+	printfmt.Println("TimeMarshalBinary")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeMarshalJSON() {
+	printfmt.Print("\x00section TimeMarshalJSON\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0, output1 := input0.MarshalJSON()
+	printfmt.Println("TimeMarshalJSON")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeMarshalText() {
+	printfmt.Print("\x00section TimeMarshalText\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0, output1 := input0.MarshalText()
+	printfmt.Println("TimeMarshalText")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeMinute() {
+	printfmt.Print("\x00section TimeMinute\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.Minute()
+	printfmt.Println("TimeMinute")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeMonth() {
+	printfmt.Print("\x00section TimeMonth\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.Month()
+	printfmt.Println("TimeMonth")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeNanosecond() {
+	printfmt.Print("\x00section TimeNanosecond\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.Nanosecond()
+	printfmt.Println("TimeNanosecond")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeRound() {
+	printfmt.Print("\x00section TimeRound\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	var input1 time.Duration = 1234567
+	output0 := input0.Round(input1)
+	printfmt.Println("TimeRound")
+	printfmt.Println(int64(int64(output0.UnixNano())))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeSecond() {
+	printfmt.Print("\x00section TimeSecond\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.Second()
+	printfmt.Println("TimeSecond")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeString() {
+	printfmt.Print("\x00section TimeString\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.String()
+	printfmt.Println("TimeString")
+	printfmt.Println(string(output0))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeSub() {
+	printfmt.Print("\x00section TimeSub\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	var input1 time.Time = time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))
+	output0 := input0.Sub(input1)
+	printfmt.Println("TimeSub")
+	printfmt.Println(int64(int64(output0)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+	printfmt.Println(int64(int64(input1.UnixNano())))
+}
+
+func callTimeTruncate() {
+	printfmt.Print("\x00section TimeTruncate\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	var input1 time.Duration = 1234567
+	output0 := input0.Truncate(input1)
+	printfmt.Println("TimeTruncate")
+	printfmt.Println(int64(int64(output0.UnixNano())))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeUTC() {
+	printfmt.Print("\x00section TimeUTC\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.UTC()
+	printfmt.Println("TimeUTC")
+	printfmt.Println(int64(int64(output0.UnixNano())))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeUnix() {
+	printfmt.Print("\x00section TimeUnix\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.Unix()
+	printfmt.Println("TimeUnix")
+	printfmt.Println(int64(int64(output0)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeUnixMicro() {
+	printfmt.Print("\x00section TimeUnixMicro\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.UnixMicro()
+	printfmt.Println("TimeUnixMicro")
+	printfmt.Println(int64(int64(output0)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeUnixMilli() {
+	printfmt.Print("\x00section TimeUnixMilli\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.UnixMilli()
+	printfmt.Println("TimeUnixMilli")
+	printfmt.Println(int64(int64(output0)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeUnixNano() {
+	printfmt.Print("\x00section TimeUnixNano\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.UnixNano()
+	printfmt.Println("TimeUnixNano")
+	printfmt.Println(int64(int64(output0)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeUnmarshalBinary() {
+	printfmt.Print("\x00section TimeUnmarshalBinary\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := input0.UnmarshalBinary(input1)
+	printfmt.Println("TimeUnmarshalBinary")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(int64(int64(input0.UnixNano())))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callTimeUnmarshalJSON() {
+	printfmt.Print("\x00section TimeUnmarshalJSON\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := input0.UnmarshalJSON(input1)
+	printfmt.Println("TimeUnmarshalJSON")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(int64(int64(input0.UnixNano())))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callTimeUnmarshalText() {
+	printfmt.Print("\x00section TimeUnmarshalText\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := input0.UnmarshalText(input1)
+	printfmt.Println("TimeUnmarshalText")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(int64(int64(input0.UnixNano())))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callTimeWeekday() {
+	printfmt.Print("\x00section TimeWeekday\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.Weekday()
+	printfmt.Println("TimeWeekday")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeYear() {
+	printfmt.Print("\x00section TimeYear\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.Year()
+	printfmt.Println("TimeYear")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeYearDay() {
+	printfmt.Print("\x00section TimeYearDay\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0 := input0.YearDay()
+	printfmt.Println("TimeYearDay")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeZone() {
+	printfmt.Print("\x00section TimeZone\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0, output1 := input0.Zone()
+	printfmt.Println("TimeZone")
+	printfmt.Println(string(output0))
+	printfmt.Println(int64(int32(output1)))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callTimeZoneBounds() {
+	printfmt.Print("\x00section TimeZoneBounds\n")
+	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	output0, output1 := input0.ZoneBounds()
+	printfmt.Println("TimeZoneBounds")
+	printfmt.Println(int64(int64(output0.UnixNano())))
+	printfmt.Println(int64(int64(output1.UnixNano())))
+	printfmt.Println(int64(int64(input0.UnixNano())))
+}
+
+func callUTC() {
+	printfmt.Print("\x00section UTC\n")
+	output0 := time.UTC
+	printfmt.Println("UTC")
+	printfmt.Println(string(output0.String()))
 }
 
 func callUTCString() {
@@ -127,6 +741,7 @@ func callWeekdayString() {
 }
 
 func main() {
+	callDate()
 	callDurationAbs()
 	callDurationHours()
 	callDurationMicroseconds()
@@ -137,8 +752,59 @@ func main() {
 	callDurationSeconds()
 	callDurationString()
 	callDurationTruncate()
+	callFixedZone()
+	callLocationString()
 	callMonthString()
+	callParse()
 	callParseDuration()
+	callParseInLocation()
+	callTimeAdd()
+	callTimeAddDate()
+	callTimeAfter()
+	callTimeAppendBinary()
+	callTimeAppendFormat()
+	callTimeAppendText()
+	callTimeBefore()
+	callTimeClock()
+	callTimeCompare()
+	callTimeDate()
+	callTimeDay()
+	callTimeEqual()
+	callTimeFormat()
+	callTimeGoString()
+	callTimeGobDecode()
+	callTimeGobEncode()
+	callTimeHour()
+	callTimeISOWeek()
+	callTimeIn()
+	callTimeIsDST()
+	callTimeIsZero()
+	callTimeLocation()
+	callTimeMarshalBinary()
+	callTimeMarshalJSON()
+	callTimeMarshalText()
+	callTimeMinute()
+	callTimeMonth()
+	callTimeNanosecond()
+	callTimeRound()
+	callTimeSecond()
+	callTimeString()
+	callTimeSub()
+	callTimeTruncate()
+	callTimeUTC()
+	callTimeUnix()
+	callTimeUnixMicro()
+	callTimeUnixMilli()
+	callTimeUnixNano()
+	callTimeUnmarshalBinary()
+	callTimeUnmarshalJSON()
+	callTimeUnmarshalText()
+	callTimeWeekday()
+	callTimeYear()
+	callTimeYearDay()
+	callTimeZone()
+	callTimeZoneBounds()
+	callUTC()
 	callUTCString()
 	callWeekdayString()
 }

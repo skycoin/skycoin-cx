@@ -5,6 +5,105 @@ package main
 import "sys/gostrings"
 import "sys/string"
 
+func callBuilderNew() {
+	string.PrintLine("BuilderNew")
+	var output0 i32
+	output0 = gostrings.BuilderNew()
+	string.PrintLine(gostrings.BuilderString(output0))
+}
+
+func callBuilderCap() {
+	string.PrintLine("BuilderCap")
+	var input0 i32 = gostrings.BuilderNew()
+	var output0 i32
+	output0 = gostrings.BuilderCap(input0)
+	i32.print(output0)
+	string.PrintLine(gostrings.BuilderString(input0))
+}
+
+func callBuilderGrow() {
+	string.PrintLine("BuilderGrow")
+	var input0 i32 = gostrings.BuilderNew()
+	var input1 i32 = 3
+	gostrings.BuilderGrow(input0, input1)
+	string.PrintLine(gostrings.BuilderString(input0))
+}
+
+func callBuilderLen() {
+	string.PrintLine("BuilderLen")
+	var input0 i32 = gostrings.BuilderNew()
+	var output0 i32
+	output0 = gostrings.BuilderLen(input0)
+	i32.print(output0)
+	string.PrintLine(gostrings.BuilderString(input0))
+}
+
+func callBuilderReset() {
+	string.PrintLine("BuilderReset")
+	var input0 i32 = gostrings.BuilderNew()
+	gostrings.BuilderReset(input0)
+	string.PrintLine(gostrings.BuilderString(input0))
+}
+
+func callBuilderString() {
+	string.PrintLine("BuilderString")
+	var input0 i32 = gostrings.BuilderNew()
+	var output0 str
+	output0 = gostrings.BuilderString(input0)
+	string.PrintLine(output0)
+	string.PrintLine(gostrings.BuilderString(input0))
+}
+
+func callBuilderWrite() {
+	string.PrintLine("BuilderWrite")
+	var input0 i32 = gostrings.BuilderNew()
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = gostrings.BuilderWrite(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	string.PrintLine(gostrings.BuilderString(input0))
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callBuilderWriteByte() {
+	string.PrintLine("BuilderWriteByte")
+	var input0 i32 = gostrings.BuilderNew()
+	var input1 ui8 = 103UB
+	var output0 str
+	output0 = gostrings.BuilderWriteByte(input0, input1)
+	string.PrintLine(output0)
+	string.PrintLine(gostrings.BuilderString(input0))
+}
+
+func callBuilderWriteRune() {
+	string.PrintLine("BuilderWriteRune")
+	var input0 i32 = gostrings.BuilderNew()
+	var input1 i32 = 103
+	var output0 i32
+	var output1 str
+	output0, output1 = gostrings.BuilderWriteRune(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	string.PrintLine(gostrings.BuilderString(input0))
+}
+
+func callBuilderWriteString() {
+	string.PrintLine("BuilderWriteString")
+	var input0 i32 = gostrings.BuilderNew()
+	var input1 str = "Hello, Gopher 42"
+	var output0 i32
+	var output1 str
+	output0, output1 = gostrings.BuilderWriteString(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	string.PrintLine(gostrings.BuilderString(input0))
+}
+
 func callClone() {
 	string.PrintLine("Clone")
 	var input0 str = "Hello, Gopher 42"
@@ -220,6 +319,140 @@ func callLastIndexByte() {
 	i32.print(output0)
 }
 
+func callNewReader() {
+	string.PrintLine("NewReader")
+	var input0 str = "Hello, Gopher 42"
+	var output0 i32
+	output0 = gostrings.NewReader(input0)
+	i32.print(gostrings.ReaderLen(output0))
+}
+
+func callNewReplacer() {
+	string.PrintLine("NewReplacer")
+	var input0 []str = []str{"Gopher", "Go", "o", "0"}
+	var output0 i32
+	output0 = gostrings.NewReplacer(input0)
+	string.PrintLine(gostrings.ReplacerReplace(output0, "Hello, Gopher 42"))
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		string.PrintLine(input0[index])
+	}
+}
+
+func callReaderLen() {
+	string.PrintLine("ReaderLen")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var output0 i32
+	output0 = gostrings.ReaderLen(input0)
+	i32.print(output0)
+	i32.print(gostrings.ReaderLen(input0))
+}
+
+func callReaderRead() {
+	string.PrintLine("ReaderRead")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = gostrings.ReaderRead(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	i32.print(gostrings.ReaderLen(input0))
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callReaderReadAt() {
+	string.PrintLine("ReaderReadAt")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input2 i64 = 1234567L
+	var output0 i32
+	var output1 str
+	output0, output1 = gostrings.ReaderReadAt(input0, input1, input2)
+	i32.print(output0)
+	string.PrintLine(output1)
+	i32.print(gostrings.ReaderLen(input0))
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callReaderReadByte() {
+	string.PrintLine("ReaderReadByte")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var output0 ui8
+	var output1 str
+	output0, output1 = gostrings.ReaderReadByte(input0)
+	ui8.print(output0)
+	string.PrintLine(output1)
+	i32.print(gostrings.ReaderLen(input0))
+}
+
+func callReaderReadRune() {
+	string.PrintLine("ReaderReadRune")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var output0 i32
+	var output1 i32
+	var output2 str
+	output0, output1, output2 = gostrings.ReaderReadRune(input0)
+	i32.print(output0)
+	i32.print(output1)
+	string.PrintLine(output2)
+	i32.print(gostrings.ReaderLen(input0))
+}
+
+func callReaderReset() {
+	string.PrintLine("ReaderReset")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var input1 str = "Hello, Gopher 42"
+	gostrings.ReaderReset(input0, input1)
+	i32.print(gostrings.ReaderLen(input0))
+}
+
+func callReaderSeek() {
+	string.PrintLine("ReaderSeek")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var input1 i64 = 1234567L
+	var input2 i32 = 3
+	var output0 i64
+	var output1 str
+	output0, output1 = gostrings.ReaderSeek(input0, input1, input2)
+	i64.print(output0)
+	string.PrintLine(output1)
+	i32.print(gostrings.ReaderLen(input0))
+}
+
+func callReaderSize() {
+	string.PrintLine("ReaderSize")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var output0 i64
+	output0 = gostrings.ReaderSize(input0)
+	i64.print(output0)
+	i32.print(gostrings.ReaderLen(input0))
+}
+
+func callReaderUnreadByte() {
+	string.PrintLine("ReaderUnreadByte")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var output0 str
+	output0 = gostrings.ReaderUnreadByte(input0)
+	string.PrintLine(output0)
+	i32.print(gostrings.ReaderLen(input0))
+}
+
+func callReaderUnreadRune() {
+	string.PrintLine("ReaderUnreadRune")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var output0 str
+	output0 = gostrings.ReaderUnreadRune(input0)
+	string.PrintLine(output0)
+	i32.print(gostrings.ReaderLen(input0))
+}
+
 func callRepeat() {
 	string.PrintLine("Repeat")
 	var input0 str = "Hello, Gopher 42"
@@ -248,6 +481,16 @@ func callReplaceAll() {
 	var output0 str
 	output0 = gostrings.ReplaceAll(input0, input1, input2)
 	string.PrintLine(output0)
+}
+
+func callReplacerReplace() {
+	string.PrintLine("ReplacerReplace")
+	var input0 i32 = gostrings.NewReplacer([]str{"Gopher", "Go", "o", "0"})
+	var input1 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gostrings.ReplacerReplace(input0, input1)
+	string.PrintLine(output0)
+	string.PrintLine(gostrings.ReplacerReplace(input0, "Hello, Gopher 42"))
 }
 
 func callSplit() {
@@ -395,6 +638,16 @@ func callTrimSuffix() {
 }
 
 func main() {
+	callBuilderNew()
+	callBuilderCap()
+	callBuilderGrow()
+	callBuilderLen()
+	callBuilderReset()
+	callBuilderString()
+	callBuilderWrite()
+	callBuilderWriteByte()
+	callBuilderWriteRune()
+	callBuilderWriteString()
 	callClone()
 	callCompare()
 	callContains()
@@ -417,9 +670,22 @@ func main() {
 	callLastIndex()
 	callLastIndexAny()
 	callLastIndexByte()
+	callNewReader()
+	callNewReplacer()
+	callReaderLen()
+	callReaderRead()
+	callReaderReadAt()
+	callReaderReadByte()
+	callReaderReadRune()
+	callReaderReset()
+	callReaderSeek()
+	callReaderSize()
+	callReaderUnreadByte()
+	callReaderUnreadRune()
 	callRepeat()
 	callReplace()
 	callReplaceAll()
+	callReplacerReplace()
 	callSplit()
 	callSplitAfter()
 	callSplitAfterN()

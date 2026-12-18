@@ -1,15 +1,17 @@
 # The Go packages t0-cx-tools-gobindings binds for CX, one per line: the
-# import path, then -Name for each function, variable or type it must leave
-# out because it reads the host, such as the clock. Regenerate with
+# import path, then -Name for each function, variable, type or Type.Method it
+# must leave out because it reads the host, such as the clock, *Name for each
+# type whose pointers cross into CX as object references, such as *Builder,
+# and +Name for each type whose values do, such as +Time. Regenerate with
 # make generate-gobindings, or add a package with
 # go run ./t0-cx-tools-gobindings -root . -add <import path>.
 math
-strings
+strings *Builder *Reader *Replacer
 strconv
-bytes
+bytes *Buffer *Reader
 unicode
 sort
 encoding/hex
 encoding/base64
 hash/crc32
-time -Now -Since -Until -Sleep -Tick -After -AfterFunc -NewTicker -NewTimer -Local -LoadLocation -LoadLocationFromTZData
+time +Time *Location -Now -Since -Until -Sleep -Tick -After -AfterFunc -NewTicker -NewTimer -Timer -Ticker -Local -LoadLocation -LoadLocationFromTZData -Unix -UnixMilli -UnixMicro -Time.Local

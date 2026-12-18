@@ -21,6 +21,9 @@ func reportPackageWrite(report *strings.Builder, bindings packageBindings) {
 		names[index] = function.FunctionCXName
 	}
 	fmt.Fprintf(report, "  bound: %s\n", strings.Join(names, " "))
+	if len(bindings.BindingsReferenceNames) > 0 {
+		fmt.Fprintf(report, "  object references: %s, freed with ReferenceRelease and counted with ReferenceCount\n", strings.Join(bindings.BindingsReferenceNames, " "))
+	}
 	for _, skip := range bindings.BindingsSkipped {
 		fmt.Fprintf(report, "  skipped %s: %s\n", skip.SkipName, skip.SkipReason)
 	}
@@ -35,11 +38,11 @@ func libraryWrite(root string, cxNames []string) error {
 	sort.Strings(cxNames)
 	var text strings.Builder
 	text.WriteString(generatedHeader + "package gostd\n\nimport (\n\t\"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes\"\n\t\"github.com/skycoin/skycoin-cx/t3-cx-core-ast\"\n\t\"github.com/skycoin/skycoin-cx/t4-cx-runtime-extension\"\n)\n\n")
-	text.WriteString("// Library is the bound Go packages as one library with no --enable name,\n// as each function reads only its inputs.\nfunc Library() extension.Library {\n\tvar functions []extension.Function\n")
+	text.WriteString("// Library is the bound Go packages as one library with no --enable name,\n// as each function reads only its inputs. The object references of a run\n// are dropped when it ends.\nfunc Library() extension.Library {\n\tvar functions []extension.Function\n")
 	for _, cxName := range cxNames {
 		fmt.Fprintf(&text, "\tfunctions = append(functions, %sFunctions()...)\n", cxName)
 	}
-	text.WriteString("\treturn extension.Library{LibraryFunctions: functions}\n}\n")
+	text.WriteString("\treturn extension.Library{LibraryRunEnd: objectReferenceTableReset, LibraryFunctions: functions}\n}\n")
 	accessors := make([]string, 0, len(sliceAccessors))
 	for _, accessor := range sliceAccessors {
 		accessors = append(accessors, accessor)

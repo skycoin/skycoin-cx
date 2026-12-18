@@ -1,3 +1,43 @@
+BuilderNew
+
+BuilderCap
+0
+
+BuilderGrow
+
+BuilderLen
+0
+
+BuilderReset
+
+BuilderString
+
+
+BuilderWrite
+9
+
+Hi, CX 7!
+9
+72
+105
+44
+32
+67
+88
+32
+55
+33
+BuilderWriteByte
+
+g
+BuilderWriteRune
+1
+
+g
+BuilderWriteString
+16
+
+Hello, Gopher 42
 Clone
 Hello, Gopher 42
 Compare
@@ -56,12 +96,79 @@ LastIndexAny
 8
 LastIndexByte
 -1
+NewReader
+16
+NewReplacer
+Hell0, Go 42
+4
+Gopher
+Go
+o
+0
+ReaderLen
+16
+16
+ReaderRead
+9
+
+7
+9
+72
+101
+108
+108
+111
+44
+32
+71
+111
+ReaderReadAt
+0
+EOF
+16
+9
+72
+105
+44
+32
+67
+88
+32
+55
+33
+ReaderReadByte
+72
+
+15
+ReaderReadRune
+72
+1
+
+15
+ReaderReset
+16
+ReaderSeek
+0
+strings.Reader.Seek: invalid whence
+16
+ReaderSize
+16
+16
+ReaderUnreadByte
+strings.Reader.UnreadByte: at beginning of string
+16
+ReaderUnreadRune
+strings.Reader.UnreadRune: at beginning of string
+16
 Repeat
 Hello, Gopher 42Hello, Gopher 42Hello, Gopher 42
 Replace
 Hell-, G-pher 42
 ReplaceAll
 Hell-, G-pher 42
+ReplacerReplace
+Hell0, Go 42
+Hell0, Go 42
 Split
 3
 Hell

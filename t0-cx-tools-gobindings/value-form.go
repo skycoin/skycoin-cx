@@ -8,4 +8,7 @@ const (
 	valueFormString
 	valueFormError
 	valueFormSlice
+	// valueFormReference is a Go object that stays in the object reference
+	// table of t5-cx-library-gostd, which CX holds as an i32 reference.
+	valueFormReference
 )

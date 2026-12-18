@@ -8,6 +8,120 @@ import (
 
 var _ = printstrconv.Itoa
 
+func callBuilderNew() {
+	printfmt.Print("\x00section BuilderNew\n")
+	output0 := new(strings.Builder)
+	printfmt.Println("BuilderNew")
+	printfmt.Println(string(output0.String()))
+}
+
+func callBuilderCap() {
+	printfmt.Print("\x00section BuilderCap\n")
+	var input0 *strings.Builder = new(strings.Builder)
+	output0 := input0.Cap()
+	printfmt.Println("BuilderCap")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(string(input0.String()))
+}
+
+func callBuilderGrow() {
+	printfmt.Print("\x00section BuilderGrow\n")
+	var input0 *strings.Builder = new(strings.Builder)
+	var input1 int = 3
+	input0.Grow(input1)
+	printfmt.Println("BuilderGrow")
+	printfmt.Println(string(input0.String()))
+}
+
+func callBuilderLen() {
+	printfmt.Print("\x00section BuilderLen\n")
+	var input0 *strings.Builder = new(strings.Builder)
+	output0 := input0.Len()
+	printfmt.Println("BuilderLen")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(string(input0.String()))
+}
+
+func callBuilderReset() {
+	printfmt.Print("\x00section BuilderReset\n")
+	var input0 *strings.Builder = new(strings.Builder)
+	input0.Reset()
+	printfmt.Println("BuilderReset")
+	printfmt.Println(string(input0.String()))
+}
+
+func callBuilderString() {
+	printfmt.Print("\x00section BuilderString\n")
+	var input0 *strings.Builder = new(strings.Builder)
+	output0 := input0.String()
+	printfmt.Println("BuilderString")
+	printfmt.Println(string(output0))
+	printfmt.Println(string(input0.String()))
+}
+
+func callBuilderWrite() {
+	printfmt.Print("\x00section BuilderWrite\n")
+	var input0 *strings.Builder = new(strings.Builder)
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Write(input1)
+	printfmt.Println("BuilderWrite")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(string(input0.String()))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callBuilderWriteByte() {
+	printfmt.Print("\x00section BuilderWriteByte\n")
+	var input0 *strings.Builder = new(strings.Builder)
+	var input1 byte = 103
+	output0 := input0.WriteByte(input1)
+	printfmt.Println("BuilderWriteByte")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(string(input0.String()))
+}
+
+func callBuilderWriteRune() {
+	printfmt.Print("\x00section BuilderWriteRune\n")
+	var input0 *strings.Builder = new(strings.Builder)
+	var input1 rune = 103
+	output0, output1 := input0.WriteRune(input1)
+	printfmt.Println("BuilderWriteRune")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(string(input0.String()))
+}
+
+func callBuilderWriteString() {
+	printfmt.Print("\x00section BuilderWriteString\n")
+	var input0 *strings.Builder = new(strings.Builder)
+	var input1 string = "Hello, Gopher 42"
+	output0, output1 := input0.WriteString(input1)
+	printfmt.Println("BuilderWriteString")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(string(input0.String()))
+}
+
 func callClone() {
 	printfmt.Print("\x00section Clone\n")
 	var input0 string = "Hello, Gopher 42"
@@ -217,6 +331,163 @@ func callLastIndexByte() {
 	printfmt.Println(int64(int32(output0)))
 }
 
+func callNewReader() {
+	printfmt.Print("\x00section NewReader\n")
+	var input0 string = "Hello, Gopher 42"
+	output0 := strings.NewReader(input0)
+	printfmt.Println("NewReader")
+	printfmt.Println(int64(int32(output0.Len())))
+}
+
+func callNewReplacer() {
+	printfmt.Print("\x00section NewReplacer\n")
+	var input0 []string = []string{"Gopher", "Go", "o", "0"}
+	output0 := strings.NewReplacer(input0...)
+	printfmt.Println("NewReplacer")
+	printfmt.Println(string(output0.Replace("Hello, Gopher 42")))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(string(element))
+	}
+}
+
+func callReaderLen() {
+	printfmt.Print("\x00section ReaderLen\n")
+	var input0 *strings.Reader = strings.NewReader("Hello, Gopher 42")
+	output0 := input0.Len()
+	printfmt.Println("ReaderLen")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int32(input0.Len())))
+}
+
+func callReaderRead() {
+	printfmt.Print("\x00section ReaderRead\n")
+	var input0 *strings.Reader = strings.NewReader("Hello, Gopher 42")
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Read(input1)
+	printfmt.Println("ReaderRead")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(int64(int32(input0.Len())))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callReaderReadAt() {
+	printfmt.Print("\x00section ReaderReadAt\n")
+	var input0 *strings.Reader = strings.NewReader("Hello, Gopher 42")
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input2 int64 = 1234567
+	output0, output1 := input0.ReadAt(input1, input2)
+	printfmt.Println("ReaderReadAt")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(int64(int32(input0.Len())))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callReaderReadByte() {
+	printfmt.Print("\x00section ReaderReadByte\n")
+	var input0 *strings.Reader = strings.NewReader("Hello, Gopher 42")
+	output0, output1 := input0.ReadByte()
+	printfmt.Println("ReaderReadByte")
+	printfmt.Println(uint64(uint8(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(int64(int32(input0.Len())))
+}
+
+func callReaderReadRune() {
+	printfmt.Print("\x00section ReaderReadRune\n")
+	var input0 *strings.Reader = strings.NewReader("Hello, Gopher 42")
+	output0, output1, output2 := input0.ReadRune()
+	printfmt.Println("ReaderReadRune")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int32(output1)))
+	if output2 != nil {
+		printfmt.Println(output2.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(int64(int32(input0.Len())))
+}
+
+func callReaderReset() {
+	printfmt.Print("\x00section ReaderReset\n")
+	var input0 *strings.Reader = strings.NewReader("Hello, Gopher 42")
+	var input1 string = "Hello, Gopher 42"
+	input0.Reset(input1)
+	printfmt.Println("ReaderReset")
+	printfmt.Println(int64(int32(input0.Len())))
+}
+
+func callReaderSeek() {
+	printfmt.Print("\x00section ReaderSeek\n")
+	var input0 *strings.Reader = strings.NewReader("Hello, Gopher 42")
+	var input1 int64 = 1234567
+	var input2 int = 3
+	output0, output1 := input0.Seek(input1, input2)
+	printfmt.Println("ReaderSeek")
+	printfmt.Println(int64(int64(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(int64(int32(input0.Len())))
+}
+
+func callReaderSize() {
+	printfmt.Print("\x00section ReaderSize\n")
+	var input0 *strings.Reader = strings.NewReader("Hello, Gopher 42")
+	output0 := input0.Size()
+	printfmt.Println("ReaderSize")
+	printfmt.Println(int64(int64(output0)))
+	printfmt.Println(int64(int32(input0.Len())))
+}
+
+func callReaderUnreadByte() {
+	printfmt.Print("\x00section ReaderUnreadByte\n")
+	var input0 *strings.Reader = strings.NewReader("Hello, Gopher 42")
+	output0 := input0.UnreadByte()
+	printfmt.Println("ReaderUnreadByte")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(int64(int32(input0.Len())))
+}
+
+func callReaderUnreadRune() {
+	printfmt.Print("\x00section ReaderUnreadRune\n")
+	var input0 *strings.Reader = strings.NewReader("Hello, Gopher 42")
+	output0 := input0.UnreadRune()
+	printfmt.Println("ReaderUnreadRune")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(int64(int32(input0.Len())))
+}
+
 func callRepeat() {
 	printfmt.Print("\x00section Repeat\n")
 	var input0 string = "Hello, Gopher 42"
@@ -245,6 +516,16 @@ func callReplaceAll() {
 	output0 := strings.ReplaceAll(input0, input1, input2)
 	printfmt.Println("ReplaceAll")
 	printfmt.Println(string(output0))
+}
+
+func callReplacerReplace() {
+	printfmt.Print("\x00section ReplacerReplace\n")
+	var input0 *strings.Replacer = strings.NewReplacer("Gopher", "Go", "o", "0")
+	var input1 string = "Hello, Gopher 42"
+	output0 := input0.Replace(input1)
+	printfmt.Println("ReplacerReplace")
+	printfmt.Println(string(output0))
+	printfmt.Println(string(input0.Replace("Hello, Gopher 42")))
 }
 
 func callSplit() {
@@ -392,6 +673,16 @@ func callTrimSuffix() {
 }
 
 func main() {
+	callBuilderNew()
+	callBuilderCap()
+	callBuilderGrow()
+	callBuilderLen()
+	callBuilderReset()
+	callBuilderString()
+	callBuilderWrite()
+	callBuilderWriteByte()
+	callBuilderWriteRune()
+	callBuilderWriteString()
 	callClone()
 	callCompare()
 	callContains()
@@ -414,9 +705,22 @@ func main() {
 	callLastIndex()
 	callLastIndexAny()
 	callLastIndexByte()
+	callNewReader()
+	callNewReplacer()
+	callReaderLen()
+	callReaderRead()
+	callReaderReadAt()
+	callReaderReadByte()
+	callReaderReadRune()
+	callReaderReset()
+	callReaderSeek()
+	callReaderSize()
+	callReaderUnreadByte()
+	callReaderUnreadRune()
 	callRepeat()
 	callReplace()
 	callReplaceAll()
+	callReplacerReplace()
 	callSplit()
 	callSplitAfter()
 	callSplitAfterN()

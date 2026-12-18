@@ -5,6 +5,22 @@ package main
 import "sys/gotime"
 import "sys/string"
 
+func callDate() {
+	string.PrintLine("Date")
+	var input0 i32 = 3
+	var input1 i32 = 2
+	var input2 i32 = 5
+	var input3 i32 = 3
+	var input4 i32 = 2
+	var input5 i32 = 5
+	var input6 i32 = 3
+	var input7 i32 = gotime.FixedZone("CET", 3600)
+	var output0 i32
+	output0 = gotime.Date(input0, input1, input2, input3, input4, input5, input6, input7)
+	i64.print(gotime.TimeUnixNano(output0))
+	string.PrintLine(gotime.LocationString(input7))
+}
+
 func callDurationAbs() {
 	string.PrintLine("DurationAbs")
 	var input0 i64 = 1234567L
@@ -87,12 +103,41 @@ func callDurationTruncate() {
 	i64.print(output0)
 }
 
+func callFixedZone() {
+	string.PrintLine("FixedZone")
+	var input0 str = "Hello, Gopher 42"
+	var input1 i32 = 3
+	var output0 i32
+	output0 = gotime.FixedZone(input0, input1)
+	string.PrintLine(gotime.LocationString(output0))
+}
+
+func callLocationString() {
+	string.PrintLine("LocationString")
+	var input0 i32 = gotime.FixedZone("CET", 3600)
+	var output0 str
+	output0 = gotime.LocationString(input0)
+	string.PrintLine(output0)
+	string.PrintLine(gotime.LocationString(input0))
+}
+
 func callMonthString() {
 	string.PrintLine("MonthString")
 	var input0 i32 = 3
 	var output0 str
 	output0 = gotime.MonthString(input0)
 	string.PrintLine(output0)
+}
+
+func callParse() {
+	string.PrintLine("Parse")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 i32
+	var output1 str
+	output0, output1 = gotime.Parse(input0, input1)
+	i64.print(gotime.TimeUnixNano(output0))
+	string.PrintLine(output1)
 }
 
 func callParseDuration() {
@@ -103,6 +148,542 @@ func callParseDuration() {
 	output0, output1 = gotime.ParseDuration(input0)
 	i64.print(output0)
 	string.PrintLine(output1)
+}
+
+func callParseInLocation() {
+	string.PrintLine("ParseInLocation")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var input2 i32 = gotime.FixedZone("CET", 3600)
+	var output0 i32
+	var output1 str
+	output0, output1 = gotime.ParseInLocation(input0, input1, input2)
+	i64.print(gotime.TimeUnixNano(output0))
+	string.PrintLine(output1)
+	string.PrintLine(gotime.LocationString(input2))
+}
+
+func callTimeAdd() {
+	string.PrintLine("TimeAdd")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var input1 i64 = 1234567L
+	var output0 i32
+	output0 = gotime.TimeAdd(input0, input1)
+	i64.print(gotime.TimeUnixNano(output0))
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeAddDate() {
+	string.PrintLine("TimeAddDate")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var input1 i32 = 3
+	var input2 i32 = 2
+	var input3 i32 = 5
+	var output0 i32
+	output0 = gotime.TimeAddDate(input0, input1, input2, input3)
+	i64.print(gotime.TimeUnixNano(output0))
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeAfter() {
+	string.PrintLine("TimeAfter")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var input1 i32 = gotime.Date(2001, 2, 3, 4, 5, 6, 7, gotime.FixedZone("CET", 3600))
+	var output0 bool
+	output0 = gotime.TimeAfter(input0, input1)
+	bool.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+	i64.print(gotime.TimeUnixNano(input1))
+}
+
+func callTimeAppendBinary() {
+	string.PrintLine("TimeAppendBinary")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gotime.TimeAppendBinary(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+	i64.print(gotime.TimeUnixNano(input0))
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callTimeAppendFormat() {
+	string.PrintLine("TimeAppendFormat")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input2 str = "Hello, Gopher 42"
+	var output0 []ui8
+	output0 = gotime.TimeAppendFormat(input0, input1, input2)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i64.print(gotime.TimeUnixNano(input0))
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callTimeAppendText() {
+	string.PrintLine("TimeAppendText")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gotime.TimeAppendText(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+	i64.print(gotime.TimeUnixNano(input0))
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callTimeBefore() {
+	string.PrintLine("TimeBefore")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var input1 i32 = gotime.Date(2001, 2, 3, 4, 5, 6, 7, gotime.FixedZone("CET", 3600))
+	var output0 bool
+	output0 = gotime.TimeBefore(input0, input1)
+	bool.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+	i64.print(gotime.TimeUnixNano(input1))
+}
+
+func callTimeClock() {
+	string.PrintLine("TimeClock")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i32
+	var output1 i32
+	var output2 i32
+	output0, output1, output2 = gotime.TimeClock(input0)
+	i32.print(output0)
+	i32.print(output1)
+	i32.print(output2)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeCompare() {
+	string.PrintLine("TimeCompare")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var input1 i32 = gotime.Date(2001, 2, 3, 4, 5, 6, 7, gotime.FixedZone("CET", 3600))
+	var output0 i32
+	output0 = gotime.TimeCompare(input0, input1)
+	i32.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+	i64.print(gotime.TimeUnixNano(input1))
+}
+
+func callTimeDate() {
+	string.PrintLine("TimeDate")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i32
+	var output1 i32
+	var output2 i32
+	output0, output1, output2 = gotime.TimeDate(input0)
+	i32.print(output0)
+	i32.print(output1)
+	i32.print(output2)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeDay() {
+	string.PrintLine("TimeDay")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i32
+	output0 = gotime.TimeDay(input0)
+	i32.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeEqual() {
+	string.PrintLine("TimeEqual")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var input1 i32 = gotime.Date(2001, 2, 3, 4, 5, 6, 7, gotime.FixedZone("CET", 3600))
+	var output0 bool
+	output0 = gotime.TimeEqual(input0, input1)
+	bool.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+	i64.print(gotime.TimeUnixNano(input1))
+}
+
+func callTimeFormat() {
+	string.PrintLine("TimeFormat")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var input1 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gotime.TimeFormat(input0, input1)
+	string.PrintLine(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeGoString() {
+	string.PrintLine("TimeGoString")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 str
+	output0 = gotime.TimeGoString(input0)
+	string.PrintLine(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeGobDecode() {
+	string.PrintLine("TimeGobDecode")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 str
+	output0 = gotime.TimeGobDecode(input0, input1)
+	string.PrintLine(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callTimeGobEncode() {
+	string.PrintLine("TimeGobEncode")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gotime.TimeGobEncode(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeHour() {
+	string.PrintLine("TimeHour")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i32
+	output0 = gotime.TimeHour(input0)
+	i32.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeISOWeek() {
+	string.PrintLine("TimeISOWeek")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i32
+	var output1 i32
+	output0, output1 = gotime.TimeISOWeek(input0)
+	i32.print(output0)
+	i32.print(output1)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeIn() {
+	string.PrintLine("TimeIn")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var input1 i32 = gotime.FixedZone("CET", 3600)
+	var output0 i32
+	output0 = gotime.TimeIn(input0, input1)
+	i64.print(gotime.TimeUnixNano(output0))
+	i64.print(gotime.TimeUnixNano(input0))
+	string.PrintLine(gotime.LocationString(input1))
+}
+
+func callTimeIsDST() {
+	string.PrintLine("TimeIsDST")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 bool
+	output0 = gotime.TimeIsDST(input0)
+	bool.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeIsZero() {
+	string.PrintLine("TimeIsZero")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 bool
+	output0 = gotime.TimeIsZero(input0)
+	bool.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeLocation() {
+	string.PrintLine("TimeLocation")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i32
+	output0 = gotime.TimeLocation(input0)
+	string.PrintLine(gotime.LocationString(output0))
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeMarshalBinary() {
+	string.PrintLine("TimeMarshalBinary")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gotime.TimeMarshalBinary(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeMarshalJSON() {
+	string.PrintLine("TimeMarshalJSON")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gotime.TimeMarshalJSON(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeMarshalText() {
+	string.PrintLine("TimeMarshalText")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gotime.TimeMarshalText(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeMinute() {
+	string.PrintLine("TimeMinute")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i32
+	output0 = gotime.TimeMinute(input0)
+	i32.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeMonth() {
+	string.PrintLine("TimeMonth")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i32
+	output0 = gotime.TimeMonth(input0)
+	i32.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeNanosecond() {
+	string.PrintLine("TimeNanosecond")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i32
+	output0 = gotime.TimeNanosecond(input0)
+	i32.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeRound() {
+	string.PrintLine("TimeRound")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var input1 i64 = 1234567L
+	var output0 i32
+	output0 = gotime.TimeRound(input0, input1)
+	i64.print(gotime.TimeUnixNano(output0))
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeSecond() {
+	string.PrintLine("TimeSecond")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i32
+	output0 = gotime.TimeSecond(input0)
+	i32.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeString() {
+	string.PrintLine("TimeString")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 str
+	output0 = gotime.TimeString(input0)
+	string.PrintLine(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeSub() {
+	string.PrintLine("TimeSub")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var input1 i32 = gotime.Date(2001, 2, 3, 4, 5, 6, 7, gotime.FixedZone("CET", 3600))
+	var output0 i64
+	output0 = gotime.TimeSub(input0, input1)
+	i64.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+	i64.print(gotime.TimeUnixNano(input1))
+}
+
+func callTimeTruncate() {
+	string.PrintLine("TimeTruncate")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var input1 i64 = 1234567L
+	var output0 i32
+	output0 = gotime.TimeTruncate(input0, input1)
+	i64.print(gotime.TimeUnixNano(output0))
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeUTC() {
+	string.PrintLine("TimeUTC")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i32
+	output0 = gotime.TimeUTC(input0)
+	i64.print(gotime.TimeUnixNano(output0))
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeUnix() {
+	string.PrintLine("TimeUnix")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i64
+	output0 = gotime.TimeUnix(input0)
+	i64.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeUnixMicro() {
+	string.PrintLine("TimeUnixMicro")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i64
+	output0 = gotime.TimeUnixMicro(input0)
+	i64.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeUnixMilli() {
+	string.PrintLine("TimeUnixMilli")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i64
+	output0 = gotime.TimeUnixMilli(input0)
+	i64.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeUnixNano() {
+	string.PrintLine("TimeUnixNano")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i64
+	output0 = gotime.TimeUnixNano(input0)
+	i64.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeUnmarshalBinary() {
+	string.PrintLine("TimeUnmarshalBinary")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 str
+	output0 = gotime.TimeUnmarshalBinary(input0, input1)
+	string.PrintLine(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callTimeUnmarshalJSON() {
+	string.PrintLine("TimeUnmarshalJSON")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 str
+	output0 = gotime.TimeUnmarshalJSON(input0, input1)
+	string.PrintLine(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callTimeUnmarshalText() {
+	string.PrintLine("TimeUnmarshalText")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 str
+	output0 = gotime.TimeUnmarshalText(input0, input1)
+	string.PrintLine(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callTimeWeekday() {
+	string.PrintLine("TimeWeekday")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i32
+	output0 = gotime.TimeWeekday(input0)
+	i32.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeYear() {
+	string.PrintLine("TimeYear")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i32
+	output0 = gotime.TimeYear(input0)
+	i32.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeYearDay() {
+	string.PrintLine("TimeYearDay")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i32
+	output0 = gotime.TimeYearDay(input0)
+	i32.print(output0)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeZone() {
+	string.PrintLine("TimeZone")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 str
+	var output1 i32
+	output0, output1 = gotime.TimeZone(input0)
+	string.PrintLine(output0)
+	i32.print(output1)
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callTimeZoneBounds() {
+	string.PrintLine("TimeZoneBounds")
+	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
+	var output0 i32
+	var output1 i32
+	output0, output1 = gotime.TimeZoneBounds(input0)
+	i64.print(gotime.TimeUnixNano(output0))
+	i64.print(gotime.TimeUnixNano(output1))
+	i64.print(gotime.TimeUnixNano(input0))
+}
+
+func callUTC() {
+	string.PrintLine("UTC")
+	var output0 i32
+	output0 = gotime.UTC()
+	string.PrintLine(gotime.LocationString(output0))
 }
 
 func callUTCString() {
@@ -121,6 +702,7 @@ func callWeekdayString() {
 }
 
 func main() {
+	callDate()
 	callDurationAbs()
 	callDurationHours()
 	callDurationMicroseconds()
@@ -131,8 +713,59 @@ func main() {
 	callDurationSeconds()
 	callDurationString()
 	callDurationTruncate()
+	callFixedZone()
+	callLocationString()
 	callMonthString()
+	callParse()
 	callParseDuration()
+	callParseInLocation()
+	callTimeAdd()
+	callTimeAddDate()
+	callTimeAfter()
+	callTimeAppendBinary()
+	callTimeAppendFormat()
+	callTimeAppendText()
+	callTimeBefore()
+	callTimeClock()
+	callTimeCompare()
+	callTimeDate()
+	callTimeDay()
+	callTimeEqual()
+	callTimeFormat()
+	callTimeGoString()
+	callTimeGobDecode()
+	callTimeGobEncode()
+	callTimeHour()
+	callTimeISOWeek()
+	callTimeIn()
+	callTimeIsDST()
+	callTimeIsZero()
+	callTimeLocation()
+	callTimeMarshalBinary()
+	callTimeMarshalJSON()
+	callTimeMarshalText()
+	callTimeMinute()
+	callTimeMonth()
+	callTimeNanosecond()
+	callTimeRound()
+	callTimeSecond()
+	callTimeString()
+	callTimeSub()
+	callTimeTruncate()
+	callTimeUTC()
+	callTimeUnix()
+	callTimeUnixMicro()
+	callTimeUnixMilli()
+	callTimeUnixNano()
+	callTimeUnmarshalBinary()
+	callTimeUnmarshalJSON()
+	callTimeUnmarshalText()
+	callTimeWeekday()
+	callTimeYear()
+	callTimeYearDay()
+	callTimeZone()
+	callTimeZoneBounds()
+	callUTC()
 	callUTCString()
 	callWeekdayString()
 }

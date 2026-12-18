@@ -96,6 +96,10 @@ func conversion(goType string, expressionType string, expression string) string 
 }
 
 func callExpression(function functionBinding, arguments []string) string {
+	if function.FunctionExpression {
+		return function.FunctionGoCall
+	}
+	arguments = append([]string(nil), arguments...)
 	if function.FunctionVariadic && len(arguments) > 0 {
 		arguments[len(arguments)-1] += "..."
 	}
@@ -134,6 +138,10 @@ func handlersSource(bindings *packageBindings, codes *strhotCodeTable, handlersF
 		}
 		text.WriteString("},\n")
 	}
+	if len(bindings.BindingsReferenceNames) > 0 {
+		fmt.Fprintf(&text, "\t\t{FunctionName: %q, FunctionInputs: \"i32\", FunctionRun: opObjectReferenceRelease},\n", bindings.BindingsCXName+".ReferenceRelease")
+		fmt.Fprintf(&text, "\t\t{FunctionName: %q, FunctionOutputs: \"i32\", FunctionRun: opObjectReferenceCount},\n", bindings.BindingsCXName+".ReferenceCount")
+	}
 	text.WriteString("\t}\n}\n")
 	for _, function := range bindings.BindingsFunctions {
 		opFunctionWrite(&text, bindings, function, codes, handlersFile)
@@ -144,13 +152,29 @@ func handlersSource(bindings *packageBindings, codes *strhotCodeTable, handlersF
 	return text.String()
 }
 
+// referenceArgument is the Go argument of the reference input variableName,
+// the value it points to when the Go function takes a value. A receiver
+// stays the pointer, so a method with a pointer receiver changes the object.
+func referenceArgument(boundValue valueBinding, variableName string, receiver bool) string {
+	if boundValue.ValueReferencePointer || receiver {
+		return variableName
+	}
+	return "*" + variableName
+}
+
 func opFunctionWrite(text *strings.Builder, bindings *packageBindings, function functionBinding, codes *strhotCodeTable, handlersFile string) {
 	goName := strings.TrimPrefix(function.FunctionGoCall, bindings.BindingsGoName+".")
 	if function.FunctionReceiver {
-		goName = function.FunctionInputs[0].ValueGoType + "." + function.FunctionGoCall
+		goName = strings.TrimPrefix(strings.TrimPrefix(function.FunctionInputs[0].ValueGoType, "*"), bindings.BindingsGoName+".") + "." + function.FunctionGoCall
 	}
-	fmt.Fprintf(text, "\n// %s is %s.%s, %s.\n", goFunctionName("op", bindings, function), bindings.BindingsGoName, strings.TrimPrefix(goName, bindings.BindingsGoName+"."), function.FunctionGoComment)
-	if stringPassed(function) {
+	if function.FunctionExpression {
+		fmt.Fprintf(text, "\n// %s is %s, %s.\n", goFunctionName("op", bindings, function), function.FunctionGoCall, function.FunctionGoComment)
+	} else {
+		fmt.Fprintf(text, "\n// %s is %s.%s, %s.\n", goFunctionName("op", bindings, function), bindings.BindingsGoName, strings.TrimPrefix(goName, bindings.BindingsGoName+"."), function.FunctionGoComment)
+	}
+	// A call into package strings is a string operation of the STRHOT check
+	// even when no str crosses, as for gostrings.BuilderLen.
+	if stringPassed(function) || (bindings.BindingsImportPath == "strings" && !function.FunctionExpression) {
 		fmt.Fprintf(text, "// VIOLATION STRHOT-%d: B, %s, #412.\n", codes.codeOf(handlersFile, goFunctionName("op", bindings, function)), strhotBindingNote)
 	}
 	fmt.Fprintf(text, "func %s(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {\n", goFunctionName("op", bindings, function))
@@ -166,6 +190,10 @@ func opFunctionWrite(text *strings.Builder, bindings *packageBindings, function 
 			fmt.Fprintf(text, "\t%s := %s(%s.StrBytesGet(prgrm))\n", variableName, boundValue.ValueGoType, input)
 		case valueFormSlice:
 			fmt.Fprintf(text, "\t%s := slice%sRead(prgrm, &%s)\n", variableName, boundValue.ValueAccessor, input)
+		case valueFormReference:
+			fmt.Fprintf(text, "\t%s, found%d := objectReferenceObject(%s.I32Get(prgrm)).(%s)\n\tif !found%d {\n\t\tobjectReferenceFault(prgrm, %s.I32Get(prgrm), (%s)(nil))\n\t\treturn\n\t}\n",
+				variableName, index, input, boundValue.ValueAccessorGoType, index, input, boundValue.ValueAccessorGoType)
+			arguments[index] = referenceArgument(boundValue, variableName, function.FunctionReceiver && index == 0)
 		}
 	}
 	outputs := outputNames(len(function.FunctionOutputs))
@@ -190,6 +218,12 @@ func opFunctionWrite(text *strings.Builder, bindings *packageBindings, function 
 			fmt.Fprintf(text, "\terrorOutput(prgrm, &%s, %s)\n", output, outputs[index])
 		case valueFormSlice:
 			fmt.Fprintf(text, "\tslice%sOutput(prgrm, &%s, %s)\n", boundValue.ValueAccessor, output, outputs[index])
+		case valueFormReference:
+			if boundValue.ValueReferencePointer {
+				fmt.Fprintf(text, "\t%s.I32Set(prgrm, objectReferenceAdd(prgrm, %s, %s == nil))\n", output, outputs[index], outputs[index])
+			} else {
+				fmt.Fprintf(text, "\t%s.I32Set(prgrm, objectReferenceAdd(prgrm, &%s, false))\n", output, outputs[index])
+			}
 		}
 	}
 	text.WriteString("}\n")
@@ -223,31 +257,51 @@ func vmFormWrite(text *strings.Builder, bindings *packageBindings, function func
 // the place of the input among the inputs of that kind. Each is the CX
 // literal and the Go literal.
 var sampleValues = map[string][][2]string{
-	"bool":    {{"true", "true"}, {"false", "false"}},
-	"i8":      {{"-3B", "-3"}, {"5B", "5"}},
-	"i16":     {{"300H", "300"}, {"7H", "7"}},
-	"i32":     {{"3", "3"}, {"2", "2"}, {"5", "5"}},
-	"rune":    {{"103", "103"}, {"71", "71"}},
-	"i64":     {{"1234567L", "1234567"}, {"3L", "3"}},
-	"ui8":     {{"103UB", "103"}, {"7UB", "7"}},
-	"ui16":    {{"500UH", "500"}, {"3UH", "3"}},
-	"ui32":    {{"7U", "7"}, {"3U", "3"}},
-	"ui64":    {{"42UL", "42"}, {"7UL", "7"}},
-	"f32":     {{"0.75", "0.75"}, {"2.5", "2.5"}, {"-1.5", "-1.5"}},
-	"f64":     {{"0.75D", "0.75"}, {"2.5D", "2.5"}, {"-1.5D", "-1.5"}},
-	"str":     {{`"Hello, Gopher 42"`, `"Hello, Gopher 42"`}, {`"o"`, `"o"`}, {`"-"`, `"-"`}},
-	"[]ui8":   {{"[]ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}", "{72, 105, 44, 32, 67, 88, 32, 55, 33}"}, {"[]ui8{44UB, 32UB}", "{44, 32}"}},
-	"[]str":   {{`[]str{"Gopher", "Go", "o", "0"}`, `{"Gopher", "Go", "o", "0"}`}},
-	"[][]ui8": {{"[][]ui8{[]ui8{72UB, 105UB}, []ui8{}, []ui8{67UB, 88UB, 33UB}}", "{{72, 105}, {}, {67, 88, 33}}"}},
-	"[]i8":    {{"[]i8{5B, -2B, 9B}", "{5, -2, 9}"}},
-	"[]i16":   {{"[]i16{5H, -2H, 9H}", "{5, -2, 9}"}},
-	"[]i32":   {{"[]i32{5, -2, 9}", "{5, -2, 9}"}},
-	"[]i64":   {{"[]i64{5L, -2L, 9L}", "{5, -2, 9}"}},
-	"[]ui16":  {{"[]ui16{5UH, 2UH, 9UH}", "{5, 2, 9}"}},
-	"[]ui32":  {{"[]ui32{5U, 2U, 9U}", "{5, 2, 9}"}},
-	"[]ui64":  {{"[]ui64{5UL, 2UL, 9UL}", "{5, 2, 9}"}},
-	"[]f32":   {{"[]f32{3.5, -1.0, 2.0}", "{3.5, -1.0, 2.0}"}},
-	"[]f64":   {{"[]f64{3.5D, -1.0D, 2.0D}", "{3.5, -1.0, 2.0}"}},
+	"bool":              {{"true", "true"}, {"false", "false"}},
+	"i8":                {{"-3B", "-3"}, {"5B", "5"}},
+	"i16":               {{"300H", "300"}, {"7H", "7"}},
+	"i32":               {{"3", "3"}, {"2", "2"}, {"5", "5"}},
+	"rune":              {{"103", "103"}, {"71", "71"}},
+	"i64":               {{"1234567L", "1234567"}, {"3L", "3"}},
+	"ui8":               {{"103UB", "103"}, {"7UB", "7"}},
+	"ui16":              {{"500UH", "500"}, {"3UH", "3"}},
+	"ui32":              {{"7U", "7"}, {"3U", "3"}},
+	"ui64":              {{"42UL", "42"}, {"7UL", "7"}},
+	"f32":               {{"0.75", "0.75"}, {"2.5", "2.5"}, {"-1.5", "-1.5"}},
+	"f64":               {{"0.75D", "0.75"}, {"2.5D", "2.5"}, {"-1.5D", "-1.5"}},
+	"str":               {{`"Hello, Gopher 42"`, `"Hello, Gopher 42"`}, {`"o"`, `"o"`}, {`"-"`, `"-"`}},
+	"[]ui8":             {{"[]ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}", "{72, 105, 44, 32, 67, 88, 32, 55, 33}"}, {"[]ui8{44UB, 32UB}", "{44, 32}"}},
+	"[]str":             {{`[]str{"Gopher", "Go", "o", "0"}`, `{"Gopher", "Go", "o", "0"}`}},
+	"[][]ui8":           {{"[][]ui8{[]ui8{72UB, 105UB}, []ui8{}, []ui8{67UB, 88UB, 33UB}}", "{{72, 105}, {}, {67, 88, 33}}"}},
+	"[]i8":              {{"[]i8{5B, -2B, 9B}", "{5, -2, 9}"}},
+	"[]i16":             {{"[]i16{5H, -2H, 9H}", "{5, -2, 9}"}},
+	"[]i32":             {{"[]i32{5, -2, 9}", "{5, -2, 9}"}},
+	"[]i64":             {{"[]i64{5L, -2L, 9L}", "{5, -2, 9}"}},
+	"[]ui16":            {{"[]ui16{5UH, 2UH, 9UH}", "{5, 2, 9}"}},
+	"[]ui32":            {{"[]ui32{5U, 2U, 9U}", "{5, 2, 9}"}},
+	"[]ui64":            {{"[]ui64{5UL, 2UL, 9UL}", "{5, 2, 9}"}},
+	"[]f32":             {{"[]f32{3.5, -1.0, 2.0}", "{3.5, -1.0, 2.0}"}},
+	"[]f64":             {{"[]f64{3.5D, -1.0D, 2.0D}", "{3.5, -1.0, 2.0}"}},
+	"*strings.Builder":  {{"gostrings.BuilderNew()", "new(strings.Builder)"}},
+	"*strings.Reader":   {{`gostrings.NewReader("Hello, Gopher 42")`, `strings.NewReader("Hello, Gopher 42")`}},
+	"*strings.Replacer": {{`gostrings.NewReplacer([]str{"Gopher", "Go", "o", "0"})`, `strings.NewReplacer("Gopher", "Go", "o", "0")`}},
+	"*bytes.Buffer":     {{`gobytes.NewBufferString("Hello, Gopher 42")`, `bytes.NewBufferString("Hello, Gopher 42")`}},
+	"*bytes.Reader":     {{"gobytes.NewReader([]ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB})", "bytes.NewReader([]byte{72, 105, 44, 32, 67, 88})"}},
+	"time.Time": {{"gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())", "time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)"},
+		{`gotime.Date(2001, 2, 3, 4, 5, 6, 7, gotime.FixedZone("CET", 3600))`, `time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))`}},
+	"*time.Location": {{`gotime.FixedZone("CET", 3600)`, `time.FixedZone("CET", 3600)`}, {"gotime.UTC()", "time.UTC"}},
+}
+
+// referencePrints are the prints of each reference type, by the type the
+// table holds.
+var referencePrints = map[string]referencePrint{
+	"*strings.Builder":  {"str", "gostrings.BuilderString(%s)", "%s.String()"},
+	"*strings.Reader":   {"i32", "gostrings.ReaderLen(%s)", "%s.Len()"},
+	"*strings.Replacer": {"str", `gostrings.ReplacerReplace(%s, "Hello, Gopher 42")`, `%s.Replace("Hello, Gopher 42")`},
+	"*bytes.Buffer":     {"str", "gobytes.BufferString(%s)", "%s.String()"},
+	"*bytes.Reader":     {"i32", "gobytes.ReaderLen(%s)", "%s.Len()"},
+	"*time.Time":        {"i64", "gotime.TimeUnixNano(%s)", "%s.UnixNano()"},
+	"*time.Location":    {"str", "gotime.LocationString(%s)", "%s.String()"},
 }
 
 // sampleOf returns the CX and Go literals of the input at index of function.
@@ -279,6 +333,13 @@ func cxPrintLines(boundValue valueBinding, variableName string) string {
 			elementPrint = "\t\ti32.print(len(" + variableName + "[index]))\n\t\tfor inner := 0; inner < len(" + variableName + "[index]); inner++ {\n\t\t\tui8.print(" + variableName + "[index][inner])\n\t\t}\n"
 		}
 		return "\ti32.print(len(" + variableName + "))\n\tfor index := 0; index < len(" + variableName + "); index++ {\n" + elementPrint + "\t}\n"
+	}
+	if boundValue.ValueForm == valueFormReference {
+		printed := referencePrints[boundValue.ValueAccessorGoType]
+		return cxPrintLines(valueBinding{ValueForm: valueFormScalar, ValueCXType: printed.PrintCXType}, fmt.Sprintf(printed.PrintCXExpression, variableName))
+	}
+	if boundValue.ValueCXType == "str" {
+		return "\tstring.PrintLine(" + variableName + ")\n"
 	}
 	return "\t" + boundValue.ValueCXType + ".print(" + variableName + ")\n"
 }
@@ -315,7 +376,7 @@ func testProgramSource(bindings *packageBindings, panicked []string) string {
 			text.WriteString(cxPrintLines(boundValue, outputs[index]))
 		}
 		for index, boundValue := range function.FunctionInputs {
-			if boundValue.ValueForm == valueFormSlice {
+			if boundValue.ValueForm == valueFormSlice || boundValue.ValueForm == valueFormReference {
 				text.WriteString(cxPrintLines(boundValue, arguments[index]))
 			}
 		}
@@ -355,6 +416,13 @@ func goPrintLines(boundValue valueBinding, variableName string) string {
 			elementPrint = "\t\tprintfmt.Println(len(element))\n\t\tfor _, inner := range element {\n\t\t\tprintfmt.Println(uint64(inner))\n\t\t}\n"
 		}
 		return "\tprintfmt.Println(len(" + variableName + "))\n\tfor _, element := range " + variableName + " {\n" + elementPrint + "\t}\n"
+	}
+	if boundValue.ValueForm == valueFormReference {
+		printed := referencePrints[boundValue.ValueAccessorGoType]
+		return goPrintLines(valueBinding{ValueForm: valueFormScalar, ValueCXType: printed.PrintCXType}, fmt.Sprintf(printed.PrintGoExpression, variableName))
+	}
+	if boundValue.ValueCXType == "str" {
+		return "\tprintfmt.Println(string(" + variableName + "))\n"
 	}
 	return goScalarPrintLine(boundValue, variableName)
 }
@@ -444,7 +512,7 @@ func oracleSource(bindings *packageBindings, skipped []string) string {
 			text.WriteString(goPrintLines(boundValue, outputs[index]))
 		}
 		for index, boundValue := range function.FunctionInputs {
-			if boundValue.ValueForm == valueFormSlice {
+			if boundValue.ValueForm == valueFormSlice || boundValue.ValueForm == valueFormReference {
 				text.WriteString(goPrintLines(boundValue, arguments[index]))
 			}
 		}

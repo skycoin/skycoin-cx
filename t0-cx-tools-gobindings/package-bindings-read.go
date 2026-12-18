@@ -24,6 +24,9 @@ type packageBindings struct {
 	// BindingsUntested are the bound functions the test does not call, as
 	// Go panics for the sample inputs.
 	BindingsUntested []string
+	// BindingsReferenceNames are the types of the package bound as object
+	// references, such as Builder.
+	BindingsReferenceNames []string
 }
 
 func packageBindingsRead(entry packageListEntry) (packageBindings, error) {
@@ -39,6 +42,15 @@ func packageBindingsRead(entry packageListEntry) (packageBindings, error) {
 	scope := goPackage.Scope()
 	names := scope.Names()
 	sort.Strings(names)
+	references := referenceTypes{}
+	for _, referenceName := range entry.EntryReferenceNames {
+		typeName, found := scope.Lookup(referenceName[1:]).(*types.TypeName)
+		if !found {
+			return packageBindings{}, fmt.Errorf("%s: %s is not a type", entry.EntryImportPath, referenceName)
+		}
+		references[typeName] = true
+		bindings.BindingsReferenceNames = append(bindings.BindingsReferenceNames, referenceName[1:])
+	}
 	taken := map[string]bool{}
 	add := func(goName string, function functionBinding, reason string) {
 		switch {
@@ -64,9 +76,13 @@ func packageBindingsRead(entry packageListEntry) (packageBindings, error) {
 		switch memberObject := memberObject.(type) {
 		case *types.Func:
 			signature := memberObject.Type().(*types.Signature)
-			function, reason := functionBindingOf(memberName, bindings.BindingsGoName+"."+memberName, signature, nil, qualifier)
+			function, reason := functionBindingOf(memberName, bindings.BindingsGoName+"."+memberName, signature, nil, qualifier, references)
 			add(memberName, function, reason)
 		case *types.Var:
+			if reference, reason := valueBindingOf(memberObject.Type(), true, references); reason == "" && reference.ValueForm == valueFormReference {
+				add(memberName, functionBinding{FunctionCXName: memberName, FunctionGoCall: bindings.BindingsGoName + "." + memberName, FunctionExpression: true,
+					FunctionOutputs: []valueBinding{reference}, FunctionGoComment: "the variable, as a new reference"}, "")
+			}
 			methods := types.NewMethodSet(memberObject.Type())
 			for index := 0; index < methods.Len(); index++ {
 				method := methods.At(index).Obj().(*types.Func)
@@ -74,7 +90,7 @@ func packageBindingsRead(entry packageListEntry) (packageBindings, error) {
 					continue
 				}
 				goName := memberName + "." + method.Name()
-				function, reason := functionBindingOf(memberName+method.Name(), bindings.BindingsGoName+"."+goName, method.Type().(*types.Signature), nil, qualifier)
+				function, reason := functionBindingOf(memberName+method.Name(), bindings.BindingsGoName+"."+goName, method.Type().(*types.Signature), nil, qualifier, references)
 				add(goName, function, reason)
 			}
 		case *types.TypeName:
@@ -82,18 +98,34 @@ func packageBindingsRead(entry packageListEntry) (packageBindings, error) {
 			if !ok || named.TypeParams().Len() > 0 {
 				continue
 			}
-			if _, basic := named.Underlying().(*types.Basic); !basic {
+			referenced, byPointer := entry.referenceForm(memberName)
+			if _, basic := named.Underlying().(*types.Basic); !basic && !referenced {
 				continue
 			}
-			receiver, reason := valueBindingOf(named, false)
-			methods := types.NewMethodSet(named)
+			var receiverType types.Type = named
+			if byPointer {
+				receiverType = types.NewPointer(named)
+				if !constructorFound(scope, receiverType) {
+					add(memberName+"New", functionBinding{FunctionCXName: memberName + "New", FunctionGoCall: "new(" + bindings.BindingsGoName + "." + memberName + ")", FunctionExpression: true,
+						FunctionOutputs: []valueBinding{referenceBindingOf(named, true)}, FunctionGoComment: "a new zero " + memberName + ", as the package has no constructor"}, "")
+				}
+			}
+			receiver, reason := valueBindingOf(receiverType, false, references)
+			methods := types.NewMethodSet(types.NewPointer(named))
+			if !referenced {
+				methods = types.NewMethodSet(named)
+			}
 			for index := 0; index < methods.Len(); index++ {
 				method := methods.At(index).Obj().(*types.Func)
 				if !method.Exported() {
 					continue
 				}
 				goName := memberName + "." + method.Name()
-				function, methodReason := functionBindingOf(memberName+method.Name(), method.Name(), method.Type().(*types.Signature), &receiver, qualifier)
+				if entry.excluded(goName) {
+					bindings.BindingsSkipped = append(bindings.BindingsSkipped, functionSkip{SkipName: goName, SkipReason: "left out by the package list, it reads the host"})
+					continue
+				}
+				function, methodReason := functionBindingOf(memberName+method.Name(), method.Name(), method.Type().(*types.Signature), &receiver, qualifier, references)
 				if reason != "" {
 					methodReason = reason
 				}
@@ -104,9 +136,39 @@ func packageBindingsRead(entry packageListEntry) (packageBindings, error) {
 	return bindings, nil
 }
 
+// constructorFound reports whether a function of scope returns pointerType,
+// such as strings.NewReader for *strings.Reader.
+func constructorFound(scope *types.Scope, pointerType types.Type) bool {
+	for _, memberName := range scope.Names() {
+		function, found := scope.Lookup(memberName).(*types.Func)
+		if !found || !function.Exported() {
+			continue
+		}
+		results := function.Type().(*types.Signature).Results()
+		for index := 0; index < results.Len(); index++ {
+			if types.Identical(results.At(index).Type(), pointerType) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// referenceBindingOf binds named, or a pointer to it when byPointer, as an
+// object reference: an i32 in CX, and a pointer to named in the table.
+func referenceBindingOf(named *types.Named, byPointer bool) valueBinding {
+	qualifier := func(other *types.Package) string { return other.Name() }
+	tableType := "*" + types.TypeString(named, qualifier)
+	goType := strings.TrimPrefix(tableType, "*")
+	if byPointer {
+		goType = tableType
+	}
+	return valueBinding{ValueForm: valueFormReference, ValueCXType: "i32", ValueGoType: goType, ValueAccessorGoType: tableType, ValueReferencePointer: byPointer, ValueSampleKind: goType}
+}
+
 // functionBindingOf maps a signature to CX types, or returns why it cannot.
 // A method of a named type takes its receiver as the first input.
-func functionBindingOf(cxName string, goCall string, signature *types.Signature, receiver *valueBinding, qualifier types.Qualifier) (functionBinding, string) {
+func functionBindingOf(cxName string, goCall string, signature *types.Signature, receiver *valueBinding, qualifier types.Qualifier, references referenceTypes) (functionBinding, string) {
 	function := functionBinding{FunctionCXName: cxName, FunctionGoCall: goCall, FunctionVariadic: signature.Variadic(), FunctionGoComment: types.TypeString(signature, qualifier)}
 	if signature.TypeParams().Len() > 0 {
 		return function, "it is generic"
@@ -116,14 +178,14 @@ func functionBindingOf(cxName string, goCall string, signature *types.Signature,
 		function.FunctionInputs = append(function.FunctionInputs, *receiver)
 	}
 	for index := 0; index < signature.Params().Len(); index++ {
-		boundValue, reason := valueBindingOf(signature.Params().At(index).Type(), false)
+		boundValue, reason := valueBindingOf(signature.Params().At(index).Type(), false, references)
 		if reason != "" {
 			return function, "input " + types.TypeString(signature.Params().At(index).Type(), qualifier) + ": " + reason
 		}
 		function.FunctionInputs = append(function.FunctionInputs, boundValue)
 	}
 	for index := 0; index < signature.Results().Len(); index++ {
-		boundValue, reason := valueBindingOf(signature.Results().At(index).Type(), true)
+		boundValue, reason := valueBindingOf(signature.Results().At(index).Type(), true, references)
 		if reason != "" {
 			return function, "output " + types.TypeString(signature.Results().At(index).Type(), qualifier) + ": " + reason
 		}
@@ -176,7 +238,10 @@ func sliceOfPointersBindingOf(slice *types.Slice, goTypeText string) (valueBindi
 }
 
 // valueBindingOf maps a Go type to its CX type, or returns why it cannot.
-func valueBindingOf(goType types.Type, output bool) (valueBinding, string) {
+func valueBindingOf(goType types.Type, output bool, references referenceTypes) (valueBinding, string) {
+	if reference, found := referenceBindingFind(goType, references); found {
+		return reference, ""
+	}
 	qualifier := func(other *types.Package) string { return other.Name() }
 	goTypeText := types.TypeString(goType, qualifier)
 	if types.Identical(goType, types.Universe.Lookup("error").Type()) {
@@ -231,4 +296,18 @@ func valueBindingOf(goType types.Type, output bool) (valueBinding, string) {
 		return valueBinding{}, "an array has no CX type"
 	}
 	return valueBinding{}, strings.TrimSpace("a " + goTypeText + " has no CX type")
+}
+
+// referenceBindingFind binds goType as an object reference when it is a
+// type of references or a pointer to one.
+func referenceBindingFind(goType types.Type, references referenceTypes) (valueBinding, bool) {
+	byPointer := false
+	if pointer, found := goType.(*types.Pointer); found {
+		goType, byPointer = pointer.Elem(), true
+	}
+	named, found := goType.(*types.Named)
+	if !found || !references[named.Obj()] {
+		return valueBinding{}, false
+	}
+	return referenceBindingOf(named, byPointer), true
 }

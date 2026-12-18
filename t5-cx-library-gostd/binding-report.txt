@@ -5,8 +5,9 @@
 math as sys/gomath: 67 bound, 0 skipped
   bound: Abs Acos Acosh Asin Asinh Atan Atan2 Atanh Cbrt Ceil Copysign Cos Cosh Dim Erf Erfc Erfcinv Erfinv Exp Exp2 Expm1 FMA Float32bits Float32frombits Float64bits Float64frombits Floor Frexp Gamma Hypot Ilogb Inf IsInf IsNaN J0 J1 Jn Ldexp Lgamma Log Log10 Log1p Log2 Logb Max Min Mod Modf NaN Nextafter Nextafter32 Pow Pow10 Remainder Round RoundToEven Signbit Sin Sincos Sinh Sqrt Tan Tanh Trunc Y0 Y1 Yn
 
-strings as sys/gostrings: 40 bound, 18 skipped
-  bound: Clone Compare Contains ContainsAny ContainsRune Count Cut CutLast CutPrefix CutSuffix EqualFold Fields HasPrefix HasSuffix Index IndexAny IndexByte IndexRune Join LastIndex LastIndexAny LastIndexByte Repeat Replace ReplaceAll Split SplitAfter SplitAfterN SplitN Title ToLower ToTitle ToUpper ToValidUTF8 Trim TrimLeft TrimPrefix TrimRight TrimSpace TrimSuffix
+strings as sys/gostrings: 63 bound, 18 skipped
+  bound: BuilderNew BuilderCap BuilderGrow BuilderLen BuilderReset BuilderString BuilderWrite BuilderWriteByte BuilderWriteRune BuilderWriteString Clone Compare Contains ContainsAny ContainsRune Count Cut CutLast CutPrefix CutSuffix EqualFold Fields HasPrefix HasSuffix Index IndexAny IndexByte IndexRune Join LastIndex LastIndexAny LastIndexByte NewReader NewReplacer ReaderLen ReaderRead ReaderReadAt ReaderReadByte ReaderReadRune ReaderReset ReaderSeek ReaderSize ReaderUnreadByte ReaderUnreadRune Repeat Replace ReplaceAll ReplacerReplace Split SplitAfter SplitAfterN SplitN Title ToLower ToTitle ToUpper ToValidUTF8 Trim TrimLeft TrimPrefix TrimRight TrimSpace TrimSuffix
+  object references: Builder Reader Replacer, freed with ReferenceRelease and counted with ReferenceCount
   skipped ContainsFunc: input func(rune) bool: a function has no CX type
   skipped FieldsFunc: input func(rune) bool: a function has no CX type
   skipped FieldsFuncSeq: input func(rune) bool: a function has no CX type
@@ -15,8 +16,8 @@ strings as sys/gostrings: 40 bound, 18 skipped
   skipped LastIndexFunc: input func(rune) bool: a function has no CX type
   skipped Lines: output iter.Seq[string]: a function has no CX type
   skipped Map: input func(rune) rune: a function has no CX type
-  skipped NewReader: output *Reader: a pointer has no CX type
-  skipped NewReplacer: output *Replacer: a pointer has no CX type
+  skipped Reader.WriteTo: input io.Writer: an interface has no CX type
+  skipped Replacer.WriteString: input io.Writer: an interface has no CX type
   skipped SplitAfterSeq: output iter.Seq[string]: a function has no CX type
   skipped SplitSeq: output iter.Seq[string]: a function has no CX type
   skipped ToLowerSpecial: input unicode.SpecialCase: a slice of unicode.CaseRange has no CX type
@@ -32,8 +33,11 @@ strconv as sys/gostrconv: 34 bound, 2 skipped
   skipped ParseComplex: output complex128: a complex128 has no CX type
   not in the test, Go panics for the sample inputs: AppendFloat FormatFloat
 
-bytes as sys/gobytes: 43 bound, 19 skipped
-  bound: Clone Compare Contains ContainsAny ContainsRune Count Cut CutLast CutPrefix CutSuffix Equal EqualFold ErrTooLargeError Fields HasPrefix HasSuffix Index IndexAny IndexByte IndexRune Join LastIndex LastIndexAny LastIndexByte Repeat Replace ReplaceAll Runes Split SplitAfter SplitAfterN SplitN Title ToLower ToTitle ToUpper ToValidUTF8 Trim TrimLeft TrimPrefix TrimRight TrimSpace TrimSuffix
+bytes as sys/gobytes: 78 bound, 19 skipped
+  bound: BufferAvailable BufferAvailableBuffer BufferBytes BufferCap BufferGrow BufferLen BufferNext BufferPeek BufferRead BufferReadByte BufferReadBytes BufferReadRune BufferReadString BufferReset BufferString BufferTruncate BufferUnreadByte BufferUnreadRune BufferWrite BufferWriteByte BufferWriteRune BufferWriteString Clone Compare Contains ContainsAny ContainsRune Count Cut CutLast CutPrefix CutSuffix Equal EqualFold ErrTooLargeError Fields HasPrefix HasSuffix Index IndexAny IndexByte IndexRune Join LastIndex LastIndexAny LastIndexByte NewBuffer NewBufferString NewReader ReaderLen ReaderRead ReaderReadAt ReaderReadByte ReaderReadRune ReaderReset ReaderSeek ReaderSize ReaderUnreadByte ReaderUnreadRune Repeat Replace ReplaceAll Runes Split SplitAfter SplitAfterN SplitN Title ToLower ToTitle ToUpper ToValidUTF8 Trim TrimLeft TrimPrefix TrimRight TrimSpace TrimSuffix
+  object references: Buffer Reader, freed with ReferenceRelease and counted with ReferenceCount
+  skipped Buffer.ReadFrom: input io.Reader: an interface has no CX type
+  skipped Buffer.WriteTo: input io.Writer: an interface has no CX type
   skipped ContainsFunc: input func(rune) bool: a function has no CX type
   skipped FieldsFunc: input func(rune) bool: a function has no CX type
   skipped FieldsFuncSeq: input func(rune) bool: a function has no CX type
@@ -42,9 +46,7 @@ bytes as sys/gobytes: 43 bound, 19 skipped
   skipped LastIndexFunc: input func(r rune) bool: a function has no CX type
   skipped Lines: output iter.Seq[[]byte]: a function has no CX type
   skipped Map: input func(r rune) rune: a function has no CX type
-  skipped NewBuffer: output *Buffer: a pointer has no CX type
-  skipped NewBufferString: output *Buffer: a pointer has no CX type
-  skipped NewReader: output *Reader: a pointer has no CX type
+  skipped Reader.WriteTo: input io.Writer: an interface has no CX type
   skipped SplitAfterSeq: output iter.Seq[[]byte]: a function has no CX type
   skipped SplitSeq: output iter.Seq[[]byte]: a function has no CX type
   skipped ToLowerSpecial: input unicode.SpecialCase: a slice of unicode.CaseRange has no CX type
@@ -100,24 +102,24 @@ hash/crc32 as sys/gocrc32: 1 bound, 5 skipped
   skipped NewIEEE: output hash.Hash32: an interface has no CX type
   skipped Update: input *Table: a pointer has no CX type
 
-time as sys/gotime: 14 bound, 19 skipped
-  bound: DurationAbs DurationHours DurationMicroseconds DurationMilliseconds DurationMinutes DurationNanoseconds DurationRound DurationSeconds DurationString DurationTruncate MonthString ParseDuration UTCString WeekdayString
+time as sys/gotime: 66 bound, 18 skipped
+  bound: Date DurationAbs DurationHours DurationMicroseconds DurationMilliseconds DurationMinutes DurationNanoseconds DurationRound DurationSeconds DurationString DurationTruncate FixedZone LocationString MonthString Parse ParseDuration ParseInLocation TimeAdd TimeAddDate TimeAfter TimeAppendBinary TimeAppendFormat TimeAppendText TimeBefore TimeClock TimeCompare TimeDate TimeDay TimeEqual TimeFormat TimeGoString TimeGobDecode TimeGobEncode TimeHour TimeISOWeek TimeIn TimeIsDST TimeIsZero TimeLocation TimeMarshalBinary TimeMarshalJSON TimeMarshalText TimeMinute TimeMonth TimeNanosecond TimeRound TimeSecond TimeString TimeSub TimeTruncate TimeUTC TimeUnix TimeUnixMicro TimeUnixMilli TimeUnixNano TimeUnmarshalBinary TimeUnmarshalJSON TimeUnmarshalText TimeWeekday TimeYear TimeYearDay TimeZone TimeZoneBounds UTC UTCString WeekdayString
+  object references: Time Location, freed with ReferenceRelease and counted with ReferenceCount
   skipped After: left out by the package list, it reads the host
   skipped AfterFunc: left out by the package list, it reads the host
-  skipped Date: input *Location: a pointer has no CX type
-  skipped FixedZone: output *Location: a pointer has no CX type
   skipped LoadLocation: left out by the package list, it reads the host
   skipped LoadLocationFromTZData: left out by the package list, it reads the host
   skipped Local: left out by the package list, it reads the host
   skipped NewTicker: left out by the package list, it reads the host
   skipped NewTimer: left out by the package list, it reads the host
   skipped Now: left out by the package list, it reads the host
-  skipped Parse: output Time: a struct is not bound yet
-  skipped ParseInLocation: input *Location: a pointer has no CX type
   skipped Since: left out by the package list, it reads the host
   skipped Sleep: left out by the package list, it reads the host
   skipped Tick: left out by the package list, it reads the host
-  skipped Unix: output Time: a struct is not bound yet
-  skipped UnixMicro: output Time: a struct is not bound yet
-  skipped UnixMilli: output Time: a struct is not bound yet
+  skipped Ticker: left out by the package list, it reads the host
+  skipped Time.Local: left out by the package list, it reads the host
+  skipped Timer: left out by the package list, it reads the host
+  skipped Unix: left out by the package list, it reads the host
+  skipped UnixMicro: left out by the package list, it reads the host
+  skipped UnixMilli: left out by the package list, it reads the host
   skipped Until: left out by the package list, it reads the host

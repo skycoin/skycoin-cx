@@ -9,7 +9,8 @@ import (
 )
 
 // Library is the bound Go packages as one library with no --enable name,
-// as each function reads only its inputs.
+// as each function reads only its inputs. The object references of a run
+// are dropped when it ends.
 func Library() extension.Library {
 	var functions []extension.Function
 	functions = append(functions, gobase64Functions()...)
@@ -22,7 +23,7 @@ func Library() extension.Library {
 	functions = append(functions, gostringsFunctions()...)
 	functions = append(functions, gotimeFunctions()...)
 	functions = append(functions, gounicodeFunctions()...)
-	return extension.Library{LibraryFunctions: functions}
+	return extension.Library{LibraryRunEnd: objectReferenceTableReset, LibraryFunctions: functions}
 }
 
 // sliceF32Read returns a copy of the elements of a CX slice input.

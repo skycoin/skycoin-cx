@@ -13,12 +13,16 @@ type valueBinding struct {
 	// for sliceF64Read. Int is a Go int as a CX i32.
 	ValueAccessor string
 	// ValueAccessorGoType is the Go type the getter returns, such as int32.
+	// For a reference it is the type the table holds, always a pointer,
+	// such as *time.Time.
 	ValueAccessorGoType string
+	// ValueReferencePointer is true for a reference whose Go type is the
+	// pointer the table holds, such as *strings.Builder, and false for one
+	// whose Go type is the value it points to, such as time.Time.
+	ValueReferencePointer bool
 	// ValueSizeBytes is the size of a scalar in a vm block.
 	ValueSizeBytes int
 	// ValueSampleKind picks the sample inputs of the test, such as rune for a
 	// rune, which samples a letter.
 	ValueSampleKind string
 }
-
-// functionBinding is one Go function, method of a variable or method of a

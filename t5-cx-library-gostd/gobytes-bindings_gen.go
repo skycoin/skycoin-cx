@@ -12,6 +12,28 @@ import (
 // gobytesFunctions are the functions of bytes that CX calls as sys/gobytes.
 func gobytesFunctions() []extension.Function {
 	return []extension.Function{
+		{FunctionName: "gobytes.BufferAvailable", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGobytesBufferAvailable},
+		{FunctionName: "gobytes.BufferAvailableBuffer", FunctionInputs: "i32", FunctionOutputs: "[]ui8", FunctionRun: opGobytesBufferAvailableBuffer},
+		{FunctionName: "gobytes.BufferBytes", FunctionInputs: "i32", FunctionOutputs: "[]ui8", FunctionRun: opGobytesBufferBytes},
+		{FunctionName: "gobytes.BufferCap", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGobytesBufferCap},
+		{FunctionName: "gobytes.BufferGrow", FunctionInputs: "i32 i32", FunctionOutputs: "", FunctionRun: opGobytesBufferGrow},
+		{FunctionName: "gobytes.BufferLen", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGobytesBufferLen},
+		{FunctionName: "gobytes.BufferNext", FunctionInputs: "i32 i32", FunctionOutputs: "[]ui8", FunctionRun: opGobytesBufferNext},
+		{FunctionName: "gobytes.BufferPeek", FunctionInputs: "i32 i32", FunctionOutputs: "[]ui8 str", FunctionRun: opGobytesBufferPeek},
+		{FunctionName: "gobytes.BufferRead", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGobytesBufferRead},
+		{FunctionName: "gobytes.BufferReadByte", FunctionInputs: "i32", FunctionOutputs: "ui8 str", FunctionRun: opGobytesBufferReadByte},
+		{FunctionName: "gobytes.BufferReadBytes", FunctionInputs: "i32 ui8", FunctionOutputs: "[]ui8 str", FunctionRun: opGobytesBufferReadBytes},
+		{FunctionName: "gobytes.BufferReadRune", FunctionInputs: "i32", FunctionOutputs: "i32 i32 str", FunctionRun: opGobytesBufferReadRune},
+		{FunctionName: "gobytes.BufferReadString", FunctionInputs: "i32 ui8", FunctionOutputs: "str str", FunctionRun: opGobytesBufferReadString},
+		{FunctionName: "gobytes.BufferReset", FunctionInputs: "i32", FunctionOutputs: "", FunctionRun: opGobytesBufferReset},
+		{FunctionName: "gobytes.BufferString", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGobytesBufferString},
+		{FunctionName: "gobytes.BufferTruncate", FunctionInputs: "i32 i32", FunctionOutputs: "", FunctionRun: opGobytesBufferTruncate},
+		{FunctionName: "gobytes.BufferUnreadByte", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGobytesBufferUnreadByte},
+		{FunctionName: "gobytes.BufferUnreadRune", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGobytesBufferUnreadRune},
+		{FunctionName: "gobytes.BufferWrite", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGobytesBufferWrite},
+		{FunctionName: "gobytes.BufferWriteByte", FunctionInputs: "i32 ui8", FunctionOutputs: "str", FunctionRun: opGobytesBufferWriteByte},
+		{FunctionName: "gobytes.BufferWriteRune", FunctionInputs: "i32 i32", FunctionOutputs: "i32 str", FunctionRun: opGobytesBufferWriteRune},
+		{FunctionName: "gobytes.BufferWriteString", FunctionInputs: "i32 str", FunctionOutputs: "i32 str", FunctionRun: opGobytesBufferWriteString},
 		{FunctionName: "gobytes.Clone", FunctionInputs: "[]ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesClone},
 		{FunctionName: "gobytes.Compare", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "i32", FunctionRun: opGobytesCompare},
 		{FunctionName: "gobytes.Contains", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "bool", FunctionRun: opGobytesContains},
@@ -36,6 +58,19 @@ func gobytesFunctions() []extension.Function {
 		{FunctionName: "gobytes.LastIndex", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "i32", FunctionRun: opGobytesLastIndex},
 		{FunctionName: "gobytes.LastIndexAny", FunctionInputs: "[]ui8 str", FunctionOutputs: "i32", FunctionRun: opGobytesLastIndexAny},
 		{FunctionName: "gobytes.LastIndexByte", FunctionInputs: "[]ui8 ui8", FunctionOutputs: "i32", FunctionRun: opGobytesLastIndexByte},
+		{FunctionName: "gobytes.NewBuffer", FunctionInputs: "[]ui8", FunctionOutputs: "i32", FunctionRun: opGobytesNewBuffer},
+		{FunctionName: "gobytes.NewBufferString", FunctionInputs: "str", FunctionOutputs: "i32", FunctionRun: opGobytesNewBufferString},
+		{FunctionName: "gobytes.NewReader", FunctionInputs: "[]ui8", FunctionOutputs: "i32", FunctionRun: opGobytesNewReader},
+		{FunctionName: "gobytes.ReaderLen", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGobytesReaderLen},
+		{FunctionName: "gobytes.ReaderRead", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGobytesReaderRead},
+		{FunctionName: "gobytes.ReaderReadAt", FunctionInputs: "i32 []ui8 i64", FunctionOutputs: "i32 str", FunctionRun: opGobytesReaderReadAt},
+		{FunctionName: "gobytes.ReaderReadByte", FunctionInputs: "i32", FunctionOutputs: "ui8 str", FunctionRun: opGobytesReaderReadByte},
+		{FunctionName: "gobytes.ReaderReadRune", FunctionInputs: "i32", FunctionOutputs: "i32 i32 str", FunctionRun: opGobytesReaderReadRune},
+		{FunctionName: "gobytes.ReaderReset", FunctionInputs: "i32 []ui8", FunctionOutputs: "", FunctionRun: opGobytesReaderReset},
+		{FunctionName: "gobytes.ReaderSeek", FunctionInputs: "i32 i64 i32", FunctionOutputs: "i64 str", FunctionRun: opGobytesReaderSeek},
+		{FunctionName: "gobytes.ReaderSize", FunctionInputs: "i32", FunctionOutputs: "i64", FunctionRun: opGobytesReaderSize},
+		{FunctionName: "gobytes.ReaderUnreadByte", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGobytesReaderUnreadByte},
+		{FunctionName: "gobytes.ReaderUnreadRune", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGobytesReaderUnreadRune},
 		{FunctionName: "gobytes.Repeat", FunctionInputs: "[]ui8 i32", FunctionOutputs: "[]ui8", FunctionRun: opGobytesRepeat},
 		{FunctionName: "gobytes.Replace", FunctionInputs: "[]ui8 []ui8 []ui8 i32", FunctionOutputs: "[]ui8", FunctionRun: opGobytesReplace},
 		{FunctionName: "gobytes.ReplaceAll", FunctionInputs: "[]ui8 []ui8 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesReplaceAll},
@@ -55,7 +90,274 @@ func gobytesFunctions() []extension.Function {
 		{FunctionName: "gobytes.TrimRight", FunctionInputs: "[]ui8 str", FunctionOutputs: "[]ui8", FunctionRun: opGobytesTrimRight},
 		{FunctionName: "gobytes.TrimSpace", FunctionInputs: "[]ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesTrimSpace},
 		{FunctionName: "gobytes.TrimSuffix", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesTrimSuffix},
+		{FunctionName: "gobytes.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
+		{FunctionName: "gobytes.ReferenceCount", FunctionOutputs: "i32", FunctionRun: opObjectReferenceCount},
 	}
+}
+
+// opGobytesBufferAvailable is bytes.Buffer.Available, func() int.
+func opGobytesBufferAvailable(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	output0 := input0.Available()
+	outputs[0].I32Set(prgrm, int32(output0))
+}
+
+// opGobytesBufferAvailableBuffer is bytes.Buffer.AvailableBuffer, func() []byte.
+func opGobytesBufferAvailableBuffer(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	output0 := input0.AvailableBuffer()
+	sliceUI8Output(prgrm, &outputs[0], output0)
+}
+
+// opGobytesBufferBytes is bytes.Buffer.Bytes, func() []byte.
+func opGobytesBufferBytes(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	output0 := input0.Bytes()
+	sliceUI8Output(prgrm, &outputs[0], output0)
+}
+
+// opGobytesBufferCap is bytes.Buffer.Cap, func() int.
+func opGobytesBufferCap(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	output0 := input0.Cap()
+	outputs[0].I32Set(prgrm, int32(output0))
+}
+
+// opGobytesBufferGrow is bytes.Buffer.Grow, func(n int).
+func opGobytesBufferGrow(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	input1 := int(inputs[1].I32Get(prgrm))
+	input0.Grow(input1)
+}
+
+// opGobytesBufferLen is bytes.Buffer.Len, func() int.
+func opGobytesBufferLen(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	output0 := input0.Len()
+	outputs[0].I32Set(prgrm, int32(output0))
+}
+
+// opGobytesBufferNext is bytes.Buffer.Next, func(n int) []byte.
+func opGobytesBufferNext(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	input1 := int(inputs[1].I32Get(prgrm))
+	output0 := input0.Next(input1)
+	sliceUI8Output(prgrm, &outputs[0], output0)
+}
+
+// opGobytesBufferPeek is bytes.Buffer.Peek, func(n int) ([]byte, error).
+func opGobytesBufferPeek(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	input1 := int(inputs[1].I32Get(prgrm))
+	output0, output1 := input0.Peek(input1)
+	sliceUI8Output(prgrm, &outputs[0], output0)
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
+// opGobytesBufferRead is bytes.Buffer.Read, func(p []byte) (n int, err error).
+func opGobytesBufferRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	input1 := sliceUI8Read(prgrm, &inputs[1])
+	output0, output1 := input0.Read(input1)
+	sliceUI8WriteBack(prgrm, &inputs[1], input1)
+	outputs[0].I32Set(prgrm, int32(output0))
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
+// opGobytesBufferReadByte is bytes.Buffer.ReadByte, func() (byte, error).
+func opGobytesBufferReadByte(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	output0, output1 := input0.ReadByte()
+	outputs[0].UI8Set(prgrm, uint8(output0))
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
+// opGobytesBufferReadBytes is bytes.Buffer.ReadBytes, func(delim byte) (line []byte, err error).
+func opGobytesBufferReadBytes(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	input1 := byte(inputs[1].UI8Get(prgrm))
+	output0, output1 := input0.ReadBytes(input1)
+	sliceUI8Output(prgrm, &outputs[0], output0)
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
+// opGobytesBufferReadRune is bytes.Buffer.ReadRune, func() (r rune, size int, err error).
+func opGobytesBufferReadRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	output0, output1, output2 := input0.ReadRune()
+	outputs[0].I32Set(prgrm, int32(output0))
+	outputs[1].I32Set(prgrm, int32(output1))
+	errorOutput(prgrm, &outputs[2], output2)
+}
+
+// opGobytesBufferReadString is bytes.Buffer.ReadString, func(delim byte) (line string, err error).
+// VIOLATION STRHOT-482: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
+func opGobytesBufferReadString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	input1 := byte(inputs[1].UI8Get(prgrm))
+	output0, output1 := input0.ReadString(input1)
+	outputs[0].StrBytesSet(prgrm, []byte(output0))
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
+// opGobytesBufferReset is bytes.Buffer.Reset, func().
+func opGobytesBufferReset(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	input0.Reset()
+}
+
+// opGobytesBufferString is bytes.Buffer.String, func() string.
+// VIOLATION STRHOT-483: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
+func opGobytesBufferString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	output0 := input0.String()
+	outputs[0].StrBytesSet(prgrm, []byte(output0))
+}
+
+// opGobytesBufferTruncate is bytes.Buffer.Truncate, func(n int).
+func opGobytesBufferTruncate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	input1 := int(inputs[1].I32Get(prgrm))
+	input0.Truncate(input1)
+}
+
+// opGobytesBufferUnreadByte is bytes.Buffer.UnreadByte, func() error.
+func opGobytesBufferUnreadByte(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	output0 := input0.UnreadByte()
+	errorOutput(prgrm, &outputs[0], output0)
+}
+
+// opGobytesBufferUnreadRune is bytes.Buffer.UnreadRune, func() error.
+func opGobytesBufferUnreadRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	output0 := input0.UnreadRune()
+	errorOutput(prgrm, &outputs[0], output0)
+}
+
+// opGobytesBufferWrite is bytes.Buffer.Write, func(p []byte) (n int, err error).
+func opGobytesBufferWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	input1 := sliceUI8Read(prgrm, &inputs[1])
+	output0, output1 := input0.Write(input1)
+	sliceUI8WriteBack(prgrm, &inputs[1], input1)
+	outputs[0].I32Set(prgrm, int32(output0))
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
+// opGobytesBufferWriteByte is bytes.Buffer.WriteByte, func(c byte) error.
+func opGobytesBufferWriteByte(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	input1 := byte(inputs[1].UI8Get(prgrm))
+	output0 := input0.WriteByte(input1)
+	errorOutput(prgrm, &outputs[0], output0)
+}
+
+// opGobytesBufferWriteRune is bytes.Buffer.WriteRune, func(r rune) (n int, err error).
+func opGobytesBufferWriteRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	input1 := rune(inputs[1].I32Get(prgrm))
+	output0, output1 := input0.WriteRune(input1)
+	outputs[0].I32Set(prgrm, int32(output0))
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
+// opGobytesBufferWriteString is bytes.Buffer.WriteString, func(s string) (n int, err error).
+// VIOLATION STRHOT-484: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
+func opGobytesBufferWriteString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	input1 := string(inputs[1].StrBytesGet(prgrm))
+	output0, output1 := input0.WriteString(input1)
+	outputs[0].I32Set(prgrm, int32(output0))
+	errorOutput(prgrm, &outputs[1], output1)
 }
 
 // opGobytesClone is bytes.Clone, func(b []byte) []byte.
@@ -291,6 +593,154 @@ func opGobytesLastIndexByte(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs 
 	output0 := bytes.LastIndexByte(input0, input1)
 	sliceUI8WriteBack(prgrm, &inputs[0], input0)
 	outputs[0].I32Set(prgrm, int32(output0))
+}
+
+// opGobytesNewBuffer is bytes.NewBuffer, func(buf []byte) *Buffer.
+func opGobytesNewBuffer(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := sliceUI8Read(prgrm, &inputs[0])
+	output0 := bytes.NewBuffer(input0)
+	sliceUI8WriteBack(prgrm, &inputs[0], input0)
+	outputs[0].I32Set(prgrm, objectReferenceAdd(prgrm, output0, output0 == nil))
+}
+
+// opGobytesNewBufferString is bytes.NewBufferString, func(s string) *Buffer.
+// VIOLATION STRHOT-485: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
+func opGobytesNewBufferString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := string(inputs[0].StrBytesGet(prgrm))
+	output0 := bytes.NewBufferString(input0)
+	outputs[0].I32Set(prgrm, objectReferenceAdd(prgrm, output0, output0 == nil))
+}
+
+// opGobytesNewReader is bytes.NewReader, func(b []byte) *Reader.
+func opGobytesNewReader(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := sliceUI8Read(prgrm, &inputs[0])
+	output0 := bytes.NewReader(input0)
+	sliceUI8WriteBack(prgrm, &inputs[0], input0)
+	outputs[0].I32Set(prgrm, objectReferenceAdd(prgrm, output0, output0 == nil))
+}
+
+// opGobytesReaderLen is bytes.Reader.Len, func() int.
+func opGobytesReaderLen(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Reader)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Reader)(nil))
+		return
+	}
+	output0 := input0.Len()
+	outputs[0].I32Set(prgrm, int32(output0))
+}
+
+// opGobytesReaderRead is bytes.Reader.Read, func(b []byte) (n int, err error).
+func opGobytesReaderRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Reader)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Reader)(nil))
+		return
+	}
+	input1 := sliceUI8Read(prgrm, &inputs[1])
+	output0, output1 := input0.Read(input1)
+	sliceUI8WriteBack(prgrm, &inputs[1], input1)
+	outputs[0].I32Set(prgrm, int32(output0))
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
+// opGobytesReaderReadAt is bytes.Reader.ReadAt, func(b []byte, off int64) (n int, err error).
+func opGobytesReaderReadAt(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Reader)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Reader)(nil))
+		return
+	}
+	input1 := sliceUI8Read(prgrm, &inputs[1])
+	input2 := inputs[2].I64Get(prgrm)
+	output0, output1 := input0.ReadAt(input1, input2)
+	sliceUI8WriteBack(prgrm, &inputs[1], input1)
+	outputs[0].I32Set(prgrm, int32(output0))
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
+// opGobytesReaderReadByte is bytes.Reader.ReadByte, func() (byte, error).
+func opGobytesReaderReadByte(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Reader)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Reader)(nil))
+		return
+	}
+	output0, output1 := input0.ReadByte()
+	outputs[0].UI8Set(prgrm, uint8(output0))
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
+// opGobytesReaderReadRune is bytes.Reader.ReadRune, func() (ch rune, size int, err error).
+func opGobytesReaderReadRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Reader)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Reader)(nil))
+		return
+	}
+	output0, output1, output2 := input0.ReadRune()
+	outputs[0].I32Set(prgrm, int32(output0))
+	outputs[1].I32Set(prgrm, int32(output1))
+	errorOutput(prgrm, &outputs[2], output2)
+}
+
+// opGobytesReaderReset is bytes.Reader.Reset, func(b []byte).
+func opGobytesReaderReset(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Reader)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Reader)(nil))
+		return
+	}
+	input1 := sliceUI8Read(prgrm, &inputs[1])
+	input0.Reset(input1)
+	sliceUI8WriteBack(prgrm, &inputs[1], input1)
+}
+
+// opGobytesReaderSeek is bytes.Reader.Seek, func(offset int64, whence int) (int64, error).
+func opGobytesReaderSeek(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Reader)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Reader)(nil))
+		return
+	}
+	input1 := inputs[1].I64Get(prgrm)
+	input2 := int(inputs[2].I32Get(prgrm))
+	output0, output1 := input0.Seek(input1, input2)
+	outputs[0].I64Set(prgrm, output0)
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
+// opGobytesReaderSize is bytes.Reader.Size, func() int64.
+func opGobytesReaderSize(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Reader)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Reader)(nil))
+		return
+	}
+	output0 := input0.Size()
+	outputs[0].I64Set(prgrm, output0)
+}
+
+// opGobytesReaderUnreadByte is bytes.Reader.UnreadByte, func() error.
+func opGobytesReaderUnreadByte(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Reader)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Reader)(nil))
+		return
+	}
+	output0 := input0.UnreadByte()
+	errorOutput(prgrm, &outputs[0], output0)
+}
+
+// opGobytesReaderUnreadRune is bytes.Reader.UnreadRune, func() error.
+func opGobytesReaderUnreadRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Reader)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Reader)(nil))
+		return
+	}
+	output0 := input0.UnreadRune()
+	errorOutput(prgrm, &outputs[0], output0)
 }
 
 // opGobytesRepeat is bytes.Repeat, func(b []byte, count int) []byte.
