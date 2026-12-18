@@ -9,7 +9,10 @@ import (
 // ExtensionParameter is one input or output of a registered function, an
 // atomic type, a slice of one, or a struct of a registered package.
 type ExtensionParameter struct {
-	ExtensionParameterForm          opcodetable.OpcodeParameterForm
+	ExtensionParameterForm opcodetable.OpcodeParameterForm
+	// ExtensionParameterSliceDepth is how many slices deep a slice is, 2 for
+	// a [][]ui8, and 0 for an atomic type or a struct.
+	ExtensionParameterSliceDepth    int
 	ExtensionParameterType          valuetypes.Code
 	ExtensionParameterStructPackage syspackages.PackageName
 	ExtensionParameterStructType    opcodetable.CXStructName

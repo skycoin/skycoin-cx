@@ -11,7 +11,7 @@ var _ = printstrconv.Itoa
 func callAppendDecode() {
 	printfmt.Print("\x00section AppendDecode\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0, output1 := hex.AppendDecode(input0, input1)
 	printfmt.Println("AppendDecode")
 	printfmt.Println(len(output0))
@@ -36,7 +36,7 @@ func callAppendDecode() {
 func callAppendEncode() {
 	printfmt.Print("\x00section AppendEncode\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0 := hex.AppendEncode(input0, input1)
 	printfmt.Println("AppendEncode")
 	printfmt.Println(len(output0))
@@ -56,7 +56,7 @@ func callAppendEncode() {
 func callDecode() {
 	printfmt.Print("\x00section Decode\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0, output1 := hex.Decode(input0, input1)
 	printfmt.Println("Decode")
 	printfmt.Println(int64(int32(output0)))
@@ -111,6 +111,23 @@ func callDump() {
 	}
 }
 
+func callEncode() {
+	printfmt.Print("\x00section Encode\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
+	output0 := hex.Encode(input0, input1)
+	printfmt.Println("Encode")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
 func callEncodeToString() {
 	printfmt.Print("\x00section EncodeToString\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
@@ -153,6 +170,7 @@ func main() {
 	callDecodeString()
 	callDecodedLen()
 	callDump()
+	callEncode()
 	callEncodeToString()
 	callEncodedLen()
 	callErrLengthError()

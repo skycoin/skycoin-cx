@@ -23,7 +23,7 @@ func callClone() {
 func callCompare() {
 	string.PrintLine("Compare")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 i32
 	output0 = gobytes.Compare(input0, input1)
 	i32.print(output0)
@@ -40,7 +40,7 @@ func callCompare() {
 func callContains() {
 	string.PrintLine("Contains")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 bool
 	output0 = gobytes.Contains(input0, input1)
 	bool.print(output0)
@@ -83,7 +83,7 @@ func callContainsRune() {
 func callCount() {
 	string.PrintLine("Count")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 i32
 	output0 = gobytes.Count(input0, input1)
 	i32.print(output0)
@@ -100,7 +100,7 @@ func callCount() {
 func callCut() {
 	string.PrintLine("Cut")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 []ui8
 	var output1 []ui8
 	var output2 bool
@@ -127,7 +127,7 @@ func callCut() {
 func callCutLast() {
 	string.PrintLine("CutLast")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 []ui8
 	var output1 []ui8
 	var output2 bool
@@ -154,7 +154,7 @@ func callCutLast() {
 func callCutPrefix() {
 	string.PrintLine("CutPrefix")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 []ui8
 	var output1 bool
 	output0, output1 = gobytes.CutPrefix(input0, input1)
@@ -176,7 +176,7 @@ func callCutPrefix() {
 func callCutSuffix() {
 	string.PrintLine("CutSuffix")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 []ui8
 	var output1 bool
 	output0, output1 = gobytes.CutSuffix(input0, input1)
@@ -198,7 +198,7 @@ func callCutSuffix() {
 func callEqual() {
 	string.PrintLine("Equal")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 bool
 	output0 = gobytes.Equal(input0, input1)
 	bool.print(output0)
@@ -215,7 +215,7 @@ func callEqual() {
 func callEqualFold() {
 	string.PrintLine("EqualFold")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 bool
 	output0 = gobytes.EqualFold(input0, input1)
 	bool.print(output0)
@@ -236,10 +236,28 @@ func callErrTooLargeError() {
 	string.PrintLine(output0)
 }
 
+func callFields() {
+	string.PrintLine("Fields")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 [][]ui8
+	output0 = gobytes.Fields(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		i32.print(len(output0[index]))
+		for inner := 0; inner < len(output0[index]); inner++ {
+			ui8.print(output0[index][inner])
+		}
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
 func callHasPrefix() {
 	string.PrintLine("HasPrefix")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 bool
 	output0 = gobytes.HasPrefix(input0, input1)
 	bool.print(output0)
@@ -256,7 +274,7 @@ func callHasPrefix() {
 func callHasSuffix() {
 	string.PrintLine("HasSuffix")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 bool
 	output0 = gobytes.HasSuffix(input0, input1)
 	bool.print(output0)
@@ -273,7 +291,7 @@ func callHasSuffix() {
 func callIndex() {
 	string.PrintLine("Index")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 i32
 	output0 = gobytes.Index(input0, input1)
 	i32.print(output0)
@@ -326,10 +344,33 @@ func callIndexRune() {
 	}
 }
 
+func callJoin() {
+	string.PrintLine("Join")
+	var input0 [][]ui8 = [][]ui8{[]ui8{72UB, 105UB}, []ui8{}, []ui8{67UB, 88UB, 33UB}}
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	output0 = gobytes.Join(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		i32.print(len(input0[index]))
+		for inner := 0; inner < len(input0[index]); inner++ {
+			ui8.print(input0[index][inner])
+		}
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
 func callLastIndex() {
 	string.PrintLine("LastIndex")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 i32
 	output0 = gobytes.LastIndex(input0, input1)
 	i32.print(output0)
@@ -388,7 +429,7 @@ func callRepeat() {
 func callReplace() {
 	string.PrintLine("Replace")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var input2 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
 	var input3 i32 = 3
 	var output0 []ui8
@@ -414,7 +455,7 @@ func callReplace() {
 func callReplaceAll() {
 	string.PrintLine("ReplaceAll")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var input2 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
 	var output0 []ui8
 	output0 = gobytes.ReplaceAll(input0, input1, input2)
@@ -448,6 +489,100 @@ func callRunes() {
 	i32.print(len(input0))
 	for index := 0; index < len(input0); index++ {
 		ui8.print(input0[index])
+	}
+}
+
+func callSplit() {
+	string.PrintLine("Split")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
+	var output0 [][]ui8
+	output0 = gobytes.Split(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		i32.print(len(output0[index]))
+		for inner := 0; inner < len(output0[index]); inner++ {
+			ui8.print(output0[index][inner])
+		}
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callSplitAfter() {
+	string.PrintLine("SplitAfter")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
+	var output0 [][]ui8
+	output0 = gobytes.SplitAfter(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		i32.print(len(output0[index]))
+		for inner := 0; inner < len(output0[index]); inner++ {
+			ui8.print(output0[index][inner])
+		}
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callSplitAfterN() {
+	string.PrintLine("SplitAfterN")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
+	var input2 i32 = 3
+	var output0 [][]ui8
+	output0 = gobytes.SplitAfterN(input0, input1, input2)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		i32.print(len(output0[index]))
+		for inner := 0; inner < len(output0[index]); inner++ {
+			ui8.print(output0[index][inner])
+		}
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callSplitN() {
+	string.PrintLine("SplitN")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
+	var input2 i32 = 3
+	var output0 [][]ui8
+	output0 = gobytes.SplitN(input0, input1, input2)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		i32.print(len(output0[index]))
+		for inner := 0; inner < len(output0[index]); inner++ {
+			ui8.print(output0[index][inner])
+		}
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
 	}
 }
 
@@ -514,7 +649,7 @@ func callToUpper() {
 func callToValidUTF8() {
 	string.PrintLine("ToValidUTF8")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 []ui8
 	output0 = gobytes.ToValidUTF8(input0, input1)
 	i32.print(len(output0))
@@ -566,7 +701,7 @@ func callTrimLeft() {
 func callTrimPrefix() {
 	string.PrintLine("TrimPrefix")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 []ui8
 	output0 = gobytes.TrimPrefix(input0, input1)
 	i32.print(len(output0))
@@ -617,7 +752,7 @@ func callTrimSpace() {
 func callTrimSuffix() {
 	string.PrintLine("TrimSuffix")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 []ui8
 	output0 = gobytes.TrimSuffix(input0, input1)
 	i32.print(len(output0))
@@ -648,12 +783,14 @@ func main() {
 	callEqual()
 	callEqualFold()
 	callErrTooLargeError()
+	callFields()
 	callHasPrefix()
 	callHasSuffix()
 	callIndex()
 	callIndexAny()
 	callIndexByte()
 	callIndexRune()
+	callJoin()
 	callLastIndex()
 	callLastIndexAny()
 	callLastIndexByte()
@@ -661,6 +798,10 @@ func main() {
 	callReplace()
 	callReplaceAll()
 	callRunes()
+	callSplit()
+	callSplitAfter()
+	callSplitAfterN()
+	callSplitN()
 	callTitle()
 	callToLower()
 	callToTitle()

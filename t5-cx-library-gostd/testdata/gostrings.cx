@@ -115,6 +115,17 @@ func callEqualFold() {
 	bool.print(output0)
 }
 
+func callFields() {
+	string.PrintLine("Fields")
+	var input0 str = "Hello, Gopher 42"
+	var output0 []str
+	output0 = gostrings.Fields(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		string.PrintLine(output0[index])
+	}
+}
+
 func callHasPrefix() {
 	string.PrintLine("HasPrefix")
 	var input0 str = "Hello, Gopher 42"
@@ -167,6 +178,19 @@ func callIndexRune() {
 	var output0 i32
 	output0 = gostrings.IndexRune(input0, input1)
 	i32.print(output0)
+}
+
+func callJoin() {
+	string.PrintLine("Join")
+	var input0 []str = []str{"Gopher", "Go", "o", "0"}
+	var input1 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gostrings.Join(input0, input1)
+	string.PrintLine(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		string.PrintLine(input0[index])
+	}
 }
 
 func callLastIndex() {
@@ -224,6 +248,56 @@ func callReplaceAll() {
 	var output0 str
 	output0 = gostrings.ReplaceAll(input0, input1, input2)
 	string.PrintLine(output0)
+}
+
+func callSplit() {
+	string.PrintLine("Split")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 []str
+	output0 = gostrings.Split(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		string.PrintLine(output0[index])
+	}
+}
+
+func callSplitAfter() {
+	string.PrintLine("SplitAfter")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 []str
+	output0 = gostrings.SplitAfter(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		string.PrintLine(output0[index])
+	}
+}
+
+func callSplitAfterN() {
+	string.PrintLine("SplitAfterN")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var input2 i32 = 3
+	var output0 []str
+	output0 = gostrings.SplitAfterN(input0, input1, input2)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		string.PrintLine(output0[index])
+	}
+}
+
+func callSplitN() {
+	string.PrintLine("SplitN")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var input2 i32 = 3
+	var output0 []str
+	output0 = gostrings.SplitN(input0, input1, input2)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		string.PrintLine(output0[index])
+	}
 }
 
 func callTitle() {
@@ -332,18 +406,24 @@ func main() {
 	callCutPrefix()
 	callCutSuffix()
 	callEqualFold()
+	callFields()
 	callHasPrefix()
 	callHasSuffix()
 	callIndex()
 	callIndexAny()
 	callIndexByte()
 	callIndexRune()
+	callJoin()
 	callLastIndex()
 	callLastIndexAny()
 	callLastIndexByte()
 	callRepeat()
 	callReplace()
 	callReplaceAll()
+	callSplit()
+	callSplitAfter()
+	callSplitAfterN()
+	callSplitN()
 	callTitle()
 	callToLower()
 	callToTitle()

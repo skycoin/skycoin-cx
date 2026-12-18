@@ -9,7 +9,7 @@ AppendDecode
 32
 55
 33
-encoding/hex: invalid byte: U+0048 'H'
+encoding/hex: invalid byte: U+002C ','
 9
 72
 105
@@ -20,18 +20,11 @@ encoding/hex: invalid byte: U+0048 'H'
 32
 55
 33
-9
-72
-105
+2
 44
 32
-67
-88
-32
-55
-33
 AppendEncode
-27
+13
 72
 105
 44
@@ -41,24 +34,10 @@ AppendEncode
 32
 55
 33
-52
-56
-54
-57
 50
 99
 50
 48
-52
-51
-53
-56
-50
-48
-51
-55
-50
-49
 9
 72
 105
@@ -69,19 +48,12 @@ AppendEncode
 32
 55
 33
-9
-72
-105
+2
 44
 32
-67
-88
-32
-55
-33
 Decode
 0
-encoding/hex: invalid byte: U+0048 'H'
+encoding/hex: invalid byte: U+002C ','
 9
 72
 105
@@ -92,16 +64,9 @@ encoding/hex: invalid byte: U+0048 'H'
 32
 55
 33
-9
-72
-105
+2
 44
 32
-67
-88
-32
-55
-33
 DecodeString
 0
 encoding/hex: invalid byte: U+0048 'H'
@@ -120,6 +85,21 @@ Dump
 32
 55
 33
+Encode
+4
+9
+50
+99
+50
+48
+67
+88
+32
+55
+33
+2
+44
+32
 EncodeToString
 48692c204358203721
 9

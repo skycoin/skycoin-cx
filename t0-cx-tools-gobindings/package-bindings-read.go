@@ -158,6 +158,23 @@ var sliceAccessors = map[types.BasicKind]string{
 	types.Float32: "F32", types.Float64: "F64",
 }
 
+// sliceOfPointersBindingOf binds a []string as a CX []str and a [][]byte as
+// a CX [][]ui8, slices whose elements are pointers to str or slice objects.
+// Their helpers are written by hand in binding-slice-convert.go.
+func sliceOfPointersBindingOf(slice *types.Slice, goTypeText string) (valueBinding, bool) {
+	switch element := slice.Elem().Underlying().(type) {
+	case *types.Basic:
+		if element.Kind() == types.String {
+			return valueBinding{ValueForm: valueFormSlice, ValueCXType: "[]str", ValueGoType: goTypeText, ValueAccessor: "Str", ValueSampleKind: "[]str"}, true
+		}
+	case *types.Slice:
+		if inner, basic := element.Elem().(*types.Basic); basic && inner.Kind() == types.Uint8 {
+			return valueBinding{ValueForm: valueFormSlice, ValueCXType: "[][]ui8", ValueGoType: goTypeText, ValueAccessor: "UI8Slice", ValueSampleKind: "[][]ui8"}, true
+		}
+	}
+	return valueBinding{}, false
+}
+
 // valueBindingOf maps a Go type to its CX type, or returns why it cannot.
 func valueBindingOf(goType types.Type, output bool) (valueBinding, string) {
 	qualifier := func(other *types.Package) string { return other.Name() }
@@ -185,6 +202,9 @@ func valueBindingOf(goType types.Type, output bool) (valueBinding, string) {
 		}
 		return scalar, ""
 	case *types.Slice:
+		if textSlice, found := sliceOfPointersBindingOf(underlying, goTypeText); found {
+			return textSlice, ""
+		}
 		element, basic := underlying.Elem().(*types.Basic)
 		if !basic {
 			return valueBinding{}, "a slice of " + types.TypeString(underlying.Elem(), qualifier) + " has no CX type"

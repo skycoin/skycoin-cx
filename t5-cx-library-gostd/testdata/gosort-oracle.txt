@@ -80,6 +80,42 @@ func callSearchInts() {
 	}
 }
 
+func callSearchStrings() {
+	printfmt.Print("\x00section SearchStrings\n")
+	var input0 []string = []string{"Gopher", "Go", "o", "0"}
+	var input1 string = "Hello, Gopher 42"
+	output0 := sort.SearchStrings(input0, input1)
+	printfmt.Println("SearchStrings")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(string(element))
+	}
+}
+
+func callStrings() {
+	printfmt.Print("\x00section Strings\n")
+	var input0 []string = []string{"Gopher", "Go", "o", "0"}
+	sort.Strings(input0)
+	printfmt.Println("Strings")
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(string(element))
+	}
+}
+
+func callStringsAreSorted() {
+	printfmt.Print("\x00section StringsAreSorted\n")
+	var input0 []string = []string{"Gopher", "Go", "o", "0"}
+	output0 := sort.StringsAreSorted(input0)
+	printfmt.Println("StringsAreSorted")
+	printfmt.Println(bool(output0))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(string(element))
+	}
+}
+
 func main() {
 	callFloat64s()
 	callFloat64sAreSorted()
@@ -87,4 +123,7 @@ func main() {
 	callIntsAreSorted()
 	callSearchFloat64s()
 	callSearchInts()
+	callSearchStrings()
+	callStrings()
+	callStringsAreSorted()
 }

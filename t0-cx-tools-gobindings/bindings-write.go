@@ -73,12 +73,12 @@ func vmFormBound(function functionBinding) bool {
 	return true
 }
 
-// stringPassed reports whether an input or output of function is a str,
-// which its handler hands to or takes from Go as a Go string.
+// stringPassed reports whether an input or output of function is a str or
+// a []str, which its handler hands to or takes from Go as Go strings.
 func stringPassed(function functionBinding) bool {
 	for _, values := range [][]valueBinding{function.FunctionInputs, function.FunctionOutputs} {
 		for _, boundValue := range values {
-			if boundValue.ValueForm == valueFormString {
+			if boundValue.ValueForm == valueFormString || boundValue.ValueCXType == "[]str" {
 				return true
 			}
 		}
@@ -223,29 +223,31 @@ func vmFormWrite(text *strings.Builder, bindings *packageBindings, function func
 // the place of the input among the inputs of that kind. Each is the CX
 // literal and the Go literal.
 var sampleValues = map[string][][2]string{
-	"bool":   {{"true", "true"}, {"false", "false"}},
-	"i8":     {{"-3B", "-3"}, {"5B", "5"}},
-	"i16":    {{"300H", "300"}, {"7H", "7"}},
-	"i32":    {{"3", "3"}, {"2", "2"}, {"5", "5"}},
-	"rune":   {{"103", "103"}, {"71", "71"}},
-	"i64":    {{"1234567L", "1234567"}, {"3L", "3"}},
-	"ui8":    {{"103UB", "103"}, {"7UB", "7"}},
-	"ui16":   {{"500UH", "500"}, {"3UH", "3"}},
-	"ui32":   {{"7U", "7"}, {"3U", "3"}},
-	"ui64":   {{"42UL", "42"}, {"7UL", "7"}},
-	"f32":    {{"0.75", "0.75"}, {"2.5", "2.5"}, {"-1.5", "-1.5"}},
-	"f64":    {{"0.75D", "0.75"}, {"2.5D", "2.5"}, {"-1.5D", "-1.5"}},
-	"str":    {{`"Hello, Gopher 42"`, `"Hello, Gopher 42"`}, {`"o"`, `"o"`}, {`"-"`, `"-"`}},
-	"[]ui8":  {{"[]ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}", "{72, 105, 44, 32, 67, 88, 32, 55, 33}"}},
-	"[]i8":   {{"[]i8{5B, -2B, 9B}", "{5, -2, 9}"}},
-	"[]i16":  {{"[]i16{5H, -2H, 9H}", "{5, -2, 9}"}},
-	"[]i32":  {{"[]i32{5, -2, 9}", "{5, -2, 9}"}},
-	"[]i64":  {{"[]i64{5L, -2L, 9L}", "{5, -2, 9}"}},
-	"[]ui16": {{"[]ui16{5UH, 2UH, 9UH}", "{5, 2, 9}"}},
-	"[]ui32": {{"[]ui32{5U, 2U, 9U}", "{5, 2, 9}"}},
-	"[]ui64": {{"[]ui64{5UL, 2UL, 9UL}", "{5, 2, 9}"}},
-	"[]f32":  {{"[]f32{3.5, -1.0, 2.0}", "{3.5, -1.0, 2.0}"}},
-	"[]f64":  {{"[]f64{3.5D, -1.0D, 2.0D}", "{3.5, -1.0, 2.0}"}},
+	"bool":    {{"true", "true"}, {"false", "false"}},
+	"i8":      {{"-3B", "-3"}, {"5B", "5"}},
+	"i16":     {{"300H", "300"}, {"7H", "7"}},
+	"i32":     {{"3", "3"}, {"2", "2"}, {"5", "5"}},
+	"rune":    {{"103", "103"}, {"71", "71"}},
+	"i64":     {{"1234567L", "1234567"}, {"3L", "3"}},
+	"ui8":     {{"103UB", "103"}, {"7UB", "7"}},
+	"ui16":    {{"500UH", "500"}, {"3UH", "3"}},
+	"ui32":    {{"7U", "7"}, {"3U", "3"}},
+	"ui64":    {{"42UL", "42"}, {"7UL", "7"}},
+	"f32":     {{"0.75", "0.75"}, {"2.5", "2.5"}, {"-1.5", "-1.5"}},
+	"f64":     {{"0.75D", "0.75"}, {"2.5D", "2.5"}, {"-1.5D", "-1.5"}},
+	"str":     {{`"Hello, Gopher 42"`, `"Hello, Gopher 42"`}, {`"o"`, `"o"`}, {`"-"`, `"-"`}},
+	"[]ui8":   {{"[]ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}", "{72, 105, 44, 32, 67, 88, 32, 55, 33}"}, {"[]ui8{44UB, 32UB}", "{44, 32}"}},
+	"[]str":   {{`[]str{"Gopher", "Go", "o", "0"}`, `{"Gopher", "Go", "o", "0"}`}},
+	"[][]ui8": {{"[][]ui8{[]ui8{72UB, 105UB}, []ui8{}, []ui8{67UB, 88UB, 33UB}}", "{{72, 105}, {}, {67, 88, 33}}"}},
+	"[]i8":    {{"[]i8{5B, -2B, 9B}", "{5, -2, 9}"}},
+	"[]i16":   {{"[]i16{5H, -2H, 9H}", "{5, -2, 9}"}},
+	"[]i32":   {{"[]i32{5, -2, 9}", "{5, -2, 9}"}},
+	"[]i64":   {{"[]i64{5L, -2L, 9L}", "{5, -2, 9}"}},
+	"[]ui16":  {{"[]ui16{5UH, 2UH, 9UH}", "{5, 2, 9}"}},
+	"[]ui32":  {{"[]ui32{5U, 2U, 9U}", "{5, 2, 9}"}},
+	"[]ui64":  {{"[]ui64{5UL, 2UL, 9UL}", "{5, 2, 9}"}},
+	"[]f32":   {{"[]f32{3.5, -1.0, 2.0}", "{3.5, -1.0, 2.0}"}},
+	"[]f64":   {{"[]f64{3.5D, -1.0D, 2.0D}", "{3.5, -1.0, 2.0}"}},
 }
 
 // sampleOf returns the CX and Go literals of the input at index of function.
@@ -269,7 +271,14 @@ func cxPrintLines(boundValue valueBinding, variableName string) string {
 		return "\tstring.PrintLine(" + variableName + ")\n"
 	case valueFormSlice:
 		element := strings.TrimPrefix(boundValue.ValueCXType, "[]")
-		return "\ti32.print(len(" + variableName + "))\n\tfor index := 0; index < len(" + variableName + "); index++ {\n\t\t" + element + ".print(" + variableName + "[index])\n\t}\n"
+		elementPrint := "\t\t" + element + ".print(" + variableName + "[index])\n"
+		switch element {
+		case "str":
+			elementPrint = "\t\tstring.PrintLine(" + variableName + "[index])\n"
+		case "[]ui8":
+			elementPrint = "\t\ti32.print(len(" + variableName + "[index]))\n\t\tfor inner := 0; inner < len(" + variableName + "[index]); inner++ {\n\t\t\tui8.print(" + variableName + "[index][inner])\n\t\t}\n"
+		}
+		return "\ti32.print(len(" + variableName + "))\n\tfor index := 0; index < len(" + variableName + "); index++ {\n" + elementPrint + "\t}\n"
 	}
 	return "\t" + boundValue.ValueCXType + ".print(" + variableName + ")\n"
 }
@@ -338,7 +347,14 @@ func goPrintLines(boundValue valueBinding, variableName string) string {
 		return "\tif " + variableName + " != nil {\n\t\tprintfmt.Println(" + variableName + ".Error())\n\t} else {\n\t\tprintfmt.Println()\n\t}\n"
 	case valueFormSlice:
 		element := valueBinding{ValueForm: valueFormScalar, ValueCXType: strings.TrimPrefix(boundValue.ValueCXType, "[]")}
-		return "\tprintfmt.Println(len(" + variableName + "))\n\tfor _, element := range " + variableName + " {\n" + "\t" + goScalarPrintLine(element, "element") + "\t}\n"
+		elementPrint := "\t" + goScalarPrintLine(element, "element")
+		switch element.ValueCXType {
+		case "str":
+			elementPrint = "\t\tprintfmt.Println(string(element))\n"
+		case "[]ui8":
+			elementPrint = "\t\tprintfmt.Println(len(element))\n\t\tfor _, inner := range element {\n\t\t\tprintfmt.Println(uint64(inner))\n\t\t}\n"
+		}
+		return "\tprintfmt.Println(len(" + variableName + "))\n\tfor _, element := range " + variableName + " {\n" + elementPrint + "\t}\n"
 	}
 	return goScalarPrintLine(boundValue, variableName)
 }

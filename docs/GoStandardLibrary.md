@@ -35,9 +35,11 @@ It keeps those whose inputs and outputs all have a CX type:
 | a named number type, such as time.Duration | its number type |
 | error, as an output | str, "" for none |
 | a slice of a number type | a slice of its CX type, []int as []i32 |
+| []string | []str |
+| [][]byte | [][]ui8 |
 
 It skips interfaces, pointers, functions, channels, maps, arrays, generic
-functions, slices of strings or of slices, complex numbers and structs.
+functions, other slices of slices, complex numbers and structs.
 Structs of plain fields are not bound yet: no function of the packages
 below takes or returns one by value. A function that a package line names
 with `-Name` is left out, as the ones of time that read the clock.
@@ -45,9 +47,10 @@ with `-Name` is left out, as the ones of time that read the clock.
 each package, what it got and what it skipped and why.
 
 A slice input is copied in and its elements are written back after the
-call, so `gosort.Float64s(values)` sorts the CX slice. A panic of the Go
-function, such as an index out of range, ends cx, as the no recovery rule
-of [ErrorHandling.md](ErrorHandling.md) asks.
+call, so `gosort.Float64s(values)` sorts the CX slice. A `[]str` element gets
+a new str only when its text changed, so `gosort.Strings(names)` sorts too.
+A panic of the Go function, such as an index out of range, ends cx, as the
+no recovery rule of [ErrorHandling.md](ErrorHandling.md) asks.
 
 A handler that passes a `str` to Go or takes one back is a boundary of
 [StringsHotPath.md](StringsHotPath.md). The generator gives each one a

@@ -19,7 +19,7 @@ func callCorruptInputErrorError() {
 func callRawStdEncodingAppendDecode() {
 	printfmt.Print("\x00section RawStdEncodingAppendDecode\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0, output1 := base64.RawStdEncoding.AppendDecode(input0, input1)
 	printfmt.Println("RawStdEncodingAppendDecode")
 	printfmt.Println(len(output0))
@@ -44,7 +44,7 @@ func callRawStdEncodingAppendDecode() {
 func callRawStdEncodingAppendEncode() {
 	printfmt.Print("\x00section RawStdEncodingAppendEncode\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0 := base64.RawStdEncoding.AppendEncode(input0, input1)
 	printfmt.Println("RawStdEncodingAppendEncode")
 	printfmt.Println(len(output0))
@@ -64,7 +64,7 @@ func callRawStdEncodingAppendEncode() {
 func callRawStdEncodingDecode() {
 	printfmt.Print("\x00section RawStdEncodingDecode\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0, output1 := base64.RawStdEncoding.Decode(input0, input1)
 	printfmt.Println("RawStdEncodingDecode")
 	printfmt.Println(int64(int32(output0)))
@@ -107,6 +107,22 @@ func callRawStdEncodingDecodedLen() {
 	printfmt.Println(int64(int32(output0)))
 }
 
+func callRawStdEncodingEncode() {
+	printfmt.Print("\x00section RawStdEncodingEncode\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
+	base64.RawStdEncoding.Encode(input0, input1)
+	printfmt.Println("RawStdEncodingEncode")
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
 func callRawStdEncodingEncodeToString() {
 	printfmt.Print("\x00section RawStdEncodingEncodeToString\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
@@ -130,7 +146,7 @@ func callRawStdEncodingEncodedLen() {
 func callRawURLEncodingAppendDecode() {
 	printfmt.Print("\x00section RawURLEncodingAppendDecode\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0, output1 := base64.RawURLEncoding.AppendDecode(input0, input1)
 	printfmt.Println("RawURLEncodingAppendDecode")
 	printfmt.Println(len(output0))
@@ -155,7 +171,7 @@ func callRawURLEncodingAppendDecode() {
 func callRawURLEncodingAppendEncode() {
 	printfmt.Print("\x00section RawURLEncodingAppendEncode\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0 := base64.RawURLEncoding.AppendEncode(input0, input1)
 	printfmt.Println("RawURLEncodingAppendEncode")
 	printfmt.Println(len(output0))
@@ -175,7 +191,7 @@ func callRawURLEncodingAppendEncode() {
 func callRawURLEncodingDecode() {
 	printfmt.Print("\x00section RawURLEncodingDecode\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0, output1 := base64.RawURLEncoding.Decode(input0, input1)
 	printfmt.Println("RawURLEncodingDecode")
 	printfmt.Println(int64(int32(output0)))
@@ -218,6 +234,22 @@ func callRawURLEncodingDecodedLen() {
 	printfmt.Println(int64(int32(output0)))
 }
 
+func callRawURLEncodingEncode() {
+	printfmt.Print("\x00section RawURLEncodingEncode\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
+	base64.RawURLEncoding.Encode(input0, input1)
+	printfmt.Println("RawURLEncodingEncode")
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
 func callRawURLEncodingEncodeToString() {
 	printfmt.Print("\x00section RawURLEncodingEncodeToString\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
@@ -241,7 +273,7 @@ func callRawURLEncodingEncodedLen() {
 func callStdEncodingAppendDecode() {
 	printfmt.Print("\x00section StdEncodingAppendDecode\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0, output1 := base64.StdEncoding.AppendDecode(input0, input1)
 	printfmt.Println("StdEncodingAppendDecode")
 	printfmt.Println(len(output0))
@@ -266,7 +298,7 @@ func callStdEncodingAppendDecode() {
 func callStdEncodingAppendEncode() {
 	printfmt.Print("\x00section StdEncodingAppendEncode\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0 := base64.StdEncoding.AppendEncode(input0, input1)
 	printfmt.Println("StdEncodingAppendEncode")
 	printfmt.Println(len(output0))
@@ -286,7 +318,7 @@ func callStdEncodingAppendEncode() {
 func callStdEncodingDecode() {
 	printfmt.Print("\x00section StdEncodingDecode\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0, output1 := base64.StdEncoding.Decode(input0, input1)
 	printfmt.Println("StdEncodingDecode")
 	printfmt.Println(int64(int32(output0)))
@@ -329,6 +361,22 @@ func callStdEncodingDecodedLen() {
 	printfmt.Println(int64(int32(output0)))
 }
 
+func callStdEncodingEncode() {
+	printfmt.Print("\x00section StdEncodingEncode\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
+	base64.StdEncoding.Encode(input0, input1)
+	printfmt.Println("StdEncodingEncode")
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
 func callStdEncodingEncodeToString() {
 	printfmt.Print("\x00section StdEncodingEncodeToString\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
@@ -352,7 +400,7 @@ func callStdEncodingEncodedLen() {
 func callURLEncodingAppendDecode() {
 	printfmt.Print("\x00section URLEncodingAppendDecode\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0, output1 := base64.URLEncoding.AppendDecode(input0, input1)
 	printfmt.Println("URLEncodingAppendDecode")
 	printfmt.Println(len(output0))
@@ -377,7 +425,7 @@ func callURLEncodingAppendDecode() {
 func callURLEncodingAppendEncode() {
 	printfmt.Print("\x00section URLEncodingAppendEncode\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0 := base64.URLEncoding.AppendEncode(input0, input1)
 	printfmt.Println("URLEncodingAppendEncode")
 	printfmt.Println(len(output0))
@@ -397,7 +445,7 @@ func callURLEncodingAppendEncode() {
 func callURLEncodingDecode() {
 	printfmt.Print("\x00section URLEncodingDecode\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0, output1 := base64.URLEncoding.Decode(input0, input1)
 	printfmt.Println("URLEncodingDecode")
 	printfmt.Println(int64(int32(output0)))
@@ -440,6 +488,22 @@ func callURLEncodingDecodedLen() {
 	printfmt.Println(int64(int32(output0)))
 }
 
+func callURLEncodingEncode() {
+	printfmt.Print("\x00section URLEncodingEncode\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
+	base64.URLEncoding.Encode(input0, input1)
+	printfmt.Println("URLEncodingEncode")
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
 func callURLEncodingEncodeToString() {
 	printfmt.Print("\x00section URLEncodingEncodeToString\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
@@ -467,6 +531,7 @@ func main() {
 	callRawStdEncodingDecode()
 	callRawStdEncodingDecodeString()
 	callRawStdEncodingDecodedLen()
+	callRawStdEncodingEncode()
 	callRawStdEncodingEncodeToString()
 	callRawStdEncodingEncodedLen()
 	callRawURLEncodingAppendDecode()
@@ -474,6 +539,7 @@ func main() {
 	callRawURLEncodingDecode()
 	callRawURLEncodingDecodeString()
 	callRawURLEncodingDecodedLen()
+	callRawURLEncodingEncode()
 	callRawURLEncodingEncodeToString()
 	callRawURLEncodingEncodedLen()
 	callStdEncodingAppendDecode()
@@ -481,6 +547,7 @@ func main() {
 	callStdEncodingDecode()
 	callStdEncodingDecodeString()
 	callStdEncodingDecodedLen()
+	callStdEncodingEncode()
 	callStdEncodingEncodeToString()
 	callStdEncodingEncodedLen()
 	callURLEncodingAppendDecode()
@@ -488,6 +555,7 @@ func main() {
 	callURLEncodingDecode()
 	callURLEncodingDecodeString()
 	callURLEncodingDecodedLen()
+	callURLEncodingEncode()
 	callURLEncodingEncodeToString()
 	callURLEncodingEncodedLen()
 }

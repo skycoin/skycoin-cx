@@ -112,6 +112,17 @@ func callEqualFold() {
 	printfmt.Println(bool(output0))
 }
 
+func callFields() {
+	printfmt.Print("\x00section Fields\n")
+	var input0 string = "Hello, Gopher 42"
+	output0 := strings.Fields(input0)
+	printfmt.Println("Fields")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(string(element))
+	}
+}
+
 func callHasPrefix() {
 	printfmt.Print("\x00section HasPrefix\n")
 	var input0 string = "Hello, Gopher 42"
@@ -164,6 +175,19 @@ func callIndexRune() {
 	output0 := strings.IndexRune(input0, input1)
 	printfmt.Println("IndexRune")
 	printfmt.Println(int64(int32(output0)))
+}
+
+func callJoin() {
+	printfmt.Print("\x00section Join\n")
+	var input0 []string = []string{"Gopher", "Go", "o", "0"}
+	var input1 string = "Hello, Gopher 42"
+	output0 := strings.Join(input0, input1)
+	printfmt.Println("Join")
+	printfmt.Println(string(output0))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(string(element))
+	}
 }
 
 func callLastIndex() {
@@ -221,6 +245,56 @@ func callReplaceAll() {
 	output0 := strings.ReplaceAll(input0, input1, input2)
 	printfmt.Println("ReplaceAll")
 	printfmt.Println(string(output0))
+}
+
+func callSplit() {
+	printfmt.Print("\x00section Split\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 string = "o"
+	output0 := strings.Split(input0, input1)
+	printfmt.Println("Split")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(string(element))
+	}
+}
+
+func callSplitAfter() {
+	printfmt.Print("\x00section SplitAfter\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 string = "o"
+	output0 := strings.SplitAfter(input0, input1)
+	printfmt.Println("SplitAfter")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(string(element))
+	}
+}
+
+func callSplitAfterN() {
+	printfmt.Print("\x00section SplitAfterN\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 string = "o"
+	var input2 int = 3
+	output0 := strings.SplitAfterN(input0, input1, input2)
+	printfmt.Println("SplitAfterN")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(string(element))
+	}
+}
+
+func callSplitN() {
+	printfmt.Print("\x00section SplitN\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 string = "o"
+	var input2 int = 3
+	output0 := strings.SplitN(input0, input1, input2)
+	printfmt.Println("SplitN")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(string(element))
+	}
 }
 
 func callTitle() {
@@ -329,18 +403,24 @@ func main() {
 	callCutPrefix()
 	callCutSuffix()
 	callEqualFold()
+	callFields()
 	callHasPrefix()
 	callHasSuffix()
 	callIndex()
 	callIndexAny()
 	callIndexByte()
 	callIndexRune()
+	callJoin()
 	callLastIndex()
 	callLastIndexAny()
 	callLastIndexByte()
 	callRepeat()
 	callReplace()
 	callReplaceAll()
+	callSplit()
+	callSplitAfter()
+	callSplitAfterN()
+	callSplitN()
 	callTitle()
 	callToLower()
 	callToTitle()

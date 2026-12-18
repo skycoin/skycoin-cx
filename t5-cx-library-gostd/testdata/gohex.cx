@@ -8,7 +8,7 @@ import "sys/string"
 func callAppendDecode() {
 	string.PrintLine("AppendDecode")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 []ui8
 	var output1 str
 	output0, output1 = gohex.AppendDecode(input0, input1)
@@ -30,7 +30,7 @@ func callAppendDecode() {
 func callAppendEncode() {
 	string.PrintLine("AppendEncode")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 []ui8
 	output0 = gohex.AppendEncode(input0, input1)
 	i32.print(len(output0))
@@ -50,7 +50,7 @@ func callAppendEncode() {
 func callDecode() {
 	string.PrintLine("Decode")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
-	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
 	var output0 i32
 	var output1 str
 	output0, output1 = gohex.Decode(input0, input1)
@@ -99,6 +99,23 @@ func callDump() {
 	}
 }
 
+func callEncode() {
+	string.PrintLine("Encode")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{44UB, 32UB}
+	var output0 i32
+	output0 = gohex.Encode(input0, input1)
+	i32.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
 func callEncodeToString() {
 	string.PrintLine("EncodeToString")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
@@ -141,6 +158,7 @@ func main() {
 	callDecodeString()
 	callDecodedLen()
 	callDump()
+	callEncode()
 	callEncodeToString()
 	callEncodedLen()
 	callErrLengthError()

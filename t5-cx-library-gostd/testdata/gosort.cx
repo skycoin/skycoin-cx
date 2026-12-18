@@ -75,6 +75,41 @@ func callSearchInts() {
 	}
 }
 
+func callSearchStrings() {
+	string.PrintLine("SearchStrings")
+	var input0 []str = []str{"Gopher", "Go", "o", "0"}
+	var input1 str = "Hello, Gopher 42"
+	var output0 i32
+	output0 = gosort.SearchStrings(input0, input1)
+	i32.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		string.PrintLine(input0[index])
+	}
+}
+
+func callStrings() {
+	string.PrintLine("Strings")
+	var input0 []str = []str{"Gopher", "Go", "o", "0"}
+	gosort.Strings(input0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		string.PrintLine(input0[index])
+	}
+}
+
+func callStringsAreSorted() {
+	string.PrintLine("StringsAreSorted")
+	var input0 []str = []str{"Gopher", "Go", "o", "0"}
+	var output0 bool
+	output0 = gosort.StringsAreSorted(input0)
+	bool.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		string.PrintLine(input0[index])
+	}
+}
+
 func main() {
 	callFloat64s()
 	callFloat64sAreSorted()
@@ -82,4 +117,7 @@ func main() {
 	callIntsAreSorted()
 	callSearchFloat64s()
 	callSearchInts()
+	callSearchStrings()
+	callStrings()
+	callStringsAreSorted()
 }

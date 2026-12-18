@@ -25,12 +25,14 @@ func gobytesFunctions() []extension.Function {
 		{FunctionName: "gobytes.Equal", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "bool", FunctionRun: opGobytesEqual},
 		{FunctionName: "gobytes.EqualFold", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "bool", FunctionRun: opGobytesEqualFold},
 		{FunctionName: "gobytes.ErrTooLargeError", FunctionInputs: "", FunctionOutputs: "str", FunctionRun: opGobytesErrTooLargeError},
+		{FunctionName: "gobytes.Fields", FunctionInputs: "[]ui8", FunctionOutputs: "[][]ui8", FunctionRun: opGobytesFields},
 		{FunctionName: "gobytes.HasPrefix", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "bool", FunctionRun: opGobytesHasPrefix},
 		{FunctionName: "gobytes.HasSuffix", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "bool", FunctionRun: opGobytesHasSuffix},
 		{FunctionName: "gobytes.Index", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "i32", FunctionRun: opGobytesIndex},
 		{FunctionName: "gobytes.IndexAny", FunctionInputs: "[]ui8 str", FunctionOutputs: "i32", FunctionRun: opGobytesIndexAny},
 		{FunctionName: "gobytes.IndexByte", FunctionInputs: "[]ui8 ui8", FunctionOutputs: "i32", FunctionRun: opGobytesIndexByte},
 		{FunctionName: "gobytes.IndexRune", FunctionInputs: "[]ui8 i32", FunctionOutputs: "i32", FunctionRun: opGobytesIndexRune},
+		{FunctionName: "gobytes.Join", FunctionInputs: "[][]ui8 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesJoin},
 		{FunctionName: "gobytes.LastIndex", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "i32", FunctionRun: opGobytesLastIndex},
 		{FunctionName: "gobytes.LastIndexAny", FunctionInputs: "[]ui8 str", FunctionOutputs: "i32", FunctionRun: opGobytesLastIndexAny},
 		{FunctionName: "gobytes.LastIndexByte", FunctionInputs: "[]ui8 ui8", FunctionOutputs: "i32", FunctionRun: opGobytesLastIndexByte},
@@ -38,6 +40,10 @@ func gobytesFunctions() []extension.Function {
 		{FunctionName: "gobytes.Replace", FunctionInputs: "[]ui8 []ui8 []ui8 i32", FunctionOutputs: "[]ui8", FunctionRun: opGobytesReplace},
 		{FunctionName: "gobytes.ReplaceAll", FunctionInputs: "[]ui8 []ui8 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesReplaceAll},
 		{FunctionName: "gobytes.Runes", FunctionInputs: "[]ui8", FunctionOutputs: "[]i32", FunctionRun: opGobytesRunes},
+		{FunctionName: "gobytes.Split", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "[][]ui8", FunctionRun: opGobytesSplit},
+		{FunctionName: "gobytes.SplitAfter", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "[][]ui8", FunctionRun: opGobytesSplitAfter},
+		{FunctionName: "gobytes.SplitAfterN", FunctionInputs: "[]ui8 []ui8 i32", FunctionOutputs: "[][]ui8", FunctionRun: opGobytesSplitAfterN},
+		{FunctionName: "gobytes.SplitN", FunctionInputs: "[]ui8 []ui8 i32", FunctionOutputs: "[][]ui8", FunctionRun: opGobytesSplitN},
 		{FunctionName: "gobytes.Title", FunctionInputs: "[]ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesTitle},
 		{FunctionName: "gobytes.ToLower", FunctionInputs: "[]ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesToLower},
 		{FunctionName: "gobytes.ToTitle", FunctionInputs: "[]ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesToTitle},
@@ -182,6 +188,14 @@ func opGobytesErrTooLargeError(prgrm *ast.CXProgram, inputs []ast.CXValue, outpu
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
+// opGobytesFields is bytes.Fields, func(s []byte) [][]byte.
+func opGobytesFields(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := sliceUI8Read(prgrm, &inputs[0])
+	output0 := bytes.Fields(input0)
+	sliceUI8WriteBack(prgrm, &inputs[0], input0)
+	sliceUI8SliceOutput(prgrm, &outputs[0], output0)
+}
+
 // opGobytesHasPrefix is bytes.HasPrefix, func(s []byte, prefix []byte) bool.
 func opGobytesHasPrefix(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
@@ -238,6 +252,16 @@ func opGobytesIndexRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 	output0 := bytes.IndexRune(input0, input1)
 	sliceUI8WriteBack(prgrm, &inputs[0], input0)
 	outputs[0].I32Set(prgrm, int32(output0))
+}
+
+// opGobytesJoin is bytes.Join, func(s [][]byte, sep []byte) []byte.
+func opGobytesJoin(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := sliceUI8SliceRead(prgrm, &inputs[0])
+	input1 := sliceUI8Read(prgrm, &inputs[1])
+	output0 := bytes.Join(input0, input1)
+	sliceUI8SliceWriteBack(prgrm, &inputs[0], input0)
+	sliceUI8WriteBack(prgrm, &inputs[1], input1)
+	sliceUI8Output(prgrm, &outputs[0], output0)
 }
 
 // opGobytesLastIndex is bytes.LastIndex, func(s []byte, sep []byte) int.
@@ -309,6 +333,48 @@ func opGobytesRunes(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CX
 	output0 := bytes.Runes(input0)
 	sliceUI8WriteBack(prgrm, &inputs[0], input0)
 	sliceI32Output(prgrm, &outputs[0], output0)
+}
+
+// opGobytesSplit is bytes.Split, func(s []byte, sep []byte) [][]byte.
+func opGobytesSplit(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := sliceUI8Read(prgrm, &inputs[0])
+	input1 := sliceUI8Read(prgrm, &inputs[1])
+	output0 := bytes.Split(input0, input1)
+	sliceUI8WriteBack(prgrm, &inputs[0], input0)
+	sliceUI8WriteBack(prgrm, &inputs[1], input1)
+	sliceUI8SliceOutput(prgrm, &outputs[0], output0)
+}
+
+// opGobytesSplitAfter is bytes.SplitAfter, func(s []byte, sep []byte) [][]byte.
+func opGobytesSplitAfter(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := sliceUI8Read(prgrm, &inputs[0])
+	input1 := sliceUI8Read(prgrm, &inputs[1])
+	output0 := bytes.SplitAfter(input0, input1)
+	sliceUI8WriteBack(prgrm, &inputs[0], input0)
+	sliceUI8WriteBack(prgrm, &inputs[1], input1)
+	sliceUI8SliceOutput(prgrm, &outputs[0], output0)
+}
+
+// opGobytesSplitAfterN is bytes.SplitAfterN, func(s []byte, sep []byte, n int) [][]byte.
+func opGobytesSplitAfterN(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := sliceUI8Read(prgrm, &inputs[0])
+	input1 := sliceUI8Read(prgrm, &inputs[1])
+	input2 := int(inputs[2].I32Get(prgrm))
+	output0 := bytes.SplitAfterN(input0, input1, input2)
+	sliceUI8WriteBack(prgrm, &inputs[0], input0)
+	sliceUI8WriteBack(prgrm, &inputs[1], input1)
+	sliceUI8SliceOutput(prgrm, &outputs[0], output0)
+}
+
+// opGobytesSplitN is bytes.SplitN, func(s []byte, sep []byte, n int) [][]byte.
+func opGobytesSplitN(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := sliceUI8Read(prgrm, &inputs[0])
+	input1 := sliceUI8Read(prgrm, &inputs[1])
+	input2 := int(inputs[2].I32Get(prgrm))
+	output0 := bytes.SplitN(input0, input1, input2)
+	sliceUI8WriteBack(prgrm, &inputs[0], input0)
+	sliceUI8WriteBack(prgrm, &inputs[1], input1)
+	sliceUI8SliceOutput(prgrm, &outputs[0], output0)
 }
 
 // opGobytesTitle is bytes.Title, func(s []byte) []byte.

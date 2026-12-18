@@ -26,6 +26,11 @@ Hello, Gopher 42
 false
 EqualFold
 false
+Fields
+3
+Hello,
+Gopher
+42
 HasPrefix
 false
 HasSuffix
@@ -38,6 +43,13 @@ IndexByte
 -1
 IndexRune
 -1
+Join
+GopherHello, Gopher 42GoHello, Gopher 42oHello, Gopher 420
+4
+Gopher
+Go
+o
+0
 LastIndex
 8
 LastIndexAny
@@ -50,6 +62,26 @@ Replace
 Hell-, G-pher 42
 ReplaceAll
 Hell-, G-pher 42
+Split
+3
+Hell
+, G
+pher 42
+SplitAfter
+3
+Hello
+, Go
+pher 42
+SplitAfterN
+3
+Hello
+, Go
+pher 42
+SplitN
+3
+Hell
+, G
+pher 42
 Title
 Hello, Gopher 42
 ToLower

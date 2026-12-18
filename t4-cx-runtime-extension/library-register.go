@@ -75,8 +75,9 @@ func parametersParse(text string) ([]ast.ExtensionParameter, error) {
 			parameters = append(parameters, parameter)
 			continue
 		}
-		if element, slice := strings.CutPrefix(typeName, "[]"); slice {
+		for element, slice := strings.CutPrefix(typeName, "[]"); slice; element, slice = strings.CutPrefix(typeName, "[]") {
 			parameter.ExtensionParameterForm = opcodetable.OpcodeParameterFormSlice
+			parameter.ExtensionParameterSliceDepth++
 			typeName = element
 		}
 		typeCode, known := typeCodeOf(valuetypes.CXTypeName(typeName))

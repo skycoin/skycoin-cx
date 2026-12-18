@@ -57,7 +57,12 @@ func extensionParameters(prgrm *CXProgram, parameters []ExtensionParameter) []*C
 	for _, parameter := range parameters {
 		switch parameter.ExtensionParameterForm {
 		case opcodetable.OpcodeParameterFormSlice:
-			args = append(args, Slice(parameter.ExtensionParameterType))
+			arg := Slice(parameter.ExtensionParameterType)
+			for depth := 1; depth < parameter.ExtensionParameterSliceDepth; depth++ {
+				arg.DeclarationSpecifiers = append(arg.DeclarationSpecifiers, opcodetable.DeclarationSlice)
+				arg.Lengths = append(arg.Lengths, 0)
+			}
+			args = append(args, arg)
 		case opcodetable.OpcodeParameterFormStruct:
 			args = append(args, StructParameterMake(prgrm, parameter.ExtensionParameterStructPackage, parameter.ExtensionParameterStructType, parameter.ExtensionParameterName))
 		default:

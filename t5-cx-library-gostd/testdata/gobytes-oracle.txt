@@ -26,7 +26,7 @@ func callClone() {
 func callCompare() {
 	printfmt.Print("\x00section Compare\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0 := bytes.Compare(input0, input1)
 	printfmt.Println("Compare")
 	printfmt.Println(int64(int32(output0)))
@@ -43,7 +43,7 @@ func callCompare() {
 func callContains() {
 	printfmt.Print("\x00section Contains\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0 := bytes.Contains(input0, input1)
 	printfmt.Println("Contains")
 	printfmt.Println(bool(output0))
@@ -86,7 +86,7 @@ func callContainsRune() {
 func callCount() {
 	printfmt.Print("\x00section Count\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0 := bytes.Count(input0, input1)
 	printfmt.Println("Count")
 	printfmt.Println(int64(int32(output0)))
@@ -103,7 +103,7 @@ func callCount() {
 func callCut() {
 	printfmt.Print("\x00section Cut\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0, output1, output2 := bytes.Cut(input0, input1)
 	printfmt.Println("Cut")
 	printfmt.Println(len(output0))
@@ -128,7 +128,7 @@ func callCut() {
 func callCutLast() {
 	printfmt.Print("\x00section CutLast\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0, output1, output2 := bytes.CutLast(input0, input1)
 	printfmt.Println("CutLast")
 	printfmt.Println(len(output0))
@@ -153,7 +153,7 @@ func callCutLast() {
 func callCutPrefix() {
 	printfmt.Print("\x00section CutPrefix\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0, output1 := bytes.CutPrefix(input0, input1)
 	printfmt.Println("CutPrefix")
 	printfmt.Println(len(output0))
@@ -174,7 +174,7 @@ func callCutPrefix() {
 func callCutSuffix() {
 	printfmt.Print("\x00section CutSuffix\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0, output1 := bytes.CutSuffix(input0, input1)
 	printfmt.Println("CutSuffix")
 	printfmt.Println(len(output0))
@@ -195,7 +195,7 @@ func callCutSuffix() {
 func callEqual() {
 	printfmt.Print("\x00section Equal\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0 := bytes.Equal(input0, input1)
 	printfmt.Println("Equal")
 	printfmt.Println(bool(output0))
@@ -212,7 +212,7 @@ func callEqual() {
 func callEqualFold() {
 	printfmt.Print("\x00section EqualFold\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0 := bytes.EqualFold(input0, input1)
 	printfmt.Println("EqualFold")
 	printfmt.Println(bool(output0))
@@ -233,10 +233,28 @@ func callErrTooLargeError() {
 	printfmt.Println(string(output0))
 }
 
+func callFields() {
+	printfmt.Print("\x00section Fields\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.Fields(input0)
+	printfmt.Println("Fields")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(len(element))
+		for _, inner := range element {
+			printfmt.Println(uint64(inner))
+		}
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
 func callHasPrefix() {
 	printfmt.Print("\x00section HasPrefix\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0 := bytes.HasPrefix(input0, input1)
 	printfmt.Println("HasPrefix")
 	printfmt.Println(bool(output0))
@@ -253,7 +271,7 @@ func callHasPrefix() {
 func callHasSuffix() {
 	printfmt.Print("\x00section HasSuffix\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0 := bytes.HasSuffix(input0, input1)
 	printfmt.Println("HasSuffix")
 	printfmt.Println(bool(output0))
@@ -270,7 +288,7 @@ func callHasSuffix() {
 func callIndex() {
 	printfmt.Print("\x00section Index\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0 := bytes.Index(input0, input1)
 	printfmt.Println("Index")
 	printfmt.Println(int64(int32(output0)))
@@ -323,10 +341,33 @@ func callIndexRune() {
 	}
 }
 
+func callJoin() {
+	printfmt.Print("\x00section Join\n")
+	var input0 [][]byte = [][]byte{{72, 105}, {}, {67, 88, 33}}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.Join(input0, input1)
+	printfmt.Println("Join")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(len(element))
+		for _, inner := range element {
+			printfmt.Println(uint64(inner))
+		}
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
 func callLastIndex() {
 	printfmt.Print("\x00section LastIndex\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0 := bytes.LastIndex(input0, input1)
 	printfmt.Println("LastIndex")
 	printfmt.Println(int64(int32(output0)))
@@ -385,7 +426,7 @@ func callRepeat() {
 func callReplace() {
 	printfmt.Print("\x00section Replace\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	var input2 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
 	var input3 int = 3
 	output0 := bytes.Replace(input0, input1, input2, input3)
@@ -411,7 +452,7 @@ func callReplace() {
 func callReplaceAll() {
 	printfmt.Print("\x00section ReplaceAll\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	var input2 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
 	output0 := bytes.ReplaceAll(input0, input1, input2)
 	printfmt.Println("ReplaceAll")
@@ -444,6 +485,100 @@ func callRunes() {
 	}
 	printfmt.Println(len(input0))
 	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callSplit() {
+	printfmt.Print("\x00section Split\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
+	output0 := bytes.Split(input0, input1)
+	printfmt.Println("Split")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(len(element))
+		for _, inner := range element {
+			printfmt.Println(uint64(inner))
+		}
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callSplitAfter() {
+	printfmt.Print("\x00section SplitAfter\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
+	output0 := bytes.SplitAfter(input0, input1)
+	printfmt.Println("SplitAfter")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(len(element))
+		for _, inner := range element {
+			printfmt.Println(uint64(inner))
+		}
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callSplitAfterN() {
+	printfmt.Print("\x00section SplitAfterN\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
+	var input2 int = 3
+	output0 := bytes.SplitAfterN(input0, input1, input2)
+	printfmt.Println("SplitAfterN")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(len(element))
+		for _, inner := range element {
+			printfmt.Println(uint64(inner))
+		}
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callSplitN() {
+	printfmt.Print("\x00section SplitN\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
+	var input2 int = 3
+	output0 := bytes.SplitN(input0, input1, input2)
+	printfmt.Println("SplitN")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(len(element))
+		for _, inner := range element {
+			printfmt.Println(uint64(inner))
+		}
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
 		printfmt.Println(uint64(uint8(element)))
 	}
 }
@@ -511,7 +646,7 @@ func callToUpper() {
 func callToValidUTF8() {
 	printfmt.Print("\x00section ToValidUTF8\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0 := bytes.ToValidUTF8(input0, input1)
 	printfmt.Println("ToValidUTF8")
 	printfmt.Println(len(output0))
@@ -563,7 +698,7 @@ func callTrimLeft() {
 func callTrimPrefix() {
 	printfmt.Print("\x00section TrimPrefix\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0 := bytes.TrimPrefix(input0, input1)
 	printfmt.Println("TrimPrefix")
 	printfmt.Println(len(output0))
@@ -614,7 +749,7 @@ func callTrimSpace() {
 func callTrimSuffix() {
 	printfmt.Print("\x00section TrimSuffix\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
-	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{44, 32}
 	output0 := bytes.TrimSuffix(input0, input1)
 	printfmt.Println("TrimSuffix")
 	printfmt.Println(len(output0))
@@ -645,12 +780,14 @@ func main() {
 	callEqual()
 	callEqualFold()
 	callErrTooLargeError()
+	callFields()
 	callHasPrefix()
 	callHasSuffix()
 	callIndex()
 	callIndexAny()
 	callIndexByte()
 	callIndexRune()
+	callJoin()
 	callLastIndex()
 	callLastIndexAny()
 	callLastIndexByte()
@@ -658,6 +795,10 @@ func main() {
 	callReplace()
 	callReplaceAll()
 	callRunes()
+	callSplit()
+	callSplitAfter()
+	callSplitAfterN()
+	callSplitN()
 	callTitle()
 	callToLower()
 	callToTitle()
