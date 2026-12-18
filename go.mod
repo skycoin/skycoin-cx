@@ -8,7 +8,7 @@ require (
 	github.com/go-gl/glfw/v3.3/glfw v0.0.0-20260823155953-d41da22a9587
 	github.com/golang/freetype v0.0.0-20170609003504-e2365dfdc4a0
 	github.com/ivanpirog/coloredcobra v1.0.2-0.20261108023330-9f19e1d2ab67
-	github.com/klauspost/compress v1.20.5
+	github.com/klauspost/compress v1.21.0
 	github.com/madelynnblue/go-dsp v1.0.0
 	github.com/pierrec/lz4/v4 v4.1.35
 	github.com/skycoin/gltext v0.0.0-20200425002731-afdd8ff94e14
@@ -16,12 +16,12 @@ require (
 	github.com/skycoin/skycoin-cx/t0-cx-library-driver v0.0.0-20261211143647-de46dae70142
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
-	github.com/urfave/cli/v3 v3.14.0
-	go.etcd.io/bbolt v1.5.0
-	golang.org/x/crypto v0.60.0
-	golang.org/x/image v0.48.0
+	github.com/urfave/cli/v3 v3.15.2
+	go.etcd.io/bbolt v1.5.1
+	golang.org/x/crypto v0.61.0
+	golang.org/x/image v0.49.0
 	golang.org/x/mobile v0.0.0-20261117202452-47699113848a
-	golang.org/x/term v0.48.0
+	golang.org/x/term v0.49.0
 	lukechampine.com/blake3 v1.5.3
 	mvdan.cc/sh/v3 v3.15.0
 )
@@ -41,9 +41,9 @@ require (
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/mattn/go-runewidth v0.0.31 // indirect
 	github.com/u-root/u-root v0.16.1-0.20261202061034-b65ce18830e6 // indirect
-	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
-	golang.org/x/tools v0.53.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
+	golang.org/x/tools v0.54.0 // indirect
 )
 
 tool golang.org/x/tools/cmd/goyacc
