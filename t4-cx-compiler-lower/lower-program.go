@@ -40,6 +40,7 @@ var ReasonNames = [ReasonCount]FailureReasonText{
 	ReasonOperandOutsideFrame:          "operand outside frame",
 	ReasonLibraryFunctionOutsideSubset: "library function outside subset",
 	ReasonOperationRefused:             "operation not enabled",
+	ReasonFunctionValueCallImage:       "function value call in an image",
 }
 
 // Program lowers every function of prgrm that is not a built-in. Functions

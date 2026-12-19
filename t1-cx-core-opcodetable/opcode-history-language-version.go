@@ -367,6 +367,7 @@ package opcodetable
 // 2612190001  assigned     1039 gl.GenTransformFeedbacks
 // 2612190001  assigned     1040 gl.BindTransformFeedback
 // 2612190001  assigned     1041 gl.DeleteTransformFeedbacks
+// 2612190002  assigned     1042 FunctionValueCall
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt

@@ -401,6 +401,19 @@ func callContainsAny() {
 	}
 }
 
+func callContainsFunc() {
+	string.PrintLine("ContainsFunc")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 func (i32) (bool) = sampleRuneBelowLowercase
+	var output0 bool
+	output0 = gobytes.ContainsFunc(input0, input1)
+	bool.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
 func callContainsRune() {
 	string.PrintLine("ContainsRune")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
@@ -588,6 +601,25 @@ func callFields() {
 	}
 }
 
+func callFieldsFunc() {
+	string.PrintLine("FieldsFunc")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 func (i32) (bool) = sampleRuneBelowLowercase
+	var output0 [][]ui8
+	output0 = gobytes.FieldsFunc(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		i32.print(len(output0[index]))
+		for inner := 0; inner < len(output0[index]); inner++ {
+			ui8.print(output0[index][inner])
+		}
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
 func callHasPrefix() {
 	string.PrintLine("HasPrefix")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
@@ -658,6 +690,19 @@ func callIndexByte() {
 	var input1 ui8 = 103UB
 	var output0 i32
 	output0 = gobytes.IndexByte(input0, input1)
+	i32.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callIndexFunc() {
+	string.PrintLine("IndexFunc")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 func (i32) (bool) = sampleRuneBelowLowercase
+	var output0 i32
+	output0 = gobytes.IndexFunc(input0, input1)
 	i32.print(output0)
 	i32.print(len(input0))
 	for index := 0; index < len(input0); index++ {
@@ -741,6 +786,35 @@ func callLastIndexByte() {
 	i32.print(len(input0))
 	for index := 0; index < len(input0); index++ {
 		ui8.print(input0[index])
+	}
+}
+
+func callLastIndexFunc() {
+	string.PrintLine("LastIndexFunc")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 func (i32) (bool) = sampleRuneBelowLowercase
+	var output0 i32
+	output0 = gobytes.LastIndexFunc(input0, input1)
+	i32.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callMap() {
+	string.PrintLine("Map")
+	var input0 func (i32) (i32) = sampleRuneIncrement
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	output0 = gobytes.Map(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
 	}
 }
 
@@ -1218,12 +1292,44 @@ func callTrim() {
 	}
 }
 
+func callTrimFunc() {
+	string.PrintLine("TrimFunc")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 func (i32) (bool) = sampleRuneBelowLowercase
+	var output0 []ui8
+	output0 = gobytes.TrimFunc(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
 func callTrimLeft() {
 	string.PrintLine("TrimLeft")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
 	var input1 str = "Hello, Gopher 42"
 	var output0 []ui8
 	output0 = gobytes.TrimLeft(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callTrimLeftFunc() {
+	string.PrintLine("TrimLeftFunc")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 func (i32) (bool) = sampleRuneBelowLowercase
+	var output0 []ui8
+	output0 = gobytes.TrimLeftFunc(input0, input1)
 	i32.print(len(output0))
 	for index := 0; index < len(output0); index++ {
 		ui8.print(output0[index])
@@ -1270,6 +1376,22 @@ func callTrimRight() {
 	}
 }
 
+func callTrimRightFunc() {
+	string.PrintLine("TrimRightFunc")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 func (i32) (bool) = sampleRuneBelowLowercase
+	var output0 []ui8
+	output0 = gobytes.TrimRightFunc(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
 func callTrimSpace() {
 	string.PrintLine("TrimSpace")
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
@@ -1305,6 +1427,14 @@ func callTrimSuffix() {
 	}
 }
 
+func sampleRuneBelowLowercase(r i32) (out bool) {
+	out = r < 97
+}
+
+func sampleRuneIncrement(r i32) (out i32) {
+	out = r + 1
+}
+
 func main() {
 	callBufferAvailable()
 	callBufferAvailableBuffer()
@@ -1332,6 +1462,7 @@ func main() {
 	callCompare()
 	callContains()
 	callContainsAny()
+	callContainsFunc()
 	callContainsRune()
 	callCount()
 	callCut()
@@ -1342,16 +1473,20 @@ func main() {
 	callEqualFold()
 	callErrTooLargeError()
 	callFields()
+	callFieldsFunc()
 	callHasPrefix()
 	callHasSuffix()
 	callIndex()
 	callIndexAny()
 	callIndexByte()
+	callIndexFunc()
 	callIndexRune()
 	callJoin()
 	callLastIndex()
 	callLastIndexAny()
 	callLastIndexByte()
+	callLastIndexFunc()
+	callMap()
 	callNewBuffer()
 	callNewBufferString()
 	callNewReader()
@@ -1379,9 +1514,12 @@ func main() {
 	callToUpper()
 	callToValidUTF8()
 	callTrim()
+	callTrimFunc()
 	callTrimLeft()
+	callTrimLeftFunc()
 	callTrimPrefix()
 	callTrimRight()
+	callTrimRightFunc()
 	callTrimSpace()
 	callTrimSuffix()
 }

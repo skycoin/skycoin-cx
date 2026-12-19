@@ -5,27 +5,19 @@
 math as sys/gomath: 67 bound, 0 skipped
   bound: Abs Acos Acosh Asin Asinh Atan Atan2 Atanh Cbrt Ceil Copysign Cos Cosh Dim Erf Erfc Erfcinv Erfinv Exp Exp2 Expm1 FMA Float32bits Float32frombits Float64bits Float64frombits Floor Frexp Gamma Hypot Ilogb Inf IsInf IsNaN J0 J1 Jn Ldexp Lgamma Log Log10 Log1p Log2 Logb Max Min Mod Modf NaN Nextafter Nextafter32 Pow Pow10 Remainder Round RoundToEven Signbit Sin Sincos Sinh Sqrt Tan Tanh Trunc Y0 Y1 Yn
 
-strings as sys/gostrings: 63 bound, 18 skipped
-  bound: BuilderNew BuilderCap BuilderGrow BuilderLen BuilderReset BuilderString BuilderWrite BuilderWriteByte BuilderWriteRune BuilderWriteString Clone Compare Contains ContainsAny ContainsRune Count Cut CutLast CutPrefix CutSuffix EqualFold Fields HasPrefix HasSuffix Index IndexAny IndexByte IndexRune Join LastIndex LastIndexAny LastIndexByte NewReader NewReplacer ReaderLen ReaderRead ReaderReadAt ReaderReadByte ReaderReadRune ReaderReset ReaderSeek ReaderSize ReaderUnreadByte ReaderUnreadRune Repeat Replace ReplaceAll ReplacerReplace Split SplitAfter SplitAfterN SplitN Title ToLower ToTitle ToUpper ToValidUTF8 Trim TrimLeft TrimPrefix TrimRight TrimSpace TrimSuffix
+strings as sys/gostrings: 71 bound, 10 skipped
+  bound: BuilderNew BuilderCap BuilderGrow BuilderLen BuilderReset BuilderString BuilderWrite BuilderWriteByte BuilderWriteRune BuilderWriteString Clone Compare Contains ContainsAny ContainsFunc ContainsRune Count Cut CutLast CutPrefix CutSuffix EqualFold Fields FieldsFunc HasPrefix HasSuffix Index IndexAny IndexByte IndexFunc IndexRune Join LastIndex LastIndexAny LastIndexByte LastIndexFunc Map NewReader NewReplacer ReaderLen ReaderRead ReaderReadAt ReaderReadByte ReaderReadRune ReaderReset ReaderSeek ReaderSize ReaderUnreadByte ReaderUnreadRune Repeat Replace ReplaceAll ReplacerReplace Split SplitAfter SplitAfterN SplitN Title ToLower ToTitle ToUpper ToValidUTF8 Trim TrimFunc TrimLeft TrimLeftFunc TrimPrefix TrimRight TrimRightFunc TrimSpace TrimSuffix
   object references: Builder Reader Replacer, freed with ReferenceRelease and counted with ReferenceCount
-  skipped ContainsFunc: input func(rune) bool: a function has no CX type
-  skipped FieldsFunc: input func(rune) bool: a function has no CX type
-  skipped FieldsFuncSeq: input func(rune) bool: a function has no CX type
-  skipped FieldsSeq: output iter.Seq[string]: a function has no CX type
-  skipped IndexFunc: input func(rune) bool: a function has no CX type
-  skipped LastIndexFunc: input func(rune) bool: a function has no CX type
-  skipped Lines: output iter.Seq[string]: a function has no CX type
-  skipped Map: input func(rune) rune: a function has no CX type
+  skipped FieldsFuncSeq: output iter.Seq[string]: a function output has no CX type, CX cannot hold a Go function
+  skipped FieldsSeq: output iter.Seq[string]: a function output has no CX type, CX cannot hold a Go function
+  skipped Lines: output iter.Seq[string]: a function output has no CX type, CX cannot hold a Go function
   skipped Reader.WriteTo: input io.Writer: an interface has no CX type
   skipped Replacer.WriteString: input io.Writer: an interface has no CX type
-  skipped SplitAfterSeq: output iter.Seq[string]: a function has no CX type
-  skipped SplitSeq: output iter.Seq[string]: a function has no CX type
+  skipped SplitAfterSeq: output iter.Seq[string]: a function output has no CX type, CX cannot hold a Go function
+  skipped SplitSeq: output iter.Seq[string]: a function output has no CX type, CX cannot hold a Go function
   skipped ToLowerSpecial: input unicode.SpecialCase: a slice of unicode.CaseRange has no CX type
   skipped ToTitleSpecial: input unicode.SpecialCase: a slice of unicode.CaseRange has no CX type
   skipped ToUpperSpecial: input unicode.SpecialCase: a slice of unicode.CaseRange has no CX type
-  skipped TrimFunc: input func(rune) bool: a function has no CX type
-  skipped TrimLeftFunc: input func(rune) bool: a function has no CX type
-  skipped TrimRightFunc: input func(rune) bool: a function has no CX type
 
 strconv as sys/gostrconv: 34 bound, 2 skipped
   bound: AppendBool AppendFloat AppendInt AppendQuote AppendQuoteRune AppendQuoteRuneToASCII AppendQuoteRuneToGraphic AppendQuoteToASCII AppendQuoteToGraphic AppendUint Atoi CanBackquote ErrRangeError ErrSyntaxError FormatBool FormatFloat FormatInt FormatUint IsGraphic IsPrint Itoa ParseBool ParseFloat ParseInt ParseUint Quote QuoteRune QuoteRuneToASCII QuoteRuneToGraphic QuoteToASCII QuoteToGraphic QuotedPrefix Unquote UnquoteChar
@@ -33,28 +25,20 @@ strconv as sys/gostrconv: 34 bound, 2 skipped
   skipped ParseComplex: output complex128: a complex128 has no CX type
   not in the test, Go panics for the sample inputs: AppendFloat FormatFloat
 
-bytes as sys/gobytes: 78 bound, 19 skipped
-  bound: BufferAvailable BufferAvailableBuffer BufferBytes BufferCap BufferGrow BufferLen BufferNext BufferPeek BufferRead BufferReadByte BufferReadBytes BufferReadRune BufferReadString BufferReset BufferString BufferTruncate BufferUnreadByte BufferUnreadRune BufferWrite BufferWriteByte BufferWriteRune BufferWriteString Clone Compare Contains ContainsAny ContainsRune Count Cut CutLast CutPrefix CutSuffix Equal EqualFold ErrTooLargeError Fields HasPrefix HasSuffix Index IndexAny IndexByte IndexRune Join LastIndex LastIndexAny LastIndexByte NewBuffer NewBufferString NewReader ReaderLen ReaderRead ReaderReadAt ReaderReadByte ReaderReadRune ReaderReset ReaderSeek ReaderSize ReaderUnreadByte ReaderUnreadRune Repeat Replace ReplaceAll Runes Split SplitAfter SplitAfterN SplitN Title ToLower ToTitle ToUpper ToValidUTF8 Trim TrimLeft TrimPrefix TrimRight TrimSpace TrimSuffix
+bytes as sys/gobytes: 86 bound, 11 skipped
+  bound: BufferAvailable BufferAvailableBuffer BufferBytes BufferCap BufferGrow BufferLen BufferNext BufferPeek BufferRead BufferReadByte BufferReadBytes BufferReadRune BufferReadString BufferReset BufferString BufferTruncate BufferUnreadByte BufferUnreadRune BufferWrite BufferWriteByte BufferWriteRune BufferWriteString Clone Compare Contains ContainsAny ContainsFunc ContainsRune Count Cut CutLast CutPrefix CutSuffix Equal EqualFold ErrTooLargeError Fields FieldsFunc HasPrefix HasSuffix Index IndexAny IndexByte IndexFunc IndexRune Join LastIndex LastIndexAny LastIndexByte LastIndexFunc Map NewBuffer NewBufferString NewReader ReaderLen ReaderRead ReaderReadAt ReaderReadByte ReaderReadRune ReaderReset ReaderSeek ReaderSize ReaderUnreadByte ReaderUnreadRune Repeat Replace ReplaceAll Runes Split SplitAfter SplitAfterN SplitN Title ToLower ToTitle ToUpper ToValidUTF8 Trim TrimFunc TrimLeft TrimLeftFunc TrimPrefix TrimRight TrimRightFunc TrimSpace TrimSuffix
   object references: Buffer Reader, freed with ReferenceRelease and counted with ReferenceCount
   skipped Buffer.ReadFrom: input io.Reader: an interface has no CX type
   skipped Buffer.WriteTo: input io.Writer: an interface has no CX type
-  skipped ContainsFunc: input func(rune) bool: a function has no CX type
-  skipped FieldsFunc: input func(rune) bool: a function has no CX type
-  skipped FieldsFuncSeq: input func(rune) bool: a function has no CX type
-  skipped FieldsSeq: output iter.Seq[[]byte]: a function has no CX type
-  skipped IndexFunc: input func(r rune) bool: a function has no CX type
-  skipped LastIndexFunc: input func(r rune) bool: a function has no CX type
-  skipped Lines: output iter.Seq[[]byte]: a function has no CX type
-  skipped Map: input func(r rune) rune: a function has no CX type
+  skipped FieldsFuncSeq: output iter.Seq[[]byte]: a function output has no CX type, CX cannot hold a Go function
+  skipped FieldsSeq: output iter.Seq[[]byte]: a function output has no CX type, CX cannot hold a Go function
+  skipped Lines: output iter.Seq[[]byte]: a function output has no CX type, CX cannot hold a Go function
   skipped Reader.WriteTo: input io.Writer: an interface has no CX type
-  skipped SplitAfterSeq: output iter.Seq[[]byte]: a function has no CX type
-  skipped SplitSeq: output iter.Seq[[]byte]: a function has no CX type
+  skipped SplitAfterSeq: output iter.Seq[[]byte]: a function output has no CX type, CX cannot hold a Go function
+  skipped SplitSeq: output iter.Seq[[]byte]: a function output has no CX type, CX cannot hold a Go function
   skipped ToLowerSpecial: input unicode.SpecialCase: a slice of unicode.CaseRange has no CX type
   skipped ToTitleSpecial: input unicode.SpecialCase: a slice of unicode.CaseRange has no CX type
   skipped ToUpperSpecial: input unicode.SpecialCase: a slice of unicode.CaseRange has no CX type
-  skipped TrimFunc: input func(r rune) bool: a function has no CX type
-  skipped TrimLeftFunc: input func(r rune) bool: a function has no CX type
-  skipped TrimRightFunc: input func(r rune) bool: a function has no CX type
 
 unicode as sys/gounicode: 24 bound, 3 skipped
   bound: AzeriCaseToLower AzeriCaseToTitle AzeriCaseToUpper IsControl IsDigit IsGraphic IsLetter IsLower IsMark IsNumber IsPrint IsPunct IsSpace IsSymbol IsTitle IsUpper SimpleFold To ToLower ToTitle ToUpper TurkishCaseToLower TurkishCaseToTitle TurkishCaseToUpper
@@ -62,12 +46,10 @@ unicode as sys/gounicode: 24 bound, 3 skipped
   skipped Is: input *RangeTable: a pointer has no CX type
   skipped IsOneOf: input []*RangeTable: a slice of *unicode.RangeTable has no CX type
 
-sort as sys/gosort: 9 bound, 9 skipped
-  bound: Float64s Float64sAreSorted Ints IntsAreSorted SearchFloat64s SearchInts SearchStrings Strings StringsAreSorted
-  skipped Find: input func(int) int: a function has no CX type
+sort as sys/gosort: 11 bound, 7 skipped
+  bound: Find Float64s Float64sAreSorted Ints IntsAreSorted Search SearchFloat64s SearchInts SearchStrings Strings StringsAreSorted
   skipped IsSorted: input Interface: an interface has no CX type
   skipped Reverse: input Interface: an interface has no CX type
-  skipped Search: input func(int) bool: a function has no CX type
   skipped Slice: input any: an interface has no CX type
   skipped SliceIsSorted: input any: an interface has no CX type
   skipped SliceStable: input any: an interface has no CX type

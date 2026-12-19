@@ -1,0 +1,127 @@
+package main
+
+import "sys/string"
+
+type Point struct {
+	x i32
+	y i32
+}
+
+var keep *i32
+
+func greet(name str, times i32) (out str) {
+	out = name
+	for i := 1; i < times; i++ {
+		out = string.Concatenation(out, name)
+	}
+}
+
+func shout(name str, times i32) (out str) {
+	out = string.Concatenation(name, "!")
+}
+
+func norm(p Point) (n i32) {
+	n = p.x * p.x + p.y * p.y
+}
+
+func total(xs []i32) (sum i32, count i32) {
+	for i := 0; i < len(xs); i++ {
+		sum = sum + xs[i]
+	}
+	count = len(xs)
+}
+
+func escape(n i32) (out i32) {
+	global keep
+	keep = &n
+	out = n * 2
+}
+
+func double(n i32) (out i32) {
+	out = n * 2
+}
+
+func countdown(n i32, self func (i32, i32) (i32), depth i32) (out i32) {
+	out = depth
+}
+
+func fib(n i32) (out i32) {
+	var f func (i32) (i32)
+	f = fib
+	if n < 2 {
+		out = n
+	} else {
+		out = f(n - 1) + f(n - 2)
+	}
+}
+
+var counter i32
+
+func tick() {
+	global counter
+	counter++
+}
+
+func seven() i32 {
+	return 7
+}
+
+func say(s str) {
+	string.PrintLine(s)
+}
+
+
+func twice(f func () ()) {
+	f()
+	f()
+}
+
+func run(g func (str) (), s str) {
+	g(s)
+}
+
+func main() {
+	global counter
+	var g func (str, i32) (str)
+	g = greet
+	string.PrintLine(g("ab", 3))
+	g = shout
+	string.PrintLine(g("hey", 3))
+	var nf func (Point) (i32)
+	nf = norm
+	var p Point
+	p.x = 3
+	p.y = 4
+	i32.print(nf(p))
+	var tf func ([]i32) (i32, i32)
+	tf = total
+	var xs []i32
+	xs = append(xs, 5)
+	xs = append(xs, 6)
+	var s i32
+	var c i32
+	s, c = tf(xs)
+	i32.print(s)
+	i32.print(c)
+	var ef func (i32) (i32)
+	ef = escape
+	i32.print(ef(21))
+	ef = double
+	i32.print(ef(ef(5) + 1))
+	i32.print(fib(15))
+	var fs []func (i32) (i32)
+	fs = append(fs, double)
+	fs = append(fs, escape)
+	var pick func (i32) (i32)
+	pick = fs[1]
+	i32.print(pick(4))
+	i32.print(len(fs))
+	var t func () ()
+	t = tick
+	twice(t)
+	twice(tick)
+	i32.print(counter)
+	run(say, "hello")
+	sv := seven
+	i32.print(sv())
+}

@@ -360,7 +360,7 @@ func valueBindingOf(goType types.Type, output bool, forms bindingTypeForms) (val
 		}
 		return valueBinding{}, "an interface has no CX type"
 	case *types.Signature:
-		return valueBinding{}, "a function has no CX type"
+		return functionValueBindingOf(underlying, output, forms)
 	case *types.Chan:
 		return valueBinding{}, "a channel has no CX type"
 	case *types.Map:

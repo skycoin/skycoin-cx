@@ -1107,6 +1107,27 @@ and the rest of the program runs on vm.
 * Output vm buffered is written before the call, so what the operator or a
   callback writes comes after it.
 
+### Function values
+
+A function value is an i64 that holds the `CXFunctionGid` of a declared
+function, 0 for nil (skycoin-cx#895). `f(x)` compiles to a native of
+opcode 1042, `FunctionValueCall`, whose inputs are `f` and the inputs of
+its type.
+
+* The old loop reads the gid, checks it against the function arena with
+  `ast.FunctionValueTarget` and calls the function as a direct call would.
+  A zero or stale gid stops the run with `call of a nil function value`.
+* `lower.ProgramWithOldLoopOperators` lowers the call to
+  `OpcodeFunctionValueCall`, with `A` the slot of the value and the inputs
+  copied to the parameter slots that every function of the same signature
+  shares. Two functions of that signature with other slots fail the
+  lowering with `ReasonCalleeLayout`. vm runs the opcode on its slow path:
+  it reads the gid, checks the slot of the function, pushes a frame as
+  `OpcodeCall` does and stops with `StopFunctionValueNil` for a bad gid.
+* `lower.Program`, used by `cx build`, cxir and `--target=llvm`, fails with
+  `ReasonFunctionValueCallImage`, and `ImageCheck` refuses the opcode, as an
+  image keeps no table of gids to call through.
+
 ### Constant size
 
 Every record the vm reads while it runs has a size fixed before the run

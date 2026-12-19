@@ -718,11 +718,55 @@ func main () {
 In this case, `foo` is declared to receive one input parameter, and
 `bar` is declared to return one output parameter.
 
-CX has no function values, so a function is used only by calling it.
-`foo` or `pkg.foo` without parentheses is not a call. As a statement it
-is the compile error `invalid expression`, and as a value it is a type
-error. The result of a call cannot be called either, so `foo() ()` is
-the compile error `the result of a call is not a function`.
+A function is also a value. Its type is written `func (T, U) (R)`, the
+types of the inputs and of the outputs, and `func (i32) (bool)` is the
+type of `func even (n i32) (out bool)`. The name of a function without
+parentheses is its value, which a variable, a parameter, a result, a
+global, a struct field or an element of a slice or array may hold, and
+`f(x)` calls the function `f` holds. CX has no closures: a function value
+names a declared function and captures nothing (skycoin-cx#895).
+
+```cx
+package main
+
+type Rule struct {
+	test func (i32) (bool)
+}
+
+func even (n i32) (out bool) {
+	out = n % 2 == 0
+}
+
+func count (xs []i32, f func (i32) (bool)) (c i32) {
+	for i := 0; i < len(xs); i++ {
+		if f(xs[i]) {
+			c++
+		}
+	}
+}
+
+func main () {
+	var xs []i32
+	xs = append(xs, 2)
+	xs = append(xs, 3)
+	i32.print(count(xs, even)) // prints 1
+	var r Rule
+	r.test = even
+	bool.print(r.test(4)) // prints true
+	f := even
+	bool.print(f(5)) // prints false
+}
+```
+
+A function value of another type is a compile error, as is a call with
+inputs or results of other types. The zero value of a function type is
+nil, and calling it stops the program with `call of a nil function value`.
+A function value runs on the old loop and on vm, in the process that
+compiled the program. `cx build` refuses it, as an image or a native
+executable has no function table to call through. `foo` alone as a
+statement is still the compile error `invalid expression`, and the result
+of a call cannot be called, so `pick()()` is the compile error `the result
+of a call is not a function`.
 
 `pkg.foo` names a function declared in the package `pkg`, not one of
 the packages `pkg` imports.
@@ -5705,3 +5749,11 @@ outputs of a vertex shader into buffers. The new constants are
 `gl.DRAW_FRAMEBUFFER`, `gl.RASTERIZER_DISCARD`, `gl.TRANSFORM_FEEDBACK`,
 `gl.TRANSFORM_FEEDBACK_BUFFER`, `gl.INTERLEAVED_ATTRIBS` and
 `gl.SEPARATE_ATTRIBS`.
+
+## Version 2612190002, 2026-12-19
+
+A function is a value of a function type, `func (T, U) (R)`, and `f(x)`
+calls the function a variable, parameter, result, global, field or element
+holds. The call is opcode 1042, `FunctionValueCall`. There are no closures.
+`cx build` refuses a program that calls a function value. See
+[Functions](#functions).

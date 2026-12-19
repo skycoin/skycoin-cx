@@ -1,3 +1,6 @@
+Find
+2
+true
 Float64s
 3
 -1
@@ -20,6 +23,8 @@ false
 5
 -2
 9
+Search
+2
 SearchFloat64s
 2
 3

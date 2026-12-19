@@ -5,6 +5,17 @@ package main
 import "sys/gosort"
 import "sys/string"
 
+func callFind() {
+	string.PrintLine("Find")
+	var input0 i32 = 3
+	var input1 func (i32) (i32) = sampleIndexCompareTwo
+	var output0 i32
+	var output1 bool
+	output0, output1 = gosort.Find(input0, input1)
+	i32.print(output0)
+	bool.print(output1)
+}
+
 func callFloat64s() {
 	string.PrintLine("Float64s")
 	var input0 []f64 = []f64{3.5D, -1.0D, 2.0D}
@@ -47,6 +58,15 @@ func callIntsAreSorted() {
 	for index := 0; index < len(input0); index++ {
 		i32.print(input0[index])
 	}
+}
+
+func callSearch() {
+	string.PrintLine("Search")
+	var input0 i32 = 3
+	var input1 func (i32) (bool) = sampleIndexAtLeastTwo
+	var output0 i32
+	output0 = gosort.Search(input0, input1)
+	i32.print(output0)
 }
 
 func callSearchFloat64s() {
@@ -110,11 +130,21 @@ func callStringsAreSorted() {
 	}
 }
 
+func sampleIndexAtLeastTwo(i i32) (out bool) {
+	out = i >= 2
+}
+
+func sampleIndexCompareTwo(i i32) (out i32) {
+	out = 2 - i
+}
+
 func main() {
+	callFind()
 	callFloat64s()
 	callFloat64sAreSorted()
 	callInts()
 	callIntsAreSorted()
+	callSearch()
 	callSearchFloat64s()
 	callSearchInts()
 	callSearchStrings()

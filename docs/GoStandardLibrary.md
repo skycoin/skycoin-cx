@@ -18,13 +18,13 @@ go run ./t0-cx-tools-gobindings -root . -add encoding/base32
 |---|---|---|---|
 | math | `sys/gomath` | 67 | 0 |
 | math/bits | `sys/gobits` | 49 | 0 |
-| strings | `sys/gostrings` | 63 | 18 |
+| strings | `sys/gostrings` | 71 | 10 |
 | strconv | `sys/gostrconv` | 34 | 2 |
-| bytes | `sys/gobytes` | 78 | 19 |
+| bytes | `sys/gobytes` | 86 | 11 |
 | unicode | `sys/gounicode` | 24 | 3 |
 | unicode/utf8 | `sys/goutf8` | 15 | 0 |
 | unicode/utf16 | `sys/goutf16` | 7 | 0 |
-| sort | `sys/gosort` | 9 | 9 |
+| sort | `sys/gosort` | 11 | 7 |
 | path | `sys/gopath` | 9 | 0 |
 | html | `sys/gohtml` | 2 | 0 |
 | encoding/hex | `sys/gohex` | 11 | 3 |
@@ -41,7 +41,7 @@ go run ./t0-cx-tools-gobindings -root . -add encoding/base32
 | container/list | `sys/golist` | 21 | 0 |
 | time | `sys/gotime` | 66 | 18 |
 
-That is 606 functions bound and 92 skipped. Constants such as `sha256.Size`
+That is 624 functions bound and 74 skipped. Constants such as `sha256.Size`
 or `utf8.RuneError` are not bound, a program writes their value.
 `binary.NativeEndian` is left out, as its byte order is that of the host.
 
@@ -84,8 +84,10 @@ It keeps those whose inputs and outputs all have a CX type:
 | an interface of another package marked `*Name`, such as `*hash.Hash32` | i32, an object reference |
 | an array of a number type, as an output, such as the `[32]byte` of `sha256.Sum256` | a slice, `[]ui8` |
 | any, in a package line with `any=i32` | i32 |
+| a func of scalar inputs and results, as an input, such as the `func(rune) bool` of `strings.IndexFunc` | the CX function type, `func (i32) (bool)` |
 
-It skips other interfaces, other pointers, functions, channels, maps,
+It skips other interfaces, other pointers, other functions and functions as
+outputs, channels, maps,
 array inputs, generic functions, other slices of slices, complex numbers
 and other structs. A function that a package line names with `-Name`, or a method
 with `-Type.Method`, is left out, as the ones of time that read the clock.
@@ -103,6 +105,29 @@ A handler that passes a `str` to Go or takes one back is a boundary of
 STRHOT code in strhot-codes.txt and the VIOLATION comment that names it. A
 handler keeps its code when the bindings are written again, and the code of
 a handler that is no longer written is marked removed.
+
+## Callbacks
+
+A Go func input is a CX function value of the same signature
+(skycoin-cx#895). The handler wraps it in a Go func that calls the CX
+function on the old loop through `interpreter.Callback` and reads its
+results, so the Go function calls back into CX for each element.
+
+```
+func lower(r i32) (out bool) {
+	out = r >= 97
+}
+
+i32.print(gostrings.IndexFunc("ABcD", lower)) // prints 2
+```
+
+Only scalar inputs and results are bound, so `func(rune) bool`,
+`func(rune) rune` and `func(int) bool` are, and a variadic func, a func
+of str or slice inputs and a func as an output are not. A Go func output,
+such as the `iter.Seq` of `strings.Lines`, would have CX hold a Go function,
+and is skipped. A call through such a binding runs on vm through the old
+loop operator path of [IR.md](IR.md#old-loop-operators), and `cx build`
+refuses it.
 
 ## Object references
 

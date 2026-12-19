@@ -1,0 +1,6 @@
+package main
+
+func main() {
+	var none func (i32) (bool)
+	bool.print(none(1))
+}

@@ -46,6 +46,8 @@ Contains
 true
 ContainsAny
 true
+ContainsFunc
+true
 ContainsRune
 false
 Count
@@ -71,6 +73,10 @@ Fields
 Hello,
 Gopher
 42
+FieldsFunc
+2
+ello
+opher
 HasPrefix
 false
 HasSuffix
@@ -81,6 +87,8 @@ IndexAny
 4
 IndexByte
 -1
+IndexFunc
+0
 IndexRune
 -1
 Join
@@ -96,6 +104,10 @@ LastIndexAny
 8
 LastIndexByte
 -1
+LastIndexFunc
+15
+Map
+Ifmmp-!Hpqifs!53
 NewReader
 16
 NewReplacer
@@ -201,12 +213,18 @@ ToValidUTF8
 Hello, Gopher 42
 Trim
 Hello, Gopher 42
+TrimFunc
+ello, Gopher
 TrimLeft
 Hello, Gopher 42
+TrimLeftFunc
+ello, Gopher 42
 TrimPrefix
 Hello, Gopher 42
 TrimRight
 Hello, Gopher 42
+TrimRightFunc
+Hello, Gopher
 TrimSpace
 Hello, Gopher 42
 TrimSuffix

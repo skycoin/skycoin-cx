@@ -338,6 +338,14 @@ const (
 	// operands in the frame at fp. Only a run in the process that compiled
 	// the program has one, so an image file refuses it.
 	OpcodeOldLoopOperatorRun
+	// OpcodeFunctionValueCall calls the function whose CXFunctionGid is the
+	// i64 at A, f(x) for a function value f (skycoin-cx#895), with its frame
+	// at sp. The OpcodeCallFrame before it zeroed the InstrN bytes of the
+	// inputs and outputs, and the call zeroes the rest of the frame. A value
+	// that names no function of the image stops with StopFunctionValueNil.
+	// Only a run in the process that compiled the program has one, so an
+	// image file refuses it.
+	OpcodeFunctionValueCall
 	// OpcodeBoolNot and the rest of the bool family read A and B and write C.
 	OpcodeBoolNot
 	OpcodeBoolAnd

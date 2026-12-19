@@ -1,0 +1,7 @@
+error: test-function-value-nil.cx:5, CX_RUNTIME_ERROR, runtime error: call of a nil function value
+===Callstack===
+>>> main()
+Expressions
+ 	test-function-value-nil.cx:5 : none() : 
+	test-function-value-nil.cx:5 : none() : false
+

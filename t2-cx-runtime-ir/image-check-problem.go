@@ -15,7 +15,7 @@ const (
 	// outside the tables of the image, or a frame larger than the stack.
 	ImageCheckProblemTables
 	// ImageCheckProblemOpcode is OpcodeInvalid, a number past the last
-	// opcode, or OpcodeOldLoopOperatorRun.
+	// opcode, OpcodeOldLoopOperatorRun or OpcodeFunctionValueCall.
 	ImageCheckProblemOpcode
 	// ImageCheckProblemEnd is a function whose last instruction is neither
 	// OpcodeReturn nor OpcodeJump, so the run could leave its code.

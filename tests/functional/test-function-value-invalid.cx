@@ -1,0 +1,26 @@
+package main
+
+func even(n i32) bool {
+	return n % 2 == 0
+}
+
+func add(a i32, b i32) i32 {
+	return a + b
+}
+
+func apply(f func (i32) (bool), n i32) bool {
+	return f(n)
+}
+
+func main() {
+	var f func (i32) (bool)
+	f = add
+	var n i32
+	bool.print(n(1))
+	bool.print(f("x"))
+	bool.print(f(1, 2))
+	bool.print(apply(add, 1))
+	var m i32
+	m = f(1)
+	i32.print(m)
+}

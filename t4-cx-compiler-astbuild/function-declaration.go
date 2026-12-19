@@ -356,6 +356,7 @@ func FunctionDeclaration(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, inputs, 
 		checkOperatorResultType(prgrm, fn.Expressions, i)
 		checkSliceBuiltinTypes(prgrm, fn.Expressions, i)
 		TypedOperatorResolve(prgrm, fn.Expressions, i)
+		functionValueInputsResolve(prgrm, exprAtomicOp)
 		symbolsScopeClose(symbolTable, expr)
 	}
 
@@ -635,6 +636,19 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 
 		if op, err := prgrm.FunctionGet(opName, opPkg.NameGid); err == nil && fieldless {
 			expression.Callee = prgrm.CXProgramFunctionGid(op)
+		} else if fieldless && functionValueNamed(prgrm, opPkg, opName) {
+			// f(x) for a variable f, which functionValueCallResolve checks
+			// holds a function value once its type is known (skycoin-cx#895).
+			// It takes the method call form, with f as the first input.
+			exprs[len(exprs)-1].ExpressionType = ast.CXExpressionTypeMethodCall
+			functionIdx := expression.OutputsGet(prgrm)[0]
+			arguments := expression.InputsGet(prgrm)
+			expression.Outputs = nil
+			expression.Inputs = nil
+			expression.InputAdd(prgrm, functionIdx)
+			for _, argumentIdx := range arguments {
+				expression.InputAdd(prgrm, argumentIdx)
+			}
 		} else if fieldless {
 			// then it's not a possible method call
 			prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeText, CurrentFile, LineNo, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, err.Error())})
@@ -1572,7 +1586,7 @@ func FunctionExpressionsAdd(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, exprs
 
 // expressionOperatorName is the name of a built-in operator or a function.
 func expressionOperatorName(prgrm *ast.CXProgram, operator *ast.CXFunction) ast.CXOperatorName {
-	if operator.BuiltIn() {
+	if operator.BuiltIn() && !operator.FunctionValueCall() {
 		return ast.CXOperatorName(operator.BuiltInName())
 	}
 	return ast.CXOperatorName(prgrm.CXProgramNameText(operator.NameGid))
@@ -1603,7 +1617,7 @@ func checkMatchParamTypes(prgrm *ast.CXProgram, expr *ast.CXExpression, expected
 			expectedPointer = expectedArg.PointerTyped()
 			expectedUndefined = expectedArg.Type == valuetypes.UNDEFINED
 			expectedSlice = expectedUndefined && declarationSpecifierFound(expectedArg, opcodetable.DeclarationSlice)
-			if expectedArg.Type == valuetypes.FUNC {
+			if expectedArg.Type == valuetypes.FUNC && !functionTypeDeclared(expectedArg) {
 				// functionReferenceInputsResolve checked it and made it an i64.
 				continue
 			}
@@ -1730,7 +1744,12 @@ func expressionInputCountCheck(prgrm *ast.CXProgram, expression *ast.CXAtomicOpe
 	}
 
 	// then we need to be strict in the number of inputs
-	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeOperatorInputCount, exprCXLine.FileName, exprCXLine.LineSourceIndex, exprCXLine.LineColumn, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, expression.OperatorNameGet(prgrm)), int64(len(expressionOperatorInputs)), int64(len(expression.InputsGet(prgrm)))})
+	expectedCount, receivedCount := len(expressionOperatorInputs), len(expression.InputsGet(prgrm))
+	if prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee).FunctionValueCall() {
+		// The function value f of f(x) is not an input the call names.
+		expectedCount, receivedCount = expectedCount-1, receivedCount-1
+	}
+	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeOperatorInputCount, exprCXLine.FileName, exprCXLine.LineSourceIndex, exprCXLine.LineColumn, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, expression.OperatorNameGet(prgrm)), int64(expectedCount), int64(receivedCount)})
 	return false
 }
 
@@ -2075,6 +2094,9 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 			// Now an arena getter, site S1684.
 			prgrm.CXArgGet(ast.CXArgumentIndex(prevExpressionOutputIdx)).SizeBytes = argSizeBytes
 			shortDeclarationStructTypeSet(prgrm.CXArgGet(prevExpressionOutputIdx), argType, argStructType)
+			if argType == valuetypes.FUNC && !expr.TypeMethodCall() {
+				shortDeclarationFunctionTypeSet(prgrm, prgrm.CXArgGet(prevExpressionOutputIdx), prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[0]))
+			}
 			if reference {
 				shortDeclarationPointerSet(prgrm.CXArgGet(prevExpressionOutputIdx))
 			}
@@ -2122,6 +2144,9 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 			// Now an arena getter, site S1687.
 			prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).SizeBytes = argSizeBytes
 			shortDeclarationStructTypeSet(prgrm.CXArgGet(expressionOutputIdx), argType, argStructType)
+			if argType == valuetypes.FUNC && !expr.TypeMethodCall() {
+				shortDeclarationFunctionTypeSet(prgrm, prgrm.CXArgGet(expressionOutputIdx), prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[0]))
+			}
 			if reference {
 				shortDeclarationPointerSet(prgrm.CXArgGet(expressionOutputIdx))
 			}
@@ -2423,6 +2448,10 @@ func MethodCallResolve(prgrm *ast.CXProgram, expr *ast.CXExpression, symbolTable
 		return false
 	}
 	receiver := prgrm.CXArgGet(ast.CXArgumentIndex(receiverTypeSig.Meta))
+	if len(receiver.Fields) == 0 {
+		// f(x) for a variable f, not a method call (skycoin-cx#895).
+		return functionValueCallResolve(prgrm, expression, receiver, symbolTable)
+	}
 	receiverPkg, err := prgrm.PackageFromArrayGet(receiver.Package)
 	if err != nil {
 		CompileErrorStatementFailureAdd(prgrm, err)
@@ -2477,6 +2506,10 @@ func MethodCallResolve(prgrm *ast.CXProgram, expr *ast.CXExpression, symbolTable
 	method := prgrm.CXArgFromArrayGet(methodIdx)
 	fnIdx, err := strctPkg.MethodGet(prgrm, strct.NameGid, method.NameGid)
 	if err != nil {
+		if field, fieldErr := strct.FieldGet(prgrm, method.NameGid); fieldErr == nil && field.Type == ast.TypeCXArgumentDeprecate && functionTypeElement(prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(field.Meta)), 0) {
+			// p.f(x) for a field f of a function type (skycoin-cx#895).
+			return functionValueCalleeSet(prgrm, expression, prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(field.Meta)), method.NameGid)
+		}
 		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeMethodMissing, method.ArgDetails, ast.CompileErrorOperands{int64(strct.NameGid), int64(method.NameGid)})
 		methodCallInvalidate(prgrm, expression)
 		return false
@@ -2549,7 +2582,19 @@ func typeSignaturePointer(prgrm *ast.CXProgram, typeSig *ast.CXTypeSignature) bo
 // types of the outputs of the method. It returns false after recording a
 // method without the outputs its call uses.
 func methodCallResultsType(prgrm *ast.CXProgram, expression *ast.CXAtomicOperator, strct *ast.CXStruct, method *ast.CXArgument) bool {
-	methodOutputs := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee).OutputsGet(prgrm)
+	if !callResultsType(prgrm, expression) {
+		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeMethodResultMissing, method.ArgDetails, ast.CompileErrorOperands{int64(strct.NameGid), int64(method.NameGid)})
+		methodCallInvalidate(prgrm, expression)
+		return false
+	}
+	return true
+}
+
+// callResultsType gives the result variables of MethodCallValue the types of
+// the outputs of the callee of expression, a method or a function value. It
+// returns false when the call uses an output the callee does not have.
+func callResultsType(prgrm *ast.CXProgram, expression *ast.CXAtomicOperator) bool {
+	calleeOutputs := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee).OutputsGet(prgrm)
 	for i, resultIdx := range expression.OutputsGet(prgrm) {
 		resultTypeSig := prgrm.CXTypeSignatureFromArrayGet(resultIdx)
 		if resultTypeSig.Type != ast.TypeCXArgumentDeprecate || !bytes.HasPrefix(prgrm.CXProgramNameBytes(resultTypeSig.NameGid), []byte(opcodetable.MethodResultPrefix)) {
@@ -2559,13 +2604,11 @@ func methodCallResultsType(prgrm *ast.CXProgram, expression *ast.CXAtomicOperato
 		if resultArgument.Type != valuetypes.UNDEFINED {
 			continue
 		}
-		if i >= len(methodOutputs) {
-			prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeMethodResultMissing, method.ArgDetails, ast.CompileErrorOperands{int64(strct.NameGid), int64(method.NameGid)})
-			methodCallInvalidate(prgrm, expression)
+		if i >= len(calleeOutputs) {
 			return false
 		}
 
-		outputTypeSig := prgrm.CXTypeSignatureFromArrayGet(methodOutputs[i])
+		outputTypeSig := prgrm.CXTypeSignatureFromArrayGet(calleeOutputs[i])
 		if outputTypeSig.Type != ast.TypeCXArgumentDeprecate {
 			resultName, pkg, details := resultTypeSig.NameGid, resultTypeSig.Package, resultTypeSig.ArgDetails
 			index := resultTypeSig.Index
@@ -2585,6 +2628,7 @@ func methodCallResultsType(prgrm *ast.CXProgram, expression *ast.CXAtomicOperato
 		}
 		resultArgument.PointerTargetType = output.PointerTargetType
 		resultArgument.PassBy = output.PassBy
+		resultArgument.Inputs, resultArgument.Outputs = output.Inputs, output.Outputs
 	}
 	return true
 }
@@ -3205,6 +3249,7 @@ func ArgFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *ast
 		} else {
 			sym.Type = symField.Type
 			sym.PointerTargetType = symField.PointerTargetType
+			sym.Inputs, sym.Outputs = symField.Inputs, symField.Outputs
 		}
 	} else if elementStruct {
 		sym.Type = arg.PointerTargetType
@@ -3212,6 +3257,8 @@ func ArgFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *ast
 	} else {
 		sym.Type = arg.Type
 		sym.PointerTargetType = arg.PointerTargetType
+		// The signature of a function type, skycoin-cx#895.
+		sym.Inputs, sym.Outputs = arg.Inputs, arg.Outputs
 	}
 }
 
@@ -4013,6 +4060,8 @@ func shortDeclarationElementType(elt *ast.CXArgument, reference bool) (shortDecl
 		specs:             append([]int{}, specs...),
 		lengths:           append([]valuetypes.Pointer{}, elt.Lengths[len(elt.Lengths)-dims:]...),
 		structType:        elt.StructType,
+		functionInputs:    elt.Inputs,
+		functionOutputs:   elt.Outputs,
 	}, true
 }
 
@@ -4028,6 +4077,7 @@ func shortDeclarationCollectionSet(prgrm *ast.CXProgram, decl, assign *ast.CXAto
 	reserved := ast.ArgSizeGet(prgrm, declArg)
 	declArg.Type, declArg.PointerTargetType, declArg.SizeBytes = t.typeCode, t.pointerTargetType, t.sizeBytes
 	declArg.DeclarationSpecifiers, declArg.Lengths, declArg.StructType = t.specs, t.lengths, t.structType
+	declArg.Inputs, declArg.Outputs = t.functionInputs, t.functionOutputs
 	if sizeBytes := ast.ArgSizeGet(prgrm, declArg); sizeBytes > reserved {
 		declArg.Offset = *offset
 		updateSymbolsTableOffsetAdd(prgrm, declSig, offset, sizeBytes)
@@ -4278,6 +4328,7 @@ func symbolFieldTypeSet(nameField *ast.CXArgument, field *ast.CXArgument, sym *a
 	nameField.SizeBytes = field.SizeBytes
 	nameField.PointerTargetType = field.PointerTargetType
 	nameField.StructType = field.StructType
+	nameField.Inputs, nameField.Outputs = field.Inputs, field.Outputs
 
 	if sym != nil {
 		sym.Lengths = field.Lengths

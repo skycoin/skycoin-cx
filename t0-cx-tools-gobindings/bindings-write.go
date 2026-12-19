@@ -55,7 +55,8 @@ func goFunctionName(prefix string, bindings *packageBindings, function functionB
 func cxTypesText(values []valueBinding) string {
 	types := make([]string, len(values))
 	for index, boundValue := range values {
-		types[index] = boundValue.ValueCXType
+		// A function type has no spaces, as the signature splits at spaces.
+		types[index] = strings.ReplaceAll(boundValue.ValueCXType, " ", "")
 	}
 	return strings.Join(types, " ")
 }
@@ -134,7 +135,7 @@ func handlersSource(bindings *packageBindings, codes *strhotCodeTable, handlersF
 		text.WriteString("\t\"" + importPath + "\"\n")
 	}
 	text.WriteString("\n")
-	if vmForms {
+	if vmForms || functionValueTaken(bindings) {
 		text.WriteString("\t\"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes\"\n")
 	}
 	text.WriteString("\t\"github.com/skycoin/skycoin-cx/t3-cx-core-ast\"\n\t\"github.com/skycoin/skycoin-cx/t4-cx-runtime-extension\"\n)\n\n")
@@ -216,6 +217,9 @@ func opFunctionWrite(text *strings.Builder, bindings *packageBindings, function 
 			arguments[index] = referenceArgument(boundValue, variableName, function.FunctionReceiver && index == 0)
 		case valueFormAnyHeldI32:
 			fmt.Fprintf(text, "\t%s := any(%s.I32Get(prgrm))\n", variableName, input)
+		case valueFormFunction:
+			fmt.Fprintf(text, "\tfunctionValue%d := %s.I64Get(prgrm)\n", index, input)
+			fmt.Fprintf(text, "\t%s := %s\n", variableName, functionValueClosure(boundValue, "functionValue"+strconv.Itoa(index)))
 		}
 	}
 	outputs := outputNames(len(function.FunctionOutputs))
@@ -384,6 +388,9 @@ func sampleOf(function functionBinding, index int) (string, string) {
 			place++
 		}
 	}
+	if sample, found := functionValueSamples[kind]; found {
+		return sample.SampleName, sample.SampleName
+	}
 	samples := sampleValues[kind]
 	sample := samples[place%len(samples)]
 	return sample[0], sample[1]
@@ -460,6 +467,7 @@ func testProgramSource(bindings *packageBindings, panicked []string) string {
 		}
 		text.WriteString("}\n")
 	}
+	text.WriteString(functionValueSamplesText(bindings, true))
 	text.WriteString("\nfunc main() {\n")
 	for _, call := range calls {
 		text.WriteString("\t" + call + "()\n")
@@ -609,6 +617,7 @@ func oracleSource(bindings *packageBindings, skipped []string) string {
 		}
 		text.WriteString("}\n")
 	}
+	text.WriteString(functionValueSamplesText(bindings, false))
 	text.WriteString("\nfunc main() {\n")
 	for _, call := range calls {
 		text.WriteString("\t" + call + "()\n")

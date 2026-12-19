@@ -5,6 +5,7 @@ package gostd
 import (
 	"bytes"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-extension"
 )
@@ -38,6 +39,7 @@ func gobytesFunctions() []extension.Function {
 		{FunctionName: "gobytes.Compare", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "i32", FunctionRun: opGobytesCompare},
 		{FunctionName: "gobytes.Contains", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "bool", FunctionRun: opGobytesContains},
 		{FunctionName: "gobytes.ContainsAny", FunctionInputs: "[]ui8 str", FunctionOutputs: "bool", FunctionRun: opGobytesContainsAny},
+		{FunctionName: "gobytes.ContainsFunc", FunctionInputs: "[]ui8 func(i32)(bool)", FunctionOutputs: "bool", FunctionRun: opGobytesContainsFunc},
 		{FunctionName: "gobytes.ContainsRune", FunctionInputs: "[]ui8 i32", FunctionOutputs: "bool", FunctionRun: opGobytesContainsRune},
 		{FunctionName: "gobytes.Count", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "i32", FunctionRun: opGobytesCount},
 		{FunctionName: "gobytes.Cut", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "[]ui8 []ui8 bool", FunctionRun: opGobytesCut},
@@ -48,16 +50,20 @@ func gobytesFunctions() []extension.Function {
 		{FunctionName: "gobytes.EqualFold", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "bool", FunctionRun: opGobytesEqualFold},
 		{FunctionName: "gobytes.ErrTooLargeError", FunctionInputs: "", FunctionOutputs: "str", FunctionRun: opGobytesErrTooLargeError},
 		{FunctionName: "gobytes.Fields", FunctionInputs: "[]ui8", FunctionOutputs: "[][]ui8", FunctionRun: opGobytesFields},
+		{FunctionName: "gobytes.FieldsFunc", FunctionInputs: "[]ui8 func(i32)(bool)", FunctionOutputs: "[][]ui8", FunctionRun: opGobytesFieldsFunc},
 		{FunctionName: "gobytes.HasPrefix", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "bool", FunctionRun: opGobytesHasPrefix},
 		{FunctionName: "gobytes.HasSuffix", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "bool", FunctionRun: opGobytesHasSuffix},
 		{FunctionName: "gobytes.Index", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "i32", FunctionRun: opGobytesIndex},
 		{FunctionName: "gobytes.IndexAny", FunctionInputs: "[]ui8 str", FunctionOutputs: "i32", FunctionRun: opGobytesIndexAny},
 		{FunctionName: "gobytes.IndexByte", FunctionInputs: "[]ui8 ui8", FunctionOutputs: "i32", FunctionRun: opGobytesIndexByte},
+		{FunctionName: "gobytes.IndexFunc", FunctionInputs: "[]ui8 func(i32)(bool)", FunctionOutputs: "i32", FunctionRun: opGobytesIndexFunc},
 		{FunctionName: "gobytes.IndexRune", FunctionInputs: "[]ui8 i32", FunctionOutputs: "i32", FunctionRun: opGobytesIndexRune},
 		{FunctionName: "gobytes.Join", FunctionInputs: "[][]ui8 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesJoin},
 		{FunctionName: "gobytes.LastIndex", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "i32", FunctionRun: opGobytesLastIndex},
 		{FunctionName: "gobytes.LastIndexAny", FunctionInputs: "[]ui8 str", FunctionOutputs: "i32", FunctionRun: opGobytesLastIndexAny},
 		{FunctionName: "gobytes.LastIndexByte", FunctionInputs: "[]ui8 ui8", FunctionOutputs: "i32", FunctionRun: opGobytesLastIndexByte},
+		{FunctionName: "gobytes.LastIndexFunc", FunctionInputs: "[]ui8 func(i32)(bool)", FunctionOutputs: "i32", FunctionRun: opGobytesLastIndexFunc},
+		{FunctionName: "gobytes.Map", FunctionInputs: "func(i32)(i32) []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesMap},
 		{FunctionName: "gobytes.NewBuffer", FunctionInputs: "[]ui8", FunctionOutputs: "i32", FunctionRun: opGobytesNewBuffer},
 		{FunctionName: "gobytes.NewBufferString", FunctionInputs: "str", FunctionOutputs: "i32", FunctionRun: opGobytesNewBufferString},
 		{FunctionName: "gobytes.NewReader", FunctionInputs: "[]ui8", FunctionOutputs: "i32", FunctionRun: opGobytesNewReader},
@@ -85,9 +91,12 @@ func gobytesFunctions() []extension.Function {
 		{FunctionName: "gobytes.ToUpper", FunctionInputs: "[]ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesToUpper},
 		{FunctionName: "gobytes.ToValidUTF8", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesToValidUTF8},
 		{FunctionName: "gobytes.Trim", FunctionInputs: "[]ui8 str", FunctionOutputs: "[]ui8", FunctionRun: opGobytesTrim},
+		{FunctionName: "gobytes.TrimFunc", FunctionInputs: "[]ui8 func(i32)(bool)", FunctionOutputs: "[]ui8", FunctionRun: opGobytesTrimFunc},
 		{FunctionName: "gobytes.TrimLeft", FunctionInputs: "[]ui8 str", FunctionOutputs: "[]ui8", FunctionRun: opGobytesTrimLeft},
+		{FunctionName: "gobytes.TrimLeftFunc", FunctionInputs: "[]ui8 func(i32)(bool)", FunctionOutputs: "[]ui8", FunctionRun: opGobytesTrimLeftFunc},
 		{FunctionName: "gobytes.TrimPrefix", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesTrimPrefix},
 		{FunctionName: "gobytes.TrimRight", FunctionInputs: "[]ui8 str", FunctionOutputs: "[]ui8", FunctionRun: opGobytesTrimRight},
+		{FunctionName: "gobytes.TrimRightFunc", FunctionInputs: "[]ui8 func(i32)(bool)", FunctionOutputs: "[]ui8", FunctionRun: opGobytesTrimRightFunc},
 		{FunctionName: "gobytes.TrimSpace", FunctionInputs: "[]ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesTrimSpace},
 		{FunctionName: "gobytes.TrimSuffix", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesTrimSuffix},
 		{FunctionName: "gobytes.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
@@ -398,6 +407,19 @@ func opGobytesContainsAny(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 	outputs[0].BoolSet(prgrm, output0)
 }
 
+// opGobytesContainsFunc is bytes.ContainsFunc, func(b []byte, f func(rune) bool) bool.
+func opGobytesContainsFunc(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := sliceUI8Read(prgrm, &inputs[0])
+	functionValue1 := inputs[1].I64Get(prgrm)
+	input1 := func(parameter0 rune) bool {
+		results := functionValueCall(prgrm, functionValue1, functionValueArgument(valuetypes.I32Write, 4, int32(parameter0)))
+		return valuetypes.BoolRead(results.functionValueResult(), 0)
+	}
+	output0 := bytes.ContainsFunc(input0, input1)
+	sliceUI8WriteBack(prgrm, &inputs[0], input0)
+	outputs[0].BoolSet(prgrm, output0)
+}
+
 // opGobytesContainsRune is bytes.ContainsRune, func(b []byte, r rune) bool.
 func opGobytesContainsRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
@@ -498,6 +520,19 @@ func opGobytesFields(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.C
 	sliceUI8SliceOutput(prgrm, &outputs[0], output0)
 }
 
+// opGobytesFieldsFunc is bytes.FieldsFunc, func(s []byte, f func(rune) bool) [][]byte.
+func opGobytesFieldsFunc(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := sliceUI8Read(prgrm, &inputs[0])
+	functionValue1 := inputs[1].I64Get(prgrm)
+	input1 := func(parameter0 rune) bool {
+		results := functionValueCall(prgrm, functionValue1, functionValueArgument(valuetypes.I32Write, 4, int32(parameter0)))
+		return valuetypes.BoolRead(results.functionValueResult(), 0)
+	}
+	output0 := bytes.FieldsFunc(input0, input1)
+	sliceUI8WriteBack(prgrm, &inputs[0], input0)
+	sliceUI8SliceOutput(prgrm, &outputs[0], output0)
+}
+
 // opGobytesHasPrefix is bytes.HasPrefix, func(s []byte, prefix []byte) bool.
 func opGobytesHasPrefix(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
@@ -543,6 +578,19 @@ func opGobytesIndexByte(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 	input0 := sliceUI8Read(prgrm, &inputs[0])
 	input1 := byte(inputs[1].UI8Get(prgrm))
 	output0 := bytes.IndexByte(input0, input1)
+	sliceUI8WriteBack(prgrm, &inputs[0], input0)
+	outputs[0].I32Set(prgrm, int32(output0))
+}
+
+// opGobytesIndexFunc is bytes.IndexFunc, func(s []byte, f func(r rune) bool) int.
+func opGobytesIndexFunc(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := sliceUI8Read(prgrm, &inputs[0])
+	functionValue1 := inputs[1].I64Get(prgrm)
+	input1 := func(parameter0 rune) bool {
+		results := functionValueCall(prgrm, functionValue1, functionValueArgument(valuetypes.I32Write, 4, int32(parameter0)))
+		return valuetypes.BoolRead(results.functionValueResult(), 0)
+	}
+	output0 := bytes.IndexFunc(input0, input1)
 	sliceUI8WriteBack(prgrm, &inputs[0], input0)
 	outputs[0].I32Set(prgrm, int32(output0))
 }
@@ -593,6 +641,32 @@ func opGobytesLastIndexByte(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs 
 	output0 := bytes.LastIndexByte(input0, input1)
 	sliceUI8WriteBack(prgrm, &inputs[0], input0)
 	outputs[0].I32Set(prgrm, int32(output0))
+}
+
+// opGobytesLastIndexFunc is bytes.LastIndexFunc, func(s []byte, f func(r rune) bool) int.
+func opGobytesLastIndexFunc(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := sliceUI8Read(prgrm, &inputs[0])
+	functionValue1 := inputs[1].I64Get(prgrm)
+	input1 := func(parameter0 rune) bool {
+		results := functionValueCall(prgrm, functionValue1, functionValueArgument(valuetypes.I32Write, 4, int32(parameter0)))
+		return valuetypes.BoolRead(results.functionValueResult(), 0)
+	}
+	output0 := bytes.LastIndexFunc(input0, input1)
+	sliceUI8WriteBack(prgrm, &inputs[0], input0)
+	outputs[0].I32Set(prgrm, int32(output0))
+}
+
+// opGobytesMap is bytes.Map, func(mapping func(r rune) rune, s []byte) []byte.
+func opGobytesMap(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	functionValue0 := inputs[0].I64Get(prgrm)
+	input0 := func(parameter0 rune) rune {
+		results := functionValueCall(prgrm, functionValue0, functionValueArgument(valuetypes.I32Write, 4, int32(parameter0)))
+		return rune(valuetypes.I32Read(results.functionValueResult(), 0))
+	}
+	input1 := sliceUI8Read(prgrm, &inputs[1])
+	output0 := bytes.Map(input0, input1)
+	sliceUI8WriteBack(prgrm, &inputs[1], input1)
+	sliceUI8Output(prgrm, &outputs[0], output0)
 }
 
 // opGobytesNewBuffer is bytes.NewBuffer, func(buf []byte) *Buffer.
@@ -879,12 +953,38 @@ func opGobytesTrim(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 	sliceUI8Output(prgrm, &outputs[0], output0)
 }
 
+// opGobytesTrimFunc is bytes.TrimFunc, func(s []byte, f func(r rune) bool) []byte.
+func opGobytesTrimFunc(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := sliceUI8Read(prgrm, &inputs[0])
+	functionValue1 := inputs[1].I64Get(prgrm)
+	input1 := func(parameter0 rune) bool {
+		results := functionValueCall(prgrm, functionValue1, functionValueArgument(valuetypes.I32Write, 4, int32(parameter0)))
+		return valuetypes.BoolRead(results.functionValueResult(), 0)
+	}
+	output0 := bytes.TrimFunc(input0, input1)
+	sliceUI8WriteBack(prgrm, &inputs[0], input0)
+	sliceUI8Output(prgrm, &outputs[0], output0)
+}
+
 // opGobytesTrimLeft is bytes.TrimLeft, func(s []byte, cutset string) []byte.
 // VIOLATION STRHOT-443: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobytesTrimLeft(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
 	input1 := string(inputs[1].StrBytesGet(prgrm))
 	output0 := bytes.TrimLeft(input0, input1)
+	sliceUI8WriteBack(prgrm, &inputs[0], input0)
+	sliceUI8Output(prgrm, &outputs[0], output0)
+}
+
+// opGobytesTrimLeftFunc is bytes.TrimLeftFunc, func(s []byte, f func(r rune) bool) []byte.
+func opGobytesTrimLeftFunc(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := sliceUI8Read(prgrm, &inputs[0])
+	functionValue1 := inputs[1].I64Get(prgrm)
+	input1 := func(parameter0 rune) bool {
+		results := functionValueCall(prgrm, functionValue1, functionValueArgument(valuetypes.I32Write, 4, int32(parameter0)))
+		return valuetypes.BoolRead(results.functionValueResult(), 0)
+	}
+	output0 := bytes.TrimLeftFunc(input0, input1)
 	sliceUI8WriteBack(prgrm, &inputs[0], input0)
 	sliceUI8Output(prgrm, &outputs[0], output0)
 }
@@ -905,6 +1005,19 @@ func opGobytesTrimRight(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 	input0 := sliceUI8Read(prgrm, &inputs[0])
 	input1 := string(inputs[1].StrBytesGet(prgrm))
 	output0 := bytes.TrimRight(input0, input1)
+	sliceUI8WriteBack(prgrm, &inputs[0], input0)
+	sliceUI8Output(prgrm, &outputs[0], output0)
+}
+
+// opGobytesTrimRightFunc is bytes.TrimRightFunc, func(s []byte, f func(r rune) bool) []byte.
+func opGobytesTrimRightFunc(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := sliceUI8Read(prgrm, &inputs[0])
+	functionValue1 := inputs[1].I64Get(prgrm)
+	input1 := func(parameter0 rune) bool {
+		results := functionValueCall(prgrm, functionValue1, functionValueArgument(valuetypes.I32Write, 4, int32(parameter0)))
+		return valuetypes.BoolRead(results.functionValueResult(), 0)
+	}
+	output0 := bytes.TrimRightFunc(input0, input1)
 	sliceUI8WriteBack(prgrm, &inputs[0], input0)
 	sliceUI8Output(prgrm, &outputs[0], output0)
 }

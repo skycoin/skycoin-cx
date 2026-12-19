@@ -445,6 +445,19 @@ func callContainsAny() {
 	}
 }
 
+func callContainsFunc() {
+	printfmt.Print("\x00section ContainsFunc\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 func(rune) bool = sampleRuneBelowLowercase
+	output0 := bytes.ContainsFunc(input0, input1)
+	printfmt.Println("ContainsFunc")
+	printfmt.Println(bool(output0))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
 func callContainsRune() {
 	printfmt.Print("\x00section ContainsRune\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
@@ -626,6 +639,25 @@ func callFields() {
 	}
 }
 
+func callFieldsFunc() {
+	printfmt.Print("\x00section FieldsFunc\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 func(rune) bool = sampleRuneBelowLowercase
+	output0 := bytes.FieldsFunc(input0, input1)
+	printfmt.Println("FieldsFunc")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(len(element))
+		for _, inner := range element {
+			printfmt.Println(uint64(inner))
+		}
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
 func callHasPrefix() {
 	printfmt.Print("\x00section HasPrefix\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
@@ -696,6 +728,19 @@ func callIndexByte() {
 	var input1 byte = 103
 	output0 := bytes.IndexByte(input0, input1)
 	printfmt.Println("IndexByte")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callIndexFunc() {
+	printfmt.Print("\x00section IndexFunc\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 func(rune) bool = sampleRuneBelowLowercase
+	output0 := bytes.IndexFunc(input0, input1)
+	printfmt.Println("IndexFunc")
 	printfmt.Println(int64(int32(output0)))
 	printfmt.Println(len(input0))
 	for _, element := range input0 {
@@ -778,6 +823,35 @@ func callLastIndexByte() {
 	printfmt.Println(int64(int32(output0)))
 	printfmt.Println(len(input0))
 	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callLastIndexFunc() {
+	printfmt.Print("\x00section LastIndexFunc\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 func(rune) bool = sampleRuneBelowLowercase
+	output0 := bytes.LastIndexFunc(input0, input1)
+	printfmt.Println("LastIndexFunc")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callMap() {
+	printfmt.Print("\x00section Map\n")
+	var input0 func(rune) rune = sampleRuneIncrement
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.Map(input0, input1)
+	printfmt.Println("Map")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
 		printfmt.Println(uint64(uint8(element)))
 	}
 }
@@ -1279,12 +1353,44 @@ func callTrim() {
 	}
 }
 
+func callTrimFunc() {
+	printfmt.Print("\x00section TrimFunc\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 func(rune) bool = sampleRuneBelowLowercase
+	output0 := bytes.TrimFunc(input0, input1)
+	printfmt.Println("TrimFunc")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
 func callTrimLeft() {
 	printfmt.Print("\x00section TrimLeft\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
 	var input1 string = "Hello, Gopher 42"
 	output0 := bytes.TrimLeft(input0, input1)
 	printfmt.Println("TrimLeft")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callTrimLeftFunc() {
+	printfmt.Print("\x00section TrimLeftFunc\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 func(rune) bool = sampleRuneBelowLowercase
+	output0 := bytes.TrimLeftFunc(input0, input1)
+	printfmt.Println("TrimLeftFunc")
 	printfmt.Println(len(output0))
 	for _, element := range output0 {
 		printfmt.Println(uint64(uint8(element)))
@@ -1331,6 +1437,22 @@ func callTrimRight() {
 	}
 }
 
+func callTrimRightFunc() {
+	printfmt.Print("\x00section TrimRightFunc\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 func(rune) bool = sampleRuneBelowLowercase
+	output0 := bytes.TrimRightFunc(input0, input1)
+	printfmt.Println("TrimRightFunc")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
 func callTrimSpace() {
 	printfmt.Print("\x00section TrimSpace\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
@@ -1366,6 +1488,14 @@ func callTrimSuffix() {
 	}
 }
 
+func sampleRuneBelowLowercase(r rune) bool {
+	return r < 97
+}
+
+func sampleRuneIncrement(r rune) rune {
+	return r + 1
+}
+
 func main() {
 	callBufferAvailable()
 	callBufferAvailableBuffer()
@@ -1393,6 +1523,7 @@ func main() {
 	callCompare()
 	callContains()
 	callContainsAny()
+	callContainsFunc()
 	callContainsRune()
 	callCount()
 	callCut()
@@ -1403,16 +1534,20 @@ func main() {
 	callEqualFold()
 	callErrTooLargeError()
 	callFields()
+	callFieldsFunc()
 	callHasPrefix()
 	callHasSuffix()
 	callIndex()
 	callIndexAny()
 	callIndexByte()
+	callIndexFunc()
 	callIndexRune()
 	callJoin()
 	callLastIndex()
 	callLastIndexAny()
 	callLastIndexByte()
+	callLastIndexFunc()
+	callMap()
 	callNewBuffer()
 	callNewBufferString()
 	callNewReader()
@@ -1440,9 +1575,12 @@ func main() {
 	callToUpper()
 	callToValidUTF8()
 	callTrim()
+	callTrimFunc()
 	callTrimLeft()
+	callTrimLeftFunc()
 	callTrimPrefix()
 	callTrimRight()
+	callTrimRightFunc()
 	callTrimSpace()
 	callTrimSuffix()
 }

@@ -951,3 +951,4 @@ number,name,version_assigned,version_deprecated,version_reassignment_allowed,for
 1039,gl.GenTransformFeedbacks,2612190001,0,0,
 1040,gl.BindTransformFeedback,2612190001,0,0,
 1041,gl.DeleteTransformFeedbacks,2612190001,0,0,
+1042,FunctionValueCall,2612190002,0,0,

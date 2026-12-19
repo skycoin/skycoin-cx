@@ -1,6 +1,7 @@
 package ast
 
 import (
+	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 )
 
@@ -65,6 +66,12 @@ func extensionParameters(prgrm *CXProgram, parameters []ExtensionParameter) []*C
 			args = append(args, arg)
 		case opcodetable.OpcodeParameterFormStruct:
 			args = append(args, StructParameterMake(prgrm, parameter.ExtensionParameterStructPackage, parameter.ExtensionParameterStructType, parameter.ExtensionParameterName))
+		case opcodetable.OpcodeParameterFormFunction:
+			arg := Param(valuetypes.FUNC)
+			arg.DeclarationSpecifiers = []int{opcodetable.DeclarationFunc}
+			arg.Inputs = prgrm.PointerArgsToCXArgsArrayAdd(extensionParameters(prgrm, parameter.ExtensionParameterFunctionInputs))
+			arg.Outputs = prgrm.PointerArgsToCXArgsArrayAdd(extensionParameters(prgrm, parameter.ExtensionParameterFunctionOutputs))
+			args = append(args, arg)
 		default:
 			args = append(args, Param(parameter.ExtensionParameterType))
 		}

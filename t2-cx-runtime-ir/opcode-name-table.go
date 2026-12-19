@@ -187,6 +187,7 @@ var OpcodeNameTable = [OpcodeCount]OpcodeName{
 	"CompilerCxCompilerAstRelease",
 	"ExtensionCall",
 	"OldLoopOperatorRun",
+	"FunctionValueCall",
 	"BoolNot",
 	"BoolAnd",
 	"BoolOr",

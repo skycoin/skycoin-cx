@@ -8,6 +8,16 @@ import (
 
 var _ = printstrconv.Itoa
 
+func callFind() {
+	printfmt.Print("\x00section Find\n")
+	var input0 int = 3
+	var input1 func(int) int = sampleIndexCompareTwo
+	output0, output1 := sort.Find(input0, input1)
+	printfmt.Println("Find")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(bool(output1))
+}
+
 func callFloat64s() {
 	printfmt.Print("\x00section Float64s\n")
 	var input0 []float64 = []float64{3.5, -1.0, 2.0}
@@ -52,6 +62,15 @@ func callIntsAreSorted() {
 	for _, element := range input0 {
 		printfmt.Println(int64(int32(element)))
 	}
+}
+
+func callSearch() {
+	printfmt.Print("\x00section Search\n")
+	var input0 int = 3
+	var input1 func(int) bool = sampleIndexAtLeastTwo
+	output0 := sort.Search(input0, input1)
+	printfmt.Println("Search")
+	printfmt.Println(int64(int32(output0)))
 }
 
 func callSearchFloat64s() {
@@ -116,11 +135,21 @@ func callStringsAreSorted() {
 	}
 }
 
+func sampleIndexAtLeastTwo(i int) bool {
+	return i >= 2
+}
+
+func sampleIndexCompareTwo(i int) int {
+	return 2 - i
+}
+
 func main() {
+	callFind()
 	callFloat64s()
 	callFloat64sAreSorted()
 	callInts()
 	callIntsAreSorted()
+	callSearch()
 	callSearchFloat64s()
 	callSearchInts()
 	callSearchStrings()

@@ -5,6 +5,7 @@ package gostd
 import (
 	"strings"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-extension"
 )
@@ -26,6 +27,7 @@ func gostringsFunctions() []extension.Function {
 		{FunctionName: "gostrings.Compare", FunctionInputs: "str str", FunctionOutputs: "i32", FunctionRun: opGostringsCompare},
 		{FunctionName: "gostrings.Contains", FunctionInputs: "str str", FunctionOutputs: "bool", FunctionRun: opGostringsContains},
 		{FunctionName: "gostrings.ContainsAny", FunctionInputs: "str str", FunctionOutputs: "bool", FunctionRun: opGostringsContainsAny},
+		{FunctionName: "gostrings.ContainsFunc", FunctionInputs: "str func(i32)(bool)", FunctionOutputs: "bool", FunctionRun: opGostringsContainsFunc},
 		{FunctionName: "gostrings.ContainsRune", FunctionInputs: "str i32", FunctionOutputs: "bool", FunctionRun: opGostringsContainsRune},
 		{FunctionName: "gostrings.Count", FunctionInputs: "str str", FunctionOutputs: "i32", FunctionRun: opGostringsCount},
 		{FunctionName: "gostrings.Cut", FunctionInputs: "str str", FunctionOutputs: "str str bool", FunctionRun: opGostringsCut},
@@ -34,16 +36,20 @@ func gostringsFunctions() []extension.Function {
 		{FunctionName: "gostrings.CutSuffix", FunctionInputs: "str str", FunctionOutputs: "str bool", FunctionRun: opGostringsCutSuffix},
 		{FunctionName: "gostrings.EqualFold", FunctionInputs: "str str", FunctionOutputs: "bool", FunctionRun: opGostringsEqualFold},
 		{FunctionName: "gostrings.Fields", FunctionInputs: "str", FunctionOutputs: "[]str", FunctionRun: opGostringsFields},
+		{FunctionName: "gostrings.FieldsFunc", FunctionInputs: "str func(i32)(bool)", FunctionOutputs: "[]str", FunctionRun: opGostringsFieldsFunc},
 		{FunctionName: "gostrings.HasPrefix", FunctionInputs: "str str", FunctionOutputs: "bool", FunctionRun: opGostringsHasPrefix},
 		{FunctionName: "gostrings.HasSuffix", FunctionInputs: "str str", FunctionOutputs: "bool", FunctionRun: opGostringsHasSuffix},
 		{FunctionName: "gostrings.Index", FunctionInputs: "str str", FunctionOutputs: "i32", FunctionRun: opGostringsIndex},
 		{FunctionName: "gostrings.IndexAny", FunctionInputs: "str str", FunctionOutputs: "i32", FunctionRun: opGostringsIndexAny},
 		{FunctionName: "gostrings.IndexByte", FunctionInputs: "str ui8", FunctionOutputs: "i32", FunctionRun: opGostringsIndexByte},
+		{FunctionName: "gostrings.IndexFunc", FunctionInputs: "str func(i32)(bool)", FunctionOutputs: "i32", FunctionRun: opGostringsIndexFunc},
 		{FunctionName: "gostrings.IndexRune", FunctionInputs: "str i32", FunctionOutputs: "i32", FunctionRun: opGostringsIndexRune},
 		{FunctionName: "gostrings.Join", FunctionInputs: "[]str str", FunctionOutputs: "str", FunctionRun: opGostringsJoin},
 		{FunctionName: "gostrings.LastIndex", FunctionInputs: "str str", FunctionOutputs: "i32", FunctionRun: opGostringsLastIndex},
 		{FunctionName: "gostrings.LastIndexAny", FunctionInputs: "str str", FunctionOutputs: "i32", FunctionRun: opGostringsLastIndexAny},
 		{FunctionName: "gostrings.LastIndexByte", FunctionInputs: "str ui8", FunctionOutputs: "i32", FunctionRun: opGostringsLastIndexByte},
+		{FunctionName: "gostrings.LastIndexFunc", FunctionInputs: "str func(i32)(bool)", FunctionOutputs: "i32", FunctionRun: opGostringsLastIndexFunc},
+		{FunctionName: "gostrings.Map", FunctionInputs: "func(i32)(i32) str", FunctionOutputs: "str", FunctionRun: opGostringsMap},
 		{FunctionName: "gostrings.NewReader", FunctionInputs: "str", FunctionOutputs: "i32", FunctionRun: opGostringsNewReader},
 		{FunctionName: "gostrings.NewReplacer", FunctionInputs: "[]str", FunctionOutputs: "i32", FunctionRun: opGostringsNewReplacer},
 		{FunctionName: "gostrings.ReaderLen", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGostringsReaderLen},
@@ -70,9 +76,12 @@ func gostringsFunctions() []extension.Function {
 		{FunctionName: "gostrings.ToUpper", FunctionInputs: "str", FunctionOutputs: "str", FunctionRun: opGostringsToUpper},
 		{FunctionName: "gostrings.ToValidUTF8", FunctionInputs: "str str", FunctionOutputs: "str", FunctionRun: opGostringsToValidUTF8},
 		{FunctionName: "gostrings.Trim", FunctionInputs: "str str", FunctionOutputs: "str", FunctionRun: opGostringsTrim},
+		{FunctionName: "gostrings.TrimFunc", FunctionInputs: "str func(i32)(bool)", FunctionOutputs: "str", FunctionRun: opGostringsTrimFunc},
 		{FunctionName: "gostrings.TrimLeft", FunctionInputs: "str str", FunctionOutputs: "str", FunctionRun: opGostringsTrimLeft},
+		{FunctionName: "gostrings.TrimLeftFunc", FunctionInputs: "str func(i32)(bool)", FunctionOutputs: "str", FunctionRun: opGostringsTrimLeftFunc},
 		{FunctionName: "gostrings.TrimPrefix", FunctionInputs: "str str", FunctionOutputs: "str", FunctionRun: opGostringsTrimPrefix},
 		{FunctionName: "gostrings.TrimRight", FunctionInputs: "str str", FunctionOutputs: "str", FunctionRun: opGostringsTrimRight},
+		{FunctionName: "gostrings.TrimRightFunc", FunctionInputs: "str func(i32)(bool)", FunctionOutputs: "str", FunctionRun: opGostringsTrimRightFunc},
 		{FunctionName: "gostrings.TrimSpace", FunctionInputs: "str", FunctionOutputs: "str", FunctionRun: opGostringsTrimSpace},
 		{FunctionName: "gostrings.TrimSuffix", FunctionInputs: "str str", FunctionOutputs: "str", FunctionRun: opGostringsTrimSuffix},
 		{FunctionName: "gostrings.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
@@ -236,6 +245,19 @@ func opGostringsContainsAny(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs 
 	outputs[0].BoolSet(prgrm, output0)
 }
 
+// opGostringsContainsFunc is strings.ContainsFunc, func(s string, f func(rune) bool) bool.
+// VIOLATION STRHOT-535: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
+func opGostringsContainsFunc(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := string(inputs[0].StrBytesGet(prgrm))
+	functionValue1 := inputs[1].I64Get(prgrm)
+	input1 := func(parameter0 rune) bool {
+		results := functionValueCall(prgrm, functionValue1, functionValueArgument(valuetypes.I32Write, 4, int32(parameter0)))
+		return valuetypes.BoolRead(results.functionValueResult(), 0)
+	}
+	output0 := strings.ContainsFunc(input0, input1)
+	outputs[0].BoolSet(prgrm, output0)
+}
+
 // opGostringsContainsRune is strings.ContainsRune, func(s string, r rune) bool.
 // VIOLATION STRHOT-383: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostringsContainsRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -313,6 +335,19 @@ func opGostringsFields(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast
 	sliceStrOutput(prgrm, &outputs[0], output0)
 }
 
+// opGostringsFieldsFunc is strings.FieldsFunc, func(s string, f func(rune) bool) []string.
+// VIOLATION STRHOT-536: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
+func opGostringsFieldsFunc(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := string(inputs[0].StrBytesGet(prgrm))
+	functionValue1 := inputs[1].I64Get(prgrm)
+	input1 := func(parameter0 rune) bool {
+		results := functionValueCall(prgrm, functionValue1, functionValueArgument(valuetypes.I32Write, 4, int32(parameter0)))
+		return valuetypes.BoolRead(results.functionValueResult(), 0)
+	}
+	output0 := strings.FieldsFunc(input0, input1)
+	sliceStrOutput(prgrm, &outputs[0], output0)
+}
+
 // opGostringsHasPrefix is strings.HasPrefix, func(s string, prefix string) bool.
 // VIOLATION STRHOT-390: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostringsHasPrefix(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -355,6 +390,19 @@ func opGostringsIndexByte(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	input1 := byte(inputs[1].UI8Get(prgrm))
 	output0 := strings.IndexByte(input0, input1)
+	outputs[0].I32Set(prgrm, int32(output0))
+}
+
+// opGostringsIndexFunc is strings.IndexFunc, func(s string, f func(rune) bool) int.
+// VIOLATION STRHOT-537: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
+func opGostringsIndexFunc(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := string(inputs[0].StrBytesGet(prgrm))
+	functionValue1 := inputs[1].I64Get(prgrm)
+	input1 := func(parameter0 rune) bool {
+		results := functionValueCall(prgrm, functionValue1, functionValueArgument(valuetypes.I32Write, 4, int32(parameter0)))
+		return valuetypes.BoolRead(results.functionValueResult(), 0)
+	}
+	output0 := strings.IndexFunc(input0, input1)
 	outputs[0].I32Set(prgrm, int32(output0))
 }
 
@@ -402,6 +450,32 @@ func opGostringsLastIndexByte(prgrm *ast.CXProgram, inputs []ast.CXValue, output
 	input1 := byte(inputs[1].UI8Get(prgrm))
 	output0 := strings.LastIndexByte(input0, input1)
 	outputs[0].I32Set(prgrm, int32(output0))
+}
+
+// opGostringsLastIndexFunc is strings.LastIndexFunc, func(s string, f func(rune) bool) int.
+// VIOLATION STRHOT-538: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
+func opGostringsLastIndexFunc(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := string(inputs[0].StrBytesGet(prgrm))
+	functionValue1 := inputs[1].I64Get(prgrm)
+	input1 := func(parameter0 rune) bool {
+		results := functionValueCall(prgrm, functionValue1, functionValueArgument(valuetypes.I32Write, 4, int32(parameter0)))
+		return valuetypes.BoolRead(results.functionValueResult(), 0)
+	}
+	output0 := strings.LastIndexFunc(input0, input1)
+	outputs[0].I32Set(prgrm, int32(output0))
+}
+
+// opGostringsMap is strings.Map, func(mapping func(rune) rune, s string) string.
+// VIOLATION STRHOT-539: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
+func opGostringsMap(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	functionValue0 := inputs[0].I64Get(prgrm)
+	input0 := func(parameter0 rune) rune {
+		results := functionValueCall(prgrm, functionValue0, functionValueArgument(valuetypes.I32Write, 4, int32(parameter0)))
+		return rune(valuetypes.I32Read(results.functionValueResult(), 0))
+	}
+	input1 := string(inputs[1].StrBytesGet(prgrm))
+	output0 := strings.Map(input0, input1)
+	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGostringsNewReader is strings.NewReader, func(s string) *Reader.
@@ -685,12 +759,38 @@ func opGostringsTrim(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.C
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
+// opGostringsTrimFunc is strings.TrimFunc, func(s string, f func(rune) bool) string.
+// VIOLATION STRHOT-540: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
+func opGostringsTrimFunc(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := string(inputs[0].StrBytesGet(prgrm))
+	functionValue1 := inputs[1].I64Get(prgrm)
+	input1 := func(parameter0 rune) bool {
+		results := functionValueCall(prgrm, functionValue1, functionValueArgument(valuetypes.I32Write, 4, int32(parameter0)))
+		return valuetypes.BoolRead(results.functionValueResult(), 0)
+	}
+	output0 := strings.TrimFunc(input0, input1)
+	outputs[0].StrBytesSet(prgrm, []byte(output0))
+}
+
 // opGostringsTrimLeft is strings.TrimLeft, func(s string, cutset string) string.
 // VIOLATION STRHOT-408: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostringsTrimLeft(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	input1 := string(inputs[1].StrBytesGet(prgrm))
 	output0 := strings.TrimLeft(input0, input1)
+	outputs[0].StrBytesSet(prgrm, []byte(output0))
+}
+
+// opGostringsTrimLeftFunc is strings.TrimLeftFunc, func(s string, f func(rune) bool) string.
+// VIOLATION STRHOT-541: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
+func opGostringsTrimLeftFunc(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := string(inputs[0].StrBytesGet(prgrm))
+	functionValue1 := inputs[1].I64Get(prgrm)
+	input1 := func(parameter0 rune) bool {
+		results := functionValueCall(prgrm, functionValue1, functionValueArgument(valuetypes.I32Write, 4, int32(parameter0)))
+		return valuetypes.BoolRead(results.functionValueResult(), 0)
+	}
+	output0 := strings.TrimLeftFunc(input0, input1)
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
@@ -709,6 +809,19 @@ func opGostringsTrimRight(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	input1 := string(inputs[1].StrBytesGet(prgrm))
 	output0 := strings.TrimRight(input0, input1)
+	outputs[0].StrBytesSet(prgrm, []byte(output0))
+}
+
+// opGostringsTrimRightFunc is strings.TrimRightFunc, func(s string, f func(rune) bool) string.
+// VIOLATION STRHOT-542: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
+func opGostringsTrimRightFunc(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := string(inputs[0].StrBytesGet(prgrm))
+	functionValue1 := inputs[1].I64Get(prgrm)
+	input1 := func(parameter0 rune) bool {
+		results := functionValueCall(prgrm, functionValue1, functionValueArgument(valuetypes.I32Write, 4, int32(parameter0)))
+		return valuetypes.BoolRead(results.functionValueResult(), 0)
+	}
+	output0 := strings.TrimRightFunc(input0, input1)
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 

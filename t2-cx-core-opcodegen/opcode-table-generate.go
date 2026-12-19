@@ -195,7 +195,7 @@ func generate() (*generated, error) {
 		if row.VersionDeprecated != 0 {
 			continue
 		}
-		if !defined[row.Code] && row.Code != opcodetable.OpLibraryCall {
+		if !defined[row.Code] && row.Code != opcodetable.OpLibraryCall && row.Code != opcodetable.OpFunctionValueCall {
 			return nil, fmt.Errorf("live opcode %d %q has no definition row", row.Code, row.BuiltinName)
 		}
 		gen.nameRows[row.Code] = index + 1

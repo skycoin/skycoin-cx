@@ -31,4 +31,8 @@ type valueBinding struct {
 	// ValueSampleKind picks the sample inputs of the test, such as rune for a
 	// rune, which samples a letter.
 	ValueSampleKind string
+	// ValueFunctionInputs and ValueFunctionOutputs are the signature of a
+	// function value, scalars only.
+	ValueFunctionInputs  []valueBinding
+	ValueFunctionOutputs []valueBinding
 }

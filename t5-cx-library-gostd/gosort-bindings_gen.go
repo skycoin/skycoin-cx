@@ -5,6 +5,7 @@ package gostd
 import (
 	"sort"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-extension"
 )
@@ -12,16 +13,31 @@ import (
 // gosortFunctions are the functions of sort that CX calls as sys/gosort.
 func gosortFunctions() []extension.Function {
 	return []extension.Function{
+		{FunctionName: "gosort.Find", FunctionInputs: "i32 func(i32)(i32)", FunctionOutputs: "i32 bool", FunctionRun: opGosortFind},
 		{FunctionName: "gosort.Float64s", FunctionInputs: "[]f64", FunctionOutputs: "", FunctionRun: opGosortFloat64s},
 		{FunctionName: "gosort.Float64sAreSorted", FunctionInputs: "[]f64", FunctionOutputs: "bool", FunctionRun: opGosortFloat64sAreSorted},
 		{FunctionName: "gosort.Ints", FunctionInputs: "[]i32", FunctionOutputs: "", FunctionRun: opGosortInts},
 		{FunctionName: "gosort.IntsAreSorted", FunctionInputs: "[]i32", FunctionOutputs: "bool", FunctionRun: opGosortIntsAreSorted},
+		{FunctionName: "gosort.Search", FunctionInputs: "i32 func(i32)(bool)", FunctionOutputs: "i32", FunctionRun: opGosortSearch},
 		{FunctionName: "gosort.SearchFloat64s", FunctionInputs: "[]f64 f64", FunctionOutputs: "i32", FunctionRun: opGosortSearchFloat64s},
 		{FunctionName: "gosort.SearchInts", FunctionInputs: "[]i32 i32", FunctionOutputs: "i32", FunctionRun: opGosortSearchInts},
 		{FunctionName: "gosort.SearchStrings", FunctionInputs: "[]str str", FunctionOutputs: "i32", FunctionRun: opGosortSearchStrings},
 		{FunctionName: "gosort.Strings", FunctionInputs: "[]str", FunctionOutputs: "", FunctionRun: opGosortStrings},
 		{FunctionName: "gosort.StringsAreSorted", FunctionInputs: "[]str", FunctionOutputs: "bool", FunctionRun: opGosortStringsAreSorted},
 	}
+}
+
+// opGosortFind is sort.Find, func(n int, cmp func(int) int) (i int, found bool).
+func opGosortFind(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := int(inputs[0].I32Get(prgrm))
+	functionValue1 := inputs[1].I64Get(prgrm)
+	input1 := func(parameter0 int) int {
+		results := functionValueCall(prgrm, functionValue1, functionValueArgument(valuetypes.I32Write, 4, int32(parameter0)))
+		return int(valuetypes.I32Read(results.functionValueResult(), 0))
+	}
+	output0, output1 := sort.Find(input0, input1)
+	outputs[0].I32Set(prgrm, int32(output0))
+	outputs[1].BoolSet(prgrm, output1)
 }
 
 // opGosortFloat64s is sort.Float64s, func(x []float64).
@@ -52,6 +68,18 @@ func opGosortIntsAreSorted(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs [
 	output0 := sort.IntsAreSorted(input0)
 	sliceIntWriteBack(prgrm, &inputs[0], input0)
 	outputs[0].BoolSet(prgrm, output0)
+}
+
+// opGosortSearch is sort.Search, func(n int, f func(int) bool) int.
+func opGosortSearch(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0 := int(inputs[0].I32Get(prgrm))
+	functionValue1 := inputs[1].I64Get(prgrm)
+	input1 := func(parameter0 int) bool {
+		results := functionValueCall(prgrm, functionValue1, functionValueArgument(valuetypes.I32Write, 4, int32(parameter0)))
+		return valuetypes.BoolRead(results.functionValueResult(), 0)
+	}
+	output0 := sort.Search(input0, input1)
+	outputs[0].I32Set(prgrm, int32(output0))
 }
 
 // opGosortSearchFloat64s is sort.SearchFloat64s, func(a []float64, x float64) int.

@@ -992,6 +992,7 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{1039, "gl.GenTransformFeedbacks", 2612190001, 0, 0},
 	{1040, "gl.BindTransformFeedback", 2612190001, 0, 0},
 	{1041, "gl.DeleteTransformFeedbacks", 2612190001, 0, 0},
+	{1042, "FunctionValueCall", 2612190002, 0, 0},
 }
 
 // OpcodeRenameTable is every opcode rename, in version order. A renamed opcode
@@ -1123,6 +1124,11 @@ const (
 	// OpLibraryCall calls function CXFunction.LibraryFunctionCode of system
 	// library CXFunction.LibraryCode, see library-table.go.
 	OpLibraryCall = 795
+
+	// OpFunctionValueCall calls the function whose CXFunctionGid its first
+	// input holds with the other inputs, f(x) for a variable f of a
+	// function type, skycoin-cx#895. Like OpLibraryCall it has no row.
+	OpFunctionValueCall = 1042
 
 	// The cipher library, decision D119. Each function is its own opcode,
 	// run only when the run enables the library, see OpcodeLibraryOf.

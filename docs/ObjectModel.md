@@ -720,7 +720,7 @@ constructors create it.
 | Step | Objects (phase 4, phase 5 sites each) | Phase 4 sites | Phase 5 sites |
 | --- | --- | --- | --- |
 | 1 | `CXArgumentDebug` (0, 0), `CXLine` (2, 2), `CXTypeSignatureArray` (0, 60), `CXTypeSignatureStruct` (0, 28) | 2 | 90 |
-| 2 | `CXArgument` (39, 257), `CXTypeSignature` (11, 157) | 50 | 414 |
+| 2 | `CXArgument` (37, 257), `CXTypeSignature` (11, 157) | 48 | 414 |
 | 3 | `CXStruct` (21, 9) | 21 | 9 |
 | 4 | `CXAtomicOperator` (14, 76), `CXExpression` (112, 9) | 126 | 85 |
 | 5 | `CXFunction` (0, 0), `CXNativeFunction` (3, 0) | 3 | 0 |
@@ -744,7 +744,7 @@ every site in the table, in one PR. Phase 6 adds the teardown functions and thei
 ## Inventory
 
 [objectmodel-sites.csv](objectmodel-sites.csv) has one row for every site
-that breaks the standard today, 943 in all, plus one row for
+that breaks the standard today, 941 in all, plus one row for
 `DereferenceStruct.arg`, which lives on the stack and needs no change. Its
 columns are
 
@@ -793,7 +793,7 @@ The counts per object.
 | `CXLine` | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 | 2 | 4 |
 | `CXTypeSignatureArray` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 60 | 0 | 0 | 0 | 0 | 0 | 60 | 60 |
 | `CXTypeSignatureStruct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 28 | 0 | 0 | 0 | 0 | 0 | 28 | 28 |
-| `CXArgument` | 6 | 5 | 8 | 0 | 2 | 0 | 3 | 0 | 10 | 0 | 1 | 254 | 0 | 7 | 0 | 0 | 39 | 257 | 296 |
+| `CXArgument` | 6 | 5 | 8 | 0 | 2 | 0 | 3 | 0 | 8 | 0 | 1 | 254 | 0 | 7 | 0 | 0 | 37 | 257 | 294 |
 | `CXTypeSignature` | 0 | 0 | 4 | 0 | 0 | 1 | 2 | 0 | 0 | 0 | 4 | 156 | 0 | 1 | 0 | 0 | 11 | 157 | 168 |
 | `CXStruct` | 1 | 5 | 1 | 1 | 10 | 0 | 0 | 2 | 0 | 0 | 1 | 0 | 2 | 7 | 0 | 0 | 21 | 9 | 30 |
 | `CXAtomicOperator` | 0 | 0 | 2 | 1 | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 75 | 1 | 0 | 0 | 0 | 14 | 76 | 90 |
@@ -803,7 +803,7 @@ The counts per object.
 | `CXPackage` | 1 | 16 | 24 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 37 | 1 | 0 | 0 | 0 | 44 | 38 | 82 |
 | `CXCall` | 1 | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 5 | 1 | 6 |
 | `CXProgram` | 3 | 31 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 17 | 0 | 0 | 0 | 2 | 0 | 53 | 2 | 55 |
-| total | 15 | 135 | 39 | 3 | 32 | 2 | 11 | 2 | 29 | 2 | 27 | 612 | 4 | 19 | 2 | 9 | 304 | 639 | 943 |
+| total | 15 | 135 | 39 | 3 | 32 | 2 | 11 | 2 | 27 | 2 | 27 | 612 | 4 | 19 | 2 | 9 | 302 | 639 | 941 |
 
 
 

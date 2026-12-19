@@ -197,6 +197,15 @@ func callContainsAny() {
 	printfmt.Println(bool(output0))
 }
 
+func callContainsFunc() {
+	printfmt.Print("\x00section ContainsFunc\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 func(rune) bool = sampleRuneBelowLowercase
+	output0 := strings.ContainsFunc(input0, input1)
+	printfmt.Println("ContainsFunc")
+	printfmt.Println(bool(output0))
+}
+
 func callContainsRune() {
 	printfmt.Print("\x00section ContainsRune\n")
 	var input0 string = "Hello, Gopher 42"
@@ -277,6 +286,18 @@ func callFields() {
 	}
 }
 
+func callFieldsFunc() {
+	printfmt.Print("\x00section FieldsFunc\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 func(rune) bool = sampleRuneBelowLowercase
+	output0 := strings.FieldsFunc(input0, input1)
+	printfmt.Println("FieldsFunc")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(string(element))
+	}
+}
+
 func callHasPrefix() {
 	printfmt.Print("\x00section HasPrefix\n")
 	var input0 string = "Hello, Gopher 42"
@@ -319,6 +340,15 @@ func callIndexByte() {
 	var input1 byte = 103
 	output0 := strings.IndexByte(input0, input1)
 	printfmt.Println("IndexByte")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callIndexFunc() {
+	printfmt.Print("\x00section IndexFunc\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 func(rune) bool = sampleRuneBelowLowercase
+	output0 := strings.IndexFunc(input0, input1)
+	printfmt.Println("IndexFunc")
 	printfmt.Println(int64(int32(output0)))
 }
 
@@ -369,6 +399,24 @@ func callLastIndexByte() {
 	output0 := strings.LastIndexByte(input0, input1)
 	printfmt.Println("LastIndexByte")
 	printfmt.Println(int64(int32(output0)))
+}
+
+func callLastIndexFunc() {
+	printfmt.Print("\x00section LastIndexFunc\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 func(rune) bool = sampleRuneBelowLowercase
+	output0 := strings.LastIndexFunc(input0, input1)
+	printfmt.Println("LastIndexFunc")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callMap() {
+	printfmt.Print("\x00section Map\n")
+	var input0 func(rune) rune = sampleRuneIncrement
+	var input1 string = "Hello, Gopher 42"
+	output0 := strings.Map(input0, input1)
+	printfmt.Println("Map")
+	printfmt.Println(string(output0))
 }
 
 func callNewReader() {
@@ -720,12 +768,30 @@ func callTrim() {
 	printfmt.Println(string(output0))
 }
 
+func callTrimFunc() {
+	printfmt.Print("\x00section TrimFunc\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 func(rune) bool = sampleRuneBelowLowercase
+	output0 := strings.TrimFunc(input0, input1)
+	printfmt.Println("TrimFunc")
+	printfmt.Println(string(output0))
+}
+
 func callTrimLeft() {
 	printfmt.Print("\x00section TrimLeft\n")
 	var input0 string = "Hello, Gopher 42"
 	var input1 string = "o"
 	output0 := strings.TrimLeft(input0, input1)
 	printfmt.Println("TrimLeft")
+	printfmt.Println(string(output0))
+}
+
+func callTrimLeftFunc() {
+	printfmt.Print("\x00section TrimLeftFunc\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 func(rune) bool = sampleRuneBelowLowercase
+	output0 := strings.TrimLeftFunc(input0, input1)
+	printfmt.Println("TrimLeftFunc")
 	printfmt.Println(string(output0))
 }
 
@@ -747,6 +813,15 @@ func callTrimRight() {
 	printfmt.Println(string(output0))
 }
 
+func callTrimRightFunc() {
+	printfmt.Print("\x00section TrimRightFunc\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 func(rune) bool = sampleRuneBelowLowercase
+	output0 := strings.TrimRightFunc(input0, input1)
+	printfmt.Println("TrimRightFunc")
+	printfmt.Println(string(output0))
+}
+
 func callTrimSpace() {
 	printfmt.Print("\x00section TrimSpace\n")
 	var input0 string = "Hello, Gopher 42"
@@ -764,6 +839,14 @@ func callTrimSuffix() {
 	printfmt.Println(string(output0))
 }
 
+func sampleRuneBelowLowercase(r rune) bool {
+	return r < 97
+}
+
+func sampleRuneIncrement(r rune) rune {
+	return r + 1
+}
+
 func main() {
 	callBuilderNew()
 	callBuilderCap()
@@ -779,6 +862,7 @@ func main() {
 	callCompare()
 	callContains()
 	callContainsAny()
+	callContainsFunc()
 	callContainsRune()
 	callCount()
 	callCut()
@@ -787,16 +871,20 @@ func main() {
 	callCutSuffix()
 	callEqualFold()
 	callFields()
+	callFieldsFunc()
 	callHasPrefix()
 	callHasSuffix()
 	callIndex()
 	callIndexAny()
 	callIndexByte()
+	callIndexFunc()
 	callIndexRune()
 	callJoin()
 	callLastIndex()
 	callLastIndexAny()
 	callLastIndexByte()
+	callLastIndexFunc()
+	callMap()
 	callNewReader()
 	callNewReplacer()
 	callReaderLen()
@@ -823,9 +911,12 @@ func main() {
 	callToUpper()
 	callToValidUTF8()
 	callTrim()
+	callTrimFunc()
 	callTrimLeft()
+	callTrimLeftFunc()
 	callTrimPrefix()
 	callTrimRight()
+	callTrimRightFunc()
 	callTrimSpace()
 	callTrimSuffix()
 }

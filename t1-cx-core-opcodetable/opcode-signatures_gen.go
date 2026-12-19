@@ -7,7 +7,7 @@ import (
 )
 
 // OpcodeSignatureTableSize is one past the highest live opcode number.
-const OpcodeSignatureTableSize = 1042
+const OpcodeSignatureTableSize = 1043
 
 // OpcodeParameterTable holds the parameters of every opcode signature. Read only.
 var OpcodeParameterTable = [...]OpcodeParameter{
@@ -4236,6 +4236,7 @@ var OpcodeNameRowTable = [OpcodeSignatureTableSize]uint16{
 	1039: 950,
 	1040: 951,
 	1041: 952,
+	1042: 953,
 }
 
 // NativeNameTable is every name a program calls a built-in by, the opcodes of

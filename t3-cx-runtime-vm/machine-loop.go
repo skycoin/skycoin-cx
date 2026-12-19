@@ -921,6 +921,8 @@ func (machine *Machine) slow() Stop {
 		if stop := machine.MachineOldLoopOperatorRun(machine, in.InstrN, in.InstrM); stop != StopReturn {
 			return machine.slowStop(stop)
 		}
+	case ir.OpcodeFunctionValueCall:
+		return machine.functionValueCall(rI64(mem, a), in.InstrN)
 	case ir.OpcodeOsprocRun:
 		return machine.osprocRun(machine.MachineStackPointer)
 	case ir.OpcodeTerminalInputLineRead:

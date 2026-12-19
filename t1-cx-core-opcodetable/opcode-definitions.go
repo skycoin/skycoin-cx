@@ -6,7 +6,8 @@ package opcodetable
 // handler and signature, in number order. t2-cx-core-opcodegen reads it and
 // writes the signature tables of opcode-signatures_gen.go and the opcode
 // switch, so the opcode set is fixed when cx is compiled (decision D21).
-// OpLibraryCall has no row, the loop runs it and no program names it.
+// OpLibraryCall and OpFunctionValueCall have no row, the loop runs them and
+// no program names them.
 //
 // GoFunction is the Go function the switch calls, package.Function, with the
 // package one of opcodes (t4-cx-runtime-opcodes), printer (t4-cx-runtime-printer),

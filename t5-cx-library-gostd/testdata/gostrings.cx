@@ -179,6 +179,15 @@ func callContainsAny() {
 	bool.print(output0)
 }
 
+func callContainsFunc() {
+	string.PrintLine("ContainsFunc")
+	var input0 str = "Hello, Gopher 42"
+	var input1 func (i32) (bool) = sampleRuneBelowLowercase
+	var output0 bool
+	output0 = gostrings.ContainsFunc(input0, input1)
+	bool.print(output0)
+}
+
 func callContainsRune() {
 	string.PrintLine("ContainsRune")
 	var input0 str = "Hello, Gopher 42"
@@ -265,6 +274,18 @@ func callFields() {
 	}
 }
 
+func callFieldsFunc() {
+	string.PrintLine("FieldsFunc")
+	var input0 str = "Hello, Gopher 42"
+	var input1 func (i32) (bool) = sampleRuneBelowLowercase
+	var output0 []str
+	output0 = gostrings.FieldsFunc(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		string.PrintLine(output0[index])
+	}
+}
+
 func callHasPrefix() {
 	string.PrintLine("HasPrefix")
 	var input0 str = "Hello, Gopher 42"
@@ -307,6 +328,15 @@ func callIndexByte() {
 	var input1 ui8 = 103UB
 	var output0 i32
 	output0 = gostrings.IndexByte(input0, input1)
+	i32.print(output0)
+}
+
+func callIndexFunc() {
+	string.PrintLine("IndexFunc")
+	var input0 str = "Hello, Gopher 42"
+	var input1 func (i32) (bool) = sampleRuneBelowLowercase
+	var output0 i32
+	output0 = gostrings.IndexFunc(input0, input1)
 	i32.print(output0)
 }
 
@@ -357,6 +387,24 @@ func callLastIndexByte() {
 	var output0 i32
 	output0 = gostrings.LastIndexByte(input0, input1)
 	i32.print(output0)
+}
+
+func callLastIndexFunc() {
+	string.PrintLine("LastIndexFunc")
+	var input0 str = "Hello, Gopher 42"
+	var input1 func (i32) (bool) = sampleRuneBelowLowercase
+	var output0 i32
+	output0 = gostrings.LastIndexFunc(input0, input1)
+	i32.print(output0)
+}
+
+func callMap() {
+	string.PrintLine("Map")
+	var input0 func (i32) (i32) = sampleRuneIncrement
+	var input1 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gostrings.Map(input0, input1)
+	string.PrintLine(output0)
 }
 
 func callNewReader() {
@@ -685,12 +733,30 @@ func callTrim() {
 	string.PrintLine(output0)
 }
 
+func callTrimFunc() {
+	string.PrintLine("TrimFunc")
+	var input0 str = "Hello, Gopher 42"
+	var input1 func (i32) (bool) = sampleRuneBelowLowercase
+	var output0 str
+	output0 = gostrings.TrimFunc(input0, input1)
+	string.PrintLine(output0)
+}
+
 func callTrimLeft() {
 	string.PrintLine("TrimLeft")
 	var input0 str = "Hello, Gopher 42"
 	var input1 str = "o"
 	var output0 str
 	output0 = gostrings.TrimLeft(input0, input1)
+	string.PrintLine(output0)
+}
+
+func callTrimLeftFunc() {
+	string.PrintLine("TrimLeftFunc")
+	var input0 str = "Hello, Gopher 42"
+	var input1 func (i32) (bool) = sampleRuneBelowLowercase
+	var output0 str
+	output0 = gostrings.TrimLeftFunc(input0, input1)
 	string.PrintLine(output0)
 }
 
@@ -712,6 +778,15 @@ func callTrimRight() {
 	string.PrintLine(output0)
 }
 
+func callTrimRightFunc() {
+	string.PrintLine("TrimRightFunc")
+	var input0 str = "Hello, Gopher 42"
+	var input1 func (i32) (bool) = sampleRuneBelowLowercase
+	var output0 str
+	output0 = gostrings.TrimRightFunc(input0, input1)
+	string.PrintLine(output0)
+}
+
 func callTrimSpace() {
 	string.PrintLine("TrimSpace")
 	var input0 str = "Hello, Gopher 42"
@@ -729,6 +804,14 @@ func callTrimSuffix() {
 	string.PrintLine(output0)
 }
 
+func sampleRuneBelowLowercase(r i32) (out bool) {
+	out = r < 97
+}
+
+func sampleRuneIncrement(r i32) (out i32) {
+	out = r + 1
+}
+
 func main() {
 	callBuilderNew()
 	callBuilderCap()
@@ -744,6 +827,7 @@ func main() {
 	callCompare()
 	callContains()
 	callContainsAny()
+	callContainsFunc()
 	callContainsRune()
 	callCount()
 	callCut()
@@ -752,16 +836,20 @@ func main() {
 	callCutSuffix()
 	callEqualFold()
 	callFields()
+	callFieldsFunc()
 	callHasPrefix()
 	callHasSuffix()
 	callIndex()
 	callIndexAny()
 	callIndexByte()
+	callIndexFunc()
 	callIndexRune()
 	callJoin()
 	callLastIndex()
 	callLastIndexAny()
 	callLastIndexByte()
+	callLastIndexFunc()
+	callMap()
 	callNewReader()
 	callNewReplacer()
 	callReaderLen()
@@ -788,9 +876,12 @@ func main() {
 	callToUpper()
 	callToValidUTF8()
 	callTrim()
+	callTrimFunc()
 	callTrimLeft()
+	callTrimLeftFunc()
 	callTrimPrefix()
 	callTrimRight()
+	callTrimRightFunc()
 	callTrimSpace()
 	callTrimSuffix()
 }

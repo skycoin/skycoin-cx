@@ -95,7 +95,7 @@ draws on a WebGL2 canvas, see [In the browser](#in-the-browser).
 
 The language has versions. The current one is
 `constants.LanguageVersionCurrent` in `t1-cx-core-opcodetable/compiler-name-constants.go`,
-2612180003, an integer of the form `yymmddnnnn`. It is stored in every
+2612190002, an integer of the form `yymmddnnnn`. It is stored in every
 serialized program, and a program serialized under another version must be
 compiled again. Each version is described in
 [Language versions](LanguageGuide.md#language-versions). The main changes
@@ -127,6 +127,9 @@ since skycoin/cx are these.
   declarations and statements exist, with built-ins such as `cx.OS` and
   `cx.LibraryEnabled("net")`. See
   [Compile-time if](LanguageGuide.md#compile-time-if).
+- A function is a value of a function type, `func (i32) (bool)`, held in a
+  variable, parameter, result, global, field or element and called as
+  `f(x)`. There are no closures. See [Functions](LanguageGuide.md#functions).
 - Every independent compile error is reported once, as `file:line:column`,
   sorted by position. The compiler does not stop at the first error.
 
@@ -169,8 +172,8 @@ libraries go through, and [docs/Networking.md](docs/Networking.md) for
 `sys/net`.
 
 Two kinds of library are not in that table. `sys/go<package>` calls the Go
-standard library by name, such as `gostrings.ToUpper` or `gomath.Sqrt`: 606
-functions of 24 packages are bound and 92 left out, Go slices of strings
+standard library by name, such as `gostrings.ToUpper` or `gomath.Sqrt`: 624
+functions of 24 packages are bound and 74 left out, Go slices of strings
 and bytes cross as `[]str` and `[][]ui8`, and Go objects such as
 `strings.Builder` and `time.Time` cross as references. See
 [docs/GoStandardLibrary.md](docs/GoStandardLibrary.md). `sys/js`, in a cx
