@@ -1,7 +1,25 @@
 package bc
 
+import "sys/string"
+
 var numbers []i32
 var texts []str
+
+// appendAndPrint is what slices-txn.cx ran as transaction code, so a chain
+// can call it: it appends two numbers and two texts and prints them all.
+func appendAndPrint() { global numbers, texts
+	numbers = append(numbers, 5)
+	numbers = append(numbers, 6)
+	for c := 0; c < len(numbers); c++ {
+		i32.print(numbers[c])
+	}
+
+	texts = append(texts, "in")
+	texts = append(texts, "Wonderland")
+	for d := 0; d < len(texts); d++ {
+		string.PrintLine(texts[d])
+	}
+}
 
 package main
 import "bc"

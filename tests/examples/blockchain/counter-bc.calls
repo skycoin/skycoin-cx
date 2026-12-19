@@ -1,0 +1,3 @@
+# The call that counter-txn.cx made, for cx-chain publish.
+bc.incCounter
+bc.incCounter

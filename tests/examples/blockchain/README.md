@@ -6,19 +6,29 @@ code that ran new code against that state. Here TestExecutionRecords runs
 them as plain programs.
 
 The chains of today are in [cx-chain](https://github.com/skycoin/cx-chain).
-A call there runs a function already in the state, so a `-txn.cx` file has
-no chain form. cx-chain runs the `-bc.cx` programs as follows.
+A call there runs a function already in the state, so each `-txn.cx` file
+became a `-bc.calls` file of calls. What `slices-txn.cx` did is now the
+function `bc.appendAndPrint` of `slices-bc.cx`, and `genetic-bc.cx` picks
+30% of the population with integers, as a chain refuses `f32` (decision
+D194). The `-txn.cx` files stay as the plain programs they were.
 
-| program | genesis | in place of the `-txn.cx` file |
+| program | calls | in place of |
 |---|---|---|
-| `counter-bc.cx` | runs | the call `bc.incCounter` |
-| `hello-world-bc.cx` | runs | the call `bc.helloWorld` |
-| `contract-bc.cx` | runs | none, see `contract.cx` of cx-chain |
-| `slices-bc.cx` | runs | none, see `slices.cx` of cx-chain |
-| `genetic-bc.cx` | refused, it uses `f32` (decision D194) | see `genetic.cx` of cx-chain, which uses integers |
+| `counter-bc.cx` | `counter-bc.calls`, `bc.incCounter` twice | `counter-txn.cx` |
+| `hello-world-bc.cx` | `hello-world-bc.calls`, `bc.helloWorld` | `hello-world-txn.cx` |
+| `slices-bc.cx` | `slices-bc.calls`, `bc.appendAndPrint` | `slices-txn.cx` |
+| `genetic-bc.cx` | `genetic-bc.calls`, `bc.reproduce 10` | `genetic-txn.cx` |
+| `contract-bc.cx` | `contract-bc.calls`, `bc.addAddress`, which is empty | none |
+
+A publisher signs a log of the calls, and a second node checks it by
+replaying it from the program:
 
 ```
 cx-chain spec > spec.txt
-cx-chain genesis --spec spec.txt -o counter.cxstate counter-bc.cx
-cx-chain apply --spec spec.txt --state counter.cxstate --call bc.incCounter
+cx-chain key > key.txt
+awk '/^secret_key/ { print $2 }' key.txt > secret.hex
+cx-chain publish --spec spec.txt --calls counter-bc.calls --secret-key secret.hex -o counter.cxlog counter-bc.cx
+cx-chain replay --spec spec.txt --log counter.cxlog --public-key <public_key of key.txt> counter-bc.cx
 ```
+
+`make test-examples` of cx-chain publishes and replays every one of them.

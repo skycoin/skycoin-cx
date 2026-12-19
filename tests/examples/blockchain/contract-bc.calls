@@ -1,0 +1,3 @@
+# contract-bc.cx had no transaction file. bc.addAddress is empty and
+# leaves the state as it is.
+bc.addAddress
