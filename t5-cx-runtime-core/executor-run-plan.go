@@ -50,9 +50,12 @@ func ExecutorRunPlanBuild(prgrm *ast.CXProgram, executor ast.CompileTargetExecut
 	}
 
 	if executor != ExecutorOld {
-		image, _, outside := ExecutorLower(prgrm)
+		image, _, outside := ExecutorLowerWithOldLoopOperators(prgrm)
 		switch {
 		case outside == "":
+			// An operator OpcodeOldLoopOperatorRun runs, and a callback it
+			// makes, take the operand buffers of the old loop.
+			prgrm.RunBuffersPrepare()
 			return ExecutorRunPlan{ExecutorRunPlanImage: image, ExecutorRunPlanVm: true}
 		case executor == ExecutorVm:
 			fmt.Fprintf(prgrm.ProgramStderrWriterOf(), "cannot run on vm: %s\n", outside)

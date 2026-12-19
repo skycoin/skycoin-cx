@@ -1070,6 +1070,43 @@ Each is its own image opcode, and the fast loop does not change.
   `main`, as `osArgsWrite` fills it, when the image has a heap. An image
   without one never reads it.
 
+### Old loop operators
+
+A program that calls `sys/gl`, `sys/glfw`, `sys/js` or a similar operator
+with no vm form used to run whole on the old loop. Now a run in the process
+that compiled the program lowers such a call to `OpcodeOldLoopOperatorRun`,
+and the rest of the program runs on vm.
+
+* `lower.ProgramWithOldLoopOperators` lowers an operator of the graphics,
+  random or clock library, or a registered function without a vm form, to
+  `OpcodeOldLoopOperatorRun` with `InstrN` the index of its atomic operator,
+  followed by `OpcodeHeapCollect`.
+  `core.ExecutorLowerWithOldLoopOperators` uses it for
+  `--executor=auto` and `vm`. `cx build`, cxir and `--target=llvm` use
+  `lower.Program`, and `ImageCheck` refuses the opcode, as an image file has
+  no program whose old loop could run it.
+* The image keeps the memory layout of the old loop: the same stack size,
+  data segment and heap start, and frames at the same addresses. So the slow
+  path of vm calls the step of the old loop, `ast.AtomicOperatorNativeRun`,
+  with the frame pointer of vm. It computes the operands as the old loop
+  does, through indexes, fields, dereferences and globals, and the handler
+  runs unchanged on `prgrm.Memory`, which is the memory of the machine for
+  the call.
+* The heap pointer, size and pressure go to `prgrm.Heap` before the call and
+  back after it, so a str or slice the handler allocates with
+  `SequenceAllocate` lands on the heap of vm. Nothing collects inside the
+  call. The `OpcodeHeapCollect` after it collects at the same point as the old
+  loop, with the frames of vm as roots.
+* A callback the operator makes, such as a key callback of `glfw.PollEvents`,
+  runs on the old loop with its frame at the stack pointer of vm, as
+  `interpreter.Callback` runs it.
+* A runtime error or a panic in the handler stops vm with
+  `StopOldLoopOperatorFault`, and the error the old loop recorded prints at
+  the line of vm with its code. `os.Exit` and a stop request in a callback
+  stop vm as they do on vm.
+* Output vm buffered is written before the call, so what the operator or a
+  callback writes comes after it.
+
 ### Constant size
 
 Every record the vm reads while it runs has a size fixed before the run

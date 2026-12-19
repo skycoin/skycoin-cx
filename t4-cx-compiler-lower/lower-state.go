@@ -45,6 +45,13 @@ type state struct {
 	// uses the heap. stateHeapUsed is set when one does.
 	stateHeapSizeBytes uint32
 	stateHeapUsed      bool
+	// stateOldLoopOperatorsAllowed lowers an operator outside the subset that
+	// oldLoopOperatorRunnable accepts to OpcodeOldLoopOperatorRun, for a run in
+	// this process. stateAtomicOperatorIndex is the operator being lowered and
+	// stateExpressionIndex its expression in the function.
+	stateOldLoopOperatorsAllowed bool
+	stateAtomicOperatorIndex     int
+	stateExpressionIndex         int
 }
 
 // function lowers fn into stateImage.ImageFuncs[functionIndex].
@@ -111,6 +118,7 @@ func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (Failure, boo
 		case operator.BuiltIn():
 			var fixup jumpFixup
 			var jump bool
+			s.stateAtomicOperatorIndex, s.stateExpressionIndex = expr.Index, line
 			code, fixup, jump, reason, failure.FailureOpcode = s.builtIn(code, line, cxAtomicOp, operator)
 			if jump {
 				fixups = append(fixups, fixup)
@@ -281,6 +289,9 @@ func (s *state) builtIn(code []ir.Instr, line int, cxAtomicOp *ast.CXAtomicOpera
 		}
 		code, reason := s.libraryCall(code, cxAtomicOp, operator, ir.Instr{InstrOpcode: ir.OpcodeOsprocRun})
 		return code, noFixup, false, reason, 0
+	}
+	if s.oldLoopOperatorRunnable(opcode) {
+		return s.oldLoopOperatorRun(code), noFixup, false, ReasonNone, 0
 	}
 	if function := ast.ExtensionFunctionOf(opcode); function != nil {
 		// A registered function runs on vm only through its vm form.

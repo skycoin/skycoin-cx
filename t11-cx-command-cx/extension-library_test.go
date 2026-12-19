@@ -100,8 +100,8 @@ func TestFunctionalExtensionFunctionOldAndVm(t *testing.T) {
 }
 
 // A registered library that reaches the host runs only when --enable names
-// it, and a function without a vm form runs on the old loop and is refused
-// by vm by name.
+// it. A function without a vm form runs on vm through its old loop handler,
+// its str output on the heap of vm.
 func TestFunctionalExtensionLibraryEnable(t *testing.T) {
 	extensionTestRegister(t)
 	const source = "package main\n\nimport \"sys/toyhost\"\n\nfunc main() {\n\tvar text str = toyhost.Greeting(\"world\")\n\tprintf(\"%s\\n\", text)\n}\n"
@@ -113,7 +113,7 @@ func TestFunctionalExtensionLibraryEnable(t *testing.T) {
 		{nil, valuetypes.CXRuntimeLibraryDisabled, "error: CX_RUNTIME_LIBRARY_DISABLED, library toyhost is not enabled, enable it with --enable=toyhost"},
 		{[]string{"--enable=toyhost"}, 0, "hello world\n"},
 		{[]string{"--enable=file,toyhost", "--disable=toyhost"}, valuetypes.CXRuntimeLibraryDisabled, "library toyhost is not enabled"},
-		{[]string{"--enable=toyhost", "--executor=vm"}, valuetypes.CXRuntimeNotImplemented, "cannot run on vm: opcode outside subset toyhost.Greeting"},
+		{[]string{"--enable=toyhost", "--executor=vm"}, 0, "hello world\n"},
 		{nil, valuetypes.CXRuntimeLibraryDisabled, "library toyhost is not enabled"},
 	} {
 		code, output := extensionTestRun(t, source, run.args...)
