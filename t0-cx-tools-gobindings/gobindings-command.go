@@ -5,7 +5,7 @@
 // program that calls each one and the output Go gives for the same calls.
 //
 //	go run ./t0-cx-tools-gobindings -root .                  regenerate every package
-//	go run ./t0-cx-tools-gobindings -root . -add hash/adler32 add a package and regenerate
+//	go run ./t0-cx-tools-gobindings -root . -add encoding/base32 add a package and regenerate
 //
 // See docs/GoStandardLibrary.md.
 package main

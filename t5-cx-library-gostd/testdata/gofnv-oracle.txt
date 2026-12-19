@@ -1,0 +1,302 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"hash/fnv"
+)
+
+var _ = printstrconv.Itoa
+
+func callNew128() {
+	printfmt.Print("\x00section New128\n")
+	output0 := fnv.New128()
+	printfmt.Println("New128")
+	printfmt.Println(len(output0.Sum(nil)))
+	for _, element := range output0.Sum(nil) {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callNew128a() {
+	printfmt.Print("\x00section New128a\n")
+	output0 := fnv.New128a()
+	printfmt.Println("New128a")
+	printfmt.Println(len(output0.Sum(nil)))
+	for _, element := range output0.Sum(nil) {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callNew32() {
+	printfmt.Print("\x00section New32\n")
+	output0 := fnv.New32()
+	printfmt.Println("New32")
+	printfmt.Println(uint64(uint32(output0.Sum32())))
+}
+
+func callNew32a() {
+	printfmt.Print("\x00section New32a\n")
+	output0 := fnv.New32a()
+	printfmt.Println("New32a")
+	printfmt.Println(uint64(uint32(output0.Sum32())))
+}
+
+func callNew64() {
+	printfmt.Print("\x00section New64\n")
+	output0 := fnv.New64()
+	printfmt.Println("New64")
+	printfmt.Println(uint64(uint64(output0.Sum64())))
+}
+
+func callNew64a() {
+	printfmt.Print("\x00section New64a\n")
+	output0 := fnv.New64a()
+	printfmt.Println("New64a")
+	printfmt.Println(uint64(uint64(output0.Sum64())))
+}
+
+func callHash32BlockSize() {
+	printfmt.Print("\x00section Hash32BlockSize\n")
+	input0 := fnv.New32a()
+	output0 := input0.BlockSize()
+	printfmt.Println("Hash32BlockSize")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(uint64(uint32(input0.Sum32())))
+}
+
+func callHash32Reset() {
+	printfmt.Print("\x00section Hash32Reset\n")
+	input0 := fnv.New32a()
+	input0.Reset()
+	printfmt.Println("Hash32Reset")
+	printfmt.Println(uint64(uint32(input0.Sum32())))
+}
+
+func callHash32Size() {
+	printfmt.Print("\x00section Hash32Size\n")
+	input0 := fnv.New32a()
+	output0 := input0.Size()
+	printfmt.Println("Hash32Size")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(uint64(uint32(input0.Sum32())))
+}
+
+func callHash32Sum() {
+	printfmt.Print("\x00section Hash32Sum\n")
+	input0 := fnv.New32a()
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := input0.Sum(input1)
+	printfmt.Println("Hash32Sum")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(uint64(uint32(input0.Sum32())))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callHash32Sum32() {
+	printfmt.Print("\x00section Hash32Sum32\n")
+	input0 := fnv.New32a()
+	output0 := input0.Sum32()
+	printfmt.Println("Hash32Sum32")
+	printfmt.Println(uint64(uint32(output0)))
+	printfmt.Println(uint64(uint32(input0.Sum32())))
+}
+
+func callHash32Write() {
+	printfmt.Print("\x00section Hash32Write\n")
+	input0 := fnv.New32a()
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Write(input1)
+	printfmt.Println("Hash32Write")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(uint64(uint32(input0.Sum32())))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callHash64BlockSize() {
+	printfmt.Print("\x00section Hash64BlockSize\n")
+	input0 := fnv.New64a()
+	output0 := input0.BlockSize()
+	printfmt.Println("Hash64BlockSize")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(uint64(uint64(input0.Sum64())))
+}
+
+func callHash64Reset() {
+	printfmt.Print("\x00section Hash64Reset\n")
+	input0 := fnv.New64a()
+	input0.Reset()
+	printfmt.Println("Hash64Reset")
+	printfmt.Println(uint64(uint64(input0.Sum64())))
+}
+
+func callHash64Size() {
+	printfmt.Print("\x00section Hash64Size\n")
+	input0 := fnv.New64a()
+	output0 := input0.Size()
+	printfmt.Println("Hash64Size")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(uint64(uint64(input0.Sum64())))
+}
+
+func callHash64Sum() {
+	printfmt.Print("\x00section Hash64Sum\n")
+	input0 := fnv.New64a()
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := input0.Sum(input1)
+	printfmt.Println("Hash64Sum")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(uint64(uint64(input0.Sum64())))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callHash64Sum64() {
+	printfmt.Print("\x00section Hash64Sum64\n")
+	input0 := fnv.New64a()
+	output0 := input0.Sum64()
+	printfmt.Println("Hash64Sum64")
+	printfmt.Println(uint64(uint64(output0)))
+	printfmt.Println(uint64(uint64(input0.Sum64())))
+}
+
+func callHash64Write() {
+	printfmt.Print("\x00section Hash64Write\n")
+	input0 := fnv.New64a()
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Write(input1)
+	printfmt.Println("Hash64Write")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(uint64(uint64(input0.Sum64())))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callHashBlockSize() {
+	printfmt.Print("\x00section HashBlockSize\n")
+	input0 := fnv.New128a()
+	output0 := input0.BlockSize()
+	printfmt.Println("HashBlockSize")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0.Sum(nil)))
+	for _, element := range input0.Sum(nil) {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callHashReset() {
+	printfmt.Print("\x00section HashReset\n")
+	input0 := fnv.New128a()
+	input0.Reset()
+	printfmt.Println("HashReset")
+	printfmt.Println(len(input0.Sum(nil)))
+	for _, element := range input0.Sum(nil) {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callHashSize() {
+	printfmt.Print("\x00section HashSize\n")
+	input0 := fnv.New128a()
+	output0 := input0.Size()
+	printfmt.Println("HashSize")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0.Sum(nil)))
+	for _, element := range input0.Sum(nil) {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callHashSum() {
+	printfmt.Print("\x00section HashSum\n")
+	input0 := fnv.New128a()
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := input0.Sum(input1)
+	printfmt.Println("HashSum")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0.Sum(nil)))
+	for _, element := range input0.Sum(nil) {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callHashWrite() {
+	printfmt.Print("\x00section HashWrite\n")
+	input0 := fnv.New128a()
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Write(input1)
+	printfmt.Println("HashWrite")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(len(input0.Sum(nil)))
+	for _, element := range input0.Sum(nil) {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func main() {
+	callNew128()
+	callNew128a()
+	callNew32()
+	callNew32a()
+	callNew64()
+	callNew64a()
+	callHash32BlockSize()
+	callHash32Reset()
+	callHash32Size()
+	callHash32Sum()
+	callHash32Sum32()
+	callHash32Write()
+	callHash64BlockSize()
+	callHash64Reset()
+	callHash64Size()
+	callHash64Sum()
+	callHash64Sum64()
+	callHash64Write()
+	callHashBlockSize()
+	callHashReset()
+	callHashSize()
+	callHashSum()
+	callHashWrite()
+}

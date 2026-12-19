@@ -1,0 +1,204 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/gosha512 that Go
+// does not panic for with the sample inputs. gosha512.txt is what Go prints.
+package main
+
+import "sys/gosha512"
+import "sys/string"
+
+func callNew() {
+	string.PrintLine("New")
+	var output0 i32
+	output0 = gosha512.New()
+	var printedoutput0 []ui8 = gosha512.HashSum(output0, []ui8{})
+	i32.print(len(printedoutput0))
+	for index := 0; index < len(printedoutput0); index++ {
+		ui8.print(printedoutput0[index])
+	}
+}
+
+func callNew384() {
+	string.PrintLine("New384")
+	var output0 i32
+	output0 = gosha512.New384()
+	var printedoutput0 []ui8 = gosha512.HashSum(output0, []ui8{})
+	i32.print(len(printedoutput0))
+	for index := 0; index < len(printedoutput0); index++ {
+		ui8.print(printedoutput0[index])
+	}
+}
+
+func callNew512_224() {
+	string.PrintLine("New512_224")
+	var output0 i32
+	output0 = gosha512.New512_224()
+	var printedoutput0 []ui8 = gosha512.HashSum(output0, []ui8{})
+	i32.print(len(printedoutput0))
+	for index := 0; index < len(printedoutput0); index++ {
+		ui8.print(printedoutput0[index])
+	}
+}
+
+func callNew512_256() {
+	string.PrintLine("New512_256")
+	var output0 i32
+	output0 = gosha512.New512_256()
+	var printedoutput0 []ui8 = gosha512.HashSum(output0, []ui8{})
+	i32.print(len(printedoutput0))
+	for index := 0; index < len(printedoutput0); index++ {
+		ui8.print(printedoutput0[index])
+	}
+}
+
+func callSum384() {
+	string.PrintLine("Sum384")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	output0 = gosha512.Sum384(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callSum512() {
+	string.PrintLine("Sum512")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	output0 = gosha512.Sum512(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callSum512_224() {
+	string.PrintLine("Sum512_224")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	output0 = gosha512.Sum512_224(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callSum512_256() {
+	string.PrintLine("Sum512_256")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	output0 = gosha512.Sum512_256(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callHashBlockSize() {
+	string.PrintLine("HashBlockSize")
+	var input0 i32 = gosha512.New()
+	var output0 i32
+	output0 = gosha512.HashBlockSize(input0)
+	i32.print(output0)
+	var printedinput0 []ui8 = gosha512.HashSum(input0, []ui8{})
+	i32.print(len(printedinput0))
+	for index := 0; index < len(printedinput0); index++ {
+		ui8.print(printedinput0[index])
+	}
+}
+
+func callHashReset() {
+	string.PrintLine("HashReset")
+	var input0 i32 = gosha512.New()
+	gosha512.HashReset(input0)
+	var printedinput0 []ui8 = gosha512.HashSum(input0, []ui8{})
+	i32.print(len(printedinput0))
+	for index := 0; index < len(printedinput0); index++ {
+		ui8.print(printedinput0[index])
+	}
+}
+
+func callHashSize() {
+	string.PrintLine("HashSize")
+	var input0 i32 = gosha512.New()
+	var output0 i32
+	output0 = gosha512.HashSize(input0)
+	i32.print(output0)
+	var printedinput0 []ui8 = gosha512.HashSum(input0, []ui8{})
+	i32.print(len(printedinput0))
+	for index := 0; index < len(printedinput0); index++ {
+		ui8.print(printedinput0[index])
+	}
+}
+
+func callHashSum() {
+	string.PrintLine("HashSum")
+	var input0 i32 = gosha512.New()
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	output0 = gosha512.HashSum(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	var printedinput0 []ui8 = gosha512.HashSum(input0, []ui8{})
+	i32.print(len(printedinput0))
+	for index := 0; index < len(printedinput0); index++ {
+		ui8.print(printedinput0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callHashWrite() {
+	string.PrintLine("HashWrite")
+	var input0 i32 = gosha512.New()
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = gosha512.HashWrite(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	var printedinput0 []ui8 = gosha512.HashSum(input0, []ui8{})
+	i32.print(len(printedinput0))
+	for index := 0; index < len(printedinput0); index++ {
+		ui8.print(printedinput0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func main() {
+	callNew()
+	callNew384()
+	callNew512_224()
+	callNew512_256()
+	callSum384()
+	callSum512()
+	callSum512_224()
+	callSum512_256()
+	callHashBlockSize()
+	callHashReset()
+	callHashSize()
+	callHashSum()
+	callHashWrite()
+}

@@ -17,11 +17,15 @@ func callDate() {
 	var input4 int = 2
 	var input5 int = 5
 	var input6 int = 3
-	var input7 *time.Location = time.FixedZone("CET", 3600)
+	input7 := time.FixedZone("CET", 3600)
 	output0 := time.Date(input0, input1, input2, input3, input4, input5, input6, input7)
 	printfmt.Println("Date")
 	printfmt.Println(int64(int64(output0.UnixNano())))
-	printfmt.Println(string(input7.String()))
+	if input7 != nil {
+		printfmt.Println(string(input7.String()))
+	} else {
+		printfmt.Println("nil")
+	}
 }
 
 func callDurationAbs() {
@@ -112,16 +116,24 @@ func callFixedZone() {
 	var input1 int = 3
 	output0 := time.FixedZone(input0, input1)
 	printfmt.Println("FixedZone")
-	printfmt.Println(string(output0.String()))
+	if output0 != nil {
+		printfmt.Println(string(output0.String()))
+	} else {
+		printfmt.Println("nil")
+	}
 }
 
 func callLocationString() {
 	printfmt.Print("\x00section LocationString\n")
-	var input0 *time.Location = time.FixedZone("CET", 3600)
+	input0 := time.FixedZone("CET", 3600)
 	output0 := input0.String()
 	printfmt.Println("LocationString")
 	printfmt.Println(string(output0))
-	printfmt.Println(string(input0.String()))
+	if input0 != nil {
+		printfmt.Println(string(input0.String()))
+	} else {
+		printfmt.Println("nil")
+	}
 }
 
 func callMonthString() {
@@ -163,7 +175,7 @@ func callParseInLocation() {
 	printfmt.Print("\x00section ParseInLocation\n")
 	var input0 string = "Hello, Gopher 42"
 	var input1 string = "o"
-	var input2 *time.Location = time.FixedZone("CET", 3600)
+	input2 := time.FixedZone("CET", 3600)
 	output0, output1 := time.ParseInLocation(input0, input1, input2)
 	printfmt.Println("ParseInLocation")
 	printfmt.Println(int64(int64(output0.UnixNano())))
@@ -172,12 +184,16 @@ func callParseInLocation() {
 	} else {
 		printfmt.Println()
 	}
-	printfmt.Println(string(input2.String()))
+	if input2 != nil {
+		printfmt.Println(string(input2.String()))
+	} else {
+		printfmt.Println("nil")
+	}
 }
 
 func callTimeAdd() {
 	printfmt.Print("\x00section TimeAdd\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	var input1 time.Duration = 1234567
 	output0 := input0.Add(input1)
 	printfmt.Println("TimeAdd")
@@ -187,7 +203,7 @@ func callTimeAdd() {
 
 func callTimeAddDate() {
 	printfmt.Print("\x00section TimeAddDate\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	var input1 int = 3
 	var input2 int = 2
 	var input3 int = 5
@@ -199,8 +215,8 @@ func callTimeAddDate() {
 
 func callTimeAfter() {
 	printfmt.Print("\x00section TimeAfter\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
-	var input1 time.Time = time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input1 := time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))
 	output0 := input0.After(input1)
 	printfmt.Println("TimeAfter")
 	printfmt.Println(bool(output0))
@@ -210,7 +226,7 @@ func callTimeAfter() {
 
 func callTimeAppendBinary() {
 	printfmt.Print("\x00section TimeAppendBinary\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
 	output0, output1 := input0.AppendBinary(input1)
 	printfmt.Println("TimeAppendBinary")
@@ -232,7 +248,7 @@ func callTimeAppendBinary() {
 
 func callTimeAppendFormat() {
 	printfmt.Print("\x00section TimeAppendFormat\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
 	var input2 string = "Hello, Gopher 42"
 	output0 := input0.AppendFormat(input1, input2)
@@ -250,7 +266,7 @@ func callTimeAppendFormat() {
 
 func callTimeAppendText() {
 	printfmt.Print("\x00section TimeAppendText\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
 	output0, output1 := input0.AppendText(input1)
 	printfmt.Println("TimeAppendText")
@@ -272,8 +288,8 @@ func callTimeAppendText() {
 
 func callTimeBefore() {
 	printfmt.Print("\x00section TimeBefore\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
-	var input1 time.Time = time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input1 := time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))
 	output0 := input0.Before(input1)
 	printfmt.Println("TimeBefore")
 	printfmt.Println(bool(output0))
@@ -283,7 +299,7 @@ func callTimeBefore() {
 
 func callTimeClock() {
 	printfmt.Print("\x00section TimeClock\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0, output1, output2 := input0.Clock()
 	printfmt.Println("TimeClock")
 	printfmt.Println(int64(int32(output0)))
@@ -294,8 +310,8 @@ func callTimeClock() {
 
 func callTimeCompare() {
 	printfmt.Print("\x00section TimeCompare\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
-	var input1 time.Time = time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input1 := time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))
 	output0 := input0.Compare(input1)
 	printfmt.Println("TimeCompare")
 	printfmt.Println(int64(int32(output0)))
@@ -305,7 +321,7 @@ func callTimeCompare() {
 
 func callTimeDate() {
 	printfmt.Print("\x00section TimeDate\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0, output1, output2 := input0.Date()
 	printfmt.Println("TimeDate")
 	printfmt.Println(int64(int32(output0)))
@@ -316,7 +332,7 @@ func callTimeDate() {
 
 func callTimeDay() {
 	printfmt.Print("\x00section TimeDay\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.Day()
 	printfmt.Println("TimeDay")
 	printfmt.Println(int64(int32(output0)))
@@ -325,8 +341,8 @@ func callTimeDay() {
 
 func callTimeEqual() {
 	printfmt.Print("\x00section TimeEqual\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
-	var input1 time.Time = time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input1 := time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))
 	output0 := input0.Equal(input1)
 	printfmt.Println("TimeEqual")
 	printfmt.Println(bool(output0))
@@ -336,7 +352,7 @@ func callTimeEqual() {
 
 func callTimeFormat() {
 	printfmt.Print("\x00section TimeFormat\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	var input1 string = "Hello, Gopher 42"
 	output0 := input0.Format(input1)
 	printfmt.Println("TimeFormat")
@@ -346,7 +362,7 @@ func callTimeFormat() {
 
 func callTimeGoString() {
 	printfmt.Print("\x00section TimeGoString\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.GoString()
 	printfmt.Println("TimeGoString")
 	printfmt.Println(string(output0))
@@ -355,7 +371,7 @@ func callTimeGoString() {
 
 func callTimeGobDecode() {
 	printfmt.Print("\x00section TimeGobDecode\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
 	output0 := input0.GobDecode(input1)
 	printfmt.Println("TimeGobDecode")
@@ -373,7 +389,7 @@ func callTimeGobDecode() {
 
 func callTimeGobEncode() {
 	printfmt.Print("\x00section TimeGobEncode\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0, output1 := input0.GobEncode()
 	printfmt.Println("TimeGobEncode")
 	printfmt.Println(len(output0))
@@ -390,7 +406,7 @@ func callTimeGobEncode() {
 
 func callTimeHour() {
 	printfmt.Print("\x00section TimeHour\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.Hour()
 	printfmt.Println("TimeHour")
 	printfmt.Println(int64(int32(output0)))
@@ -399,7 +415,7 @@ func callTimeHour() {
 
 func callTimeISOWeek() {
 	printfmt.Print("\x00section TimeISOWeek\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0, output1 := input0.ISOWeek()
 	printfmt.Println("TimeISOWeek")
 	printfmt.Println(int64(int32(output0)))
@@ -409,18 +425,22 @@ func callTimeISOWeek() {
 
 func callTimeIn() {
 	printfmt.Print("\x00section TimeIn\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
-	var input1 *time.Location = time.FixedZone("CET", 3600)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input1 := time.FixedZone("CET", 3600)
 	output0 := input0.In(input1)
 	printfmt.Println("TimeIn")
 	printfmt.Println(int64(int64(output0.UnixNano())))
 	printfmt.Println(int64(int64(input0.UnixNano())))
-	printfmt.Println(string(input1.String()))
+	if input1 != nil {
+		printfmt.Println(string(input1.String()))
+	} else {
+		printfmt.Println("nil")
+	}
 }
 
 func callTimeIsDST() {
 	printfmt.Print("\x00section TimeIsDST\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.IsDST()
 	printfmt.Println("TimeIsDST")
 	printfmt.Println(bool(output0))
@@ -429,7 +449,7 @@ func callTimeIsDST() {
 
 func callTimeIsZero() {
 	printfmt.Print("\x00section TimeIsZero\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.IsZero()
 	printfmt.Println("TimeIsZero")
 	printfmt.Println(bool(output0))
@@ -438,16 +458,20 @@ func callTimeIsZero() {
 
 func callTimeLocation() {
 	printfmt.Print("\x00section TimeLocation\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.Location()
 	printfmt.Println("TimeLocation")
-	printfmt.Println(string(output0.String()))
+	if output0 != nil {
+		printfmt.Println(string(output0.String()))
+	} else {
+		printfmt.Println("nil")
+	}
 	printfmt.Println(int64(int64(input0.UnixNano())))
 }
 
 func callTimeMarshalBinary() {
 	printfmt.Print("\x00section TimeMarshalBinary\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0, output1 := input0.MarshalBinary()
 	printfmt.Println("TimeMarshalBinary")
 	printfmt.Println(len(output0))
@@ -464,7 +488,7 @@ func callTimeMarshalBinary() {
 
 func callTimeMarshalJSON() {
 	printfmt.Print("\x00section TimeMarshalJSON\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0, output1 := input0.MarshalJSON()
 	printfmt.Println("TimeMarshalJSON")
 	printfmt.Println(len(output0))
@@ -481,7 +505,7 @@ func callTimeMarshalJSON() {
 
 func callTimeMarshalText() {
 	printfmt.Print("\x00section TimeMarshalText\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0, output1 := input0.MarshalText()
 	printfmt.Println("TimeMarshalText")
 	printfmt.Println(len(output0))
@@ -498,7 +522,7 @@ func callTimeMarshalText() {
 
 func callTimeMinute() {
 	printfmt.Print("\x00section TimeMinute\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.Minute()
 	printfmt.Println("TimeMinute")
 	printfmt.Println(int64(int32(output0)))
@@ -507,7 +531,7 @@ func callTimeMinute() {
 
 func callTimeMonth() {
 	printfmt.Print("\x00section TimeMonth\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.Month()
 	printfmt.Println("TimeMonth")
 	printfmt.Println(int64(int32(output0)))
@@ -516,7 +540,7 @@ func callTimeMonth() {
 
 func callTimeNanosecond() {
 	printfmt.Print("\x00section TimeNanosecond\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.Nanosecond()
 	printfmt.Println("TimeNanosecond")
 	printfmt.Println(int64(int32(output0)))
@@ -525,7 +549,7 @@ func callTimeNanosecond() {
 
 func callTimeRound() {
 	printfmt.Print("\x00section TimeRound\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	var input1 time.Duration = 1234567
 	output0 := input0.Round(input1)
 	printfmt.Println("TimeRound")
@@ -535,7 +559,7 @@ func callTimeRound() {
 
 func callTimeSecond() {
 	printfmt.Print("\x00section TimeSecond\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.Second()
 	printfmt.Println("TimeSecond")
 	printfmt.Println(int64(int32(output0)))
@@ -544,7 +568,7 @@ func callTimeSecond() {
 
 func callTimeString() {
 	printfmt.Print("\x00section TimeString\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.String()
 	printfmt.Println("TimeString")
 	printfmt.Println(string(output0))
@@ -553,8 +577,8 @@ func callTimeString() {
 
 func callTimeSub() {
 	printfmt.Print("\x00section TimeSub\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
-	var input1 time.Time = time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input1 := time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))
 	output0 := input0.Sub(input1)
 	printfmt.Println("TimeSub")
 	printfmt.Println(int64(int64(output0)))
@@ -564,7 +588,7 @@ func callTimeSub() {
 
 func callTimeTruncate() {
 	printfmt.Print("\x00section TimeTruncate\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	var input1 time.Duration = 1234567
 	output0 := input0.Truncate(input1)
 	printfmt.Println("TimeTruncate")
@@ -574,7 +598,7 @@ func callTimeTruncate() {
 
 func callTimeUTC() {
 	printfmt.Print("\x00section TimeUTC\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.UTC()
 	printfmt.Println("TimeUTC")
 	printfmt.Println(int64(int64(output0.UnixNano())))
@@ -583,7 +607,7 @@ func callTimeUTC() {
 
 func callTimeUnix() {
 	printfmt.Print("\x00section TimeUnix\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.Unix()
 	printfmt.Println("TimeUnix")
 	printfmt.Println(int64(int64(output0)))
@@ -592,7 +616,7 @@ func callTimeUnix() {
 
 func callTimeUnixMicro() {
 	printfmt.Print("\x00section TimeUnixMicro\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.UnixMicro()
 	printfmt.Println("TimeUnixMicro")
 	printfmt.Println(int64(int64(output0)))
@@ -601,7 +625,7 @@ func callTimeUnixMicro() {
 
 func callTimeUnixMilli() {
 	printfmt.Print("\x00section TimeUnixMilli\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.UnixMilli()
 	printfmt.Println("TimeUnixMilli")
 	printfmt.Println(int64(int64(output0)))
@@ -610,7 +634,7 @@ func callTimeUnixMilli() {
 
 func callTimeUnixNano() {
 	printfmt.Print("\x00section TimeUnixNano\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.UnixNano()
 	printfmt.Println("TimeUnixNano")
 	printfmt.Println(int64(int64(output0)))
@@ -619,7 +643,7 @@ func callTimeUnixNano() {
 
 func callTimeUnmarshalBinary() {
 	printfmt.Print("\x00section TimeUnmarshalBinary\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
 	output0 := input0.UnmarshalBinary(input1)
 	printfmt.Println("TimeUnmarshalBinary")
@@ -637,7 +661,7 @@ func callTimeUnmarshalBinary() {
 
 func callTimeUnmarshalJSON() {
 	printfmt.Print("\x00section TimeUnmarshalJSON\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
 	output0 := input0.UnmarshalJSON(input1)
 	printfmt.Println("TimeUnmarshalJSON")
@@ -655,7 +679,7 @@ func callTimeUnmarshalJSON() {
 
 func callTimeUnmarshalText() {
 	printfmt.Print("\x00section TimeUnmarshalText\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
 	output0 := input0.UnmarshalText(input1)
 	printfmt.Println("TimeUnmarshalText")
@@ -673,7 +697,7 @@ func callTimeUnmarshalText() {
 
 func callTimeWeekday() {
 	printfmt.Print("\x00section TimeWeekday\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.Weekday()
 	printfmt.Println("TimeWeekday")
 	printfmt.Println(int64(int32(output0)))
@@ -682,7 +706,7 @@ func callTimeWeekday() {
 
 func callTimeYear() {
 	printfmt.Print("\x00section TimeYear\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.Year()
 	printfmt.Println("TimeYear")
 	printfmt.Println(int64(int32(output0)))
@@ -691,7 +715,7 @@ func callTimeYear() {
 
 func callTimeYearDay() {
 	printfmt.Print("\x00section TimeYearDay\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0 := input0.YearDay()
 	printfmt.Println("TimeYearDay")
 	printfmt.Println(int64(int32(output0)))
@@ -700,7 +724,7 @@ func callTimeYearDay() {
 
 func callTimeZone() {
 	printfmt.Print("\x00section TimeZone\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0, output1 := input0.Zone()
 	printfmt.Println("TimeZone")
 	printfmt.Println(string(output0))
@@ -710,7 +734,7 @@ func callTimeZone() {
 
 func callTimeZoneBounds() {
 	printfmt.Print("\x00section TimeZoneBounds\n")
-	var input0 time.Time = time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
+	input0 := time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)
 	output0, output1 := input0.ZoneBounds()
 	printfmt.Println("TimeZoneBounds")
 	printfmt.Println(int64(int64(output0.UnixNano())))
@@ -722,7 +746,11 @@ func callUTC() {
 	printfmt.Print("\x00section UTC\n")
 	output0 := time.UTC
 	printfmt.Println("UTC")
-	printfmt.Println(string(output0.String()))
+	if output0 != nil {
+		printfmt.Println(string(output0.String()))
+	} else {
+		printfmt.Println("nil")
+	}
 }
 
 func callUTCString() {

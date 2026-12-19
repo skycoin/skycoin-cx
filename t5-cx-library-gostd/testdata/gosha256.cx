@@ -1,0 +1,148 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/gosha256 that Go
+// does not panic for with the sample inputs. gosha256.txt is what Go prints.
+package main
+
+import "sys/gosha256"
+import "sys/string"
+
+func callNew() {
+	string.PrintLine("New")
+	var output0 i32
+	output0 = gosha256.New()
+	var printedoutput0 []ui8 = gosha256.HashSum(output0, []ui8{})
+	i32.print(len(printedoutput0))
+	for index := 0; index < len(printedoutput0); index++ {
+		ui8.print(printedoutput0[index])
+	}
+}
+
+func callNew224() {
+	string.PrintLine("New224")
+	var output0 i32
+	output0 = gosha256.New224()
+	var printedoutput0 []ui8 = gosha256.HashSum(output0, []ui8{})
+	i32.print(len(printedoutput0))
+	for index := 0; index < len(printedoutput0); index++ {
+		ui8.print(printedoutput0[index])
+	}
+}
+
+func callSum224() {
+	string.PrintLine("Sum224")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	output0 = gosha256.Sum224(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callSum256() {
+	string.PrintLine("Sum256")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	output0 = gosha256.Sum256(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callHashBlockSize() {
+	string.PrintLine("HashBlockSize")
+	var input0 i32 = gosha256.New()
+	var output0 i32
+	output0 = gosha256.HashBlockSize(input0)
+	i32.print(output0)
+	var printedinput0 []ui8 = gosha256.HashSum(input0, []ui8{})
+	i32.print(len(printedinput0))
+	for index := 0; index < len(printedinput0); index++ {
+		ui8.print(printedinput0[index])
+	}
+}
+
+func callHashReset() {
+	string.PrintLine("HashReset")
+	var input0 i32 = gosha256.New()
+	gosha256.HashReset(input0)
+	var printedinput0 []ui8 = gosha256.HashSum(input0, []ui8{})
+	i32.print(len(printedinput0))
+	for index := 0; index < len(printedinput0); index++ {
+		ui8.print(printedinput0[index])
+	}
+}
+
+func callHashSize() {
+	string.PrintLine("HashSize")
+	var input0 i32 = gosha256.New()
+	var output0 i32
+	output0 = gosha256.HashSize(input0)
+	i32.print(output0)
+	var printedinput0 []ui8 = gosha256.HashSum(input0, []ui8{})
+	i32.print(len(printedinput0))
+	for index := 0; index < len(printedinput0); index++ {
+		ui8.print(printedinput0[index])
+	}
+}
+
+func callHashSum() {
+	string.PrintLine("HashSum")
+	var input0 i32 = gosha256.New()
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	output0 = gosha256.HashSum(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	var printedinput0 []ui8 = gosha256.HashSum(input0, []ui8{})
+	i32.print(len(printedinput0))
+	for index := 0; index < len(printedinput0); index++ {
+		ui8.print(printedinput0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callHashWrite() {
+	string.PrintLine("HashWrite")
+	var input0 i32 = gosha256.New()
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = gosha256.HashWrite(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	var printedinput0 []ui8 = gosha256.HashSum(input0, []ui8{})
+	i32.print(len(printedinput0))
+	for index := 0; index < len(printedinput0); index++ {
+		ui8.print(printedinput0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func main() {
+	callNew()
+	callNew224()
+	callSum224()
+	callSum256()
+	callHashBlockSize()
+	callHashReset()
+	callHashSize()
+	callHashSum()
+	callHashWrite()
+}

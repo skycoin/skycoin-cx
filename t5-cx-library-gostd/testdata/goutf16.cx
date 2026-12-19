@@ -1,0 +1,97 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/goutf16 that Go
+// does not panic for with the sample inputs. goutf16.txt is what Go prints.
+package main
+
+import "sys/goutf16"
+import "sys/string"
+
+func callAppendRune() {
+	string.PrintLine("AppendRune")
+	var input0 []ui16 = []ui16{5UH, 2UH, 9UH}
+	var input1 i32 = 103
+	var output0 []ui16
+	output0 = goutf16.AppendRune(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui16.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui16.print(input0[index])
+	}
+}
+
+func callDecode() {
+	string.PrintLine("Decode")
+	var input0 []ui16 = []ui16{5UH, 2UH, 9UH}
+	var output0 []i32
+	output0 = goutf16.Decode(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		i32.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui16.print(input0[index])
+	}
+}
+
+func callDecodeRune() {
+	string.PrintLine("DecodeRune")
+	var input0 i32 = 103
+	var input1 i32 = 71
+	var output0 i32
+	output0 = goutf16.DecodeRune(input0, input1)
+	i32.print(output0)
+}
+
+func callEncode() {
+	string.PrintLine("Encode")
+	var input0 []i32 = []i32{5, -2, 9}
+	var output0 []ui16
+	output0 = goutf16.Encode(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui16.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		i32.print(input0[index])
+	}
+}
+
+func callEncodeRune() {
+	string.PrintLine("EncodeRune")
+	var input0 i32 = 103
+	var output0 i32
+	var output1 i32
+	output0, output1 = goutf16.EncodeRune(input0)
+	i32.print(output0)
+	i32.print(output1)
+}
+
+func callIsSurrogate() {
+	string.PrintLine("IsSurrogate")
+	var input0 i32 = 103
+	var output0 bool
+	output0 = goutf16.IsSurrogate(input0)
+	bool.print(output0)
+}
+
+func callRuneLen() {
+	string.PrintLine("RuneLen")
+	var input0 i32 = 103
+	var output0 i32
+	output0 = goutf16.RuneLen(input0)
+	i32.print(output0)
+}
+
+func main() {
+	callAppendRune()
+	callDecode()
+	callDecodeRune()
+	callEncode()
+	callEncodeRune()
+	callIsSurrogate()
+	callRuneLen()
+}

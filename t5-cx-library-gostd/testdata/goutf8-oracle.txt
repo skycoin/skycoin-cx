@@ -1,0 +1,184 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"unicode/utf8"
+)
+
+var _ = printstrconv.Itoa
+
+func callAppendRune() {
+	printfmt.Print("\x00section AppendRune\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 rune = 103
+	output0 := utf8.AppendRune(input0, input1)
+	printfmt.Println("AppendRune")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callDecodeLastRune() {
+	printfmt.Print("\x00section DecodeLastRune\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := utf8.DecodeLastRune(input0)
+	printfmt.Println("DecodeLastRune")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int32(output1)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callDecodeLastRuneInString() {
+	printfmt.Print("\x00section DecodeLastRuneInString\n")
+	var input0 string = "Hello, Gopher 42"
+	output0, output1 := utf8.DecodeLastRuneInString(input0)
+	printfmt.Println("DecodeLastRuneInString")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int32(output1)))
+}
+
+func callDecodeRune() {
+	printfmt.Print("\x00section DecodeRune\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := utf8.DecodeRune(input0)
+	printfmt.Println("DecodeRune")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int32(output1)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callDecodeRuneInString() {
+	printfmt.Print("\x00section DecodeRuneInString\n")
+	var input0 string = "Hello, Gopher 42"
+	output0, output1 := utf8.DecodeRuneInString(input0)
+	printfmt.Println("DecodeRuneInString")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int32(output1)))
+}
+
+func callEncodeRune() {
+	printfmt.Print("\x00section EncodeRune\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 rune = 103
+	output0 := utf8.EncodeRune(input0, input1)
+	printfmt.Println("EncodeRune")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callFullRune() {
+	printfmt.Print("\x00section FullRune\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := utf8.FullRune(input0)
+	printfmt.Println("FullRune")
+	printfmt.Println(bool(output0))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callFullRuneInString() {
+	printfmt.Print("\x00section FullRuneInString\n")
+	var input0 string = "Hello, Gopher 42"
+	output0 := utf8.FullRuneInString(input0)
+	printfmt.Println("FullRuneInString")
+	printfmt.Println(bool(output0))
+}
+
+func callRuneCount() {
+	printfmt.Print("\x00section RuneCount\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := utf8.RuneCount(input0)
+	printfmt.Println("RuneCount")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callRuneCountInString() {
+	printfmt.Print("\x00section RuneCountInString\n")
+	var input0 string = "Hello, Gopher 42"
+	output0 := utf8.RuneCountInString(input0)
+	printfmt.Println("RuneCountInString")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callRuneLen() {
+	printfmt.Print("\x00section RuneLen\n")
+	var input0 rune = 103
+	output0 := utf8.RuneLen(input0)
+	printfmt.Println("RuneLen")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callRuneStart() {
+	printfmt.Print("\x00section RuneStart\n")
+	var input0 byte = 103
+	output0 := utf8.RuneStart(input0)
+	printfmt.Println("RuneStart")
+	printfmt.Println(bool(output0))
+}
+
+func callValid() {
+	printfmt.Print("\x00section Valid\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := utf8.Valid(input0)
+	printfmt.Println("Valid")
+	printfmt.Println(bool(output0))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callValidRune() {
+	printfmt.Print("\x00section ValidRune\n")
+	var input0 rune = 103
+	output0 := utf8.ValidRune(input0)
+	printfmt.Println("ValidRune")
+	printfmt.Println(bool(output0))
+}
+
+func callValidString() {
+	printfmt.Print("\x00section ValidString\n")
+	var input0 string = "Hello, Gopher 42"
+	output0 := utf8.ValidString(input0)
+	printfmt.Println("ValidString")
+	printfmt.Println(bool(output0))
+}
+
+func main() {
+	callAppendRune()
+	callDecodeLastRune()
+	callDecodeLastRuneInString()
+	callDecodeRune()
+	callDecodeRuneInString()
+	callEncodeRune()
+	callFullRune()
+	callFullRuneInString()
+	callRuneCount()
+	callRuneCountInString()
+	callRuneLen()
+	callRuneStart()
+	callValid()
+	callValidRune()
+	callValidString()
+}

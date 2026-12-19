@@ -99,6 +99,12 @@ func callExpression(function functionBinding, arguments []string) string {
 	if function.FunctionExpression {
 		return function.FunctionGoCall
 	}
+	if function.FunctionFieldSet {
+		return arguments[0] + "." + function.FunctionGoCall + " = " + arguments[1]
+	}
+	if function.FunctionField {
+		return arguments[0] + "." + function.FunctionGoCall
+	}
 	arguments = append([]string(nil), arguments...)
 	if function.FunctionVariadic && len(arguments) > 0 {
 		arguments[len(arguments)-1] += "..."
@@ -123,7 +129,11 @@ func handlersSource(bindings *packageBindings, codes *strhotCodeTable, handlersF
 	for _, function := range bindings.BindingsFunctions {
 		vmForms = vmForms || vmFormBound(function)
 	}
-	text.WriteString(generatedHeader + "package gostd\n\nimport (\n\t\"" + bindings.BindingsImportPath + "\"\n\n")
+	text.WriteString(generatedHeader + "package gostd\n\nimport (\n")
+	for _, importPath := range append(append([]string(nil), bindings.BindingsGoImports...), bindings.BindingsImportPath) {
+		text.WriteString("\t\"" + importPath + "\"\n")
+	}
+	text.WriteString("\n")
 	if vmForms {
 		text.WriteString("\t\"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes\"\n")
 	}
@@ -167,9 +177,12 @@ func opFunctionWrite(text *strings.Builder, bindings *packageBindings, function 
 	if function.FunctionReceiver {
 		goName = strings.TrimPrefix(strings.TrimPrefix(function.FunctionInputs[0].ValueGoType, "*"), bindings.BindingsGoName+".") + "." + function.FunctionGoCall
 	}
-	if function.FunctionExpression {
+	switch {
+	case function.FunctionExpression:
 		fmt.Fprintf(text, "\n// %s is %s, %s.\n", goFunctionName("op", bindings, function), function.FunctionGoCall, function.FunctionGoComment)
-	} else {
+	case function.FunctionReceiver && function.FunctionInputs[0].ValueReferenceInterface:
+		fmt.Fprintf(text, "\n// %s is %s, %s.\n", goFunctionName("op", bindings, function), goName, function.FunctionGoComment)
+	default:
 		fmt.Fprintf(text, "\n// %s is %s.%s, %s.\n", goFunctionName("op", bindings, function), bindings.BindingsGoName, strings.TrimPrefix(goName, bindings.BindingsGoName+"."), function.FunctionGoComment)
 	}
 	// A call into package strings is a string operation of the STRHOT check
@@ -191,9 +204,18 @@ func opFunctionWrite(text *strings.Builder, bindings *packageBindings, function 
 		case valueFormSlice:
 			fmt.Fprintf(text, "\t%s := slice%sRead(prgrm, &%s)\n", variableName, boundValue.ValueAccessor, input)
 		case valueFormReference:
+			// A nil of an interface is no typed value, so the fault names a
+			// pointer to it, which ObjectReferenceTypeMismatch prints as the
+			// interface.
+			expected := boundValue.ValueAccessorGoType
+			if boundValue.ValueReferenceInterface {
+				expected = "*" + expected
+			}
 			fmt.Fprintf(text, "\t%s, found%d := objectReferenceObject(%s.I32Get(prgrm)).(%s)\n\tif !found%d {\n\t\tobjectReferenceFault(prgrm, %s.I32Get(prgrm), (%s)(nil))\n\t\treturn\n\t}\n",
-				variableName, index, input, boundValue.ValueAccessorGoType, index, input, boundValue.ValueAccessorGoType)
+				variableName, index, input, boundValue.ValueAccessorGoType, index, input, expected)
 			arguments[index] = referenceArgument(boundValue, variableName, function.FunctionReceiver && index == 0)
+		case valueFormAnyHeldI32:
+			fmt.Fprintf(text, "\t%s := any(%s.I32Get(prgrm))\n", variableName, input)
 		}
 	}
 	outputs := outputNames(len(function.FunctionOutputs))
@@ -217,7 +239,13 @@ func opFunctionWrite(text *strings.Builder, bindings *packageBindings, function 
 		case valueFormError:
 			fmt.Fprintf(text, "\terrorOutput(prgrm, &%s, %s)\n", output, outputs[index])
 		case valueFormSlice:
-			fmt.Fprintf(text, "\tslice%sOutput(prgrm, &%s, %s)\n", boundValue.ValueAccessor, output, outputs[index])
+			sliced := outputs[index]
+			if boundValue.ValueArray {
+				sliced += "[:]"
+			}
+			fmt.Fprintf(text, "\tslice%sOutput(prgrm, &%s, %s)\n", boundValue.ValueAccessor, output, sliced)
+		case valueFormAnyHeldI32:
+			fmt.Fprintf(text, "\t%s.I32Set(prgrm, anyHeldI32(%s))\n", output, outputs[index])
 		case valueFormReference:
 			if boundValue.ValueReferencePointer {
 				fmt.Fprintf(text, "\t%s.I32Set(prgrm, objectReferenceAdd(prgrm, %s, %s == nil))\n", output, outputs[index], outputs[index])
@@ -289,7 +317,22 @@ var sampleValues = map[string][][2]string{
 	"*bytes.Reader":     {{"gobytes.NewReader([]ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB})", "bytes.NewReader([]byte{72, 105, 44, 32, 67, 88})"}},
 	"time.Time": {{"gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())", "time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)"},
 		{`gotime.Date(2001, 2, 3, 4, 5, 6, 7, gotime.FixedZone("CET", 3600))`, `time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))`}},
-	"*time.Location": {{`gotime.FixedZone("CET", 3600)`, `time.FixedZone("CET", 3600)`}, {"gotime.UTC()", "time.UTC"}},
+	"*time.Location":           {{`gotime.FixedZone("CET", 3600)`, `time.FixedZone("CET", 3600)`}, {"gotime.UTC()", "time.UTC"}},
+	"any i32":                  {{"3", "int32(3)"}, {"5", "int32(5)"}},
+	"*crc32.Table":             {{"gocrc32.MakeTable(3988292384U)", "crc32.MakeTable(crc32.IEEE)"}},
+	"*crc64.Table":             {{"gocrc64.MakeTable(15564440312192434176UL)", "crc64.MakeTable(crc64.ISO)"}},
+	"*list.List":               {{"golist.New()", "list.New()"}},
+	"*list.Element":            {{"golist.ListPushBack(golist.New(), 7)", "list.New().PushBack(int32(7))"}},
+	"hash/adler32 hash.Hash32": {{"goadler32.New()", "adler32.New()"}},
+	"hash/crc32 hash.Hash32":   {{"gocrc32.NewIEEE()", "crc32.NewIEEE()"}},
+	"hash/crc64 hash.Hash64":   {{"gocrc64.New(gocrc64.MakeTable(15564440312192434176UL))", "crc64.New(crc64.MakeTable(crc64.ISO))"}},
+	"hash/fnv hash.Hash32":     {{"gofnv.New32a()", "fnv.New32a()"}},
+	"hash/fnv hash.Hash64":     {{"gofnv.New64a()", "fnv.New64a()"}},
+	"hash/fnv hash.Hash":       {{"gofnv.New128a()", "fnv.New128a()"}},
+	"crypto/md5 hash.Hash":     {{"gomd5.New()", "md5.New()"}},
+	"crypto/sha1 hash.Hash":    {{"gosha1.New()", "sha1.New()"}},
+	"crypto/sha256 hash.Hash":  {{"gosha256.New()", "sha256.New()"}},
+	"crypto/sha512 hash.Hash":  {{"gosha512.New()", "sha512.New()"}},
 }
 
 // referencePrints are the prints of each reference type, by the type the
@@ -302,6 +345,34 @@ var referencePrints = map[string]referencePrint{
 	"*bytes.Reader":     {"i32", "gobytes.ReaderLen(%s)", "%s.Len()"},
 	"*time.Time":        {"i64", "gotime.TimeUnixNano(%s)", "%s.UnixNano()"},
 	"*time.Location":    {"str", "gotime.LocationString(%s)", "%s.String()"},
+	"*crc32.Table":      {"ui32", "gocrc32.Checksum([]ui8{72UB, 105UB}, %s)", "crc32.Checksum([]byte{72, 105}, %s)"},
+	"*crc64.Table":      {"ui64", "gocrc64.Checksum([]ui8{72UB, 105UB}, %s)", "crc64.Checksum([]byte{72, 105}, %s)"},
+	"*list.List":        {"i32", "golist.ListLen(%s)", "%s.Len()"},
+	"*list.Element":     {"i32", "golist.ElementValue(%s)", "func() int32 { held, _ := %s.Value.(int32); return held }()"},
+	"hash.Hash32":       {"ui32", "{package}.Hash32Sum32(%s)", "%s.Sum32()"},
+	"hash.Hash64":       {"ui64", "{package}.Hash64Sum64(%s)", "%s.Sum64()"},
+	"hash.Hash":         {"[]ui8", "{package}.HashSum(%s, []ui8{})", "%s.Sum(nil)"},
+}
+
+// referencePrintExpression is the CX expression that prints the reference
+// variableName of the CX package cxPackage.
+func referencePrintExpression(printed referencePrint, cxPackage string, variableName string) string {
+	return fmt.Sprintf(strings.ReplaceAll(printed.PrintCXExpression, "{package}", cxPackage), variableName)
+}
+
+// referenceNilGuarded wraps the print lines of a reference output that Go
+// may return nil for, which CX holds as 0, as list.List.Front of an empty
+// list.
+func referenceNilGuarded(boundValue valueBinding, condition string, lines string, nilLine string) string {
+	if boundValue.ValueForm != valueFormReference || !boundValue.ValueReferencePointer || boundValue.ValueReferenceInterface {
+		return lines
+	}
+	return "\tif " + condition + " {\n" + indentLines(lines) + "\t} else {\n\t" + nilLine + "\t}\n"
+}
+
+// indentLines indents each line of lines by one tab.
+func indentLines(lines string) string {
+	return strings.ReplaceAll("\t"+strings.TrimSuffix(lines, "\n"), "\n", "\n\t") + "\n"
 }
 
 // sampleOf returns the CX and Go literals of the input at index of function.
@@ -318,8 +389,9 @@ func sampleOf(function functionBinding, index int) (string, string) {
 	return sample[0], sample[1]
 }
 
-// cxPrintLines prints a CX value with the print functions of its type.
-func cxPrintLines(boundValue valueBinding, variableName string) string {
+// cxPrintLines prints a CX value of the CX package cxPackage with the print
+// functions of its type.
+func cxPrintLines(boundValue valueBinding, variableName string, cxPackage string) string {
 	switch boundValue.ValueForm {
 	case valueFormString, valueFormError:
 		return "\tstring.PrintLine(" + variableName + ")\n"
@@ -336,7 +408,13 @@ func cxPrintLines(boundValue valueBinding, variableName string) string {
 	}
 	if boundValue.ValueForm == valueFormReference {
 		printed := referencePrints[boundValue.ValueAccessorGoType]
-		return cxPrintLines(valueBinding{ValueForm: valueFormScalar, ValueCXType: printed.PrintCXType}, fmt.Sprintf(printed.PrintCXExpression, variableName))
+		expression := referencePrintExpression(printed, cxPackage, variableName)
+		if strings.HasPrefix(printed.PrintCXType, "[]") {
+			printedName := "printed" + variableName
+			return "\tvar " + printedName + " " + printed.PrintCXType + " = " + expression + "\n" +
+				cxPrintLines(valueBinding{ValueForm: valueFormSlice, ValueCXType: printed.PrintCXType}, printedName, cxPackage)
+		}
+		return referenceNilGuarded(boundValue, variableName+" != 0", cxPrintLines(valueBinding{ValueForm: valueFormScalar, ValueCXType: printed.PrintCXType}, expression, cxPackage), "\tstring.PrintLine(\"nil\")\n")
 	}
 	if boundValue.ValueCXType == "str" {
 		return "\tstring.PrintLine(" + variableName + ")\n"
@@ -373,11 +451,11 @@ func testProgramSource(bindings *packageBindings, panicked []string) string {
 			fmt.Fprintf(&text, "\t%s\n", call)
 		}
 		for index, boundValue := range function.FunctionOutputs {
-			text.WriteString(cxPrintLines(boundValue, outputs[index]))
+			text.WriteString(cxPrintLines(boundValue, outputs[index], bindings.BindingsCXName))
 		}
 		for index, boundValue := range function.FunctionInputs {
 			if boundValue.ValueForm == valueFormSlice || boundValue.ValueForm == valueFormReference {
-				text.WriteString(cxPrintLines(boundValue, arguments[index]))
+				text.WriteString(cxPrintLines(boundValue, arguments[index], bindings.BindingsCXName))
 			}
 		}
 		text.WriteString("}\n")
@@ -419,7 +497,14 @@ func goPrintLines(boundValue valueBinding, variableName string) string {
 	}
 	if boundValue.ValueForm == valueFormReference {
 		printed := referencePrints[boundValue.ValueAccessorGoType]
-		return goPrintLines(valueBinding{ValueForm: valueFormScalar, ValueCXType: printed.PrintCXType}, fmt.Sprintf(printed.PrintGoExpression, variableName))
+		form := valueFormScalar
+		if strings.HasPrefix(printed.PrintCXType, "[]") {
+			form = valueFormSlice
+		}
+		return referenceNilGuarded(boundValue, variableName+" != nil", goPrintLines(valueBinding{ValueForm: form, ValueCXType: printed.PrintCXType}, fmt.Sprintf(printed.PrintGoExpression, variableName)), "\tprintfmt.Println(\"nil\")\n")
+	}
+	if boundValue.ValueForm == valueFormAnyHeldI32 {
+		return "\t{\n\t\theld, _ := " + variableName + ".(int32)\n\t\tprintfmt.Println(int64(held))\n\t}\n"
 	}
 	if boundValue.ValueCXType == "str" {
 		return "\tprintfmt.Println(string(" + variableName + "))\n"
@@ -498,6 +583,12 @@ func oracleSource(bindings *packageBindings, skipped []string) string {
 			_, goLiteral := sampleOf(function, index)
 			if boundValue.ValueForm == valueFormSlice {
 				goLiteral = boundValue.ValueGoType + goLiteral
+			}
+			// A reference sample has the type of its constructor, so the
+			// oracle need not import the package of an interface.
+			if boundValue.ValueForm == valueFormReference {
+				fmt.Fprintf(&text, "\t%s := %s\n", arguments[index], goLiteral)
+				continue
 			}
 			fmt.Fprintf(&text, "\tvar %s %s = %s\n", arguments[index], boundValue.ValueGoType, goLiteral)
 		}

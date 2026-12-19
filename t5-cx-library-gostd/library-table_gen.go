@@ -13,16 +13,30 @@ import (
 // are dropped when it ends.
 func Library() extension.Library {
 	var functions []extension.Function
+	functions = append(functions, goadler32Functions()...)
 	functions = append(functions, gobase64Functions()...)
+	functions = append(functions, gobinaryFunctions()...)
+	functions = append(functions, gobitsFunctions()...)
 	functions = append(functions, gobytesFunctions()...)
 	functions = append(functions, gocrc32Functions()...)
+	functions = append(functions, gocrc64Functions()...)
+	functions = append(functions, gofnvFunctions()...)
 	functions = append(functions, gohexFunctions()...)
+	functions = append(functions, gohtmlFunctions()...)
+	functions = append(functions, golistFunctions()...)
 	functions = append(functions, gomathFunctions()...)
+	functions = append(functions, gomd5Functions()...)
+	functions = append(functions, gopathFunctions()...)
+	functions = append(functions, gosha1Functions()...)
+	functions = append(functions, gosha256Functions()...)
+	functions = append(functions, gosha512Functions()...)
 	functions = append(functions, gosortFunctions()...)
 	functions = append(functions, gostrconvFunctions()...)
 	functions = append(functions, gostringsFunctions()...)
 	functions = append(functions, gotimeFunctions()...)
 	functions = append(functions, gounicodeFunctions()...)
+	functions = append(functions, goutf16Functions()...)
+	functions = append(functions, goutf8Functions()...)
 	return extension.Library{LibraryRunEnd: objectReferenceTableReset, LibraryFunctions: functions}
 }
 

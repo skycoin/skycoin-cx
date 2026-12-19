@@ -1,0 +1,27 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/gohtml that Go
+// does not panic for with the sample inputs. gohtml.txt is what Go prints.
+package main
+
+import "sys/gohtml"
+import "sys/string"
+
+func callEscapeString() {
+	string.PrintLine("EscapeString")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gohtml.EscapeString(input0)
+	string.PrintLine(output0)
+}
+
+func callUnescapeString() {
+	string.PrintLine("UnescapeString")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gohtml.UnescapeString(input0)
+	string.PrintLine(output0)
+}
+
+func main() {
+	callEscapeString()
+	callUnescapeString()
+}

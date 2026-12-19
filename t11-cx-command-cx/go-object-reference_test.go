@@ -44,3 +44,38 @@ func TestFunctionalGoObjectReference(t *testing.T) {
 		}
 	}
 }
+
+// A list.List holds CX i32 values and walks from Front with ElementNext, a
+// sha256 digest crosses as a []ui8, and an object passed where a function
+// takes an interface it does not satisfy names the interface.
+func TestFunctionalGoObjectReferenceListDigest(t *testing.T) {
+	const program = `package main
+
+import "sys/golist"
+import "sys/gosha256"
+import "sys/gofnv"
+import "sys/gohex"
+import "sys/string"
+
+func main() {
+	var values i32 = golist.New()
+	var element i32 = golist.ListPushBack(values, 7)
+	element = golist.ListPushBack(values, 9)
+	element = golist.ListPushFront(values, 5)
+	for element = golist.ListFront(values); element != 0; element = golist.ElementNext(element) {
+		i32.print(golist.ElementValue(element))
+	}
+	var digest []ui8 = gosha256.Sum256([]ui8{97UB, 98UB, 99UB})
+	string.PrintLine(gohex.EncodeToString(digest))
+	var hash i32 = gosha256.New()
+	ui32.print(gofnv.Hash32Sum32(hash))
+}
+`
+	const want = "5\n7\n9\nba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n"
+	for _, executor := range []string{"old", "auto"} {
+		code, output := extensionTestRun(t, program, "--executor="+executor)
+		if code == 0 || !strings.HasPrefix(output, want) || !strings.Contains(output, "is not a hash.Hash32") || strings.Contains(output, "goroutine ") {
+			t.Errorf("on %s: exit %d, output %q, want %q then an error that names hash.Hash32", executor, code, output, want)
+		}
+	}
+}

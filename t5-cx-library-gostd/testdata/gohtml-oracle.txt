@@ -1,0 +1,30 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"html"
+)
+
+var _ = printstrconv.Itoa
+
+func callEscapeString() {
+	printfmt.Print("\x00section EscapeString\n")
+	var input0 string = "Hello, Gopher 42"
+	output0 := html.EscapeString(input0)
+	printfmt.Println("EscapeString")
+	printfmt.Println(string(output0))
+}
+
+func callUnescapeString() {
+	printfmt.Print("\x00section UnescapeString\n")
+	var input0 string = "Hello, Gopher 42"
+	output0 := html.UnescapeString(input0)
+	printfmt.Println("UnescapeString")
+	printfmt.Println(string(output0))
+}
+
+func main() {
+	callEscapeString()
+	callUnescapeString()
+}

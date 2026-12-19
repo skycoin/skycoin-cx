@@ -11,7 +11,11 @@ func callBufferAvailable() {
 	var output0 i32
 	output0 = gobytes.BufferAvailable(input0)
 	i32.print(output0)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferAvailableBuffer() {
@@ -23,7 +27,11 @@ func callBufferAvailableBuffer() {
 	for index := 0; index < len(output0); index++ {
 		ui8.print(output0[index])
 	}
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferBytes() {
@@ -35,7 +43,11 @@ func callBufferBytes() {
 	for index := 0; index < len(output0); index++ {
 		ui8.print(output0[index])
 	}
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferCap() {
@@ -44,7 +56,11 @@ func callBufferCap() {
 	var output0 i32
 	output0 = gobytes.BufferCap(input0)
 	i32.print(output0)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferGrow() {
@@ -52,7 +68,11 @@ func callBufferGrow() {
 	var input0 i32 = gobytes.NewBufferString("Hello, Gopher 42")
 	var input1 i32 = 3
 	gobytes.BufferGrow(input0, input1)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferLen() {
@@ -61,7 +81,11 @@ func callBufferLen() {
 	var output0 i32
 	output0 = gobytes.BufferLen(input0)
 	i32.print(output0)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferNext() {
@@ -74,7 +98,11 @@ func callBufferNext() {
 	for index := 0; index < len(output0); index++ {
 		ui8.print(output0[index])
 	}
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferPeek() {
@@ -89,7 +117,11 @@ func callBufferPeek() {
 		ui8.print(output0[index])
 	}
 	string.PrintLine(output1)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferRead() {
@@ -101,7 +133,11 @@ func callBufferRead() {
 	output0, output1 = gobytes.BufferRead(input0, input1)
 	i32.print(output0)
 	string.PrintLine(output1)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 	i32.print(len(input1))
 	for index := 0; index < len(input1); index++ {
 		ui8.print(input1[index])
@@ -116,7 +152,11 @@ func callBufferReadByte() {
 	output0, output1 = gobytes.BufferReadByte(input0)
 	ui8.print(output0)
 	string.PrintLine(output1)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferReadBytes() {
@@ -131,7 +171,11 @@ func callBufferReadBytes() {
 		ui8.print(output0[index])
 	}
 	string.PrintLine(output1)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferReadRune() {
@@ -144,7 +188,11 @@ func callBufferReadRune() {
 	i32.print(output0)
 	i32.print(output1)
 	string.PrintLine(output2)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferReadString() {
@@ -156,14 +204,22 @@ func callBufferReadString() {
 	output0, output1 = gobytes.BufferReadString(input0, input1)
 	string.PrintLine(output0)
 	string.PrintLine(output1)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferReset() {
 	string.PrintLine("BufferReset")
 	var input0 i32 = gobytes.NewBufferString("Hello, Gopher 42")
 	gobytes.BufferReset(input0)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferString() {
@@ -172,7 +228,11 @@ func callBufferString() {
 	var output0 str
 	output0 = gobytes.BufferString(input0)
 	string.PrintLine(output0)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferTruncate() {
@@ -180,7 +240,11 @@ func callBufferTruncate() {
 	var input0 i32 = gobytes.NewBufferString("Hello, Gopher 42")
 	var input1 i32 = 3
 	gobytes.BufferTruncate(input0, input1)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferUnreadByte() {
@@ -189,7 +253,11 @@ func callBufferUnreadByte() {
 	var output0 str
 	output0 = gobytes.BufferUnreadByte(input0)
 	string.PrintLine(output0)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferUnreadRune() {
@@ -198,7 +266,11 @@ func callBufferUnreadRune() {
 	var output0 str
 	output0 = gobytes.BufferUnreadRune(input0)
 	string.PrintLine(output0)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferWrite() {
@@ -210,7 +282,11 @@ func callBufferWrite() {
 	output0, output1 = gobytes.BufferWrite(input0, input1)
 	i32.print(output0)
 	string.PrintLine(output1)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 	i32.print(len(input1))
 	for index := 0; index < len(input1); index++ {
 		ui8.print(input1[index])
@@ -224,7 +300,11 @@ func callBufferWriteByte() {
 	var output0 str
 	output0 = gobytes.BufferWriteByte(input0, input1)
 	string.PrintLine(output0)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferWriteRune() {
@@ -236,7 +316,11 @@ func callBufferWriteRune() {
 	output0, output1 = gobytes.BufferWriteRune(input0, input1)
 	i32.print(output0)
 	string.PrintLine(output1)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBufferWriteString() {
@@ -248,7 +332,11 @@ func callBufferWriteString() {
 	output0, output1 = gobytes.BufferWriteString(input0, input1)
 	i32.print(output0)
 	string.PrintLine(output1)
-	string.PrintLine(gobytes.BufferString(input0))
+	if input0 != 0 {
+		string.PrintLine(gobytes.BufferString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callClone() {
@@ -661,7 +749,11 @@ func callNewBuffer() {
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
 	var output0 i32
 	output0 = gobytes.NewBuffer(input0)
-	string.PrintLine(gobytes.BufferString(output0))
+	if output0 != 0 {
+		string.PrintLine(gobytes.BufferString(output0))
+	} else {
+		string.PrintLine("nil")
+	}
 	i32.print(len(input0))
 	for index := 0; index < len(input0); index++ {
 		ui8.print(input0[index])
@@ -673,7 +765,11 @@ func callNewBufferString() {
 	var input0 str = "Hello, Gopher 42"
 	var output0 i32
 	output0 = gobytes.NewBufferString(input0)
-	string.PrintLine(gobytes.BufferString(output0))
+	if output0 != 0 {
+		string.PrintLine(gobytes.BufferString(output0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callNewReader() {
@@ -681,7 +777,11 @@ func callNewReader() {
 	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
 	var output0 i32
 	output0 = gobytes.NewReader(input0)
-	i32.print(gobytes.ReaderLen(output0))
+	if output0 != 0 {
+		i32.print(gobytes.ReaderLen(output0))
+	} else {
+		string.PrintLine("nil")
+	}
 	i32.print(len(input0))
 	for index := 0; index < len(input0); index++ {
 		ui8.print(input0[index])
@@ -694,7 +794,11 @@ func callReaderLen() {
 	var output0 i32
 	output0 = gobytes.ReaderLen(input0)
 	i32.print(output0)
-	i32.print(gobytes.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gobytes.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callReaderRead() {
@@ -706,7 +810,11 @@ func callReaderRead() {
 	output0, output1 = gobytes.ReaderRead(input0, input1)
 	i32.print(output0)
 	string.PrintLine(output1)
-	i32.print(gobytes.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gobytes.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 	i32.print(len(input1))
 	for index := 0; index < len(input1); index++ {
 		ui8.print(input1[index])
@@ -723,7 +831,11 @@ func callReaderReadAt() {
 	output0, output1 = gobytes.ReaderReadAt(input0, input1, input2)
 	i32.print(output0)
 	string.PrintLine(output1)
-	i32.print(gobytes.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gobytes.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 	i32.print(len(input1))
 	for index := 0; index < len(input1); index++ {
 		ui8.print(input1[index])
@@ -738,7 +850,11 @@ func callReaderReadByte() {
 	output0, output1 = gobytes.ReaderReadByte(input0)
 	ui8.print(output0)
 	string.PrintLine(output1)
-	i32.print(gobytes.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gobytes.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callReaderReadRune() {
@@ -751,7 +867,11 @@ func callReaderReadRune() {
 	i32.print(output0)
 	i32.print(output1)
 	string.PrintLine(output2)
-	i32.print(gobytes.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gobytes.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callReaderReset() {
@@ -759,7 +879,11 @@ func callReaderReset() {
 	var input0 i32 = gobytes.NewReader([]ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB})
 	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
 	gobytes.ReaderReset(input0, input1)
-	i32.print(gobytes.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gobytes.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 	i32.print(len(input1))
 	for index := 0; index < len(input1); index++ {
 		ui8.print(input1[index])
@@ -776,7 +900,11 @@ func callReaderSeek() {
 	output0, output1 = gobytes.ReaderSeek(input0, input1, input2)
 	i64.print(output0)
 	string.PrintLine(output1)
-	i32.print(gobytes.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gobytes.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callReaderSize() {
@@ -785,7 +913,11 @@ func callReaderSize() {
 	var output0 i64
 	output0 = gobytes.ReaderSize(input0)
 	i64.print(output0)
-	i32.print(gobytes.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gobytes.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callReaderUnreadByte() {
@@ -794,7 +926,11 @@ func callReaderUnreadByte() {
 	var output0 str
 	output0 = gobytes.ReaderUnreadByte(input0)
 	string.PrintLine(output0)
-	i32.print(gobytes.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gobytes.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callReaderUnreadRune() {
@@ -803,7 +939,11 @@ func callReaderUnreadRune() {
 	var output0 str
 	output0 = gobytes.ReaderUnreadRune(input0)
 	string.PrintLine(output0)
-	i32.print(gobytes.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gobytes.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callRepeat() {

@@ -14,10 +14,15 @@ const (
 # import path, then -Name for each function, variable, type or Type.Method it
 # must leave out because it reads the host, such as the clock, *Name for each
 # type whose pointers cross into CX as object references, such as *Builder,
-# and +Name for each type whose values do, such as +Time. Regenerate with
+# and +Name for each type whose values do, such as +Time. *Name also names an
+# interface of another package the package returns, such as *hash.Hash32.
+# any=i32 makes an any of the package hold a CX i32. Regenerate with
 # make generate-gobindings, or add a package with
 # go run ./t0-cx-tools-gobindings -root . -add <import path>.
 `
+	// packageListAnyHeldI32 is the field of a package line whose any values
+	// hold a CX i32.
+	packageListAnyHeldI32 = "any=i32"
 )
 
 // packageListEntry is one line of the package list.
@@ -30,6 +35,8 @@ type packageListEntry struct {
 	// their mark, *Builder for a type used by pointer and +Time for one used
 	// by value.
 	EntryReferenceNames []string
+	// EntryAnyHeldI32 is true for a line with any=i32.
+	EntryAnyHeldI32 bool
 }
 
 func packageListRead(path string) ([]packageListEntry, error) {
@@ -49,6 +56,10 @@ func packageListRead(path string) ([]packageListEntry, error) {
 		}
 		entry := packageListEntry{EntryImportPath: fields[0]}
 		for _, field := range fields[1:] {
+			if field == packageListAnyHeldI32 {
+				entry.EntryAnyHeldI32 = true
+				continue
+			}
 			if len(field) < 2 {
 				return nil, fmt.Errorf("%s: %q is not -Name, *Name or +Name", path, field)
 			}
@@ -73,6 +84,9 @@ func packageListWrite(path string, entries []packageListEntry) error {
 		text.WriteString(entry.EntryImportPath)
 		for _, referenceName := range entry.EntryReferenceNames {
 			text.WriteString(" " + referenceName)
+		}
+		if entry.EntryAnyHeldI32 {
+			text.WriteString(" " + packageListAnyHeldI32)
 		}
 		for _, functionName := range entry.EntryExcludedNames {
 			text.WriteString(" -" + functionName)

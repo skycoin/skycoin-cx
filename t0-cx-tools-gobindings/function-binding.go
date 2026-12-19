@@ -15,7 +15,12 @@ type functionBinding struct {
 	FunctionExpression bool
 	FunctionReceiver   bool
 	FunctionVariadic   bool
-	FunctionInputs     []valueBinding
-	FunctionOutputs    []valueBinding
-	FunctionGoComment  string
+	// FunctionField is true for the getter or setter of the field
+	// FunctionGoCall of the object its first input names, such as
+	// list.Element.Value. The setter takes the new value second.
+	FunctionField     bool
+	FunctionFieldSet  bool
+	FunctionInputs    []valueBinding
+	FunctionOutputs   []valueBinding
+	FunctionGoComment string
 }

@@ -1,0 +1,4 @@
+EscapeString
+Hello, Gopher 42
+UnescapeString
+Hello, Gopher 42

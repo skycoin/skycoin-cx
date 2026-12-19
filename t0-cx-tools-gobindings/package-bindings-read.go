@@ -27,6 +27,9 @@ type packageBindings struct {
 	// BindingsReferenceNames are the types of the package bound as object
 	// references, such as Builder.
 	BindingsReferenceNames []string
+	// BindingsGoImports are the other packages the handlers name, such as
+	// hash for the hash.Hash32 that fnv.New32 returns.
+	BindingsGoImports []string
 }
 
 func packageBindingsRead(entry packageListEntry) (packageBindings, error) {
@@ -42,13 +45,21 @@ func packageBindingsRead(entry packageListEntry) (packageBindings, error) {
 	scope := goPackage.Scope()
 	names := scope.Names()
 	sort.Strings(names)
-	references := referenceTypes{}
+	forms := bindingTypeForms{FormsReferences: map[*types.TypeName]bool{}, FormsAnyHeldI32: entry.EntryAnyHeldI32, FormsImportPath: entry.EntryImportPath}
+	var interfaceNames []*types.TypeName
 	for _, referenceName := range entry.EntryReferenceNames {
-		typeName, found := scope.Lookup(referenceName[1:]).(*types.TypeName)
+		typeName, found := referenceTypeLookup(goPackage, referenceName[1:])
 		if !found {
 			return packageBindings{}, fmt.Errorf("%s: %s is not a type", entry.EntryImportPath, referenceName)
 		}
-		references[typeName] = true
+		if typeName.Pkg() != goPackage {
+			if _, interfaceFound := typeName.Type().Underlying().(*types.Interface); !interfaceFound || referenceName[0] != '*' {
+				return packageBindings{}, fmt.Errorf("%s: %s of another package must be an interface marked *", entry.EntryImportPath, referenceName)
+			}
+			interfaceNames = append(interfaceNames, typeName)
+			bindings.BindingsGoImports = append(bindings.BindingsGoImports, typeName.Pkg().Path())
+		}
+		forms.FormsReferences[typeName] = true
 		bindings.BindingsReferenceNames = append(bindings.BindingsReferenceNames, referenceName[1:])
 	}
 	taken := map[string]bool{}
@@ -63,6 +74,27 @@ func packageBindingsRead(entry packageListEntry) (packageBindings, error) {
 		}
 		bindings.BindingsSkipped = append(bindings.BindingsSkipped, functionSkip{SkipName: goName, SkipReason: reason})
 	}
+	// methodsAdd binds each exported method of a type, such as Builder or
+	// hash.Hash32, with the receiver as the first input.
+	methodsAdd := func(typeName string, methods *types.MethodSet, receiver valueBinding, reason string) {
+		cxPrefix := typeName[strings.LastIndex(typeName, ".")+1:]
+		for index := 0; index < methods.Len(); index++ {
+			method := methods.At(index).Obj().(*types.Func)
+			if !method.Exported() {
+				continue
+			}
+			goName := typeName + "." + method.Name()
+			if entry.excluded(goName) {
+				bindings.BindingsSkipped = append(bindings.BindingsSkipped, functionSkip{SkipName: goName, SkipReason: "left out by the package list, it reads the host"})
+				continue
+			}
+			function, methodReason := functionBindingOf(cxPrefix+method.Name(), method.Name(), method.Type().(*types.Signature), &receiver, types.RelativeTo(goPackage), forms)
+			if reason != "" {
+				methodReason = reason
+			}
+			add(goName, function, methodReason)
+		}
+	}
 	for _, memberName := range names {
 		memberObject := scope.Lookup(memberName)
 		if !memberObject.Exported() {
@@ -76,10 +108,10 @@ func packageBindingsRead(entry packageListEntry) (packageBindings, error) {
 		switch memberObject := memberObject.(type) {
 		case *types.Func:
 			signature := memberObject.Type().(*types.Signature)
-			function, reason := functionBindingOf(memberName, bindings.BindingsGoName+"."+memberName, signature, nil, qualifier, references)
+			function, reason := functionBindingOf(memberName, bindings.BindingsGoName+"."+memberName, signature, nil, qualifier, forms)
 			add(memberName, function, reason)
 		case *types.Var:
-			if reference, reason := valueBindingOf(memberObject.Type(), true, references); reason == "" && reference.ValueForm == valueFormReference {
+			if reference, reason := valueBindingOf(memberObject.Type(), true, forms); reason == "" && reference.ValueForm == valueFormReference {
 				add(memberName, functionBinding{FunctionCXName: memberName, FunctionGoCall: bindings.BindingsGoName + "." + memberName, FunctionExpression: true,
 					FunctionOutputs: []valueBinding{reference}, FunctionGoComment: "the variable, as a new reference"}, "")
 			}
@@ -90,7 +122,7 @@ func packageBindingsRead(entry packageListEntry) (packageBindings, error) {
 					continue
 				}
 				goName := memberName + "." + method.Name()
-				function, reason := functionBindingOf(memberName+method.Name(), bindings.BindingsGoName+"."+goName, method.Type().(*types.Signature), nil, qualifier, references)
+				function, reason := functionBindingOf(memberName+method.Name(), bindings.BindingsGoName+"."+goName, method.Type().(*types.Signature), nil, qualifier, forms)
 				add(goName, function, reason)
 			}
 		case *types.TypeName:
@@ -110,30 +142,59 @@ func packageBindingsRead(entry packageListEntry) (packageBindings, error) {
 						FunctionOutputs: []valueBinding{referenceBindingOf(named, true)}, FunctionGoComment: "a new zero " + memberName + ", as the package has no constructor"}, "")
 				}
 			}
-			receiver, reason := valueBindingOf(receiverType, false, references)
+			receiver, reason := valueBindingOf(receiverType, false, forms)
 			methods := types.NewMethodSet(types.NewPointer(named))
 			if !referenced {
 				methods = types.NewMethodSet(named)
 			}
-			for index := 0; index < methods.Len(); index++ {
-				method := methods.At(index).Obj().(*types.Func)
-				if !method.Exported() {
-					continue
+			methodsAdd(memberName, methods, receiver, reason)
+			if structType, structFound := named.Underlying().(*types.Struct); structFound && referenced {
+				for index := 0; index < structType.NumFields(); index++ {
+					field := structType.Field(index)
+					if !field.Exported() || field.Embedded() {
+						continue
+					}
+					getter := functionBinding{FunctionCXName: memberName + field.Name(), FunctionGoCall: field.Name(), FunctionReceiver: true, FunctionField: true,
+						FunctionInputs: []valueBinding{receiver}, FunctionGoComment: "the field " + field.Name()}
+					setter := functionBinding{FunctionCXName: memberName + field.Name() + "Set", FunctionGoCall: field.Name(), FunctionReceiver: true, FunctionField: true, FunctionFieldSet: true,
+						FunctionInputs: []valueBinding{receiver}, FunctionGoComment: "set the field " + field.Name()}
+					fieldValue, fieldReason := valueBindingOf(field.Type(), true, forms)
+					if fieldReason == "" {
+						fieldReason = reason
+					}
+					getter.FunctionOutputs = []valueBinding{fieldValue}
+					add(memberName+"."+field.Name(), getter, fieldReason)
+					if fieldReason == "" {
+						setValue, setReason := valueBindingOf(field.Type(), false, forms)
+						setter.FunctionInputs = append(setter.FunctionInputs, setValue)
+						add(memberName+"."+field.Name()+" set", setter, setReason)
+					}
 				}
-				goName := memberName + "." + method.Name()
-				if entry.excluded(goName) {
-					bindings.BindingsSkipped = append(bindings.BindingsSkipped, functionSkip{SkipName: goName, SkipReason: "left out by the package list, it reads the host"})
-					continue
-				}
-				function, methodReason := functionBindingOf(memberName+method.Name(), method.Name(), method.Type().(*types.Signature), &receiver, qualifier, references)
-				if reason != "" {
-					methodReason = reason
-				}
-				add(goName, function, methodReason)
 			}
 		}
 	}
+	for _, typeName := range interfaceNames {
+		receiver, reason := valueBindingOf(typeName.Type(), false, forms)
+		methodsAdd(typeName.Pkg().Name()+"."+typeName.Name(), types.NewMethodSet(typeName.Type()), receiver, reason)
+	}
 	return bindings, nil
+}
+
+// referenceTypeLookup finds the type a package line names, Builder in the
+// package itself or hash.Hash32 in a package it imports.
+func referenceTypeLookup(goPackage *types.Package, typeName string) (*types.TypeName, bool) {
+	packageName, memberName, qualified := strings.Cut(typeName, ".")
+	if !qualified {
+		found, ok := goPackage.Scope().Lookup(typeName).(*types.TypeName)
+		return found, ok
+	}
+	for _, imported := range goPackage.Imports() {
+		if imported.Name() == packageName {
+			found, ok := imported.Scope().Lookup(memberName).(*types.TypeName)
+			return found, ok
+		}
+	}
+	return nil, false
 }
 
 // constructorFound reports whether a function of scope returns pointerType,
@@ -166,9 +227,18 @@ func referenceBindingOf(named *types.Named, byPointer bool) valueBinding {
 	return valueBinding{ValueForm: valueFormReference, ValueCXType: "i32", ValueGoType: goType, ValueAccessorGoType: tableType, ValueReferencePointer: byPointer, ValueSampleKind: goType}
 }
 
+// referenceInterfaceBindingOf binds an interface, such as hash.Hash32, as an
+// object reference the table holds as it is. Its test samples are those of
+// the package importPath, as each package makes its own hash.Hash32.
+func referenceInterfaceBindingOf(named *types.Named, importPath string) valueBinding {
+	goType := types.TypeString(named, func(other *types.Package) string { return other.Name() })
+	return valueBinding{ValueForm: valueFormReference, ValueCXType: "i32", ValueGoType: goType, ValueAccessorGoType: goType, ValueReferencePointer: true,
+		ValueReferenceInterface: true, ValueSampleKind: importPath + " " + goType}
+}
+
 // functionBindingOf maps a signature to CX types, or returns why it cannot.
 // A method of a named type takes its receiver as the first input.
-func functionBindingOf(cxName string, goCall string, signature *types.Signature, receiver *valueBinding, qualifier types.Qualifier, references referenceTypes) (functionBinding, string) {
+func functionBindingOf(cxName string, goCall string, signature *types.Signature, receiver *valueBinding, qualifier types.Qualifier, forms bindingTypeForms) (functionBinding, string) {
 	function := functionBinding{FunctionCXName: cxName, FunctionGoCall: goCall, FunctionVariadic: signature.Variadic(), FunctionGoComment: types.TypeString(signature, qualifier)}
 	if signature.TypeParams().Len() > 0 {
 		return function, "it is generic"
@@ -178,14 +248,14 @@ func functionBindingOf(cxName string, goCall string, signature *types.Signature,
 		function.FunctionInputs = append(function.FunctionInputs, *receiver)
 	}
 	for index := 0; index < signature.Params().Len(); index++ {
-		boundValue, reason := valueBindingOf(signature.Params().At(index).Type(), false, references)
+		boundValue, reason := valueBindingOf(signature.Params().At(index).Type(), false, forms)
 		if reason != "" {
 			return function, "input " + types.TypeString(signature.Params().At(index).Type(), qualifier) + ": " + reason
 		}
 		function.FunctionInputs = append(function.FunctionInputs, boundValue)
 	}
 	for index := 0; index < signature.Results().Len(); index++ {
-		boundValue, reason := valueBindingOf(signature.Results().At(index).Type(), true, references)
+		boundValue, reason := valueBindingOf(signature.Results().At(index).Type(), true, forms)
 		if reason != "" {
 			return function, "output " + types.TypeString(signature.Results().At(index).Type(), qualifier) + ": " + reason
 		}
@@ -238,8 +308,8 @@ func sliceOfPointersBindingOf(slice *types.Slice, goTypeText string) (valueBindi
 }
 
 // valueBindingOf maps a Go type to its CX type, or returns why it cannot.
-func valueBindingOf(goType types.Type, output bool, references referenceTypes) (valueBinding, string) {
-	if reference, found := referenceBindingFind(goType, references); found {
+func valueBindingOf(goType types.Type, output bool, forms bindingTypeForms) (valueBinding, string) {
+	if reference, found := referenceBindingFind(goType, forms); found {
 		return reference, ""
 	}
 	qualifier := func(other *types.Package) string { return other.Name() }
@@ -285,6 +355,9 @@ func valueBindingOf(goType types.Type, output bool, references referenceTypes) (
 	case *types.Pointer:
 		return valueBinding{}, "a pointer has no CX type"
 	case *types.Interface:
+		if forms.FormsAnyHeldI32 && underlying.Empty() {
+			return valueBinding{ValueForm: valueFormAnyHeldI32, ValueCXType: "i32", ValueGoType: "any", ValueSampleKind: "any i32"}, ""
+		}
 		return valueBinding{}, "an interface has no CX type"
 	case *types.Signature:
 		return valueBinding{}, "a function has no CX type"
@@ -293,21 +366,36 @@ func valueBindingOf(goType types.Type, output bool, references referenceTypes) (
 	case *types.Map:
 		return valueBinding{}, "a map has no CX type"
 	case *types.Array:
-		return valueBinding{}, "an array has no CX type"
+		element, basic := underlying.Elem().(*types.Basic)
+		accessor, found := "", false
+		if basic {
+			accessor, found = sliceAccessors[element.Kind()]
+		}
+		if !output || !found {
+			return valueBinding{}, "an array has no CX type, only an array output of numbers is taken as a slice"
+		}
+		elementCXType := scalarBindings[element.Kind()].ValueCXType
+		return valueBinding{ValueForm: valueFormSlice, ValueCXType: "[]" + elementCXType, ValueGoType: goTypeText, ValueAccessor: accessor, ValueArray: true}, ""
 	}
 	return valueBinding{}, strings.TrimSpace("a " + goTypeText + " has no CX type")
 }
 
 // referenceBindingFind binds goType as an object reference when it is a
 // type of references or a pointer to one.
-func referenceBindingFind(goType types.Type, references referenceTypes) (valueBinding, bool) {
+func referenceBindingFind(goType types.Type, forms bindingTypeForms) (valueBinding, bool) {
 	byPointer := false
 	if pointer, found := goType.(*types.Pointer); found {
 		goType, byPointer = pointer.Elem(), true
 	}
 	named, found := goType.(*types.Named)
-	if !found || !references[named.Obj()] {
+	if !found || !forms.FormsReferences[named.Obj()] {
 		return valueBinding{}, false
+	}
+	if _, interfaceFound := named.Underlying().(*types.Interface); interfaceFound {
+		if byPointer {
+			return valueBinding{}, false
+		}
+		return referenceInterfaceBindingOf(named, forms.FormsImportPath), true
 	}
 	return referenceBindingOf(named, byPointer), true
 }

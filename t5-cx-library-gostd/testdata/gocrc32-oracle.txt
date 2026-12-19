@@ -8,6 +8,24 @@ import (
 
 var _ = printstrconv.Itoa
 
+func callChecksum() {
+	printfmt.Print("\x00section Checksum\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	input1 := crc32.MakeTable(crc32.IEEE)
+	output0 := crc32.Checksum(input0, input1)
+	printfmt.Println("Checksum")
+	printfmt.Println(uint64(uint32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if input1 != nil {
+		printfmt.Println(uint64(uint32(crc32.Checksum([]byte{72, 105}, input1))))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
 func callChecksumIEEE() {
 	printfmt.Print("\x00section ChecksumIEEE\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
@@ -20,6 +38,151 @@ func callChecksumIEEE() {
 	}
 }
 
+func callIEEETable() {
+	printfmt.Print("\x00section IEEETable\n")
+	output0 := crc32.IEEETable
+	printfmt.Println("IEEETable")
+	if output0 != nil {
+		printfmt.Println(uint64(uint32(crc32.Checksum([]byte{72, 105}, output0))))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callMakeTable() {
+	printfmt.Print("\x00section MakeTable\n")
+	var input0 uint32 = 7
+	output0 := crc32.MakeTable(input0)
+	printfmt.Println("MakeTable")
+	if output0 != nil {
+		printfmt.Println(uint64(uint32(crc32.Checksum([]byte{72, 105}, output0))))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callNew() {
+	printfmt.Print("\x00section New\n")
+	input0 := crc32.MakeTable(crc32.IEEE)
+	output0 := crc32.New(input0)
+	printfmt.Println("New")
+	printfmt.Println(uint64(uint32(output0.Sum32())))
+	if input0 != nil {
+		printfmt.Println(uint64(uint32(crc32.Checksum([]byte{72, 105}, input0))))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callNewIEEE() {
+	printfmt.Print("\x00section NewIEEE\n")
+	output0 := crc32.NewIEEE()
+	printfmt.Println("NewIEEE")
+	printfmt.Println(uint64(uint32(output0.Sum32())))
+}
+
+func callUpdate() {
+	printfmt.Print("\x00section Update\n")
+	var input0 uint32 = 7
+	input1 := crc32.MakeTable(crc32.IEEE)
+	var input2 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := crc32.Update(input0, input1, input2)
+	printfmt.Println("Update")
+	printfmt.Println(uint64(uint32(output0)))
+	if input1 != nil {
+		printfmt.Println(uint64(uint32(crc32.Checksum([]byte{72, 105}, input1))))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(len(input2))
+	for _, element := range input2 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callHash32BlockSize() {
+	printfmt.Print("\x00section Hash32BlockSize\n")
+	input0 := crc32.NewIEEE()
+	output0 := input0.BlockSize()
+	printfmt.Println("Hash32BlockSize")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(uint64(uint32(input0.Sum32())))
+}
+
+func callHash32Reset() {
+	printfmt.Print("\x00section Hash32Reset\n")
+	input0 := crc32.NewIEEE()
+	input0.Reset()
+	printfmt.Println("Hash32Reset")
+	printfmt.Println(uint64(uint32(input0.Sum32())))
+}
+
+func callHash32Size() {
+	printfmt.Print("\x00section Hash32Size\n")
+	input0 := crc32.NewIEEE()
+	output0 := input0.Size()
+	printfmt.Println("Hash32Size")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(uint64(uint32(input0.Sum32())))
+}
+
+func callHash32Sum() {
+	printfmt.Print("\x00section Hash32Sum\n")
+	input0 := crc32.NewIEEE()
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := input0.Sum(input1)
+	printfmt.Println("Hash32Sum")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(uint64(uint32(input0.Sum32())))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callHash32Sum32() {
+	printfmt.Print("\x00section Hash32Sum32\n")
+	input0 := crc32.NewIEEE()
+	output0 := input0.Sum32()
+	printfmt.Println("Hash32Sum32")
+	printfmt.Println(uint64(uint32(output0)))
+	printfmt.Println(uint64(uint32(input0.Sum32())))
+}
+
+func callHash32Write() {
+	printfmt.Print("\x00section Hash32Write\n")
+	input0 := crc32.NewIEEE()
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Write(input1)
+	printfmt.Println("Hash32Write")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(uint64(uint32(input0.Sum32())))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
 func main() {
+	callChecksum()
 	callChecksumIEEE()
+	callIEEETable()
+	callMakeTable()
+	callNew()
+	callNewIEEE()
+	callUpdate()
+	callHash32BlockSize()
+	callHash32Reset()
+	callHash32Size()
+	callHash32Sum()
+	callHash32Sum32()
+	callHash32Write()
 }

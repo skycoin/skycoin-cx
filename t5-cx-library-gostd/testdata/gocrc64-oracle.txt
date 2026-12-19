@@ -1,0 +1,155 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"hash/crc64"
+)
+
+var _ = printstrconv.Itoa
+
+func callChecksum() {
+	printfmt.Print("\x00section Checksum\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	input1 := crc64.MakeTable(crc64.ISO)
+	output0 := crc64.Checksum(input0, input1)
+	printfmt.Println("Checksum")
+	printfmt.Println(uint64(uint64(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if input1 != nil {
+		printfmt.Println(uint64(uint64(crc64.Checksum([]byte{72, 105}, input1))))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callMakeTable() {
+	printfmt.Print("\x00section MakeTable\n")
+	var input0 uint64 = 42
+	output0 := crc64.MakeTable(input0)
+	printfmt.Println("MakeTable")
+	if output0 != nil {
+		printfmt.Println(uint64(uint64(crc64.Checksum([]byte{72, 105}, output0))))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callNew() {
+	printfmt.Print("\x00section New\n")
+	input0 := crc64.MakeTable(crc64.ISO)
+	output0 := crc64.New(input0)
+	printfmt.Println("New")
+	printfmt.Println(uint64(uint64(output0.Sum64())))
+	if input0 != nil {
+		printfmt.Println(uint64(uint64(crc64.Checksum([]byte{72, 105}, input0))))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callUpdate() {
+	printfmt.Print("\x00section Update\n")
+	var input0 uint64 = 42
+	input1 := crc64.MakeTable(crc64.ISO)
+	var input2 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := crc64.Update(input0, input1, input2)
+	printfmt.Println("Update")
+	printfmt.Println(uint64(uint64(output0)))
+	if input1 != nil {
+		printfmt.Println(uint64(uint64(crc64.Checksum([]byte{72, 105}, input1))))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(len(input2))
+	for _, element := range input2 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callHash64BlockSize() {
+	printfmt.Print("\x00section Hash64BlockSize\n")
+	input0 := crc64.New(crc64.MakeTable(crc64.ISO))
+	output0 := input0.BlockSize()
+	printfmt.Println("Hash64BlockSize")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(uint64(uint64(input0.Sum64())))
+}
+
+func callHash64Reset() {
+	printfmt.Print("\x00section Hash64Reset\n")
+	input0 := crc64.New(crc64.MakeTable(crc64.ISO))
+	input0.Reset()
+	printfmt.Println("Hash64Reset")
+	printfmt.Println(uint64(uint64(input0.Sum64())))
+}
+
+func callHash64Size() {
+	printfmt.Print("\x00section Hash64Size\n")
+	input0 := crc64.New(crc64.MakeTable(crc64.ISO))
+	output0 := input0.Size()
+	printfmt.Println("Hash64Size")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(uint64(uint64(input0.Sum64())))
+}
+
+func callHash64Sum() {
+	printfmt.Print("\x00section Hash64Sum\n")
+	input0 := crc64.New(crc64.MakeTable(crc64.ISO))
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := input0.Sum(input1)
+	printfmt.Println("Hash64Sum")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(uint64(uint64(input0.Sum64())))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callHash64Sum64() {
+	printfmt.Print("\x00section Hash64Sum64\n")
+	input0 := crc64.New(crc64.MakeTable(crc64.ISO))
+	output0 := input0.Sum64()
+	printfmt.Println("Hash64Sum64")
+	printfmt.Println(uint64(uint64(output0)))
+	printfmt.Println(uint64(uint64(input0.Sum64())))
+}
+
+func callHash64Write() {
+	printfmt.Print("\x00section Hash64Write\n")
+	input0 := crc64.New(crc64.MakeTable(crc64.ISO))
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Write(input1)
+	printfmt.Println("Hash64Write")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(uint64(uint64(input0.Sum64())))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func main() {
+	callChecksum()
+	callMakeTable()
+	callNew()
+	callUpdate()
+	callHash64BlockSize()
+	callHash64Reset()
+	callHash64Size()
+	callHash64Sum()
+	callHash64Sum64()
+	callHash64Write()
+}

@@ -1,0 +1,99 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"unicode/utf16"
+)
+
+var _ = printstrconv.Itoa
+
+func callAppendRune() {
+	printfmt.Print("\x00section AppendRune\n")
+	var input0 []uint16 = []uint16{5, 2, 9}
+	var input1 rune = 103
+	output0 := utf16.AppendRune(input0, input1)
+	printfmt.Println("AppendRune")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint16(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint16(element)))
+	}
+}
+
+func callDecode() {
+	printfmt.Print("\x00section Decode\n")
+	var input0 []uint16 = []uint16{5, 2, 9}
+	output0 := utf16.Decode(input0)
+	printfmt.Println("Decode")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(int64(int32(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint16(element)))
+	}
+}
+
+func callDecodeRune() {
+	printfmt.Print("\x00section DecodeRune\n")
+	var input0 rune = 103
+	var input1 rune = 71
+	output0 := utf16.DecodeRune(input0, input1)
+	printfmt.Println("DecodeRune")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callEncode() {
+	printfmt.Print("\x00section Encode\n")
+	var input0 []rune = []rune{5, -2, 9}
+	output0 := utf16.Encode(input0)
+	printfmt.Println("Encode")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint16(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(int64(int32(element)))
+	}
+}
+
+func callEncodeRune() {
+	printfmt.Print("\x00section EncodeRune\n")
+	var input0 rune = 103
+	output0, output1 := utf16.EncodeRune(input0)
+	printfmt.Println("EncodeRune")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int32(output1)))
+}
+
+func callIsSurrogate() {
+	printfmt.Print("\x00section IsSurrogate\n")
+	var input0 rune = 103
+	output0 := utf16.IsSurrogate(input0)
+	printfmt.Println("IsSurrogate")
+	printfmt.Println(bool(output0))
+}
+
+func callRuneLen() {
+	printfmt.Print("\x00section RuneLen\n")
+	var input0 rune = 103
+	output0 := utf16.RuneLen(input0)
+	printfmt.Println("RuneLen")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func main() {
+	callAppendRune()
+	callDecode()
+	callDecodeRune()
+	callEncode()
+	callEncodeRune()
+	callIsSurrogate()
+	callRuneLen()
+}

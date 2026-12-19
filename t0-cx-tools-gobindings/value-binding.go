@@ -20,6 +20,12 @@ type valueBinding struct {
 	// pointer the table holds, such as *strings.Builder, and false for one
 	// whose Go type is the value it points to, such as time.Time.
 	ValueReferencePointer bool
+	// ValueReferenceInterface is true for a reference to an interface value,
+	// such as a hash.Hash32, which the table holds as it is.
+	ValueReferenceInterface bool
+	// ValueArray is true for an array output, such as the [32]byte of
+	// sha256.Sum256, which CX takes as a slice.
+	ValueArray bool
 	// ValueSizeBytes is the size of a scalar in a vm block.
 	ValueSizeBytes int
 	// ValueSampleKind picks the sample inputs of the test, such as rune for a

@@ -1,0 +1,461 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"math/bits"
+)
+
+var _ = printstrconv.Itoa
+
+func callAdd() {
+	printfmt.Print("\x00section Add\n")
+	var input0 uint = 42
+	var input1 uint = 7
+	var input2 uint = 42
+	output0, output1 := bits.Add(input0, input1, input2)
+	printfmt.Println("Add")
+	printfmt.Println(uint64(uint64(output0)))
+	printfmt.Println(uint64(uint64(output1)))
+}
+
+func callAdd32() {
+	printfmt.Print("\x00section Add32\n")
+	var input0 uint32 = 7
+	var input1 uint32 = 3
+	var input2 uint32 = 7
+	output0, output1 := bits.Add32(input0, input1, input2)
+	printfmt.Println("Add32")
+	printfmt.Println(uint64(uint32(output0)))
+	printfmt.Println(uint64(uint32(output1)))
+}
+
+func callAdd64() {
+	printfmt.Print("\x00section Add64\n")
+	var input0 uint64 = 42
+	var input1 uint64 = 7
+	var input2 uint64 = 42
+	output0, output1 := bits.Add64(input0, input1, input2)
+	printfmt.Println("Add64")
+	printfmt.Println(uint64(uint64(output0)))
+	printfmt.Println(uint64(uint64(output1)))
+}
+
+func callLeadingZeros() {
+	printfmt.Print("\x00section LeadingZeros\n")
+	var input0 uint = 42
+	output0 := bits.LeadingZeros(input0)
+	printfmt.Println("LeadingZeros")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callLeadingZeros16() {
+	printfmt.Print("\x00section LeadingZeros16\n")
+	var input0 uint16 = 500
+	output0 := bits.LeadingZeros16(input0)
+	printfmt.Println("LeadingZeros16")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callLeadingZeros32() {
+	printfmt.Print("\x00section LeadingZeros32\n")
+	var input0 uint32 = 7
+	output0 := bits.LeadingZeros32(input0)
+	printfmt.Println("LeadingZeros32")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callLeadingZeros64() {
+	printfmt.Print("\x00section LeadingZeros64\n")
+	var input0 uint64 = 42
+	output0 := bits.LeadingZeros64(input0)
+	printfmt.Println("LeadingZeros64")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callLeadingZeros8() {
+	printfmt.Print("\x00section LeadingZeros8\n")
+	var input0 uint8 = 103
+	output0 := bits.LeadingZeros8(input0)
+	printfmt.Println("LeadingZeros8")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callLen() {
+	printfmt.Print("\x00section Len\n")
+	var input0 uint = 42
+	output0 := bits.Len(input0)
+	printfmt.Println("Len")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callLen16() {
+	printfmt.Print("\x00section Len16\n")
+	var input0 uint16 = 500
+	output0 := bits.Len16(input0)
+	printfmt.Println("Len16")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callLen32() {
+	printfmt.Print("\x00section Len32\n")
+	var input0 uint32 = 7
+	output0 := bits.Len32(input0)
+	printfmt.Println("Len32")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callLen64() {
+	printfmt.Print("\x00section Len64\n")
+	var input0 uint64 = 42
+	output0 := bits.Len64(input0)
+	printfmt.Println("Len64")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callLen8() {
+	printfmt.Print("\x00section Len8\n")
+	var input0 uint8 = 103
+	output0 := bits.Len8(input0)
+	printfmt.Println("Len8")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callMul() {
+	printfmt.Print("\x00section Mul\n")
+	var input0 uint = 42
+	var input1 uint = 7
+	output0, output1 := bits.Mul(input0, input1)
+	printfmt.Println("Mul")
+	printfmt.Println(uint64(uint64(output0)))
+	printfmt.Println(uint64(uint64(output1)))
+}
+
+func callMul32() {
+	printfmt.Print("\x00section Mul32\n")
+	var input0 uint32 = 7
+	var input1 uint32 = 3
+	output0, output1 := bits.Mul32(input0, input1)
+	printfmt.Println("Mul32")
+	printfmt.Println(uint64(uint32(output0)))
+	printfmt.Println(uint64(uint32(output1)))
+}
+
+func callMul64() {
+	printfmt.Print("\x00section Mul64\n")
+	var input0 uint64 = 42
+	var input1 uint64 = 7
+	output0, output1 := bits.Mul64(input0, input1)
+	printfmt.Println("Mul64")
+	printfmt.Println(uint64(uint64(output0)))
+	printfmt.Println(uint64(uint64(output1)))
+}
+
+func callOnesCount() {
+	printfmt.Print("\x00section OnesCount\n")
+	var input0 uint = 42
+	output0 := bits.OnesCount(input0)
+	printfmt.Println("OnesCount")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callOnesCount16() {
+	printfmt.Print("\x00section OnesCount16\n")
+	var input0 uint16 = 500
+	output0 := bits.OnesCount16(input0)
+	printfmt.Println("OnesCount16")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callOnesCount32() {
+	printfmt.Print("\x00section OnesCount32\n")
+	var input0 uint32 = 7
+	output0 := bits.OnesCount32(input0)
+	printfmt.Println("OnesCount32")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callOnesCount64() {
+	printfmt.Print("\x00section OnesCount64\n")
+	var input0 uint64 = 42
+	output0 := bits.OnesCount64(input0)
+	printfmt.Println("OnesCount64")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callOnesCount8() {
+	printfmt.Print("\x00section OnesCount8\n")
+	var input0 uint8 = 103
+	output0 := bits.OnesCount8(input0)
+	printfmt.Println("OnesCount8")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callRem() {
+	printfmt.Print("\x00section Rem\n")
+	var input0 uint = 42
+	var input1 uint = 7
+	var input2 uint = 42
+	output0 := bits.Rem(input0, input1, input2)
+	printfmt.Println("Rem")
+	printfmt.Println(uint64(uint64(output0)))
+}
+
+func callRem32() {
+	printfmt.Print("\x00section Rem32\n")
+	var input0 uint32 = 7
+	var input1 uint32 = 3
+	var input2 uint32 = 7
+	output0 := bits.Rem32(input0, input1, input2)
+	printfmt.Println("Rem32")
+	printfmt.Println(uint64(uint32(output0)))
+}
+
+func callRem64() {
+	printfmt.Print("\x00section Rem64\n")
+	var input0 uint64 = 42
+	var input1 uint64 = 7
+	var input2 uint64 = 42
+	output0 := bits.Rem64(input0, input1, input2)
+	printfmt.Println("Rem64")
+	printfmt.Println(uint64(uint64(output0)))
+}
+
+func callReverse() {
+	printfmt.Print("\x00section Reverse\n")
+	var input0 uint = 42
+	output0 := bits.Reverse(input0)
+	printfmt.Println("Reverse")
+	printfmt.Println(uint64(uint64(output0)))
+}
+
+func callReverse16() {
+	printfmt.Print("\x00section Reverse16\n")
+	var input0 uint16 = 500
+	output0 := bits.Reverse16(input0)
+	printfmt.Println("Reverse16")
+	printfmt.Println(uint64(uint16(output0)))
+}
+
+func callReverse32() {
+	printfmt.Print("\x00section Reverse32\n")
+	var input0 uint32 = 7
+	output0 := bits.Reverse32(input0)
+	printfmt.Println("Reverse32")
+	printfmt.Println(uint64(uint32(output0)))
+}
+
+func callReverse64() {
+	printfmt.Print("\x00section Reverse64\n")
+	var input0 uint64 = 42
+	output0 := bits.Reverse64(input0)
+	printfmt.Println("Reverse64")
+	printfmt.Println(uint64(uint64(output0)))
+}
+
+func callReverse8() {
+	printfmt.Print("\x00section Reverse8\n")
+	var input0 uint8 = 103
+	output0 := bits.Reverse8(input0)
+	printfmt.Println("Reverse8")
+	printfmt.Println(uint64(uint8(output0)))
+}
+
+func callReverseBytes() {
+	printfmt.Print("\x00section ReverseBytes\n")
+	var input0 uint = 42
+	output0 := bits.ReverseBytes(input0)
+	printfmt.Println("ReverseBytes")
+	printfmt.Println(uint64(uint64(output0)))
+}
+
+func callReverseBytes16() {
+	printfmt.Print("\x00section ReverseBytes16\n")
+	var input0 uint16 = 500
+	output0 := bits.ReverseBytes16(input0)
+	printfmt.Println("ReverseBytes16")
+	printfmt.Println(uint64(uint16(output0)))
+}
+
+func callReverseBytes32() {
+	printfmt.Print("\x00section ReverseBytes32\n")
+	var input0 uint32 = 7
+	output0 := bits.ReverseBytes32(input0)
+	printfmt.Println("ReverseBytes32")
+	printfmt.Println(uint64(uint32(output0)))
+}
+
+func callReverseBytes64() {
+	printfmt.Print("\x00section ReverseBytes64\n")
+	var input0 uint64 = 42
+	output0 := bits.ReverseBytes64(input0)
+	printfmt.Println("ReverseBytes64")
+	printfmt.Println(uint64(uint64(output0)))
+}
+
+func callRotateLeft() {
+	printfmt.Print("\x00section RotateLeft\n")
+	var input0 uint = 42
+	var input1 int = 3
+	output0 := bits.RotateLeft(input0, input1)
+	printfmt.Println("RotateLeft")
+	printfmt.Println(uint64(uint64(output0)))
+}
+
+func callRotateLeft16() {
+	printfmt.Print("\x00section RotateLeft16\n")
+	var input0 uint16 = 500
+	var input1 int = 3
+	output0 := bits.RotateLeft16(input0, input1)
+	printfmt.Println("RotateLeft16")
+	printfmt.Println(uint64(uint16(output0)))
+}
+
+func callRotateLeft32() {
+	printfmt.Print("\x00section RotateLeft32\n")
+	var input0 uint32 = 7
+	var input1 int = 3
+	output0 := bits.RotateLeft32(input0, input1)
+	printfmt.Println("RotateLeft32")
+	printfmt.Println(uint64(uint32(output0)))
+}
+
+func callRotateLeft64() {
+	printfmt.Print("\x00section RotateLeft64\n")
+	var input0 uint64 = 42
+	var input1 int = 3
+	output0 := bits.RotateLeft64(input0, input1)
+	printfmt.Println("RotateLeft64")
+	printfmt.Println(uint64(uint64(output0)))
+}
+
+func callRotateLeft8() {
+	printfmt.Print("\x00section RotateLeft8\n")
+	var input0 uint8 = 103
+	var input1 int = 3
+	output0 := bits.RotateLeft8(input0, input1)
+	printfmt.Println("RotateLeft8")
+	printfmt.Println(uint64(uint8(output0)))
+}
+
+func callSub() {
+	printfmt.Print("\x00section Sub\n")
+	var input0 uint = 42
+	var input1 uint = 7
+	var input2 uint = 42
+	output0, output1 := bits.Sub(input0, input1, input2)
+	printfmt.Println("Sub")
+	printfmt.Println(uint64(uint64(output0)))
+	printfmt.Println(uint64(uint64(output1)))
+}
+
+func callSub32() {
+	printfmt.Print("\x00section Sub32\n")
+	var input0 uint32 = 7
+	var input1 uint32 = 3
+	var input2 uint32 = 7
+	output0, output1 := bits.Sub32(input0, input1, input2)
+	printfmt.Println("Sub32")
+	printfmt.Println(uint64(uint32(output0)))
+	printfmt.Println(uint64(uint32(output1)))
+}
+
+func callSub64() {
+	printfmt.Print("\x00section Sub64\n")
+	var input0 uint64 = 42
+	var input1 uint64 = 7
+	var input2 uint64 = 42
+	output0, output1 := bits.Sub64(input0, input1, input2)
+	printfmt.Println("Sub64")
+	printfmt.Println(uint64(uint64(output0)))
+	printfmt.Println(uint64(uint64(output1)))
+}
+
+func callTrailingZeros() {
+	printfmt.Print("\x00section TrailingZeros\n")
+	var input0 uint = 42
+	output0 := bits.TrailingZeros(input0)
+	printfmt.Println("TrailingZeros")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callTrailingZeros16() {
+	printfmt.Print("\x00section TrailingZeros16\n")
+	var input0 uint16 = 500
+	output0 := bits.TrailingZeros16(input0)
+	printfmt.Println("TrailingZeros16")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callTrailingZeros32() {
+	printfmt.Print("\x00section TrailingZeros32\n")
+	var input0 uint32 = 7
+	output0 := bits.TrailingZeros32(input0)
+	printfmt.Println("TrailingZeros32")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callTrailingZeros64() {
+	printfmt.Print("\x00section TrailingZeros64\n")
+	var input0 uint64 = 42
+	output0 := bits.TrailingZeros64(input0)
+	printfmt.Println("TrailingZeros64")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callTrailingZeros8() {
+	printfmt.Print("\x00section TrailingZeros8\n")
+	var input0 uint8 = 103
+	output0 := bits.TrailingZeros8(input0)
+	printfmt.Println("TrailingZeros8")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func main() {
+	callAdd()
+	callAdd32()
+	callAdd64()
+	callLeadingZeros()
+	callLeadingZeros16()
+	callLeadingZeros32()
+	callLeadingZeros64()
+	callLeadingZeros8()
+	callLen()
+	callLen16()
+	callLen32()
+	callLen64()
+	callLen8()
+	callMul()
+	callMul32()
+	callMul64()
+	callOnesCount()
+	callOnesCount16()
+	callOnesCount32()
+	callOnesCount64()
+	callOnesCount8()
+	callRem()
+	callRem32()
+	callRem64()
+	callReverse()
+	callReverse16()
+	callReverse32()
+	callReverse64()
+	callReverse8()
+	callReverseBytes()
+	callReverseBytes16()
+	callReverseBytes32()
+	callReverseBytes64()
+	callRotateLeft()
+	callRotateLeft16()
+	callRotateLeft32()
+	callRotateLeft64()
+	callRotateLeft8()
+	callSub()
+	callSub32()
+	callSub64()
+	callTrailingZeros()
+	callTrailingZeros16()
+	callTrailingZeros32()
+	callTrailingZeros64()
+	callTrailingZeros8()
+}

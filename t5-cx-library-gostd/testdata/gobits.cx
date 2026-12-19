@@ -1,0 +1,467 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/gobits that Go
+// does not panic for with the sample inputs. gobits.txt is what Go prints.
+package main
+
+import "sys/gobits"
+import "sys/string"
+
+func callAdd() {
+	string.PrintLine("Add")
+	var input0 ui64 = 42UL
+	var input1 ui64 = 7UL
+	var input2 ui64 = 42UL
+	var output0 ui64
+	var output1 ui64
+	output0, output1 = gobits.Add(input0, input1, input2)
+	ui64.print(output0)
+	ui64.print(output1)
+}
+
+func callAdd32() {
+	string.PrintLine("Add32")
+	var input0 ui32 = 7U
+	var input1 ui32 = 3U
+	var input2 ui32 = 7U
+	var output0 ui32
+	var output1 ui32
+	output0, output1 = gobits.Add32(input0, input1, input2)
+	ui32.print(output0)
+	ui32.print(output1)
+}
+
+func callAdd64() {
+	string.PrintLine("Add64")
+	var input0 ui64 = 42UL
+	var input1 ui64 = 7UL
+	var input2 ui64 = 42UL
+	var output0 ui64
+	var output1 ui64
+	output0, output1 = gobits.Add64(input0, input1, input2)
+	ui64.print(output0)
+	ui64.print(output1)
+}
+
+func callLeadingZeros() {
+	string.PrintLine("LeadingZeros")
+	var input0 ui64 = 42UL
+	var output0 i32
+	output0 = gobits.LeadingZeros(input0)
+	i32.print(output0)
+}
+
+func callLeadingZeros16() {
+	string.PrintLine("LeadingZeros16")
+	var input0 ui16 = 500UH
+	var output0 i32
+	output0 = gobits.LeadingZeros16(input0)
+	i32.print(output0)
+}
+
+func callLeadingZeros32() {
+	string.PrintLine("LeadingZeros32")
+	var input0 ui32 = 7U
+	var output0 i32
+	output0 = gobits.LeadingZeros32(input0)
+	i32.print(output0)
+}
+
+func callLeadingZeros64() {
+	string.PrintLine("LeadingZeros64")
+	var input0 ui64 = 42UL
+	var output0 i32
+	output0 = gobits.LeadingZeros64(input0)
+	i32.print(output0)
+}
+
+func callLeadingZeros8() {
+	string.PrintLine("LeadingZeros8")
+	var input0 ui8 = 103UB
+	var output0 i32
+	output0 = gobits.LeadingZeros8(input0)
+	i32.print(output0)
+}
+
+func callLen() {
+	string.PrintLine("Len")
+	var input0 ui64 = 42UL
+	var output0 i32
+	output0 = gobits.Len(input0)
+	i32.print(output0)
+}
+
+func callLen16() {
+	string.PrintLine("Len16")
+	var input0 ui16 = 500UH
+	var output0 i32
+	output0 = gobits.Len16(input0)
+	i32.print(output0)
+}
+
+func callLen32() {
+	string.PrintLine("Len32")
+	var input0 ui32 = 7U
+	var output0 i32
+	output0 = gobits.Len32(input0)
+	i32.print(output0)
+}
+
+func callLen64() {
+	string.PrintLine("Len64")
+	var input0 ui64 = 42UL
+	var output0 i32
+	output0 = gobits.Len64(input0)
+	i32.print(output0)
+}
+
+func callLen8() {
+	string.PrintLine("Len8")
+	var input0 ui8 = 103UB
+	var output0 i32
+	output0 = gobits.Len8(input0)
+	i32.print(output0)
+}
+
+func callMul() {
+	string.PrintLine("Mul")
+	var input0 ui64 = 42UL
+	var input1 ui64 = 7UL
+	var output0 ui64
+	var output1 ui64
+	output0, output1 = gobits.Mul(input0, input1)
+	ui64.print(output0)
+	ui64.print(output1)
+}
+
+func callMul32() {
+	string.PrintLine("Mul32")
+	var input0 ui32 = 7U
+	var input1 ui32 = 3U
+	var output0 ui32
+	var output1 ui32
+	output0, output1 = gobits.Mul32(input0, input1)
+	ui32.print(output0)
+	ui32.print(output1)
+}
+
+func callMul64() {
+	string.PrintLine("Mul64")
+	var input0 ui64 = 42UL
+	var input1 ui64 = 7UL
+	var output0 ui64
+	var output1 ui64
+	output0, output1 = gobits.Mul64(input0, input1)
+	ui64.print(output0)
+	ui64.print(output1)
+}
+
+func callOnesCount() {
+	string.PrintLine("OnesCount")
+	var input0 ui64 = 42UL
+	var output0 i32
+	output0 = gobits.OnesCount(input0)
+	i32.print(output0)
+}
+
+func callOnesCount16() {
+	string.PrintLine("OnesCount16")
+	var input0 ui16 = 500UH
+	var output0 i32
+	output0 = gobits.OnesCount16(input0)
+	i32.print(output0)
+}
+
+func callOnesCount32() {
+	string.PrintLine("OnesCount32")
+	var input0 ui32 = 7U
+	var output0 i32
+	output0 = gobits.OnesCount32(input0)
+	i32.print(output0)
+}
+
+func callOnesCount64() {
+	string.PrintLine("OnesCount64")
+	var input0 ui64 = 42UL
+	var output0 i32
+	output0 = gobits.OnesCount64(input0)
+	i32.print(output0)
+}
+
+func callOnesCount8() {
+	string.PrintLine("OnesCount8")
+	var input0 ui8 = 103UB
+	var output0 i32
+	output0 = gobits.OnesCount8(input0)
+	i32.print(output0)
+}
+
+func callRem() {
+	string.PrintLine("Rem")
+	var input0 ui64 = 42UL
+	var input1 ui64 = 7UL
+	var input2 ui64 = 42UL
+	var output0 ui64
+	output0 = gobits.Rem(input0, input1, input2)
+	ui64.print(output0)
+}
+
+func callRem32() {
+	string.PrintLine("Rem32")
+	var input0 ui32 = 7U
+	var input1 ui32 = 3U
+	var input2 ui32 = 7U
+	var output0 ui32
+	output0 = gobits.Rem32(input0, input1, input2)
+	ui32.print(output0)
+}
+
+func callRem64() {
+	string.PrintLine("Rem64")
+	var input0 ui64 = 42UL
+	var input1 ui64 = 7UL
+	var input2 ui64 = 42UL
+	var output0 ui64
+	output0 = gobits.Rem64(input0, input1, input2)
+	ui64.print(output0)
+}
+
+func callReverse() {
+	string.PrintLine("Reverse")
+	var input0 ui64 = 42UL
+	var output0 ui64
+	output0 = gobits.Reverse(input0)
+	ui64.print(output0)
+}
+
+func callReverse16() {
+	string.PrintLine("Reverse16")
+	var input0 ui16 = 500UH
+	var output0 ui16
+	output0 = gobits.Reverse16(input0)
+	ui16.print(output0)
+}
+
+func callReverse32() {
+	string.PrintLine("Reverse32")
+	var input0 ui32 = 7U
+	var output0 ui32
+	output0 = gobits.Reverse32(input0)
+	ui32.print(output0)
+}
+
+func callReverse64() {
+	string.PrintLine("Reverse64")
+	var input0 ui64 = 42UL
+	var output0 ui64
+	output0 = gobits.Reverse64(input0)
+	ui64.print(output0)
+}
+
+func callReverse8() {
+	string.PrintLine("Reverse8")
+	var input0 ui8 = 103UB
+	var output0 ui8
+	output0 = gobits.Reverse8(input0)
+	ui8.print(output0)
+}
+
+func callReverseBytes() {
+	string.PrintLine("ReverseBytes")
+	var input0 ui64 = 42UL
+	var output0 ui64
+	output0 = gobits.ReverseBytes(input0)
+	ui64.print(output0)
+}
+
+func callReverseBytes16() {
+	string.PrintLine("ReverseBytes16")
+	var input0 ui16 = 500UH
+	var output0 ui16
+	output0 = gobits.ReverseBytes16(input0)
+	ui16.print(output0)
+}
+
+func callReverseBytes32() {
+	string.PrintLine("ReverseBytes32")
+	var input0 ui32 = 7U
+	var output0 ui32
+	output0 = gobits.ReverseBytes32(input0)
+	ui32.print(output0)
+}
+
+func callReverseBytes64() {
+	string.PrintLine("ReverseBytes64")
+	var input0 ui64 = 42UL
+	var output0 ui64
+	output0 = gobits.ReverseBytes64(input0)
+	ui64.print(output0)
+}
+
+func callRotateLeft() {
+	string.PrintLine("RotateLeft")
+	var input0 ui64 = 42UL
+	var input1 i32 = 3
+	var output0 ui64
+	output0 = gobits.RotateLeft(input0, input1)
+	ui64.print(output0)
+}
+
+func callRotateLeft16() {
+	string.PrintLine("RotateLeft16")
+	var input0 ui16 = 500UH
+	var input1 i32 = 3
+	var output0 ui16
+	output0 = gobits.RotateLeft16(input0, input1)
+	ui16.print(output0)
+}
+
+func callRotateLeft32() {
+	string.PrintLine("RotateLeft32")
+	var input0 ui32 = 7U
+	var input1 i32 = 3
+	var output0 ui32
+	output0 = gobits.RotateLeft32(input0, input1)
+	ui32.print(output0)
+}
+
+func callRotateLeft64() {
+	string.PrintLine("RotateLeft64")
+	var input0 ui64 = 42UL
+	var input1 i32 = 3
+	var output0 ui64
+	output0 = gobits.RotateLeft64(input0, input1)
+	ui64.print(output0)
+}
+
+func callRotateLeft8() {
+	string.PrintLine("RotateLeft8")
+	var input0 ui8 = 103UB
+	var input1 i32 = 3
+	var output0 ui8
+	output0 = gobits.RotateLeft8(input0, input1)
+	ui8.print(output0)
+}
+
+func callSub() {
+	string.PrintLine("Sub")
+	var input0 ui64 = 42UL
+	var input1 ui64 = 7UL
+	var input2 ui64 = 42UL
+	var output0 ui64
+	var output1 ui64
+	output0, output1 = gobits.Sub(input0, input1, input2)
+	ui64.print(output0)
+	ui64.print(output1)
+}
+
+func callSub32() {
+	string.PrintLine("Sub32")
+	var input0 ui32 = 7U
+	var input1 ui32 = 3U
+	var input2 ui32 = 7U
+	var output0 ui32
+	var output1 ui32
+	output0, output1 = gobits.Sub32(input0, input1, input2)
+	ui32.print(output0)
+	ui32.print(output1)
+}
+
+func callSub64() {
+	string.PrintLine("Sub64")
+	var input0 ui64 = 42UL
+	var input1 ui64 = 7UL
+	var input2 ui64 = 42UL
+	var output0 ui64
+	var output1 ui64
+	output0, output1 = gobits.Sub64(input0, input1, input2)
+	ui64.print(output0)
+	ui64.print(output1)
+}
+
+func callTrailingZeros() {
+	string.PrintLine("TrailingZeros")
+	var input0 ui64 = 42UL
+	var output0 i32
+	output0 = gobits.TrailingZeros(input0)
+	i32.print(output0)
+}
+
+func callTrailingZeros16() {
+	string.PrintLine("TrailingZeros16")
+	var input0 ui16 = 500UH
+	var output0 i32
+	output0 = gobits.TrailingZeros16(input0)
+	i32.print(output0)
+}
+
+func callTrailingZeros32() {
+	string.PrintLine("TrailingZeros32")
+	var input0 ui32 = 7U
+	var output0 i32
+	output0 = gobits.TrailingZeros32(input0)
+	i32.print(output0)
+}
+
+func callTrailingZeros64() {
+	string.PrintLine("TrailingZeros64")
+	var input0 ui64 = 42UL
+	var output0 i32
+	output0 = gobits.TrailingZeros64(input0)
+	i32.print(output0)
+}
+
+func callTrailingZeros8() {
+	string.PrintLine("TrailingZeros8")
+	var input0 ui8 = 103UB
+	var output0 i32
+	output0 = gobits.TrailingZeros8(input0)
+	i32.print(output0)
+}
+
+func main() {
+	callAdd()
+	callAdd32()
+	callAdd64()
+	callLeadingZeros()
+	callLeadingZeros16()
+	callLeadingZeros32()
+	callLeadingZeros64()
+	callLeadingZeros8()
+	callLen()
+	callLen16()
+	callLen32()
+	callLen64()
+	callLen8()
+	callMul()
+	callMul32()
+	callMul64()
+	callOnesCount()
+	callOnesCount16()
+	callOnesCount32()
+	callOnesCount64()
+	callOnesCount8()
+	callRem()
+	callRem32()
+	callRem64()
+	callReverse()
+	callReverse16()
+	callReverse32()
+	callReverse64()
+	callReverse8()
+	callReverseBytes()
+	callReverseBytes16()
+	callReverseBytes32()
+	callReverseBytes64()
+	callRotateLeft()
+	callRotateLeft16()
+	callRotateLeft32()
+	callRotateLeft64()
+	callRotateLeft8()
+	callSub()
+	callSub32()
+	callSub64()
+	callTrailingZeros()
+	callTrailingZeros16()
+	callTrailingZeros32()
+	callTrailingZeros64()
+	callTrailingZeros8()
+}

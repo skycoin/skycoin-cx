@@ -1,0 +1,392 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"encoding/binary"
+)
+
+var _ = printstrconv.Itoa
+
+func callAppendUvarint() {
+	printfmt.Print("\x00section AppendUvarint\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 uint64 = 42
+	output0 := binary.AppendUvarint(input0, input1)
+	printfmt.Println("AppendUvarint")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callAppendVarint() {
+	printfmt.Print("\x00section AppendVarint\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 int64 = 1234567
+	output0 := binary.AppendVarint(input0, input1)
+	printfmt.Println("AppendVarint")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callBigEndianAppendUint16() {
+	printfmt.Print("\x00section BigEndianAppendUint16\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 uint16 = 500
+	output0 := binary.BigEndian.AppendUint16(input0, input1)
+	printfmt.Println("BigEndianAppendUint16")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callBigEndianAppendUint32() {
+	printfmt.Print("\x00section BigEndianAppendUint32\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 uint32 = 7
+	output0 := binary.BigEndian.AppendUint32(input0, input1)
+	printfmt.Println("BigEndianAppendUint32")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callBigEndianAppendUint64() {
+	printfmt.Print("\x00section BigEndianAppendUint64\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 uint64 = 42
+	output0 := binary.BigEndian.AppendUint64(input0, input1)
+	printfmt.Println("BigEndianAppendUint64")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callBigEndianGoString() {
+	printfmt.Print("\x00section BigEndianGoString\n")
+	output0 := binary.BigEndian.GoString()
+	printfmt.Println("BigEndianGoString")
+	printfmt.Println(string(output0))
+}
+
+func callBigEndianPutUint16() {
+	printfmt.Print("\x00section BigEndianPutUint16\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 uint16 = 500
+	binary.BigEndian.PutUint16(input0, input1)
+	printfmt.Println("BigEndianPutUint16")
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callBigEndianPutUint32() {
+	printfmt.Print("\x00section BigEndianPutUint32\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 uint32 = 7
+	binary.BigEndian.PutUint32(input0, input1)
+	printfmt.Println("BigEndianPutUint32")
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callBigEndianPutUint64() {
+	printfmt.Print("\x00section BigEndianPutUint64\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 uint64 = 42
+	binary.BigEndian.PutUint64(input0, input1)
+	printfmt.Println("BigEndianPutUint64")
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callBigEndianString() {
+	printfmt.Print("\x00section BigEndianString\n")
+	output0 := binary.BigEndian.String()
+	printfmt.Println("BigEndianString")
+	printfmt.Println(string(output0))
+}
+
+func callBigEndianUint16() {
+	printfmt.Print("\x00section BigEndianUint16\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := binary.BigEndian.Uint16(input0)
+	printfmt.Println("BigEndianUint16")
+	printfmt.Println(uint64(uint16(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callBigEndianUint32() {
+	printfmt.Print("\x00section BigEndianUint32\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := binary.BigEndian.Uint32(input0)
+	printfmt.Println("BigEndianUint32")
+	printfmt.Println(uint64(uint32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callBigEndianUint64() {
+	printfmt.Print("\x00section BigEndianUint64\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := binary.BigEndian.Uint64(input0)
+	printfmt.Println("BigEndianUint64")
+	printfmt.Println(uint64(uint64(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callLittleEndianAppendUint16() {
+	printfmt.Print("\x00section LittleEndianAppendUint16\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 uint16 = 500
+	output0 := binary.LittleEndian.AppendUint16(input0, input1)
+	printfmt.Println("LittleEndianAppendUint16")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callLittleEndianAppendUint32() {
+	printfmt.Print("\x00section LittleEndianAppendUint32\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 uint32 = 7
+	output0 := binary.LittleEndian.AppendUint32(input0, input1)
+	printfmt.Println("LittleEndianAppendUint32")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callLittleEndianAppendUint64() {
+	printfmt.Print("\x00section LittleEndianAppendUint64\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 uint64 = 42
+	output0 := binary.LittleEndian.AppendUint64(input0, input1)
+	printfmt.Println("LittleEndianAppendUint64")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callLittleEndianGoString() {
+	printfmt.Print("\x00section LittleEndianGoString\n")
+	output0 := binary.LittleEndian.GoString()
+	printfmt.Println("LittleEndianGoString")
+	printfmt.Println(string(output0))
+}
+
+func callLittleEndianPutUint16() {
+	printfmt.Print("\x00section LittleEndianPutUint16\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 uint16 = 500
+	binary.LittleEndian.PutUint16(input0, input1)
+	printfmt.Println("LittleEndianPutUint16")
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callLittleEndianPutUint32() {
+	printfmt.Print("\x00section LittleEndianPutUint32\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 uint32 = 7
+	binary.LittleEndian.PutUint32(input0, input1)
+	printfmt.Println("LittleEndianPutUint32")
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callLittleEndianPutUint64() {
+	printfmt.Print("\x00section LittleEndianPutUint64\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 uint64 = 42
+	binary.LittleEndian.PutUint64(input0, input1)
+	printfmt.Println("LittleEndianPutUint64")
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callLittleEndianString() {
+	printfmt.Print("\x00section LittleEndianString\n")
+	output0 := binary.LittleEndian.String()
+	printfmt.Println("LittleEndianString")
+	printfmt.Println(string(output0))
+}
+
+func callLittleEndianUint16() {
+	printfmt.Print("\x00section LittleEndianUint16\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := binary.LittleEndian.Uint16(input0)
+	printfmt.Println("LittleEndianUint16")
+	printfmt.Println(uint64(uint16(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callLittleEndianUint32() {
+	printfmt.Print("\x00section LittleEndianUint32\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := binary.LittleEndian.Uint32(input0)
+	printfmt.Println("LittleEndianUint32")
+	printfmt.Println(uint64(uint32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callLittleEndianUint64() {
+	printfmt.Print("\x00section LittleEndianUint64\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := binary.LittleEndian.Uint64(input0)
+	printfmt.Println("LittleEndianUint64")
+	printfmt.Println(uint64(uint64(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callPutUvarint() {
+	printfmt.Print("\x00section PutUvarint\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 uint64 = 42
+	output0 := binary.PutUvarint(input0, input1)
+	printfmt.Println("PutUvarint")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callPutVarint() {
+	printfmt.Print("\x00section PutVarint\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 int64 = 1234567
+	output0 := binary.PutVarint(input0, input1)
+	printfmt.Println("PutVarint")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callUvarint() {
+	printfmt.Print("\x00section Uvarint\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := binary.Uvarint(input0)
+	printfmt.Println("Uvarint")
+	printfmt.Println(uint64(uint64(output0)))
+	printfmt.Println(int64(int32(output1)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callVarint() {
+	printfmt.Print("\x00section Varint\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := binary.Varint(input0)
+	printfmt.Println("Varint")
+	printfmt.Println(int64(int64(output0)))
+	printfmt.Println(int64(int32(output1)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func main() {
+	callAppendUvarint()
+	callAppendVarint()
+	callBigEndianAppendUint16()
+	callBigEndianAppendUint32()
+	callBigEndianAppendUint64()
+	callBigEndianGoString()
+	callBigEndianPutUint16()
+	callBigEndianPutUint32()
+	callBigEndianPutUint64()
+	callBigEndianString()
+	callBigEndianUint16()
+	callBigEndianUint32()
+	callBigEndianUint64()
+	callLittleEndianAppendUint16()
+	callLittleEndianAppendUint32()
+	callLittleEndianAppendUint64()
+	callLittleEndianGoString()
+	callLittleEndianPutUint16()
+	callLittleEndianPutUint32()
+	callLittleEndianPutUint64()
+	callLittleEndianString()
+	callLittleEndianUint16()
+	callLittleEndianUint32()
+	callLittleEndianUint64()
+	callPutUvarint()
+	callPutVarint()
+	callUvarint()
+	callVarint()
+}

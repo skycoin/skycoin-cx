@@ -18,7 +18,11 @@ func callDate() {
 	var output0 i32
 	output0 = gotime.Date(input0, input1, input2, input3, input4, input5, input6, input7)
 	i64.print(gotime.TimeUnixNano(output0))
-	string.PrintLine(gotime.LocationString(input7))
+	if input7 != 0 {
+		string.PrintLine(gotime.LocationString(input7))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callDurationAbs() {
@@ -109,7 +113,11 @@ func callFixedZone() {
 	var input1 i32 = 3
 	var output0 i32
 	output0 = gotime.FixedZone(input0, input1)
-	string.PrintLine(gotime.LocationString(output0))
+	if output0 != 0 {
+		string.PrintLine(gotime.LocationString(output0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callLocationString() {
@@ -118,7 +126,11 @@ func callLocationString() {
 	var output0 str
 	output0 = gotime.LocationString(input0)
 	string.PrintLine(output0)
-	string.PrintLine(gotime.LocationString(input0))
+	if input0 != 0 {
+		string.PrintLine(gotime.LocationString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callMonthString() {
@@ -160,7 +172,11 @@ func callParseInLocation() {
 	output0, output1 = gotime.ParseInLocation(input0, input1, input2)
 	i64.print(gotime.TimeUnixNano(output0))
 	string.PrintLine(output1)
-	string.PrintLine(gotime.LocationString(input2))
+	if input2 != 0 {
+		string.PrintLine(gotime.LocationString(input2))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callTimeAdd() {
@@ -395,7 +411,11 @@ func callTimeIn() {
 	output0 = gotime.TimeIn(input0, input1)
 	i64.print(gotime.TimeUnixNano(output0))
 	i64.print(gotime.TimeUnixNano(input0))
-	string.PrintLine(gotime.LocationString(input1))
+	if input1 != 0 {
+		string.PrintLine(gotime.LocationString(input1))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callTimeIsDST() {
@@ -421,7 +441,11 @@ func callTimeLocation() {
 	var input0 i32 = gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())
 	var output0 i32
 	output0 = gotime.TimeLocation(input0)
-	string.PrintLine(gotime.LocationString(output0))
+	if output0 != 0 {
+		string.PrintLine(gotime.LocationString(output0))
+	} else {
+		string.PrintLine("nil")
+	}
 	i64.print(gotime.TimeUnixNano(input0))
 }
 
@@ -683,7 +707,11 @@ func callUTC() {
 	string.PrintLine("UTC")
 	var output0 i32
 	output0 = gotime.UTC()
-	string.PrintLine(gotime.LocationString(output0))
+	if output0 != 0 {
+		string.PrintLine(gotime.LocationString(output0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callUTCString() {

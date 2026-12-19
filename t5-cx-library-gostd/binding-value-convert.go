@@ -13,3 +13,10 @@ func errorOutput(prgrm *ast.CXProgram, output *ast.CXValue, err error) {
 	}
 	output.StrBytesSet(prgrm, []byte(err.Error()))
 }
+
+// anyHeldI32 is the CX i32 an any of a package line with any=i32 holds, 0
+// for nil, as the Value of a list.Element made by new.
+func anyHeldI32(heldAny any) int32 {
+	held, _ := heldAny.(int32)
+	return held
+}

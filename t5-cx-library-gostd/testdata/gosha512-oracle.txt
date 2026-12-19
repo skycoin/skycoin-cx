@@ -1,0 +1,202 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"crypto/sha512"
+)
+
+var _ = printstrconv.Itoa
+
+func callNew() {
+	printfmt.Print("\x00section New\n")
+	output0 := sha512.New()
+	printfmt.Println("New")
+	printfmt.Println(len(output0.Sum(nil)))
+	for _, element := range output0.Sum(nil) {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callNew384() {
+	printfmt.Print("\x00section New384\n")
+	output0 := sha512.New384()
+	printfmt.Println("New384")
+	printfmt.Println(len(output0.Sum(nil)))
+	for _, element := range output0.Sum(nil) {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callNew512_224() {
+	printfmt.Print("\x00section New512_224\n")
+	output0 := sha512.New512_224()
+	printfmt.Println("New512_224")
+	printfmt.Println(len(output0.Sum(nil)))
+	for _, element := range output0.Sum(nil) {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callNew512_256() {
+	printfmt.Print("\x00section New512_256\n")
+	output0 := sha512.New512_256()
+	printfmt.Println("New512_256")
+	printfmt.Println(len(output0.Sum(nil)))
+	for _, element := range output0.Sum(nil) {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callSum384() {
+	printfmt.Print("\x00section Sum384\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := sha512.Sum384(input0)
+	printfmt.Println("Sum384")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callSum512() {
+	printfmt.Print("\x00section Sum512\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := sha512.Sum512(input0)
+	printfmt.Println("Sum512")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callSum512_224() {
+	printfmt.Print("\x00section Sum512_224\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := sha512.Sum512_224(input0)
+	printfmt.Println("Sum512_224")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callSum512_256() {
+	printfmt.Print("\x00section Sum512_256\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := sha512.Sum512_256(input0)
+	printfmt.Println("Sum512_256")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callHashBlockSize() {
+	printfmt.Print("\x00section HashBlockSize\n")
+	input0 := sha512.New()
+	output0 := input0.BlockSize()
+	printfmt.Println("HashBlockSize")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0.Sum(nil)))
+	for _, element := range input0.Sum(nil) {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callHashReset() {
+	printfmt.Print("\x00section HashReset\n")
+	input0 := sha512.New()
+	input0.Reset()
+	printfmt.Println("HashReset")
+	printfmt.Println(len(input0.Sum(nil)))
+	for _, element := range input0.Sum(nil) {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callHashSize() {
+	printfmt.Print("\x00section HashSize\n")
+	input0 := sha512.New()
+	output0 := input0.Size()
+	printfmt.Println("HashSize")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0.Sum(nil)))
+	for _, element := range input0.Sum(nil) {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callHashSum() {
+	printfmt.Print("\x00section HashSum\n")
+	input0 := sha512.New()
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := input0.Sum(input1)
+	printfmt.Println("HashSum")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0.Sum(nil)))
+	for _, element := range input0.Sum(nil) {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callHashWrite() {
+	printfmt.Print("\x00section HashWrite\n")
+	input0 := sha512.New()
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Write(input1)
+	printfmt.Println("HashWrite")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(len(input0.Sum(nil)))
+	for _, element := range input0.Sum(nil) {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func main() {
+	callNew()
+	callNew384()
+	callNew512_224()
+	callNew512_256()
+	callSum384()
+	callSum512()
+	callSum512_224()
+	callSum512_256()
+	callHashBlockSize()
+	callHashReset()
+	callHashSize()
+	callHashSum()
+	callHashWrite()
+}

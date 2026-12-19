@@ -1,0 +1,25 @@
+Base
+Hello, Gopher 42
+Clean
+Hello, Gopher 42
+Dir
+.
+ErrBadPatternError
+syntax error in pattern
+Ext
+
+IsAbs
+false
+Join
+Gopher/Go/o/0
+4
+Gopher
+Go
+o
+0
+Match
+false
+
+Split
+
+Hello, Gopher 42

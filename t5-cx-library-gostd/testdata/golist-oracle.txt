@@ -1,0 +1,408 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"container/list"
+)
+
+var _ = printstrconv.Itoa
+
+func callElementNew() {
+	printfmt.Print("\x00section ElementNew\n")
+	output0 := new(list.Element)
+	printfmt.Println("ElementNew")
+	if output0 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := output0.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callElementNext() {
+	printfmt.Print("\x00section ElementNext\n")
+	input0 := list.New().PushBack(int32(7))
+	output0 := input0.Next()
+	printfmt.Println("ElementNext")
+	if output0 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := output0.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := input0.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callElementPrev() {
+	printfmt.Print("\x00section ElementPrev\n")
+	input0 := list.New().PushBack(int32(7))
+	output0 := input0.Prev()
+	printfmt.Println("ElementPrev")
+	if output0 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := output0.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := input0.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callElementValue() {
+	printfmt.Print("\x00section ElementValue\n")
+	input0 := list.New().PushBack(int32(7))
+	output0 := input0.Value
+	printfmt.Println("ElementValue")
+	{
+		held, _ := output0.(int32)
+		printfmt.Println(int64(held))
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := input0.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callElementValueSet() {
+	printfmt.Print("\x00section ElementValueSet\n")
+	input0 := list.New().PushBack(int32(7))
+	var input1 any = int32(3)
+	input0.Value = input1
+	printfmt.Println("ElementValueSet")
+	if input0 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := input0.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callListBack() {
+	printfmt.Print("\x00section ListBack\n")
+	input0 := list.New()
+	output0 := input0.Back()
+	printfmt.Println("ListBack")
+	if output0 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := output0.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callListFront() {
+	printfmt.Print("\x00section ListFront\n")
+	input0 := list.New()
+	output0 := input0.Front()
+	printfmt.Println("ListFront")
+	if output0 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := output0.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callListInit() {
+	printfmt.Print("\x00section ListInit\n")
+	input0 := list.New()
+	output0 := input0.Init()
+	printfmt.Println("ListInit")
+	if output0 != nil {
+		printfmt.Println(int64(int32(output0.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callListInsertAfter() {
+	printfmt.Print("\x00section ListInsertAfter\n")
+	input0 := list.New()
+	var input1 any = int32(3)
+	input2 := list.New().PushBack(int32(7))
+	output0 := input0.InsertAfter(input1, input2)
+	printfmt.Println("ListInsertAfter")
+	if output0 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := output0.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input2 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := input2.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callListInsertBefore() {
+	printfmt.Print("\x00section ListInsertBefore\n")
+	input0 := list.New()
+	var input1 any = int32(3)
+	input2 := list.New().PushBack(int32(7))
+	output0 := input0.InsertBefore(input1, input2)
+	printfmt.Println("ListInsertBefore")
+	if output0 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := output0.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input2 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := input2.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callListLen() {
+	printfmt.Print("\x00section ListLen\n")
+	input0 := list.New()
+	output0 := input0.Len()
+	printfmt.Println("ListLen")
+	printfmt.Println(int64(int32(output0)))
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callListMoveAfter() {
+	printfmt.Print("\x00section ListMoveAfter\n")
+	input0 := list.New()
+	input1 := list.New().PushBack(int32(7))
+	input2 := list.New().PushBack(int32(7))
+	input0.MoveAfter(input1, input2)
+	printfmt.Println("ListMoveAfter")
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input1 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := input1.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input2 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := input2.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callListMoveBefore() {
+	printfmt.Print("\x00section ListMoveBefore\n")
+	input0 := list.New()
+	input1 := list.New().PushBack(int32(7))
+	input2 := list.New().PushBack(int32(7))
+	input0.MoveBefore(input1, input2)
+	printfmt.Println("ListMoveBefore")
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input1 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := input1.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input2 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := input2.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callListMoveToBack() {
+	printfmt.Print("\x00section ListMoveToBack\n")
+	input0 := list.New()
+	input1 := list.New().PushBack(int32(7))
+	input0.MoveToBack(input1)
+	printfmt.Println("ListMoveToBack")
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input1 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := input1.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callListMoveToFront() {
+	printfmt.Print("\x00section ListMoveToFront\n")
+	input0 := list.New()
+	input1 := list.New().PushBack(int32(7))
+	input0.MoveToFront(input1)
+	printfmt.Println("ListMoveToFront")
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input1 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := input1.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callListPushBack() {
+	printfmt.Print("\x00section ListPushBack\n")
+	input0 := list.New()
+	var input1 any = int32(3)
+	output0 := input0.PushBack(input1)
+	printfmt.Println("ListPushBack")
+	if output0 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := output0.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callListPushBackList() {
+	printfmt.Print("\x00section ListPushBackList\n")
+	input0 := list.New()
+	input1 := list.New()
+	input0.PushBackList(input1)
+	printfmt.Println("ListPushBackList")
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input1 != nil {
+		printfmt.Println(int64(int32(input1.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callListPushFront() {
+	printfmt.Print("\x00section ListPushFront\n")
+	input0 := list.New()
+	var input1 any = int32(3)
+	output0 := input0.PushFront(input1)
+	printfmt.Println("ListPushFront")
+	if output0 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := output0.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callListPushFrontList() {
+	printfmt.Print("\x00section ListPushFrontList\n")
+	input0 := list.New()
+	input1 := list.New()
+	input0.PushFrontList(input1)
+	printfmt.Println("ListPushFrontList")
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input1 != nil {
+		printfmt.Println(int64(int32(input1.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callListRemove() {
+	printfmt.Print("\x00section ListRemove\n")
+	input0 := list.New()
+	input1 := list.New().PushBack(int32(7))
+	output0 := input0.Remove(input1)
+	printfmt.Println("ListRemove")
+	{
+		held, _ := output0.(int32)
+		printfmt.Println(int64(held))
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+	if input1 != nil {
+		printfmt.Println(int64(int32(func() int32 { held, _ := input1.Value.(int32); return held }())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callNew() {
+	printfmt.Print("\x00section New\n")
+	output0 := list.New()
+	printfmt.Println("New")
+	if output0 != nil {
+		printfmt.Println(int64(int32(output0.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func main() {
+	callElementNew()
+	callElementNext()
+	callElementPrev()
+	callElementValue()
+	callElementValueSet()
+	callListBack()
+	callListFront()
+	callListInit()
+	callListInsertAfter()
+	callListInsertBefore()
+	callListLen()
+	callListMoveAfter()
+	callListMoveBefore()
+	callListMoveToBack()
+	callListMoveToFront()
+	callListPushBack()
+	callListPushBackList()
+	callListPushFront()
+	callListPushFrontList()
+	callListRemove()
+	callNew()
+}

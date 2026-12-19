@@ -1,0 +1,392 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/golist that Go
+// does not panic for with the sample inputs. golist.txt is what Go prints.
+package main
+
+import "sys/golist"
+import "sys/string"
+
+func callElementNew() {
+	string.PrintLine("ElementNew")
+	var output0 i32
+	output0 = golist.ElementNew()
+	if output0 != 0 {
+		i32.print(golist.ElementValue(output0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callElementNext() {
+	string.PrintLine("ElementNext")
+	var input0 i32 = golist.ListPushBack(golist.New(), 7)
+	var output0 i32
+	output0 = golist.ElementNext(input0)
+	if output0 != 0 {
+		i32.print(golist.ElementValue(output0))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input0 != 0 {
+		i32.print(golist.ElementValue(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callElementPrev() {
+	string.PrintLine("ElementPrev")
+	var input0 i32 = golist.ListPushBack(golist.New(), 7)
+	var output0 i32
+	output0 = golist.ElementPrev(input0)
+	if output0 != 0 {
+		i32.print(golist.ElementValue(output0))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input0 != 0 {
+		i32.print(golist.ElementValue(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callElementValue() {
+	string.PrintLine("ElementValue")
+	var input0 i32 = golist.ListPushBack(golist.New(), 7)
+	var output0 i32
+	output0 = golist.ElementValue(input0)
+	i32.print(output0)
+	if input0 != 0 {
+		i32.print(golist.ElementValue(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callElementValueSet() {
+	string.PrintLine("ElementValueSet")
+	var input0 i32 = golist.ListPushBack(golist.New(), 7)
+	var input1 i32 = 3
+	golist.ElementValueSet(input0, input1)
+	if input0 != 0 {
+		i32.print(golist.ElementValue(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callListBack() {
+	string.PrintLine("ListBack")
+	var input0 i32 = golist.New()
+	var output0 i32
+	output0 = golist.ListBack(input0)
+	if output0 != 0 {
+		i32.print(golist.ElementValue(output0))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input0 != 0 {
+		i32.print(golist.ListLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callListFront() {
+	string.PrintLine("ListFront")
+	var input0 i32 = golist.New()
+	var output0 i32
+	output0 = golist.ListFront(input0)
+	if output0 != 0 {
+		i32.print(golist.ElementValue(output0))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input0 != 0 {
+		i32.print(golist.ListLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callListInit() {
+	string.PrintLine("ListInit")
+	var input0 i32 = golist.New()
+	var output0 i32
+	output0 = golist.ListInit(input0)
+	if output0 != 0 {
+		i32.print(golist.ListLen(output0))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input0 != 0 {
+		i32.print(golist.ListLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callListInsertAfter() {
+	string.PrintLine("ListInsertAfter")
+	var input0 i32 = golist.New()
+	var input1 i32 = 3
+	var input2 i32 = golist.ListPushBack(golist.New(), 7)
+	var output0 i32
+	output0 = golist.ListInsertAfter(input0, input1, input2)
+	if output0 != 0 {
+		i32.print(golist.ElementValue(output0))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input0 != 0 {
+		i32.print(golist.ListLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input2 != 0 {
+		i32.print(golist.ElementValue(input2))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callListInsertBefore() {
+	string.PrintLine("ListInsertBefore")
+	var input0 i32 = golist.New()
+	var input1 i32 = 3
+	var input2 i32 = golist.ListPushBack(golist.New(), 7)
+	var output0 i32
+	output0 = golist.ListInsertBefore(input0, input1, input2)
+	if output0 != 0 {
+		i32.print(golist.ElementValue(output0))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input0 != 0 {
+		i32.print(golist.ListLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input2 != 0 {
+		i32.print(golist.ElementValue(input2))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callListLen() {
+	string.PrintLine("ListLen")
+	var input0 i32 = golist.New()
+	var output0 i32
+	output0 = golist.ListLen(input0)
+	i32.print(output0)
+	if input0 != 0 {
+		i32.print(golist.ListLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callListMoveAfter() {
+	string.PrintLine("ListMoveAfter")
+	var input0 i32 = golist.New()
+	var input1 i32 = golist.ListPushBack(golist.New(), 7)
+	var input2 i32 = golist.ListPushBack(golist.New(), 7)
+	golist.ListMoveAfter(input0, input1, input2)
+	if input0 != 0 {
+		i32.print(golist.ListLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input1 != 0 {
+		i32.print(golist.ElementValue(input1))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input2 != 0 {
+		i32.print(golist.ElementValue(input2))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callListMoveBefore() {
+	string.PrintLine("ListMoveBefore")
+	var input0 i32 = golist.New()
+	var input1 i32 = golist.ListPushBack(golist.New(), 7)
+	var input2 i32 = golist.ListPushBack(golist.New(), 7)
+	golist.ListMoveBefore(input0, input1, input2)
+	if input0 != 0 {
+		i32.print(golist.ListLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input1 != 0 {
+		i32.print(golist.ElementValue(input1))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input2 != 0 {
+		i32.print(golist.ElementValue(input2))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callListMoveToBack() {
+	string.PrintLine("ListMoveToBack")
+	var input0 i32 = golist.New()
+	var input1 i32 = golist.ListPushBack(golist.New(), 7)
+	golist.ListMoveToBack(input0, input1)
+	if input0 != 0 {
+		i32.print(golist.ListLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input1 != 0 {
+		i32.print(golist.ElementValue(input1))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callListMoveToFront() {
+	string.PrintLine("ListMoveToFront")
+	var input0 i32 = golist.New()
+	var input1 i32 = golist.ListPushBack(golist.New(), 7)
+	golist.ListMoveToFront(input0, input1)
+	if input0 != 0 {
+		i32.print(golist.ListLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input1 != 0 {
+		i32.print(golist.ElementValue(input1))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callListPushBack() {
+	string.PrintLine("ListPushBack")
+	var input0 i32 = golist.New()
+	var input1 i32 = 3
+	var output0 i32
+	output0 = golist.ListPushBack(input0, input1)
+	if output0 != 0 {
+		i32.print(golist.ElementValue(output0))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input0 != 0 {
+		i32.print(golist.ListLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callListPushBackList() {
+	string.PrintLine("ListPushBackList")
+	var input0 i32 = golist.New()
+	var input1 i32 = golist.New()
+	golist.ListPushBackList(input0, input1)
+	if input0 != 0 {
+		i32.print(golist.ListLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input1 != 0 {
+		i32.print(golist.ListLen(input1))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callListPushFront() {
+	string.PrintLine("ListPushFront")
+	var input0 i32 = golist.New()
+	var input1 i32 = 3
+	var output0 i32
+	output0 = golist.ListPushFront(input0, input1)
+	if output0 != 0 {
+		i32.print(golist.ElementValue(output0))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input0 != 0 {
+		i32.print(golist.ListLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callListPushFrontList() {
+	string.PrintLine("ListPushFrontList")
+	var input0 i32 = golist.New()
+	var input1 i32 = golist.New()
+	golist.ListPushFrontList(input0, input1)
+	if input0 != 0 {
+		i32.print(golist.ListLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input1 != 0 {
+		i32.print(golist.ListLen(input1))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callListRemove() {
+	string.PrintLine("ListRemove")
+	var input0 i32 = golist.New()
+	var input1 i32 = golist.ListPushBack(golist.New(), 7)
+	var output0 i32
+	output0 = golist.ListRemove(input0, input1)
+	i32.print(output0)
+	if input0 != 0 {
+		i32.print(golist.ListLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+	if input1 != 0 {
+		i32.print(golist.ElementValue(input1))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callNew() {
+	string.PrintLine("New")
+	var output0 i32
+	output0 = golist.New()
+	if output0 != 0 {
+		i32.print(golist.ListLen(output0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func main() {
+	callElementNew()
+	callElementNext()
+	callElementPrev()
+	callElementValue()
+	callElementValueSet()
+	callListBack()
+	callListFront()
+	callListInit()
+	callListInsertAfter()
+	callListInsertBefore()
+	callListLen()
+	callListMoveAfter()
+	callListMoveBefore()
+	callListMoveToBack()
+	callListMoveToFront()
+	callListPushBack()
+	callListPushBackList()
+	callListPushFront()
+	callListPushFrontList()
+	callListRemove()
+	callNew()
+}

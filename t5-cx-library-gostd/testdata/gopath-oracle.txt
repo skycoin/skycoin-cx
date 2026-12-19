@@ -1,0 +1,103 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"path"
+)
+
+var _ = printstrconv.Itoa
+
+func callBase() {
+	printfmt.Print("\x00section Base\n")
+	var input0 string = "Hello, Gopher 42"
+	output0 := path.Base(input0)
+	printfmt.Println("Base")
+	printfmt.Println(string(output0))
+}
+
+func callClean() {
+	printfmt.Print("\x00section Clean\n")
+	var input0 string = "Hello, Gopher 42"
+	output0 := path.Clean(input0)
+	printfmt.Println("Clean")
+	printfmt.Println(string(output0))
+}
+
+func callDir() {
+	printfmt.Print("\x00section Dir\n")
+	var input0 string = "Hello, Gopher 42"
+	output0 := path.Dir(input0)
+	printfmt.Println("Dir")
+	printfmt.Println(string(output0))
+}
+
+func callErrBadPatternError() {
+	printfmt.Print("\x00section ErrBadPatternError\n")
+	output0 := path.ErrBadPattern.Error()
+	printfmt.Println("ErrBadPatternError")
+	printfmt.Println(string(output0))
+}
+
+func callExt() {
+	printfmt.Print("\x00section Ext\n")
+	var input0 string = "Hello, Gopher 42"
+	output0 := path.Ext(input0)
+	printfmt.Println("Ext")
+	printfmt.Println(string(output0))
+}
+
+func callIsAbs() {
+	printfmt.Print("\x00section IsAbs\n")
+	var input0 string = "Hello, Gopher 42"
+	output0 := path.IsAbs(input0)
+	printfmt.Println("IsAbs")
+	printfmt.Println(bool(output0))
+}
+
+func callJoin() {
+	printfmt.Print("\x00section Join\n")
+	var input0 []string = []string{"Gopher", "Go", "o", "0"}
+	output0 := path.Join(input0...)
+	printfmt.Println("Join")
+	printfmt.Println(string(output0))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(string(element))
+	}
+}
+
+func callMatch() {
+	printfmt.Print("\x00section Match\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 string = "o"
+	output0, output1 := path.Match(input0, input1)
+	printfmt.Println("Match")
+	printfmt.Println(bool(output0))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+}
+
+func callSplit() {
+	printfmt.Print("\x00section Split\n")
+	var input0 string = "Hello, Gopher 42"
+	output0, output1 := path.Split(input0)
+	printfmt.Println("Split")
+	printfmt.Println(string(output0))
+	printfmt.Println(string(output1))
+}
+
+func main() {
+	callBase()
+	callClean()
+	callDir()
+	callErrBadPatternError()
+	callExt()
+	callIsAbs()
+	callJoin()
+	callMatch()
+	callSplit()
+}

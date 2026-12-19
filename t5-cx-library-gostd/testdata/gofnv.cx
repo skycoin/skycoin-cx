@@ -1,0 +1,294 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/gofnv that Go
+// does not panic for with the sample inputs. gofnv.txt is what Go prints.
+package main
+
+import "sys/gofnv"
+import "sys/string"
+
+func callNew128() {
+	string.PrintLine("New128")
+	var output0 i32
+	output0 = gofnv.New128()
+	var printedoutput0 []ui8 = gofnv.HashSum(output0, []ui8{})
+	i32.print(len(printedoutput0))
+	for index := 0; index < len(printedoutput0); index++ {
+		ui8.print(printedoutput0[index])
+	}
+}
+
+func callNew128a() {
+	string.PrintLine("New128a")
+	var output0 i32
+	output0 = gofnv.New128a()
+	var printedoutput0 []ui8 = gofnv.HashSum(output0, []ui8{})
+	i32.print(len(printedoutput0))
+	for index := 0; index < len(printedoutput0); index++ {
+		ui8.print(printedoutput0[index])
+	}
+}
+
+func callNew32() {
+	string.PrintLine("New32")
+	var output0 i32
+	output0 = gofnv.New32()
+	ui32.print(gofnv.Hash32Sum32(output0))
+}
+
+func callNew32a() {
+	string.PrintLine("New32a")
+	var output0 i32
+	output0 = gofnv.New32a()
+	ui32.print(gofnv.Hash32Sum32(output0))
+}
+
+func callNew64() {
+	string.PrintLine("New64")
+	var output0 i32
+	output0 = gofnv.New64()
+	ui64.print(gofnv.Hash64Sum64(output0))
+}
+
+func callNew64a() {
+	string.PrintLine("New64a")
+	var output0 i32
+	output0 = gofnv.New64a()
+	ui64.print(gofnv.Hash64Sum64(output0))
+}
+
+func callHash32BlockSize() {
+	string.PrintLine("Hash32BlockSize")
+	var input0 i32 = gofnv.New32a()
+	var output0 i32
+	output0 = gofnv.Hash32BlockSize(input0)
+	i32.print(output0)
+	ui32.print(gofnv.Hash32Sum32(input0))
+}
+
+func callHash32Reset() {
+	string.PrintLine("Hash32Reset")
+	var input0 i32 = gofnv.New32a()
+	gofnv.Hash32Reset(input0)
+	ui32.print(gofnv.Hash32Sum32(input0))
+}
+
+func callHash32Size() {
+	string.PrintLine("Hash32Size")
+	var input0 i32 = gofnv.New32a()
+	var output0 i32
+	output0 = gofnv.Hash32Size(input0)
+	i32.print(output0)
+	ui32.print(gofnv.Hash32Sum32(input0))
+}
+
+func callHash32Sum() {
+	string.PrintLine("Hash32Sum")
+	var input0 i32 = gofnv.New32a()
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	output0 = gofnv.Hash32Sum(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	ui32.print(gofnv.Hash32Sum32(input0))
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callHash32Sum32() {
+	string.PrintLine("Hash32Sum32")
+	var input0 i32 = gofnv.New32a()
+	var output0 ui32
+	output0 = gofnv.Hash32Sum32(input0)
+	ui32.print(output0)
+	ui32.print(gofnv.Hash32Sum32(input0))
+}
+
+func callHash32Write() {
+	string.PrintLine("Hash32Write")
+	var input0 i32 = gofnv.New32a()
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = gofnv.Hash32Write(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	ui32.print(gofnv.Hash32Sum32(input0))
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callHash64BlockSize() {
+	string.PrintLine("Hash64BlockSize")
+	var input0 i32 = gofnv.New64a()
+	var output0 i32
+	output0 = gofnv.Hash64BlockSize(input0)
+	i32.print(output0)
+	ui64.print(gofnv.Hash64Sum64(input0))
+}
+
+func callHash64Reset() {
+	string.PrintLine("Hash64Reset")
+	var input0 i32 = gofnv.New64a()
+	gofnv.Hash64Reset(input0)
+	ui64.print(gofnv.Hash64Sum64(input0))
+}
+
+func callHash64Size() {
+	string.PrintLine("Hash64Size")
+	var input0 i32 = gofnv.New64a()
+	var output0 i32
+	output0 = gofnv.Hash64Size(input0)
+	i32.print(output0)
+	ui64.print(gofnv.Hash64Sum64(input0))
+}
+
+func callHash64Sum() {
+	string.PrintLine("Hash64Sum")
+	var input0 i32 = gofnv.New64a()
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	output0 = gofnv.Hash64Sum(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	ui64.print(gofnv.Hash64Sum64(input0))
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callHash64Sum64() {
+	string.PrintLine("Hash64Sum64")
+	var input0 i32 = gofnv.New64a()
+	var output0 ui64
+	output0 = gofnv.Hash64Sum64(input0)
+	ui64.print(output0)
+	ui64.print(gofnv.Hash64Sum64(input0))
+}
+
+func callHash64Write() {
+	string.PrintLine("Hash64Write")
+	var input0 i32 = gofnv.New64a()
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = gofnv.Hash64Write(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	ui64.print(gofnv.Hash64Sum64(input0))
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callHashBlockSize() {
+	string.PrintLine("HashBlockSize")
+	var input0 i32 = gofnv.New128a()
+	var output0 i32
+	output0 = gofnv.HashBlockSize(input0)
+	i32.print(output0)
+	var printedinput0 []ui8 = gofnv.HashSum(input0, []ui8{})
+	i32.print(len(printedinput0))
+	for index := 0; index < len(printedinput0); index++ {
+		ui8.print(printedinput0[index])
+	}
+}
+
+func callHashReset() {
+	string.PrintLine("HashReset")
+	var input0 i32 = gofnv.New128a()
+	gofnv.HashReset(input0)
+	var printedinput0 []ui8 = gofnv.HashSum(input0, []ui8{})
+	i32.print(len(printedinput0))
+	for index := 0; index < len(printedinput0); index++ {
+		ui8.print(printedinput0[index])
+	}
+}
+
+func callHashSize() {
+	string.PrintLine("HashSize")
+	var input0 i32 = gofnv.New128a()
+	var output0 i32
+	output0 = gofnv.HashSize(input0)
+	i32.print(output0)
+	var printedinput0 []ui8 = gofnv.HashSum(input0, []ui8{})
+	i32.print(len(printedinput0))
+	for index := 0; index < len(printedinput0); index++ {
+		ui8.print(printedinput0[index])
+	}
+}
+
+func callHashSum() {
+	string.PrintLine("HashSum")
+	var input0 i32 = gofnv.New128a()
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	output0 = gofnv.HashSum(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	var printedinput0 []ui8 = gofnv.HashSum(input0, []ui8{})
+	i32.print(len(printedinput0))
+	for index := 0; index < len(printedinput0); index++ {
+		ui8.print(printedinput0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callHashWrite() {
+	string.PrintLine("HashWrite")
+	var input0 i32 = gofnv.New128a()
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = gofnv.HashWrite(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	var printedinput0 []ui8 = gofnv.HashSum(input0, []ui8{})
+	i32.print(len(printedinput0))
+	for index := 0; index < len(printedinput0); index++ {
+		ui8.print(printedinput0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func main() {
+	callNew128()
+	callNew128a()
+	callNew32()
+	callNew32a()
+	callNew64()
+	callNew64a()
+	callHash32BlockSize()
+	callHash32Reset()
+	callHash32Size()
+	callHash32Sum()
+	callHash32Sum32()
+	callHash32Write()
+	callHash64BlockSize()
+	callHash64Reset()
+	callHash64Size()
+	callHash64Sum()
+	callHash64Sum64()
+	callHash64Write()
+	callHashBlockSize()
+	callHashReset()
+	callHashSize()
+	callHashSum()
+	callHashWrite()
+}

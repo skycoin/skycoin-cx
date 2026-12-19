@@ -169,8 +169,8 @@ libraries go through, and [docs/Networking.md](docs/Networking.md) for
 `sys/net`.
 
 Two kinds of library are not in that table. `sys/go<package>` calls the Go
-standard library by name, such as `gostrings.ToUpper` or `gomath.Sqrt`: 386
-functions of 10 packages are bound and 88 left out, Go slices of strings
+standard library by name, such as `gostrings.ToUpper` or `gomath.Sqrt`: 606
+functions of 24 packages are bound and 92 left out, Go slices of strings
 and bytes cross as `[]str` and `[][]ui8`, and Go objects such as
 `strings.Builder` and `time.Time` cross as references. See
 [docs/GoStandardLibrary.md](docs/GoStandardLibrary.md). `sys/js`, in a cx

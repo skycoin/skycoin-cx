@@ -94,13 +94,9 @@ encoding/base64 as sys/gobase64: 33 bound, 11 skipped
   skipped URLEncoding.Strict: output *Encoding: a pointer has no CX type
   skipped URLEncoding.WithPadding: output *Encoding: a pointer has no CX type
 
-hash/crc32 as sys/gocrc32: 1 bound, 5 skipped
-  bound: ChecksumIEEE
-  skipped Checksum: input *Table: a pointer has no CX type
-  skipped MakeTable: output *Table: a pointer has no CX type
-  skipped New: input *Table: a pointer has no CX type
-  skipped NewIEEE: output hash.Hash32: an interface has no CX type
-  skipped Update: input *Table: a pointer has no CX type
+hash/crc32 as sys/gocrc32: 13 bound, 0 skipped
+  bound: Checksum ChecksumIEEE IEEETable MakeTable New NewIEEE Update Hash32BlockSize Hash32Reset Hash32Size Hash32Sum Hash32Sum32 Hash32Write
+  object references: Table hash.Hash32, freed with ReferenceRelease and counted with ReferenceCount
 
 time as sys/gotime: 66 bound, 18 skipped
   bound: Date DurationAbs DurationHours DurationMicroseconds DurationMilliseconds DurationMinutes DurationNanoseconds DurationRound DurationSeconds DurationString DurationTruncate FixedZone LocationString MonthString Parse ParseDuration ParseInLocation TimeAdd TimeAddDate TimeAfter TimeAppendBinary TimeAppendFormat TimeAppendText TimeBefore TimeClock TimeCompare TimeDate TimeDay TimeEqual TimeFormat TimeGoString TimeGobDecode TimeGobEncode TimeHour TimeISOWeek TimeIn TimeIsDST TimeIsZero TimeLocation TimeMarshalBinary TimeMarshalJSON TimeMarshalText TimeMinute TimeMonth TimeNanosecond TimeRound TimeSecond TimeString TimeSub TimeTruncate TimeUTC TimeUnix TimeUnixMicro TimeUnixMilli TimeUnixNano TimeUnmarshalBinary TimeUnmarshalJSON TimeUnmarshalText TimeWeekday TimeYear TimeYearDay TimeZone TimeZoneBounds UTC UTCString WeekdayString
@@ -123,3 +119,63 @@ time as sys/gotime: 66 bound, 18 skipped
   skipped UnixMicro: left out by the package list, it reads the host
   skipped UnixMilli: left out by the package list, it reads the host
   skipped Until: left out by the package list, it reads the host
+
+unicode/utf8 as sys/goutf8: 15 bound, 0 skipped
+  bound: AppendRune DecodeLastRune DecodeLastRuneInString DecodeRune DecodeRuneInString EncodeRune FullRune FullRuneInString RuneCount RuneCountInString RuneLen RuneStart Valid ValidRune ValidString
+
+unicode/utf16 as sys/goutf16: 7 bound, 0 skipped
+  bound: AppendRune Decode DecodeRune Encode EncodeRune IsSurrogate RuneLen
+
+path as sys/gopath: 9 bound, 0 skipped
+  bound: Base Clean Dir ErrBadPatternError Ext IsAbs Join Match Split
+
+math/bits as sys/gobits: 49 bound, 0 skipped
+  bound: Add Add32 Add64 Div Div32 Div64 LeadingZeros LeadingZeros16 LeadingZeros32 LeadingZeros64 LeadingZeros8 Len Len16 Len32 Len64 Len8 Mul Mul32 Mul64 OnesCount OnesCount16 OnesCount32 OnesCount64 OnesCount8 Rem Rem32 Rem64 Reverse Reverse16 Reverse32 Reverse64 Reverse8 ReverseBytes ReverseBytes16 ReverseBytes32 ReverseBytes64 RotateLeft RotateLeft16 RotateLeft32 RotateLeft64 RotateLeft8 Sub Sub32 Sub64 TrailingZeros TrailingZeros16 TrailingZeros32 TrailingZeros64 TrailingZeros8
+  not in the test, Go panics for the sample inputs: Div Div32 Div64
+
+html as sys/gohtml: 2 bound, 0 skipped
+  bound: EscapeString UnescapeString
+
+hash/fnv as sys/gofnv: 23 bound, 0 skipped
+  bound: New128 New128a New32 New32a New64 New64a Hash32BlockSize Hash32Reset Hash32Size Hash32Sum Hash32Sum32 Hash32Write Hash64BlockSize Hash64Reset Hash64Size Hash64Sum Hash64Sum64 Hash64Write HashBlockSize HashReset HashSize HashSum HashWrite
+  object references: hash.Hash32 hash.Hash64 hash.Hash, freed with ReferenceRelease and counted with ReferenceCount
+
+hash/adler32 as sys/goadler32: 8 bound, 0 skipped
+  bound: Checksum New Hash32BlockSize Hash32Reset Hash32Size Hash32Sum Hash32Sum32 Hash32Write
+  object references: hash.Hash32, freed with ReferenceRelease and counted with ReferenceCount
+
+hash/crc64 as sys/gocrc64: 10 bound, 0 skipped
+  bound: Checksum MakeTable New Update Hash64BlockSize Hash64Reset Hash64Size Hash64Sum Hash64Sum64 Hash64Write
+  object references: Table hash.Hash64, freed with ReferenceRelease and counted with ReferenceCount
+
+crypto/sha256 as sys/gosha256: 9 bound, 0 skipped
+  bound: New New224 Sum224 Sum256 HashBlockSize HashReset HashSize HashSum HashWrite
+  object references: hash.Hash, freed with ReferenceRelease and counted with ReferenceCount
+
+crypto/sha1 as sys/gosha1: 7 bound, 0 skipped
+  bound: New Sum HashBlockSize HashReset HashSize HashSum HashWrite
+  object references: hash.Hash, freed with ReferenceRelease and counted with ReferenceCount
+
+crypto/sha512 as sys/gosha512: 13 bound, 0 skipped
+  bound: New New384 New512_224 New512_256 Sum384 Sum512 Sum512_224 Sum512_256 HashBlockSize HashReset HashSize HashSum HashWrite
+  object references: hash.Hash, freed with ReferenceRelease and counted with ReferenceCount
+
+crypto/md5 as sys/gomd5: 7 bound, 0 skipped
+  bound: New Sum HashBlockSize HashReset HashSize HashSum HashWrite
+  object references: hash.Hash, freed with ReferenceRelease and counted with ReferenceCount
+
+encoding/binary as sys/gobinary: 28 bound, 9 skipped
+  bound: AppendUvarint AppendVarint BigEndianAppendUint16 BigEndianAppendUint32 BigEndianAppendUint64 BigEndianGoString BigEndianPutUint16 BigEndianPutUint32 BigEndianPutUint64 BigEndianString BigEndianUint16 BigEndianUint32 BigEndianUint64 LittleEndianAppendUint16 LittleEndianAppendUint32 LittleEndianAppendUint64 LittleEndianGoString LittleEndianPutUint16 LittleEndianPutUint32 LittleEndianPutUint64 LittleEndianString LittleEndianUint16 LittleEndianUint32 LittleEndianUint64 PutUvarint PutVarint Uvarint Varint
+  skipped Append: input ByteOrder: an interface has no CX type
+  skipped Decode: input ByteOrder: an interface has no CX type
+  skipped Encode: input ByteOrder: an interface has no CX type
+  skipped NativeEndian: left out by the package list, it reads the host
+  skipped Read: input io.Reader: an interface has no CX type
+  skipped ReadUvarint: input io.ByteReader: an interface has no CX type
+  skipped ReadVarint: input io.ByteReader: an interface has no CX type
+  skipped Size: input any: an interface has no CX type
+  skipped Write: input io.Writer: an interface has no CX type
+
+container/list as sys/golist: 21 bound, 0 skipped
+  bound: ElementNew ElementNext ElementPrev ElementValue ElementValueSet ListBack ListFront ListInit ListInsertAfter ListInsertBefore ListLen ListMoveAfter ListMoveBefore ListMoveToBack ListMoveToFront ListPushBack ListPushBackList ListPushFront ListPushFrontList ListRemove New
+  object references: List Element, freed with ReferenceRelease and counted with ReferenceCount

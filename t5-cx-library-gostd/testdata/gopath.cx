@@ -1,0 +1,98 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/gopath that Go
+// does not panic for with the sample inputs. gopath.txt is what Go prints.
+package main
+
+import "sys/gopath"
+import "sys/string"
+
+func callBase() {
+	string.PrintLine("Base")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gopath.Base(input0)
+	string.PrintLine(output0)
+}
+
+func callClean() {
+	string.PrintLine("Clean")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gopath.Clean(input0)
+	string.PrintLine(output0)
+}
+
+func callDir() {
+	string.PrintLine("Dir")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gopath.Dir(input0)
+	string.PrintLine(output0)
+}
+
+func callErrBadPatternError() {
+	string.PrintLine("ErrBadPatternError")
+	var output0 str
+	output0 = gopath.ErrBadPatternError()
+	string.PrintLine(output0)
+}
+
+func callExt() {
+	string.PrintLine("Ext")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gopath.Ext(input0)
+	string.PrintLine(output0)
+}
+
+func callIsAbs() {
+	string.PrintLine("IsAbs")
+	var input0 str = "Hello, Gopher 42"
+	var output0 bool
+	output0 = gopath.IsAbs(input0)
+	bool.print(output0)
+}
+
+func callJoin() {
+	string.PrintLine("Join")
+	var input0 []str = []str{"Gopher", "Go", "o", "0"}
+	var output0 str
+	output0 = gopath.Join(input0)
+	string.PrintLine(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		string.PrintLine(input0[index])
+	}
+}
+
+func callMatch() {
+	string.PrintLine("Match")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 bool
+	var output1 str
+	output0, output1 = gopath.Match(input0, input1)
+	bool.print(output0)
+	string.PrintLine(output1)
+}
+
+func callSplit() {
+	string.PrintLine("Split")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	var output1 str
+	output0, output1 = gopath.Split(input0)
+	string.PrintLine(output0)
+	string.PrintLine(output1)
+}
+
+func main() {
+	callBase()
+	callClean()
+	callDir()
+	callErrBadPatternError()
+	callExt()
+	callIsAbs()
+	callJoin()
+	callMatch()
+	callSplit()
+}

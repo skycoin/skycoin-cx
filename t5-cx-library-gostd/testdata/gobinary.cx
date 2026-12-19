@@ -1,0 +1,385 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/gobinary that Go
+// does not panic for with the sample inputs. gobinary.txt is what Go prints.
+package main
+
+import "sys/gobinary"
+import "sys/string"
+
+func callAppendUvarint() {
+	string.PrintLine("AppendUvarint")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 ui64 = 42UL
+	var output0 []ui8
+	output0 = gobinary.AppendUvarint(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callAppendVarint() {
+	string.PrintLine("AppendVarint")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 i64 = 1234567L
+	var output0 []ui8
+	output0 = gobinary.AppendVarint(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callBigEndianAppendUint16() {
+	string.PrintLine("BigEndianAppendUint16")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 ui16 = 500UH
+	var output0 []ui8
+	output0 = gobinary.BigEndianAppendUint16(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callBigEndianAppendUint32() {
+	string.PrintLine("BigEndianAppendUint32")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 ui32 = 7U
+	var output0 []ui8
+	output0 = gobinary.BigEndianAppendUint32(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callBigEndianAppendUint64() {
+	string.PrintLine("BigEndianAppendUint64")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 ui64 = 42UL
+	var output0 []ui8
+	output0 = gobinary.BigEndianAppendUint64(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callBigEndianGoString() {
+	string.PrintLine("BigEndianGoString")
+	var output0 str
+	output0 = gobinary.BigEndianGoString()
+	string.PrintLine(output0)
+}
+
+func callBigEndianPutUint16() {
+	string.PrintLine("BigEndianPutUint16")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 ui16 = 500UH
+	gobinary.BigEndianPutUint16(input0, input1)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callBigEndianPutUint32() {
+	string.PrintLine("BigEndianPutUint32")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 ui32 = 7U
+	gobinary.BigEndianPutUint32(input0, input1)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callBigEndianPutUint64() {
+	string.PrintLine("BigEndianPutUint64")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 ui64 = 42UL
+	gobinary.BigEndianPutUint64(input0, input1)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callBigEndianString() {
+	string.PrintLine("BigEndianString")
+	var output0 str
+	output0 = gobinary.BigEndianString()
+	string.PrintLine(output0)
+}
+
+func callBigEndianUint16() {
+	string.PrintLine("BigEndianUint16")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 ui16
+	output0 = gobinary.BigEndianUint16(input0)
+	ui16.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callBigEndianUint32() {
+	string.PrintLine("BigEndianUint32")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 ui32
+	output0 = gobinary.BigEndianUint32(input0)
+	ui32.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callBigEndianUint64() {
+	string.PrintLine("BigEndianUint64")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 ui64
+	output0 = gobinary.BigEndianUint64(input0)
+	ui64.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callLittleEndianAppendUint16() {
+	string.PrintLine("LittleEndianAppendUint16")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 ui16 = 500UH
+	var output0 []ui8
+	output0 = gobinary.LittleEndianAppendUint16(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callLittleEndianAppendUint32() {
+	string.PrintLine("LittleEndianAppendUint32")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 ui32 = 7U
+	var output0 []ui8
+	output0 = gobinary.LittleEndianAppendUint32(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callLittleEndianAppendUint64() {
+	string.PrintLine("LittleEndianAppendUint64")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 ui64 = 42UL
+	var output0 []ui8
+	output0 = gobinary.LittleEndianAppendUint64(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callLittleEndianGoString() {
+	string.PrintLine("LittleEndianGoString")
+	var output0 str
+	output0 = gobinary.LittleEndianGoString()
+	string.PrintLine(output0)
+}
+
+func callLittleEndianPutUint16() {
+	string.PrintLine("LittleEndianPutUint16")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 ui16 = 500UH
+	gobinary.LittleEndianPutUint16(input0, input1)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callLittleEndianPutUint32() {
+	string.PrintLine("LittleEndianPutUint32")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 ui32 = 7U
+	gobinary.LittleEndianPutUint32(input0, input1)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callLittleEndianPutUint64() {
+	string.PrintLine("LittleEndianPutUint64")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 ui64 = 42UL
+	gobinary.LittleEndianPutUint64(input0, input1)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callLittleEndianString() {
+	string.PrintLine("LittleEndianString")
+	var output0 str
+	output0 = gobinary.LittleEndianString()
+	string.PrintLine(output0)
+}
+
+func callLittleEndianUint16() {
+	string.PrintLine("LittleEndianUint16")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 ui16
+	output0 = gobinary.LittleEndianUint16(input0)
+	ui16.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callLittleEndianUint32() {
+	string.PrintLine("LittleEndianUint32")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 ui32
+	output0 = gobinary.LittleEndianUint32(input0)
+	ui32.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callLittleEndianUint64() {
+	string.PrintLine("LittleEndianUint64")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 ui64
+	output0 = gobinary.LittleEndianUint64(input0)
+	ui64.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callPutUvarint() {
+	string.PrintLine("PutUvarint")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 ui64 = 42UL
+	var output0 i32
+	output0 = gobinary.PutUvarint(input0, input1)
+	i32.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callPutVarint() {
+	string.PrintLine("PutVarint")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 i64 = 1234567L
+	var output0 i32
+	output0 = gobinary.PutVarint(input0, input1)
+	i32.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callUvarint() {
+	string.PrintLine("Uvarint")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 ui64
+	var output1 i32
+	output0, output1 = gobinary.Uvarint(input0)
+	ui64.print(output0)
+	i32.print(output1)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callVarint() {
+	string.PrintLine("Varint")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i64
+	var output1 i32
+	output0, output1 = gobinary.Varint(input0)
+	i64.print(output0)
+	i32.print(output1)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func main() {
+	callAppendUvarint()
+	callAppendVarint()
+	callBigEndianAppendUint16()
+	callBigEndianAppendUint32()
+	callBigEndianAppendUint64()
+	callBigEndianGoString()
+	callBigEndianPutUint16()
+	callBigEndianPutUint32()
+	callBigEndianPutUint64()
+	callBigEndianString()
+	callBigEndianUint16()
+	callBigEndianUint32()
+	callBigEndianUint64()
+	callLittleEndianAppendUint16()
+	callLittleEndianAppendUint32()
+	callLittleEndianAppendUint64()
+	callLittleEndianGoString()
+	callLittleEndianPutUint16()
+	callLittleEndianPutUint32()
+	callLittleEndianPutUint64()
+	callLittleEndianString()
+	callLittleEndianUint16()
+	callLittleEndianUint32()
+	callLittleEndianUint64()
+	callPutUvarint()
+	callPutVarint()
+	callUvarint()
+	callVarint()
+}

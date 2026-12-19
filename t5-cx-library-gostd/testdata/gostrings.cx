@@ -9,7 +9,11 @@ func callBuilderNew() {
 	string.PrintLine("BuilderNew")
 	var output0 i32
 	output0 = gostrings.BuilderNew()
-	string.PrintLine(gostrings.BuilderString(output0))
+	if output0 != 0 {
+		string.PrintLine(gostrings.BuilderString(output0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBuilderCap() {
@@ -18,7 +22,11 @@ func callBuilderCap() {
 	var output0 i32
 	output0 = gostrings.BuilderCap(input0)
 	i32.print(output0)
-	string.PrintLine(gostrings.BuilderString(input0))
+	if input0 != 0 {
+		string.PrintLine(gostrings.BuilderString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBuilderGrow() {
@@ -26,7 +34,11 @@ func callBuilderGrow() {
 	var input0 i32 = gostrings.BuilderNew()
 	var input1 i32 = 3
 	gostrings.BuilderGrow(input0, input1)
-	string.PrintLine(gostrings.BuilderString(input0))
+	if input0 != 0 {
+		string.PrintLine(gostrings.BuilderString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBuilderLen() {
@@ -35,14 +47,22 @@ func callBuilderLen() {
 	var output0 i32
 	output0 = gostrings.BuilderLen(input0)
 	i32.print(output0)
-	string.PrintLine(gostrings.BuilderString(input0))
+	if input0 != 0 {
+		string.PrintLine(gostrings.BuilderString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBuilderReset() {
 	string.PrintLine("BuilderReset")
 	var input0 i32 = gostrings.BuilderNew()
 	gostrings.BuilderReset(input0)
-	string.PrintLine(gostrings.BuilderString(input0))
+	if input0 != 0 {
+		string.PrintLine(gostrings.BuilderString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBuilderString() {
@@ -51,7 +71,11 @@ func callBuilderString() {
 	var output0 str
 	output0 = gostrings.BuilderString(input0)
 	string.PrintLine(output0)
-	string.PrintLine(gostrings.BuilderString(input0))
+	if input0 != 0 {
+		string.PrintLine(gostrings.BuilderString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBuilderWrite() {
@@ -63,7 +87,11 @@ func callBuilderWrite() {
 	output0, output1 = gostrings.BuilderWrite(input0, input1)
 	i32.print(output0)
 	string.PrintLine(output1)
-	string.PrintLine(gostrings.BuilderString(input0))
+	if input0 != 0 {
+		string.PrintLine(gostrings.BuilderString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 	i32.print(len(input1))
 	for index := 0; index < len(input1); index++ {
 		ui8.print(input1[index])
@@ -77,7 +105,11 @@ func callBuilderWriteByte() {
 	var output0 str
 	output0 = gostrings.BuilderWriteByte(input0, input1)
 	string.PrintLine(output0)
-	string.PrintLine(gostrings.BuilderString(input0))
+	if input0 != 0 {
+		string.PrintLine(gostrings.BuilderString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBuilderWriteRune() {
@@ -89,7 +121,11 @@ func callBuilderWriteRune() {
 	output0, output1 = gostrings.BuilderWriteRune(input0, input1)
 	i32.print(output0)
 	string.PrintLine(output1)
-	string.PrintLine(gostrings.BuilderString(input0))
+	if input0 != 0 {
+		string.PrintLine(gostrings.BuilderString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callBuilderWriteString() {
@@ -101,7 +137,11 @@ func callBuilderWriteString() {
 	output0, output1 = gostrings.BuilderWriteString(input0, input1)
 	i32.print(output0)
 	string.PrintLine(output1)
-	string.PrintLine(gostrings.BuilderString(input0))
+	if input0 != 0 {
+		string.PrintLine(gostrings.BuilderString(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callClone() {
@@ -324,7 +364,11 @@ func callNewReader() {
 	var input0 str = "Hello, Gopher 42"
 	var output0 i32
 	output0 = gostrings.NewReader(input0)
-	i32.print(gostrings.ReaderLen(output0))
+	if output0 != 0 {
+		i32.print(gostrings.ReaderLen(output0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callNewReplacer() {
@@ -332,7 +376,11 @@ func callNewReplacer() {
 	var input0 []str = []str{"Gopher", "Go", "o", "0"}
 	var output0 i32
 	output0 = gostrings.NewReplacer(input0)
-	string.PrintLine(gostrings.ReplacerReplace(output0, "Hello, Gopher 42"))
+	if output0 != 0 {
+		string.PrintLine(gostrings.ReplacerReplace(output0, "Hello, Gopher 42"))
+	} else {
+		string.PrintLine("nil")
+	}
 	i32.print(len(input0))
 	for index := 0; index < len(input0); index++ {
 		string.PrintLine(input0[index])
@@ -345,7 +393,11 @@ func callReaderLen() {
 	var output0 i32
 	output0 = gostrings.ReaderLen(input0)
 	i32.print(output0)
-	i32.print(gostrings.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gostrings.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callReaderRead() {
@@ -357,7 +409,11 @@ func callReaderRead() {
 	output0, output1 = gostrings.ReaderRead(input0, input1)
 	i32.print(output0)
 	string.PrintLine(output1)
-	i32.print(gostrings.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gostrings.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 	i32.print(len(input1))
 	for index := 0; index < len(input1); index++ {
 		ui8.print(input1[index])
@@ -374,7 +430,11 @@ func callReaderReadAt() {
 	output0, output1 = gostrings.ReaderReadAt(input0, input1, input2)
 	i32.print(output0)
 	string.PrintLine(output1)
-	i32.print(gostrings.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gostrings.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 	i32.print(len(input1))
 	for index := 0; index < len(input1); index++ {
 		ui8.print(input1[index])
@@ -389,7 +449,11 @@ func callReaderReadByte() {
 	output0, output1 = gostrings.ReaderReadByte(input0)
 	ui8.print(output0)
 	string.PrintLine(output1)
-	i32.print(gostrings.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gostrings.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callReaderReadRune() {
@@ -402,7 +466,11 @@ func callReaderReadRune() {
 	i32.print(output0)
 	i32.print(output1)
 	string.PrintLine(output2)
-	i32.print(gostrings.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gostrings.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callReaderReset() {
@@ -410,7 +478,11 @@ func callReaderReset() {
 	var input0 i32 = gostrings.NewReader("Hello, Gopher 42")
 	var input1 str = "Hello, Gopher 42"
 	gostrings.ReaderReset(input0, input1)
-	i32.print(gostrings.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gostrings.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callReaderSeek() {
@@ -423,7 +495,11 @@ func callReaderSeek() {
 	output0, output1 = gostrings.ReaderSeek(input0, input1, input2)
 	i64.print(output0)
 	string.PrintLine(output1)
-	i32.print(gostrings.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gostrings.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callReaderSize() {
@@ -432,7 +508,11 @@ func callReaderSize() {
 	var output0 i64
 	output0 = gostrings.ReaderSize(input0)
 	i64.print(output0)
-	i32.print(gostrings.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gostrings.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callReaderUnreadByte() {
@@ -441,7 +521,11 @@ func callReaderUnreadByte() {
 	var output0 str
 	output0 = gostrings.ReaderUnreadByte(input0)
 	string.PrintLine(output0)
-	i32.print(gostrings.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gostrings.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callReaderUnreadRune() {
@@ -450,7 +534,11 @@ func callReaderUnreadRune() {
 	var output0 str
 	output0 = gostrings.ReaderUnreadRune(input0)
 	string.PrintLine(output0)
-	i32.print(gostrings.ReaderLen(input0))
+	if input0 != 0 {
+		i32.print(gostrings.ReaderLen(input0))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callRepeat() {
@@ -490,7 +578,11 @@ func callReplacerReplace() {
 	var output0 str
 	output0 = gostrings.ReplacerReplace(input0, input1)
 	string.PrintLine(output0)
-	string.PrintLine(gostrings.ReplacerReplace(input0, "Hello, Gopher 42"))
+	if input0 != 0 {
+		string.PrintLine(gostrings.ReplacerReplace(input0, "Hello, Gopher 42"))
+	} else {
+		string.PrintLine("nil")
+	}
 }
 
 func callSplit() {
