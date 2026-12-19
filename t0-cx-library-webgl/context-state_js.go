@@ -10,13 +10,14 @@ import (
 type ContextState struct {
 	WebglContext js.Value
 
-	WebglPrograms      NameTable
-	WebglShaders       NameTable
-	WebglBuffers       NameTable
-	WebglTextures      NameTable
-	WebglVertexArrays  NameTable
-	WebglFramebuffers  NameTable
-	WebglRenderbuffers NameTable
+	WebglPrograms           NameTable
+	WebglShaders            NameTable
+	WebglBuffers            NameTable
+	WebglTextures           NameTable
+	WebglVertexArrays       NameTable
+	WebglFramebuffers       NameTable
+	WebglRenderbuffers      NameTable
+	WebglTransformFeedbacks NameTable
 
 	// WebglShaderKinds is the kind of each shader name, VERTEX_SHADER or
 	// FRAGMENT_SHADER.

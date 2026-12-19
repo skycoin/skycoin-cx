@@ -7,7 +7,7 @@ import (
 )
 
 // OpcodeSignatureTableSize is one past the highest live opcode number.
-const OpcodeSignatureTableSize = 1032
+const OpcodeSignatureTableSize = 1042
 
 // OpcodeParameterTable holds the parameters of every opcode signature. Read only.
 var OpcodeParameterTable = [...]OpcodeParameter{
@@ -2248,6 +2248,32 @@ var OpcodeParameterTable = [...]OpcodeParameter{
 	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
 	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
 	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormSlice, valuetypes.UNDEFINED, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormSlice, valuetypes.UNDEFINED, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormSlice, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
 }
 
 // OpcodeParameterStructTable holds the struct types of struct parameters. Read only.
@@ -3118,6 +3144,16 @@ var OpcodeSignatureTable = [OpcodeSignatureTableSize]OpcodeSignature{
 	1029: {OpcodeGroupCxfx, true, 2230, 1, 0},
 	1030: {OpcodeGroupCxfx, true, 2231, 1, 0},
 	1031: {OpcodeGroupCxfx, true, 2232, 5, 0},
+	1032: {OpcodeGroupCxfx, true, 2237, 1, 1},
+	1033: {OpcodeGroupCxfx, true, 2239, 7, 0},
+	1034: {OpcodeGroupCxfx, true, 2246, 3, 0},
+	1035: {OpcodeGroupCxfx, true, 2249, 3, 0},
+	1036: {OpcodeGroupCxfx, true, 2252, 3, 0},
+	1037: {OpcodeGroupCxfx, true, 2255, 1, 0},
+	1038: {OpcodeGroupCxfx, true, 2256, 0, 0},
+	1039: {OpcodeGroupCxfx, true, 2256, 2, 1},
+	1040: {OpcodeGroupCxfx, true, 2259, 2, 0},
+	1041: {OpcodeGroupCxfx, true, 2261, 2, 0},
 }
 
 // OpcodeOperatorTable is the typed form of each untyped operator by operand
@@ -4190,6 +4226,16 @@ var OpcodeNameRowTable = [OpcodeSignatureTableSize]uint16{
 	1029: 940,
 	1030: 941,
 	1031: 942,
+	1032: 943,
+	1033: 944,
+	1034: 945,
+	1035: 946,
+	1036: 947,
+	1037: 948,
+	1038: 949,
+	1039: 950,
+	1040: 951,
+	1041: 952,
 }
 
 // NativeNameTable is every name a program calls a built-in by, the opcodes of
@@ -4413,11 +4459,14 @@ var NativeNameTable = [...]NativeName{
 	{"gl.AppendUI32", 605},
 	{"gl.AttachShader", 666},
 	{"gl.Begin", 615},
+	{"gl.BeginTransformFeedback", 1037},
 	{"gl.BindAttribLocation", 667},
 	{"gl.BindBuffer", 657},
+	{"gl.BindBufferBase", 1036},
 	{"gl.BindFramebuffer", 715},
 	{"gl.BindRenderbuffer", 711},
 	{"gl.BindTexture", 652},
+	{"gl.BindTransformFeedback", 1040},
 	{"gl.BindVertexArray", 722},
 	{"gl.BindVertexArrayCore", 723},
 	{"gl.BlendFunc", 642},
@@ -4447,6 +4496,7 @@ var NativeNameTable = [...]NativeName{
 	{"gl.DeleteRenderbuffers", 712},
 	{"gl.DeleteShader", 672},
 	{"gl.DeleteTextures", 653},
+	{"gl.DeleteTransformFeedbacks", 1041},
 	{"gl.DeleteVertexArrays", 724},
 	{"gl.DeleteVertexArraysCore", 725},
 	{"gl.DepthFunc", 645},
@@ -4464,6 +4514,7 @@ var NativeNameTable = [...]NativeName{
 	{"gl.EnableClientState", 612},
 	{"gl.EnableVertexAttribArray", 674},
 	{"gl.End", 616},
+	{"gl.EndTransformFeedback", 1038},
 	{"gl.FramebufferRenderbuffer", 720},
 	{"gl.FramebufferTexture2D", 719},
 	{"gl.FreeGIF", 598},
@@ -4474,11 +4525,14 @@ var NativeNameTable = [...]NativeName{
 	{"gl.GenFramebuffers", 717},
 	{"gl.GenRenderbuffers", 713},
 	{"gl.GenTextures", 654},
+	{"gl.GenTransformFeedbacks", 1039},
 	{"gl.GenVertexArrays", 726},
 	{"gl.GenVertexArraysCore", 727},
 	{"gl.GenerateMipmap", 721},
 	{"gl.GetAttribLocation", 675},
+	{"gl.GetBufferSubData", 1034},
 	{"gl.GetError", 646},
+	{"gl.GetExtension", 1032},
 	{"gl.GetProgramInfoLog", 677},
 	{"gl.GetProgramiv", 676},
 	{"gl.GetShaderInfoLog", 679},
@@ -4498,6 +4552,7 @@ var NativeNameTable = [...]NativeName{
 	{"gl.Ortho", 623},
 	{"gl.PopMatrix", 611},
 	{"gl.PushMatrix", 610},
+	{"gl.ReadPixels", 1033},
 	{"gl.RenderbufferStorage", 714},
 	{"gl.Rotatef", 607},
 	{"gl.Scalef", 624},
@@ -4514,6 +4569,7 @@ var NativeNameTable = [...]NativeName{
 	{"gl.TexEnvi", 622},
 	{"gl.TexImage2D", 632},
 	{"gl.TexParameteri", 631},
+	{"gl.TransformFeedbackVaryings", 1035},
 	{"gl.Translatef", 608},
 	{"gl.Uniform1f", 684},
 	{"gl.Uniform1fv", 692},

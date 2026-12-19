@@ -1,0 +1,128 @@
+package main
+
+import "sys/gl"
+import "sys/glfw"
+
+// The calls a program needs to compute on the GPU: an RGBA32F framebuffer
+// completes, gl.ReadPixels reads known bytes and floats back, and a transform
+// feedback pass captures the outputs of a vertex shader, read back with
+// gl.GetBufferSubData.
+
+func shaderCompile(kind i32, source str) (shader i32) {
+	shader = gl.CreateShader(kind)
+	gl.ShaderSource(shader, 1, source)
+	gl.CompileShader(shader)
+}
+
+// framebufferMake attaches a new width by 1 texture of internalFormat to a
+// new framebuffer, binds it and returns its status.
+func framebufferMake(internalFormat i32, kind i32, width i32) (status i32) {
+	var none []ui32
+	var texture i32
+	texture = gl.GenTextures(1, texture)
+	gl.BindTexture(gl.TEXTURE_2D, texture)
+	gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
+	gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+	gl.TexImage2D(gl.TEXTURE_2D, 0, internalFormat, width, 1, 0, gl.RGBA, kind, none)
+	var framebuffer i32
+	framebuffer = gl.GenFramebuffers(1, framebuffer)
+	gl.BindFramebuffer(gl.FRAMEBUFFER, framebuffer)
+	gl.FramebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0)
+	gl.Viewport(0, 0, width, 1)
+	status = gl.CheckFramebufferStatus(gl.FRAMEBUFFER)
+}
+
+func main() {
+	glfw.Init()
+	var window i32
+	window = glfw.CreateWindow(64, 64, "gpu compute")
+	glfw.MakeContextCurrent(window)
+	gl.Init()
+
+	printf("EXT_color_buffer_float %v\n", gl.GetExtension("EXT_color_buffer_float"))
+	printf("no_such_extension %v\n", gl.GetExtension("no_such_extension"))
+
+	printf("RGBA8 status %d\n", framebufferMake(gl.RGBA8, gl.UNSIGNED_BYTE, 2))
+	gl.ClearColor(1.0, 0.2, 0.0, 1.0)
+	gl.Clear(gl.COLOR_BUFFER_BIT)
+	gl.Enable(gl.SCISSOR_TEST)
+	gl.Scissor(1, 0, 1, 1)
+	gl.ClearColor(0.0, 0.0, 1.0, 1.0)
+	gl.Clear(gl.COLOR_BUFFER_BIT)
+	gl.Disable(gl.SCISSOR_TEST)
+	var bytes []ui8 = []ui8{9UB, 9UB, 9UB, 9UB, 9UB, 9UB, 9UB, 9UB}
+	gl.ReadPixels(0, 0, 2, 1, gl.RGBA, gl.UNSIGNED_BYTE, bytes)
+	printf("bytes %d %d %d %d %d %d %d %d\n", bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7])
+
+	printf("RGBA32F status %d\n", framebufferMake(gl.RGBA32F, gl.FLOAT, 1))
+	gl.ClearColor(0.25, -1.5, 3.0, 100.5)
+	gl.Clear(gl.COLOR_BUFFER_BIT)
+	var floats []f32 = []f32{0.0, 0.0, 0.0, 0.0}
+	gl.ReadPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, floats)
+	printf("floats %f %f %f %f\n", floats[0], floats[1], floats[2], floats[3])
+	gl.BindFramebuffer(gl.FRAMEBUFFER, 0)
+
+	var program i32
+	program = gl.CreateProgram()
+	gl.AttachShader(program, shaderCompile(gl.VERTEX_SHADER, `
+#version 150
+in float value;
+out float doubled;
+void main() {
+	doubled = value * 2.0 + 1.0;
+	gl_Position = vec4(0.0, 0.0, 0.0, 1.0);
+}
+`))
+	gl.AttachShader(program, shaderCompile(gl.FRAGMENT_SHADER, `
+#version 150
+out vec4 color;
+void main() {
+	color = vec4(1.0);
+}
+`))
+	var varyings []str
+	varyings = append(varyings, "doubled")
+	gl.TransformFeedbackVaryings(program, varyings, gl.INTERLEAVED_ATTRIBS)
+	gl.LinkProgram(program)
+	printf("link %d\n", gl.GetProgramiv(program, gl.LINK_STATUS))
+	gl.UseProgram(program)
+
+	var vao i32
+	vao = gl.GenVertexArrays(1, vao)
+	gl.BindVertexArray(vao)
+	var values []f32 = []f32{1.0, 2.0, 3.0, 4.0}
+	var inputBuffer i32
+	inputBuffer = gl.GenBuffers(1, inputBuffer)
+	gl.BindBuffer(gl.ARRAY_BUFFER, inputBuffer)
+	gl.BufferData(gl.ARRAY_BUFFER, 4 * 4, values, gl.STATIC_DRAW)
+	var location i32 = gl.GetAttribLocation(program, "value")
+	gl.EnableVertexAttribArray(location)
+	gl.VertexAttribPointer(location, 1, gl.FLOAT, false, 0)
+
+	var zeros []f32 = []f32{0.0, 0.0, 0.0, 0.0}
+	var outputBuffer i32
+	outputBuffer = gl.GenBuffers(1, outputBuffer)
+	gl.BindBuffer(gl.ARRAY_BUFFER, outputBuffer)
+	gl.BufferData(gl.ARRAY_BUFFER, 4 * 4, zeros, gl.STATIC_READ)
+	gl.BindBuffer(gl.ARRAY_BUFFER, 0)
+
+	var feedback i32
+	feedback = gl.GenTransformFeedbacks(1, feedback)
+	gl.BindTransformFeedback(gl.TRANSFORM_FEEDBACK, feedback)
+	gl.BindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, outputBuffer)
+	gl.Enable(gl.RASTERIZER_DISCARD)
+	gl.BeginTransformFeedback(gl.POINTS)
+	gl.DrawArrays(gl.POINTS, 0, 4)
+	gl.EndTransformFeedback()
+	gl.Disable(gl.RASTERIZER_DISCARD)
+	gl.BindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, 0)
+	gl.BindTransformFeedback(gl.TRANSFORM_FEEDBACK, 0)
+	gl.BindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER, 0)
+	gl.DeleteTransformFeedbacks(1, feedback)
+
+	var captured []f32 = []f32{0.0, 0.0, 0.0, 0.0}
+	gl.BindBuffer(gl.ARRAY_BUFFER, outputBuffer)
+	gl.GetBufferSubData(gl.ARRAY_BUFFER, 0, captured)
+	printf("captured %f %f %f %f\n", captured[0], captured[1], captured[2], captured[3])
+	printf("error %d\n", gl.GetError())
+}

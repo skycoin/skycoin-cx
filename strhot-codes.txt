@@ -525,3 +525,6 @@ STRHOT-508 B boundary t5-cx-library-gostd/gostrings-bindings_gen.go opGostringsR
 STRHOT-509 B boundary t5-cx-library-gostd/gostrings-bindings_gen.go opGostringsReaderSize the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md
 STRHOT-510 B boundary t5-cx-library-gostd/gostrings-bindings_gen.go opGostringsReaderUnreadByte the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md
 STRHOT-511 B boundary t5-cx-library-gostd/gostrings-bindings_gen.go opGostringsReaderUnreadRune the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md
+STRHOT-512 B boundary t6-cx-library-graphics/opengl-compute-opcodes.go OpGlTransformFeedbackVaryings GL takes the names of the varyings as C or JavaScript strings, copied from program memory once a link, #412
+STRHOT-513 B boundary t6-cx-library-graphics/gl-desktop-binding.go cxglTransformFeedbackVaryings glTransformFeedbackVaryings takes the names of the varyings as NUL terminated C strings, built once a link, #412
+STRHOT-514 B boundary t6-cx-library-graphics/gl-desktop-binding.go cxglGetExtension GL names its extensions in C strings, read and compared with the name the program gave, a lookup and not a per frame call, #412

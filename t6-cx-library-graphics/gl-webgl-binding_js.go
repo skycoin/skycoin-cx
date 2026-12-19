@@ -268,3 +268,27 @@ func cxglGenVertexArrays(n int32, arrays *uint32) {
 func OpGlLightfv(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	panic("gl.Lightfv")
 }
+
+func cxglGetExtension(extensionNameBytes []byte) bool {
+	return gl.ExtensionEnable(string(extensionNameBytes))
+}
+
+func cxglReadPixels(x, y, width, height int32, format, kind uint32, pixels []uint8) {
+	gl.PixelsRead(x, y, width, height, format, kind, pixels)
+}
+
+func cxglBufferBytesRead(target uint32, offset int, bufferBytes []uint8) {
+	gl.BufferBytesRead(target, offset, bufferBytes)
+}
+
+func cxglTransformFeedbackVaryings(program uint32, varyings []string, bufferMode uint32) {
+	gl.TransformFeedbackVaryings(program, varyings, bufferMode)
+}
+
+func cxglGenTransformFeedbacks(n int32, transformFeedbackNames *uint32) {
+	*transformFeedbackNames = gl.TransformFeedbackCreate()
+}
+
+func cxglDeleteTransformFeedbacks(n int32, transformFeedbackNames *uint32) {
+	gl.TransformFeedbackDelete(*transformFeedbackNames)
+}

@@ -42,6 +42,9 @@ func Init() error {
 		WebglUniformLocationIndexes:     map[string]int32{},
 		WebglTextureSizes:               map[uint32][2]int32{},
 	}
+	// Float color attachments are core in desktop OpenGL 3.0 and need this
+	// extension in WebGL2, so a program renders to RGBA32F in both.
+	contextCall("getExtension", extensionColorBufferFloat)
 	return fixedPipelineInit()
 }
 

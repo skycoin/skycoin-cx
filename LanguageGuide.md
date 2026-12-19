@@ -4943,10 +4943,13 @@ bytes, and upload the bytes of its elements. The sizes are in bytes, so
 ### `gl.ActiveTexture`
 ### `gl.AttachShader`
 ### `gl.Begin`
+### `gl.BeginTransformFeedback (primitiveMode i32)`
 ### `gl.BindAttribLocation`
+### `gl.BindBufferBase (target i32, index i32, buffer i32)`
 ### `gl.BindBuffer`
 ### `gl.BindFramebuffer`
 ### `gl.BindTexture`
+### `gl.BindTransformFeedback (target i32, feedback i32)`
 ### `gl.BindVertexArray`
 ### `gl.BlendFunc`
 ### `gl.BufferData`
@@ -4966,6 +4969,7 @@ bytes, and upload the bytes of its elements. The sizes are in bytes, so
 ### `gl.DeleteProgram`
 ### `gl.DeleteShader`
 ### `gl.DeleteTextures`
+### `gl.DeleteTransformFeedbacks (count i32, feedback i32)`
 ### `gl.DeleteVertexArrays`
 ### `gl.DepthFunc`
 ### `gl.DepthMask`
@@ -4979,14 +4983,18 @@ bytes, and upload the bytes of its elements. The sizes are in bytes, so
 ### `gl.EnableVertexAttribArray`
 ### `gl.Enable`
 ### `gl.End`
+### `gl.EndTransformFeedback ()`
 ### `gl.FramebufferTexture2D`
 ### `gl.Frustum`
 ### `gl.GenBuffers`
 ### `gl.GenFramebuffers`
 ### `gl.GenTextures`
+### `gl.GenTransformFeedbacks (count i32, feedback i32) (feedback i32)`
 ### `gl.GenVertexArrays`
 ### `gl.GetAttribLocation`
+### `gl.GetBufferSubData (target i32, offset i32, data []und)`
 ### `gl.GetError`
+### `gl.GetExtension (name str) (found bool)`
 ### `gl.GetShaderiv`
 ### `gl.GetTexLevelParameteriv`
 ### `gl.Hint`
@@ -5000,6 +5008,7 @@ bytes, and upload the bytes of its elements. The sizes are in bytes, so
 ### `gl.Ortho`
 ### `gl.PopMatrix`
 ### `gl.PushMatrix`
+### `gl.ReadPixels (x i32, y i32, width i32, height i32, format i32, kind i32, pixels []und)`
 ### `gl.Rotatef`
 ### `gl.Scalef`
 ### `gl.ShaderSource`
@@ -5008,6 +5017,7 @@ bytes, and upload the bytes of its elements. The sizes are in bytes, so
 ### `gl.TexEnvi`
 ### `gl.TexImage2D`
 ### `gl.TexParameteri`
+### `gl.TransformFeedbackVaryings (program i32, varyings []str, bufferMode i32)`
 ### `gl.Translatef`
 ### `gl.Uniform1f`
 ### `gl.Uniform1i`
@@ -5674,3 +5684,24 @@ an attribute, which then takes the value that
 `gl.DisableClientState(array)`, opcode 1030, undoes
 `gl.EnableClientState`. In the browser they are the calls of WebGL, and
 `gl.DisableClientState` does nothing, as `gl.EnableClientState` does.
+
+## Version 2612190001, 2026-12-19
+
+Opcodes 1032 to 1041 let a program compute on the GPU.
+`gl.GetExtension(name)` is true when the GL has the extension, and in the
+browser enables it. `gl.Init` enables `EXT_color_buffer_float` in the
+browser, so an `RGBA32F` texture is a complete color attachment there, as
+it is on the desktop. `gl.ReadPixels(x, y, width, height, format, kind,
+pixels)` reads into a slice the program made, `[]ui8` for `UNSIGNED_BYTE`
+or `[]f32` for `FLOAT`, and a slice too short for the rectangle is a
+runtime error. `gl.GetBufferSubData(target, offset, data)` reads a buffer
+into a slice the same way. `gl.TransformFeedbackVaryings`,
+`gl.BindBufferBase`, `gl.BeginTransformFeedback`,
+`gl.EndTransformFeedback`, `gl.GenTransformFeedbacks`,
+`gl.BindTransformFeedback` and `gl.DeleteTransformFeedbacks` capture the
+outputs of a vertex shader into buffers. The new constants are
+`gl.RGBA32F`, `gl.RGB32F`, `gl.R16F`, `gl.R32F`, `gl.RG16F`, `gl.RG32F`,
+`gl.RG`, `gl.COLOR_ATTACHMENT1` to `3`, `gl.READ_FRAMEBUFFER`,
+`gl.DRAW_FRAMEBUFFER`, `gl.RASTERIZER_DISCARD`, `gl.TRANSFORM_FEEDBACK`,
+`gl.TRANSFORM_FEEDBACK_BUFFER`, `gl.INTERLEAVED_ATTRIBS` and
+`gl.SEPARATE_ATTRIBS`.

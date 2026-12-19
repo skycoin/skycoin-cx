@@ -53,6 +53,14 @@ those of docs/Sandbox.md section 2.
 | `sys/compiler` | utility | `compiler` (10) | no core | none | no |
 | `sys/cx` (language constants) | utility | none | every build | none | yes |
 
+`sys/gl` calls OpenGL 3.2 through go-gl on the desktop and WebGL2 through
+t0-cx-library-webgl in the browser, with the same names. Both have float
+render targets (`gl.RGBA32F`, `gl.R32F`, `gl.RG32F` and the 16F formats),
+`gl.ReadPixels`, `gl.GetBufferSubData`, `gl.GetExtension` and transform
+feedback, so a program can compute on the GPU. In the browser `gl.Init`
+enables `EXT_color_buffer_float`, which the desktop has in core. See the
+package documentation of t0-cx-library-webgl.
+
 That is 19 import names, 10 system and 9 utility. `sys/js` is registered by cx for js/wasm and is not in `LibraryTable`, and so are the `sys/go<package>` bindings of the Go standard library, see [GoStandardLibrary.md](GoStandardLibrary.md). `sys/os` holds three
 system areas. Printing is core and maps to `TerminalOutputWrite` (503). The
 `i8.rand` to `f64.rand` opcodes are the `random` library (13), off unless

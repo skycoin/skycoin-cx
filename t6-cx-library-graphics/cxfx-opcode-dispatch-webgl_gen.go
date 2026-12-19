@@ -424,6 +424,26 @@ func CxfxOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 		gl.DisableClientState(uint32(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)))
 	case 1031:
 		gl.VertexAttrib4f(uint32(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)), valuetypes.F32Read(prgrm.Memory, inputs[1].Offset), valuetypes.F32Read(prgrm.Memory, inputs[2].Offset), valuetypes.F32Read(prgrm.Memory, inputs[3].Offset), valuetypes.F32Read(prgrm.Memory, inputs[4].Offset))
+	case 1032:
+		OpGlGetExtension(prgrm, inputs, outputs)
+	case 1033:
+		OpGlReadPixels(prgrm, inputs, outputs)
+	case 1034:
+		OpGlBufferBytesRead(prgrm, inputs, outputs)
+	case 1035:
+		OpGlTransformFeedbackVaryings(prgrm, inputs, outputs)
+	case 1036:
+		gl.BindBufferBase(uint32(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)), uint32(valuetypes.I32Read(prgrm.Memory, inputs[1].Offset)), uint32(valuetypes.I32Read(prgrm.Memory, inputs[2].Offset)))
+	case 1037:
+		gl.BeginTransformFeedback(uint32(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)))
+	case 1038:
+		gl.EndTransformFeedback()
+	case 1039:
+		OpGlGenTransformFeedbacks(prgrm, inputs, outputs)
+	case 1040:
+		gl.BindTransformFeedback(uint32(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)), uint32(valuetypes.I32Read(prgrm.Memory, inputs[1].Offset)))
+	case 1041:
+		OpGlDeleteTransformFeedbacks(prgrm, inputs, outputs)
 	default:
 		return false
 	}

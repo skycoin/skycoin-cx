@@ -357,6 +357,16 @@ package opcodetable
 // 2612180004  assigned     1029 gl.DisableVertexAttribArray
 // 2612180004  assigned     1030 gl.DisableClientState
 // 2612180004  assigned     1031 gl.VertexAttrib4f
+// 2612190001  assigned     1032 gl.GetExtension
+// 2612190001  assigned     1033 gl.ReadPixels
+// 2612190001  assigned     1034 gl.GetBufferSubData
+// 2612190001  assigned     1035 gl.TransformFeedbackVaryings
+// 2612190001  assigned     1036 gl.BindBufferBase
+// 2612190001  assigned     1037 gl.BeginTransformFeedback
+// 2612190001  assigned     1038 gl.EndTransformFeedback
+// 2612190001  assigned     1039 gl.GenTransformFeedbacks
+// 2612190001  assigned     1040 gl.BindTransformFeedback
+// 2612190001  assigned     1041 gl.DeleteTransformFeedbacks
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt
