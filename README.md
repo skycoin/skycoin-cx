@@ -38,12 +38,14 @@ unpacks the core it needs into the user cache (`~/.cache/cx/cores` on
 Linux) the first time. A release also has `cx.wasm` for the browser and
 Node. It does not have the GUI build, which needs cgo.
 
-`go install github.com/skycoin/skycoin-cx@latest` (or `@main`) also works.
+`go install github.com/skycoin/skycoin-cx@main` also works. `@latest` does not
+yet, because the latest tag, v0.9.0-alpha2, predates the main package at the
+root, and will once a newer tag has it.
 Go names the binary after the module, `skycoin-cx`, and it carries no cores,
 so build them once per version before the first `cx build`:
 
 ```
-go install github.com/skycoin/skycoin-cx@latest
+go install github.com/skycoin/skycoin-cx@main
 skycoin-cx cores
 ```
 
@@ -386,7 +388,7 @@ Every Go package, binaries included, sits one level below the root as
 `t<N>-<name>`, where N is its tier in the import graph. A tier N package
 imports only packages of lower tiers. `t11-cx-command-cx` is the cx command,
 `t12-cx-command-main` its main package, and `cx.go` at the root a copy of that
-main, so `go install github.com/skycoin/skycoin-cx@latest` works.
+main, so `go install github.com/skycoin/skycoin-cx@main` works.
 `t6-cx-command-core` the `cx build` core and `t1-cx-tools-programtest` the CX program test
 runner. `tests/` holds the CX test programs, `lib/` CX libraries and
 `t0-cx-tools-benchmarks/` the benchmarks. `CLEANUP.md` lists every file of the former
