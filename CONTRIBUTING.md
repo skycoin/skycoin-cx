@@ -23,7 +23,7 @@ browsing the headings of the already existing bugs.
 If you have found a new bug, please write a descriptive heading and then
 provide at least the following information:
 
-* CX version (can be retrieved by the command `cx -v`)
+* CX version (can be retrieved by the command `cx --version`)
 * A more detailed description of the bug and how it appears.
 * A minimal test case that triggers the bug.
 
@@ -144,7 +144,7 @@ CX developers.
 The other type of documentation that is needed is detailed documentation of
 functions and API's that is used by developers every day.  This type of
 documentation is created with tools like doxygen, which many developers know,
-and GoDoc (https://godoc.org/).
+and the Go package documentation (https://pkg.go.dev/).
 
 ## Improving the Code / Programming
 
@@ -159,7 +159,7 @@ you only want to use it as a user. There are both PDF and EBook versions to
 download.
 
 You also need some familiarity with the Go language.  A good starting point is
-the "Tour of Go" ([https://tour.golang.org/welcome/1]).
+the "Tour of Go" ([https://go.dev/tour/]).
 
 ### GitHub Workflow
 
@@ -288,14 +288,15 @@ the poor programmer and help them out of their predicament.
 
 ### Forums
 
-The forum that is used by Skycoin is SkyWug (https://skywug.net/forum/). Lots
-of new users of various aspects of Skycoin go there to get help.  You can
-provide it.
+Skycoin used a forum, SkyWug, which is no longer online. Questions now go to
+the Telegram groups below and to the
+[issues](https://github.com/skycoin/skycoin-cx/issues).
 
 ### Chat rooms (Telegram)
 
 Skycoin uses Telegram for chat.  The main channel is
-https://t.me/Skycoin. There are many Skycoin channels, but few related to CX.
+https://t.me/Skycoin, and questions about CX are welcome in
+https://t.me/skywire. There are many Skycoin channels, but few related to CX.
 At the current time there is one CX channel releated to game programming (CX
 Skycoin Game Development, or https://t.me/skycoin_game_dev), but we expect
 more in the future.

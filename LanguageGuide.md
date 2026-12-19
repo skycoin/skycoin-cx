@@ -1101,6 +1101,13 @@ cx --enable=file,net program.cx
 `os.Exit`, `sys/regexp` and `sys/string` are not system libraries. They
 end the program or compute, and always run.
 
+Two more kinds of package are not in the table. `sys/go<package>`, such as
+`sys/gostrings` or `sys/gomath`, calls the Go standard library by name, see
+[docs/GoStandardLibrary.md](docs/GoStandardLibrary.md). `sys/js`, in a cx
+built for js/wasm only, gives a program the JavaScript values of its page
+and runs under `--enable=js`, see
+[docs/JavascriptLibrary.md](docs/JavascriptLibrary.md).
+
 `clock`, `random` and `graphics` break the self-containment of a program,
 so they are discouraged and off by default (#822). Pass the time in as a
 program argument, carry a generator in CX seeded from an argument, and draw
@@ -5488,3 +5495,168 @@ library, is still called through `LibraryCall`.
 | `error: main.cx:7, CX_RUNTIME_LIBRARY_DISABLED, library file ...` at the call | `error: CX_RUNTIME_LIBRARY_DISABLED, library file ...` before the run |
 
 Serialized programs from before this version must be recompiled.
+
+## Version 2611270001, 2026-11-27
+
+A program reads its arguments and standard input through the system library
+`terminal` (5), which is enabled by default (decision D142).
+`os.ArgCount`, `os.ArgRead` and `os.InputLineRead`, opcodes 876 to 878,
+fill a `ui8` array, so they run on vm, in an image and in a native
+executable as well as on the old loop. Every form drops a leading `++` of
+an argument. `cx --disable` refuses a program that uses what it names, such
+as `--disable=terminal`. See [The terminal library](#the-terminal-library).
+
+Serialized programs from before this version must be recompiled.
+
+## Version 2611270002, 2026-11-27
+
+A run on vm, in an image and in a native executable prints in one of three
+output modes, `batch`, `instant` or `thread`, chosen with `--output-mode`
+(decision D142). `os.OutputFlush()`, opcode 879, writes what the program
+printed. `cx build` stores the mode, and the image file is version 2. See
+[Output modes](#output-modes).
+
+## Version 2611280001, 2026-11-28
+
+The system library `reflect` (6), `sys/reflect`, reads types and struct
+fields, opcodes 880 to 904 (decision D150). It is off unless
+`--enable=reflect` names it. See [The reflect library](#the-reflect-library).
+
+Serialized programs from before this version must be recompiled.
+
+## Version 2611280002, 2026-11-28
+
+The system library `serialize` (7), `sys/serialize`, encodes a value into a
+`ui8` array and decodes it back, opcodes 905 to 907 (decision D150). It is
+off unless `--enable=serialize` names it. See
+[The serialize library](#the-serialize-library).
+
+Serialized programs from before this version must be recompiled.
+
+## Version 2611280003, 2026-11-28
+
+The system library `meta` (8), `sys/meta`, builds struct, array, slice and
+pointer types, function signatures and packages while the program runs,
+opcodes 908 to 922 (decision D151). It is off unless `--enable=meta` names
+it. See [The meta library](#the-meta-library).
+
+Serialized programs from before this version must be recompiled.
+
+## Version 2611280004, 2026-11-28
+
+The system library `cxir` (9), `sys/cxir`, reads the image of the running
+program and builds, encodes, decodes and runs other images, opcodes 923 to
+956 (decision D153). It is off unless `--enable=cxir` names it, and
+`cx build --target=llvm` refuses a program that calls it. See
+[The cxir library](#the-cxir-library).
+
+Serialized programs from before this version must be recompiled.
+
+## Version 2611280005, 2026-11-28
+
+The system library `compiler` (10), `sys/compiler`, runs the CX compiler on
+source text a program hands it, opcodes 958 to 974 (decision D152).
+`cxir.CxProgramImageRelease`, opcode 957, frees an image. `compiler` is off
+unless `--enable=compiler` names it, and `cx build` refuses a program that
+calls it. See [The compiler library](#the-compiler-library).
+
+Serialized programs from before this version must be recompiled.
+
+## Version 2611290001, 2026-11-29
+
+The `file` library creates, lists and removes directories inside the
+sandbox with `os.DirectoryCreate`, `os.DirectoryList` and
+`os.DirectoryRemove`, opcodes 975 to 977 (decision D119). See
+[`os` Package Functions](#os-package-functions).
+
+## Version 2611290002, 2026-11-29
+
+The `process` library gets six opcodes beside `os.Run`, 978 to 983:
+`os.RunOutputSplit`, `os.RunStart`, `os.RunPoll`, `os.RunKill`, `os.RunWait`
+and `os.EnvironmentVariableRead`, with the codes `os.RUN_HANDLE_INVALID`
+(6), `os.RUN_UNSUPPORTED` (7) and `os.RUN_HANDLE_TABLE_FULL` (8) (decision
+D119). Version 2611290003 renamed them.
+
+## Version 2611290003, 2026-11-29
+
+Running commands and reading the environment move out of `sys/os` into the
+library `osproc`, `sys/osproc` (decision D170). It is library 3, which was
+`process`, and keeps its number and opcodes 978 to 983. `os.Run` and the
+others are `osproc.Run` and so on, and an old name is a compile error that
+names the new one. `--enable=process` is now `--enable=osproc`. See
+[The osproc library](#the-osproc-library).
+
+| before | from 2611290003 |
+|---|---|
+| `import "sys/os"`, `os.Run(...)` | `import "sys/osproc"`, `osproc.Run(...)` |
+| `os.RUN_SUCCESS` | `osproc.RUN_SUCCESS` |
+| `--enable=process` | `--enable=osproc` |
+
+## Version 2611290004, 2026-11-29
+
+The `cipher` library gets the primitives of the Noise handshake that dmsg
+runs, opcodes 984 to 994 (decision D119): `cipher.Sha256OfBytes`,
+`cipher.HmacSha256OfBytes`, `cipher.ChaCha20Poly1305Seal` and
+`cipher.ChaCha20Poly1305Open`, `cipher.PubKeyOfSecKey`,
+`cipher.EcdhSharedSecret` and the ML-KEM-768 functions
+`cipher.MlKem768KeyPairGenerate` to `cipher.MlKem768Decapsulate`. See
+[The cipher library](#the-cipher-library).
+
+## Version 2611300001, 2026-11-30
+
+`field`, `def` and `clauses` are names, not keywords. See
+[Allowed Names](#allowed-names).
+
+## Version 2611300002, 2026-11-30
+
+The unary `^x` is the bitwise complement on every integer type, as in Go.
+It compiles to the untyped operator `bitnot` (85), which the type checker
+makes `i8.bitnot` to `ui64.bitnot`, opcodes 995 to 1002.
+
+## Version 2611300003, 2026-11-30
+
+`f64.Bits(value f64) (bits ui64)` and `f64.OfBits(bits ui64) (value f64)`
+are `math.Float64bits` and `math.Float64frombits` of Go, and `f32.Bits` and
+`f32.OfBits` the same with `ui32`, opcodes 1003 to 1006.
+
+## Version 2612010001, 2026-12-01
+
+The `terminal` library draws a text interface and reads its keys,
+`os.TerminalSizeGet` to `os.TerminalKeyRead`, opcodes 1007 to 1013. See
+[The screen of a text interface](#the-screen-of-a-text-interface).
+
+## Version 2612010002, 2026-12-01
+
+The system library `cxshell` (11), `sys/cxshell`, runs a shell script
+inside the executor with `cxshell.Run(script str) (exitCode i32, stdout
+str, stderr str)` (decision D172). It is off unless `--enable=cxshell`
+names it. See [The cxshell library](#the-cxshell-library).
+
+## Version 2612020001, 2026-12-02
+
+The compile-time `#if COND { } #else if COND { } #else { }` chooses which
+imports, declarations and statements exist. Only the branch it keeps is
+type checked and compiled. The built-in that this version called
+`cx.ChainMode` is now `cx.HostIndependent`. See
+[Compile-time if](#compile-time-if).
+
+## Version 2612180001, 2026-12-18
+
+`f32.exp`, `f32.tan`, `f32.atan`, `f32.atan2`, `f32.tanh` and `f32.floor`,
+and the same six for `f64`, opcodes 1014 to 1025, are `math.Exp`,
+`math.Tan`, `math.Atan`, `math.Atan2`, `math.Tanh` and `math.Floor` of Go.
+They run on the old loop, not on vm or in a native executable.
+
+## Version 2612180002, 2026-12-18
+
+`glfw.SetScrollCallback(window, onScroll)`, opcode 1026, calls
+`onScroll(window i32, xOffset f64, yOffset f64)` for the mouse wheel or a
+touchpad scroll. See [`glfw` Package Functions](#glfw-package-functions).
+
+## Version 2612180003, 2026-12-18
+
+`gl.DrawArraysInstanced(mode, first, count, instances)` and
+`gl.VertexAttribDivisor(index, divisor)`, opcodes 1027 and 1028, draw many
+copies of the same vertices in one call. On the desktop they are
+`glDrawArraysInstanced` and `glVertexAttribDivisorARB`, in the browser the
+calls of WebGL2.

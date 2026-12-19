@@ -31,9 +31,12 @@ rest) in `bin/`. Add that directory to your `PATH` to run `cx` from anywhere.
 To update, `git pull` and `make build` again. The `cx` of `make build` also
 carries the cores, compressed, so it works when copied anywhere on its own.
 
-A release archive holds one binary, `bin/cx`, which carries the cores of its
-platform. `cx build` unpacks the core it needs into the user cache
-(`~/.cache/cx/cores` on Linux) the first time.
+The [releases](https://github.com/skycoin/skycoin-cx/releases) are
+pre-releases so far, the latest v0.9.0-alpha2. A release archive holds one
+binary, `bin/cx`, which carries the cores of its platform. `cx build`
+unpacks the core it needs into the user cache (`~/.cache/cx/cores` on
+Linux) the first time. A release also has `cx.wasm` for the browser and
+Node. It does not have the GUI build, which needs cgo.
 
 `go install github.com/skycoin/skycoin-cx@latest` (or `@main`) also works.
 Go names the binary after the module, `skycoin-cx`, and it carries no cores,
@@ -82,13 +85,15 @@ sudo apt-get install libgl1-mesa-dev xorg-dev libopenal-dev xvfb
 make build-gui
 ```
 
-The OpenGL programs in `tests/examples/opengl` need this build.
+The OpenGL programs in `tests/examples/opengl` need this build, and run with
+`--enable=graphics`. The cxfx build also compiles for js/wasm, where `sys/gl`
+draws on a WebGL2 canvas, see [In the browser](#in-the-browser).
 
 ## The language today
 
 The language has versions. The current one is
 `constants.LanguageVersionCurrent` in `t1-cx-core-opcodetable/compiler-name-constants.go`,
-2611230003, an integer of the form `yymmddnnnn`. It is stored in every
+2612180003, an integer of the form `yymmddnnnn`. It is stored in every
 serialized program, and a program serialized under another version must be
 compiled again. Each version is described in
 [Language versions](LanguageGuide.md#language-versions). The main changes
@@ -114,6 +119,12 @@ since skycoin/cx are these.
   a compile error, and `//cx:masking warning` before a function makes it a
   warning in that function. See
   [Imports into scope](LanguageGuide.md#imports-into-scope).
+- `const` declarations with `iota`, as in Go. See
+  [Constants](LanguageGuide.md#constants).
+- `#if COND { } #else { }` chooses at compile time which imports,
+  declarations and statements exist, with built-ins such as `cx.OS` and
+  `cx.LibraryEnabled("net")`. See
+  [Compile-time if](LanguageGuide.md#compile-time-if).
 - Every independent compile error is reported once, as `file:line:column`,
   sorted by position. The compiler does not stop at the first error.
 
@@ -130,19 +141,48 @@ See [Affordances](LanguageGuide.md#affordances).
 
 ## System libraries
 
-File access, networking and running commands are system libraries, `file`, `net` and
-`osproc`. They are disabled unless `--enable` names them, decision D17 of
-[#492](https://github.com/skycoin/skycoin-cx/issues/492). A call into a
-library that is not enabled is the runtime error
-`CX_RUNTIME_LIBRARY_DISABLED`.
+File access, networking, running commands, the shell, hashing and signing,
+reflection, serialization and the compiler are libraries a run enables:
+`file`, `net`, `osproc`, `cxshell`, `cipher`, `reflect`, `serialize`,
+`meta`, `cxir` and `compiler`. The clock, random numbers and graphics are
+the libraries `clock`, `random` and `graphics`, which are discouraged
+because they make a run depend on its host. Only `terminal`, the arguments,
+standard input and the text screen, is on by default. Everything else is
+disabled unless `--enable` names it, decision D17 of
+[#492](https://github.com/skycoin/skycoin-cx/issues/492). A program that
+uses a library that is not enabled is refused with
+`CX_RUNTIME_LIBRARY_DISABLED`, which names the flag to add.
 
 ```
 cx --enable=file,net program.cx
+cx --enable=cipher.HashStateNew program.cx   # one operation of a library
 ```
 
 File paths are relative and confined to the working directory, or to the
 directory `--sandbox` names. See
-[System libraries](LanguageGuide.md#system-libraries).
+[System libraries](LanguageGuide.md#system-libraries),
+[docs/Libraries.md](docs/Libraries.md) for every library and its build tag,
+[docs/Sandbox.md](docs/Sandbox.md) for the execution environment the
+libraries go through, and [docs/Networking.md](docs/Networking.md) for
+`sys/net`.
+
+Two kinds of library are not in that table. `sys/go<package>` calls the Go
+standard library by name, such as `gostrings.ToUpper` or `gomath.Sqrt`: 386
+functions of 10 packages are bound and 88 left out, Go slices of strings
+and bytes cross as `[]str` and `[][]ui8`, and Go objects such as
+`strings.Builder` and `time.Time` cross as references. See
+[docs/GoStandardLibrary.md](docs/GoStandardLibrary.md). `sys/js`, in a cx
+built for js/wasm only, gives a program the JavaScript values of its page
+under `--enable=js`. See [docs/JavascriptLibrary.md](docs/JavascriptLibrary.md).
+
+## In the browser
+
+`make build-wasm` compiles cx for js/wasm, and a release carries `cx.wasm`.
+The [web playground](https://skycoin.github.io/skycoin-cx-playground/)
+([source](https://github.com/skycoin/skycoin-cx-playground)) runs it in the
+browser. The cxfx build draws `sys/gl` on a WebGL2 canvas there, and the
+playground's games, such as chaosrack, mic-scope and camera-view, are CX
+programs that use WebGL, `sys/js` and the microphone or camera of the page.
 
 ## How a program runs
 
@@ -169,13 +209,14 @@ them. See "The runtime image" in [docs/IR.md](docs/IR.md#the-runtime-image).
 The garbage collector runs as a tick of the old loop, between steps, never
 inside an opcode. The vm and the IR base do not reach it, which
 `make check-gcreach` checks. See
+[docs/GarbageCollector.md](docs/GarbageCollector.md).
+
 The heap has a fixed cap, 64M unless `-heap-max` sets another, and the
 heap, the collector scratch and its root table are allocated once when the
 program is loaded (D42). A program that needs more stops with the runtime
 error `CX_RUNTIME_HEAP_EXHAUSTED_ERROR`, "out of memory", naming the request
 and the cap. `cx build -heap-max 256K` stores the cap in the built program,
 so a target with little memory can run with a small heap.
-[docs/GarbageCollector.md](docs/GarbageCollector.md).
 
 A compiled program can be serialized and loaded again. The format is in
 [docs/IR.md](docs/IR.md).
@@ -220,6 +261,11 @@ See [Building an executable](LanguageGuide.md#building-an-executable).
 `cx build --target=llvm program.cx -o program` compiles a program that runs
 on vm to LLVM IR, `program.ll`, and with clang to a native executable that
 prints what vm prints. See [docs/LlvmTarget.md](docs/LlvmTarget.md).
+
+`cx build --target=image` writes the image vm runs to a file, and
+`cx-core-image` runs it with no parser or compiler, so it builds with TinyGo
+for a microcontroller. `make build-tinygo` builds cx itself with TinyGo. See
+[docs/Microcontrollers.md](docs/Microcontrollers.md).
 
 ## Performance
 
@@ -285,8 +331,8 @@ Older numbers: [docs/benchmarks-archive/](docs/benchmarks-archive/).
 ## Tests and checks
 
 - `make check` runs every check below, `go vet` and gofmt, the Go tests, and
-  the stable CX program tests with a default and a `ptr64` build. CI runs it
-  on Linux, macOS and Windows.
+  the stable CX program tests with a default, a `ptr64` and a 386 build. CI
+  runs it on Linux, macOS and Windows.
   - `check-tiers`, a package imports only packages of lower tiers.
   - `check-file-names`, every Go file of a tier folder is named in lower
     case words joined by hyphens.
@@ -300,14 +346,15 @@ Older numbers: [docs/benchmarks-archive/](docs/benchmarks-archive/).
   - `check-strhot`, every string operation on the run path of the old loop
     has a STRHOT code, see [docs/StringsHotPath.md](docs/StringsHotPath.md).
 - `make test` runs the stable CX program tests and compiles every complete
-  `cx` code block in `LanguageGuide.md`, 786 tests in all.
+  `cx` code block in `LanguageGuide.md`, 953 tests in all, and skips 10 GUI tests.
 - `make test-all` also runs the tests marked as known issues. None is
-  marked now, so it runs the same 786 tests.
+  marked now, so it runs the same 953 tests.
 - `make vet-gui` vets the cxfx build, `make check-strhot-gui` runs the
   STRHOT check on it and `make test-gui` runs the GUI CX program tests
   against it, under `xvfb-run` when `DISPLAY` is unset. CI runs all three.
 - `make build-wasm` compiles `cx` for js/wasm as the playground does, and
-  `make test-wasm` runs the hello world example under Node. CI runs both.
+  `make test-wasm` runs the hello world example and the `sys/js` test under
+  Node and checks the wasm file backings. CI runs both.
 - `make records` writes `tests/execution-records.txt` from the old loop
   after a test program is added or changed. It is not a check, and its diff
   is reviewed before it is committed.
@@ -414,6 +461,19 @@ still apply were filed again here with a link to the original.
   runtime image
 - [docs/ExecutionRecords.md](docs/ExecutionRecords.md), the execution
   records every form of running a program is checked against
+- [docs/LlvmTarget.md](docs/LlvmTarget.md), native executables through
+  LLVM
+- [docs/Microcontrollers.md](docs/Microcontrollers.md), TinyGo builds and
+  the vm on a microcontroller
+- [docs/Libraries.md](docs/Libraries.md), [docs/Sandbox.md](docs/Sandbox.md)
+  and [docs/Networking.md](docs/Networking.md), the libraries, the execution
+  environment and `sys/net`
+- [docs/JavascriptLibrary.md](docs/JavascriptLibrary.md), `sys/js` in the
+  browser
+- [docs/GoStandardLibrary.md](docs/GoStandardLibrary.md), the Go standard
+  library bindings
+- [docs/NamingStandard.md](docs/NamingStandard.md), the naming rules of the
+  code
 - [docs/CompilerDevelopment.md](docs/CompilerDevelopment.md)
 - [docs/Wrappinggolanglibraries.md](docs/Wrappinggolanglibraries.md), how to
   wrap a Go library for CX

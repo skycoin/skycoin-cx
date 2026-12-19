@@ -125,4 +125,4 @@ repository](https://github.com/Skycoin/cx-book).
 
 ## 2. Language Guide
 
-You can find the language guide which is more up to date than the book in [language guide](LanguageGuide.md) section.
+You can find the language guide which is more up to date than the book in [language guide](../LanguageGuide.md) section.
