@@ -76,6 +76,9 @@ type Machine struct {
 	// MachineExtensionCall runs the vm form of a registered function for
 	// OpcodeExtensionCall, set by the host, nil where none is registered.
 	MachineExtensionCall ExtensionCallRunner
+	// MachineOldLoopOperatorRun runs OpcodeOldLoopOperatorRun, set by the host
+	// that compiled the program, nil for a machine without one.
+	MachineOldLoopOperatorRun OldLoopOperatorRunner
 	// machinePath holds the cleaned path of a file opcode.
 	machinePath []byte
 	// machineWriteSizeHeaderBytes holds the length os.WriteStr writes before

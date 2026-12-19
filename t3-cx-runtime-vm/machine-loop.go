@@ -909,6 +909,18 @@ func (machine *Machine) slow() Stop {
 		if machine.MachineExtensionCall == nil || !machine.MachineExtensionCall(in.InstrN, mem, machine.MachineStackPointer) {
 			return machine.slowStop(StopOpcodeInvalid)
 		}
+	case ir.OpcodeOldLoopOperatorRun:
+		// The operator writes to the host directly, after what vm printed.
+		if len(machine.MachineOutput) > 0 {
+			machine.machineResumePc = machine.MachinePc
+			return StopOutputFlush
+		}
+		if machine.MachineOldLoopOperatorRun == nil {
+			return machine.slowStop(StopOpcodeInvalid)
+		}
+		if stop := machine.MachineOldLoopOperatorRun(machine, in.InstrN, in.InstrM); stop != StopReturn {
+			return machine.slowStop(stop)
+		}
 	case ir.OpcodeOsprocRun:
 		return machine.osprocRun(machine.MachineStackPointer)
 	case ir.OpcodeTerminalInputLineRead:

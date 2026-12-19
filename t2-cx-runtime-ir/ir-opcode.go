@@ -332,6 +332,12 @@ const (
 	// OpcodeExtensionCall runs the vm form of the registered function InstrN on
 	// the block at sp, through the MachineExtensionCall of the host.
 	OpcodeExtensionCall
+	// OpcodeOldLoopOperatorRun runs the native operator of the atomic operator
+	// InstrN, expression InstrM of its function, on the handler of the old
+	// loop, through the MachineOldLoopOperatorRun of the host, with its
+	// operands in the frame at fp. Only a run in the process that compiled
+	// the program has one, so an image file refuses it.
+	OpcodeOldLoopOperatorRun
 	// OpcodeBoolNot and the rest of the bool family read A and B and write C.
 	OpcodeBoolNot
 	OpcodeBoolAnd

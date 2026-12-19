@@ -132,7 +132,8 @@ func imageCheckFunction(image *Image, function uint32, memory uint64, labels []u
 		in := &code[pc]
 		op := in.InstrOpcode
 		switch {
-		case op == OpcodeInvalid || op >= OpcodeCount:
+		case op == OpcodeInvalid || op >= OpcodeCount || op == OpcodeOldLoopOperatorRun:
+			// An image file has no program whose old loop could run the operator.
 			return ImageCheckProblemOpcode
 		case OpcodeHeap(op) && image.ImageHeapSizeBytes == 0:
 			// An image file holds no heap, see docs/IR.md "Heap".

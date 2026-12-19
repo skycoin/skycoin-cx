@@ -39,6 +39,7 @@ var StopExitCodes = [StopCount]int32{
 	StopStrParseInvalid:          valuetypes.CXRuntimeError,
 	StopProgramExit:              valuetypes.CXSuccess,
 	StopProgramStopped:           valuetypes.CXRuntimeStopped,
+	StopOldLoopOperatorFault:     valuetypes.CXRuntimeError,
 }
 
 // StopDescriptions is what vm prints after the error string for each error

@@ -52,6 +52,9 @@ const (
 	// StopProgramStopped is a run its host stopped through MachineStopRequested,
 	// seen at a backward jump. It prints nothing.
 	StopProgramStopped
+	// StopOldLoopOperatorFault is a runtime error an operator raised on the
+	// old loop through OpcodeOldLoopOperatorRun. The program holds its record.
+	StopOldLoopOperatorFault
 	// StopCount is one past the last Stop.
 	StopCount
 )
