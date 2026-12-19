@@ -1,0 +1,749 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/gobufio that Go
+// does not panic for with the sample inputs. gobufio.txt is what Go prints.
+package main
+
+import "sys/gobufio"
+import "sys/string"
+import "sys/gobytes"
+import "sys/gostrings"
+
+func callErrAdvanceTooFarError() {
+	string.PrintLine("ErrAdvanceTooFarError")
+	var output0 str
+	output0 = gobufio.ErrAdvanceTooFarError()
+	string.PrintLine(output0)
+}
+
+func callErrBadReadCountError() {
+	string.PrintLine("ErrBadReadCountError")
+	var output0 str
+	output0 = gobufio.ErrBadReadCountError()
+	string.PrintLine(output0)
+}
+
+func callErrBufferFullError() {
+	string.PrintLine("ErrBufferFullError")
+	var output0 str
+	output0 = gobufio.ErrBufferFullError()
+	string.PrintLine(output0)
+}
+
+func callErrFinalTokenError() {
+	string.PrintLine("ErrFinalTokenError")
+	var output0 str
+	output0 = gobufio.ErrFinalTokenError()
+	string.PrintLine(output0)
+}
+
+func callErrInvalidUnreadByteError() {
+	string.PrintLine("ErrInvalidUnreadByteError")
+	var output0 str
+	output0 = gobufio.ErrInvalidUnreadByteError()
+	string.PrintLine(output0)
+}
+
+func callErrInvalidUnreadRuneError() {
+	string.PrintLine("ErrInvalidUnreadRuneError")
+	var output0 str
+	output0 = gobufio.ErrInvalidUnreadRuneError()
+	string.PrintLine(output0)
+}
+
+func callErrNegativeAdvanceError() {
+	string.PrintLine("ErrNegativeAdvanceError")
+	var output0 str
+	output0 = gobufio.ErrNegativeAdvanceError()
+	string.PrintLine(output0)
+}
+
+func callErrNegativeCountError() {
+	string.PrintLine("ErrNegativeCountError")
+	var output0 str
+	output0 = gobufio.ErrNegativeCountError()
+	string.PrintLine(output0)
+}
+
+func callErrTooLongError() {
+	string.PrintLine("ErrTooLongError")
+	var output0 str
+	output0 = gobufio.ErrTooLongError()
+	string.PrintLine(output0)
+}
+
+func callNewReader() {
+	string.PrintLine("NewReader")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42\nline two\n")
+	var output0 i32
+	output0 = gobufio.NewReader(input0)
+	if output0 != 0 {
+		i32.print(gobufio.ReaderBuffered(output0))
+	} else {
+		string.PrintLine("nil")
+	}
+	bool.print(input0 != 0)
+}
+
+func callNewReaderSize() {
+	string.PrintLine("NewReaderSize")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42\nline two\n")
+	var input1 i32 = 3
+	var output0 i32
+	output0 = gobufio.NewReaderSize(input0, input1)
+	if output0 != 0 {
+		i32.print(gobufio.ReaderBuffered(output0))
+	} else {
+		string.PrintLine("nil")
+	}
+	bool.print(input0 != 0)
+}
+
+func callNewScanner() {
+	string.PrintLine("NewScanner")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42\nline two\n")
+	var output0 i32
+	output0 = gobufio.NewScanner(input0)
+	if output0 != 0 {
+		string.PrintLine(gobufio.ScannerText(output0))
+	} else {
+		string.PrintLine("nil")
+	}
+	bool.print(input0 != 0)
+}
+
+func callNewWriter() {
+	string.PrintLine("NewWriter")
+	var input0 i32 = gobytes.NewBufferString("")
+	var output0 i32
+	output0 = gobufio.NewWriter(input0)
+	if output0 != 0 {
+		i32.print(gobufio.WriterBuffered(output0))
+	} else {
+		string.PrintLine("nil")
+	}
+	bool.print(input0 != 0)
+}
+
+func callNewWriterSize() {
+	string.PrintLine("NewWriterSize")
+	var input0 i32 = gobytes.NewBufferString("")
+	var input1 i32 = 3
+	var output0 i32
+	output0 = gobufio.NewWriterSize(input0, input1)
+	if output0 != 0 {
+		i32.print(gobufio.WriterBuffered(output0))
+	} else {
+		string.PrintLine("nil")
+	}
+	bool.print(input0 != 0)
+}
+
+func callReaderBuffered() {
+	string.PrintLine("ReaderBuffered")
+	var input0 i32 = gobufio.NewReader(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var output0 i32
+	output0 = gobufio.ReaderBuffered(input0)
+	i32.print(output0)
+	if input0 != 0 {
+		i32.print(gobufio.ReaderBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callReaderDiscard() {
+	string.PrintLine("ReaderDiscard")
+	var input0 i32 = gobufio.NewReader(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var input1 i32 = 3
+	var output0 i32
+	var output1 str
+	output0, output1 = gobufio.ReaderDiscard(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	if input0 != 0 {
+		i32.print(gobufio.ReaderBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callReaderPeek() {
+	string.PrintLine("ReaderPeek")
+	var input0 i32 = gobufio.NewReader(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var input1 i32 = 3
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gobufio.ReaderPeek(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+	if input0 != 0 {
+		i32.print(gobufio.ReaderBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callReaderRead() {
+	string.PrintLine("ReaderRead")
+	var input0 i32 = gobufio.NewReader(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = gobufio.ReaderRead(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	if input0 != 0 {
+		i32.print(gobufio.ReaderBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callReaderReadByte() {
+	string.PrintLine("ReaderReadByte")
+	var input0 i32 = gobufio.NewReader(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var output0 ui8
+	var output1 str
+	output0, output1 = gobufio.ReaderReadByte(input0)
+	ui8.print(output0)
+	string.PrintLine(output1)
+	if input0 != 0 {
+		i32.print(gobufio.ReaderBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callReaderReadBytes() {
+	string.PrintLine("ReaderReadBytes")
+	var input0 i32 = gobufio.NewReader(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var input1 ui8 = 103UB
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gobufio.ReaderReadBytes(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+	if input0 != 0 {
+		i32.print(gobufio.ReaderBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callReaderReadLine() {
+	string.PrintLine("ReaderReadLine")
+	var input0 i32 = gobufio.NewReader(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var output0 []ui8
+	var output1 bool
+	var output2 str
+	output0, output1, output2 = gobufio.ReaderReadLine(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	bool.print(output1)
+	string.PrintLine(output2)
+	if input0 != 0 {
+		i32.print(gobufio.ReaderBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callReaderReadRune() {
+	string.PrintLine("ReaderReadRune")
+	var input0 i32 = gobufio.NewReader(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var output0 i32
+	var output1 i32
+	var output2 str
+	output0, output1, output2 = gobufio.ReaderReadRune(input0)
+	i32.print(output0)
+	i32.print(output1)
+	string.PrintLine(output2)
+	if input0 != 0 {
+		i32.print(gobufio.ReaderBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callReaderReadSlice() {
+	string.PrintLine("ReaderReadSlice")
+	var input0 i32 = gobufio.NewReader(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var input1 ui8 = 103UB
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gobufio.ReaderReadSlice(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+	if input0 != 0 {
+		i32.print(gobufio.ReaderBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callReaderReadString() {
+	string.PrintLine("ReaderReadString")
+	var input0 i32 = gobufio.NewReader(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var input1 ui8 = 103UB
+	var output0 str
+	var output1 str
+	output0, output1 = gobufio.ReaderReadString(input0, input1)
+	string.PrintLine(output0)
+	string.PrintLine(output1)
+	if input0 != 0 {
+		i32.print(gobufio.ReaderBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callReaderReset() {
+	string.PrintLine("ReaderReset")
+	var input0 i32 = gobufio.NewReader(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var input1 i32 = gostrings.NewReader("Hello, Gopher 42\nline two\n")
+	gobufio.ReaderReset(input0, input1)
+	if input0 != 0 {
+		i32.print(gobufio.ReaderBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+	bool.print(input1 != 0)
+}
+
+func callReaderSize() {
+	string.PrintLine("ReaderSize")
+	var input0 i32 = gobufio.NewReader(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var output0 i32
+	output0 = gobufio.ReaderSize(input0)
+	i32.print(output0)
+	if input0 != 0 {
+		i32.print(gobufio.ReaderBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callReaderUnreadByte() {
+	string.PrintLine("ReaderUnreadByte")
+	var input0 i32 = gobufio.NewReader(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var output0 str
+	output0 = gobufio.ReaderUnreadByte(input0)
+	string.PrintLine(output0)
+	if input0 != 0 {
+		i32.print(gobufio.ReaderBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callReaderUnreadRune() {
+	string.PrintLine("ReaderUnreadRune")
+	var input0 i32 = gobufio.NewReader(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var output0 str
+	output0 = gobufio.ReaderUnreadRune(input0)
+	string.PrintLine(output0)
+	if input0 != 0 {
+		i32.print(gobufio.ReaderBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callReaderWriteTo() {
+	string.PrintLine("ReaderWriteTo")
+	var input0 i32 = gobufio.NewReader(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var input1 i32 = gobytes.NewBufferString("")
+	var output0 i64
+	var output1 str
+	output0, output1 = gobufio.ReaderWriteTo(input0, input1)
+	i64.print(output0)
+	string.PrintLine(output1)
+	if input0 != 0 {
+		i32.print(gobufio.ReaderBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+	bool.print(input1 != 0)
+}
+
+func callScanBytes() {
+	string.PrintLine("ScanBytes")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 bool = true
+	var output0 i32
+	var output1 []ui8
+	var output2 str
+	output0, output1, output2 = gobufio.ScanBytes(input0, input1)
+	i32.print(output0)
+	i32.print(len(output1))
+	for index := 0; index < len(output1); index++ {
+		ui8.print(output1[index])
+	}
+	string.PrintLine(output2)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callScanLines() {
+	string.PrintLine("ScanLines")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 bool = true
+	var output0 i32
+	var output1 []ui8
+	var output2 str
+	output0, output1, output2 = gobufio.ScanLines(input0, input1)
+	i32.print(output0)
+	i32.print(len(output1))
+	for index := 0; index < len(output1); index++ {
+		ui8.print(output1[index])
+	}
+	string.PrintLine(output2)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callScanRunes() {
+	string.PrintLine("ScanRunes")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 bool = true
+	var output0 i32
+	var output1 []ui8
+	var output2 str
+	output0, output1, output2 = gobufio.ScanRunes(input0, input1)
+	i32.print(output0)
+	i32.print(len(output1))
+	for index := 0; index < len(output1); index++ {
+		ui8.print(output1[index])
+	}
+	string.PrintLine(output2)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callScanWords() {
+	string.PrintLine("ScanWords")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 bool = true
+	var output0 i32
+	var output1 []ui8
+	var output2 str
+	output0, output1, output2 = gobufio.ScanWords(input0, input1)
+	i32.print(output0)
+	i32.print(len(output1))
+	for index := 0; index < len(output1); index++ {
+		ui8.print(output1[index])
+	}
+	string.PrintLine(output2)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callScannerBuffer() {
+	string.PrintLine("ScannerBuffer")
+	var input0 i32 = gobufio.NewScanner(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input2 i32 = 3
+	gobufio.ScannerBuffer(input0, input1, input2)
+	if input0 != 0 {
+		string.PrintLine(gobufio.ScannerText(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callScannerBytes() {
+	string.PrintLine("ScannerBytes")
+	var input0 i32 = gobufio.NewScanner(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var output0 []ui8
+	output0 = gobufio.ScannerBytes(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	if input0 != 0 {
+		string.PrintLine(gobufio.ScannerText(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callScannerErr() {
+	string.PrintLine("ScannerErr")
+	var input0 i32 = gobufio.NewScanner(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var output0 str
+	output0 = gobufio.ScannerErr(input0)
+	string.PrintLine(output0)
+	if input0 != 0 {
+		string.PrintLine(gobufio.ScannerText(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callScannerScan() {
+	string.PrintLine("ScannerScan")
+	var input0 i32 = gobufio.NewScanner(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var output0 bool
+	output0 = gobufio.ScannerScan(input0)
+	bool.print(output0)
+	if input0 != 0 {
+		string.PrintLine(gobufio.ScannerText(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callScannerText() {
+	string.PrintLine("ScannerText")
+	var input0 i32 = gobufio.NewScanner(gostrings.NewReader("Hello, Gopher 42\nline two\n"))
+	var output0 str
+	output0 = gobufio.ScannerText(input0)
+	string.PrintLine(output0)
+	if input0 != 0 {
+		string.PrintLine(gobufio.ScannerText(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callWriterAvailable() {
+	string.PrintLine("WriterAvailable")
+	var input0 i32 = gobufio.NewWriter(gobytes.NewBufferString(""))
+	var output0 i32
+	output0 = gobufio.WriterAvailable(input0)
+	i32.print(output0)
+	if input0 != 0 {
+		i32.print(gobufio.WriterBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callWriterAvailableBuffer() {
+	string.PrintLine("WriterAvailableBuffer")
+	var input0 i32 = gobufio.NewWriter(gobytes.NewBufferString(""))
+	var output0 []ui8
+	output0 = gobufio.WriterAvailableBuffer(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	if input0 != 0 {
+		i32.print(gobufio.WriterBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callWriterBuffered() {
+	string.PrintLine("WriterBuffered")
+	var input0 i32 = gobufio.NewWriter(gobytes.NewBufferString(""))
+	var output0 i32
+	output0 = gobufio.WriterBuffered(input0)
+	i32.print(output0)
+	if input0 != 0 {
+		i32.print(gobufio.WriterBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callWriterFlush() {
+	string.PrintLine("WriterFlush")
+	var input0 i32 = gobufio.NewWriter(gobytes.NewBufferString(""))
+	var output0 str
+	output0 = gobufio.WriterFlush(input0)
+	string.PrintLine(output0)
+	if input0 != 0 {
+		i32.print(gobufio.WriterBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callWriterReadFrom() {
+	string.PrintLine("WriterReadFrom")
+	var input0 i32 = gobufio.NewWriter(gobytes.NewBufferString(""))
+	var input1 i32 = gostrings.NewReader("Hello, Gopher 42\nline two\n")
+	var output0 i64
+	var output1 str
+	output0, output1 = gobufio.WriterReadFrom(input0, input1)
+	i64.print(output0)
+	string.PrintLine(output1)
+	if input0 != 0 {
+		i32.print(gobufio.WriterBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+	bool.print(input1 != 0)
+}
+
+func callWriterReset() {
+	string.PrintLine("WriterReset")
+	var input0 i32 = gobufio.NewWriter(gobytes.NewBufferString(""))
+	var input1 i32 = gobytes.NewBufferString("")
+	gobufio.WriterReset(input0, input1)
+	if input0 != 0 {
+		i32.print(gobufio.WriterBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+	bool.print(input1 != 0)
+}
+
+func callWriterSize() {
+	string.PrintLine("WriterSize")
+	var input0 i32 = gobufio.NewWriter(gobytes.NewBufferString(""))
+	var output0 i32
+	output0 = gobufio.WriterSize(input0)
+	i32.print(output0)
+	if input0 != 0 {
+		i32.print(gobufio.WriterBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callWriterWrite() {
+	string.PrintLine("WriterWrite")
+	var input0 i32 = gobufio.NewWriter(gobytes.NewBufferString(""))
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = gobufio.WriterWrite(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	if input0 != 0 {
+		i32.print(gobufio.WriterBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callWriterWriteByte() {
+	string.PrintLine("WriterWriteByte")
+	var input0 i32 = gobufio.NewWriter(gobytes.NewBufferString(""))
+	var input1 ui8 = 103UB
+	var output0 str
+	output0 = gobufio.WriterWriteByte(input0, input1)
+	string.PrintLine(output0)
+	if input0 != 0 {
+		i32.print(gobufio.WriterBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callWriterWriteRune() {
+	string.PrintLine("WriterWriteRune")
+	var input0 i32 = gobufio.NewWriter(gobytes.NewBufferString(""))
+	var input1 i32 = 103
+	var output0 i32
+	var output1 str
+	output0, output1 = gobufio.WriterWriteRune(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	if input0 != 0 {
+		i32.print(gobufio.WriterBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callWriterWriteString() {
+	string.PrintLine("WriterWriteString")
+	var input0 i32 = gobufio.NewWriter(gobytes.NewBufferString(""))
+	var input1 str = "Hello, Gopher 42"
+	var output0 i32
+	var output1 str
+	output0, output1 = gobufio.WriterWriteString(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	if input0 != 0 {
+		i32.print(gobufio.WriterBuffered(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func main() {
+	callErrAdvanceTooFarError()
+	callErrBadReadCountError()
+	callErrBufferFullError()
+	callErrFinalTokenError()
+	callErrInvalidUnreadByteError()
+	callErrInvalidUnreadRuneError()
+	callErrNegativeAdvanceError()
+	callErrNegativeCountError()
+	callErrTooLongError()
+	callNewReader()
+	callNewReaderSize()
+	callNewScanner()
+	callNewWriter()
+	callNewWriterSize()
+	callReaderBuffered()
+	callReaderDiscard()
+	callReaderPeek()
+	callReaderRead()
+	callReaderReadByte()
+	callReaderReadBytes()
+	callReaderReadLine()
+	callReaderReadRune()
+	callReaderReadSlice()
+	callReaderReadString()
+	callReaderReset()
+	callReaderSize()
+	callReaderUnreadByte()
+	callReaderUnreadRune()
+	callReaderWriteTo()
+	callScanBytes()
+	callScanLines()
+	callScanRunes()
+	callScanWords()
+	callScannerBuffer()
+	callScannerBytes()
+	callScannerErr()
+	callScannerScan()
+	callScannerText()
+	callWriterAvailable()
+	callWriterAvailableBuffer()
+	callWriterBuffered()
+	callWriterFlush()
+	callWriterReadFrom()
+	callWriterReset()
+	callWriterSize()
+	callWriterWrite()
+	callWriterWriteByte()
+	callWriterWriteRune()
+	callWriterWriteString()
+}

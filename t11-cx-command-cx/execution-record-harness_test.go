@@ -122,8 +122,8 @@ func (harness executionRecordHarness) native(dir string, index int, name string,
 		return executionRecordFormOutcome{note: "uses the heap or a str operation, which have no native form yet"}
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmHostRefusal)):
 		return executionRecordFormOutcome{note: "reads the clock or calls os.Exit, which have no native form yet"}
-	case build.exitCode != valuetypes.CXSuccess && executionRecordFunctionValueRefused(build):
-		return executionRecordFormOutcome{note: executionRecordFunctionValueNote}
+	case build.exitCode != valuetypes.CXSuccess && executionRecordOldLoopOnlyRefused(build):
+		return executionRecordFormOutcome{note: executionRecordOldLoopOnlyNote}
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmFloatMathRefusal)):
 		return executionRecordFormOutcome{note: "uses float math such as sin, which has no native form yet"}
 	case build.exitCode != valuetypes.CXSuccess:
@@ -151,8 +151,8 @@ func (harness executionRecordHarness) imageCore(dir string, index int, runner st
 		return executionRecordFormOutcome{note: "uses the file, net or compiler library"}
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(core.ExecutorImageHeapRefusal)):
 		return executionRecordFormOutcome{note: "uses the heap, which an image file cannot collect yet"}
-	case build.exitCode != valuetypes.CXSuccess && executionRecordFunctionValueRefused(build):
-		return executionRecordFormOutcome{note: executionRecordFunctionValueNote}
+	case build.exitCode != valuetypes.CXSuccess && executionRecordOldLoopOnlyRefused(build):
+		return executionRecordFormOutcome{note: executionRecordOldLoopOnlyNote}
 	case build.exitCode == valuetypes.CXRuntimeLibraryDisabled:
 		return executionRecordFormOutcome{note: "is refused before it runs"}
 	case build.exitCode != valuetypes.CXSuccess:
@@ -162,13 +162,15 @@ func (harness executionRecordHarness) imageCore(dir string, index int, runner st
 	return executionRecordFormOutcome{run: executionRecordProcess(harness.t, runner, nil, harness.directory(name), input.stdin, append([]string{output}, input.arguments...)...), applicable: true}
 }
 
-// executionRecordFunctionValueNote is the note of a native or image-core
-// form of a program that calls a function value, which cx build refuses
-// (skycoin-cx#895).
-const executionRecordFunctionValueNote = "calls a function value, which has no image or native form yet"
+// executionRecordOldLoopOnlyNote is the note of a native or image-core form
+// of a program that calls a function value or an operator that runs only
+// on the old loop, such as a Go standard library binding, which cx build
+// refuses (skycoin-cx#895).
+const executionRecordOldLoopOnlyNote = "calls a function value or an operator with no vm form, which have no image or native form yet"
 
-// executionRecordFunctionValueRefused reports whether cx build refused
-// build because the program calls a function value.
-func executionRecordFunctionValueRefused(build executionRecordRun) bool {
-	return bytes.Contains(build.stderr, []byte(lower.ReasonNames[lower.ReasonFunctionValueCallImage]))
+// executionRecordOldLoopOnlyRefused reports whether cx build refused build
+// for a call executionRecordOldLoopOnlyNote describes.
+func executionRecordOldLoopOnlyRefused(build executionRecordRun) bool {
+	return bytes.Contains(build.stderr, []byte(lower.ReasonNames[lower.ReasonFunctionValueCallImage])) ||
+		bytes.Contains(build.stderr, []byte(lower.ReasonNames[lower.ReasonOpcodeOutsideSubset]))
 }

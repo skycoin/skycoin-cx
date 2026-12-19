@@ -4,6 +4,7 @@ package gostd
 
 import (
 	"encoding/binary"
+	"io"
 
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-extension"
@@ -38,8 +39,15 @@ func gobinaryFunctions() []extension.Function {
 		{FunctionName: "gobinary.LittleEndianUint64", FunctionInputs: "[]ui8", FunctionOutputs: "ui64", FunctionRun: opGobinaryLittleEndianUint64},
 		{FunctionName: "gobinary.PutUvarint", FunctionInputs: "[]ui8 ui64", FunctionOutputs: "i32", FunctionRun: opGobinaryPutUvarint},
 		{FunctionName: "gobinary.PutVarint", FunctionInputs: "[]ui8 i64", FunctionOutputs: "i32", FunctionRun: opGobinaryPutVarint},
+		{FunctionName: "gobinary.ReadUvarint", FunctionInputs: "i32", FunctionOutputs: "ui64 str", FunctionRun: opGobinaryReadUvarint},
+		{FunctionName: "gobinary.ReadVarint", FunctionInputs: "i32", FunctionOutputs: "i64 str", FunctionRun: opGobinaryReadVarint},
 		{FunctionName: "gobinary.Uvarint", FunctionInputs: "[]ui8", FunctionOutputs: "ui64 i32", FunctionRun: opGobinaryUvarint},
 		{FunctionName: "gobinary.Varint", FunctionInputs: "[]ui8", FunctionOutputs: "i64 i32", FunctionRun: opGobinaryVarint},
+		{FunctionName: "gobinary.ReaderRead", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGobinaryReaderRead},
+		{FunctionName: "gobinary.WriterWrite", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGobinaryWriterWrite},
+		{FunctionName: "gobinary.ByteReaderReadByte", FunctionInputs: "i32", FunctionOutputs: "ui8 str", FunctionRun: opGobinaryByteReaderReadByte},
+		{FunctionName: "gobinary.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
+		{FunctionName: "gobinary.ReferenceCount", FunctionOutputs: "i32", FunctionRun: opObjectReferenceCount},
 	}
 }
 
@@ -257,6 +265,30 @@ func opGobinaryPutVarint(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 	outputs[0].I32Set(prgrm, int32(output0))
 }
 
+// opGobinaryReadUvarint is binary.ReadUvarint, func(r io.ByteReader) (uint64, error).
+func opGobinaryReadUvarint(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(io.ByteReader)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*io.ByteReader)(nil))
+		return
+	}
+	output0, output1 := binary.ReadUvarint(input0)
+	outputs[0].UI64Set(prgrm, output0)
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
+// opGobinaryReadVarint is binary.ReadVarint, func(r io.ByteReader) (int64, error).
+func opGobinaryReadVarint(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(io.ByteReader)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*io.ByteReader)(nil))
+		return
+	}
+	output0, output1 := binary.ReadVarint(input0)
+	outputs[0].I64Set(prgrm, output0)
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
 // opGobinaryUvarint is binary.Uvarint, func(buf []byte) (uint64, int).
 func opGobinaryUvarint(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
@@ -273,4 +305,44 @@ func opGobinaryVarint(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.
 	sliceUI8WriteBack(prgrm, &inputs[0], input0)
 	outputs[0].I64Set(prgrm, output0)
 	outputs[1].I32Set(prgrm, int32(output1))
+}
+
+// opGobinaryReaderRead is io.Reader.Read, func(p []byte) (n int, err error).
+func opGobinaryReaderRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(io.Reader)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*io.Reader)(nil))
+		return
+	}
+	input1 := sliceUI8Read(prgrm, &inputs[1])
+	output0, output1 := input0.Read(input1)
+	sliceUI8WriteBack(prgrm, &inputs[1], input1)
+	outputs[0].I32Set(prgrm, int32(output0))
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
+// opGobinaryWriterWrite is io.Writer.Write, func(p []byte) (n int, err error).
+func opGobinaryWriterWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(io.Writer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*io.Writer)(nil))
+		return
+	}
+	input1 := sliceUI8Read(prgrm, &inputs[1])
+	output0, output1 := input0.Write(input1)
+	sliceUI8WriteBack(prgrm, &inputs[1], input1)
+	outputs[0].I32Set(prgrm, int32(output0))
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
+// opGobinaryByteReaderReadByte is io.ByteReader.ReadByte, func() (byte, error).
+func opGobinaryByteReaderReadByte(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(io.ByteReader)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*io.ByteReader)(nil))
+		return
+	}
+	output0, output1 := input0.ReadByte()
+	outputs[0].UI8Set(prgrm, uint8(output0))
+	errorOutput(prgrm, &outputs[1], output1)
 }

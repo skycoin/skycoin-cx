@@ -1,0 +1,235 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"bytes"
+	"compress/flate"
+)
+
+var _ = printstrconv.Itoa
+
+func callCorruptInputErrorError() {
+	printfmt.Print("\x00section CorruptInputErrorError\n")
+	var input0 flate.CorruptInputError = 1234567
+	output0 := input0.Error()
+	printfmt.Println("CorruptInputErrorError")
+	printfmt.Println(string(output0))
+}
+
+func callInternalErrorError() {
+	printfmt.Print("\x00section InternalErrorError\n")
+	var input0 flate.InternalError = "Hello, Gopher 42"
+	output0 := input0.Error()
+	printfmt.Println("InternalErrorError")
+	printfmt.Println(string(output0))
+}
+
+func callNewReader() {
+	printfmt.Print("\x00section NewReader\n")
+	input0 := bytes.NewBuffer([]byte{0, 16, 0, 239, 255, 72, 101, 108, 108, 111, 44, 32, 71, 111, 112, 104, 101, 114, 32, 52, 50, 3, 0})
+	output0 := flate.NewReader(input0)
+	printfmt.Println("NewReader")
+	printfmt.Println(bool(output0 != nil))
+	printfmt.Println(bool(input0 != nil))
+}
+
+func callNewReaderDict() {
+	printfmt.Print("\x00section NewReaderDict\n")
+	input0 := bytes.NewBuffer([]byte{0, 16, 0, 239, 255, 72, 101, 108, 108, 111, 44, 32, 71, 111, 112, 104, 101, 114, 32, 52, 50, 3, 0})
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := flate.NewReaderDict(input0, input1)
+	printfmt.Println("NewReaderDict")
+	printfmt.Println(bool(output0 != nil))
+	printfmt.Println(bool(input0 != nil))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callNewWriter() {
+	printfmt.Print("\x00section NewWriter\n")
+	input0 := bytes.NewBufferString("")
+	var input1 int = 3
+	output0, output1 := flate.NewWriter(input0, input1)
+	printfmt.Println("NewWriter")
+	if output0 != nil {
+		printfmt.Println(bool(output0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
+}
+
+func callNewWriterDict() {
+	printfmt.Print("\x00section NewWriterDict\n")
+	input0 := bytes.NewBufferString("")
+	var input1 int = 3
+	var input2 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := flate.NewWriterDict(input0, input1, input2)
+	printfmt.Println("NewWriterDict")
+	if output0 != nil {
+		printfmt.Println(bool(output0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
+	printfmt.Println(len(input2))
+	for _, element := range input2 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callWriterClose() {
+	printfmt.Print("\x00section WriterClose\n")
+	input0 := sampleFlateWriter()
+	output0 := input0.Close()
+	printfmt.Println("WriterClose")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(bool(input0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callWriterFlush() {
+	printfmt.Print("\x00section WriterFlush\n")
+	input0 := sampleFlateWriter()
+	output0 := input0.Flush()
+	printfmt.Println("WriterFlush")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(bool(input0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callWriterReset() {
+	printfmt.Print("\x00section WriterReset\n")
+	input0 := sampleFlateWriter()
+	input1 := bytes.NewBufferString("")
+	input0.Reset(input1)
+	printfmt.Println("WriterReset")
+	if input0 != nil {
+		printfmt.Println(bool(input0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(bool(input1 != nil))
+}
+
+func callWriterWrite() {
+	printfmt.Print("\x00section WriterWrite\n")
+	input0 := sampleFlateWriter()
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Write(input1)
+	printfmt.Println("WriterWrite")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(bool(input0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callReaderRead() {
+	printfmt.Print("\x00section ReaderRead\n")
+	input0 := bytes.NewBuffer([]byte{0, 16, 0, 239, 255, 72, 101, 108, 108, 111, 44, 32, 71, 111, 112, 104, 101, 114, 32, 52, 50, 3, 0})
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Read(input1)
+	printfmt.Println("ReaderRead")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callReadCloserClose() {
+	printfmt.Print("\x00section ReadCloserClose\n")
+	input0 := flate.NewReader(bytes.NewBuffer([]byte{0, 16, 0, 239, 255, 72, 101, 108, 108, 111, 44, 32, 71, 111, 112, 104, 101, 114, 32, 52, 50, 3, 0}))
+	output0 := input0.Close()
+	printfmt.Println("ReadCloserClose")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
+}
+
+func callReadCloserRead() {
+	printfmt.Print("\x00section ReadCloserRead\n")
+	input0 := flate.NewReader(bytes.NewBuffer([]byte{0, 16, 0, 239, 255, 72, 101, 108, 108, 111, 44, 32, 71, 111, 112, 104, 101, 114, 32, 52, 50, 3, 0}))
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Read(input1)
+	printfmt.Println("ReadCloserRead")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func main() {
+	callCorruptInputErrorError()
+	callInternalErrorError()
+	callNewReader()
+	callNewReaderDict()
+	callNewWriter()
+	callNewWriterDict()
+	callWriterClose()
+	callWriterFlush()
+	callWriterReset()
+	callWriterWrite()
+	callReaderRead()
+	callReadCloserClose()
+	callReadCloserRead()
+}
+
+func sampleFlateWriter() *flate.Writer {
+	writer, _ := flate.NewWriter(bytes.NewBufferString(""), 6)
+	return writer
+}

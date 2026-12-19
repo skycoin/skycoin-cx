@@ -624,6 +624,26 @@ func callReaderUnreadRune() {
 	}
 }
 
+func callReaderWriteTo() {
+	printfmt.Print("\x00section ReaderWriteTo\n")
+	input0 := strings.NewReader("Hello, Gopher 42")
+	input1 := new(strings.Builder)
+	output0, output1 := input0.WriteTo(input1)
+	printfmt.Println("ReaderWriteTo")
+	printfmt.Println(int64(int64(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Len())))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(bool(input1 != nil))
+}
+
 func callRepeat() {
 	printfmt.Print("\x00section Repeat\n")
 	var input0 string = "Hello, Gopher 42"
@@ -666,6 +686,27 @@ func callReplacerReplace() {
 	} else {
 		printfmt.Println("nil")
 	}
+}
+
+func callReplacerWriteString() {
+	printfmt.Print("\x00section ReplacerWriteString\n")
+	input0 := strings.NewReplacer("Gopher", "Go", "o", "0")
+	input1 := new(strings.Builder)
+	var input2 string = "Hello, Gopher 42"
+	output0, output1 := input0.WriteString(input1, input2)
+	printfmt.Println("ReplacerWriteString")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(string(input0.Replace("Hello, Gopher 42")))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(bool(input1 != nil))
 }
 
 func callSplit() {
@@ -839,6 +880,25 @@ func callTrimSuffix() {
 	printfmt.Println(string(output0))
 }
 
+func callWriterWrite() {
+	printfmt.Print("\x00section WriterWrite\n")
+	input0 := new(strings.Builder)
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Write(input1)
+	printfmt.Println("WriterWrite")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
 func sampleRuneBelowLowercase(r rune) bool {
 	return r < 97
 }
@@ -897,10 +957,12 @@ func main() {
 	callReaderSize()
 	callReaderUnreadByte()
 	callReaderUnreadRune()
+	callReaderWriteTo()
 	callRepeat()
 	callReplace()
 	callReplaceAll()
 	callReplacerReplace()
+	callReplacerWriteString()
 	callSplit()
 	callSplitAfter()
 	callSplitAfterN()
@@ -919,4 +981,5 @@ func main() {
 	callTrimRightFunc()
 	callTrimSpace()
 	callTrimSuffix()
+	callWriterWrite()
 }

@@ -82,6 +82,11 @@ BufferReadBytes
 50
 EOF
 
+BufferReadFrom
+16
+
+Hello, Gopher 42Hello, Gopher 42
+true
 BufferReadRune
 72
 1
@@ -129,6 +134,11 @@ BufferWriteString
 16
 
 Hello, Gopher 42Hello, Gopher 42
+BufferWriteTo
+16
+
+
+true
 Clone
 9
 72
@@ -697,6 +707,11 @@ bytes.Reader.UnreadByte: at beginning of slice
 ReaderUnreadRune
 bytes.Reader.UnreadRune: at beginning of slice
 6
+ReaderWriteTo
+6
+
+0
+true
 Repeat
 27
 72
@@ -1224,3 +1239,17 @@ TrimSuffix
 2
 44
 32
+WriterWrite
+9
+
+true
+9
+72
+105
+44
+32
+67
+88
+32
+55
+33

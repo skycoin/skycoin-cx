@@ -1,0 +1,309 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/gojson that Go
+// does not panic for with the sample inputs. gojson.txt is what Go prints.
+package main
+
+import "sys/gojson"
+import "sys/string"
+import "sys/gobytes"
+import "sys/gostrings"
+
+func callDecoderBuffered() {
+	string.PrintLine("DecoderBuffered")
+	var input0 i32 = gojson.NewDecoder(gostrings.NewReader("[1, 2] 3"))
+	var output0 i32
+	output0 = gojson.DecoderBuffered(input0)
+	bool.print(output0 != 0)
+	if input0 != 0 {
+		i64.print(gojson.DecoderInputOffset(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callDecoderDecode() {
+	string.PrintLine("DecoderDecode")
+	var input0 i32 = gojson.NewDecoder(gostrings.NewReader("[1, 2] 3"))
+	var input1 i32 = 3
+	var output0 str
+	output0 = gojson.DecoderDecode(input0, input1)
+	string.PrintLine(output0)
+	if input0 != 0 {
+		i64.print(gojson.DecoderInputOffset(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callDecoderDisallowUnknownFields() {
+	string.PrintLine("DecoderDisallowUnknownFields")
+	var input0 i32 = gojson.NewDecoder(gostrings.NewReader("[1, 2] 3"))
+	gojson.DecoderDisallowUnknownFields(input0)
+	if input0 != 0 {
+		i64.print(gojson.DecoderInputOffset(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callDecoderInputOffset() {
+	string.PrintLine("DecoderInputOffset")
+	var input0 i32 = gojson.NewDecoder(gostrings.NewReader("[1, 2] 3"))
+	var output0 i64
+	output0 = gojson.DecoderInputOffset(input0)
+	i64.print(output0)
+	if input0 != 0 {
+		i64.print(gojson.DecoderInputOffset(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callDecoderMore() {
+	string.PrintLine("DecoderMore")
+	var input0 i32 = gojson.NewDecoder(gostrings.NewReader("[1, 2] 3"))
+	var output0 bool
+	output0 = gojson.DecoderMore(input0)
+	bool.print(output0)
+	if input0 != 0 {
+		i64.print(gojson.DecoderInputOffset(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callDecoderToken() {
+	string.PrintLine("DecoderToken")
+	var input0 i32 = gojson.NewDecoder(gostrings.NewReader("[1, 2] 3"))
+	var output0 i32
+	var output1 str
+	output0, output1 = gojson.DecoderToken(input0)
+	i32.print(output0)
+	string.PrintLine(output1)
+	if input0 != 0 {
+		i64.print(gojson.DecoderInputOffset(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callDecoderUseNumber() {
+	string.PrintLine("DecoderUseNumber")
+	var input0 i32 = gojson.NewDecoder(gostrings.NewReader("[1, 2] 3"))
+	gojson.DecoderUseNumber(input0)
+	if input0 != 0 {
+		i64.print(gojson.DecoderInputOffset(input0))
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callDelimString() {
+	string.PrintLine("DelimString")
+	var input0 i32 = 3
+	var output0 str
+	output0 = gojson.DelimString(input0)
+	string.PrintLine(output0)
+}
+
+func callEncoderEncode() {
+	string.PrintLine("EncoderEncode")
+	var input0 i32 = gojson.NewEncoder(gobytes.NewBufferString(""))
+	var input1 i32 = 3
+	var output0 str
+	output0 = gojson.EncoderEncode(input0, input1)
+	string.PrintLine(output0)
+	if input0 != 0 {
+		bool.print(input0 != 0)
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callEncoderSetEscapeHTML() {
+	string.PrintLine("EncoderSetEscapeHTML")
+	var input0 i32 = gojson.NewEncoder(gobytes.NewBufferString(""))
+	var input1 bool = true
+	gojson.EncoderSetEscapeHTML(input0, input1)
+	if input0 != 0 {
+		bool.print(input0 != 0)
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callEncoderSetIndent() {
+	string.PrintLine("EncoderSetIndent")
+	var input0 i32 = gojson.NewEncoder(gobytes.NewBufferString(""))
+	var input1 str = "Hello, Gopher 42"
+	var input2 str = "o"
+	gojson.EncoderSetIndent(input0, input1, input2)
+	if input0 != 0 {
+		bool.print(input0 != 0)
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callMarshal() {
+	string.PrintLine("Marshal")
+	var input0 i32 = 3
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gojson.Marshal(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+}
+
+func callMarshalIndent() {
+	string.PrintLine("MarshalIndent")
+	var input0 i32 = 3
+	var input1 str = "Hello, Gopher 42"
+	var input2 str = "o"
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gojson.MarshalIndent(input0, input1, input2)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+}
+
+func callNewDecoder() {
+	string.PrintLine("NewDecoder")
+	var input0 i32 = gostrings.NewReader("[1, 2] 3")
+	var output0 i32
+	output0 = gojson.NewDecoder(input0)
+	if output0 != 0 {
+		i64.print(gojson.DecoderInputOffset(output0))
+	} else {
+		string.PrintLine("nil")
+	}
+	bool.print(input0 != 0)
+}
+
+func callNewEncoder() {
+	string.PrintLine("NewEncoder")
+	var input0 i32 = gobytes.NewBufferString("")
+	var output0 i32
+	output0 = gojson.NewEncoder(input0)
+	if output0 != 0 {
+		bool.print(output0 != 0)
+	} else {
+		string.PrintLine("nil")
+	}
+	bool.print(input0 != 0)
+}
+
+func callNumberFloat64() {
+	string.PrintLine("NumberFloat64")
+	var input0 str = "Hello, Gopher 42"
+	var output0 f64
+	var output1 str
+	output0, output1 = gojson.NumberFloat64(input0)
+	f64.print(output0)
+	string.PrintLine(output1)
+}
+
+func callNumberInt64() {
+	string.PrintLine("NumberInt64")
+	var input0 str = "Hello, Gopher 42"
+	var output0 i64
+	var output1 str
+	output0, output1 = gojson.NumberInt64(input0)
+	i64.print(output0)
+	string.PrintLine(output1)
+}
+
+func callNumberString() {
+	string.PrintLine("NumberString")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gojson.NumberString(input0)
+	string.PrintLine(output0)
+}
+
+func callUnmarshal() {
+	string.PrintLine("Unmarshal")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 i32 = 3
+	var output0 str
+	output0 = gojson.Unmarshal(input0, input1)
+	string.PrintLine(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callValid() {
+	string.PrintLine("Valid")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 bool
+	output0 = gojson.Valid(input0)
+	bool.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callReaderRead() {
+	string.PrintLine("ReaderRead")
+	var input0 i32 = gostrings.NewReader("[1, 2] 3")
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = gojson.ReaderRead(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	bool.print(input0 != 0)
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callWriterWrite() {
+	string.PrintLine("WriterWrite")
+	var input0 i32 = gobytes.NewBufferString("")
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = gojson.WriterWrite(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	bool.print(input0 != 0)
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func main() {
+	callDecoderBuffered()
+	callDecoderDecode()
+	callDecoderDisallowUnknownFields()
+	callDecoderInputOffset()
+	callDecoderMore()
+	callDecoderToken()
+	callDecoderUseNumber()
+	callDelimString()
+	callEncoderEncode()
+	callEncoderSetEscapeHTML()
+	callEncoderSetIndent()
+	callMarshal()
+	callMarshalIndent()
+	callNewDecoder()
+	callNewEncoder()
+	callNumberFloat64()
+	callNumberInt64()
+	callNumberString()
+	callUnmarshal()
+	callValid()
+	callReaderRead()
+	callWriterWrite()
+}

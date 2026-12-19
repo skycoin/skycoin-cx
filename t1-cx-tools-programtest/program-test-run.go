@@ -489,6 +489,10 @@ func runTestCases(t *testrunner.TestRunner) {
 		t.RunWant(testrunner.CommandLineText("--executor="+executor+" test-function-value-kinds.cx"), valuetypes.CXSuccess, testrunner.TestDescriptionText("function values of str, struct and slice parameters, two results, recursion and no results, on "+executor+" (skycoin-cx#895)"), "ababab\nhey!\n25\n11\n2\n42\n22\n610\n8\n2\n4\nhello\n7\n")
 		t.RunWant(testrunner.CommandLineText("--executor="+executor+" test-function-value-nil.cx"), valuetypes.CXRuntimeError, testrunner.TestDescriptionText("the call of a nil function value stops the program, on "+executor+" (skycoin-cx#895)"), "runtime error: call of a nil function value")
 	}
+	for _, executor := range []string{"old", "vm"} {
+		t.RunWant(testrunner.CommandLineText("--executor="+executor+" test-gostd-io.cx"), valuetypes.CXSuccess, testrunner.TestDescriptionText("io.Reader and io.Writer references through io, bufio, gzip, flate, json, hex and binary, on "+executor), "7\ncopy me\n9\n\n9\nHello, Go\nflate round trip\n0\nheld\none\ntwo\n42\n\ntrue\n4869\n300\n")
+		t.RunWant(testrunner.CommandLineText("--executor="+executor+" test-gostd-io-mistyped.cx"), valuetypes.CXRuntimeError, testrunner.TestDescriptionText("a reference to an object that is not an io.Writer ends the run, on "+executor), "Go object reference 1 is not an io.Writer")
+	}
 	t.RunWant("test-function-value-invalid.cx", valuetypes.CXCompilationError, "function values are type checked (skycoin-cx#895)",
 		"test-function-value-invalid.cx:17:6 cannot assign value of type 'func(i32, i32)(i32)' to identifier 'f' of type 'func(i32)(bool)'",
 		"test-function-value-invalid.cx:19:13 cannot call 'n' of type 'i32', it is not a function",

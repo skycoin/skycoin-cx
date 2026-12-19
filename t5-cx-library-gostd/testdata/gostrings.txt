@@ -172,6 +172,11 @@ strings.Reader.UnreadByte: at beginning of string
 ReaderUnreadRune
 strings.Reader.UnreadRune: at beginning of string
 16
+ReaderWriteTo
+16
+
+0
+true
 Repeat
 Hello, Gopher 42Hello, Gopher 42Hello, Gopher 42
 Replace
@@ -181,6 +186,11 @@ Hell-, G-pher 42
 ReplacerReplace
 Hell0, Go 42
 Hell0, Go 42
+ReplacerWriteString
+12
+
+Hell0, Go 42
+true
 Split
 3
 Hell
@@ -229,3 +239,17 @@ TrimSpace
 Hello, Gopher 42
 TrimSuffix
 Hello, Gopher 42
+WriterWrite
+9
+
+true
+9
+72
+105
+44
+32
+67
+88
+32
+55
+33

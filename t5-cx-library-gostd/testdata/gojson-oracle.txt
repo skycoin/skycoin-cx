@@ -1,0 +1,352 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"bytes"
+	"strings"
+	"encoding/json"
+)
+
+var _ = printstrconv.Itoa
+
+func callDecoderBuffered() {
+	printfmt.Print("\x00section DecoderBuffered\n")
+	input0 := json.NewDecoder(strings.NewReader("[1, 2] 3"))
+	output0 := input0.Buffered()
+	printfmt.Println("DecoderBuffered")
+	printfmt.Println(bool(output0 != nil))
+	if input0 != nil {
+		printfmt.Println(int64(int64(input0.InputOffset())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callDecoderDecode() {
+	printfmt.Print("\x00section DecoderDecode\n")
+	input0 := json.NewDecoder(strings.NewReader("[1, 2] 3"))
+	var input1 any = int32(3)
+	output0 := input0.Decode(input1)
+	printfmt.Println("DecoderDecode")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int64(input0.InputOffset())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callDecoderDisallowUnknownFields() {
+	printfmt.Print("\x00section DecoderDisallowUnknownFields\n")
+	input0 := json.NewDecoder(strings.NewReader("[1, 2] 3"))
+	input0.DisallowUnknownFields()
+	printfmt.Println("DecoderDisallowUnknownFields")
+	if input0 != nil {
+		printfmt.Println(int64(int64(input0.InputOffset())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callDecoderInputOffset() {
+	printfmt.Print("\x00section DecoderInputOffset\n")
+	input0 := json.NewDecoder(strings.NewReader("[1, 2] 3"))
+	output0 := input0.InputOffset()
+	printfmt.Println("DecoderInputOffset")
+	printfmt.Println(int64(int64(output0)))
+	if input0 != nil {
+		printfmt.Println(int64(int64(input0.InputOffset())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callDecoderMore() {
+	printfmt.Print("\x00section DecoderMore\n")
+	input0 := json.NewDecoder(strings.NewReader("[1, 2] 3"))
+	output0 := input0.More()
+	printfmt.Println("DecoderMore")
+	printfmt.Println(bool(output0))
+	if input0 != nil {
+		printfmt.Println(int64(int64(input0.InputOffset())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callDecoderToken() {
+	printfmt.Print("\x00section DecoderToken\n")
+	input0 := json.NewDecoder(strings.NewReader("[1, 2] 3"))
+	output0, output1 := input0.Token()
+	printfmt.Println("DecoderToken")
+	{
+		held, _ := output0.(int32)
+		printfmt.Println(int64(held))
+	}
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int64(input0.InputOffset())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callDecoderUseNumber() {
+	printfmt.Print("\x00section DecoderUseNumber\n")
+	input0 := json.NewDecoder(strings.NewReader("[1, 2] 3"))
+	input0.UseNumber()
+	printfmt.Println("DecoderUseNumber")
+	if input0 != nil {
+		printfmt.Println(int64(int64(input0.InputOffset())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callDelimString() {
+	printfmt.Print("\x00section DelimString\n")
+	var input0 json.Delim = 3
+	output0 := input0.String()
+	printfmt.Println("DelimString")
+	printfmt.Println(string(output0))
+}
+
+func callEncoderEncode() {
+	printfmt.Print("\x00section EncoderEncode\n")
+	input0 := json.NewEncoder(bytes.NewBufferString(""))
+	var input1 any = int32(3)
+	output0 := input0.Encode(input1)
+	printfmt.Println("EncoderEncode")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(bool(input0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callEncoderSetEscapeHTML() {
+	printfmt.Print("\x00section EncoderSetEscapeHTML\n")
+	input0 := json.NewEncoder(bytes.NewBufferString(""))
+	var input1 bool = true
+	input0.SetEscapeHTML(input1)
+	printfmt.Println("EncoderSetEscapeHTML")
+	if input0 != nil {
+		printfmt.Println(bool(input0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callEncoderSetIndent() {
+	printfmt.Print("\x00section EncoderSetIndent\n")
+	input0 := json.NewEncoder(bytes.NewBufferString(""))
+	var input1 string = "Hello, Gopher 42"
+	var input2 string = "o"
+	input0.SetIndent(input1, input2)
+	printfmt.Println("EncoderSetIndent")
+	if input0 != nil {
+		printfmt.Println(bool(input0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callMarshal() {
+	printfmt.Print("\x00section Marshal\n")
+	var input0 any = int32(3)
+	output0, output1 := json.Marshal(input0)
+	printfmt.Println("Marshal")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+}
+
+func callMarshalIndent() {
+	printfmt.Print("\x00section MarshalIndent\n")
+	var input0 any = int32(3)
+	var input1 string = "Hello, Gopher 42"
+	var input2 string = "o"
+	output0, output1 := json.MarshalIndent(input0, input1, input2)
+	printfmt.Println("MarshalIndent")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+}
+
+func callNewDecoder() {
+	printfmt.Print("\x00section NewDecoder\n")
+	input0 := strings.NewReader("[1, 2] 3")
+	output0 := json.NewDecoder(input0)
+	printfmt.Println("NewDecoder")
+	if output0 != nil {
+		printfmt.Println(int64(int64(output0.InputOffset())))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(bool(input0 != nil))
+}
+
+func callNewEncoder() {
+	printfmt.Print("\x00section NewEncoder\n")
+	input0 := bytes.NewBufferString("")
+	output0 := json.NewEncoder(input0)
+	printfmt.Println("NewEncoder")
+	if output0 != nil {
+		printfmt.Println(bool(output0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(bool(input0 != nil))
+}
+
+func callNumberFloat64() {
+	printfmt.Print("\x00section NumberFloat64\n")
+	var input0 json.Number = "Hello, Gopher 42"
+	output0, output1 := input0.Float64()
+	printfmt.Println("NumberFloat64")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+}
+
+func callNumberInt64() {
+	printfmt.Print("\x00section NumberInt64\n")
+	var input0 json.Number = "Hello, Gopher 42"
+	output0, output1 := input0.Int64()
+	printfmt.Println("NumberInt64")
+	printfmt.Println(int64(int64(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+}
+
+func callNumberString() {
+	printfmt.Print("\x00section NumberString\n")
+	var input0 json.Number = "Hello, Gopher 42"
+	output0 := input0.String()
+	printfmt.Println("NumberString")
+	printfmt.Println(string(output0))
+}
+
+func callUnmarshal() {
+	printfmt.Print("\x00section Unmarshal\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 any = int32(3)
+	output0 := json.Unmarshal(input0, input1)
+	printfmt.Println("Unmarshal")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callValid() {
+	printfmt.Print("\x00section Valid\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := json.Valid(input0)
+	printfmt.Println("Valid")
+	printfmt.Println(bool(output0))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callReaderRead() {
+	printfmt.Print("\x00section ReaderRead\n")
+	input0 := strings.NewReader("[1, 2] 3")
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Read(input1)
+	printfmt.Println("ReaderRead")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callWriterWrite() {
+	printfmt.Print("\x00section WriterWrite\n")
+	input0 := bytes.NewBufferString("")
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Write(input1)
+	printfmt.Println("WriterWrite")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func main() {
+	callDecoderBuffered()
+	callDecoderDecode()
+	callDecoderDisallowUnknownFields()
+	callDecoderInputOffset()
+	callDecoderMore()
+	callDecoderToken()
+	callDecoderUseNumber()
+	callDelimString()
+	callEncoderEncode()
+	callEncoderSetEscapeHTML()
+	callEncoderSetIndent()
+	callMarshal()
+	callMarshalIndent()
+	callNewDecoder()
+	callNewEncoder()
+	callNumberFloat64()
+	callNumberInt64()
+	callNumberString()
+	callUnmarshal()
+	callValid()
+	callReaderRead()
+	callWriterWrite()
+}

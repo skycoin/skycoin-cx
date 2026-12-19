@@ -1,0 +1,250 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/goio that Go
+// does not panic for with the sample inputs. goio.txt is what Go prints.
+package main
+
+import "sys/goio"
+import "sys/string"
+import "sys/gobytes"
+import "sys/gostrings"
+
+func callCopy() {
+	string.PrintLine("Copy")
+	var input0 i32 = gobytes.NewBufferString("")
+	var input1 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var output0 i64
+	var output1 str
+	output0, output1 = goio.Copy(input0, input1)
+	i64.print(output0)
+	string.PrintLine(output1)
+	bool.print(input0 != 0)
+	bool.print(input1 != 0)
+}
+
+func callCopyBuffer() {
+	string.PrintLine("CopyBuffer")
+	var input0 i32 = gobytes.NewBufferString("")
+	var input1 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var input2 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i64
+	var output1 str
+	output0, output1 = goio.CopyBuffer(input0, input1, input2)
+	i64.print(output0)
+	string.PrintLine(output1)
+	bool.print(input0 != 0)
+	bool.print(input1 != 0)
+	i32.print(len(input2))
+	for index := 0; index < len(input2); index++ {
+		ui8.print(input2[index])
+	}
+}
+
+func callCopyN() {
+	string.PrintLine("CopyN")
+	var input0 i32 = gobytes.NewBufferString("")
+	var input1 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var input2 i64 = 1234567L
+	var output0 i64
+	var output1 str
+	output0, output1 = goio.CopyN(input0, input1, input2)
+	i64.print(output0)
+	string.PrintLine(output1)
+	bool.print(input0 != 0)
+	bool.print(input1 != 0)
+}
+
+func callDiscard() {
+	string.PrintLine("Discard")
+	var output0 i32
+	output0 = goio.Discard()
+	bool.print(output0 != 0)
+}
+
+func callDiscardWrite() {
+	string.PrintLine("DiscardWrite")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = goio.DiscardWrite(input0)
+	i32.print(output0)
+	string.PrintLine(output1)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callEOFError() {
+	string.PrintLine("EOFError")
+	var output0 str
+	output0 = goio.EOFError()
+	string.PrintLine(output0)
+}
+
+func callErrClosedPipeError() {
+	string.PrintLine("ErrClosedPipeError")
+	var output0 str
+	output0 = goio.ErrClosedPipeError()
+	string.PrintLine(output0)
+}
+
+func callErrNoProgressError() {
+	string.PrintLine("ErrNoProgressError")
+	var output0 str
+	output0 = goio.ErrNoProgressError()
+	string.PrintLine(output0)
+}
+
+func callErrShortBufferError() {
+	string.PrintLine("ErrShortBufferError")
+	var output0 str
+	output0 = goio.ErrShortBufferError()
+	string.PrintLine(output0)
+}
+
+func callErrShortWriteError() {
+	string.PrintLine("ErrShortWriteError")
+	var output0 str
+	output0 = goio.ErrShortWriteError()
+	string.PrintLine(output0)
+}
+
+func callErrUnexpectedEOFError() {
+	string.PrintLine("ErrUnexpectedEOFError")
+	var output0 str
+	output0 = goio.ErrUnexpectedEOFError()
+	string.PrintLine(output0)
+}
+
+func callLimitReader() {
+	string.PrintLine("LimitReader")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var input1 i64 = 1234567L
+	var output0 i32
+	output0 = goio.LimitReader(input0, input1)
+	bool.print(output0 != 0)
+	bool.print(input0 != 0)
+}
+
+func callReadAll() {
+	string.PrintLine("ReadAll")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var output0 []ui8
+	var output1 str
+	output0, output1 = goio.ReadAll(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+	bool.print(input0 != 0)
+}
+
+func callReadAtLeast() {
+	string.PrintLine("ReadAtLeast")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input2 i32 = 3
+	var output0 i32
+	var output1 str
+	output0, output1 = goio.ReadAtLeast(input0, input1, input2)
+	i32.print(output0)
+	string.PrintLine(output1)
+	bool.print(input0 != 0)
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callReadFull() {
+	string.PrintLine("ReadFull")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = goio.ReadFull(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	bool.print(input0 != 0)
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callTeeReader() {
+	string.PrintLine("TeeReader")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var input1 i32 = gobytes.NewBufferString("")
+	var output0 i32
+	output0 = goio.TeeReader(input0, input1)
+	bool.print(output0 != 0)
+	bool.print(input0 != 0)
+	bool.print(input1 != 0)
+}
+
+func callWriteString() {
+	string.PrintLine("WriteString")
+	var input0 i32 = gobytes.NewBufferString("")
+	var input1 str = "Hello, Gopher 42"
+	var output0 i32
+	var output1 str
+	output0, output1 = goio.WriteString(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	bool.print(input0 != 0)
+}
+
+func callReaderRead() {
+	string.PrintLine("ReaderRead")
+	var input0 i32 = gostrings.NewReader("Hello, Gopher 42")
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = goio.ReaderRead(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	bool.print(input0 != 0)
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callWriterWrite() {
+	string.PrintLine("WriterWrite")
+	var input0 i32 = gobytes.NewBufferString("")
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = goio.WriterWrite(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	bool.print(input0 != 0)
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func main() {
+	callCopy()
+	callCopyBuffer()
+	callCopyN()
+	callDiscard()
+	callDiscardWrite()
+	callEOFError()
+	callErrClosedPipeError()
+	callErrNoProgressError()
+	callErrShortBufferError()
+	callErrShortWriteError()
+	callErrUnexpectedEOFError()
+	callLimitReader()
+	callReadAll()
+	callReadAtLeast()
+	callReadFull()
+	callTeeReader()
+	callWriteString()
+	callReaderRead()
+	callWriterWrite()
+}

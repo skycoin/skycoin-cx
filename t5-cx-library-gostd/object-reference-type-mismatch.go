@@ -3,6 +3,7 @@ package gostd
 import (
 	"fmt"
 	"reflect"
+	"strings"
 )
 
 // ObjectReferenceTypeMismatch is the runtime error of a reference passed
@@ -19,5 +20,9 @@ func (fault ObjectReferenceTypeMismatch) Error() string {
 	if expectedType.Kind() == reflect.Pointer && expectedType.Elem().Kind() == reflect.Interface {
 		expectedType = expectedType.Elem()
 	}
-	return fmt.Sprintf("Go object reference %d is not a %s", fault.MismatchReference, expectedType)
+	article := "a"
+	if strings.ContainsRune("aeiou", rune(expectedType.String()[0])) {
+		article = "an"
+	}
+	return fmt.Sprintf("Go object reference %d is not %s %s", fault.MismatchReference, article, expectedType)
 }

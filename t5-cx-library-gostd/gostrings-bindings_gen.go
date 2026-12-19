@@ -3,6 +3,7 @@
 package gostd
 
 import (
+	"io"
 	"strings"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
@@ -62,10 +63,12 @@ func gostringsFunctions() []extension.Function {
 		{FunctionName: "gostrings.ReaderSize", FunctionInputs: "i32", FunctionOutputs: "i64", FunctionRun: opGostringsReaderSize},
 		{FunctionName: "gostrings.ReaderUnreadByte", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGostringsReaderUnreadByte},
 		{FunctionName: "gostrings.ReaderUnreadRune", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGostringsReaderUnreadRune},
+		{FunctionName: "gostrings.ReaderWriteTo", FunctionInputs: "i32 i32", FunctionOutputs: "i64 str", FunctionRun: opGostringsReaderWriteTo},
 		{FunctionName: "gostrings.Repeat", FunctionInputs: "str i32", FunctionOutputs: "str", FunctionRun: opGostringsRepeat},
 		{FunctionName: "gostrings.Replace", FunctionInputs: "str str str i32", FunctionOutputs: "str", FunctionRun: opGostringsReplace},
 		{FunctionName: "gostrings.ReplaceAll", FunctionInputs: "str str str", FunctionOutputs: "str", FunctionRun: opGostringsReplaceAll},
 		{FunctionName: "gostrings.ReplacerReplace", FunctionInputs: "i32 str", FunctionOutputs: "str", FunctionRun: opGostringsReplacerReplace},
+		{FunctionName: "gostrings.ReplacerWriteString", FunctionInputs: "i32 i32 str", FunctionOutputs: "i32 str", FunctionRun: opGostringsReplacerWriteString},
 		{FunctionName: "gostrings.Split", FunctionInputs: "str str", FunctionOutputs: "[]str", FunctionRun: opGostringsSplit},
 		{FunctionName: "gostrings.SplitAfter", FunctionInputs: "str str", FunctionOutputs: "[]str", FunctionRun: opGostringsSplitAfter},
 		{FunctionName: "gostrings.SplitAfterN", FunctionInputs: "str str i32", FunctionOutputs: "[]str", FunctionRun: opGostringsSplitAfterN},
@@ -84,6 +87,7 @@ func gostringsFunctions() []extension.Function {
 		{FunctionName: "gostrings.TrimRightFunc", FunctionInputs: "str func(i32)(bool)", FunctionOutputs: "str", FunctionRun: opGostringsTrimRightFunc},
 		{FunctionName: "gostrings.TrimSpace", FunctionInputs: "str", FunctionOutputs: "str", FunctionRun: opGostringsTrimSpace},
 		{FunctionName: "gostrings.TrimSuffix", FunctionInputs: "str str", FunctionOutputs: "str", FunctionRun: opGostringsTrimSuffix},
+		{FunctionName: "gostrings.WriterWrite", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGostringsWriterWrite},
 		{FunctionName: "gostrings.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
 		{FunctionName: "gostrings.ReferenceCount", FunctionOutputs: "i32", FunctionRun: opObjectReferenceCount},
 	}
@@ -628,6 +632,24 @@ func opGostringsReaderUnreadRune(prgrm *ast.CXProgram, inputs []ast.CXValue, out
 	errorOutput(prgrm, &outputs[0], output0)
 }
 
+// opGostringsReaderWriteTo is strings.Reader.WriteTo, func(w io.Writer) (n int64, err error).
+// VIOLATION STRHOT-543: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
+func opGostringsReaderWriteTo(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*strings.Reader)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*strings.Reader)(nil))
+		return
+	}
+	input1, found1 := objectReferenceObject(inputs[1].I32Get(prgrm)).(io.Writer)
+	if !found1 {
+		objectReferenceFault(prgrm, inputs[1].I32Get(prgrm), (*io.Writer)(nil))
+		return
+	}
+	output0, output1 := input0.WriteTo(input1)
+	outputs[0].I64Set(prgrm, output0)
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
 // opGostringsRepeat is strings.Repeat, func(s string, count int) string.
 // VIOLATION STRHOT-399: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostringsRepeat(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -669,6 +691,25 @@ func opGostringsReplacerReplace(prgrm *ast.CXProgram, inputs []ast.CXValue, outp
 	input1 := string(inputs[1].StrBytesGet(prgrm))
 	output0 := input0.Replace(input1)
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
+}
+
+// opGostringsReplacerWriteString is strings.Replacer.WriteString, func(w io.Writer, s string) (n int, err error).
+// VIOLATION STRHOT-544: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
+func opGostringsReplacerWriteString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*strings.Replacer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*strings.Replacer)(nil))
+		return
+	}
+	input1, found1 := objectReferenceObject(inputs[1].I32Get(prgrm)).(io.Writer)
+	if !found1 {
+		objectReferenceFault(prgrm, inputs[1].I32Get(prgrm), (*io.Writer)(nil))
+		return
+	}
+	input2 := string(inputs[2].StrBytesGet(prgrm))
+	output0, output1 := input0.WriteString(input1, input2)
+	outputs[0].I32Set(prgrm, int32(output0))
+	errorOutput(prgrm, &outputs[1], output1)
 }
 
 // opGostringsSplit is strings.Split, func(s string, sep string) []string.
@@ -840,4 +881,18 @@ func opGostringsTrimSuffix(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs [
 	input1 := string(inputs[1].StrBytesGet(prgrm))
 	output0 := strings.TrimSuffix(input0, input1)
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
+}
+
+// opGostringsWriterWrite is io.Writer.Write, func(p []byte) (n int, err error).
+func opGostringsWriterWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(io.Writer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*io.Writer)(nil))
+		return
+	}
+	input1 := sliceUI8Read(prgrm, &inputs[1])
+	output0, output1 := input0.Write(input1)
+	sliceUI8WriteBack(prgrm, &inputs[1], input1)
+	outputs[0].I32Set(prgrm, int32(output0))
+	errorOutput(prgrm, &outputs[1], output1)
 }

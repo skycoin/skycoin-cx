@@ -18,18 +18,18 @@ go run ./t0-cx-tools-gobindings -root . -add encoding/base32
 |---|---|---|---|
 | math | `sys/gomath` | 67 | 0 |
 | math/bits | `sys/gobits` | 49 | 0 |
-| strings | `sys/gostrings` | 71 | 10 |
+| strings | `sys/gostrings` | 74 | 8 |
 | strconv | `sys/gostrconv` | 34 | 2 |
-| bytes | `sys/gobytes` | 86 | 11 |
+| bytes | `sys/gobytes` | 90 | 9 |
 | unicode | `sys/gounicode` | 24 | 3 |
 | unicode/utf8 | `sys/goutf8` | 15 | 0 |
 | unicode/utf16 | `sys/goutf16` | 7 | 0 |
 | sort | `sys/gosort` | 11 | 7 |
 | path | `sys/gopath` | 9 | 0 |
 | html | `sys/gohtml` | 2 | 0 |
-| encoding/hex | `sys/gohex` | 11 | 3 |
+| encoding/hex | `sys/gohex` | 18 | 0 |
 | encoding/base64 | `sys/gobase64` | 33 | 11 |
-| encoding/binary | `sys/gobinary` | 28 | 9 |
+| encoding/binary | `sys/gobinary` | 33 | 7 |
 | hash/crc32 | `sys/gocrc32` | 13 | 0 |
 | hash/crc64 | `sys/gocrc64` | 10 | 0 |
 | hash/adler32 | `sys/goadler32` | 8 | 0 |
@@ -39,9 +39,14 @@ go run ./t0-cx-tools-gobindings -root . -add encoding/base32
 | crypto/sha256 | `sys/gosha256` | 9 | 0 |
 | crypto/sha512 | `sys/gosha512` | 13 | 0 |
 | container/list | `sys/golist` | 21 | 0 |
+| io | `sys/goio` | 19 | 6 |
+| bufio | `sys/gobufio` | 49 | 4 |
+| compress/gzip | `sys/gogzip` | 13 | 2 |
+| compress/flate | `sys/goflate` | 13 | 1 |
+| encoding/json | `sys/gojson` | 22 | 17 |
 | time | `sys/gotime` | 66 | 18 |
 
-That is 624 functions bound and 74 skipped. Constants such as `sha256.Size`
+That is 759 functions bound and 95 skipped. Constants such as `sha256.Size`
 or `utf8.RuneError` are not bound, a program writes their value.
 `binary.NativeEndian` is left out, as its byte order is that of the host.
 
@@ -81,7 +86,7 @@ It keeps those whose inputs and outputs all have a CX type:
 | []string | []str |
 | [][]byte | [][]ui8 |
 | a type of the package line marked `*Name` or `+Name`, or a pointer to one | i32, an object reference |
-| an interface of another package marked `*Name`, such as `*hash.Hash32` | i32, an object reference |
+| an interface marked `*Name`, of the package or another, such as `*hash.Hash32` or `*io.Reader` | i32, an object reference |
 | an array of a number type, as an output, such as the `[32]byte` of `sha256.Sum256` | a slice, `[]ui8` |
 | any, in a package line with `any=i32` | i32 |
 | a func of scalar inputs and results, as an input, such as the `func(rune) bool` of `strings.IndexFunc` | the CX function type, `func (i32) (bool)` |
@@ -128,6 +133,41 @@ such as the `iter.Seq` of `strings.Lines`, would have CX hold a Go function,
 and is skipped. A call through such a binding runs on vm through the old
 loop operator path of [IR.md](IR.md#old-loop-operators), and `cx build`
 refuses it.
+
+## Readers and writers
+
+An `io.Reader` or `io.Writer` crosses as an object reference, as a
+`hash.Hash32` does. Any object of the reference table that has the methods
+is one, so a `strings.Reader`, `bytes.Buffer`, `strings.Builder`,
+`bufio.Writer`, `gzip.Writer` or `json.Decoder` buffer can be passed where
+a package takes a reader or writer. The data stays in Go: `io.Copy` from a
+reader to a writer, or a gzip writer over a bufio writer over a buffer,
+copies nothing through CX. A reference to an object without the methods
+ends the run with `Go object reference N is not an io.Writer`. A package
+line marks the interfaces it takes or returns, as `*io.Reader *io.Writer`.
+
+```
+var packed i32 = gobytes.NewBufferString("")
+var zipper i32 = gogzip.NewWriter(packed)
+written, failure = goio.WriteString(zipper, "Hello")
+failure = gogzip.WriterClose(zipper)
+var unzipper i32
+unzipper, failure = gogzip.NewReader(packed)
+var plain []ui8
+plain, failure = goio.ReadAll(unzipper)
+```
+
+This form was chosen over three others. A CX function value as the Read or
+Write callback would cross a `[]ui8` back into CX for every chunk and run
+each one on the old loop. Reading a whole stream into a `[]ui8` first gives
+up streaming and the composition of readers. A CX interface type would be a
+language change much larger than the bindings need.
+
+Only objects in memory are readers and writers. No file or socket of the
+host is one, and `io.Pipe` is not bound, so these packages read nothing of
+the host and need no `--enable`. `encoding/json` holds its `any` as an
+`i32`, so `gojson.EncoderEncode(encoder, 42)` writes `42`, but a struct or
+a map cannot be encoded or decoded yet.
 
 ## Object references
 

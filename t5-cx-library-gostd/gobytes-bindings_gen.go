@@ -4,6 +4,7 @@ package gostd
 
 import (
 	"bytes"
+	"io"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -24,6 +25,7 @@ func gobytesFunctions() []extension.Function {
 		{FunctionName: "gobytes.BufferRead", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGobytesBufferRead},
 		{FunctionName: "gobytes.BufferReadByte", FunctionInputs: "i32", FunctionOutputs: "ui8 str", FunctionRun: opGobytesBufferReadByte},
 		{FunctionName: "gobytes.BufferReadBytes", FunctionInputs: "i32 ui8", FunctionOutputs: "[]ui8 str", FunctionRun: opGobytesBufferReadBytes},
+		{FunctionName: "gobytes.BufferReadFrom", FunctionInputs: "i32 i32", FunctionOutputs: "i64 str", FunctionRun: opGobytesBufferReadFrom},
 		{FunctionName: "gobytes.BufferReadRune", FunctionInputs: "i32", FunctionOutputs: "i32 i32 str", FunctionRun: opGobytesBufferReadRune},
 		{FunctionName: "gobytes.BufferReadString", FunctionInputs: "i32 ui8", FunctionOutputs: "str str", FunctionRun: opGobytesBufferReadString},
 		{FunctionName: "gobytes.BufferReset", FunctionInputs: "i32", FunctionOutputs: "", FunctionRun: opGobytesBufferReset},
@@ -35,6 +37,7 @@ func gobytesFunctions() []extension.Function {
 		{FunctionName: "gobytes.BufferWriteByte", FunctionInputs: "i32 ui8", FunctionOutputs: "str", FunctionRun: opGobytesBufferWriteByte},
 		{FunctionName: "gobytes.BufferWriteRune", FunctionInputs: "i32 i32", FunctionOutputs: "i32 str", FunctionRun: opGobytesBufferWriteRune},
 		{FunctionName: "gobytes.BufferWriteString", FunctionInputs: "i32 str", FunctionOutputs: "i32 str", FunctionRun: opGobytesBufferWriteString},
+		{FunctionName: "gobytes.BufferWriteTo", FunctionInputs: "i32 i32", FunctionOutputs: "i64 str", FunctionRun: opGobytesBufferWriteTo},
 		{FunctionName: "gobytes.Clone", FunctionInputs: "[]ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesClone},
 		{FunctionName: "gobytes.Compare", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "i32", FunctionRun: opGobytesCompare},
 		{FunctionName: "gobytes.Contains", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "bool", FunctionRun: opGobytesContains},
@@ -77,6 +80,7 @@ func gobytesFunctions() []extension.Function {
 		{FunctionName: "gobytes.ReaderSize", FunctionInputs: "i32", FunctionOutputs: "i64", FunctionRun: opGobytesReaderSize},
 		{FunctionName: "gobytes.ReaderUnreadByte", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGobytesReaderUnreadByte},
 		{FunctionName: "gobytes.ReaderUnreadRune", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGobytesReaderUnreadRune},
+		{FunctionName: "gobytes.ReaderWriteTo", FunctionInputs: "i32 i32", FunctionOutputs: "i64 str", FunctionRun: opGobytesReaderWriteTo},
 		{FunctionName: "gobytes.Repeat", FunctionInputs: "[]ui8 i32", FunctionOutputs: "[]ui8", FunctionRun: opGobytesRepeat},
 		{FunctionName: "gobytes.Replace", FunctionInputs: "[]ui8 []ui8 []ui8 i32", FunctionOutputs: "[]ui8", FunctionRun: opGobytesReplace},
 		{FunctionName: "gobytes.ReplaceAll", FunctionInputs: "[]ui8 []ui8 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesReplaceAll},
@@ -99,6 +103,7 @@ func gobytesFunctions() []extension.Function {
 		{FunctionName: "gobytes.TrimRightFunc", FunctionInputs: "[]ui8 func(i32)(bool)", FunctionOutputs: "[]ui8", FunctionRun: opGobytesTrimRightFunc},
 		{FunctionName: "gobytes.TrimSpace", FunctionInputs: "[]ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesTrimSpace},
 		{FunctionName: "gobytes.TrimSuffix", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobytesTrimSuffix},
+		{FunctionName: "gobytes.WriterWrite", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGobytesWriterWrite},
 		{FunctionName: "gobytes.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
 		{FunctionName: "gobytes.ReferenceCount", FunctionOutputs: "i32", FunctionRun: opObjectReferenceCount},
 	}
@@ -234,6 +239,23 @@ func opGobytesBufferReadBytes(prgrm *ast.CXProgram, inputs []ast.CXValue, output
 	errorOutput(prgrm, &outputs[1], output1)
 }
 
+// opGobytesBufferReadFrom is bytes.Buffer.ReadFrom, func(r io.Reader) (n int64, err error).
+func opGobytesBufferReadFrom(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	input1, found1 := objectReferenceObject(inputs[1].I32Get(prgrm)).(io.Reader)
+	if !found1 {
+		objectReferenceFault(prgrm, inputs[1].I32Get(prgrm), (*io.Reader)(nil))
+		return
+	}
+	output0, output1 := input0.ReadFrom(input1)
+	outputs[0].I64Set(prgrm, output0)
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
 // opGobytesBufferReadRune is bytes.Buffer.ReadRune, func() (r rune, size int, err error).
 func opGobytesBufferReadRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
@@ -366,6 +388,23 @@ func opGobytesBufferWriteString(prgrm *ast.CXProgram, inputs []ast.CXValue, outp
 	input1 := string(inputs[1].StrBytesGet(prgrm))
 	output0, output1 := input0.WriteString(input1)
 	outputs[0].I32Set(prgrm, int32(output0))
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
+// opGobytesBufferWriteTo is bytes.Buffer.WriteTo, func(w io.Writer) (n int64, err error).
+func opGobytesBufferWriteTo(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Buffer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Buffer)(nil))
+		return
+	}
+	input1, found1 := objectReferenceObject(inputs[1].I32Get(prgrm)).(io.Writer)
+	if !found1 {
+		objectReferenceFault(prgrm, inputs[1].I32Get(prgrm), (*io.Writer)(nil))
+		return
+	}
+	output0, output1 := input0.WriteTo(input1)
+	outputs[0].I64Set(prgrm, output0)
 	errorOutput(prgrm, &outputs[1], output1)
 }
 
@@ -817,6 +856,23 @@ func opGobytesReaderUnreadRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outpu
 	errorOutput(prgrm, &outputs[0], output0)
 }
 
+// opGobytesReaderWriteTo is bytes.Reader.WriteTo, func(w io.Writer) (n int64, err error).
+func opGobytesReaderWriteTo(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(*bytes.Reader)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*bytes.Reader)(nil))
+		return
+	}
+	input1, found1 := objectReferenceObject(inputs[1].I32Get(prgrm)).(io.Writer)
+	if !found1 {
+		objectReferenceFault(prgrm, inputs[1].I32Get(prgrm), (*io.Writer)(nil))
+		return
+	}
+	output0, output1 := input0.WriteTo(input1)
+	outputs[0].I64Set(prgrm, output0)
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
 // opGobytesRepeat is bytes.Repeat, func(b []byte, count int) []byte.
 func opGobytesRepeat(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
@@ -1038,4 +1094,18 @@ func opGobytesTrimSuffix(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 	sliceUI8WriteBack(prgrm, &inputs[0], input0)
 	sliceUI8WriteBack(prgrm, &inputs[1], input1)
 	sliceUI8Output(prgrm, &outputs[0], output0)
+}
+
+// opGobytesWriterWrite is io.Writer.Write, func(p []byte) (n int, err error).
+func opGobytesWriterWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(io.Writer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*io.Writer)(nil))
+		return
+	}
+	input1 := sliceUI8Read(prgrm, &inputs[1])
+	output0, output1 := input0.Write(input1)
+	sliceUI8WriteBack(prgrm, &inputs[1], input1)
+	outputs[0].I32Set(prgrm, int32(output0))
+	errorOutput(prgrm, &outputs[1], output1)
 }

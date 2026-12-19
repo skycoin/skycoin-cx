@@ -3,6 +3,7 @@ package main
 import (
 	printfmt "fmt"
 	printstrconv "strconv"
+	"bytes"
 	"encoding/hex"
 )
 
@@ -111,6 +112,15 @@ func callDump() {
 	}
 }
 
+func callDumper() {
+	printfmt.Print("\x00section Dumper\n")
+	input0 := bytes.NewBufferString("")
+	output0 := hex.Dumper(input0)
+	printfmt.Println("Dumper")
+	printfmt.Println(bool(output0 != nil))
+	printfmt.Println(bool(input0 != nil))
+}
+
 func callEncode() {
 	printfmt.Print("\x00section Encode\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
@@ -163,6 +173,94 @@ func callInvalidByteErrorError() {
 	printfmt.Println(string(output0))
 }
 
+func callNewDecoder() {
+	printfmt.Print("\x00section NewDecoder\n")
+	input0 := bytes.NewBufferString("48692c204358")
+	output0 := hex.NewDecoder(input0)
+	printfmt.Println("NewDecoder")
+	printfmt.Println(bool(output0 != nil))
+	printfmt.Println(bool(input0 != nil))
+}
+
+func callNewEncoder() {
+	printfmt.Print("\x00section NewEncoder\n")
+	input0 := bytes.NewBufferString("")
+	output0 := hex.NewEncoder(input0)
+	printfmt.Println("NewEncoder")
+	printfmt.Println(bool(output0 != nil))
+	printfmt.Println(bool(input0 != nil))
+}
+
+func callReaderRead() {
+	printfmt.Print("\x00section ReaderRead\n")
+	input0 := bytes.NewBufferString("48692c204358")
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Read(input1)
+	printfmt.Println("ReaderRead")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callWriterWrite() {
+	printfmt.Print("\x00section WriterWrite\n")
+	input0 := bytes.NewBufferString("")
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Write(input1)
+	printfmt.Println("WriterWrite")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callWriteCloserClose() {
+	printfmt.Print("\x00section WriteCloserClose\n")
+	input0 := hex.Dumper(bytes.NewBufferString(""))
+	output0 := input0.Close()
+	printfmt.Println("WriteCloserClose")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
+}
+
+func callWriteCloserWrite() {
+	printfmt.Print("\x00section WriteCloserWrite\n")
+	input0 := hex.Dumper(bytes.NewBufferString(""))
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Write(input1)
+	printfmt.Println("WriteCloserWrite")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
 func main() {
 	callAppendDecode()
 	callAppendEncode()
@@ -170,9 +268,16 @@ func main() {
 	callDecodeString()
 	callDecodedLen()
 	callDump()
+	callDumper()
 	callEncode()
 	callEncodeToString()
 	callEncodedLen()
 	callErrLengthError()
 	callInvalidByteErrorError()
+	callNewDecoder()
+	callNewEncoder()
+	callReaderRead()
+	callWriterWrite()
+	callWriteCloserClose()
+	callWriteCloserWrite()
 }

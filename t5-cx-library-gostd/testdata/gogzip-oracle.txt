@@ -1,0 +1,238 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"bytes"
+	"compress/gzip"
+)
+
+var _ = printstrconv.Itoa
+
+func callErrChecksumError() {
+	printfmt.Print("\x00section ErrChecksumError\n")
+	output0 := gzip.ErrChecksum.Error()
+	printfmt.Println("ErrChecksumError")
+	printfmt.Println(string(output0))
+}
+
+func callErrHeaderError() {
+	printfmt.Print("\x00section ErrHeaderError\n")
+	output0 := gzip.ErrHeader.Error()
+	printfmt.Println("ErrHeaderError")
+	printfmt.Println(string(output0))
+}
+
+func callNewReader() {
+	printfmt.Print("\x00section NewReader\n")
+	input0 := bytes.NewBuffer([]byte{72, 105})
+	output0, output1 := gzip.NewReader(input0)
+	printfmt.Println("NewReader")
+	if output0 != nil {
+		printfmt.Println(bool(output0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
+}
+
+func callNewWriter() {
+	printfmt.Print("\x00section NewWriter\n")
+	input0 := bytes.NewBufferString("")
+	output0 := gzip.NewWriter(input0)
+	printfmt.Println("NewWriter")
+	if output0 != nil {
+		printfmt.Println(bool(output0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(bool(input0 != nil))
+}
+
+func callNewWriterLevel() {
+	printfmt.Print("\x00section NewWriterLevel\n")
+	input0 := bytes.NewBufferString("")
+	var input1 int = 3
+	output0, output1 := gzip.NewWriterLevel(input0, input1)
+	printfmt.Println("NewWriterLevel")
+	if output0 != nil {
+		printfmt.Println(bool(output0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
+}
+
+func callReaderClose() {
+	printfmt.Print("\x00section ReaderClose\n")
+	input0 := sampleGzipReader()
+	output0 := input0.Close()
+	printfmt.Println("ReaderClose")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(bool(input0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callReaderMultistream() {
+	printfmt.Print("\x00section ReaderMultistream\n")
+	input0 := sampleGzipReader()
+	var input1 bool = true
+	input0.Multistream(input1)
+	printfmt.Println("ReaderMultistream")
+	if input0 != nil {
+		printfmt.Println(bool(input0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callReaderRead() {
+	printfmt.Print("\x00section ReaderRead\n")
+	input0 := sampleGzipReader()
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Read(input1)
+	printfmt.Println("ReaderRead")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(bool(input0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callReaderReset() {
+	printfmt.Print("\x00section ReaderReset\n")
+	input0 := sampleGzipReader()
+	input1 := bytes.NewBuffer([]byte{72, 105})
+	output0 := input0.Reset(input1)
+	printfmt.Println("ReaderReset")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(bool(input0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(bool(input1 != nil))
+}
+
+func callWriterClose() {
+	printfmt.Print("\x00section WriterClose\n")
+	input0 := gzip.NewWriter(bytes.NewBufferString(""))
+	output0 := input0.Close()
+	printfmt.Println("WriterClose")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(bool(input0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callWriterFlush() {
+	printfmt.Print("\x00section WriterFlush\n")
+	input0 := gzip.NewWriter(bytes.NewBufferString(""))
+	output0 := input0.Flush()
+	printfmt.Println("WriterFlush")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(bool(input0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callWriterReset() {
+	printfmt.Print("\x00section WriterReset\n")
+	input0 := gzip.NewWriter(bytes.NewBufferString(""))
+	input1 := bytes.NewBufferString("")
+	input0.Reset(input1)
+	printfmt.Println("WriterReset")
+	if input0 != nil {
+		printfmt.Println(bool(input0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(bool(input1 != nil))
+}
+
+func callWriterWrite() {
+	printfmt.Print("\x00section WriterWrite\n")
+	input0 := gzip.NewWriter(bytes.NewBufferString(""))
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Write(input1)
+	printfmt.Println("WriterWrite")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(bool(input0 != nil))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func main() {
+	callErrChecksumError()
+	callErrHeaderError()
+	callNewReader()
+	callNewWriter()
+	callNewWriterLevel()
+	callReaderClose()
+	callReaderMultistream()
+	callReaderRead()
+	callReaderReset()
+	callWriterClose()
+	callWriterFlush()
+	callWriterReset()
+	callWriterWrite()
+}
+
+func sampleGzipReader() *gzip.Reader {
+	reader, _ := gzip.NewReader(bytes.NewBuffer([]byte{31, 139, 8, 0, 0, 0, 0, 0, 0, 255, 0, 16, 0, 239, 255, 72, 101, 108, 108, 111, 44, 32, 71, 111, 112, 104, 101, 114, 32, 52, 50, 3, 0, 232, 188, 176, 11, 16, 0, 0, 0}))
+	return reader
+}

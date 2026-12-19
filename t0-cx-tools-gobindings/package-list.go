@@ -15,7 +15,8 @@ const (
 # must leave out because it reads the host, such as the clock, *Name for each
 # type whose pointers cross into CX as object references, such as *Builder,
 # and +Name for each type whose values do, such as +Time. *Name also names an
-# interface of another package the package returns, such as *hash.Hash32.
+# interface, of the package or another, that the package takes or returns,
+# such as *hash.Hash32 or *io.Reader, held as it is.
 # any=i32 makes an any of the package hold a CX i32. Regenerate with
 # make generate-gobindings, or add a package with
 # go run ./t0-cx-tools-gobindings -root . -add <import path>.

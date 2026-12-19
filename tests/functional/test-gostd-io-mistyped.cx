@@ -1,0 +1,11 @@
+package main
+
+import "sys/gostrings"
+import "sys/goio"
+
+func main() {
+	var n i32
+	var failure str
+	n, failure = goio.WriteString(gostrings.NewReader("not a writer"), "x")
+	i32.print(n)
+}

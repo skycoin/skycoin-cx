@@ -1,0 +1,8 @@
+error: test-gostd-io-mistyped.cx:9, CX_RUNTIME_ERROR, Go object reference 1 is not an io.Writer
+===Callstack===
+>>> main()
+Expressions
+ 	test-gostd-io-mistyped.cx:9 : gostrings.NewReader() : 1
+	test-gostd-io-mistyped.cx:9 : goio.WriteString() : 0
+	test-gostd-io-mistyped.cx:9 : goio.WriteString() : 
+

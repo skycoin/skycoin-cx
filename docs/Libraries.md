@@ -61,7 +61,7 @@ feedback, so a program can compute on the GPU. In the browser `gl.Init`
 enables `EXT_color_buffer_float`, which the desktop has in core. See the
 package documentation of t0-cx-library-webgl.
 
-That is 19 import names, 10 system and 9 utility. `sys/js` is registered by cx for js/wasm and is not in `LibraryTable`, and so are the `sys/go<package>` bindings of the Go standard library, 24 packages from `sys/gomath` and `sys/gostrings` to `sys/gosha256` and `sys/golist`, see [GoStandardLibrary.md](GoStandardLibrary.md). `sys/os` holds three
+That is 19 import names, 10 system and 9 utility. `sys/js` is registered by cx for js/wasm and is not in `LibraryTable`, and so are the `sys/go<package>` bindings of the Go standard library, 29 packages from `sys/gomath` and `sys/gostrings` to `sys/gogzip` and `sys/gojson`, see [GoStandardLibrary.md](GoStandardLibrary.md). `sys/os` holds three
 system areas. Printing is core and maps to `TerminalOutputWrite` (503). The
 `i8.rand` to `f64.rand` opcodes are the `random` library (13), off unless
 `--enable=random`, and draw from

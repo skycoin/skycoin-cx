@@ -1,0 +1,823 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"bytes"
+	"strings"
+	"bufio"
+)
+
+var _ = printstrconv.Itoa
+
+func callErrAdvanceTooFarError() {
+	printfmt.Print("\x00section ErrAdvanceTooFarError\n")
+	output0 := bufio.ErrAdvanceTooFar.Error()
+	printfmt.Println("ErrAdvanceTooFarError")
+	printfmt.Println(string(output0))
+}
+
+func callErrBadReadCountError() {
+	printfmt.Print("\x00section ErrBadReadCountError\n")
+	output0 := bufio.ErrBadReadCount.Error()
+	printfmt.Println("ErrBadReadCountError")
+	printfmt.Println(string(output0))
+}
+
+func callErrBufferFullError() {
+	printfmt.Print("\x00section ErrBufferFullError\n")
+	output0 := bufio.ErrBufferFull.Error()
+	printfmt.Println("ErrBufferFullError")
+	printfmt.Println(string(output0))
+}
+
+func callErrFinalTokenError() {
+	printfmt.Print("\x00section ErrFinalTokenError\n")
+	output0 := bufio.ErrFinalToken.Error()
+	printfmt.Println("ErrFinalTokenError")
+	printfmt.Println(string(output0))
+}
+
+func callErrInvalidUnreadByteError() {
+	printfmt.Print("\x00section ErrInvalidUnreadByteError\n")
+	output0 := bufio.ErrInvalidUnreadByte.Error()
+	printfmt.Println("ErrInvalidUnreadByteError")
+	printfmt.Println(string(output0))
+}
+
+func callErrInvalidUnreadRuneError() {
+	printfmt.Print("\x00section ErrInvalidUnreadRuneError\n")
+	output0 := bufio.ErrInvalidUnreadRune.Error()
+	printfmt.Println("ErrInvalidUnreadRuneError")
+	printfmt.Println(string(output0))
+}
+
+func callErrNegativeAdvanceError() {
+	printfmt.Print("\x00section ErrNegativeAdvanceError\n")
+	output0 := bufio.ErrNegativeAdvance.Error()
+	printfmt.Println("ErrNegativeAdvanceError")
+	printfmt.Println(string(output0))
+}
+
+func callErrNegativeCountError() {
+	printfmt.Print("\x00section ErrNegativeCountError\n")
+	output0 := bufio.ErrNegativeCount.Error()
+	printfmt.Println("ErrNegativeCountError")
+	printfmt.Println(string(output0))
+}
+
+func callErrTooLongError() {
+	printfmt.Print("\x00section ErrTooLongError\n")
+	output0 := bufio.ErrTooLong.Error()
+	printfmt.Println("ErrTooLongError")
+	printfmt.Println(string(output0))
+}
+
+func callNewReader() {
+	printfmt.Print("\x00section NewReader\n")
+	input0 := strings.NewReader("Hello, Gopher 42\nline two\n")
+	output0 := bufio.NewReader(input0)
+	printfmt.Println("NewReader")
+	if output0 != nil {
+		printfmt.Println(int64(int32(output0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(bool(input0 != nil))
+}
+
+func callNewReaderSize() {
+	printfmt.Print("\x00section NewReaderSize\n")
+	input0 := strings.NewReader("Hello, Gopher 42\nline two\n")
+	var input1 int = 3
+	output0 := bufio.NewReaderSize(input0, input1)
+	printfmt.Println("NewReaderSize")
+	if output0 != nil {
+		printfmt.Println(int64(int32(output0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(bool(input0 != nil))
+}
+
+func callNewScanner() {
+	printfmt.Print("\x00section NewScanner\n")
+	input0 := strings.NewReader("Hello, Gopher 42\nline two\n")
+	output0 := bufio.NewScanner(input0)
+	printfmt.Println("NewScanner")
+	if output0 != nil {
+		printfmt.Println(string(output0.Text()))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(bool(input0 != nil))
+}
+
+func callNewWriter() {
+	printfmt.Print("\x00section NewWriter\n")
+	input0 := bytes.NewBufferString("")
+	output0 := bufio.NewWriter(input0)
+	printfmt.Println("NewWriter")
+	if output0 != nil {
+		printfmt.Println(int64(int32(output0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(bool(input0 != nil))
+}
+
+func callNewWriterSize() {
+	printfmt.Print("\x00section NewWriterSize\n")
+	input0 := bytes.NewBufferString("")
+	var input1 int = 3
+	output0 := bufio.NewWriterSize(input0, input1)
+	printfmt.Println("NewWriterSize")
+	if output0 != nil {
+		printfmt.Println(int64(int32(output0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(bool(input0 != nil))
+}
+
+func callReaderBuffered() {
+	printfmt.Print("\x00section ReaderBuffered\n")
+	input0 := bufio.NewReader(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	output0 := input0.Buffered()
+	printfmt.Println("ReaderBuffered")
+	printfmt.Println(int64(int32(output0)))
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callReaderDiscard() {
+	printfmt.Print("\x00section ReaderDiscard\n")
+	input0 := bufio.NewReader(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	var input1 int = 3
+	output0, output1 := input0.Discard(input1)
+	printfmt.Println("ReaderDiscard")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callReaderPeek() {
+	printfmt.Print("\x00section ReaderPeek\n")
+	input0 := bufio.NewReader(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	var input1 int = 3
+	output0, output1 := input0.Peek(input1)
+	printfmt.Println("ReaderPeek")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callReaderRead() {
+	printfmt.Print("\x00section ReaderRead\n")
+	input0 := bufio.NewReader(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Read(input1)
+	printfmt.Println("ReaderRead")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callReaderReadByte() {
+	printfmt.Print("\x00section ReaderReadByte\n")
+	input0 := bufio.NewReader(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	output0, output1 := input0.ReadByte()
+	printfmt.Println("ReaderReadByte")
+	printfmt.Println(uint64(uint8(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callReaderReadBytes() {
+	printfmt.Print("\x00section ReaderReadBytes\n")
+	input0 := bufio.NewReader(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	var input1 byte = 103
+	output0, output1 := input0.ReadBytes(input1)
+	printfmt.Println("ReaderReadBytes")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callReaderReadLine() {
+	printfmt.Print("\x00section ReaderReadLine\n")
+	input0 := bufio.NewReader(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	output0, output1, output2 := input0.ReadLine()
+	printfmt.Println("ReaderReadLine")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(bool(output1))
+	if output2 != nil {
+		printfmt.Println(output2.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callReaderReadRune() {
+	printfmt.Print("\x00section ReaderReadRune\n")
+	input0 := bufio.NewReader(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	output0, output1, output2 := input0.ReadRune()
+	printfmt.Println("ReaderReadRune")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(int64(int32(output1)))
+	if output2 != nil {
+		printfmt.Println(output2.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callReaderReadSlice() {
+	printfmt.Print("\x00section ReaderReadSlice\n")
+	input0 := bufio.NewReader(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	var input1 byte = 103
+	output0, output1 := input0.ReadSlice(input1)
+	printfmt.Println("ReaderReadSlice")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callReaderReadString() {
+	printfmt.Print("\x00section ReaderReadString\n")
+	input0 := bufio.NewReader(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	var input1 byte = 103
+	output0, output1 := input0.ReadString(input1)
+	printfmt.Println("ReaderReadString")
+	printfmt.Println(string(output0))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callReaderReset() {
+	printfmt.Print("\x00section ReaderReset\n")
+	input0 := bufio.NewReader(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	input1 := strings.NewReader("Hello, Gopher 42\nline two\n")
+	input0.Reset(input1)
+	printfmt.Println("ReaderReset")
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(bool(input1 != nil))
+}
+
+func callReaderSize() {
+	printfmt.Print("\x00section ReaderSize\n")
+	input0 := bufio.NewReader(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	output0 := input0.Size()
+	printfmt.Println("ReaderSize")
+	printfmt.Println(int64(int32(output0)))
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callReaderUnreadByte() {
+	printfmt.Print("\x00section ReaderUnreadByte\n")
+	input0 := bufio.NewReader(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	output0 := input0.UnreadByte()
+	printfmt.Println("ReaderUnreadByte")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callReaderUnreadRune() {
+	printfmt.Print("\x00section ReaderUnreadRune\n")
+	input0 := bufio.NewReader(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	output0 := input0.UnreadRune()
+	printfmt.Println("ReaderUnreadRune")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callReaderWriteTo() {
+	printfmt.Print("\x00section ReaderWriteTo\n")
+	input0 := bufio.NewReader(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	input1 := bytes.NewBufferString("")
+	output0, output1 := input0.WriteTo(input1)
+	printfmt.Println("ReaderWriteTo")
+	printfmt.Println(int64(int64(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(bool(input1 != nil))
+}
+
+func callScanBytes() {
+	printfmt.Print("\x00section ScanBytes\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 bool = true
+	output0, output1, output2 := bufio.ScanBytes(input0, input1)
+	printfmt.Println("ScanBytes")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(output1))
+	for _, element := range output1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if output2 != nil {
+		printfmt.Println(output2.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callScanLines() {
+	printfmt.Print("\x00section ScanLines\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 bool = true
+	output0, output1, output2 := bufio.ScanLines(input0, input1)
+	printfmt.Println("ScanLines")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(output1))
+	for _, element := range output1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if output2 != nil {
+		printfmt.Println(output2.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callScanRunes() {
+	printfmt.Print("\x00section ScanRunes\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 bool = true
+	output0, output1, output2 := bufio.ScanRunes(input0, input1)
+	printfmt.Println("ScanRunes")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(output1))
+	for _, element := range output1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if output2 != nil {
+		printfmt.Println(output2.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callScanWords() {
+	printfmt.Print("\x00section ScanWords\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 bool = true
+	output0, output1, output2 := bufio.ScanWords(input0, input1)
+	printfmt.Println("ScanWords")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(output1))
+	for _, element := range output1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if output2 != nil {
+		printfmt.Println(output2.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callScannerBuffer() {
+	printfmt.Print("\x00section ScannerBuffer\n")
+	input0 := bufio.NewScanner(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input2 int = 3
+	input0.Buffer(input1, input2)
+	printfmt.Println("ScannerBuffer")
+	if input0 != nil {
+		printfmt.Println(string(input0.Text()))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callScannerBytes() {
+	printfmt.Print("\x00section ScannerBytes\n")
+	input0 := bufio.NewScanner(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	output0 := input0.Bytes()
+	printfmt.Println("ScannerBytes")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if input0 != nil {
+		printfmt.Println(string(input0.Text()))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callScannerErr() {
+	printfmt.Print("\x00section ScannerErr\n")
+	input0 := bufio.NewScanner(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	output0 := input0.Err()
+	printfmt.Println("ScannerErr")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(string(input0.Text()))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callScannerScan() {
+	printfmt.Print("\x00section ScannerScan\n")
+	input0 := bufio.NewScanner(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	output0 := input0.Scan()
+	printfmt.Println("ScannerScan")
+	printfmt.Println(bool(output0))
+	if input0 != nil {
+		printfmt.Println(string(input0.Text()))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callScannerText() {
+	printfmt.Print("\x00section ScannerText\n")
+	input0 := bufio.NewScanner(strings.NewReader("Hello, Gopher 42\nline two\n"))
+	output0 := input0.Text()
+	printfmt.Println("ScannerText")
+	printfmt.Println(string(output0))
+	if input0 != nil {
+		printfmt.Println(string(input0.Text()))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callWriterAvailable() {
+	printfmt.Print("\x00section WriterAvailable\n")
+	input0 := bufio.NewWriter(bytes.NewBufferString(""))
+	output0 := input0.Available()
+	printfmt.Println("WriterAvailable")
+	printfmt.Println(int64(int32(output0)))
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callWriterAvailableBuffer() {
+	printfmt.Print("\x00section WriterAvailableBuffer\n")
+	input0 := bufio.NewWriter(bytes.NewBufferString(""))
+	output0 := input0.AvailableBuffer()
+	printfmt.Println("WriterAvailableBuffer")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callWriterBuffered() {
+	printfmt.Print("\x00section WriterBuffered\n")
+	input0 := bufio.NewWriter(bytes.NewBufferString(""))
+	output0 := input0.Buffered()
+	printfmt.Println("WriterBuffered")
+	printfmt.Println(int64(int32(output0)))
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callWriterFlush() {
+	printfmt.Print("\x00section WriterFlush\n")
+	input0 := bufio.NewWriter(bytes.NewBufferString(""))
+	output0 := input0.Flush()
+	printfmt.Println("WriterFlush")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callWriterReadFrom() {
+	printfmt.Print("\x00section WriterReadFrom\n")
+	input0 := bufio.NewWriter(bytes.NewBufferString(""))
+	input1 := strings.NewReader("Hello, Gopher 42\nline two\n")
+	output0, output1 := input0.ReadFrom(input1)
+	printfmt.Println("WriterReadFrom")
+	printfmt.Println(int64(int64(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(bool(input1 != nil))
+}
+
+func callWriterReset() {
+	printfmt.Print("\x00section WriterReset\n")
+	input0 := bufio.NewWriter(bytes.NewBufferString(""))
+	input1 := bytes.NewBufferString("")
+	input0.Reset(input1)
+	printfmt.Println("WriterReset")
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(bool(input1 != nil))
+}
+
+func callWriterSize() {
+	printfmt.Print("\x00section WriterSize\n")
+	input0 := bufio.NewWriter(bytes.NewBufferString(""))
+	output0 := input0.Size()
+	printfmt.Println("WriterSize")
+	printfmt.Println(int64(int32(output0)))
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callWriterWrite() {
+	printfmt.Print("\x00section WriterWrite\n")
+	input0 := bufio.NewWriter(bytes.NewBufferString(""))
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Write(input1)
+	printfmt.Println("WriterWrite")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callWriterWriteByte() {
+	printfmt.Print("\x00section WriterWriteByte\n")
+	input0 := bufio.NewWriter(bytes.NewBufferString(""))
+	var input1 byte = 103
+	output0 := input0.WriteByte(input1)
+	printfmt.Println("WriterWriteByte")
+	if output0 != nil {
+		printfmt.Println(output0.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callWriterWriteRune() {
+	printfmt.Print("\x00section WriterWriteRune\n")
+	input0 := bufio.NewWriter(bytes.NewBufferString(""))
+	var input1 rune = 103
+	output0, output1 := input0.WriteRune(input1)
+	printfmt.Println("WriterWriteRune")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func callWriterWriteString() {
+	printfmt.Print("\x00section WriterWriteString\n")
+	input0 := bufio.NewWriter(bytes.NewBufferString(""))
+	var input1 string = "Hello, Gopher 42"
+	output0, output1 := input0.WriteString(input1)
+	printfmt.Println("WriterWriteString")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	if input0 != nil {
+		printfmt.Println(int64(int32(input0.Buffered())))
+	} else {
+		printfmt.Println("nil")
+	}
+}
+
+func main() {
+	callErrAdvanceTooFarError()
+	callErrBadReadCountError()
+	callErrBufferFullError()
+	callErrFinalTokenError()
+	callErrInvalidUnreadByteError()
+	callErrInvalidUnreadRuneError()
+	callErrNegativeAdvanceError()
+	callErrNegativeCountError()
+	callErrTooLongError()
+	callNewReader()
+	callNewReaderSize()
+	callNewScanner()
+	callNewWriter()
+	callNewWriterSize()
+	callReaderBuffered()
+	callReaderDiscard()
+	callReaderPeek()
+	callReaderRead()
+	callReaderReadByte()
+	callReaderReadBytes()
+	callReaderReadLine()
+	callReaderReadRune()
+	callReaderReadSlice()
+	callReaderReadString()
+	callReaderReset()
+	callReaderSize()
+	callReaderUnreadByte()
+	callReaderUnreadRune()
+	callReaderWriteTo()
+	callScanBytes()
+	callScanLines()
+	callScanRunes()
+	callScanWords()
+	callScannerBuffer()
+	callScannerBytes()
+	callScannerErr()
+	callScannerScan()
+	callScannerText()
+	callWriterAvailable()
+	callWriterAvailableBuffer()
+	callWriterBuffered()
+	callWriterFlush()
+	callWriterReadFrom()
+	callWriterReset()
+	callWriterSize()
+	callWriterWrite()
+	callWriterWriteByte()
+	callWriterWriteRune()
+	callWriterWriteString()
+}

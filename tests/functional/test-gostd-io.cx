@@ -1,0 +1,74 @@
+package main
+
+import "sys/gobytes"
+import "sys/gostrings"
+import "sys/goio"
+import "sys/gobufio"
+import "sys/gogzip"
+import "sys/goflate"
+import "sys/gojson"
+import "sys/gohex"
+import "sys/gobinary"
+import "sys/string"
+
+func main() {
+	var failure str
+	var written i32
+
+	// io.Copy from a strings.Reader into a bytes.Buffer.
+	var buffer i32 = gobytes.NewBufferString("")
+	var copied i64
+	copied, failure = goio.Copy(buffer, gostrings.NewReader("copy me"))
+	i64.print(copied)
+	string.PrintLine(gobytes.BufferString(buffer))
+
+	// gzip a text into a buffer and read it back.
+	var packed i32 = gobytes.NewBufferString("")
+	var zipper i32 = gogzip.NewWriter(packed)
+	written, failure = gogzip.WriterWrite(zipper, []ui8{72UB, 101UB, 108UB, 108UB, 111UB, 44UB, 32UB, 71UB, 111UB})
+	failure = gogzip.WriterClose(zipper)
+	i32.print(written)
+	var unzipper i32
+	unzipper, failure = gogzip.NewReader(packed)
+	string.PrintLine(failure)
+	var plain []ui8
+	plain, failure = goio.ReadAll(unzipper)
+	i32.print(len(plain))
+	string.PrintLine(gobytes.BufferString(gobytes.NewBuffer(plain)))
+
+	// flate the same way.
+	var deflated i32 = gobytes.NewBufferString("")
+	var deflater i32
+	deflater, failure = goflate.NewWriter(deflated, 9)
+	written, failure = goio.WriteString(deflater, "flate round trip")
+	failure = goflate.WriterClose(deflater)
+	plain, failure = goio.ReadAll(goflate.NewReader(deflated))
+	string.PrintLine(gobytes.BufferString(gobytes.NewBuffer(plain)))
+
+	// bufio buffers writes until Flush, and scans lines.
+	var target i32 = gobytes.NewBufferString("")
+	var buffered i32 = gobufio.NewWriter(target)
+	written, failure = gobufio.WriterWriteString(buffered, "held")
+	i32.print(gobytes.BufferLen(target))
+	failure = gobufio.WriterFlush(buffered)
+	string.PrintLine(gobytes.BufferString(target))
+	var scanner i32 = gobufio.NewScanner(gostrings.NewReader("one\ntwo\n"))
+	for gobufio.ScannerScan(scanner) {
+		string.PrintLine(gobufio.ScannerText(scanner))
+	}
+
+	// json.Encoder writes a value and a newline, hex.NewEncoder hex.
+	var encoded i32 = gobytes.NewBufferString("")
+	failure = gojson.EncoderEncode(gojson.NewEncoder(encoded), 42)
+	string.PrintLine(gobytes.BufferString(encoded))
+	var decoder i32 = gojson.NewDecoder(gostrings.NewReader("[1, 2] 3"))
+	bool.print(gojson.DecoderMore(decoder))
+	var hexed i32 = gobytes.NewBufferString("")
+	written, failure = goio.WriteString(gohex.NewEncoder(hexed), "Hi")
+	string.PrintLine(gobytes.BufferString(hexed))
+
+	// binary.ReadUvarint reads 300 from a bytes.Reader.
+	var number ui64
+	number, failure = gobinary.ReadUvarint(gobytes.NewReader([]ui8{172UB, 2UB}))
+	ui64.print(number)
+}

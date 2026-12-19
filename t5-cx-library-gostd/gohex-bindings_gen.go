@@ -4,6 +4,7 @@ package gostd
 
 import (
 	"encoding/hex"
+	"io"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -19,11 +20,20 @@ func gohexFunctions() []extension.Function {
 		{FunctionName: "gohex.DecodeString", FunctionInputs: "str", FunctionOutputs: "[]ui8 str", FunctionRun: opGohexDecodeString},
 		{FunctionName: "gohex.DecodedLen", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGohexDecodedLen, FunctionVmRun: vmGohexDecodedLen},
 		{FunctionName: "gohex.Dump", FunctionInputs: "[]ui8", FunctionOutputs: "str", FunctionRun: opGohexDump},
+		{FunctionName: "gohex.Dumper", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGohexDumper},
 		{FunctionName: "gohex.Encode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "i32", FunctionRun: opGohexEncode},
 		{FunctionName: "gohex.EncodeToString", FunctionInputs: "[]ui8", FunctionOutputs: "str", FunctionRun: opGohexEncodeToString},
 		{FunctionName: "gohex.EncodedLen", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGohexEncodedLen, FunctionVmRun: vmGohexEncodedLen},
 		{FunctionName: "gohex.ErrLengthError", FunctionInputs: "", FunctionOutputs: "str", FunctionRun: opGohexErrLengthError},
 		{FunctionName: "gohex.InvalidByteErrorError", FunctionInputs: "ui8", FunctionOutputs: "str", FunctionRun: opGohexInvalidByteErrorError},
+		{FunctionName: "gohex.NewDecoder", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGohexNewDecoder},
+		{FunctionName: "gohex.NewEncoder", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGohexNewEncoder},
+		{FunctionName: "gohex.ReaderRead", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGohexReaderRead},
+		{FunctionName: "gohex.WriterWrite", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGohexWriterWrite},
+		{FunctionName: "gohex.WriteCloserClose", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGohexWriteCloserClose},
+		{FunctionName: "gohex.WriteCloserWrite", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGohexWriteCloserWrite},
+		{FunctionName: "gohex.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
+		{FunctionName: "gohex.ReferenceCount", FunctionOutputs: "i32", FunctionRun: opObjectReferenceCount},
 	}
 }
 
@@ -91,6 +101,17 @@ func opGohexDump(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
+// opGohexDumper is hex.Dumper, func(w io.Writer) io.WriteCloser.
+func opGohexDumper(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(io.Writer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*io.Writer)(nil))
+		return
+	}
+	output0 := hex.Dumper(input0)
+	outputs[0].I32Set(prgrm, objectReferenceAdd(prgrm, output0, output0 == nil))
+}
+
 // opGohexEncode is hex.Encode, func(dst []byte, src []byte) int.
 func opGohexEncode(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
@@ -137,4 +158,79 @@ func opGohexInvalidByteErrorError(prgrm *ast.CXProgram, inputs []ast.CXValue, ou
 	input0 := hex.InvalidByteError(inputs[0].UI8Get(prgrm))
 	output0 := input0.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
+}
+
+// opGohexNewDecoder is hex.NewDecoder, func(r io.Reader) io.Reader.
+func opGohexNewDecoder(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(io.Reader)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*io.Reader)(nil))
+		return
+	}
+	output0 := hex.NewDecoder(input0)
+	outputs[0].I32Set(prgrm, objectReferenceAdd(prgrm, output0, output0 == nil))
+}
+
+// opGohexNewEncoder is hex.NewEncoder, func(w io.Writer) io.Writer.
+func opGohexNewEncoder(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(io.Writer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*io.Writer)(nil))
+		return
+	}
+	output0 := hex.NewEncoder(input0)
+	outputs[0].I32Set(prgrm, objectReferenceAdd(prgrm, output0, output0 == nil))
+}
+
+// opGohexReaderRead is io.Reader.Read, func(p []byte) (n int, err error).
+func opGohexReaderRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(io.Reader)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*io.Reader)(nil))
+		return
+	}
+	input1 := sliceUI8Read(prgrm, &inputs[1])
+	output0, output1 := input0.Read(input1)
+	sliceUI8WriteBack(prgrm, &inputs[1], input1)
+	outputs[0].I32Set(prgrm, int32(output0))
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
+// opGohexWriterWrite is io.Writer.Write, func(p []byte) (n int, err error).
+func opGohexWriterWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(io.Writer)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*io.Writer)(nil))
+		return
+	}
+	input1 := sliceUI8Read(prgrm, &inputs[1])
+	output0, output1 := input0.Write(input1)
+	sliceUI8WriteBack(prgrm, &inputs[1], input1)
+	outputs[0].I32Set(prgrm, int32(output0))
+	errorOutput(prgrm, &outputs[1], output1)
+}
+
+// opGohexWriteCloserClose is io.WriteCloser.Close, func() error.
+func opGohexWriteCloserClose(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(io.WriteCloser)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*io.WriteCloser)(nil))
+		return
+	}
+	output0 := input0.Close()
+	errorOutput(prgrm, &outputs[0], output0)
+}
+
+// opGohexWriteCloserWrite is io.WriteCloser.Write, func(p []byte) (n int, err error).
+func opGohexWriteCloserWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	input0, found0 := objectReferenceObject(inputs[0].I32Get(prgrm)).(io.WriteCloser)
+	if !found0 {
+		objectReferenceFault(prgrm, inputs[0].I32Get(prgrm), (*io.WriteCloser)(nil))
+		return
+	}
+	input1 := sliceUI8Read(prgrm, &inputs[1])
+	output0, output1 := input0.Write(input1)
+	sliceUI8WriteBack(prgrm, &inputs[1], input1)
+	outputs[0].I32Set(prgrm, int32(output0))
+	errorOutput(prgrm, &outputs[1], output1)
 }

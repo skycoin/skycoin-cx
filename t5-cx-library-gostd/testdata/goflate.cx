@@ -1,0 +1,204 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/goflate that Go
+// does not panic for with the sample inputs. goflate.txt is what Go prints.
+package main
+
+import "sys/goflate"
+import "sys/string"
+import "sys/gobytes"
+
+func callCorruptInputErrorError() {
+	string.PrintLine("CorruptInputErrorError")
+	var input0 i64 = 1234567L
+	var output0 str
+	output0 = goflate.CorruptInputErrorError(input0)
+	string.PrintLine(output0)
+}
+
+func callInternalErrorError() {
+	string.PrintLine("InternalErrorError")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = goflate.InternalErrorError(input0)
+	string.PrintLine(output0)
+}
+
+func callNewReader() {
+	string.PrintLine("NewReader")
+	var input0 i32 = gobytes.NewBuffer([]ui8{0UB, 16UB, 0UB, 239UB, 255UB, 72UB, 101UB, 108UB, 108UB, 111UB, 44UB, 32UB, 71UB, 111UB, 112UB, 104UB, 101UB, 114UB, 32UB, 52UB, 50UB, 3UB, 0UB})
+	var output0 i32
+	output0 = goflate.NewReader(input0)
+	bool.print(output0 != 0)
+	bool.print(input0 != 0)
+}
+
+func callNewReaderDict() {
+	string.PrintLine("NewReaderDict")
+	var input0 i32 = gobytes.NewBuffer([]ui8{0UB, 16UB, 0UB, 239UB, 255UB, 72UB, 101UB, 108UB, 108UB, 111UB, 44UB, 32UB, 71UB, 111UB, 112UB, 104UB, 101UB, 114UB, 32UB, 52UB, 50UB, 3UB, 0UB})
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	output0 = goflate.NewReaderDict(input0, input1)
+	bool.print(output0 != 0)
+	bool.print(input0 != 0)
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callNewWriter() {
+	string.PrintLine("NewWriter")
+	var input0 i32 = gobytes.NewBufferString("")
+	var input1 i32 = 3
+	var output0 i32
+	var output1 str
+	output0, output1 = goflate.NewWriter(input0, input1)
+	if output0 != 0 {
+		bool.print(output0 != 0)
+	} else {
+		string.PrintLine("nil")
+	}
+	string.PrintLine(output1)
+	bool.print(input0 != 0)
+}
+
+func callNewWriterDict() {
+	string.PrintLine("NewWriterDict")
+	var input0 i32 = gobytes.NewBufferString("")
+	var input1 i32 = 3
+	var input2 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = goflate.NewWriterDict(input0, input1, input2)
+	if output0 != 0 {
+		bool.print(output0 != 0)
+	} else {
+		string.PrintLine("nil")
+	}
+	string.PrintLine(output1)
+	bool.print(input0 != 0)
+	i32.print(len(input2))
+	for index := 0; index < len(input2); index++ {
+		ui8.print(input2[index])
+	}
+}
+
+func callWriterClose() {
+	string.PrintLine("WriterClose")
+	var input0 i32 = sampleFlateWriter()
+	var output0 str
+	output0 = goflate.WriterClose(input0)
+	string.PrintLine(output0)
+	if input0 != 0 {
+		bool.print(input0 != 0)
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callWriterFlush() {
+	string.PrintLine("WriterFlush")
+	var input0 i32 = sampleFlateWriter()
+	var output0 str
+	output0 = goflate.WriterFlush(input0)
+	string.PrintLine(output0)
+	if input0 != 0 {
+		bool.print(input0 != 0)
+	} else {
+		string.PrintLine("nil")
+	}
+}
+
+func callWriterReset() {
+	string.PrintLine("WriterReset")
+	var input0 i32 = sampleFlateWriter()
+	var input1 i32 = gobytes.NewBufferString("")
+	goflate.WriterReset(input0, input1)
+	if input0 != 0 {
+		bool.print(input0 != 0)
+	} else {
+		string.PrintLine("nil")
+	}
+	bool.print(input1 != 0)
+}
+
+func callWriterWrite() {
+	string.PrintLine("WriterWrite")
+	var input0 i32 = sampleFlateWriter()
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = goflate.WriterWrite(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	if input0 != 0 {
+		bool.print(input0 != 0)
+	} else {
+		string.PrintLine("nil")
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callReaderRead() {
+	string.PrintLine("ReaderRead")
+	var input0 i32 = gobytes.NewBuffer([]ui8{0UB, 16UB, 0UB, 239UB, 255UB, 72UB, 101UB, 108UB, 108UB, 111UB, 44UB, 32UB, 71UB, 111UB, 112UB, 104UB, 101UB, 114UB, 32UB, 52UB, 50UB, 3UB, 0UB})
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = goflate.ReaderRead(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	bool.print(input0 != 0)
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callReadCloserClose() {
+	string.PrintLine("ReadCloserClose")
+	var input0 i32 = goflate.NewReader(gobytes.NewBuffer([]ui8{0UB, 16UB, 0UB, 239UB, 255UB, 72UB, 101UB, 108UB, 108UB, 111UB, 44UB, 32UB, 71UB, 111UB, 112UB, 104UB, 101UB, 114UB, 32UB, 52UB, 50UB, 3UB, 0UB}))
+	var output0 str
+	output0 = goflate.ReadCloserClose(input0)
+	string.PrintLine(output0)
+	bool.print(input0 != 0)
+}
+
+func callReadCloserRead() {
+	string.PrintLine("ReadCloserRead")
+	var input0 i32 = goflate.NewReader(gobytes.NewBuffer([]ui8{0UB, 16UB, 0UB, 239UB, 255UB, 72UB, 101UB, 108UB, 108UB, 111UB, 44UB, 32UB, 71UB, 111UB, 112UB, 104UB, 101UB, 114UB, 32UB, 52UB, 50UB, 3UB, 0UB}))
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = goflate.ReadCloserRead(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	bool.print(input0 != 0)
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func main() {
+	callCorruptInputErrorError()
+	callInternalErrorError()
+	callNewReader()
+	callNewReaderDict()
+	callNewWriter()
+	callNewWriterDict()
+	callWriterClose()
+	callWriterFlush()
+	callWriterReset()
+	callWriterWrite()
+	callReaderRead()
+	callReadCloserClose()
+	callReadCloserRead()
+}
+
+func sampleFlateWriter() (writer i32) {
+	var failure str
+	writer, failure = goflate.NewWriter(gobytes.NewBufferString(""), 6)
+}

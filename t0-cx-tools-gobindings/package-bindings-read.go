@@ -52,11 +52,19 @@ func packageBindingsRead(entry packageListEntry) (packageBindings, error) {
 		if !found {
 			return packageBindings{}, fmt.Errorf("%s: %s is not a type", entry.EntryImportPath, referenceName)
 		}
-		if typeName.Pkg() != goPackage {
-			if _, interfaceFound := typeName.Type().Underlying().(*types.Interface); !interfaceFound || referenceName[0] != '*' {
-				return packageBindings{}, fmt.Errorf("%s: %s of another package must be an interface marked *", entry.EntryImportPath, referenceName)
+		_, interfaceFound := typeName.Type().Underlying().(*types.Interface)
+		if typeName.Pkg() != goPackage && (!interfaceFound || referenceName[0] != '*') {
+			return packageBindings{}, fmt.Errorf("%s: %s of another package must be an interface marked *", entry.EntryImportPath, referenceName)
+		}
+		if interfaceFound {
+			// An interface, as hash.Hash32 or the io.Reader of package io, is
+			// held as it is, and its methods take it first.
+			if referenceName[0] != '*' {
+				return packageBindings{}, fmt.Errorf("%s: the interface %s must be marked *", entry.EntryImportPath, referenceName)
 			}
 			interfaceNames = append(interfaceNames, typeName)
+		}
+		if typeName.Pkg() != goPackage && !stringListed(bindings.BindingsGoImports, typeName.Pkg().Path()) {
 			bindings.BindingsGoImports = append(bindings.BindingsGoImports, typeName.Pkg().Path())
 		}
 		forms.FormsReferences[typeName] = true
@@ -127,7 +135,10 @@ func packageBindingsRead(entry packageListEntry) (packageBindings, error) {
 			}
 		case *types.TypeName:
 			named, ok := memberObject.Type().(*types.Named)
-			if !ok || named.TypeParams().Len() > 0 {
+			if !ok {
+				continue
+			}
+			if _, interfaceFound := named.Underlying().(*types.Interface); named.TypeParams().Len() > 0 || interfaceFound {
 				continue
 			}
 			referenced, byPointer := entry.referenceForm(memberName)

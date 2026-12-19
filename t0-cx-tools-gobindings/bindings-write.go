@@ -187,8 +187,10 @@ func opFunctionWrite(text *strings.Builder, bindings *packageBindings, function 
 		fmt.Fprintf(text, "\n// %s is %s.%s, %s.\n", goFunctionName("op", bindings, function), bindings.BindingsGoName, strings.TrimPrefix(goName, bindings.BindingsGoName+"."), function.FunctionGoComment)
 	}
 	// A call into package strings is a string operation of the STRHOT check
-	// even when no str crosses, as for gostrings.BuilderLen.
-	if stringPassed(function) || (bindings.BindingsImportPath == "strings" && !function.FunctionExpression) {
+	// even when no str crosses, as for gostrings.BuilderLen, but a method of
+	// an interface such as io.Writer.Write calls no function of strings.
+	interfaceMethod := function.FunctionReceiver && function.FunctionInputs[0].ValueReferenceInterface
+	if stringPassed(function) || (bindings.BindingsImportPath == "strings" && !function.FunctionExpression && !interfaceMethod) {
 		fmt.Fprintf(text, "// VIOLATION STRHOT-%d: B, %s, #412.\n", codes.codeOf(handlersFile, goFunctionName("op", bindings, function)), strhotBindingNote)
 	}
 	fmt.Fprintf(text, "func %s(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {\n", goFunctionName("op", bindings, function))
@@ -289,36 +291,64 @@ func vmFormWrite(text *strings.Builder, bindings *packageBindings, function func
 // the place of the input among the inputs of that kind. Each is the CX
 // literal and the Go literal.
 var sampleValues = map[string][][2]string{
-	"bool":              {{"true", "true"}, {"false", "false"}},
-	"i8":                {{"-3B", "-3"}, {"5B", "5"}},
-	"i16":               {{"300H", "300"}, {"7H", "7"}},
-	"i32":               {{"3", "3"}, {"2", "2"}, {"5", "5"}},
-	"rune":              {{"103", "103"}, {"71", "71"}},
-	"i64":               {{"1234567L", "1234567"}, {"3L", "3"}},
-	"ui8":               {{"103UB", "103"}, {"7UB", "7"}},
-	"ui16":              {{"500UH", "500"}, {"3UH", "3"}},
-	"ui32":              {{"7U", "7"}, {"3U", "3"}},
-	"ui64":              {{"42UL", "42"}, {"7UL", "7"}},
-	"f32":               {{"0.75", "0.75"}, {"2.5", "2.5"}, {"-1.5", "-1.5"}},
-	"f64":               {{"0.75D", "0.75"}, {"2.5D", "2.5"}, {"-1.5D", "-1.5"}},
-	"str":               {{`"Hello, Gopher 42"`, `"Hello, Gopher 42"`}, {`"o"`, `"o"`}, {`"-"`, `"-"`}},
-	"[]ui8":             {{"[]ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}", "{72, 105, 44, 32, 67, 88, 32, 55, 33}"}, {"[]ui8{44UB, 32UB}", "{44, 32}"}},
-	"[]str":             {{`[]str{"Gopher", "Go", "o", "0"}`, `{"Gopher", "Go", "o", "0"}`}},
-	"[][]ui8":           {{"[][]ui8{[]ui8{72UB, 105UB}, []ui8{}, []ui8{67UB, 88UB, 33UB}}", "{{72, 105}, {}, {67, 88, 33}}"}},
-	"[]i8":              {{"[]i8{5B, -2B, 9B}", "{5, -2, 9}"}},
-	"[]i16":             {{"[]i16{5H, -2H, 9H}", "{5, -2, 9}"}},
-	"[]i32":             {{"[]i32{5, -2, 9}", "{5, -2, 9}"}},
-	"[]i64":             {{"[]i64{5L, -2L, 9L}", "{5, -2, 9}"}},
-	"[]ui16":            {{"[]ui16{5UH, 2UH, 9UH}", "{5, 2, 9}"}},
-	"[]ui32":            {{"[]ui32{5U, 2U, 9U}", "{5, 2, 9}"}},
-	"[]ui64":            {{"[]ui64{5UL, 2UL, 9UL}", "{5, 2, 9}"}},
-	"[]f32":             {{"[]f32{3.5, -1.0, 2.0}", "{3.5, -1.0, 2.0}"}},
-	"[]f64":             {{"[]f64{3.5D, -1.0D, 2.0D}", "{3.5, -1.0, 2.0}"}},
-	"*strings.Builder":  {{"gostrings.BuilderNew()", "new(strings.Builder)"}},
-	"*strings.Reader":   {{`gostrings.NewReader("Hello, Gopher 42")`, `strings.NewReader("Hello, Gopher 42")`}},
-	"*strings.Replacer": {{`gostrings.NewReplacer([]str{"Gopher", "Go", "o", "0"})`, `strings.NewReplacer("Gopher", "Go", "o", "0")`}},
-	"*bytes.Buffer":     {{`gobytes.NewBufferString("Hello, Gopher 42")`, `bytes.NewBufferString("Hello, Gopher 42")`}},
-	"*bytes.Reader":     {{"gobytes.NewReader([]ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB})", "bytes.NewReader([]byte{72, 105, 44, 32, 67, 88})"}},
+	"bool":                          {{"true", "true"}, {"false", "false"}},
+	"i8":                            {{"-3B", "-3"}, {"5B", "5"}},
+	"i16":                           {{"300H", "300"}, {"7H", "7"}},
+	"i32":                           {{"3", "3"}, {"2", "2"}, {"5", "5"}},
+	"rune":                          {{"103", "103"}, {"71", "71"}},
+	"i64":                           {{"1234567L", "1234567"}, {"3L", "3"}},
+	"ui8":                           {{"103UB", "103"}, {"7UB", "7"}},
+	"ui16":                          {{"500UH", "500"}, {"3UH", "3"}},
+	"ui32":                          {{"7U", "7"}, {"3U", "3"}},
+	"ui64":                          {{"42UL", "42"}, {"7UL", "7"}},
+	"f32":                           {{"0.75", "0.75"}, {"2.5", "2.5"}, {"-1.5", "-1.5"}},
+	"f64":                           {{"0.75D", "0.75"}, {"2.5D", "2.5"}, {"-1.5D", "-1.5"}},
+	"str":                           {{`"Hello, Gopher 42"`, `"Hello, Gopher 42"`}, {`"o"`, `"o"`}, {`"-"`, `"-"`}},
+	"[]ui8":                         {{"[]ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}", "{72, 105, 44, 32, 67, 88, 32, 55, 33}"}, {"[]ui8{44UB, 32UB}", "{44, 32}"}},
+	"[]str":                         {{`[]str{"Gopher", "Go", "o", "0"}`, `{"Gopher", "Go", "o", "0"}`}},
+	"[][]ui8":                       {{"[][]ui8{[]ui8{72UB, 105UB}, []ui8{}, []ui8{67UB, 88UB, 33UB}}", "{{72, 105}, {}, {67, 88, 33}}"}},
+	"[]i8":                          {{"[]i8{5B, -2B, 9B}", "{5, -2, 9}"}},
+	"[]i16":                         {{"[]i16{5H, -2H, 9H}", "{5, -2, 9}"}},
+	"[]i32":                         {{"[]i32{5, -2, 9}", "{5, -2, 9}"}},
+	"[]i64":                         {{"[]i64{5L, -2L, 9L}", "{5, -2, 9}"}},
+	"[]ui16":                        {{"[]ui16{5UH, 2UH, 9UH}", "{5, 2, 9}"}},
+	"[]ui32":                        {{"[]ui32{5U, 2U, 9U}", "{5, 2, 9}"}},
+	"[]ui64":                        {{"[]ui64{5UL, 2UL, 9UL}", "{5, 2, 9}"}},
+	"[]f32":                         {{"[]f32{3.5, -1.0, 2.0}", "{3.5, -1.0, 2.0}"}},
+	"[]f64":                         {{"[]f64{3.5D, -1.0D, 2.0D}", "{3.5, -1.0, 2.0}"}},
+	"*strings.Builder":              {{"gostrings.BuilderNew()", "new(strings.Builder)"}},
+	"*strings.Reader":               {{`gostrings.NewReader("Hello, Gopher 42")`, `strings.NewReader("Hello, Gopher 42")`}},
+	"*strings.Replacer":             {{`gostrings.NewReplacer([]str{"Gopher", "Go", "o", "0"})`, `strings.NewReplacer("Gopher", "Go", "o", "0")`}},
+	"*bytes.Buffer":                 {{`gobytes.NewBufferString("Hello, Gopher 42")`, `bytes.NewBufferString("Hello, Gopher 42")`}},
+	"*bytes.Reader":                 {{"gobytes.NewReader([]ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB})", "bytes.NewReader([]byte{72, 105, 44, 32, 67, 88})"}},
+	"strings io.Writer":             {{"gostrings.BuilderNew()", "new(strings.Builder)"}},
+	"bytes io.Reader":               {{`gobytes.NewBufferString("Hello, Gopher 42")`, `bytes.NewBufferString("Hello, Gopher 42")`}},
+	"bytes io.Writer":               {{`gobytes.NewBufferString("")`, `bytes.NewBufferString("")`}},
+	"encoding/hex io.Reader":        {{`gobytes.NewBufferString("48692c204358")`, `bytes.NewBufferString("48692c204358")`}},
+	"encoding/hex io.Writer":        {{`gobytes.NewBufferString("")`, `bytes.NewBufferString("")`}},
+	"encoding/hex io.WriteCloser":   {{`gohex.Dumper(gobytes.NewBufferString(""))`, `hex.Dumper(bytes.NewBufferString(""))`}},
+	"encoding/binary io.Reader":     {{"gobytes.NewReader([]ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB})", "bytes.NewReader([]byte{72, 105, 44, 32, 67, 88, 32, 55})"}},
+	"encoding/binary io.Writer":     {{`gobytes.NewBufferString("")`, `bytes.NewBufferString("")`}},
+	"encoding/binary io.ByteReader": {{"gobytes.NewReader([]ui8{172UB, 2UB, 7UB})", "bytes.NewReader([]byte{172, 2, 7})"}},
+	"io io.Reader":                  {{`gostrings.NewReader("Hello, Gopher 42")`, `strings.NewReader("Hello, Gopher 42")`}},
+	"io io.Writer":                  {{`gobytes.NewBufferString("")`, `bytes.NewBufferString("")`}},
+	"bufio io.Reader":               {{`gostrings.NewReader("Hello, Gopher 42\nline two\n")`, `strings.NewReader("Hello, Gopher 42\nline two\n")`}},
+	"bufio io.Writer":               {{`gobytes.NewBufferString("")`, `bytes.NewBufferString("")`}},
+	"*bufio.Reader":                 {{`gobufio.NewReader(gostrings.NewReader("Hello, Gopher 42\nline two\n"))`, `bufio.NewReader(strings.NewReader("Hello, Gopher 42\nline two\n"))`}},
+	"*bufio.Writer":                 {{`gobufio.NewWriter(gobytes.NewBufferString(""))`, `bufio.NewWriter(bytes.NewBufferString(""))`}},
+	"*bufio.Scanner":                {{`gobufio.NewScanner(gostrings.NewReader("Hello, Gopher 42\nline two\n"))`, `bufio.NewScanner(strings.NewReader("Hello, Gopher 42\nline two\n"))`}},
+	"compress/gzip io.Reader":       {{"gobytes.NewBuffer([]ui8{72UB, 105UB})", "bytes.NewBuffer([]byte{72, 105})"}},
+	"compress/gzip io.Writer":       {{`gobytes.NewBufferString("")`, `bytes.NewBufferString("")`}},
+	"*gzip.Writer":                  {{`gogzip.NewWriter(gobytes.NewBufferString(""))`, `gzip.NewWriter(bytes.NewBufferString(""))`}},
+	"*gzip.Reader":                  {{"sampleGzipReader()", "sampleGzipReader()"}},
+	"compress/flate io.Reader":      {{"gobytes.NewBuffer([]ui8{0UB, 16UB, 0UB, 239UB, 255UB, 72UB, 101UB, 108UB, 108UB, 111UB, 44UB, 32UB, 71UB, 111UB, 112UB, 104UB, 101UB, 114UB, 32UB, 52UB, 50UB, 3UB, 0UB})", "bytes.NewBuffer([]byte{0, 16, 0, 239, 255, 72, 101, 108, 108, 111, 44, 32, 71, 111, 112, 104, 101, 114, 32, 52, 50, 3, 0})"}},
+	"compress/flate io.Writer":      {{`gobytes.NewBufferString("")`, `bytes.NewBufferString("")`}},
+	"compress/flate io.ReadCloser":  {{"goflate.NewReader(gobytes.NewBuffer([]ui8{0UB, 16UB, 0UB, 239UB, 255UB, 72UB, 101UB, 108UB, 108UB, 111UB, 44UB, 32UB, 71UB, 111UB, 112UB, 104UB, 101UB, 114UB, 32UB, 52UB, 50UB, 3UB, 0UB}))", "flate.NewReader(bytes.NewBuffer([]byte{0, 16, 0, 239, 255, 72, 101, 108, 108, 111, 44, 32, 71, 111, 112, 104, 101, 114, 32, 52, 50, 3, 0}))"}},
+	"*flate.Writer":                 {{"sampleFlateWriter()", "sampleFlateWriter()"}},
+	"encoding/json io.Reader":       {{`gostrings.NewReader("[1, 2] 3")`, `strings.NewReader("[1, 2] 3")`}},
+	"encoding/json io.Writer":       {{`gobytes.NewBufferString("")`, `bytes.NewBufferString("")`}},
+	"*json.Encoder":                 {{`gojson.NewEncoder(gobytes.NewBufferString(""))`, `json.NewEncoder(bytes.NewBufferString(""))`}},
+	"*json.Decoder":                 {{`gojson.NewDecoder(gostrings.NewReader("[1, 2] 3"))`, `json.NewDecoder(strings.NewReader("[1, 2] 3"))`}},
 	"time.Time": {{"gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())", "time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)"},
 		{`gotime.Date(2001, 2, 3, 4, 5, 6, 7, gotime.FixedZone("CET", 3600))`, `time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))`}},
 	"*time.Location":           {{`gotime.FixedZone("CET", 3600)`, `time.FixedZone("CET", 3600)`}, {"gotime.UTC()", "time.UTC"}},
@@ -356,6 +386,19 @@ var referencePrints = map[string]referencePrint{
 	"hash.Hash32":       {"ui32", "{package}.Hash32Sum32(%s)", "%s.Sum32()"},
 	"hash.Hash64":       {"ui64", "{package}.Hash64Sum64(%s)", "%s.Sum64()"},
 	"hash.Hash":         {"[]ui8", "{package}.HashSum(%s, []ui8{})", "%s.Sum(nil)"},
+	"io.Reader":         {"bool", "%s != 0", "%s != nil"},
+	"io.Writer":         {"bool", "%s != 0", "%s != nil"},
+	"io.ByteReader":     {"bool", "%s != 0", "%s != nil"},
+	"io.ReadCloser":     {"bool", "%s != 0", "%s != nil"},
+	"io.WriteCloser":    {"bool", "%s != 0", "%s != nil"},
+	"*bufio.Reader":     {"i32", "gobufio.ReaderBuffered(%s)", "%s.Buffered()"},
+	"*bufio.Writer":     {"i32", "gobufio.WriterBuffered(%s)", "%s.Buffered()"},
+	"*bufio.Scanner":    {"str", "gobufio.ScannerText(%s)", "%s.Text()"},
+	"*gzip.Reader":      {"bool", "%s != 0", "%s != nil"},
+	"*gzip.Writer":      {"bool", "%s != 0", "%s != nil"},
+	"*flate.Writer":     {"bool", "%s != 0", "%s != nil"},
+	"*json.Encoder":     {"bool", "%s != 0", "%s != nil"},
+	"*json.Decoder":     {"i64", "gojson.DecoderInputOffset(%s)", "%s.InputOffset()"},
 }
 
 // referencePrintExpression is the CX expression that prints the reference
@@ -473,7 +516,7 @@ func testProgramSource(bindings *packageBindings, panicked []string) string {
 		text.WriteString("\t" + call + "()\n")
 	}
 	text.WriteString("}\n")
-	return text.String()
+	return sampleImportsAdd(sampleConstructorsAdd(text.String(), true), "import \"sys/string\"\n", "sys/"+bindings.BindingsCXName, true)
 }
 
 func stringListed(list []string, text string) bool {
@@ -623,7 +666,7 @@ func oracleSource(bindings *packageBindings, skipped []string) string {
 		text.WriteString("\t" + call + "()\n")
 	}
 	text.WriteString("}\n")
-	return text.String()
+	return sampleImportsAdd(sampleConstructorsAdd(text.String(), false), "\tprintstrconv \"strconv\"\n", bindings.BindingsImportPath, false)
 }
 
 // oracleSourceRun runs the oracle source in directory and returns what it prints,

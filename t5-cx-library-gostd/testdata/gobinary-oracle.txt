@@ -3,6 +3,7 @@ package main
 import (
 	printfmt "fmt"
 	printstrconv "strconv"
+	"bytes"
 	"encoding/binary"
 )
 
@@ -334,6 +335,34 @@ func callPutVarint() {
 	}
 }
 
+func callReadUvarint() {
+	printfmt.Print("\x00section ReadUvarint\n")
+	input0 := bytes.NewReader([]byte{172, 2, 7})
+	output0, output1 := binary.ReadUvarint(input0)
+	printfmt.Println("ReadUvarint")
+	printfmt.Println(uint64(uint64(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
+}
+
+func callReadVarint() {
+	printfmt.Print("\x00section ReadVarint\n")
+	input0 := bytes.NewReader([]byte{172, 2, 7})
+	output0, output1 := binary.ReadVarint(input0)
+	printfmt.Println("ReadVarint")
+	printfmt.Println(int64(int64(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
+}
+
 func callUvarint() {
 	printfmt.Print("\x00section Uvarint\n")
 	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
@@ -358,6 +387,58 @@ func callVarint() {
 	for _, element := range input0 {
 		printfmt.Println(uint64(uint8(element)))
 	}
+}
+
+func callReaderRead() {
+	printfmt.Print("\x00section ReaderRead\n")
+	input0 := bytes.NewReader([]byte{72, 105, 44, 32, 67, 88, 32, 55})
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Read(input1)
+	printfmt.Println("ReaderRead")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callWriterWrite() {
+	printfmt.Print("\x00section WriterWrite\n")
+	input0 := bytes.NewBufferString("")
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := input0.Write(input1)
+	printfmt.Println("WriterWrite")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callByteReaderReadByte() {
+	printfmt.Print("\x00section ByteReaderReadByte\n")
+	input0 := bytes.NewReader([]byte{172, 2, 7})
+	output0, output1 := input0.ReadByte()
+	printfmt.Println("ByteReaderReadByte")
+	printfmt.Println(uint64(uint8(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(bool(input0 != nil))
 }
 
 func main() {
@@ -387,6 +468,11 @@ func main() {
 	callLittleEndianUint64()
 	callPutUvarint()
 	callPutVarint()
+	callReadUvarint()
+	callReadVarint()
 	callUvarint()
 	callVarint()
+	callReaderRead()
+	callWriterWrite()
+	callByteReaderReadByte()
 }
