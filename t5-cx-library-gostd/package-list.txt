@@ -36,4 +36,3 @@ io *Reader *Writer
 bufio *Reader *Writer *Scanner *io.Reader *io.Writer
 compress/gzip *Reader *Writer *io.Reader *io.Writer
 compress/flate *Writer *io.Reader *io.Writer *io.ReadCloser
-encoding/json *Encoder *Decoder *io.Reader *io.Writer any=i32

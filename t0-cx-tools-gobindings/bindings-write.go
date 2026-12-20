@@ -345,10 +345,6 @@ var sampleValues = map[string][][2]string{
 	"compress/flate io.Writer":      {{`gobytes.NewBufferString("")`, `bytes.NewBufferString("")`}},
 	"compress/flate io.ReadCloser":  {{"goflate.NewReader(gobytes.NewBuffer([]ui8{0UB, 16UB, 0UB, 239UB, 255UB, 72UB, 101UB, 108UB, 108UB, 111UB, 44UB, 32UB, 71UB, 111UB, 112UB, 104UB, 101UB, 114UB, 32UB, 52UB, 50UB, 3UB, 0UB}))", "flate.NewReader(bytes.NewBuffer([]byte{0, 16, 0, 239, 255, 72, 101, 108, 108, 111, 44, 32, 71, 111, 112, 104, 101, 114, 32, 52, 50, 3, 0}))"}},
 	"*flate.Writer":                 {{"sampleFlateWriter()", "sampleFlateWriter()"}},
-	"encoding/json io.Reader":       {{`gostrings.NewReader("[1, 2] 3")`, `strings.NewReader("[1, 2] 3")`}},
-	"encoding/json io.Writer":       {{`gobytes.NewBufferString("")`, `bytes.NewBufferString("")`}},
-	"*json.Encoder":                 {{`gojson.NewEncoder(gobytes.NewBufferString(""))`, `json.NewEncoder(bytes.NewBufferString(""))`}},
-	"*json.Decoder":                 {{`gojson.NewDecoder(gostrings.NewReader("[1, 2] 3"))`, `json.NewDecoder(strings.NewReader("[1, 2] 3"))`}},
 	"time.Time": {{"gotime.Date(2009, 11, 10, 23, 4, 5, 6, gotime.UTC())", "time.Date(2009, 11, 10, 23, 4, 5, 6, time.UTC)"},
 		{`gotime.Date(2001, 2, 3, 4, 5, 6, 7, gotime.FixedZone("CET", 3600))`, `time.Date(2001, 2, 3, 4, 5, 6, 7, time.FixedZone("CET", 3600))`}},
 	"*time.Location":           {{`gotime.FixedZone("CET", 3600)`, `time.FixedZone("CET", 3600)`}, {"gotime.UTC()", "time.UTC"}},
@@ -397,8 +393,6 @@ var referencePrints = map[string]referencePrint{
 	"*gzip.Reader":      {"bool", "%s != 0", "%s != nil"},
 	"*gzip.Writer":      {"bool", "%s != 0", "%s != nil"},
 	"*flate.Writer":     {"bool", "%s != 0", "%s != nil"},
-	"*json.Encoder":     {"bool", "%s != 0", "%s != nil"},
-	"*json.Decoder":     {"i64", "gojson.DecoderInputOffset(%s)", "%s.InputOffset()"},
 }
 
 // referencePrintExpression is the CX expression that prints the reference

@@ -27,7 +27,6 @@ func Library() extension.Library {
 	functions = append(functions, gohexFunctions()...)
 	functions = append(functions, gohtmlFunctions()...)
 	functions = append(functions, goioFunctions()...)
-	functions = append(functions, gojsonFunctions()...)
 	functions = append(functions, golistFunctions()...)
 	functions = append(functions, gomathFunctions()...)
 	functions = append(functions, gomd5Functions()...)

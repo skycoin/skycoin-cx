@@ -183,24 +183,3 @@ compress/flate as sys/goflate: 13 bound, 1 skipped
   bound: CorruptInputErrorError InternalErrorError NewReader NewReaderDict NewWriter NewWriterDict WriterClose WriterFlush WriterReset WriterWrite ReaderRead ReadCloserClose ReadCloserRead
   object references: Writer io.Reader io.Writer io.ReadCloser, freed with ReferenceRelease and counted with ReferenceCount
   skipped io.Writer.Write: its CX name WriterWrite is taken
-
-encoding/json as sys/gojson: 22 bound, 17 skipped
-  bound: DecoderBuffered DecoderDecode DecoderDisallowUnknownFields DecoderInputOffset DecoderMore DecoderToken DecoderUseNumber DelimString EncoderEncode EncoderSetEscapeHTML EncoderSetIndent Marshal MarshalIndent NewDecoder NewEncoder NumberFloat64 NumberInt64 NumberString Unmarshal Valid ReaderRead WriterWrite
-  object references: Encoder Decoder io.Reader io.Writer, freed with ReferenceRelease and counted with ReferenceCount
-  skipped CallMethodsWithLegacySemantics: output Options: an interface has no CX type
-  skipped Compact: input *bytes.Buffer: a pointer has no CX type
-  skipped DefaultOptionsV1: output Options: an interface has no CX type
-  skipped FormatByteArrayAsArray: output Options: an interface has no CX type
-  skipped FormatBytesWithLegacySemantics: output Options: an interface has no CX type
-  skipped FormatDurationAsNano: output Options: an interface has no CX type
-  skipped HTMLEscape: input *bytes.Buffer: a pointer has no CX type
-  skipped Indent: input *bytes.Buffer: a pointer has no CX type
-  skipped MatchCaseSensitiveDelimiter: output Options: an interface has no CX type
-  skipped MergeWithLegacySemantics: output Options: an interface has no CX type
-  skipped Number.MarshalJSONTo: input *encoding/json/jsontext.Encoder: a pointer has no CX type
-  skipped OmitEmptyWithLegacySemantics: output Options: an interface has no CX type
-  skipped ParseBytesWithLooseRFC4648: output Options: an interface has no CX type
-  skipped ParseTimeWithLooseRFC3339: output Options: an interface has no CX type
-  skipped ReportErrorsWithLegacySemantics: output Options: an interface has no CX type
-  skipped StringifyWithLegacySemantics: output Options: an interface has no CX type
-  skipped UnmarshalArrayFromAnyLength: output Options: an interface has no CX type

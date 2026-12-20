@@ -43,10 +43,9 @@ go run ./t0-cx-tools-gobindings -root . -add encoding/base32
 | bufio | `sys/gobufio` | 49 | 4 |
 | compress/gzip | `sys/gogzip` | 13 | 2 |
 | compress/flate | `sys/goflate` | 13 | 1 |
-| encoding/json | `sys/gojson` | 22 | 17 |
 | time | `sys/gotime` | 66 | 18 |
 
-That is 759 functions bound and 95 skipped. Constants such as `sha256.Size`
+That is 737 functions bound and 78 skipped. Constants such as `sha256.Size`
 or `utf8.RuneError` are not bound, a program writes their value.
 `binary.NativeEndian` is left out, as its byte order is that of the host.
 
@@ -139,8 +138,8 @@ refuses it.
 An `io.Reader` or `io.Writer` crosses as an object reference, as a
 `hash.Hash32` does. Any object of the reference table that has the methods
 is one, so a `strings.Reader`, `bytes.Buffer`, `strings.Builder`,
-`bufio.Writer`, `gzip.Writer` or `json.Decoder` buffer can be passed where
-a package takes a reader or writer. The data stays in Go: `io.Copy` from a
+`bufio.Writer` or `gzip.Writer` can be passed where a package takes a reader
+or writer. The data stays in Go: `io.Copy` from a
 reader to a writer, or a gzip writer over a bufio writer over a buffer,
 copies nothing through CX. A reference to an object without the methods
 ends the run with `Go object reference N is not an io.Writer`. A package
@@ -165,9 +164,8 @@ language change much larger than the bindings need.
 
 Only objects in memory are readers and writers. No file or socket of the
 host is one, and `io.Pipe` is not bound, so these packages read nothing of
-the host and need no `--enable`. `encoding/json` holds its `any` as an
-`i32`, so `gojson.EncoderEncode(encoder, 42)` writes `42`, but a struct or
-a map cannot be encoded or decoded yet.
+the host and need no `--enable`. `encoding/json` is not bound, as no JSON is
+allowed in the core (skycoin-cx#509, decision D46).
 
 ## Object references
 

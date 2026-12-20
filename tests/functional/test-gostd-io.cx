@@ -6,7 +6,6 @@ import "sys/goio"
 import "sys/gobufio"
 import "sys/gogzip"
 import "sys/goflate"
-import "sys/gojson"
 import "sys/gohex"
 import "sys/gobinary"
 import "sys/string"
@@ -57,12 +56,7 @@ func main() {
 		string.PrintLine(gobufio.ScannerText(scanner))
 	}
 
-	// json.Encoder writes a value and a newline, hex.NewEncoder hex.
-	var encoded i32 = gobytes.NewBufferString("")
-	failure = gojson.EncoderEncode(gojson.NewEncoder(encoded), 42)
-	string.PrintLine(gobytes.BufferString(encoded))
-	var decoder i32 = gojson.NewDecoder(gostrings.NewReader("[1, 2] 3"))
-	bool.print(gojson.DecoderMore(decoder))
+	// hex.NewEncoder writes hex to the writer it wraps.
 	var hexed i32 = gobytes.NewBufferString("")
 	written, failure = goio.WriteString(gohex.NewEncoder(hexed), "Hi")
 	string.PrintLine(gobytes.BufferString(hexed))
