@@ -76,19 +76,21 @@ var programRunExtensionTurn = make(chan struct{}, 1)
 // only the program.
 //
 // ProgramRun may be called from several goroutines at once. The compiles
-// take turns. The runs of programs that use only the core and the net,
+// take turns. The runs of programs that use only the core and the file, net,
 // terminal, osproc, clock and random libraries go on at the same time, each
-// with its own sockets, arguments, input and screen. A program that uses
-// another system library runs alone, so no other program starts before it
-// ends. Programs that call registered functions take turns with each other.
+// with its own open files, file log, sockets, arguments, input and screen. A
+// program that uses another system library, or files in localstorage, runs
+// alone, so no other program starts before it ends. Programs that call
+// registered functions take turns with each other.
 // A run in the graphics build is not supported.
 func ProgramRun(args []string, options ProgramRunOptions) int {
 	libraryBuiltInRegister()
 	programRunStateLock.Lock()
-	memoryLimits := programRunMemoryLimitsOf()
+	memoryLimits, fileLogEnabled := programRunMemoryLimitsOf(), filelog.Enabled()
 	options.programRunStateRelease = sync.OnceFunc(func() {
 		astbuild.AST = nil
 		programRunMemoryLimitsSet(memoryLimits)
+		filelog.Enable(fileLogEnabled)
 		programRunStateLock.Unlock()
 	})
 	defer options.programRunStateRelease()
@@ -99,10 +101,16 @@ func ProgramRun(args []string, options ProgramRunOptions) int {
 
 // programRunStateShared reports whether prgrm calls a system library whose
 // state the process shares, so its run holds programRunStateLock to its end.
+// Files in localstorage are such state, as each program writes back its whole
+// copy of them.
 func programRunStateShared(prgrm *ast.CXProgram) bool {
 	for library, used := range prgrm.ProgramLibrariesUsed {
 		switch library {
 		case opcodetable.LibraryCodeNet, opcodetable.LibraryCodeTerminal, opcodetable.LibraryCodeOsproc, opcodetable.LibraryCodeClock, opcodetable.LibraryCodeRandom:
+		case opcodetable.LibraryCodeFile:
+			if used && prgrm.ProgramFileSystem != nil && prgrm.ProgramFileSystem.FileSystemName() == sandbox.FileSystemLogName(sandbox.FileSystemBackingLocalStorage) {
+				return true
+			}
 		default:
 			if used {
 				return true
@@ -389,7 +397,6 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 	*/
 	if options.debugFileAccess {
 		filelog.Enable(true)
-		sandbox.FileLogEnable(true)
 	}
 
 	/*
@@ -459,6 +466,7 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 	programRunHostApply(astbuild.AST, host)
 	astbuild.AST.ProgramSourcePath = sourceDirectory
 	astbuild.AST.ProgramDebugGoStack = options.debugGoStack
+	astbuild.AST.ProgramFileLogEnable(options.debugFileAccess)
 	astbuild.AST.CxIrState.CxIrStateCompileTarget.CompileTargetExecutor = ast.CompileTargetExecutorName(options.executor)
 	// Init 9: built-in opcode and operator tables
 

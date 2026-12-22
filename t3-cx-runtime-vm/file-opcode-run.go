@@ -134,7 +134,7 @@ func (machine *Machine) filePath(memory []byte, offset uint32) ([]byte, bool, St
 	if machine.machinePath == nil {
 		machine.machinePath = make([]byte, 0, sandbox.PathLengthMaximum)
 	}
-	path, fileError := sandbox.PathClean(machine.machinePath[:0], text)
+	path, fileError := sandbox.PathCleanLogged(machine.machinePath[:0], text, machine.machineFileLog())
 	if fileError != nil {
 		return nil, false, stopSlow
 	}

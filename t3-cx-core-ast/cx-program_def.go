@@ -128,6 +128,10 @@ type CXProgram struct {
 	// programFileProvider is the provider ProgramHostProviderOf gives when
 	// ProgramHostProvider is nil.
 	programFileProvider fileprovider.FileSystemProvider
+	// ProgramFiles is the file library of the run, its open files and its file
+	// log, and ProgramOsLibrary what its opcodes keep on the old loop.
+	ProgramFiles     ProgramFileState
+	ProgramOsLibrary OsLibraryState
 
 	// ProgramInputValues and ProgramOutputValues hold the operands of the
 	// native opcode the old loop runs, sized by RunBuffersPrepare (#407).

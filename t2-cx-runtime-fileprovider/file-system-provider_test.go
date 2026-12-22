@@ -12,7 +12,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-library-filetable"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-runtime-sandbox"
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
@@ -228,23 +227,24 @@ func fileProviderMemoryResource(t testing.TB) (*FileSystemProvider, int64) {
 	resource := result.CommandResultResource
 	command = hostcommand.CommandFileWriteMake(resource, make([]byte, 8))
 	provider.ProviderCommandRun(&command, &result)
-	t.Cleanup(func() { filetable.FileClose(int32(resource)) })
+	t.Cleanup(func() { provider.fileSystemProviderFilesOwn.ProgramFileStateTable.FileClose(int32(resource)) })
 	return provider, resource
 }
 
 // BenchmarkFileI32Direct is an i32 write and read the way the file opcodes
 // did them before commands: binary.Write and binary.Read on the handle.
 func BenchmarkFileI32Direct(b *testing.B) {
-	_, resource := fileProviderMemoryResource(b)
-	file := filetable.FileGet(int32(resource))
+	provider, resource := fileProviderMemoryResource(b)
+	table := &provider.fileSystemProviderFilesOwn.ProgramFileStateTable
+	file := table.FileGet(int32(resource))
 	var value int32
 	b.ReportAllocs()
 	for b.Loop() {
-		filetable.FileSeek(int32(resource), 0, io.SeekStart)
+		table.FileSeek(int32(resource), 0, io.SeekStart)
 		if binary.Write(file, binary.LittleEndian, int32(7)) != nil {
 			b.Fatal("write")
 		}
-		filetable.FileSeek(int32(resource), 0, io.SeekStart)
+		table.FileSeek(int32(resource), 0, io.SeekStart)
 		if binary.Read(file, binary.LittleEndian, &value) != nil {
 			b.Fatal("read")
 		}

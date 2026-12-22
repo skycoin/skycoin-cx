@@ -264,6 +264,10 @@ linters:
         linters: [errcheck, staticcheck, unparam]
       - path: ^t4-cx-library-regexp/package-register\.go$
         linters: [errcheck]
+      - path: ^t3-cx-core-ast/program-file-state\.go$
+        linters: [errcheck]
+      - path: ^t5-cx-library-fileopcodes/profile-opcodes\.go$
+        linters: [errcheck]
       - path: ^t5-cx-library-fileopcodes/os-file-opcodes\.go$
         linters: [errcheck, nakedret, unconvert, unparam]
       - path: ^t5-cx-compiler-partialparsing/partialparsing-lexer\.go$

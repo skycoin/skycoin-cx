@@ -309,9 +309,12 @@ are two, the length and then the bytes, as the two `binary` calls were.
 `fileprovider.FileSystemProvider` runs every kind on any backing. Its name
 is `host` on `os`, `memory` on the ram disk, `localstorage` under js/wasm
 and `none` without a backing, and its file kinds are pure on `memory` and
-`none` and host state otherwise. Open files stay in `filetable` by handle,
-which the old loop and the vm share (T55h moves that state into the
-program). A command allocates nothing once the provider's buffers have
+`none` and host state otherwise. The open files and the file log switch are
+`CXProgram.ProgramFiles`, by handle, which the old loop, the vm and an image
+the program runs share. `cx.ProgramRun` runs programs that use the file
+library at the same time. Each opens its first file as handle 0, reaches only
+its own handles and sandbox, and has its files closed when it ends or is
+stopped. A command allocates nothing once the provider's buffers have
 grown: a typed read or write used to allocate twice in `binary`. Three file
 operations stay outside the layer: `os.StartProfile` and `os.StopProfile`,
 whose file pprof writes, the texture loads of the graphics library (T55k),

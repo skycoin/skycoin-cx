@@ -370,7 +370,7 @@ STRHOT-353 B removed t3-cx-core-ast/serialize-program.go deserializeFunctions a 
 STRHOT-354 B removed t0-cx-library-driver/t1-cx-runtime-sandbox/root.go rootFileOpen os.Root.OpenFile takes a string, reached through sandbox.FileSystem since D170, which check-strhot does not follow, the path is a view of pool bytes
 STRHOT-355 B removed t1-cx-runtime-profiling/profiling_stderr_unix.go profilingStderrMute mutes stderr with a pipe, not a path, #606
 STRHOT-356 B removed t3-cx-core-ast/serialize-program.go deserializeOutputMode a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-357 B boundary t0-cx-library-driver/t1-cx-runtime-sandbox/path-file-operation.go fileLogPrint the file log to stdout, only while os.LogFile has turned it on, D139 #620
+STRHOT-357 B boundary t0-cx-library-driver/t1-cx-runtime-sandbox/file-log.go *FileLog.fileLogPrint the file log of a program to its output, only while os.LogFile has turned it on, D139 #620
 STRHOT-358 B boundary t0-cx-library-driver/t1-cx-runtime-sandbox/file-error-code.go *FileError.FileErrorTextOf builds the failure text for the file log and the callers that print it, D139 #620
 STRHOT-359 B boundary t5-cx-library-fileopcodes/profile-opcodes.go osProfileFailurePrint Go gives the CPU profile failure only as error text, printed to stderr, D139 #620
 STRHOT-360 B boundary t1-cx-library-networkbatch/net-socket-open.go netTCPListenerOpen net.Listen takes the address as a string, the view NetTCPListen passes, D139

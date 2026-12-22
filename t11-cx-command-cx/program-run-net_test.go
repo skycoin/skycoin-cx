@@ -12,6 +12,7 @@ import (
 	"time"
 
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-runtime-sandbox"
 )
 
 // programRunNetDeadline is how long a test waits for a program that must
@@ -103,12 +104,18 @@ type programRunNetProcess struct {
 	programRunNetProcessStop  context.CancelFunc
 }
 
-// programRunNetProcessStart runs source on executor through ProgramRun and
-// stops it at the end of the test.
+// programRunNetProcessStart runs source on executor through ProgramRun in a
+// sandbox of its own and stops it at the end of the test.
 func programRunNetProcessStart(t *testing.T, executor string, source string) *programRunNetProcess {
 	t.Helper()
-	dir := t.TempDir()
-	program := programRunTestProgramWrite(t, dir, "net.cx", source)
+	return programRunFileProcessStart(t, executor, t.TempDir(), nil, source)
+}
+
+// programRunFileProcessStart is programRunNetProcessStart in the sandbox dir, or
+// on fileSystem when it is not nil.
+func programRunFileProcessStart(t *testing.T, executor string, dir string, fileSystem sandbox.FileSystem, source string) *programRunNetProcess {
+	t.Helper()
+	program := programRunTestProgramWrite(t, t.TempDir(), "net.cx", source)
 	ctx, cancel := context.WithCancel(context.Background())
 	process := &programRunNetProcess{make(chan string, 64), make(chan int, 1), cancel}
 	reader, writer := io.Pipe()
@@ -122,7 +129,7 @@ func programRunNetProcessStart(t *testing.T, executor string, source string) *pr
 	ended := make(chan struct{})
 	go func() {
 		defer close(ended)
-		code := ProgramRun([]string{"--enable=net", "--output-mode=instant", "--executor=" + executor, "--sandbox=" + dir, program}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: writer, ProgramRunOptionsStderrWriter: writer, ProgramRunOptionsStopContext: ctx})
+		code := ProgramRun([]string{"--enable=file,net", "--output-mode=instant", "--executor=" + executor, "--sandbox=" + dir, program}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: writer, ProgramRunOptionsStderrWriter: writer, ProgramRunOptionsStopContext: ctx, ProgramRunOptionsFileSystem: fileSystem})
 		if err := writer.Close(); err != nil {
 			t.Error(err)
 		}
