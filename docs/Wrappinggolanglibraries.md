@@ -48,8 +48,10 @@ func Library() extension.Library {
    callable.
 
 5. **Give back what a program leaves open** with a `LibraryRunEnd`, which
-   cx calls after each run, such as a terminal screen a program did not
-   close.
+   cx calls after each run that calls a registered function, such as a terminal
+   screen a program did not
+   close. Programs of one process that call registered functions take turns,
+   so a library may keep one state.
 
 6. **Add structs** with a `LibraryPackageRegister` that calls
    `extension.PackageRegister` and then `StructAdd`, as `PackageRegister` of

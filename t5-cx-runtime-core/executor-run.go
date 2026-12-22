@@ -109,10 +109,12 @@ func ExecutorVmRunMachine(prgrm *ast.CXProgram, machine *vm.Machine) int32 {
 	machine.Reset()
 	machine.MachineHostProvider = prgrm.ProgramHostProviderOf()
 	machine.MachineStopRequested = &prgrm.ProgramStopRequested
+	machine.MachineTerminal = &prgrm.ProgramTerminal
+	machine.MachineNet = prgrm.ProgramNet
 	machine.MachineHeapFreeRatioMinimum = prgrm.ProgramHeapFreeRatioMinimumOf()
 	machine.MachineHeapFreeRatioMaximum = prgrm.ProgramHeapFreeRatioMaximumOf()
 	if machine.MachineExtensionCall == nil {
-		machine.MachineExtensionCall = ast.ExtensionVmCall
+		machine.MachineExtensionCall = prgrm.ProgramExtensionVmCall
 	}
 	if machine.MachineProgramRun == nil {
 		machine.MachineProgramRun = vm.ProgramRunner(prgrm.ProgramOsprocRun)

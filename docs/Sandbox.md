@@ -126,7 +126,7 @@ runs a script from the command line.
 1007 to 1013 (`os.TerminalSizeGet` to `os.TerminalKeyRead`) are the
 `terminal` library. Prints reach the terminal in the output mode bound at
 load, `batch`, `instant` or `thread`. A host that embeds CX gives its own
-screen to `terminal.ScreenSet`. Arguments and stdin are the input of an
+screen to `ProgramRunOptionsScreen` of `cx.ProgramRun`. Arguments and stdin are the input of an
 execution record. Keys and terminal size are not recorded.
 
 ### Graphics and input (cxfx)
@@ -510,8 +510,8 @@ passes a limit ends with the runtime error of that limit, such as
 `CX_RUNTIME_STEP_LIMIT`.
 
 Running several programs in one executor needs the package-level state of
-the old loop to move into `CXProgram`. Today `cxfxState`, the terminal
-screen of `terminal.ScreenSet` and `ast.NativeFunctionHost` are package
+the old loop to move into `CXProgram`. Today `cxfxState` and
+`ast.NativeFunctionHost` are package
 globals. Task T55h lists them.
 
 ## 7. Graphics and input

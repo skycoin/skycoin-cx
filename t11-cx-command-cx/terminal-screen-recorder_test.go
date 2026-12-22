@@ -8,7 +8,6 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-library-terminal"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	"github.com/skycoin/skycoin-cx/t1-cx-library-terminalos"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core"
 )
@@ -54,8 +53,6 @@ func TestFunctionalTerminalScreenSequencesAndKeys(t *testing.T) {
 		[]byte("\x1b[9z\r\x7f"),
 		[]byte("\x1bOS\x1bO5~\x1b[1;2;3;4A"),
 	}}
-	terminal.ScreenSet(screen)
-	defer terminal.ScreenSet(terminalos.ScreenNew())
 	source := fmt.Sprintf(`package main
 
 import "sys/os"
@@ -84,6 +81,7 @@ func main() {
 `, terminalScreenKeyCount)
 	compileRunSources(t, []string{"screen.cx"}, []string{source})
 	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeTerminal] = true
+	astbuild.AST.ProgramTerminal.ScreenSet(screen)
 	var code int32
 	printed := captureStdout(t, func() { code = core.ExecutorRun(astbuild.AST, core.ExecutorOld, nil) })
 

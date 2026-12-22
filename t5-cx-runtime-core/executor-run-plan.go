@@ -37,7 +37,7 @@ func ExecutorRunPlanBuild(prgrm *ast.CXProgram, executor ast.CompileTargetExecut
 		return ExecutorRunPlan{ExecutorRunPlanEnded: true, ExecutorRunPlanExitCode: valuetypes.CXRuntimeLibraryDisabled}
 	}
 	if LibrariesActive(prgrm)[opcodetable.LibraryCodeNet] {
-		if err := executorNetRunStart(); err != nil {
+		if err := executorNetRunStart(prgrm); err != nil {
 			fmt.Fprintf(prgrm.ProgramStderrWriterOf(), "library %s: %s\n", opcodetable.LibraryNameOf(opcodetable.LibraryCodeNet), err)
 			return ExecutorRunPlan{ExecutorRunPlanEnded: true, ExecutorRunPlanExitCode: valuetypes.CXInternalError}
 		}
@@ -70,8 +70,10 @@ func ExecutorRunPlanBuild(prgrm *ast.CXProgram, executor ast.CompileTargetExecut
 
 // ExecutorRunPlanRun runs prgrm as plan says and returns the exit code, see
 // ExecutorRun. A run that ExecutorRunPlanBuild prepared reads no state of the
-// process apart from the system libraries the program calls.
+// process apart from the system libraries the program calls, and closes the
+// sockets of prgrm at its end.
 func ExecutorRunPlanRun(prgrm *ast.CXProgram, plan *ExecutorRunPlan, cxArgs []string) int32 {
+	defer executorNetRunStop(prgrm)
 	switch {
 	case plan.ExecutorRunPlanEnded:
 		return plan.ExecutorRunPlanExitCode

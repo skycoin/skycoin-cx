@@ -900,7 +900,7 @@ func (machine *Machine) slow() Stop {
 			return machine.slowStop(StopCipherHashStateInvalid)
 		}
 	case ir.OpcodeNetUpdate, ir.OpcodeNetReadyCount, ir.OpcodeNetReadyNext, ir.OpcodeNetClock, ir.OpcodeNetRead, ir.OpcodeNetWrite, ir.OpcodeNetClose, ir.OpcodeNetTimeoutSet, ir.OpcodeNetTCPListen, ir.OpcodeNetTCPDial, ir.OpcodeNetUDPListen, ir.OpcodeNetUDPDial, ir.OpcodeNetUDPReadFrom, ir.OpcodeNetUDPWriteTo, ir.OpcodeNetUDPPeerResolve:
-		if !netOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer) {
+		if !netOpcodeRun(machine.MachineNet, in.InstrOpcode, mem, machine.MachineStackPointer) {
 			return machine.slowStop(StopNetReplayRecordMismatch)
 		}
 	case ir.OpcodeFileClose, ir.OpcodeFileSeek, ir.OpcodeFileSync, ir.OpcodeFileCreate, ir.OpcodeFileReadAllText, ir.OpcodeFileWriteStr, ir.OpcodeFileWriteUI8Slice, ir.OpcodeFileRemove:
@@ -931,9 +931,9 @@ func (machine *Machine) slow() Stop {
 			machine.machineResumePc = machine.MachinePc
 			return StopOutputFlush
 		}
-		terminalOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer)
+		terminalOpcodeRun(machine.MachineTerminal, in.InstrOpcode, mem, machine.MachineStackPointer)
 	case ir.OpcodeTerminalArgCount, ir.OpcodeTerminalArgRead:
-		terminalOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer)
+		terminalOpcodeRun(machine.MachineTerminal, in.InstrOpcode, mem, machine.MachineStackPointer)
 	case ir.OpcodeReflectCxTypeOfValueGet, ir.OpcodeReflectCxTypeKindGet, ir.OpcodeReflectCxTypeNameGet, ir.OpcodeReflectCxTypeSizeInBytesGet,
 		ir.OpcodeReflectCxTypeAlignmentInBytesGet, ir.OpcodeReflectCxStructFieldCountGet, ir.OpcodeReflectCxStructFieldNameGet,
 		ir.OpcodeReflectCxStructFieldTypeGet, ir.OpcodeReflectCxStructFieldOffsetInBytesGet, ir.OpcodeReflectCxStructFieldOrdinalByNameGet,

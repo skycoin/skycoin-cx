@@ -8,7 +8,6 @@ import (
 	"strconv"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-terminal"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-output"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
@@ -47,14 +46,15 @@ func coreImageRun() int32 {
 		coreImageWrite(os.Stderr, "cx-core-image: "+coreImageOutputText(ir.ImageCheckProblemMessages[checkProblem])+"\n")
 		return valuetypes.CXCompilationError
 	}
-	terminal.ArgsSet(args)
 	for _, unlinked := range coreImageLibrariesUnlinked {
 		if coreImageOpcodesEnabled(&image.ImageOperationsEnabled, unlinked.coreImageLibraryOpcodeFirst, unlinked.coreImageLibraryOpcodeLast) {
 			coreImageWrite(os.Stderr, "cx-core-image: the image enables the "+coreImageOutputText(opcodetable.LibraryTable[unlinked.coreImageLibraryCode-1].LibraryName)+" library, which cx-core-image does not link\n")
 			return valuetypes.CXRuntimeLibraryDisabled
 		}
 	}
-	return coreImageMachineRun(vm.MachineNew(&image, coreImageOutputSizeBytes), output.WriterNew(os.Stdout, image.ImageOutputMode))
+	machine := vm.MachineNew(&image, coreImageOutputSizeBytes)
+	machine.MachineTerminal.ArgsSet(args)
+	return coreImageMachineRun(machine, output.WriterNew(os.Stdout, image.ImageOutputMode))
 }
 
 // coreImageMachineRun runs the init entry and then main, as

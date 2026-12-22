@@ -55,10 +55,10 @@ var HeapSizeInit valuetypes.Pointer = 2097152 // 2 Mb
 // VIOLATION: state outside State. Owner: t1-cx-core-opcodetable; moves to ConfigMng in phase 2.
 var HeapSizeMaxBytes valuetypes.Pointer = 67108864 // 64 Mb
 // VIOLATION: state outside State. Owner: t1-cx-core-opcodetable; moves to ConfigMng in phase 2.
-var MinHeapFreeRatio float32 = 0.4
+var MinHeapFreeRatio float32 = HeapFreeRatioMinimumDefault
 
 // VIOLATION: state outside State. Owner: t1-cx-core-opcodetable; moves to ConfigMng in phase 2.
-var MaxHeapFreeRatio float32 = 0.7
+var MaxHeapFreeRatio float32 = HeapFreeRatioMaximumDefault
 
 const NullHeapAddressOffset = valuetypes.PointerSizeBytes
 
@@ -155,4 +155,12 @@ const (
 	DerefPointer        // 3
 	DerefDeref          // 4
 	DerefSlice          // 5
+)
+
+// HeapFreeRatioMinimumDefault and HeapFreeRatioMaximumDefault are the free
+// parts of the heap a run keeps when no flag of cx sets them. A vm machine
+// starts with them, so making one reads no flag of another program.
+const (
+	HeapFreeRatioMinimumDefault = 0.4
+	HeapFreeRatioMaximumDefault = 0.7
 )

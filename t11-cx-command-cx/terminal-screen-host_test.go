@@ -3,9 +3,7 @@ package cx
 import (
 	"testing"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-terminal"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	"github.com/skycoin/skycoin-cx/t1-cx-library-terminalos"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core"
 )
@@ -32,8 +30,6 @@ func (screen *terminalScreenTest) ScreenInputRead(buffer []byte) int {
 // A CX program reads the size and the keys of a terminal a host supplies.
 func TestFunctionalTerminalScreenHost(t *testing.T) {
 	screen := &terminalScreenTest{terminalScreenTestInput: []byte("\x1b[A\x1b[Dq")}
-	terminal.ScreenSet(screen)
-	defer terminal.ScreenSet(terminalos.ScreenNew())
 	compileRunSources(t, []string{"keys.cx"}, []string{`package main
 
 import "sys/os"
@@ -54,6 +50,7 @@ func main() {
 }
 `})
 	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeTerminal] = true
+	astbuild.AST.ProgramTerminal.ScreenSet(screen)
 	var code int32
 	printed := captureStdout(t, func() { code = core.ExecutorRun(astbuild.AST, core.ExecutorOld, nil) })
 	if want := "100 30 true\nkey 256\nkey 259\n-1 true\n"; code != 0 || printed != want || screen.terminalScreenTestRaw {

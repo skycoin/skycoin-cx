@@ -24,27 +24,27 @@ type testEntry struct {
 }
 
 // testUpdate runs one update and returns its entries.
-func testUpdate(t *testing.T, waitMilliseconds int32) []testEntry {
+func testUpdate(t *testing.T, s *NetState, waitMilliseconds int32) []testEntry {
 	t.Helper()
-	count := NetUpdate(waitMilliseconds)
+	count := s.NetUpdate(waitMilliseconds)
 	if count < 0 {
 		t.Fatal("the replay record has no more updates")
 	}
-	if NetReadyCount() != count {
-		t.Fatalf("ready count %d after an update of %d entries", NetReadyCount(), count)
+	if s.NetReadyCount() != count {
+		t.Fatalf("ready count %d after an update of %d entries", s.NetReadyCount(), count)
 	}
 	var entries []testEntry
 	var buffer [NetRingSizeBytes]byte
 	for {
-		handle, trigger, messageID, detail := NetReadyNext()
+		handle, trigger, messageID, detail := s.NetReadyNext()
 		if trigger == NetTriggerNone {
 			break
 		}
 		entry := testEntry{handle: handle, trigger: trigger, detail: detail}
 		if trigger == NetTriggerReceived {
-			length, peer := NetUDPReadFrom(handle, messageID, buffer[:], 0)
+			length, peer := s.NetUDPReadFrom(handle, messageID, buffer[:], 0)
 			if peer == 0 {
-				length = NetRead(handle, messageID, buffer[:], 0)
+				length = s.NetRead(handle, messageID, buffer[:], 0)
 			}
 			if length != detail {
 				t.Fatalf("read %d bytes of a %d byte entry", length, detail)
@@ -61,7 +61,7 @@ func testUpdate(t *testing.T, waitMilliseconds int32) []testEntry {
 
 // testUpdateUntil updates until done reports true of the entries so far, or
 // fails after five seconds.
-func testUpdateUntil(t *testing.T, done func([]testEntry) bool) []testEntry {
+func testUpdateUntil(t *testing.T, s *NetState, done func([]testEntry) bool) []testEntry {
 	t.Helper()
 	var entries []testEntry
 	deadline := time.Now().Add(5 * time.Second)
@@ -69,7 +69,7 @@ func testUpdateUntil(t *testing.T, done func([]testEntry) bool) []testEntry {
 		if time.Now().After(deadline) {
 			t.Fatalf("no wanted entry in five seconds, entries %+v", entries)
 		}
-		entries = append(entries, testUpdate(t, 20)...)
+		entries = append(entries, testUpdate(t, s, 20)...)
 	}
 	return entries
 }
@@ -95,7 +95,7 @@ func testPayload(entries []testEntry, handle int32) string {
 	return payload
 }
 
-func testRunStart(t *testing.T, mode NetMode, recordPathText string) {
+func testRunStart(t *testing.T, mode NetMode, recordPathText string) *NetState {
 	t.Helper()
 	var recordFile hostpath.NetReplayRecordFile
 	if recordPathText != "" {
@@ -104,18 +104,20 @@ func testRunStart(t *testing.T, mode NetMode, recordPathText string) {
 			t.Fatal(err)
 		}
 	}
-	if err := NetRunStart(mode, recordFile); err != nil {
+	s, err := NetRunStart(mode, recordFile)
+	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(NetRunStop)
+	t.Cleanup(s.NetRunStop)
+	return s
 }
 
 // testListen opens a TCP listener on a loopback port and returns its handle
 // and port.
-func testListen(t *testing.T) (int32, int32) {
+func testListen(t *testing.T, s *NetState) (int32, int32) {
 	t.Helper()
-	listener := NetTCPListen([]byte("127.0.0.1:0"))
-	entries := testUpdate(t, 0)
+	listener := s.NetTCPListen([]byte("127.0.0.1:0"))
+	entries := testUpdate(t, s, 0)
 	listening, found := testFind(entries, listener, NetTriggerListening)
 	if !found {
 		t.Fatalf("no listening entry: %+v", entries)
@@ -125,60 +127,60 @@ func testListen(t *testing.T) (int32, int32) {
 
 // testEcho is a client and server on loopback. The client sends hello, the
 // server answers world and closes.
-func testEcho(t *testing.T) []testEntry {
-	return testEchoPayloads(t, "hello", "world")
+func testEcho(t *testing.T, s *NetState) {
+	testEchoPayloads(t, s, "hello", "world")
 }
 
 // testEchoPayloads sends request from a client to a server, which answers
 // reply and closes, and returns every entry.
-func testEchoPayloads(t *testing.T, request string, reply string) []testEntry {
-	listener, port := testListen(t)
-	client := NetTCPDial([]byte("127.0.0.1:" + strconv.Itoa(int(port))))
+func testEchoPayloads(t *testing.T, s *NetState, request string, reply string) []testEntry {
+	listener, port := testListen(t, s)
+	client := s.NetTCPDial([]byte("127.0.0.1:" + strconv.Itoa(int(port))))
 	var all []testEntry
 	var server int32
-	all = append(all, testUpdateUntil(t, func(entries []testEntry) bool {
+	all = append(all, testUpdateUntil(t, s, func(entries []testEntry) bool {
 		accepted, acceptedFound := testFind(entries, listener, NetTriggerAccepted)
 		_, connectedFound := testFind(entries, client, NetTriggerConnected)
 		server = accepted.detail
 		return acceptedFound && connectedFound
 	})...)
-	if NetWrite(client, []byte(request)) != int32(len(request)) {
+	if s.NetWrite(client, []byte(request)) != int32(len(request)) {
 		t.Fatal("write of the client")
 	}
-	all = append(all, testUpdateUntil(t, func(entries []testEntry) bool {
+	all = append(all, testUpdateUntil(t, s, func(entries []testEntry) bool {
 		return testPayload(entries, server) == request
 	})...)
-	NetWrite(server, []byte(reply))
-	NetClose(server)
-	all = append(all, testUpdateUntil(t, func(entries []testEntry) bool {
+	s.NetWrite(server, []byte(reply))
+	s.NetClose(server)
+	all = append(all, testUpdateUntil(t, s, func(entries []testEntry) bool {
 		_, closed := testFind(entries, client, NetTriggerClosed)
 		return testPayload(entries, client) == reply && closed
 	})...)
-	NetClose(client)
-	NetClose(listener)
+	s.NetClose(client)
+	s.NetClose(listener)
 	return all
 }
 
 func TestIntegrationNetTCPEcho(t *testing.T) {
-	testRunStart(t, NetModeLive, "")
-	testEcho(t)
+	s := testRunStart(t, NetModeLive, "")
+	testEcho(t, s)
 }
 
 func TestIntegrationNetWriteBeforeConnected(t *testing.T) {
-	testRunStart(t, NetModeLive, "")
-	_, port := testListen(t)
-	client := NetTCPDial([]byte("127.0.0.1:" + strconv.Itoa(int(port))))
-	if queued := NetWrite(client, []byte("early")); queued != 0 {
+	s := testRunStart(t, NetModeLive, "")
+	_, port := testListen(t, s)
+	client := s.NetTCPDial([]byte("127.0.0.1:" + strconv.Itoa(int(port))))
+	if queued := s.NetWrite(client, []byte("early")); queued != 0 {
 		t.Fatalf("write before the connected entry queued %d bytes", queued)
 	}
 }
 
 func TestIntegrationNetDialRefused(t *testing.T) {
-	testRunStart(t, NetModeLive, "")
-	listener, port := testListen(t)
-	NetClose(listener)
-	client := NetTCPDial([]byte("127.0.0.1:" + strconv.Itoa(int(port))))
-	entries := testUpdateUntil(t, func(entries []testEntry) bool {
+	s := testRunStart(t, NetModeLive, "")
+	listener, port := testListen(t, s)
+	s.NetClose(listener)
+	client := s.NetTCPDial([]byte("127.0.0.1:" + strconv.Itoa(int(port))))
+	entries := testUpdateUntil(t, s, func(entries []testEntry) bool {
 		_, found := testFind(entries, client, NetTriggerError)
 		return found
 	})
@@ -189,31 +191,31 @@ func TestIntegrationNetDialRefused(t *testing.T) {
 }
 
 func TestIntegrationNetUDP(t *testing.T) {
-	testRunStart(t, NetModeLive, "")
-	server := NetUDPListen([]byte("127.0.0.1:0"))
-	listening, found := testFind(testUpdate(t, 0), server, NetTriggerListening)
+	s := testRunStart(t, NetModeLive, "")
+	server := s.NetUDPListen([]byte("127.0.0.1:0"))
+	listening, found := testFind(testUpdate(t, s, 0), server, NetTriggerListening)
 	if !found {
 		t.Fatal("no listening entry")
 	}
-	client := NetUDPDial([]byte("127.0.0.1:" + strconv.Itoa(int(listening.detail))))
-	if _, found := testFind(testUpdate(t, 0), client, NetTriggerConnected); !found {
+	client := s.NetUDPDial([]byte("127.0.0.1:" + strconv.Itoa(int(listening.detail))))
+	if _, found := testFind(testUpdate(t, s, 0), client, NetTriggerConnected); !found {
 		t.Fatal("no connected entry")
 	}
-	NetWrite(client, []byte("ping"))
-	entries := testUpdateUntil(t, func(entries []testEntry) bool {
+	s.NetWrite(client, []byte("ping"))
+	entries := testUpdateUntil(t, s, func(entries []testEntry) bool {
 		return testPayload(entries, server) == "ping"
 	})
 	ping, _ := testFind(entries, server, NetTriggerReceived)
 	if ping.peer != 1 {
 		t.Fatalf("first peer is %d, want 1", ping.peer)
 	}
-	if NetUDPWriteTo(server, ping.peer, []byte("pong")) != 4 {
+	if s.NetUDPWriteTo(server, ping.peer, []byte("pong")) != 4 {
 		t.Fatal("write to the peer")
 	}
-	testUpdateUntil(t, func(entries []testEntry) bool {
+	testUpdateUntil(t, s, func(entries []testEntry) bool {
 		return testPayload(entries, client) == "pong"
 	})
-	if peer := NetUDPPeerResolve([]byte("not an address")); peer != 0 {
+	if peer := s.NetUDPPeerResolve([]byte("not an address")); peer != 0 {
 		t.Fatalf("peer of a bad address is %d", peer)
 	}
 }
@@ -221,9 +223,9 @@ func TestIntegrationNetUDP(t *testing.T) {
 // A UDP socket that receives more than its ring holds between two updates
 // drops the rest and says how many in a dropped entry.
 func TestIntegrationNetUDPDropped(t *testing.T) {
-	testRunStart(t, NetModeLive, "")
-	server := NetUDPListen([]byte("127.0.0.1:0"))
-	listening, _ := testFind(testUpdate(t, 0), server, NetTriggerListening)
+	s := testRunStart(t, NetModeLive, "")
+	server := s.NetUDPListen([]byte("127.0.0.1:0"))
+	listening, _ := testFind(testUpdate(t, s, 0), server, NetTriggerListening)
 	sender, err := net.Dial("udp", "127.0.0.1:"+strconv.Itoa(int(listening.detail)))
 	if err != nil {
 		t.Fatal(err)
@@ -236,7 +238,7 @@ func TestIntegrationNetUDPDropped(t *testing.T) {
 		time.Sleep(time.Millisecond)
 	}
 	time.Sleep(50 * time.Millisecond)
-	entries := testUpdate(t, 0)
+	entries := testUpdate(t, s, 0)
 	received, dropped := 0, 0
 	for _, entry := range entries {
 		switch entry.trigger {
@@ -254,14 +256,14 @@ func TestIntegrationNetUDPDropped(t *testing.T) {
 // A TCP reader stops when the ring is full and the peer's writes wait, and
 // every byte arrives once the program updates.
 func TestIntegrationNetTCPBackpressure(t *testing.T) {
-	testRunStart(t, NetModeLive, "")
-	listener, port := testListen(t)
+	s := testRunStart(t, NetModeLive, "")
+	listener, port := testListen(t, s)
 	peer, err := net.Dial("tcp", "127.0.0.1:"+strconv.Itoa(int(port)))
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer peer.Close()
-	accepted, _ := testFind(testUpdateUntil(t, func(entries []testEntry) bool {
+	accepted, _ := testFind(testUpdateUntil(t, s, func(entries []testEntry) bool {
 		_, found := testFind(entries, listener, NetTriggerAccepted)
 		return found
 	}), listener, NetTriggerAccepted)
@@ -284,7 +286,7 @@ func TestIntegrationNetTCPBackpressure(t *testing.T) {
 	received := 0
 	deadline := time.Now().Add(20 * time.Second)
 	for received < total && time.Now().Before(deadline) {
-		for _, entry := range testUpdate(t, 20) {
+		for _, entry := range testUpdate(t, s, 20) {
 			if entry.handle == accepted.detail && entry.trigger == NetTriggerReceived {
 				received += len(entry.payload)
 			}
@@ -296,21 +298,21 @@ func TestIntegrationNetTCPBackpressure(t *testing.T) {
 }
 
 func TestIntegrationNetTimeout(t *testing.T) {
-	testRunStart(t, NetModeLive, "")
-	listener, _ := testListen(t)
-	NetTimeoutSet(listener, 30)
-	start := NetClock()
-	entries := testUpdateUntil(t, func(entries []testEntry) bool {
+	s := testRunStart(t, NetModeLive, "")
+	listener, _ := testListen(t, s)
+	s.NetTimeoutSet(listener, 30)
+	start := s.NetClock()
+	entries := testUpdateUntil(t, s, func(entries []testEntry) bool {
 		_, found := testFind(entries, listener, NetTriggerTimeout)
 		return found
 	})
-	if elapsed := NetClock() - start; elapsed < 30 {
+	if elapsed := s.NetClock() - start; elapsed < 30 {
 		t.Fatalf("timeout of 30 ms fired after %d ms: %+v", elapsed, entries)
 	}
-	NetTimeoutSet(listener, 10)
-	NetTimeoutSet(listener, 0)
+	s.NetTimeoutSet(listener, 10)
+	s.NetTimeoutSet(listener, 0)
 	time.Sleep(20 * time.Millisecond)
-	if _, found := testFind(testUpdate(t, 0), listener, NetTriggerTimeout); found {
+	if _, found := testFind(testUpdate(t, s, 0), listener, NetTriggerTimeout); found {
 		t.Fatal("a stopped timeout fired")
 	}
 }
@@ -318,22 +320,22 @@ func TestIntegrationNetTimeout(t *testing.T) {
 // A timeout longer than one turn of the timer wheel does not fire a turn
 // early, and one that expired while no update ran fires at the next update.
 func TestIntegrationNetTimeoutLongAndAfterAGap(t *testing.T) {
-	testRunStart(t, NetModeLive, "")
-	long, _ := testListen(t)
-	NetTimeoutSet(long, netTimerSlotCount+50)
-	start := NetClock()
-	testUpdateUntil(t, func(entries []testEntry) bool {
+	s := testRunStart(t, NetModeLive, "")
+	long, _ := testListen(t, s)
+	s.NetTimeoutSet(long, netTimerSlotCount+50)
+	start := s.NetClock()
+	testUpdateUntil(t, s, func(entries []testEntry) bool {
 		_, found := testFind(entries, long, NetTriggerTimeout)
 		return found
 	})
-	if elapsed := NetClock() - start; elapsed < netTimerSlotCount+50 {
+	if elapsed := s.NetClock() - start; elapsed < netTimerSlotCount+50 {
 		t.Fatalf("timeout of %d ms fired after %d ms", netTimerSlotCount+50, elapsed)
 	}
-	gap, _ := testListen(t)
-	testUpdate(t, 0)
-	NetTimeoutSet(gap, 20)
+	gap, _ := testListen(t, s)
+	testUpdate(t, s, 0)
+	s.NetTimeoutSet(gap, 20)
 	time.Sleep(100 * time.Millisecond)
-	if _, found := testFind(testUpdate(t, 0), gap, NetTriggerTimeout); !found {
+	if _, found := testFind(testUpdate(t, s, 0), gap, NetTriggerTimeout); !found {
 		t.Fatal("a timeout that expired between updates did not fire at the next update")
 	}
 }
@@ -353,42 +355,42 @@ func TestIntegrationNetRecordReplayPayloadBytes(t *testing.T) {
 // replays it with the same program and compares the entries.
 func testRecordReplay(t *testing.T, request string, reply string) {
 	path := filepath.Join(t.TempDir(), "echo.netreplay")
-	testRunStart(t, NetModeRecord, path)
-	live := testEchoPayloads(t, request, reply)
-	updates := netState.netUpdateCount
-	NetRunStop()
+	s := testRunStart(t, NetModeRecord, path)
+	live := testEchoPayloads(t, s, request, reply)
+	updates := s.netUpdateCount
+	s.NetRunStop()
 
-	testRunStart(t, NetModeReplay, path)
-	if NetReplayUpdatesLeft() != int(updates) {
-		t.Fatalf("record holds %d updates, the run made %d", NetReplayUpdatesLeft(), updates)
+	s = testRunStart(t, NetModeReplay, path)
+	if s.NetReplayUpdatesLeft() != int(updates) {
+		t.Fatalf("record holds %d updates, the run made %d", s.NetReplayUpdatesLeft(), updates)
 	}
 	var replayed []testEntry
-	listener := NetTCPListen([]byte("127.0.0.1:0"))
-	replayed = append(replayed, testUpdate(t, 0)...)
+	listener := s.NetTCPListen([]byte("127.0.0.1:0"))
+	replayed = append(replayed, testUpdate(t, s, 0)...)
 	listening, _ := testFind(replayed, listener, NetTriggerListening)
 	replayed = nil
-	client := NetTCPDial([]byte("127.0.0.1:" + strconv.Itoa(int(listening.detail))))
-	for NetReplayUpdatesLeft() > 0 {
-		entries := testUpdate(t, 0)
+	client := s.NetTCPDial([]byte("127.0.0.1:" + strconv.Itoa(int(listening.detail))))
+	for s.NetReplayUpdatesLeft() > 0 {
+		entries := testUpdate(t, s, 0)
 		replayed = append(replayed, entries...)
 		for _, entry := range entries {
 			if entry.trigger == NetTriggerReceived && entry.handle != client {
-				NetWrite(entry.handle, []byte(reply))
-				NetClose(entry.handle)
+				s.NetWrite(entry.handle, []byte(reply))
+				s.NetClose(entry.handle)
 			}
 		}
 	}
 	if fmt.Sprint(live) != fmt.Sprint(replayed) {
 		t.Fatalf("replay differs\nlive     %+v\nreplayed %+v", live, replayed)
 	}
-	if NetUpdate(0) != -1 {
+	if s.NetUpdate(0) != -1 {
 		t.Fatal("an update past the end of the record")
 	}
 }
 
 // testPairs dials count connections to a plain Go listener and returns the
 // accepted peers by handle.
-func testPairs(t testing.TB, count int) map[int32]net.Conn {
+func testPairs(t testing.TB, s *NetState, count int) map[int32]net.Conn {
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
@@ -416,12 +418,12 @@ func testPairs(t testing.TB, count int) map[int32]net.Conn {
 	deadline := time.Now().Add(20 * time.Second)
 	for connected < count && time.Now().Before(deadline) {
 		for dialing < min(count-connected, dialBatch) {
-			NetTCPDial([]byte(address))
+			s.NetTCPDial([]byte(address))
 			dialing++
 		}
-		NetUpdate(20)
+		s.NetUpdate(20)
 		for {
-			handle, trigger, _, detail := NetReadyNext()
+			handle, trigger, _, detail := s.NetReadyNext()
 			if trigger == NetTriggerNone {
 				break
 			}
@@ -436,7 +438,7 @@ func testPairs(t testing.TB, count int) map[int32]net.Conn {
 					t.Fatalf("%d dials failed, the last with error %d, after %d connected", retries, detail, connected)
 				}
 				t.Logf("a dial failed with error %d after %d connected, dialing again", detail, connected)
-				NetClose(handle)
+				s.NetClose(handle)
 				dialing--
 				time.Sleep(10 * time.Millisecond)
 			}
@@ -448,9 +450,9 @@ func testPairs(t testing.TB, count int) map[int32]net.Conn {
 	// The peers are matched to handles by a byte each handle sends.
 	peers := map[int32]net.Conn{}
 	for _, handle := range handles {
-		NetWrite(handle, []byte{byte(handle), byte(handle >> 8)})
+		s.NetWrite(handle, []byte{byte(handle), byte(handle >> 8)})
 	}
-	NetUpdate(0)
+	s.NetUpdate(0)
 	for i := 0; i < count; i++ {
 		conn := <-accepted
 		var id [2]byte
@@ -463,9 +465,9 @@ func testPairs(t testing.TB, count int) map[int32]net.Conn {
 }
 
 // testReadyWait waits until ready arrivals are in the channel.
-func testReadyWait(ready int) {
+func testReadyWait(s *NetState, ready int) {
 	deadline := time.Now().Add(5 * time.Second)
-	for len(netState.netArrivals) < ready && time.Now().Before(deadline) {
+	for len(s.netArrivals) < ready && time.Now().Before(deadline) {
 		time.Sleep(50 * time.Microsecond)
 	}
 }
@@ -480,24 +482,24 @@ func TestIntegrationNetUpdateWorkGrowsWithReady(t *testing.T) {
 		large = 128
 	}
 	for _, count := range []int{16, large} {
-		testRunStart(t, NetModeLive, "")
-		peers := testPairs(t, count)
+		s := testRunStart(t, NetModeLive, "")
+		peers := testPairs(t, s, count)
 		for _, ready := range []int{1, 4, 16} {
 			for handle, peer := range peers {
 				if handle <= int32(ready) {
 					peer.Write([]byte{1})
 				}
 			}
-			testReadyWait(ready)
-			before := netState.NetUpdateWork
-			NetUpdate(0)
-			NetUpdate(0)
-			work[[2]int{count, ready}] = netState.NetUpdateWork - before
+			testReadyWait(s, ready)
+			before := s.NetUpdateWork
+			s.NetUpdate(0)
+			s.NetUpdate(0)
+			work[[2]int{count, ready}] = s.NetUpdateWork - before
 		}
 		for _, peer := range peers {
 			peer.Close()
 		}
-		NetRunStop()
+		s.NetRunStop()
 	}
 	for _, ready := range []int{1, 4, 16} {
 		if work[[2]int{16, ready}] != work[[2]int{large, ready}] {
@@ -512,26 +514,26 @@ func TestIntegrationNetUpdateWorkGrowsWithReady(t *testing.T) {
 
 // An update, the ready reads and a read make no Go allocation.
 func TestIntegrationNetUpdateAllocs(t *testing.T) {
-	testRunStart(t, NetModeLive, "")
-	peers := testPairs(t, 4)
+	s := testRunStart(t, NetModeLive, "")
+	peers := testPairs(t, s, 4)
 	var buffer [64]byte
 	payload := []byte("ab")
 	allocs := testing.AllocsPerRun(50, func() {
 		for _, peer := range peers {
 			peer.Write(payload)
 		}
-		testReadyWait(len(peers))
-		NetUpdate(0)
+		testReadyWait(s, len(peers))
+		s.NetUpdate(0)
 		for {
-			handle, trigger, messageID, _ := NetReadyNext()
+			handle, trigger, messageID, _ := s.NetReadyNext()
 			if trigger == NetTriggerNone {
 				break
 			}
-			NetRead(handle, messageID, buffer[:], 0)
-			NetWrite(handle, buffer[:1])
+			s.NetRead(handle, messageID, buffer[:], 0)
+			s.NetWrite(handle, buffer[:1])
 		}
-		NetReadyCount()
-		NetClock()
+		s.NetReadyCount()
+		s.NetClock()
 	})
 	if allocs != 0 {
 		t.Fatalf("%.1f allocations per update", allocs)
@@ -546,11 +548,12 @@ func BenchmarkNetUpdate(b *testing.B) {
 				continue
 			}
 			b.Run(fmt.Sprintf("sockets=%d/ready=%d", count, ready), func(b *testing.B) {
-				if err := NetRunStart(NetModeLive, hostpath.NetReplayRecordFile{}); err != nil {
+				s, err := NetRunStart(NetModeLive, hostpath.NetReplayRecordFile{})
+				if err != nil {
 					b.Fatal(err)
 				}
-				defer NetRunStop()
-				peers := testPairs(b, count)
+				defer s.NetRunStop()
+				peers := testPairs(b, s, count)
 				var writers []net.Conn
 				for handle, peer := range peers {
 					if handle <= int32(ready) {
@@ -564,9 +567,9 @@ func BenchmarkNetUpdate(b *testing.B) {
 					for _, peer := range writers {
 						peer.Write([]byte{1})
 					}
-					testReadyWait(ready)
+					testReadyWait(s, ready)
 					b.StartTimer()
-					NetUpdate(0)
+					s.NetUpdate(0)
 				}
 				b.StopTimer()
 				for _, peer := range peers {
@@ -580,16 +583,55 @@ func BenchmarkNetUpdate(b *testing.B) {
 // A socket the program closed leaves nothing in the arrival channel, so the
 // count of waiting arrivals is the count of live ones.
 func TestIntegrationNetCloseLeavesNoArrival(t *testing.T) {
-	testRunStart(t, NetModeLive, "")
-	peers := testPairs(t, 64)
+	s := testRunStart(t, NetModeLive, "")
+	peers := testPairs(t, s, 64)
 	for handle := range peers {
-		NetClose(handle)
+		s.NetClose(handle)
 	}
 	time.Sleep(100 * time.Millisecond)
-	if left := len(netState.netArrivals); left != 0 {
+	if left := len(s.netArrivals); left != 0 {
 		t.Fatalf("%d arrivals of closed sockets in the channel", left)
 	}
 	for _, peer := range peers {
 		peer.Close()
 	}
+}
+
+// A stop request ends an update that waits and one whose peer stopped
+// reading, and the run of another program goes on.
+func TestIntegrationNetStopRequest(t *testing.T) {
+	other := testRunStart(t, NetModeLive, "")
+	for _, stalled := range []bool{false, true} {
+		s := testRunStart(t, NetModeLive, "")
+		for handle, peer := range testPairs(t, s, 1) {
+			defer peer.Close()
+			ended := make(chan struct{})
+			go func() {
+				defer close(ended)
+				payload := make([]byte, NetSendSizeBytes)
+				for range 1 << 14 {
+					if !stalled {
+						s.NetUpdate(60_000)
+						return
+					}
+					s.NetWrite(handle, payload)
+					s.NetUpdate(0)
+				}
+			}()
+			select {
+			case <-ended:
+				t.Fatalf("stalled %v: the update ended before the stop", stalled)
+			case <-time.After(300 * time.Millisecond):
+			}
+			s.NetStopRequest()
+			s.NetStopRequest()
+			select {
+			case <-ended:
+			case <-time.After(10 * time.Second):
+				t.Fatalf("stalled %v: the update still waits after the stop", stalled)
+			}
+			s.NetRunStop()
+		}
+	}
+	testEcho(t, other)
 }

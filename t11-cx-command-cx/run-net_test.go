@@ -53,13 +53,14 @@ func main() { global buffer
 `
 
 // runNetPeers starts a live run with count connections from the program
-// side to plain Go peers on loopback and returns the peers.
-func runNetPeers(t *testing.T, count int) []net.Conn {
+// side to plain Go peers on loopback and returns its net library and the peers.
+func runNetPeers(t *testing.T, count int) (*networkbatch.NetState, []net.Conn) {
 	t.Helper()
-	if err := networkbatch.NetRunStart(networkbatch.NetModeLive, hostpath.NetReplayRecordFile{}); err != nil {
+	netState, err := networkbatch.NetRunStart(networkbatch.NetModeLive, hostpath.NetReplayRecordFile{})
+	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(networkbatch.NetRunStop)
+	t.Cleanup(netState.NetRunStop)
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
@@ -67,7 +68,7 @@ func runNetPeers(t *testing.T, count int) []net.Conn {
 	defer listener.Close()
 	address := listener.Addr().(*net.TCPAddr)
 	for i := 0; i < count; i++ {
-		networkbatch.NetTCPDial([]byte(net.JoinHostPort("127.0.0.1", strconv.Itoa(address.Port))))
+		netState.NetTCPDial([]byte(net.JoinHostPort("127.0.0.1", strconv.Itoa(address.Port))))
 	}
 	var peers []net.Conn
 	for len(peers) < count {
@@ -80,9 +81,9 @@ func runNetPeers(t *testing.T, count int) []net.Conn {
 	connected := 0
 	deadline := time.Now().Add(5 * time.Second)
 	for connected < count && time.Now().Before(deadline) {
-		networkbatch.NetUpdate(20)
+		netState.NetUpdate(20)
 		for {
-			_, trigger, _, _ := networkbatch.NetReadyNext()
+			_, trigger, _, _ := netState.NetReadyNext()
 			if trigger == networkbatch.NetTriggerNone {
 				break
 			}
@@ -94,17 +95,17 @@ func runNetPeers(t *testing.T, count int) []net.Conn {
 	if connected != count {
 		t.Fatalf("%d of %d connected", connected, count)
 	}
-	return peers
+	return netState, peers
 }
 
 // runNetSend makes every peer send a few bytes and waits until they wait for
 // the next update.
-func runNetSend(peers []net.Conn, payload []byte) {
+func runNetSend(netState *networkbatch.NetState, peers []net.Conn, payload []byte) {
 	for _, peer := range peers {
 		peer.Write(payload)
 	}
 	deadline := time.Now().Add(5 * time.Second)
-	for networkbatch.NetArrivalsPending() < len(peers) && time.Now().Before(deadline) {
+	for netState.NetArrivalsPending() < len(peers) && time.Now().Before(deadline) {
 		time.Sleep(50 * time.Microsecond)
 	}
 }
@@ -127,20 +128,21 @@ func runNetEchoed(t *testing.T, peers []net.Conn) {
 func TestFunctionalRunNetAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
-	peers := runNetPeers(t, 4)
+	netState, peers := runNetPeers(t, 4)
 	const runs = 3
 	var compiled []*ast.CXProgram
 	for i := 0; i <= runs; i++ {
 		compileRunProgram(t, runBenchProgram{name: "net", source: runNetSource})
 		astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeNet] = true
 		core.LibrariesEnabledResolve(astbuild.AST)
+		astbuild.AST.ProgramNet = netState
 		interpreter.RunPrepare(astbuild.AST)
 		compiled = append(compiled, astbuild.AST)
 	}
 	payload := []byte("ab")
 	next := 0
 	allocs := testing.AllocsPerRun(runs, func() {
-		runNetSend(peers, payload)
+		runNetSend(netState, peers, payload)
 		if err := interpreter.RunCompiled(compiled[next], 0, nil); err != nil {
 			t.Fatal(err)
 		}
@@ -156,7 +158,7 @@ func TestFunctionalRunNetAllocs(t *testing.T) {
 func TestFunctionalRunVmNetAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
-	peers := runNetPeers(t, 4)
+	netState, peers := runNetPeers(t, 4)
 	compileRunProgram(t, runBenchProgram{name: "net", source: runNetSource})
 	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeNet] = true
 	core.LibrariesEnabledResolve(astbuild.AST)
@@ -165,9 +167,10 @@ func TestFunctionalRunVmNetAllocs(t *testing.T) {
 		t.Fatalf("does not lower: %s", outside)
 	}
 	machine := vm.MachineNew(&image, core.ExecutorOutputSizeBytes)
+	machine.MachineNet = netState
 	payload := []byte("ab")
 	allocs := testing.AllocsPerRun(3, func() {
-		runNetSend(peers, payload)
+		runNetSend(netState, peers, payload)
 		machine.Reset()
 		if stop := machine.Run(image.ImageEntryMain, 0); stop != vm.StopReturn {
 			t.Fatalf("stop %d", stop)
