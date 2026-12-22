@@ -48,12 +48,22 @@ func Library() extension.Library {
    callable.
 
 5. **Give back what a program leaves open** with a `LibraryRunEnd`, which
-   cx calls after each run that calls a registered function, such as a terminal
-   screen a program did not
-   close. Programs of one process that call registered functions take turns,
-   so a library may keep one state.
+   cx calls after each run that calls a registered function. Programs of one
+   process that call registered functions take turns, so such a library may
+   keep one state for the process.
 
-6. **Add structs** with a `LibraryPackageRegister` that calls
+6. **Let programs run at once** with `LibraryProgramsConcurrent: true`. The
+   library then keeps one state per program, by the `prgrm` its handlers get,
+   and takes calls from several goroutines. `LibraryProgramRunEnd` gets the
+   program that ended or was stopped, and gives back what it left open. The
+   adapters and `FunctionVmRun` pass no `prgrm`, so a function that uses the
+   state has a handler. A program that also calls a library without the flag
+   still takes turns. A library that draws takes
+   `prgrm.ProgramTerminal.ScreenHost()` when it is not nil, the screen the host
+   gave this program. A handler that waits watches `prgrm.ProgramStopRequested`,
+   so a stop ends its wait.
+
+7. **Add structs** with a `LibraryPackageRegister` that calls
    `extension.PackageRegister` and then `StructAdd`, as `PackageRegister` of
    a built-in package does. Without one each package is registered empty.
 

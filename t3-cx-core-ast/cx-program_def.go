@@ -161,8 +161,13 @@ type CXProgram struct {
 	ProgramNet *ProgramNetState
 
 	// ProgramExtensionFunctionUsed records that the program calls a function
-	// of a registered library, whose state belongs to the process.
+	// of a registered library.
 	ProgramExtensionFunctionUsed bool
+
+	// ProgramExtensionTurnNeeded records that the program calls a function of a
+	// registered library whose state belongs to the process, so it takes turns
+	// with the other such programs.
+	ProgramExtensionTurnNeeded bool
 
 	// ProgramExtensionLibrariesEnabled marks the registered libraries this run
 	// may call, by row of ExtensionLibraries, see

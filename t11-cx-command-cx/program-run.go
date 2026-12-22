@@ -63,9 +63,10 @@ func Run(args []string) {
 // VIOLATION: state outside State. Owner: t11-cx-command-cx; goes when the compiler and the libraries keep their state per program.
 var programRunStateLock sync.Mutex
 
-// programRunExtensionTurn holds one value while a program that calls
-// registered functions runs. Their libraries keep one state per process, such
-// as the screen of a terminal, which ast.ExtensionRunEnds clear.
+// programRunExtensionTurn holds one value while a program runs that calls
+// registered functions of a library with one state per process, which
+// ast.ExtensionRunEnds clear. A library of LibraryProgramsConcurrent keeps its
+// state per program, and its programs take no turn.
 // VIOLATION: state outside State. Owner: t11-cx-command-cx; goes when the registered libraries keep their state per program.
 var programRunExtensionTurn = make(chan struct{}, 1)
 
@@ -81,7 +82,8 @@ var programRunExtensionTurn = make(chan struct{}, 1)
 // with its own open files, file log, sockets, arguments, input and screen. A
 // program that uses another system library, or files in localstorage, runs
 // alone, so no other program starts before it ends. Programs that call
-// registered functions take turns with each other.
+// registered functions take turns with each other, except those that call only
+// libraries of extension.Library.LibraryProgramsConcurrent.
 // A run in the graphics build is not supported.
 func ProgramRun(args []string, options ProgramRunOptions) int {
 	libraryBuiltInRegister()
@@ -121,11 +123,21 @@ func programRunStateShared(prgrm *ast.CXProgram) bool {
 }
 
 // programRunExtensionStart waits for the turn of prgrm when it, or a program
-// it compiles, may call registered functions, and returns what ends the turn.
-// It reports false when the host stopped the run before its turn.
+// it compiles, may call registered functions of a library with one state per
+// process. It returns what ends the use of the registered libraries, and false
+// when the host stopped the run before its turn.
 func programRunExtensionStart(prgrm *ast.CXProgram, host *ProgramRunOptions) (end func(), started bool) {
-	if !prgrm.ProgramExtensionFunctionUsed && !prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeCompiler] {
+	turnNeeded := prgrm.ProgramExtensionTurnNeeded || prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeCompiler]
+	if !turnNeeded && !prgrm.ProgramExtensionFunctionUsed {
 		return func() {}, true
+	}
+	programEnd := func() {
+		for _, programRunEnd := range ast.ExtensionProgramRunEnds {
+			programRunEnd(prgrm)
+		}
+	}
+	if !turnNeeded {
+		return programEnd, true
 	}
 	var stopped <-chan struct{}
 	if host != nil && host.ProgramRunOptionsStopContext != nil {
@@ -137,6 +149,7 @@ func programRunExtensionStart(prgrm *ast.CXProgram, host *ProgramRunOptions) (en
 		return nil, false
 	}
 	return func() {
+		programEnd()
 		for _, runEnd := range ast.ExtensionRunEnds {
 			runEnd()
 		}
@@ -265,7 +278,7 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 			stdin = strings.NewReader("")
 		}
 		astbuild.AST.ProgramStdinInit(stdin)
-		programTerminal.ScreenSet(host.ProgramRunOptionsScreen)
+		programTerminal.ScreenHostSet(host.ProgramRunOptionsScreen)
 	}
 
 	if host == nil {

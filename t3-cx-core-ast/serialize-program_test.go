@@ -14,7 +14,7 @@ func TestFunctionalSerializeFieldCounts(t *testing.T) {
 		value  interface{}
 		fields int
 	}{
-		{CXProgram{}, 62}, // ProgramStepLimit, ProgramStepCount, ProgramDebugGoStack, ProgramSourcePath, the host providers, the osproc runners and state, the output writers, the exit and stop fields, the heap sizes and ratios, the assert result, the terminal, net and file state and the registered libraries are not written
+		{CXProgram{}, 63}, // ProgramStepLimit, ProgramStepCount, ProgramDebugGoStack, ProgramSourcePath, the host providers, the osproc runners and state, the output writers, the exit and stop fields, the heap sizes and ratios, the assert result, the terminal, net and file state and the registered libraries are not written
 		{StackSegmentStruct{}, 3},
 		{DataSegmentStruct{}, 2},
 		{HeapSegmentStruct{}, 10}, // GlobalsOffset is compiler state and not written
