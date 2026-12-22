@@ -618,7 +618,6 @@ compile --enable=cipher.NoSuch test-cipher-hash-state-vm.cx
 clock --enable=clock examples/factorial.cx
 clock --enable=clock test-library-clock.cx
 clock --enable=clock.UnixNano test-library-clock.cx
-shared --enable=file test-os-directory.cx
 compile --enable=file,nosuch test-library-call.cx
 clock --enable=file,osproc,clock test-vm-host.cx
 gui --enable=graphics issue-217.cx

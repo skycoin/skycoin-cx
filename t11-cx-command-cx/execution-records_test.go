@@ -108,9 +108,7 @@ var executionRecordSourcePatterns = []struct {
 // executionRecordExcludedByHand overrides the reason make records finds.
 var executionRecordExcludedByHand = map[string]string{
 	"--debug-go-stack test-debug-go-stack.cx": "gostack",
-	// It makes and removes tree/ in tests/, which parallel runs share.
-	"--enable=file test-os-directory.cx": "shared",
-	"examples/errors.cx":                 "path",
+	"examples/errors.cx":                      "path",
 	// Run without --enable=cipher, they stop with a runtime error that
 	// names the file.
 	"deprecated/test-cipher.cx": "path",

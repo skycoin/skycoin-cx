@@ -214,7 +214,6 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.Run("--enable=file test-os-sandbox.cx", valuetypes.CXSuccess, "program paths stay inside the sandbox (skycoin-cx#433)")
 	t.RunWant("test-os-directory.cx", valuetypes.CXRuntimeLibraryDisabled, "the directory functions are the file library", "library file is not enabled, enable it with --enable=file")
 	t.RunWant("--enable=file.DirectoryCreate,file.DirectoryList,file.DirectoryRemove test-os-directory.cx", valuetypes.CXRuntimeLibraryDisabled, "the directory functions are single operations of the file library (D119)", "operation file.Open is not enabled, enable it with --enable=file.Open")
-	t.RunWant("--enable=file --executor=vm test-os-directory.cx", valuetypes.CXRuntimeNotImplemented, "the typed file writes stay on the old loop", "cannot run on vm: opcode outside subset os.WriteUI8 in fileWrite")
 	t.Run("--enable=osproc test-osproc-run-empty.cx", valuetypes.CXSuccess, "osproc.Run with an empty command returns osproc.RUN_EMPTY_CMD")
 	t.RunWant("--enable=file,osproc,clock --executor=old test-vm-host.cx", 3, "os.Args, the clock, os.Create, os.WriteStr, os.WriteUI8Slice, os.ReadAllText, os.Remove, osproc.Run and os.Exit, on the old loop", "0\nbefore exit\n")
 	t.RunWant("--enable=file,osproc,clock --executor=vm test-vm-host.cx", 3, "the same host calls on vm", "0\nbefore exit\n")
@@ -1471,6 +1470,7 @@ func runFileWriteTests(t *testrunner.TestRunner, workingDir testrunner.Directory
 	t.RunWant(sandbox+"test-os-write-slice-size.cx", valuetypes.CXSuccess, "os.Write*Slice writes len(s) elements of the slice type", "size 31\n", "1 2 3 -4 5 6 7 0.5 1.5\n")
 	t.RunWant(sandbox+"test-os-read-write-sync-remove.cx", valuetypes.CXSuccess, "os.OpenReadWrite keeps and overwrites, os.Sync and os.Remove (skycoin-cx D19)", "first 10\n", "second 21\nthird 30\n")
 	t.RunWant(sandbox+"test-os-directory.cx", valuetypes.CXSuccess, "os.DirectoryCreate, os.DirectoryList and os.DirectoryRemove inside the sandbox", "tree/a:\nb/\nfile.txt\ntree:\na/\ntop.txt\ntree after remove:\ntop.txt\n")
+	t.RunWant(sandbox+"--executor=vm test-os-directory.cx", valuetypes.CXSuccess, "os.DirectoryCreate, os.DirectoryList and os.DirectoryRemove inside the sandbox, on vm", "tree/a:\nb/\nfile.txt\ntree:\na/\ntop.txt\ntree after remove:\ntop.txt\n")
 }
 
 // compilerSquaresSource is the program test-compiler-compile.cx compiles

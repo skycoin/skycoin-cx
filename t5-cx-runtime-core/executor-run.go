@@ -123,6 +123,9 @@ func ExecutorVmRunMachine(prgrm *ast.CXProgram, machine *vm.Machine) int32 {
 	if machine.MachineOldLoopOperatorRun == nil && image.ImageHeapSizeBytes != 0 {
 		machine.MachineOldLoopOperatorRun = executorOldLoopOperatorRunner(prgrm)
 	}
+	if image.ImageHeapSizeBytes != 0 && (len(image.ImageTypeTable) != 0 || machine.MachineImageStore != nil) {
+		defer executorOldLoopLibrariesShare(prgrm, machine)()
+	}
 	if image.ImageHeapSizeBytes != 0 && machine.MachineHeapCollector == nil {
 		heapStart := ir.ImageDataEnd(image)
 		ast.GarbageCollectorRootsPrepare(prgrm, valuetypes.Pointer(image.ImageHeapSizeBytes), valuetypes.Pointer(heapStart+image.ImageHeapSizeBytes))

@@ -841,8 +841,9 @@ one loop, and vm fails on a program that does not lower.
   the slow path and check nothing, as the loader refuses a program that
   uses an operation the run does not enable (D119).
 * A program that uses `reflect`, `serialize` or `meta` gets its type table, built by
-  `ast.ReflectTableBuild`, appended to the data segment before any function
-  lowers, as a read only span. Each reflect opcode carries the address of
+  `ast.ReflectTableBuild`, placed before any function lowers. Without a heap
+  it ends the data segment as a read only span, and with one it is
+  `ImageTypeTable`, after the heap. Each reflect opcode carries the address of
   the table in `InstrAux`, and `OpcodeReflectCxTypeOfValueGet` the type
   number of its input in `InstrN`, which the compiler knows, so its input is
   not lowered. A value or buffer input of a reflect opcode takes a value of
@@ -994,8 +995,8 @@ collect after every expression that allocates.
   [GarbageCollector.md](GarbageCollector.md#the-vm).
 * An allocation past the heap cap is `StopHeapExhausted`, printed with the
   message of the out of memory error of the old loop.
-* A program whose data segment holds the type table of reflect keeps its
-  heap on the old loop, `ReasonOperandHeap`.
+* The type table of reflect lies after the heap cap, `ImageTypeTable`, as the
+  heap starts where the data segment of the program ends.
 * An image file holds no root table, so `cx build --target=image` refuses a
   program with a heap, and `ImageCheck` refuses a heap opcode in an image
   without one. `cx build --target=llvm` refuses it too, as the C runtime has
@@ -1072,12 +1073,12 @@ Each is its own image opcode, and the fast loop does not change.
 
 ### Old loop operators
 
-A program that calls `sys/gl`, `sys/glfw`, `sys/js` or a similar operator
+A program that calls `sys/gl`, `sys/glfw`, `sys/js`, `os.Open` or a similar operator
 with no vm form used to run whole on the old loop. Now a run in the process
 that compiled the program lowers such a call to `OpcodeOldLoopOperatorRun`,
 and the rest of the program runs on vm.
 
-* `lower.ProgramWithOldLoopOperators` lowers an operator of the graphics,
+* `lower.ProgramWithOldLoopOperators` lowers an operator of the file, graphics,
   random or clock library, or a registered function without a vm form, to
   `OpcodeOldLoopOperatorRun` with `InstrN` the index of its atomic operator,
   followed by `OpcodeHeapCollect`.
@@ -1099,7 +1100,9 @@ and the rest of the program runs on vm.
   loop, with the frames of vm as roots.
 * A callback the operator makes, such as a key callback of `glfw.PollEvents`,
   runs on the old loop with its frame at the stack pointer of vm, as
-  `interpreter.Callback` runs it.
+  `interpreter.Callback` runs it. It reads and extends the type table in the
+  memory of vm, which `ExecutorVmRunMachine` gives the reflect, serialize and
+  meta libraries of the old loop for the run, and the images of sys/cxir.
 * A runtime error or a panic in the handler stops vm with
   `StopOldLoopOperatorFault`, and the error the old loop recorded prints at
   the line of vm with its code. `os.Exit` and a stop request in a callback
