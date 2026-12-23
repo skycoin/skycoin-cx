@@ -311,6 +311,7 @@
 
 #### Fixed
 
+- A real click in the browser graphics build no longer ends the program with a panic while the page holds the pointer lock. `setPointerCapture` throws then, and is not called now.
 - `ast.Deserialize` missed some damaged references, so a state that cx-chain flipped one byte of still loaded and then crashed apply with an assert or a Go panic. It now also checks the name of every package, function, struct, argument, type signature, operator label and source line against the strings, that each function, argument, type signature, package and struct says it is in its own slot, that a live slot has a generation, that every value type is one cx has, and the package of each function parameter. A new heap check walks the heap objects to the heap pointer and every str, slice and pointer the globals reach, so a slice or str that leads outside memory is refused too. A memory section that failed to decode no longer copies before it fails. A slice that a damaged variable offset leads outside memory raises `address outside program memory`, as a str does, instead of a Go panic
 - A global used only in an expression that failed to compile, such as a call into a package cx does not know, is no longer also reported as declared and not used. The unused global and shadowing errors now say what to do, `remove it from the global statement` and `rename it`.
 
