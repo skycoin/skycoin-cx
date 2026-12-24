@@ -16,7 +16,7 @@ and the System libraries section of [LanguageGuide.md](../LanguageGuide.md#the-n
 
 ## Functions
 
-Every function is its own opcode, 805 to 819, in the group `OpcodeGroupNet`
+Every function is its own opcode, 805 to 819, 1043 and 1044, in the group `OpcodeGroupNet`
 (decision D119), `constants.OpcodeNetUpdate` to
 `constants.OpcodeNetUDPPeerResolve`. Until 2611250004 they were functions
 5 to 19 of library 2, called through `LibraryCall` (795), and those numbers
@@ -41,6 +41,8 @@ deprecated since 2611240004 and reassignable from 2711240001.
 | 817 | `net.UDPReadFrom(handle i32, messageId i32, buffer [N]ui8, offset i32) (length i32, peer i32)` | `net.Read` for UDP, and the peer the datagram came from |
 | 818 | `net.UDPWriteTo(handle i32, peer i32, buffer [N]ui8, length i32) (queued i32)` | queues one datagram to the peer, and returns its length or 0 when it does not fit |
 | 819 | `net.UDPPeerResolve(host str, port i32) (peer i32)` | the peer of a numeric address, added to the peer table |
+| 1043 | `net.WriteWaitSet(handle i32, wait bool) (set bool)` | with `false`, a TCP peer that stops reading holds up no other socket, see [Slow peers](#slow-peers). Call it before the first write |
+| 1044 | `net.ReadPauseSet(handle i32, paused bool) (set bool)` | stops or resumes the reads of a TCP connection |
 
 Decision D19 asked for `tcp.Read`, `tcp.Write` and the UDP functions
 `Listen`, `Dial`, `ReadFrom`, `WriteTo` and `Close`. They are `net.Read` and
@@ -74,6 +76,7 @@ message id is the index of the entry in the batch, which `net.Read` takes.
 | `net.TriggerError` | 6 | the error, below |
 | `net.TriggerTimeout` | 7 | 0. A timeout `net.TimeoutSet` started expired |
 | `net.TriggerDropped` | 8 | the UDP datagrams dropped since the last dropped entry of the socket |
+| `net.TriggerSent` | 9 | 0. The peer took the block before, for a socket set with `net.WriteWaitSet` |
 
 | Error | Value |
 | --- | --- |
@@ -123,7 +126,8 @@ func main() { global buffer
    for space go on.
 2. Hands what each socket was written since the last update to its writer.
    It waits for a writer still sending the update before, which only a
-   peer that stopped reading makes slow.
+   peer that stopped reading makes slow. It does not wait for a socket set
+   with `net.WriteWaitSet`.
 3. Waits up to `waitMilliseconds` when nothing has arrived.
 4. Reads the clock.
 5. Takes what arrived: the events the socket goroutines put on the arrival
@@ -227,6 +231,29 @@ that asks for an update past the end of the record, or whose record names a
 socket it did not open, ends with a runtime error, since it is not the
 program that was recorded. The execution records replay the record beside a program,
 see [ExecutionRecords.md](ExecutionRecords.md).
+
+## Slow peers
+
+An update waits for a peer that has not taken the bytes written before, so
+one peer that stops reading stops the program and all its connections. A
+server with more than one peer turns the wait off, right after
+`net.TriggerAccepted` or `net.TCPDial`.
+
+```
+set = net.WriteWaitSet(handle, false)
+```
+
+`net.Write` then takes one block of 16 KiB while the block before is being
+sent, and after that returns 0. A `net.TriggerSent` entry says there is room
+again. A program that ignores what `net.Write` returns loses bytes, so the
+wait stays on unless a program turns it off. `net.Close` does not wait
+either. The rest is sent in the background for up to 30 seconds.
+
+A program that passes data from one connection to another, such as a proxy,
+also has to stop the fast side, or its memory fills. `net.ReadPauseSet`
+does that. At most one receive ring still arrives, then TCP slows the peer.
+A pause also holds back `net.TriggerClosed` while the ring is full.
+`tests/integration/test-net-stall.cx` shows both.
 
 ## Timeouts
 

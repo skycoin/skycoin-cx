@@ -1,0 +1,82 @@
+// A peer that stops reading holds up no other connection. The slow client
+// pauses its reads, so the server's writes to it stall, and the fast client
+// is still answered. Run with --enable=net, see skycoin-cx#919.
+
+package main
+
+import "sys/net"
+
+var block [16384]ui8
+
+func main() { global block
+	var listener i32 = net.TCPListen("127.0.0.1", 0)
+	var slow i32
+	var fast i32
+	var slowServer i32
+	var fastServer i32
+	var port i32
+	var handle i32
+	var trigger i32
+	var message i32
+	var detail i32
+	var count i32
+	var i i32
+	var updates i32
+	var refused i32
+	var queued i32
+	var total i32
+	var received i32
+	var resumed bool
+	var done bool
+	for done == false && updates < 100000 {
+		count = net.Update(5)
+		updates++
+		for i = 0; i < count; i++ {
+			handle, trigger, message, detail = net.ReadyNext()
+			if trigger == net.TriggerListening {
+				port = detail
+				slow = net.TCPDial("127.0.0.1", port)
+				test(net.ReadPauseSet(slow, true), true, "pause the slow client")
+				test(net.ReadPauseSet(listener, true), false, "a listener has no reads")
+				test(net.WriteWaitSet(listener, false), false, "a listener has no writes")
+			}
+			if trigger == net.TriggerAccepted && slowServer == 0 {
+				slowServer = detail
+				test(net.WriteWaitSet(slowServer, false), true, "do not wait for the slow client")
+				fast = net.TCPDial("127.0.0.1", port)
+			} else if trigger == net.TriggerAccepted {
+				fastServer = detail
+			}
+			if trigger == net.TriggerData && handle == fast {
+				printf("fast client got %d bytes while the slow one stalls\n", net.Read(handle, message, block, 0))
+				resumed = true
+				test(net.ReadPauseSet(slow, false), true, "resume the slow client")
+			}
+			if trigger == net.TriggerSent && resumed && received < total {
+				resumed = false
+				printf("sent again\n")
+			}
+			if trigger == net.TriggerData && handle == slow {
+				received = received + detail
+			}
+		}
+		if fastServer != 0 && refused < 20 {
+			queued = net.Write(slowServer, block, 16384)
+			total = total + queued
+			refused++
+			if queued > 0 {
+				refused = 0
+			}
+			if refused == 20 {
+				test(net.WriteWaitSet(slowServer, true), false, "no change after a write")
+				queued = net.Write(fastServer, block, 5)
+			}
+		}
+		if refused == 20 && received == total {
+			done = true
+		}
+	}
+	test(done, true, "the slow client got every byte")
+	printf("all bytes arrived\n")
+	test(net.Close(slowServer), true, "close the slow connection")
+}

@@ -1942,12 +1942,14 @@ owns. Writes are queued and sent at the next update.
 | `net.UDPReadFrom(handle, messageId i32, buffer [N]ui8, offset i32)` | `net.Read`, and the peer of the datagram |
 | `net.UDPWriteTo(handle, peer i32, buffer [N]ui8, length i32)` | queues one datagram to the peer |
 | `net.UDPPeerResolve(host str, port i32)` | the peer of an address |
+| `net.WriteWaitSet(handle i32, wait bool)` | with `false`, a TCP peer that stops reading holds up no other socket, and `net.Write` returns 0 until `net.TriggerSent`, `bool` |
+| `net.ReadPauseSet(handle i32, paused bool)` | stops or resumes the reads of a TCP connection, `bool` |
 
 The triggers are the constants `net.TriggerData` (detail: length),
 `net.TriggerAccepted` (detail: the new connection's handle),
 `net.TriggerConnected`, `net.TriggerListening` (detail: port),
 `net.TriggerClosed`, `net.TriggerError` (detail: a `net.Error*` constant),
-`net.TriggerTimeout` and `net.TriggerDropped` (detail: UDP datagrams
+`net.TriggerTimeout`, `net.TriggerSent` and `net.TriggerDropped` (detail: UDP datagrams
 dropped), and `net.TriggerNone` after the last entry. The entries are in
 the order of the socket handles, and in arrival order within a socket.
 Opening a socket returns its handle at once, and the result is a

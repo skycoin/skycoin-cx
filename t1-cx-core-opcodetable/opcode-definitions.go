@@ -893,4 +893,6 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{1039, "gl.GenTransformFeedbacks", "graphics.OpGlGenTransformFeedbacks", "i32 i32", "i32", ""},
 	{1040, "gl.BindTransformFeedback", "graphics.gl.BindTransformFeedback(uint32(%0), uint32(%1))", "i32 i32", "", ""},
 	{1041, "gl.DeleteTransformFeedbacks", "graphics.OpGlDeleteTransformFeedbacks", "i32 i32", "", ""},
+	{1043, "net.WriteWaitSet", "netopcodes.OpNetWriteWaitSet", "i32 bool", "bool", ""},
+	{1044, "net.ReadPauseSet", "netopcodes.OpNetReadPauseSet", "i32 bool", "bool", ""},
 }

@@ -193,6 +193,8 @@ const (
 	OpcodeNetUDPReadFrom
 	OpcodeNetUDPWriteTo
 	OpcodeNetUDPPeerResolve
+	OpcodeNetWriteWaitSet
+	OpcodeNetReadPauseSet
 	// OpcodeFileClose, OpcodeFileSeek and OpcodeFileSync are the file
 	// functions that take and return only scalars.
 	OpcodeFileClose

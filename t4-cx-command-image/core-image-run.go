@@ -147,6 +147,7 @@ var coreImageLibrariesUnlinked = [...]coreImageLibrary{
 	{opcodetable.LibraryCodeFile, opcodetable.OpcodeFileGetWorkingDirectory, opcodetable.OpcodeFileRemove},
 	{opcodetable.LibraryCodeFile, opcodetable.OpcodeFileDirectoryCreate, opcodetable.OpcodeFileDirectoryList},
 	{opcodetable.LibraryCodeNet, opcodetable.OpcodeNetUpdate, opcodetable.OpcodeNetUDPPeerResolve},
+	{opcodetable.LibraryCodeNet, opcodetable.OpcodeNetWriteWaitSet, opcodetable.OpcodeNetReadPauseSet},
 	{opcodetable.LibraryCodeCompiler, opcodetable.OpcodeCompilerCxCompilerSourceFileAppend, opcodetable.OpcodeCompilerCxCompilerAstRelease},
 }
 

@@ -24,6 +24,8 @@ var opcodeLibraryOperations = [...]int{
 	OpcodeNetUDPReadFrom - OpcodeLibraryFirst:         opcodetable.OpcodeNetUDPReadFrom,
 	OpcodeNetUDPWriteTo - OpcodeLibraryFirst:          opcodetable.OpcodeNetUDPWriteTo,
 	OpcodeNetUDPPeerResolve - OpcodeLibraryFirst:      opcodetable.OpcodeNetUDPPeerResolve,
+	OpcodeNetWriteWaitSet - OpcodeLibraryFirst:        opcodetable.OpcodeNetWriteWaitSet,
+	OpcodeNetReadPauseSet - OpcodeLibraryFirst:        opcodetable.OpcodeNetReadPauseSet,
 	OpcodeFileClose - OpcodeLibraryFirst:              opcodetable.OpcodeFileClose,
 	OpcodeFileSeek - OpcodeLibraryFirst:               opcodetable.OpcodeFileSeek,
 	OpcodeFileSync - OpcodeLibraryFirst:               opcodetable.OpcodeFileSync,
