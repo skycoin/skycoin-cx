@@ -35,6 +35,12 @@ func (block *netBlock) blockBoolWrite(operand bool) {
 	block.blockOffset++
 }
 
+func (block *netBlock) blockBool() bool {
+	operand := valuetypes.BoolRead(block.blockMemory, valuetypes.Pointer(block.blockOffset))
+	block.blockOffset++
+	return operand
+}
+
 // blockBuffer returns the ui8 array at the address and size the lowering
 // wrote, empty when it lies outside memory.
 func (block *netBlock) blockBuffer() []byte {
@@ -95,6 +101,12 @@ func netOpcodeRun(netState *MachineNetState, op ir.Opcode, memory []byte, offset
 	case ir.OpcodeNetTimeoutSet:
 		socketIndex, milliseconds := block.blockI32(), block.blockI32()
 		block.blockBoolWrite(netState.NetTimeoutSet(socketIndex, milliseconds))
+	case ir.OpcodeNetWriteWaitSet:
+		socketIndex, wait := block.blockI32(), block.blockBool()
+		block.blockBoolWrite(netState.NetWriteWaitSet(socketIndex, wait))
+	case ir.OpcodeNetReadPauseSet:
+		socketIndex, paused := block.blockI32(), block.blockBool()
+		block.blockBoolWrite(netState.NetReadPauseSet(socketIndex, paused))
 	case ir.OpcodeNetTCPListen:
 		block.blockI32Write(netState.NetTCPListen(block.blockAddress()))
 	case ir.OpcodeNetTCPDial:

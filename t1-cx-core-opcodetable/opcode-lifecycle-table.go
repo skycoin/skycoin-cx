@@ -993,6 +993,8 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{1040, "gl.BindTransformFeedback", 2612190001, 0, 0},
 	{1041, "gl.DeleteTransformFeedbacks", 2612190001, 0, 0},
 	{1042, "FunctionValueCall", 2612190002, 0, 0},
+	{1043, "net.WriteWaitSet", 2612230001, 0, 0},
+	{1044, "net.ReadPauseSet", 2612230001, 0, 0},
 }
 
 // OpcodeRenameTable is every opcode rename, in version order. A renamed opcode
@@ -1171,6 +1173,8 @@ const (
 	OpcodeNetUDPReadFrom    = 817
 	OpcodeNetUDPWriteTo     = 818
 	OpcodeNetUDPPeerResolve = 819
+	OpcodeNetWriteWaitSet   = 1043
+	OpcodeNetReadPauseSet   = 1044
 
 	// The file library, decision D119.
 	OpcodeFileGetWorkingDirectory = 820

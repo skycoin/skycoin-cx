@@ -29,6 +29,9 @@ const (
 	// dropped entry of the socket, in the detail, because the ring or the
 	// channel was full.
 	NetTriggerDropped
+	// NetTriggerSent says the peer took what a socket set with
+	// NetWriteWaitSet was handed, so it can be written to again.
+	NetTriggerSent
 	// NetTriggerCount is one past the last trigger.
 	NetTriggerCount
 )

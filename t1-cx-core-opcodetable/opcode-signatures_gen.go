@@ -7,7 +7,7 @@ import (
 )
 
 // OpcodeSignatureTableSize is one past the highest live opcode number.
-const OpcodeSignatureTableSize = 1043
+const OpcodeSignatureTableSize = 1045
 
 // OpcodeParameterTable holds the parameters of every opcode signature. Read only.
 var OpcodeParameterTable = [...]OpcodeParameter{
@@ -2274,6 +2274,12 @@ var OpcodeParameterTable = [...]OpcodeParameter{
 	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
 	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
 	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
+	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
+	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
 }
 
 // OpcodeParameterStructTable holds the struct types of struct parameters. Read only.
@@ -3154,6 +3160,8 @@ var OpcodeSignatureTable = [OpcodeSignatureTableSize]OpcodeSignature{
 	1039: {OpcodeGroupCxfx, true, 2256, 2, 1},
 	1040: {OpcodeGroupCxfx, true, 2259, 2, 0},
 	1041: {OpcodeGroupCxfx, true, 2261, 2, 0},
+	1043: {OpcodeGroupNet, true, 2263, 2, 1},
+	1044: {OpcodeGroupNet, true, 2266, 2, 1},
 }
 
 // OpcodeOperatorTable is the typed form of each untyped operator by operand
@@ -4237,6 +4245,8 @@ var OpcodeNameRowTable = [OpcodeSignatureTableSize]uint16{
 	1040: 951,
 	1041: 952,
 	1042: 953,
+	1043: 954,
+	1044: 955,
 }
 
 // NativeNameTable is every name a program calls a built-in by, the opcodes of
@@ -4827,6 +4837,7 @@ var NativeNameTable = [...]NativeName{
 	{"net.Clock", 808},
 	{"net.Close", 811},
 	{"net.Read", 809},
+	{"net.ReadPauseSet", 1044},
 	{"net.ReadyCount", 806},
 	{"net.ReadyNext", 807},
 	{"net.TCPDial", 814},
@@ -4839,6 +4850,7 @@ var NativeNameTable = [...]NativeName{
 	{"net.UDPWriteTo", 818},
 	{"net.Update", 805},
 	{"net.Write", 810},
+	{"net.WriteWaitSet", 1043},
 	{"nop", 12},
 	{"os.ArgCount", 876},
 	{"os.ArgRead", 877},

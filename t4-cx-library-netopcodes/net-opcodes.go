@@ -126,3 +126,11 @@ func OpNetUDPPeerResolve(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 func netAddress(prgrm *ast.CXProgram, inputs []ast.CXValue) []byte {
 	return networkbatch.NetAddressAppend(nil, inputs[0].StrBytesGet(prgrm), inputs[1].I32Get(prgrm))
 }
+
+func OpNetWriteWaitSet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].BoolSet(prgrm, prgrm.ProgramNet.NetWriteWaitSet(inputs[0].I32Get(prgrm), inputs[1].BoolGet(prgrm)))
+}
+
+func OpNetReadPauseSet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].BoolSet(prgrm, prgrm.ProgramNet.NetReadPauseSet(inputs[0].I32Get(prgrm), inputs[1].BoolGet(prgrm)))
+}

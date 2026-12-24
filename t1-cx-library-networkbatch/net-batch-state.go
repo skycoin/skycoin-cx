@@ -194,6 +194,7 @@ func (s *NetState) NetWrite(socketIndex int32, source []byte) int32 {
 		socket.socketSend = append(socket.socketSend, source[:queued]...)
 	}
 	socket.socketSendSizeBytes += queued
+	socket.socketWritten = true
 	s.netSendMark(socketIndex, socket)
 	return int32(queued)
 }
@@ -339,6 +340,9 @@ func (s *NetState) netBatchFinish() {
 			if s.NetSocketIndexValid(entry.EntryDetail) {
 				s.netSockets[entry.EntryDetail].socketConnectedVisible = true
 			}
+		case NetTriggerSent:
+			entry.entrySocket.socketSending = false
+			s.netSendNoWait(entry.entrySocket)
 		case NetTriggerReceived:
 			if entry.entrySocket.socketKind == netSocketKindUDP {
 				entry.EntryPeer = s.netPeers.PeerFind(entry.entryAddress, true)
@@ -413,25 +417,32 @@ func (s *NetState) netTouchedFree() {
 		return
 	}
 	s.netMutex.Lock()
+	kept := 0
 	for i := 0; i < s.netTouchedCount; i++ {
 		socket := s.netTouched[i]
+		s.netTouched[i] = nil
+		if socket.socketReadPaused && !socket.socketClosedByProgram {
+			s.netTouched[kept] = socket
+			kept++
+			continue
+		}
 		socket.socketRingUsed -= socket.socketVisibleBytes
 		socket.socketVisibleBytes = 0
 		socket.socketTouched = false
-		s.netTouched[i] = nil
 		select {
 		case socket.socketSpaceReady <- struct{}{}:
 		default:
 		}
 	}
 	s.NetUpdateWork += int64(s.netTouchedCount)
-	s.netTouchedCount = 0
+	s.netTouchedCount = kept
 	s.netMutex.Unlock()
 }
 
 // netSendFlush hands what each socket queued since the last update to its
-// writer. It waits for a writer still sending the update before, which only
-// a peer that stopped reading makes slow.
+// writer. It waits for a writer still sending the update before, unless
+// NetWriteWaitSet turned that off for the socket. Only
+// a peer that stopped reading makes a writer slow.
 func (s *NetState) netSendFlush() {
 	for i := 0; i < s.netSendCount; i++ {
 		socketIndex := s.netSendList[i]
@@ -440,6 +451,10 @@ func (s *NetState) netSendFlush() {
 			continue
 		}
 		socket.socketSendPending = false
+		if socket.socketWriteNoWait {
+			s.netSendNoWait(socket)
+			continue
+		}
 		if s.netMode != NetModeReplay {
 			s.netWriterHandoff(socket, false)
 		}

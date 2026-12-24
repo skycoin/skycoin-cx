@@ -78,6 +78,8 @@ var OpcodeNameTable = [OpcodeCount]OpcodeName{
 	"NetUDPReadFrom",
 	"NetUDPWriteTo",
 	"NetUDPPeerResolve",
+	"NetWriteWaitSet",
+	"NetReadPauseSet",
 	"FileClose",
 	"FileSeek",
 	"FileSync",

@@ -9,6 +9,7 @@ import (
 	"net/netip"
 	"os"
 	"strconv"
+	"time"
 	"unsafe"
 )
 
@@ -61,6 +62,15 @@ type netSocket struct {
 	socketWriterStart   bool
 	socketClosing       bool
 	socketSendPending   bool
+
+	// socketWriteNoWait makes an update leave a busy writer alone, set before
+	// the first write. socketSending is true from a handoff until the program
+	// sees its NetTriggerSent, so it depends only on the batches.
+	socketWriteNoWait bool
+	socketWritten     bool
+	socketSending     bool
+	// socketReadPaused keeps the ring bytes of the socket until it is false.
+	socketReadPaused bool
 
 	// socketConnectedVisible is set when the program has seen the socket
 	// connected, accepted or bound. Writes before it are refused.
@@ -118,6 +128,10 @@ func (s *NetState) netSocketClose(socketIndex int32, graceful bool) bool {
 	if socket.socketListener != nil {
 		socket.socketListener.Close()
 	}
+	if writerStarted && graceful && socket.socketWriteNoWait {
+		go s.netCloseNoWait(socket)
+		return true
+	}
 	if writerStarted && graceful && s.netWriterHandoff(socket, true) {
 		return true
 	}
@@ -134,6 +148,20 @@ func (s *NetState) netSocketClose(socketIndex int32, graceful bool) bool {
 		packet.Close()
 	}
 	return true
+}
+
+// netCloseSendSeconds is how long a closed socket that does not wait may
+// still send what the program wrote.
+const netCloseSendSeconds = 30
+
+// netCloseNoWait closes socket when its peer took the rest, or after
+// netCloseSendSeconds, without holding up the program.
+func (s *NetState) netCloseNoWait(socket *netSocket) {
+	deadlineErr := socket.socketStream.SetWriteDeadline(time.Now().Add(netCloseSendSeconds * time.Second))
+	if deadlineErr != nil || !s.netWriterHandoff(socket, true) {
+		close(socket.socketWriterWake)
+		socket.socketStream.Close()
+	}
 }
 
 // NetTCPListen opens a TCP listener on address and returns its socket index, or
@@ -496,6 +524,9 @@ func (s *NetState) netWriteLoop(socket *netSocket) {
 			return
 		}
 		socket.socketWriterIdle <- struct{}{}
+		if socket.socketWriteNoWait {
+			s.netArrivalSend(socket, netArrival{arrivalSocket: socket, arrivalTrigger: NetTriggerSent})
+		}
 	}
 }
 
