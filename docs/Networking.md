@@ -53,8 +53,9 @@ records. The file functions of D19 are `os.OpenReadWrite`, `os.Sync` and
 A function that opens a socket returns its handle at once, or 0 when the
 handle table is full. Its result is an entry of a later update: listening,
 connected or error. A function given a handle that is not open returns 0 or
-false. A buffer is a `ui8` array of any length, a global or a local, read or
-filled in place. Any other buffer is a runtime error on the old loop and does
+false. A buffer is a `ui8` array of any length or a `[]ui8` slice, a global
+or a local, read or filled in place. A slice runs on the old loop. Any other
+buffer is a runtime error on the old loop and does
 not lower on vm.
 
 ## Entries

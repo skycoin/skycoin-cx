@@ -1,0 +1,40 @@
+// net.Write and net.Read take a []ui8 slice as they take a ui8 array. Run
+// with --enable=net.
+
+package main
+
+import "sys/net"
+
+func main() {
+	var listener i32 = net.TCPListen("127.0.0.1", 0)
+	var received []ui8
+	var none []ui8
+	var client i32
+	var count i32
+	var handle i32
+	var trigger i32
+	var message i32
+	var detail i32
+	var length i32
+	var updates i32
+	var i i32
+	for length == 0 && updates < 500 {
+		count = net.Update(20)
+		updates++
+		for i = 0; i < count; i++ {
+			handle, trigger, message, detail = net.ReadyNext()
+			if trigger == net.TriggerListening {
+				client = net.TCPDial("127.0.0.1", detail)
+			}
+			if trigger == net.TriggerConnected {
+				printf("nil slice %d\n", net.Write(client, none, 4))
+				printf("queued %d\n", net.Write(client, []ui8{104UB, 105UB, 33UB}, 99))
+			}
+			if trigger == net.TriggerData {
+				received = resize(received, detail)
+				length = net.Read(handle, message, received, 0)
+			}
+		}
+	}
+	printf("read %d of %d, last %d\n", length, len(received), ui8.i32(received[2]))
+}
