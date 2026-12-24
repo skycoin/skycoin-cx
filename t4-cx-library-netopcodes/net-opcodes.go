@@ -6,16 +6,21 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// netBufferView returns the bytes of the ui8 array value, in place in
-// program memory, or nil after it raised the runtime error of a buffer that
-// is not a ui8 array.
+// netBufferView returns the bytes of the ui8 array or the elements of the
+// []ui8 slice value, in place in program memory, or false after it raised the
+// runtime error of any other buffer.
 func netBufferView(prgrm *ast.CXProgram, cxValue *ast.CXValue) ([]byte, bool) {
 	signature := cxValue.TypeSignature
-	if signature.Type != ast.TypeArrayAtomic || signature.TypeGet(prgrm) != valuetypes.UI8 {
-		ast.RuntimeFaultRaise(prgrm, netBufferTypeInvalid{})
-		return nil, false
+	if signature.TypeGet(prgrm) == valuetypes.UI8 {
+		switch signature.Type {
+		case ast.TypeArrayAtomic:
+			return prgrm.Memory[cxValue.Offset : cxValue.Offset+signature.ArraySizeGet(prgrm)], true
+		case ast.TypeSliceAtomic:
+			return cxValue.SliceBytesGet(prgrm), true
+		}
 	}
-	return prgrm.Memory[cxValue.Offset : cxValue.Offset+signature.ArraySizeGet(prgrm)], true
+	ast.RuntimeFaultRaise(prgrm, netBufferTypeInvalid{})
+	return nil, false
 }
 
 // netBufferLength clamps bufferUsedBytes, the length the program passes, to

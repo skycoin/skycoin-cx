@@ -220,6 +220,7 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.Run("test-cx-constants.cx", valuetypes.CXSuccess, "cx package constants (skycoin-cx#84)")
 	t.RunWant("--enable=net --executor=old test-net-tcp.cx", valuetypes.CXSuccess, "TCP through the batched net library on the old loop (skycoin-cx#508)", "server read 2 bytes, first 104\nclient read 3 bytes, last 33\nclosed\n")
 	t.RunWant("--enable=net --executor=vm test-net-tcp.cx", valuetypes.CXSuccess, "TCP through the batched net library on vm (skycoin-cx#508)", "server read 2 bytes, first 104\nclient read 3 bytes, last 33\nclosed\n")
+	t.RunWant("--enable=net test-net-slice.cx", valuetypes.CXSuccess, "net.Read and net.Write take a []ui8 slice", "nil slice 0\nqueued 3\nread 3 of 3, last 33\n")
 	t.RunWant("--enable=net --executor=old test-net-udp.cx", valuetypes.CXSuccess, "UDP through the batched net library on the old loop (skycoin-cx#508)", "4\nserver got 4 bytes from peer 1, first 112\n1\nclient got 1 bytes, first 113\n")
 	t.RunWant("--enable=net --executor=vm test-net-udp.cx", valuetypes.CXSuccess, "UDP through the batched net library on vm (skycoin-cx#508)", "4\nserver got 4 bytes from peer 1, first 112\n1\nclient got 1 bytes, first 113\n")
 	t.RunWant("--enable=file,net --executor=vm test-library-call.cx", valuetypes.CXSuccess, "system library calls with scalar operands run on vm (skycoin-cx#492)", "7\n")
