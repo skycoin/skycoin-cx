@@ -196,10 +196,10 @@ the wrong part.
 | layer | places | open | only has to move | stays | removed |
 |---|---|---|---|---|---|
 | core | 54 | 40 | 3 | 3 | 8 |
-| compiler | 17 | 13 | 0 | 0 | 4 |
+| compiler | 17 | 4 | 0 | 0 | 13 |
 | runtime | 30 | 24 | 0 | 2 | 4 |
 | library | 47 | 19 | 22 | 0 | 6 |
-| all | 148 | 96 | 25 | 5 | 22 |
+| all | 148 | 87 | 25 | 5 | 31 |
 
 ## All places
 
@@ -247,8 +247,8 @@ The text of a removed place says what was wrong before.
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
-| HOST-001 | `t0-cx-compiler-packagestore/bolt-database.go` | the compiler keeps packages in a database file of the host | none | open |
-| HOST-002 | `t0-cx-compiler-sourceargs/source-argument-parse.go` | the compiler opens and lists source files itself | limits | open |
+| HOST-001 | `t0-cx-compiler-packagestore/bolt-database.go` | the compiler keeps packages in a database file of the host | none | removed |
+| HOST-002 | `t0-cx-compiler-sourceargs/source-argument-parse.go` | the compiler opens and lists source files itself | limits | removed |
 | HOST-004 | `t0-cx-core-objmodelgen/object-model-manager-generate.go` | a program for developers sits in the core and writes files | none | removed |
 | HOST-005 | `t0-cx-core-objmodelgen/object-model-site-counts.go` | a program for developers sits in the core and reads files | none | removed |
 | HOST-010 | `t0-cx-library-driver/t0-cx-core-hostpath/workspace-root-resolve.go` `WorkspaceRootResolve` | resolves a path from the working directory of the host | equal runs | open |
@@ -258,7 +258,7 @@ The text of a removed place says what was wrong before.
 | HOST-015 | `t0-cx-library-driver/t1-cx-core-sandbox/root-directory.go` | the files of the real computer | none | open, only has to move |
 | HOST-016 | `t0-cx-library-driver/t1-cx-core-sandbox/root-directory_tinygo.go` | the files of the real computer without os.Root, D130 | limits | open, only has to move |
 | HOST-037 | `t0-cx-runtime-filelog/file-log-open.go` | opens files outside the sandbox for the cx command and keeps one switch per process | none | open |
-| HOST-038 | `t1-cx-compiler-packageloader/program-load.go` | the compiler reads source files itself | limits | open |
+| HOST-038 | `t1-cx-compiler-packageloader/program-load.go` | the compiler reads source files itself | limits | removed |
 | HOST-039 | `t1-cx-core-gidtaggen/gid-tag-generate.go` | a program for developers sits in the core and writes files | none | removed |
 | HOST-044 | `t1-cx-core-networkbatch/net-record-writer.go` | creates the record file outside the sandbox | none | open |
 | HOST-045 | `t1-cx-core-networkbatch/net-replay.go` | reads the record file outside the sandbox | none | open |
@@ -266,9 +266,9 @@ The text of a removed place says what was wrong before.
 | HOST-063 | `t2-cx-library-cxshell/shell-run.go` | a shell uses the file system directly, needs the file commands (T55j) | replay | open |
 | HOST-088 | `t3-cx-core-ast/program-sandbox-file-open.go` | opens textures and sounds beside the command layer, so no record holds them | replay | open |
 | HOST-090 | `t3-cx-runtime-vm/file-opcode-run.go` | the executor makes and runs commands of the old layer | replay | open |
-| HOST-138 | `t6-cx-compiler-parsing/preliminary-stage.go` `preliminaryImportSourceFilesOpen` | the compiler takes open files of the host | limits | open |
-| HOST-139 | `t6-cx-compiler-parsing/preliminary-stage.go` `preliminaryImport` | the compiler takes open files of the host | limits | open |
-| HOST-140 | `t6-cx-compiler-parsing/preliminary-stage.go` `preliminaryImportPath` | the working directory of the host decides which package an import finds | equal runs | open |
+| HOST-138 | `t6-cx-compiler-parsing/preliminary-stage.go` `preliminaryImportSourceFilesOpen` | the compiler takes open files of the host | limits | removed |
+| HOST-139 | `t6-cx-compiler-parsing/preliminary-stage.go` `preliminaryImport` | the compiler takes open files of the host | limits | removed |
+| HOST-140 | `t6-cx-compiler-parsing/preliminary-stage.go` `preliminaryImportPath` | the working directory of the host decides which package an import finds | equal runs | removed |
 
 ### Places: Clock
 
@@ -282,8 +282,8 @@ The text of a removed place says what was wrong before.
 | HOST-109 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeSleep` | sleeps in the process of the host | equal runs, replay | open |
 | HOST-124 | `t5-cx-library-gostd/gotime-bindings_gen.go` | time.Parse compares an offset or a zone name with the time zone of the host, needs time.ParseInLocation with UTC | equal runs | removed |
 | HOST-130 | `t5-cx-library-graphics/graphics-event.go` | reads the clock of the host for an event | equal runs, replay | open |
-| HOST-137 | `t6-cx-compiler-parsing/preliminary-stage.go` `Preliminarystage` | the compiler starts profile timers of the process | none | open |
-| HOST-141 | `t6-cx-compiler-parsing/source-strings-parse.go` `parseSourceStrings` | the compiler starts profile timers of the process | none | open |
+| HOST-137 | `t6-cx-compiler-parsing/preliminary-stage.go` `Preliminarystage` | the compiler starts profile timers of the process | none | removed |
+| HOST-141 | `t6-cx-compiler-parsing/source-strings-parse.go` `parseSourceStrings` | the compiler starts profile timers of the process | none | removed |
 | HOST-145 | `t2-cx-library-hostabilive/clock-commands.go` | the live host reads the clocks of the real computer | equal runs, replay | open, only has to move |
 
 ### Places: Random numbers
@@ -383,7 +383,7 @@ The text of a removed place says what was wrong before.
 | HOST-117 | `t5-cx-library-fileopcodes/os-file-opcodes.go` `OpOsGetWorkingDirectory` | adds the path separator of the host, needs always a slash | equal runs | open |
 | HOST-118 | `t5-cx-library-fileopcodes/os-file-opcodes.go` `osPathSeparator` | gives the program the path separator of the host, needs always a slash | equal runs | open |
 | HOST-120 | `t5-cx-library-fileopcodes/osproc-command-run.go` `OpOsprocEnvironmentVariableRead` | reads any environment variable of the host once osproc is enabled | equal runs, replay, limits | open |
-| HOST-136 | `t6-cx-compiler-parsing/compile-time-if-reader.go` `compileTimeIfReader.builtinRead` | the system of the host chooses the code that is compiled, needs a target that the caller gives | equal runs | open |
+| HOST-136 | `t6-cx-compiler-parsing/compile-time-if-reader.go` `compileTimeIfReader.builtinRead` | the system of the host chooses the code that is compiled, needs a target that the caller gives | equal runs | removed |
 | HOST-148 | `t0-cx-core-assert/violation-location.go` | names the Go line and stack of a failed check in its error text, no program sees them | none | stays |
 
 ### Places: Float functions

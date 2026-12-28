@@ -14,9 +14,9 @@ github.com/golang/freetype TrueType fonts of gltext
 golang.org/x/image font and fixed point types of freetype and gltext
 golang.org/x/mobile OpenAL bindings of the sys/al audio functions
 github.com/madelynnblue/go-dsp WAV decoding of the sys/al audio functions
-go.etcd.io/bbolt the program store of t0-cx-compiler-packagestore
+go.etcd.io/bbolt the program store of t0-cx-tools-packagestore
 github.com/urfave/cli/v3 the command line of t1-cx-tools-programtest
-github.com/pierrec/lz4/v4 LZ4 compression of stored programs in t1-cx-compiler-packageloader
+github.com/pierrec/lz4/v4 LZ4 compression of stored programs in t1-cx-tools-packageloader
 github.com/0magnet/websh the commands and the file system backing of sys/cxshell
 github.com/0magnet/u-root the ls and other core commands of websh
 github.com/0magnet/afero the file system interface of websh, a fork of spf13/afero

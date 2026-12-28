@@ -47,4 +47,12 @@ The check has no types. It does not see a field that holds a host object
 behind an interface, a loop over a Go map, or a C function. Such a place has a
 code with 0 uses, and the check only makes sure that its comment is there.
 The commands and the tools are not checked, as they are the caller that picks
-the host.
+the host. Packages of the system `host` are not checked either, as they are the
+host itself. `make check-tiers` refuses an import of one by the core, the
+compiler or the runtime.
+
+The compiler reads no file. Its caller gives it the files of an imported
+package, the target that `#if` reads and the timers of a profile in
+`CxIrStateCompileHost` and `CxIrStateCompileTarget`. The cx command and
+`embedding.ProgramCompile` fill what is empty with
+`compilehost.CompileHostProvide`.

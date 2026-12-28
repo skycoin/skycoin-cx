@@ -116,11 +116,11 @@ linters:
         linters: [errcheck, gosec]
       - path: ^t0-cx-compiler-compression/codec-compress_test\.go$
         linters: [errcheck]
-      - path: ^t0-cx-compiler-packagestore/bolt-database\.go$
+      - path: ^t0-cx-tools-packagestore/bolt-database\.go$
         linters: [errcheck]
-      - path: ^t0-cx-compiler-packagestore/bolt-database_test\.go$
+      - path: ^t0-cx-tools-packagestore/bolt-database_test\.go$
         linters: [errcheck]
-      - path: ^t0-cx-compiler-packagestore/bolt-database-setup_test\.go$
+      - path: ^t0-cx-tools-packagestore/bolt-database-setup_test\.go$
         linters: [errcheck]
       - path: ^t0-cx-core-valuetypes/type-definition-read\.go$
         linters: [unconvert, unparam]
@@ -192,9 +192,9 @@ linters:
         linters: [errcheck]
       - path: ^t1-cx-core-networkbatch/net-socket\.go$
         linters: [errcheck]
-      - path: ^t1-cx-compiler-packageloader/program-load\.go$
+      - path: ^t1-cx-tools-packageloader/program-load\.go$
         linters: [errcheck]
-      - path: ^t1-cx-compiler-packageloader/text-form-encode\.go$
+      - path: ^t1-cx-tools-packageloader/text-form-encode\.go$
         linters: [errcheck]
       - path: ^t1-cx-runtime-profiling/profile-start-stop\.go$
         linters: [errcheck]
@@ -272,17 +272,17 @@ linters:
         linters: [errcheck]
       - path: ^t6-cx-command-programrun/core-trailer\.go$
         linters: [errcheck]
-      - path: ^t1-cx-compiler-packageloader/import-files-get_test\.go$
+      - path: ^t1-cx-tools-packageloader/import-files-get_test\.go$
         linters: [staticcheck]
-      - path: ^t1-cx-compiler-packageloader/import-files-get-setup_test\.go$
+      - path: ^t1-cx-tools-packageloader/import-files-get-setup_test\.go$
         linters: [errcheck]
       - path: ^t7-cx-command-core/core-run\.go$
         linters: [errcheck]
-      - path: ^t2-cx-compiler-declarationextractor/declaration-extract\.go$
+      - path: ^t2-cx-tools-declarationextractor/declaration-extract\.go$
         linters: [unparam]
-      - path: ^t2-cx-compiler-declarationextractor/declaration-extract_test\.go$
+      - path: ^t2-cx-tools-declarationextractor/declaration-extract_test\.go$
         linters: [errcheck, staticcheck]
-      - path: ^t2-cx-compiler-declarationextractor/declaration-extract-setup_test\.go$
+      - path: ^t2-cx-tools-declarationextractor/declaration-extract-setup_test\.go$
         linters: [errcheck]
       - path: ^t5-cx-compiler-fullparsing/lexer-scan\.go$
         linters: [ineffassign, unconvert]
@@ -290,19 +290,19 @@ linters:
         linters: [staticcheck]
       - path: ^t5-cx-compiler-fullparsing/tokenize-name-value\.go$
         linters: [errcheck, staticcheck]
-      - path: ^t7-cx-compiler-typechecker/function-header-parse\.go$
+      - path: ^t7-cx-tools-typechecker/function-header-parse\.go$
         linters: [errcheck, staticcheck]
-      - path: ^t7-cx-compiler-typechecker/global-parse\.go$
+      - path: ^t7-cx-tools-typechecker/global-parse\.go$
         linters: [errcheck]
-      - path: ^t7-cx-compiler-typechecker/import-parse\.go$
+      - path: ^t7-cx-tools-typechecker/import-parse\.go$
         linters: [errcheck, ineffassign, staticcheck]
-      - path: ^t7-cx-compiler-typechecker/declaration-parse-setup_test\.go$
+      - path: ^t7-cx-tools-typechecker/declaration-parse-setup_test\.go$
         linters: [errcheck]
-      - path: ^t7-cx-compiler-typechecker/struct-parse\.go$
+      - path: ^t7-cx-tools-typechecker/struct-parse\.go$
         linters: [errcheck]
-      - path: ^t7-cx-compiler-typechecker/declaration-parse_test\.go$
+      - path: ^t7-cx-tools-typechecker/declaration-parse_test\.go$
         linters: [errcheck, ineffassign, staticcheck, unconvert]
-      - path: ^t7-cx-compiler-typechecker/parameter-declaration-parse\.go$
+      - path: ^t7-cx-tools-typechecker/parameter-declaration-parse\.go$
         linters: [staticcheck]
       - path: ^t7-cx-compiler-astapi/argument-add\.go$
         linters: [unconvert]

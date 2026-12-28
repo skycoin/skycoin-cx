@@ -4,9 +4,10 @@
 # highest tier it imports, and no .go file is deeper than <dir>/<file>.go.
 # A package of the t0-cx-library-driver or t9-cx-command-cxos module sits
 # at <module>/<dir>/<file>.go and keeps the tier of its <dir>.
-# The systems in the names form three layers: core, then runtime, library and
-# compiler, then command and tools. No package imports one of a higher layer,
-# and the systems of one layer do not import each other in a circle.
+# The systems in the names form three layers: core and host, then runtime,
+# library and compiler, then command and tools. No package imports one of a
+# higher layer, and the systems of one layer do not import each other in a
+# circle. Core, compiler and runtime packages do not import a host package.
 # A core package that the code of only one system imports belongs to that system,
 # unless another core package imports it. Imports of tests do not count.
 M=$(go list -m)
@@ -20,7 +21,7 @@ tiers_check() {
 	awk -v E="$E" '
 	function tier(p) { if (p !~ /^t[0-9]+-/) return -1; return substr(p, 2, index(p, "-") - 2) + 0 }
 	function systemof(p, a) { split(p, a, "-"); return a[3] }
-	BEGIN { layer["core"] = 1; layer["runtime"] = layer["library"] = layer["compiler"] = 2; layer["command"] = layer["tools"] = 3 }
+	BEGIN { layer["core"] = layer["host"] = 1; layer["runtime"] = layer["library"] = layer["compiler"] = 2; layer["command"] = layer["tools"] = 3 }
 	{ pk[$0] = 1; mx[$0] = -1; if (tier($0) < 0) { print "untiered package: " $0; bad = 1 } }
 	!(systemof($0) in layer) { print "package of no known system: " $0; bad = 1 }
 	END {
@@ -30,6 +31,7 @@ tiers_check() {
 			if (tier(a[1]) <= tier(a[2])) { print "import of an equal or higher tier: " l; bad = 1 }
 			from = systemof(a[1]); to = systemof(a[2])
 			if (layer[from] < layer[to]) { print "import of a higher layer: " l; bad = 1 }
+			if (to == "host" && (from == "core" || from == "compiler" || from == "runtime")) { print "import of the host: " l; bad = 1 }
 			if (from != to && layer[from] == layer[to]) { uses[from, to] = l; reach[from, to] = 1 }
 			if (tier(a[2]) > mx[a[1]]) mx[a[1]] = tier(a[2])
 		}

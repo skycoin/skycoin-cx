@@ -18,8 +18,8 @@
 # COMMAND is the command of the ABI that replaces the place, new: before one
 # that does not exist yet, host when the code moves to cx-host, tools when it
 # moves to the tools, - when no command is needed.
-HOST-001 F open 6 - M host t0-cx-compiler-packagestore/bolt-database.go * the compiler keeps packages in a database file of the host
-HOST-002 F open 7 S M host t0-cx-compiler-sourceargs/source-argument-parse.go * the compiler opens and lists source files itself
+HOST-001 F removed 0 - M host t0-cx-compiler-packagestore/bolt-database.go * the compiler keeps packages in a database file of the host
+HOST-002 F removed 0 S M host t0-cx-compiler-sourceargs/source-argument-parse.go * the compiler opens and lists source files itself
 HOST-003 P accepted 2 S S - t0-cx-core-assert/shared-invariant.go SharedInvariantTrue ends the process only for what no run can cause, the check of a run is RunInvariantTrue and ends only that run
 HOST-004 F removed 0 - S tools t0-cx-core-objmodelgen/object-model-manager-generate.go * a program for developers sits in the core and writes files
 HOST-005 F removed 0 - S tools t0-cx-core-objmodelgen/object-model-site-counts.go * a program for developers sits in the core and reads files
@@ -55,7 +55,7 @@ HOST-034 G host 20 DR L host t0-cx-library-webgl/opengl-calls_js.go * the WebGL 
 HOST-035 G host 8 - M host t0-cx-library-webgl/staging-buffer_js.go * the memory that a browser page shares with WebGL
 HOST-036 E accepted 6 - S - t0-cx-runtime-buildversion/build-version-record.go * reads the version that the Go tool wrote into the binary, no program sees it
 HOST-037 F open 6 - M host t0-cx-runtime-filelog/file-log-open.go * opens files outside the sandbox for the cx command and keeps one switch per process
-HOST-038 F open 15 S M host t1-cx-compiler-packageloader/program-load.go * the compiler reads source files itself
+HOST-038 F removed 0 S M host t1-cx-compiler-packageloader/program-load.go * the compiler reads source files itself
 HOST-039 F removed 0 - S tools t1-cx-core-gidtaggen/gid-tag-generate.go * a program for developers sits in the core and writes files
 HOST-040 T open 2 - S host t1-cx-core-hosttrace/trace-provider.go TraceProvider.ProviderCommandRun reads the clock of the host to time a command
 HOST-041 C open 5 DR M host t1-cx-core-networkbatch/net-arrival.go * takes arrivals from goroutines in the order they come
@@ -153,12 +153,12 @@ HOST-132 G open 28 - M cx-host-abi.sound_samples-play t5-cx-library-graphics/ope
 HOST-133 G open 16 DR L new:graphics-immediate t5-cx-library-graphics/opengl-opcodes.go * calls OpenGL with addresses of memory of CX
 HOST-134 P open 53 DSR L new:javascript_function-call t5-cx-library-javascript/javascript-library_js.go * runs JavaScript of the page without a limit once enabled
 HOST-135 P open 14 DSR L new:javascript_function-call t5-cx-library-javascript/value-reference-table_js.go * holds objects of the page
-HOST-136 E open 2 D S - t6-cx-compiler-parsing/compile-time-if-reader.go compileTimeIfReader.builtinRead the system of the host chooses the code that is compiled, needs a target that the caller gives
-HOST-137 T open 18 - S host t6-cx-compiler-parsing/preliminary-stage.go Preliminarystage the compiler starts profile timers of the process
-HOST-138 F open 1 S M host t6-cx-compiler-parsing/preliminary-stage.go preliminaryImportSourceFilesOpen the compiler takes open files of the host
-HOST-139 F open 1 S M host t6-cx-compiler-parsing/preliminary-stage.go preliminaryImport the compiler takes open files of the host
-HOST-140 F open 3 D M host t6-cx-compiler-parsing/preliminary-stage.go preliminaryImportPath the working directory of the host decides which package an import finds
-HOST-141 T open 6 - S host t6-cx-compiler-parsing/source-strings-parse.go parseSourceStrings the compiler starts profile timers of the process
+HOST-136 E removed 0 D S - t6-cx-compiler-parsing/compile-time-if-reader.go compileTimeIfReader.builtinRead the system of the host chooses the code that is compiled, needs a target that the caller gives
+HOST-137 T removed 0 - S host t6-cx-compiler-parsing/preliminary-stage.go Preliminarystage the compiler starts profile timers of the process
+HOST-138 F removed 0 S M host t6-cx-compiler-parsing/preliminary-stage.go preliminaryImportSourceFilesOpen the compiler takes open files of the host
+HOST-139 F removed 0 S M host t6-cx-compiler-parsing/preliminary-stage.go preliminaryImport the compiler takes open files of the host
+HOST-140 F removed 0 D M host t6-cx-compiler-parsing/preliminary-stage.go preliminaryImportPath the working directory of the host decides which package an import finds
+HOST-141 T removed 0 - S host t6-cx-compiler-parsing/source-strings-parse.go parseSourceStrings the compiler starts profile timers of the process
 HOST-142 D removed 0 D S - t7-cx-compiler-astapi/argument-add.go FunctionAccessibleArgsByTypeGet the order of the arguments follows a Go map, needs the order of the packages
 HOST-143 D removed 0 D S - t7-cx-compiler-astapi/package-add-list.go PackagesNameListGet the order of the names follows a Go map, needs the order of the packages
 HOST-144 D removed 0 D S - t7-cx-compiler-astapi/package-function-find.go FunctionFind a Go map decides which of two functions with one name is found, needs the order of the packages

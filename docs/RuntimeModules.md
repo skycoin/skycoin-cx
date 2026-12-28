@@ -335,7 +335,7 @@ Exists today:
 * `serialize.CxSerializeValueEncode` and `CxSerializeValueDecode`, which
   encode a value from the reflect type table ([LanguageGuide.md](../LanguageGuide.md)).
 * The package loader and the package graph tools
-  (`t1-cx-compiler-packageloader`, `t2-cx-tools-packagegraph`).
+  (`t1-cx-tools-packageloader`, `t2-cx-tools-packagegraph`).
 
 To build, in order:
 

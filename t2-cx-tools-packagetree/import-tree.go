@@ -3,9 +3,9 @@ package packagetree
 import (
 	"errors"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-compiler-packagestore"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
-	"github.com/skycoin/skycoin-cx/t1-cx-compiler-packageloader"
+	"github.com/skycoin/skycoin-cx/t0-cx-tools-packagestore"
+	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
 )
 
 // ImportTreeText is the import tree of a stored program as printed, one

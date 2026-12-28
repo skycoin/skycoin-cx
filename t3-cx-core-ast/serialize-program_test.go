@@ -18,7 +18,7 @@ func TestFunctionalSerializeFieldCounts(t *testing.T) {
 		{StackSegmentStruct{}, 3},
 		{DataSegmentStruct{}, 2},
 		{HeapSegmentStruct{}, 10}, // GlobalsOffset is compiler state and not written
-		{CxIrState{}, 28},         // CxIrStateRunInvariant is run state and CxIrStateGlobalConstants and CxIrStateCompileTarget are compile state, not written
+		{CxIrState{}, 29},         // CxIrStateRunInvariant is run state and CxIrStateGlobalConstants, CxIrStateCompileTarget and CxIrStateCompileHost are compile state, not written
 		{CXPackage{}, 8},
 		{CXPackageMethodKey{}, 2},
 		{CXStruct{}, 7},
