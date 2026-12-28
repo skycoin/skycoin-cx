@@ -141,7 +141,8 @@ when its place is used again. A program holds at most 1024 strings and 256 buffe
   `time.UnixNano`. It jumps when somebody sets the clock of the computer.
 - `clock-monotonic_nanoseconds-wait` waits until `wait_nanoseconds` have passed on
   the monotonic clock. 0 does not wait and a negative number gives the error 2.
-  A stop of the run ends the wait. A replay does not wait.
+  A stop of the run ends the wait. A replay does not wait. `time.Sleep` uses this
+  command and takes a negative time as 0.
 - `random_i64-generate` gives 64 random bits. A run with a seed gives the same
   numbers each time, from the same source as `i64.rand`.
 

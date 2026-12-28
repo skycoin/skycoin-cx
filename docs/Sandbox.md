@@ -140,8 +140,8 @@ and the order of events depends on the window system.
 
 `time.UnixMilli`, `time.UnixNano` and `time.Sleep` are the `clock` library. The
 first two ask the host with the command `clock-wall_nanoseconds-read` of the
-host ABI, so a record holds the times, and `time.Sleep` still waits on the
-clock of the computer. The rand opcodes are the `random` library and ask with
+host ABI and `time.Sleep` with `clock-monotonic_nanoseconds-wait`, so a record
+holds them and a replay does not wait. The rand opcodes are the `random` library and ask with
 `random_i64-generate`. A host that needs the same numbers on every run gives
 `CXProgram.ProgramHostAbiHost` a host with a seeded source and sets
 `ProgramRandomSeeded`, and the program may then draw without

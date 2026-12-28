@@ -77,8 +77,8 @@ the source text from the caller and opens nothing.
 **What is wrong.** The time is different in every run. When a program reads it
 directly, the run cannot be repeated.
 
-**Example.** `HOST-109`. `time.Sleep` waits on the clock of the computer, and a
-replay waits as long as the first run did.
+**Example.** `HOST-109`, removed. `time.Sleep` waited on the clock of the computer,
+and a replay waited as long as the first run did.
 
 **Repair.** The program asks with a clock command. The host answers with the
 real time, with the recorded time, or with a fixed time in a test.
@@ -198,9 +198,9 @@ the wrong part.
 | core | 53 | 39 | 0 | 3 | 11 |
 | compiler | 17 | 3 | 0 | 0 | 14 |
 | runtime | 30 | 24 | 0 | 2 | 4 |
-| library | 47 | 19 | 0 | 0 | 28 |
+| library | 47 | 18 | 0 | 0 | 29 |
 | host | 1 | 1 | 0 | 0 | 0 |
-| all | 148 | 86 | 0 | 5 | 57 |
+| all | 148 | 85 | 0 | 5 | 58 |
 
 ## All places
 
@@ -280,7 +280,7 @@ The text of a removed place says what was wrong before.
 | HOST-094 | `t3-cx-runtime-vm/machine-host-call.go` `Machine.timeRead` | reads the clock of the host in the executor | equal runs, replay | removed |
 | HOST-107 | `t4-cx-library-osopcodes/time-opcodes.go` `makeTimestamp` | reads the clock of the host | equal runs, replay | removed |
 | HOST-108 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeUnixNano` | reads the clock of the host | equal runs, replay | removed |
-| HOST-109 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeSleep` | sleeps in the process of the host | equal runs, replay | open |
+| HOST-109 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeSleep` | sleeps in the process of the host | equal runs, replay | removed |
 | HOST-124 | `t5-cx-library-gostd/gotime-bindings_gen.go` | time.Parse compares an offset or a zone name with the time zone of the host, needs time.ParseInLocation with UTC | equal runs | removed |
 | HOST-130 | `t5-cx-library-graphics/graphics-event.go` | reads the clock of the host for an event | equal runs, replay | open |
 | HOST-137 | `t6-cx-compiler-parsing/preliminary-stage.go` `Preliminarystage` | the compiler starts profile timers of the process | none | removed |

@@ -4,6 +4,7 @@
 
 #### Language
 
+- `time.Sleep` uses the command `clock-monotonic_nanoseconds-wait` of the host ABI. A stop of the run ends it, a replay does not wait, and an embedder can get the run back meanwhile. A record that an older cx made of a program with `time.Sleep` does not replay.
 - Language version 2612280004. `cx_host_abi.clock_monotonic_nanoseconds_wait(wait_nanoseconds i64) (error i64)`, opcode 1065 of the library `clock`, waits on the monotonic clock. A stop of the run ends the wait, a record holds the command and a replay does not wait. The vm returns to its caller with `StopTimeWait` meanwhile. A Go program that embeds cx waits in place as before, or uses `ExecutorRunProgressContinue` to get the run back at each wait. See docs/CxHostAbi.md.
 - On the vm a command of `sys/cx_host_abi` with only `i64` fields takes about 50 ns, a third of before, and the `i8.rand` to `f64.rand` opcodes run without the old loop. In `numbers[i], i, error = cx_host_abi.test_sum_product(a, b)` the vm now finds the address of `numbers[i]` before the command, as the old loop does.
 - `time.UnixNano`, `time.UnixMilli` and the `i8.rand` to `f64.rand` opcodes ask the host through the clock and random commands of the host ABI. `--host-abi-record` holds their times and numbers, and `--host-abi-replay` prints the same ones. A Go program that embeds cx and seeded `CXProgram.ProgramRandomSource` sets `ProgramHostAbiHost` with a seeded host and `ProgramRandomSeeded` instead.

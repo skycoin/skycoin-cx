@@ -23,8 +23,6 @@ func OpTimeUnixNano(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CX
 
 // OpTimeSleep waits on the host clock for the clock library, discouraged as it
 // breaks self-containment. Count steps or net.Update batches instead.
-// VIOLATION HOST-109: T, sleeps in the process of the host.
-// It needs the new command cx-host-abi.clock-monotonic_nanoseconds-wait.
 func OpTimeSleep(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	time.Sleep(time.Duration(inputs[0].I32Get(prgrm)) * time.Millisecond)
+	prgrm.ProgramTimeSleep(inputs[0].I32Get(prgrm))
 }

@@ -126,7 +126,7 @@ HOST-105 H open 1 - S host t3-cx-runtime-vm/vm-machine.go MachineNew makes a ter
 HOST-106 P removed 0 S S - t4-cx-library-osopcodes/os-exit-opcode.go OpOsExit os.Exit ends the process, needs the exit code in the result of the run
 HOST-107 T removed 0 DR S new:clock-wall_nanoseconds-read t4-cx-library-osopcodes/time-opcodes.go makeTimestamp reads the clock of the host
 HOST-108 T removed 0 DR S new:clock-wall_nanoseconds-read t4-cx-library-osopcodes/time-opcodes.go OpTimeUnixNano reads the clock of the host
-HOST-109 T open 1 DR S new:clock-monotonic_nanoseconds-wait t4-cx-library-osopcodes/time-opcodes.go OpTimeSleep sleeps in the process of the host
+HOST-109 T removed 0 DR S new:clock-monotonic_nanoseconds-wait t4-cx-library-osopcodes/time-opcodes.go OpTimeSleep sleeps in the process of the host
 HOST-110 M open 13 DR M - t4-cx-runtime-opcodes/f32-opcodes.go * sin, pow and others of Go differ by processor in the last bit, needs one own implementation
 HOST-111 M open 13 DR M - t4-cx-runtime-opcodes/f64-opcodes.go * sin, pow and others of Go differ by processor in the last bit, needs one own implementation
 HOST-112 R removed 0 DR S cx-host-abi.random_i64-generate t4-cx-runtime-opcodes/random-number.go randomBelow takes the random source of the process

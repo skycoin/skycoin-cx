@@ -163,3 +163,43 @@ func TestIntegrationClockWaitReplayEqual(t *testing.T) {
 		}
 	}
 }
+
+// timeSleepSource measures with the wall clock, which moves in steps on Windows.
+const timeSleepSource = `package main
+
+import "sys/time"
+
+func main() {
+	start := time.UnixNano()
+	time.Sleep(30)
+	printf("slept %v\n", time.UnixNano() - start >= 25000000L)
+	time.Sleep(-1)
+	time.Sleep(0)
+	time.Sleep(3600000)
+	printf("after an hour\n")
+}
+`
+
+// time.Sleep gives the run back to the caller and a stop ends it. A negative
+// time and 0 do not wait.
+func TestFunctionalClockWaitTimeSleep(t *testing.T) {
+	for _, executor := range []ast.CompileTargetExecutorName{programrun.ExecutorOld, programrun.ExecutorVm} {
+		t.Run(string(executor), func(t *testing.T) {
+			var stdout bytes.Buffer
+			prgrm, plan := clockWaitProgramCompile(t, timeSleepSource, executor, &stdout)
+			progress := programrun.ExecutorRunProgressStart(prgrm, &plan, nil)
+			for _, maximum := range []time.Duration{30 * time.Millisecond, time.Hour} {
+				if _, ended := progress.ExecutorRunProgressContinue(); ended {
+					t.Fatal("the run ended")
+				}
+				if rest := time.Duration(progress.ExecutorRunProgressWaitNanosecondsRead()); rest > maximum || maximum == time.Hour && rest < 59*time.Minute {
+					t.Errorf("%s left of %s", rest, maximum)
+				}
+			}
+			prgrm.ProgramStopRequest()
+			if code, ended := progress.ExecutorRunProgressContinue(); !ended || code != valuetypes.CXRuntimeStopped || stdout.String() != "slept true\n" {
+				t.Errorf("exit code %d, ended %t, printed %q", code, ended, stdout.String())
+			}
+		})
+	}
+}

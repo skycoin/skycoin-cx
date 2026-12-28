@@ -23,6 +23,7 @@ type state struct {
 	statePrintfCode           int
 	statePrintLineCode        int
 	stateLengthCode           int
+	stateTimeSleepCode        int
 	stateSprintfCode          int
 	stateStrConcatenationCode int
 	stateStrSubstringCode     int
@@ -295,6 +296,11 @@ func (s *state) builtIn(code []ir.Instr, line int, cxAtomicOp *ast.CXAtomicOpera
 	if s.oldLoopOperatorRunnable(opcode) {
 		if opcodetable.OpcodeLibraryOf(opcode) == opcodetable.LibraryCodeRandom {
 			if lowered, direct := s.randomNumber(code, opcode, inputs, outputs); direct {
+				return lowered, noFixup, false, ReasonNone, 0
+			}
+		}
+		if opcode == s.stateTimeSleepCode {
+			if lowered, direct := s.timeSleep(code, inputs); direct {
 				return lowered, noFixup, false, ReasonNone, 0
 			}
 		}

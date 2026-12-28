@@ -95,6 +95,7 @@ func programLower(prgrm *ast.CXProgram, heapSizeBytes uint32, oldLoopOperatorsAl
 	s.statePrintfCode = opcodeNumber("printf")
 	s.statePrintLineCode = opcodeNumber("string.PrintLine")
 	s.stateLengthCode = opcodeNumber("len")
+	s.stateTimeSleepCode = opcodeNumber("time.Sleep")
 	s.stateSprintfCode = opcodeNumber("sprintf")
 	s.stateStrConcatenationCode = opcodeNumber("string.Concatenation")
 	s.stateStrSubstringCode = opcodeNumber("string.SubstringByByteRange")
