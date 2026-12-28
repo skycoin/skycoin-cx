@@ -140,6 +140,7 @@ func (state *CxIrState) CxIrStateMngGrowBoundary() {
 	cxIrStateGrowWarn("CXCallMng", state.CXCallMng.CXCallMngGrowBoundary)
 }
 
+// VIOLATION HOST-069: S, writes a warning to the stderr of the host, needs a writer that the caller gives.
 func cxIrStateGrowWarn(mngName cxIrStateMngName, grow func() (int, int)) {
 	if oldCap, newCap := grow(); newCap != oldCap {
 		fmt.Fprintf(os.Stderr, "warning: object model %s grew from Cap %d to %d\n", mngName, oldCap, newCap)

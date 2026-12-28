@@ -1,3 +1,6 @@
+// VIOLATION HOST-061: C, the order of the result and the first error depend on which goroutine ends first, needs
+// one pass in source order.
+
 package declarationextractor
 
 import (

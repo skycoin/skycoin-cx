@@ -67,6 +67,7 @@ func (fileSystem *FileSystemOs) FileSystemDirectoryEntriesRead(programPath FileS
 }
 
 // FileSystemWorkingDirectoryRead returns the working directory of cx.
+// VIOLATION HOST-013: E, gives the program the path of the working directory of the host, needs the fixed path /.
 func (fileSystem *FileSystemOs) FileSystemWorkingDirectoryRead() string {
 	wd, err := os.Getwd()
 	if err != nil {

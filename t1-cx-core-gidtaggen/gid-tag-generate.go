@@ -1,3 +1,5 @@
+// VIOLATION HOST-039: F, a program for developers sits in the core and writes files. It moves to the tools.
+
 // Command gidtaggen writes t0-cx-core-gidtag/gid-tag-constants_gen.go from gidtag.Table:
 // a constant per tag and NameTable, so a tag value prints its name. See
 // docs/GidVariants.md.

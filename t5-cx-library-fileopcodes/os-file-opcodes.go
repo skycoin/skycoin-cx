@@ -616,6 +616,7 @@ func OpOsWriteI8Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.
 // OpOsGetWorkingDirectory is os.GetWorkingDirectory() (dir str): the working
 // directory the file system backing gives, ending in the path separator, or
 // the empty str when it has none, as the ram disk.
+// VIOLATION HOST-117: E, adds the path separator of the host, needs always a slash.
 func OpOsGetWorkingDirectory(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.CommandWorkingDirectoryReadMake()
 	dir := osFileCommandRun(prgrm).CommandResultBytes
@@ -626,4 +627,5 @@ func OpOsGetWorkingDirectory(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs
 	outputs[0].StrConcatSet(prgrm, dir, separator)
 }
 
+// VIOLATION HOST-118: E, gives the program the path separator of the host, needs always a slash.
 var osPathSeparator = [1]byte{os.PathSeparator}

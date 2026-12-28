@@ -1,3 +1,6 @@
+// VIOLATION HOST-052: N, the sockets, the timer and the channel of the host in the state of the core. It moves to
+// cx-host.
+
 package networkbatch
 
 import (

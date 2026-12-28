@@ -1,5 +1,7 @@
 //go:build cxfx && !js
 
+// VIOLATION HOST-018: G, the windows and the time of the GLFW library. It moves to cx-host.
+
 package glfw
 
 import (

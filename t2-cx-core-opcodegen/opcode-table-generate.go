@@ -1,3 +1,5 @@
+// VIOLATION HOST-062: F, a program for developers sits in the core and writes files. It moves to the tools.
+
 // Command opcodegen writes the opcode signature tables of t1-cx-core-opcodetable from
 // constants.OpcodeDefinitionTable, decision D21, and the library signature
 // tables and library switches from constants.LibraryFunctionDefinitionTable,

@@ -1,5 +1,7 @@
 //go:build !tinygo
 
+// VIOLATION HOST-015: F, the files of the real computer. It moves to cx-host.
+
 package sandbox
 
 import "os"

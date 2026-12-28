@@ -1,3 +1,6 @@
+// VIOLATION HOST-134: P, runs JavaScript of the page without a limit once enabled. It needs the new command
+// cx-host-abi.javascript_function-call.
+
 package javascript
 
 import (

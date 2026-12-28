@@ -1,5 +1,8 @@
 //go:build !cxcore || cxcorelibrarynet
 
+// VIOLATION HOST-097: N, the executor calls the sockets of the host itself.
+// cx-host-abi.tcp-socket_bytes-receive replaces it.
+
 package vm
 
 import (

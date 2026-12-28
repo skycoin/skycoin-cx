@@ -1,5 +1,8 @@
 //go:build !js
 
+// VIOLATION HOST-049: N, opens sockets of the host, no permission limits the address. cx-host-abi.tcp-socket_dial
+// replaces it.
+
 package networkbatch
 
 import (

@@ -1,5 +1,8 @@
 //go:build cxfx
 
+// VIOLATION HOST-133: G, calls OpenGL with addresses of memory of CX. It needs the new command
+// cx-host-abi.graphics-immediate.
+
 package graphics
 
 import (

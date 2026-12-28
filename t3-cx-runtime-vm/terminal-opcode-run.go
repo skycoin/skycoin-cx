@@ -1,3 +1,6 @@
+// VIOLATION HOST-098: S, the executor calls the terminal of the host itself. It needs the new command
+// cx-host-abi.terminal_bytes-write.
+
 package vm
 
 import (

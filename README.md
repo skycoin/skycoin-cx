@@ -351,6 +351,8 @@ Older numbers: [docs/benchmarks-archive/](docs/benchmarks-archive/).
     collector.
   - `check-strhot`, every string operation on the run path of the old loop
     has a STRHOT code, see [docs/StringsHotPath.md](docs/StringsHotPath.md).
+  - `check-hostseparation`, every use of the host outside cx-host has a HOST
+    code, see [docs/HostSeparation.md](docs/HostSeparation.md).
 - `make test` runs the stable CX program tests and compiles every complete
   `cx` code block in `LanguageGuide.md`, 953 tests in all, and skips 10 GUI tests.
 - `make test-all` also runs the tests marked as known issues. None is

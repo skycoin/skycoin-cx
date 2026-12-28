@@ -1,5 +1,7 @@
 //go:build cxfx && !js
 
+// VIOLATION HOST-132: G, calls the OpenAL library. cx-host-abi.sound_samples-play replaces it.
+
 package graphics
 
 import (

@@ -1,5 +1,8 @@
 //go:build cxfx && !js
 
+// VIOLATION HOST-128: G, draws text with a library that calls OpenGL. It needs the new command
+// cx-host-abi.graphics-immediate.
+
 package graphics
 
 import (

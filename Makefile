@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-file-names check-file-types check-test-names check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-vmsize check-strhot check-strhot-gui test-gui generate-objmodel generate-gobindings generate-gidtags check-gidtags names-csv check build-parser bench-compare clean help
+.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-file-names check-file-types check-test-names check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-vmsize check-strhot check-hostseparation check-strhot-gui test-gui generate-objmodel generate-gobindings generate-gidtags check-gidtags names-csv check build-parser bench-compare clean help
 
 CXEXE := cx
 EXE :=
@@ -298,6 +298,9 @@ check-strhot: ## Check that every string operation on the run path of the old lo
 check-strhot-gui: ## check-strhot, failing when the cxfx build of t5-cx-library-graphics does not compile (needs cgo and X11/GL/OpenAL headers)
 	CX_STRHOT_CXFX=1 ./check-strhot.sh
 
+check-hostseparation: ## Check that every use of the host outside cx-host has a HOST code and that the list only shrinks, see docs/HostSeparation.md
+	go run ./t0-cx-tools-hostseparation
+
 check-names: ## Check the Go names against the Naming section of AGENTS.md, see naming-rule-exceptions.txt
 	go run ./t0-cx-tools-names -check naming-rule-exceptions.txt .
 
@@ -323,7 +326,7 @@ check-gidtags: ## Check that t0-cx-core-gidtag/gid-tag-constants_gen.go is up to
 generate-objmodel: ## Regenerate the Gid, manager and manager test files of t3-cx-core-ast and the site counts of docs/ObjectModel.md
 	go run ./t0-cx-core-objmodelgen -dir t3-cx-core-ast
 
-check: check-tiers check-file-names check-file-types check-test-names llvm-clang check-inits check-ifaces check-names check-parser check-json check-environment check-dependencies check-recovers check-panic check-assert check-objmodel check-gidtags check-opcodes check-gcreach check-vmloop check-vmsize check-strhot vet test-go test test-ptr64 test-386 ## tier, file name, one type per file, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop and STRHOT checks, vet, Go tests and CX program tests (default, ptr64 and 386)
+check: check-tiers check-file-names check-file-types check-test-names llvm-clang check-inits check-ifaces check-names check-parser check-json check-environment check-dependencies check-recovers check-panic check-assert check-objmodel check-gidtags check-opcodes check-gcreach check-vmloop check-vmsize check-strhot check-hostseparation vet test-go test test-ptr64 test-386 ## tier, file name, one type per file, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop, STRHOT and HOST checks, vet, Go tests and CX program tests (default, ptr64 and 386)
 
 bench-compare: ## Time the t0-cx-tools-benchmarks/compare programs in cx and Go (needs taskset, and clang for cx native)
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .

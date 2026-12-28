@@ -84,6 +84,7 @@ func errorCode(r interface{}) int {
 
 // runtimeErrorRecordSet records the panic value r with the call the program
 // stopped in. stackPrint is false for an overflow at the entry point.
+// VIOLATION HOST-089: S, prints the Go stack to the stderr of the host, needs a text in the error record.
 func runtimeErrorRecordSet(prgrm *CXProgram, r interface{}, stackPrint bool, defaultError int) {
 	call := prgrm.CallStack[prgrm.CallStackTop]
 	code := errorCode(r)

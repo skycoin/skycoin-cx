@@ -1,3 +1,5 @@
+// VIOLATION HOST-019: G, the time and the events of a browser page. It moves to cx-host.
+
 package glfw
 
 import (

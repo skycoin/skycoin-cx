@@ -1,3 +1,5 @@
+// VIOLATION HOST-038: F, the compiler reads source files itself. It moves to cx-host.
+
 package packageloader
 
 import (

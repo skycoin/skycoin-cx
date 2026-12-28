@@ -36,6 +36,7 @@ func SourceStringsParseQuiet(sourceCodeStrings []string, fileNames []ast.CXSourc
 
 // parseSourceStrings is SourceStringsParse without printing the errors, which
 // an imported package leaves to the program that imports it.
+// VIOLATION HOST-141: T, the compiler starts profile timers of the process. It moves to cx-host.
 func parseSourceStrings(sourceCodeStrings []string, fileNames []ast.CXSourceFilePathText) error {
 	partialparsing.Program = astbuild.AST
 	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()

@@ -1,3 +1,5 @@
+// VIOLATION HOST-001: F, the compiler keeps packages in a database file of the host. It moves to cx-host.
+
 package packagestore
 
 import (

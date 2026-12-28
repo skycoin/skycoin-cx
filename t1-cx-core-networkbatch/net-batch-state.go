@@ -1,3 +1,5 @@
+// VIOLATION HOST-042: T, reads the clock and waits on a timer and a channel. It moves to cx-host.
+
 // Package netbatch is the runtime of the CX net library, see
 // docs/Networking.md and skycoin-cx#508.
 //
@@ -483,6 +485,7 @@ func (s *NetState) NetArrivalsPending() int {
 // built program.
 // VIOLATION: state outside State. Owner: t1-cx-core-networkbatch; moves to a per program state with the cxfx and cipher tables, see D45.
 var (
+	// VIOLATION HOST-043: H, one record or replay mode for all programs of the process. It moves to cx-host.
 	NetRunMode       = NetModeLive
 	NetRunRecordPath hostpath.NetReplayRecordFile
 )

@@ -31,6 +31,7 @@ var preliminaryImportName = regexp.MustCompile(`(^|[\s])import\s+(?:[_a-zA-Z][_a
 // preliminarystage performs a first pass for the CX cxgo. Globals, packages and
 // custom types are added to `cxpartialparsing.Program`.
 // It returns the number of syntax errors and the packages the files declare.
+// VIOLATION HOST-137: T, the compiler starts profile timers of the process. It moves to cx-host.
 func Preliminarystage(srcStrs []string, srcNames []ast.CXSourceFilePathText) (int, []*ast.CXPackage) {
 	var prePkg *ast.CXPackage
 	var packages []*ast.CXPackage
@@ -381,6 +382,7 @@ func preliminaryImportIdent(prgrm *ast.CXProgram, path syspackages.PackageImport
 
 // preliminaryImportSourceFilesOpen opens the .cx files of the import
 // directory. The directory and every file are validated host paths.
+// VIOLATION HOST-138: F, the compiler takes open files of the host. It moves to cx-host.
 func preliminaryImportSourceFilesOpen(importDirectoryText string) ([]hostpath.SourceFile, []*os.File, error) {
 	importDirectory, err := hostpath.PathNew(importDirectoryText)
 	if err != nil {
@@ -394,6 +396,7 @@ func preliminaryImportSourceFilesOpen(importDirectoryText string) ([]hostpath.So
 // sourceCode opened from sourceFiles. Their errors print with the errors of
 // the program, and a package with errors is a failed import, whose members
 // report no error of their own.
+// VIOLATION HOST-139: F, the compiler takes open files of the host. It moves to cx-host.
 func preliminaryImport(prgrm *ast.CXProgram, path syspackages.PackageImportPathText, sourceFiles []hostpath.SourceFile, sourceCode []*os.File) {
 	sources := make([]string, len(sourceCode))
 	fileNames := make([]ast.CXSourceFilePathText, len(sourceCode))
@@ -442,6 +445,7 @@ func preliminarySourcePath(prgrm *ast.CXProgram) string {
 // preliminaryImportPath is path relative to the working directory, or to
 // the parent of the source path of prgrm as $CXPATH/..., so the errors do not depend on where
 // the program is.
+// VIOLATION HOST-140: F, the working directory of the host decides which package an import finds. It moves to cx-host.
 func preliminaryImportPath(prgrm *ast.CXProgram, path string) ast.CXSourceFilePathText {
 	if abs, err := filepath.Abs(path); err == nil {
 		path = abs

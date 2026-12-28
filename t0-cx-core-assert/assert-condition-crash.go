@@ -51,6 +51,8 @@ func Unreachable(violationText ViolationText) {
 // assertCrash must be called directly by an exported Assert function, so that
 // runtime.Caller(2) is the caller of that function.
 // VIOLATION STRHOT-225: E, error or assert text, built on a failure branch only, #412.
+// VIOLATION HOST-003: P, a failed assert ends the process and all programs in it, needs an error that stops only
+// the run.
 func assertCrash(kind ConditionKindName, violationText ViolationText) {
 	location := "unknown location"
 	if _, file, line, ok := runtime.Caller(2); ok {

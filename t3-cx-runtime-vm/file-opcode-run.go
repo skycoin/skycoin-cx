@@ -1,5 +1,8 @@
 //go:build !nocxos && (!cxcore || cxcorelibraryfile)
 
+// VIOLATION HOST-090: F, the executor makes and runs commands of the old layer.
+// cx-host-abi.file_bytes-read replaces it.
+
 package vm
 
 import (

@@ -108,6 +108,8 @@ linters:
         linters: [gosec]
       - path: ^t0-cx-tools-names/name-command\.go$
         linters: [errcheck]
+      - path: ^t0-cx-tools-hostseparation/host-separation-check\.go$
+        linters: [errcheck, gosec]
       - path: ^t0-cx-tools-strhot/string-hot-path-check\.go$
         linters: [errcheck, gosec]
       - path: ^t0-cx-tools-interfacecheck/interface-embedding-check\.go$

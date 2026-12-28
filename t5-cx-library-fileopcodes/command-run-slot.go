@@ -1,5 +1,8 @@
 //go:build !nocxos
 
+// VIOLATION HOST-116: P, holds a process of the host and its channels. It needs the new command
+// cx-host-abi.executable_start.
+
 package fileopcodes
 
 import (

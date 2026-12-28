@@ -1,3 +1,6 @@
+// VIOLATION HOST-037: F, opens files outside the sandbox for the cx command and keeps one switch per process. It
+// moves to cx-host.
+
 // Package filelog opens, creates and stats files, and prints each call and
 // its failure while logging is enabled, by cx --log-file or os.LogFile.
 package filelog

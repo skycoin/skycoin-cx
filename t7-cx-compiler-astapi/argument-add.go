@@ -356,6 +356,7 @@ func ExpressionOutputPointerMake(cxprogram *ast.CXProgram, functionName ast.CXNa
 // We then get a result of
 // 1. testGlobal i16 arg in the form of cxast.CXTypeSignature.
 // 2. x i16 arg in the form of cxast.CXTypeSignature.
+// VIOLATION HOST-142: D, the order of the arguments follows a Go map, needs the order of the packages.
 func FunctionAccessibleArgsByTypeGet(cxprogram *ast.CXProgram, packageLocationName, functionName ast.CXNameText, argType valuetypes.Code) ([]*ast.CXTypeSignature, error) {
 	var argsList []*ast.CXTypeSignature
 

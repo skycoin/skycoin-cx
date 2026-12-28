@@ -1,0 +1,164 @@
+# HOST codes, the places outside cx-host that use the host, or keep its state,
+# see docs/HostSeparation.md. A code never changes its number, a new one takes
+# the next free number. The list only shrinks.
+#
+# code CLASS STATUS SITES EFFECT SIZE COMMAND file function note
+#
+# CLASS is what the place uses. F files, N network, T time, R random numbers,
+# P processes and the end of the process, S terminal and streams, G graphics
+# and sound, C goroutines and channels, E environment and platform, M float
+# results that differ by machine, D order of a Go map, H state of the host in
+# the core, the runtime or a global variable.
+# STATUS is open (a defect), host (code that is the host already and only has
+# to move there), accepted (stays, the note says why) or removed.
+# SITES is how many uses the check finds under the code. 0 is a place the check
+# cannot see, such as a field, a map order or a C function.
+# EFFECT is what the place can break. D determinism, S sandbox, R replay.
+# SIZE is the size of the repair. S one function, M one package, L several.
+# COMMAND is the command of the ABI that replaces the place, new: before one
+# that does not exist yet, host when the code moves to cx-host, tools when it
+# moves to the tools, - when no command is needed.
+HOST-001 F open 6 - M host t0-cx-compiler-packagestore/bolt-database.go * the compiler keeps packages in a database file of the host
+HOST-002 F open 7 S M host t0-cx-compiler-sourceargs/source-argument-parse.go * the compiler opens and lists source files itself
+HOST-003 P open 4 S M - t0-cx-core-assert/assert-condition-crash.go assertCrash a failed assert ends the process and all programs in it, needs an error that stops only the run
+HOST-004 F open 17 - S tools t0-cx-core-objmodelgen/object-model-manager-generate.go * a program for developers sits in the core and writes files
+HOST-005 F open 5 - S tools t0-cx-core-objmodelgen/object-model-site-counts.go * a program for developers sits in the core and reads files
+HOST-006 C open 10 - M host t0-cx-core-output/ring-buffer-thread.go * the output buffer of the core starts a goroutine that writes
+HOST-007 S open 1 DSR S new:terminal_bytes-write t0-cx-core-terminal/screen-stdout.go ScreenStdoutWrite writes to the stdout of the host
+HOST-008 S open 1 DR S new:standard-input_bytes-read t0-cx-core-terminal/terminal-argument-input.go ProgramState.InputLineRead reads the stdin of the host
+HOST-009 H open 2 D M host t0-cx-library-driver/t0-cx-core-hostpath/path-base-table.go baseTable one table of host paths for all programs, it reads the working directory and warns on stderr
+HOST-010 F open 1 D S host t0-cx-library-driver/t0-cx-core-hostpath/workspace-root-resolve.go WorkspaceRootResolve resolves a path from the working directory of the host
+HOST-011 F host 2 - M host t0-cx-library-driver/t1-cx-core-sandbox/file-system-local-storage_js.go * the files of a browser page
+HOST-012 F open 4 - S cx-host-abi.file_open-write t0-cx-library-driver/t1-cx-core-sandbox/file-system-memory.go FileSystemMemory.FileSystemFileOpen takes the open flags of the host, whose numbers differ by system
+HOST-013 E open 1 DSR S - t0-cx-library-driver/t1-cx-core-sandbox/file-system-os.go FileSystemOs.FileSystemWorkingDirectoryRead gives the program the path of the working directory of the host, needs the fixed path /
+HOST-014 F open 6 - S cx-host-abi.file_open-write t0-cx-library-driver/t1-cx-core-sandbox/path-file-operation.go * passes the open flags of the host, whose numbers differ by system
+HOST-015 F host 5 - M host t0-cx-library-driver/t1-cx-core-sandbox/root-directory.go * the files of the real computer
+HOST-016 F host 17 S M host t0-cx-library-driver/t1-cx-core-sandbox/root-directory_tinygo.go * the files of the real computer without os.Root, D130
+HOST-017 G host 1 - S host t0-cx-library-glfw/glfw-action-desktop.go * a type of the GLFW library
+HOST-018 G host 9 DR L host t0-cx-library-glfw/glfw-functions-desktop.go * the windows and the time of the GLFW library
+HOST-019 G host 2 DR M host t0-cx-library-glfw/glfw-functions_js.go * the time and the events of a browser page
+HOST-020 G host 1 - S host t0-cx-library-glfw/glfw-hint-desktop.go * a type of the GLFW library
+HOST-021 G host 1 - S host t0-cx-library-glfw/glfw-input-mode-desktop.go * a type of the GLFW library
+HOST-022 G host 1 - S host t0-cx-library-glfw/glfw-key-desktop.go * a type of the GLFW library
+HOST-023 G host 1 - S host t0-cx-library-glfw/glfw-modifier-key-desktop.go * a type of the GLFW library
+HOST-024 G host 1 D S host t0-cx-library-glfw/glfw-monitor_js.go * the size of the screen of a browser page
+HOST-025 G host 1 - S host t0-cx-library-glfw/glfw-mouse-button-desktop.go * a type of the GLFW library
+HOST-026 G host 1 - S host t0-cx-library-glfw/glfw-window-desktop.go * a type of the GLFW library
+HOST-027 G host 35 DR L host t0-cx-library-glfw/glfw-window_js.go * the canvas, the keyboard and the mouse of a browser page
+HOST-028 G host 2 - M host t0-cx-library-webgl/context-object_js.go * the WebGL context of a browser page
+HOST-029 G host 12 - M host t0-cx-library-webgl/context-state_js.go * the WebGL context of a browser page
+HOST-030 G host 2 - M host t0-cx-library-webgl/fixed-function-pipeline_js.go * the WebGL context of a browser page
+HOST-031 G host 3 DR M host t0-cx-library-webgl/gpu-compute-calls_js.go * the WebGL context of a browser page
+HOST-032 M host 2 - S host t0-cx-library-webgl/matrix-column-major_js.go * sin and cos of the matrix that goes to the graphics processor
+HOST-033 G host 7 - M host t0-cx-library-webgl/name-table_js.go * the WebGL objects of a browser page
+HOST-034 G host 20 DR L host t0-cx-library-webgl/opengl-calls_js.go * the WebGL calls of a browser page
+HOST-035 G host 8 - M host t0-cx-library-webgl/staging-buffer_js.go * the memory that a browser page shares with WebGL
+HOST-036 E accepted 6 - S - t0-cx-runtime-buildversion/build-version-record.go * reads the version that the Go tool wrote into the binary, no program sees it
+HOST-037 F open 6 - M host t0-cx-runtime-filelog/file-log-open.go * opens files outside the sandbox for the cx command and keeps one switch per process
+HOST-038 F open 15 S M host t1-cx-compiler-packageloader/program-load.go * the compiler reads source files itself
+HOST-039 F open 7 - S tools t1-cx-core-gidtaggen/gid-tag-generate.go * a program for developers sits in the core and writes files
+HOST-040 T open 2 - S host t1-cx-core-hosttrace/trace-provider.go TraceProvider.ProviderCommandRun reads the clock of the host to time a command
+HOST-041 C open 5 DR M host t1-cx-core-networkbatch/net-arrival.go * takes arrivals from goroutines in the order they come
+HOST-042 T open 13 DR M host t1-cx-core-networkbatch/net-batch-state.go * reads the clock and waits on a timer and a channel
+HOST-043 H open 0 R S host t1-cx-core-networkbatch/net-batch-state.go NetRunMode one record or replay mode for all programs of the process
+HOST-044 F open 2 - S host t1-cx-core-networkbatch/net-record-writer.go * creates the record file outside the sandbox
+HOST-045 F open 2 - S host t1-cx-core-networkbatch/net-replay.go * reads the record file outside the sandbox
+HOST-046 N open 4 D S host t1-cx-core-networkbatch/net-socket-errno_js.go * the socket error numbers of the host
+HOST-047 N open 4 D S host t1-cx-core-networkbatch/net-socket-errno_unix.go * the socket error numbers of the host
+HOST-048 N open 4 D S host t1-cx-core-networkbatch/net-socket-errno_windows.go * the socket error numbers of the host
+HOST-049 N open 4 DSR M cx-host-abi.tcp-socket_dial t1-cx-core-networkbatch/net-socket-open.go * opens sockets of the host, no permission limits the address
+HOST-050 N open 43 DSR M cx-host-abi.tcp-socket_dial t1-cx-core-networkbatch/net-socket-open_js.go * opens sockets of the page or its virtual network and reads an environment variable at start
+HOST-051 N open 50 DR L cx-host-abi.tcp-socket_bytes-send t1-cx-core-networkbatch/net-socket.go * reads and writes sockets of the host in goroutines
+HOST-052 N open 3 DR M host t1-cx-core-networkbatch/net-state.go * the sockets, the timer and the channel of the host in the state of the core
+HOST-053 N open 11 DR M cx-host-abi.tcp-socket_accept t1-cx-core-networkbatch/net-vnet-listener_js.go * accepts connections of the virtual network of a page
+HOST-054 S host 14 DR M host t1-cx-library-terminalos/screen-raw-terminal.go * the terminal of the host and a goroutine that reads its keys
+HOST-055 P open 5 - S host t1-cx-runtime-profiling/profile-cpu-rate.go * starts the CPU profile of the process
+HOST-056 P open 1 - S host t1-cx-runtime-profiling/profile-cpu-rate_tinygo.go * starts the CPU profile of the process
+HOST-057 P open 1 - S host t1-cx-runtime-profiling/profile-descriptor-replace_linux.go * replaces a file descriptor of the process
+HOST-058 P open 1 - S host t1-cx-runtime-profiling/profile-descriptor-replace_unix.go * replaces a file descriptor of the process
+HOST-059 P open 9 - M host t1-cx-runtime-profiling/profile-start-stop.go * reads the clock, writes profiles, ends the process and keeps its state per process
+HOST-060 P open 6 - S host t1-cx-runtime-profiling/profile-stderr-mute_unix.go * replaces the stderr of the process with a pipe
+HOST-061 C open 46 D S - t2-cx-compiler-declarationextractor/declaration-extract.go * the order of the result and the first error depend on which goroutine ends first, needs one pass in source order
+HOST-062 F open 18 - S tools t2-cx-core-opcodegen/opcode-table-generate.go * a program for developers sits in the core and writes files
+HOST-063 F open 3 R M cx-host-abi.file_open-read t2-cx-library-cxshell/shell-run.go * a shell uses the file system directly, needs the file commands (T55j)
+HOST-064 S open 17 DSR L host t3-cx-compiler-llvm/runtime.c.txt * the C runtime calls files, sockets, the clock, threads and stdin of the host itself
+HOST-065 E open 0 D S - t3-cx-compiler-llvm/runtime.c.txt stackBudgetDefault the stack limit of the host decides where a program overflows, needs a fixed size in the image
+HOST-066 M open 0 DR M - t3-cx-compiler-llvm/runtime.c.txt CX_FLOAT_MATH sin, pow and others come from the C library and differ in the last bit, needs one own implementation
+HOST-067 E open 0 R S host t3-cx-compiler-llvm/runtime.c.txt netStart an environment variable of the host turns replay on
+HOST-068 P open 1 S S - t3-cx-core-ast/compile-error-list.go CXProgram.CXProgramCompileErrorExit a compile error ends the process, needs an error that the caller gets
+HOST-069 S open 1 - S - t3-cx-core-ast/cx-ir-state.go cxIrStateGrowWarn writes a warning to the stderr of the host, needs a writer that the caller gives
+HOST-070 H open 1 SR M host t3-cx-core-ast/cx-program_def.go CXProgram.ProgramFileSystem the program holds the files of the host
+HOST-071 H open 1 SR M host t3-cx-core-ast/cx-program_def.go CXProgram.ProgramHostProvider the program holds the old command layer beside the ABI
+HOST-072 H open 0 DSR M host t3-cx-core-ast/cx-program_def.go CXProgram.ProgramOsprocRun the program holds a function that starts a process
+HOST-073 H open 0 R M host t3-cx-core-ast/cx-program_def.go CXProgram.ProgramStdoutWriter the program holds the output streams of the host
+HOST-074 H open 0 S S - t3-cx-core-ast/cx-program_def.go CXProgram.ProgramExitHaltEnabled a setting of the host decides if os.Exit ends the process, it must always end only the run
+HOST-075 H open 0 D S - t3-cx-core-ast/cx-program_def.go CXProgram.ProgramStopRequested another goroutine stops the run at a step that differs by run, needs that step in the record
+HOST-076 H open 1 - S host t3-cx-core-ast/cx-program_def.go CXProgram.ProgramOsprocTraceSink the program holds the trace of the host
+HOST-077 H open 1 SR S host t3-cx-core-ast/cx-program_def.go CXProgram.programFileProvider the program holds the old command layer beside the ABI
+HOST-078 H open 0 DR S new:standard-input_bytes-read t3-cx-core-ast/cx-program_def.go CXProgram.ProgramStdin the program holds the stdin of the host
+HOST-079 H open 1 DR M new:terminal_bytes-write t3-cx-core-ast/cx-program_def.go CXProgram.ProgramTerminal the program holds the terminal of the host
+HOST-080 H open 0 DR M host t3-cx-core-ast/cx-program_def.go CXProgram.ProgramNet the program holds the sockets of the host
+HOST-081 H open 1 DR S cx-host-abi.random_i64-generate t3-cx-core-ast/cx-program_def.go CXProgram.ProgramRandomSource the program holds a random source, and without one the numbers cannot be repeated
+HOST-082 H open 2 R M host t3-cx-core-ast/os-library-state.go * the state of the file opcodes holds commands of the old layer
+HOST-083 H open 4 SR M host t3-cx-core-ast/program-file-state.go * the program holds the open files and the file log
+HOST-084 H open 2 - S host t3-cx-core-ast/program-file-state_nocxcorelibraryfile.go * the program holds the open files and the file log
+HOST-085 H open 1 DR M host t3-cx-core-ast/program-net-state.go * the program holds the sockets of the host
+HOST-086 S open 1 R S new:standard-output_bytes-write t3-cx-core-ast/program-output-writer.go CXProgram.ProgramStdoutWriterOf falls back to the stdout of the host
+HOST-087 S open 1 R S new:standard-error_bytes-write t3-cx-core-ast/program-output-writer.go CXProgram.ProgramStderrWriterOf falls back to the stderr of the host
+HOST-088 F open 9 R M cx-host-abi.file_open-read t3-cx-core-ast/program-sandbox-file-open.go * opens textures and sounds beside the command layer, so no record holds them
+HOST-089 S open 1 - S - t3-cx-core-ast/runtime-error-record.go runtimeErrorRecordSet prints the Go stack to the stderr of the host, needs a text in the error record
+HOST-090 F open 14 R M cx-host-abi.file_bytes-read t3-cx-runtime-vm/file-opcode-run.go * the executor makes and runs commands of the old layer
+HOST-091 H open 1 - S host t3-cx-runtime-vm/file-opcode-run_nocxos.go * the executor names the old command layer
+HOST-092 H open 1 - S host t3-cx-runtime-vm/image-runner.go ImageRunner.ImageRunnerRun gives an image a terminal state of the host
+HOST-093 H open 3 SR M host t3-cx-runtime-vm/machine-file-state.go * the machine holds the open files and the file log
+HOST-094 T open 1 DR S new:clock-wall_nanoseconds-read t3-cx-runtime-vm/machine-host-call.go Machine.timeRead reads the clock of the host in the executor
+HOST-095 M open 26 DR M - t3-cx-runtime-vm/machine-loop.go Machine.slow sin, pow and others of Go differ by processor in the last bit, needs one own implementation
+HOST-096 H open 1 DR M host t3-cx-runtime-vm/machine-net-state.go * the machine holds the sockets of the host
+HOST-097 N open 1 DR M cx-host-abi.tcp-socket_bytes-receive t3-cx-runtime-vm/net-opcode-run.go * the executor calls the sockets of the host itself
+HOST-098 S open 1 DR M new:terminal_bytes-write t3-cx-runtime-vm/terminal-opcode-run.go * the executor calls the terminal of the host itself
+HOST-099 H open 1 SR M host t3-cx-runtime-vm/vm-machine.go Machine.MachineHostProvider the machine holds the old command layer beside the ABI
+HOST-100 H open 1 - S host t3-cx-runtime-vm/vm-machine.go Machine.machineCommand the machine holds a command of the old layer
+HOST-101 H open 1 - S host t3-cx-runtime-vm/vm-machine.go Machine.machineCommandResult the machine holds a result of the old layer
+HOST-102 H open 0 D S - t3-cx-runtime-vm/vm-machine.go Machine.MachineStopRequested another goroutine stops the run at a step that differs by run, needs that step in the record
+HOST-103 H open 1 DR M host t3-cx-runtime-vm/vm-machine.go Machine.MachineTerminal the machine holds the terminal of the host
+HOST-104 H open 0 DSR M host t3-cx-runtime-vm/vm-machine.go Machine.MachineProgramRun the machine holds a function that starts a process
+HOST-105 H open 1 - S host t3-cx-runtime-vm/vm-machine.go MachineNew makes a terminal state of the host for every machine
+HOST-106 P open 1 S S - t4-cx-library-osopcodes/os-exit-opcode.go OpOsExit os.Exit ends the process, needs the exit code in the result of the run
+HOST-107 T open 1 DR S new:clock-wall_nanoseconds-read t4-cx-library-osopcodes/time-opcodes.go makeTimestamp reads the clock of the host
+HOST-108 T open 1 DR S new:clock-wall_nanoseconds-read t4-cx-library-osopcodes/time-opcodes.go OpTimeUnixNano reads the clock of the host
+HOST-109 T open 1 DR S new:clock-monotonic_nanoseconds-wait t4-cx-library-osopcodes/time-opcodes.go OpTimeSleep sleeps in the process of the host
+HOST-110 M open 13 DR M - t4-cx-runtime-opcodes/f32-opcodes.go * sin, pow and others of Go differ by processor in the last bit, needs one own implementation
+HOST-111 M open 13 DR M - t4-cx-runtime-opcodes/f64-opcodes.go * sin, pow and others of Go differ by processor in the last bit, needs one own implementation
+HOST-112 R open 1 DR S cx-host-abi.random_i64-generate t4-cx-runtime-opcodes/random-number.go randomBelow takes the random source of the process
+HOST-113 R open 1 DR S cx-host-abi.random_i64-generate t4-cx-runtime-opcodes/random-number.go randomUint64 takes the random source of the process
+HOST-114 S open 1 R S new:standard-output_bytes-write t4-cx-runtime-printer/vm-stop-print.go VmTestFailurePrint writes to the stdout of the host and not to the writer of the run
+HOST-115 S open 1 - S - t4-cx-runtime-printer/vm-stop-print.go VmErrorPrint prints the Go stack to the stderr of the host, needs a text in the error record
+HOST-116 P open 2 DSR M new:executable_start t5-cx-library-fileopcodes/command-run-slot.go * holds a process of the host and its channels
+HOST-117 E open 1 D S - t5-cx-library-fileopcodes/os-file-opcodes.go OpOsGetWorkingDirectory adds the path separator of the host, needs always a slash
+HOST-118 E open 1 D S - t5-cx-library-fileopcodes/os-file-opcodes.go osPathSeparator gives the program the path separator of the host, needs always a slash
+HOST-119 P open 28 DSR L new:executable_start t5-cx-library-fileopcodes/osproc-command-run.go * starts processes of the host, waits in goroutines and measures time
+HOST-120 E open 1 DSR S new:environment_variable-read t5-cx-library-fileopcodes/osproc-command-run.go OpOsprocEnvironmentVariableRead reads any environment variable of the host once osproc is enabled
+HOST-121 H open 0 DS M host t5-cx-library-fileopcodes/osproc-library-state.go osprocCommandRunSlots one table of processes for all programs of the process
+HOST-122 P open 13 DSR M new:executable_start t5-cx-library-fileopcodes/osproc-run-opcode.go * starts a process of the host and waits for it in goroutines
+HOST-123 M open 72 DR M - t5-cx-library-gostd/gomath-bindings_gen.go * the functions of Go math differ by processor in the last bit, needs one own implementation
+HOST-124 T open 1 D S - t5-cx-library-gostd/gotime-bindings_gen.go * time.Parse compares an offset or a zone name with the time zone of the host, needs time.ParseInLocation with UTC
+HOST-125 G open 87 DR L new:graphics-immediate t5-cx-library-graphics/cxfx-opcode-dispatch_gen.go * calls OpenGL from the switch over the opcodes
+HOST-126 H open 0 D M host t5-cx-library-graphics/cxfx-state.go cxfxState one set of windows, fonts and textures for all programs of the process
+HOST-127 H open 0 DR M new:window_event-read t5-cx-library-graphics/event-queue.go events one queue of window events for all programs of the process
+HOST-128 G open 3 - M new:graphics-immediate t5-cx-library-graphics/font-gltext.go * draws text with a library that calls OpenGL
+HOST-129 G open 74 - M new:graphics-immediate t5-cx-library-graphics/gl-desktop-binding.go * names the constants and functions of OpenGL
+HOST-130 T open 1 DR S new:window_event-read t5-cx-library-graphics/graphics-event.go * reads the clock of the host for an event
+HOST-131 G open 1 - S host t5-cx-library-graphics/graphics-state.go * pins memory of CX for the graphics processor
+HOST-132 G open 28 - M cx-host-abi.sound_samples-play t5-cx-library-graphics/openal-opcodes.go * calls the OpenAL library
+HOST-133 G open 16 DR L new:graphics-immediate t5-cx-library-graphics/opengl-opcodes.go * calls OpenGL with addresses of memory of CX
+HOST-134 P open 53 DSR L new:javascript_function-call t5-cx-library-javascript/javascript-library_js.go * runs JavaScript of the page without a limit once enabled
+HOST-135 P open 14 DSR L new:javascript_function-call t5-cx-library-javascript/value-reference-table_js.go * holds objects of the page
+HOST-136 E open 2 D S - t6-cx-compiler-parsing/compile-time-if-reader.go compileTimeIfReader.builtinRead the system of the host chooses the code that is compiled, needs a target that the caller gives
+HOST-137 T open 18 - S host t6-cx-compiler-parsing/preliminary-stage.go Preliminarystage the compiler starts profile timers of the process
+HOST-138 F open 1 S M host t6-cx-compiler-parsing/preliminary-stage.go preliminaryImportSourceFilesOpen the compiler takes open files of the host
+HOST-139 F open 1 S M host t6-cx-compiler-parsing/preliminary-stage.go preliminaryImport the compiler takes open files of the host
+HOST-140 F open 3 D M host t6-cx-compiler-parsing/preliminary-stage.go preliminaryImportPath the working directory of the host decides which package an import finds
+HOST-141 T open 6 - S host t6-cx-compiler-parsing/source-strings-parse.go parseSourceStrings the compiler starts profile timers of the process
+HOST-142 D open 0 D S - t7-cx-compiler-astapi/argument-add.go FunctionAccessibleArgsByTypeGet the order of the arguments follows a Go map, needs the order of the packages
+HOST-143 D open 0 D S - t7-cx-compiler-astapi/package-add-list.go PackagesNameListGet the order of the names follows a Go map, needs the order of the packages
+HOST-144 D open 0 D S - t7-cx-compiler-astapi/package-function-find.go FunctionFind a Go map decides which of two functions with one name is found, needs the order of the packages

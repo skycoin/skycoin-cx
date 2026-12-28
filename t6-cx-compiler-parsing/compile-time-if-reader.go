@@ -122,6 +122,8 @@ func (reader *compileTimeIfReader) operandRead() (compileTimeIfValue, string) {
 
 // builtinRead reads the built-in cx.<name> of builtin, see the Compile-time
 // if section of LanguageGuide.md.
+// VIOLATION HOST-136: E, the system of the host chooses the code that is compiled, needs a target that the caller
+// gives.
 func (reader *compileTimeIfReader) builtinRead(builtin compileTimeIfBuiltinCode) (compileTimeIfValue, string) {
 	target := reader.pass.program.CxIrState.CxIrStateCompileTarget
 	if compileTimeIfBuiltinHostFacts[builtin] && target.CompileTargetHostIndependent {

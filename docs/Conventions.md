@@ -179,3 +179,8 @@ document or check script.
     built executable and fails on any other result. `make records` writes
     the file from the old loop and is never part of `make check`. See
     [ExecutionRecords.md](ExecutionRecords.md) and #507.
+20. **Host separation.** Only the host reaches files, sockets, the clock,
+    random numbers, processes, the terminal and windows. Every other place
+    that does has a `VIOLATION HOST-nnn:` comment with the code and class of
+    [host-codes.txt](../host-codes.txt), and `make check-hostseparation`
+    fails on a new one. See [HostSeparation.md](HostSeparation.md).

@@ -42,11 +42,14 @@ type Machine struct {
 	MachineCompiler CompilerOpcodeRunner
 	// MachineHostProvider runs the file commands of the slow path, set by
 	// the host as CXProgram.ProgramHostProvider is, docs/Sandbox.md.
+	// VIOLATION HOST-099: H, the machine holds the old command layer beside the ABI. It moves to cx-host.
 	MachineHostProvider hostcommand.Provider
 	// MachineFiles holds the open files and the file log of the program, which
 	// an image it runs shares. The host sets it.
-	MachineFiles         *MachineFileState
-	machineCommand       hostcommand.Command
+	MachineFiles *MachineFileState
+	// VIOLATION HOST-100: H, the machine holds a command of the old layer. It moves to cx-host.
+	machineCommand hostcommand.Command
+	// VIOLATION HOST-101: H, the machine holds a result of the old layer. It moves to cx-host.
 	machineCommandResult hostcommand.CommandResult
 	// The heap, see machine-heap-allocate.go. Its fields are those of HeapSegmentStruct
 	// of the old loop. MachineHeapRequest is the size of the allocation
@@ -64,11 +67,13 @@ type Machine struct {
 	MachineHeapFreeRatioMaximum float32
 	// MachineStopRequested stops the run with StopProgramStopped at the next
 	// backward jump once another goroutine sets it. It is never nil.
+	// VIOLATION HOST-102: H, another goroutine stops the run at a step that differs by run, needs that step in the record.
 	MachineStopRequested      *atomic.Bool
 	machineStopRequestedNever atomic.Bool
 	// MachineTerminal is the terminal library of the program, never nil, and
 	// MachineNet its net library, nil for a program without it. The host sets
 	// them.
+	// VIOLATION HOST-103: H, the machine holds the terminal of the host. It moves to cx-host.
 	MachineTerminal *terminal.ProgramState
 	MachineNet      *MachineNetState
 	// MachineExitCode is the code of the os.Exit that stopped the run with
@@ -81,6 +86,7 @@ type Machine struct {
 	MachineArgumentsAddress uint32
 	// MachineProgramRun runs osproc.Run for OpcodeOsprocRun, set by the host,
 	// nil where the osproc library is not linked.
+	// VIOLATION HOST-104: H, the machine holds a function that starts a process. It moves to cx-host.
 	MachineProgramRun ProgramRunner
 	// MachineExtensionCall runs the vm form of a registered function for
 	// OpcodeExtensionCall, set by the host, nil where none is registered.
@@ -97,6 +103,7 @@ type Machine struct {
 
 // MachineNew sizes the memory of a machine for image and gives it an output
 // buffer of outputSizeBytes bytes, at least MachineOutputMin.
+// VIOLATION HOST-105: H, makes a terminal state of the host for every machine. It moves to cx-host.
 func MachineNew(image *ir.Image, outputSizeBytes int) *Machine {
 	machine := &Machine{MachineImage: image}
 	machine.machineDataEnd = ir.ImageDataEnd(image)

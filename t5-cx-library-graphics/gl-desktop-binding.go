@@ -1,5 +1,8 @@
 //go:build cxfx && !js
 
+// VIOLATION HOST-129: G, names the constants and functions of OpenGL. It needs the new command
+// cx-host-abi.graphics-immediate.
+
 package graphics
 
 import (

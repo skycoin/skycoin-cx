@@ -1,5 +1,7 @@
 //go:build windows
 
+// VIOLATION HOST-048: N, the socket error numbers of the host. It moves to cx-host.
+
 package networkbatch
 
 import "syscall"

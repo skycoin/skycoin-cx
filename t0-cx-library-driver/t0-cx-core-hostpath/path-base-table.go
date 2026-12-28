@@ -12,6 +12,8 @@ import (
 // baseTable holds every base of the process, indexed by BaseGid. Row 0 is
 // BaseGidWorkingDirectory, whose text is empty.
 // VIOLATION: state outside State. Owner: t0-cx-core-hostpath; the bases are host state shared by every program of the process.
+// VIOLATION HOST-009: H, one table of host paths for all programs, it reads the working directory and warns on
+// stderr. It moves to cx-host.
 var baseTable = struct {
 	lock                 sync.Mutex
 	rows                 []baseRow

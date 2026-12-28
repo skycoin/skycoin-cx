@@ -10,6 +10,8 @@ import (
 
 // timeRead runs OpcodeTimeUnixNano and OpcodeTimeUnixMilli as OpTimeUnixNano
 // and OpTimeUnixMilli read the clock.
+// VIOLATION HOST-094: T, reads the clock of the host in the executor.
+// It needs the new command cx-host-abi.clock-wall_nanoseconds-read.
 func (machine *Machine) timeRead(op ir.Opcode, c uint32) {
 	now := time.Now().UnixNano()
 	if op == ir.OpcodeTimeUnixMilli {

@@ -22,6 +22,8 @@ func PackageFind(cxprogram *ast.CXProgram, packageName ast.CXNameText) (*ast.CXP
 }
 
 // FunctionFind returns the function named functionName in any package.
+// VIOLATION HOST-144: D, a Go map decides which of two functions with one name is found, needs the order of the
+// packages.
 func FunctionFind(cxprogram *ast.CXProgram, functionName ast.CXNameText) (*ast.CXFunction, error) {
 	functionNameGid, found := cxprogram.CXProgramNameFind(functionName)
 	if !found {

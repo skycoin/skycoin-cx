@@ -1,3 +1,5 @@
+// VIOLATION HOST-035: G, the memory that a browser page shares with WebGL. It moves to cx-host.
+
 package webgl
 
 import (

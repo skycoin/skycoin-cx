@@ -59,6 +59,8 @@ func (fileSystem *FileSystemMemory) fileSystemMemoryParentCheck(operation fileSy
 
 // FileSystemFileOpen opens programPath with flag, creating and truncating as
 // os.OpenFile does.
+// VIOLATION HOST-012: F, takes the open flags of the host, whose numbers differ by system.
+// cx-host-abi.file_open-write replaces it.
 func (fileSystem *FileSystemMemory) FileSystemFileOpen(programPath FileSystemPathText, flag int) (filetable.File, error) {
 	fileSystem.fileSystemMemoryLock.Lock()
 	defer fileSystem.fileSystemMemoryLock.Unlock()

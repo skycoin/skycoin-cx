@@ -4,6 +4,8 @@
 // compiles it with the emitted module. It allocates nothing but the replay
 // record of the net library, which it reads once: the output
 // buffer is static, as the vm output buffer is sized before the run.
+// VIOLATION HOST-064: S, the C runtime calls files, sockets, the clock, threads and stdin of the host itself. It
+// moves to cx-host.
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -493,6 +495,8 @@ void cx_rt_stop(int32_t code, const char *text) {
 uint64_t cx_rt_stack_limit;
 static uint64_t stackBudget;
 
+// VIOLATION HOST-065: E, the stack limit of the host decides where a program overflows, needs a fixed size in the
+// image.
 static uint64_t stackBudgetDefault(void) {
 	uint64_t size = (uint64_t)8 << 20;
 #if defined(CX_RT_STACK_RLIMIT)
@@ -689,6 +693,8 @@ CX_FLOAT(f64, double, 64)
 
 // The float math of package math. The vm computes the f32 forms in float64
 // and rounds, as cx does with math of Go.
+// VIOLATION HOST-066: M, sin, pow and others come from the C library and differ in the last bit, needs one own
+// implementation.
 #define CX_FLOAT_MATH(N, T)                                                                 \
 	T cx_rt_##N##_pow(T a, T b) { return (T)pow(a, b); }                                    \
 	T cx_rt_##N##_atan2(T a, T b) { return (T)atan2(a, b); }                                \
@@ -1226,6 +1232,7 @@ static void netReplayLoad(const char *path) {
 		netReplayFail(path, "not a net replay record of format 1");
 }
 
+// VIOLATION HOST-067: E, an environment variable of the host turns replay on. It moves to cx-host.
 static void netStart(void) {
 	if (netStarted)
 		return;

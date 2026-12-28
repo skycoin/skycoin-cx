@@ -34,6 +34,8 @@ func cxfxAppCallbackCall(prgrm *ast.CXProgram, eventType EventType, count int) {
 var eventCount int
 
 // VIOLATION: state outside State. Owner: t5-cx-library-graphics; moves to EventMng in phase 1.
+// VIOLATION HOST-127: H, one queue of window events for all programs of the process. It needs the new command
+// cx-host-abi.window_event-read.
 var events []Event
 
 // VIOLATION: state outside State. Owner: t5-cx-library-graphics; moves to EventMng in phase 1.

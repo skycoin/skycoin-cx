@@ -1,3 +1,5 @@
+// VIOLATION HOST-054: S, the terminal of the host and a goroutine that reads its keys. It moves to cx-host.
+
 // Package terminalos is the terminal of the process for the screen functions
 // of the terminal library, which cx sets. The cores leave it out, as it needs
 // golang.org/x/term.

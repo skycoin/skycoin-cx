@@ -1,3 +1,5 @@
+// VIOLATION HOST-033: G, the WebGL objects of a browser page. It moves to cx-host.
+
 package webgl
 
 import (

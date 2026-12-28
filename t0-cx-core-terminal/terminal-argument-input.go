@@ -52,6 +52,8 @@ func (state *ProgramState) InputSet(reader io.Reader) *bufio.Reader {
 // its new line or carriage return and returns the bytes copied, or -1 at the
 // end of the input. The part of a line longer than buffer is dropped.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
+// VIOLATION HOST-008: S, reads the stdin of the host.
+// It needs the new command cx-host-abi.standard-input_bytes-read.
 func (state *ProgramState) InputLineRead(buffer []byte) int32 {
 	if state.terminalInput == nil {
 		state.terminalInput = bufio.NewReader(os.Stdin)

@@ -12,6 +12,8 @@ type OsprocCommandRunFunction func(command []byte, outputSizeMaxBytes int32, tim
 
 // ProgramStdoutWriterOf returns the writer the standard output of prgrm goes
 // to: ProgramStdoutWriter when the host set one, otherwise os.Stdout.
+// VIOLATION HOST-086: S, falls back to the stdout of the host.
+// It needs the new command cx-host-abi.standard-output_bytes-write.
 func (prgrm *CXProgram) ProgramStdoutWriterOf() io.Writer {
 	if prgrm.ProgramStdoutWriter != nil {
 		return prgrm.ProgramStdoutWriter
@@ -21,6 +23,8 @@ func (prgrm *CXProgram) ProgramStdoutWriterOf() io.Writer {
 
 // ProgramStderrWriterOf returns the writer the standard error of prgrm goes
 // to: ProgramStderrWriter when the host set one, otherwise os.Stderr.
+// VIOLATION HOST-087: S, falls back to the stderr of the host.
+// It needs the new command cx-host-abi.standard-error_bytes-write.
 func (prgrm *CXProgram) ProgramStderrWriterOf() io.Writer {
 	if prgrm.ProgramStderrWriter != nil {
 		return prgrm.ProgramStderrWriter

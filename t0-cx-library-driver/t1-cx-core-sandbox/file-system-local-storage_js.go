@@ -1,5 +1,7 @@
 //go:build js
 
+// VIOLATION HOST-011: F, the files of a browser page. It moves to cx-host.
+
 package sandbox
 
 import (

@@ -1,5 +1,8 @@
 //go:build !nocxos
 
+// VIOLATION HOST-122: P, starts a process of the host and waits for it in goroutines. It needs the new command
+// cx-host-abi.executable_start.
+
 package fileopcodes
 
 import (

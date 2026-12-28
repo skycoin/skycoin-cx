@@ -1,5 +1,7 @@
 //go:build tinygo
 
+// VIOLATION HOST-016: F, the files of the real computer without os.Root, D130. It moves to cx-host.
+
 package sandbox
 
 import (

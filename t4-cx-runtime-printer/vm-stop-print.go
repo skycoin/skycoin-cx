@@ -30,6 +30,8 @@ func printerVmStopLine(machine *vm.Machine) (ast.CXSourceFilePathText, int) {
 
 // VmTestFailurePrint prints a failed test as assert in t4-cx-runtime-opcodes
 // does.
+// VIOLATION HOST-114: S, writes to the stdout of the host and not to the writer of the run. It needs the new
+// command cx-host-abi.standard-output_bytes-write.
 func VmTestFailurePrint(machine *vm.Machine) {
 	VmTestFailureWrite(os.Stdout, machine)
 }
@@ -57,6 +59,7 @@ func printerTextWrite(out io.Writer, text string) {
 // VmErrorPrint prints the runtime error vm stopped with as the old
 // loop prints it, the call stack included. StackPrint reads the old
 // program state, so the vm memory and frames are copied into prgrm first.
+// VIOLATION HOST-115: S, prints the Go stack to the stderr of the host, needs a text in the error record.
 func VmErrorPrint(prgrm *ast.CXProgram, machine *vm.Machine, stop vm.Stop) {
 	image := machine.MachineImage
 	fileName, lineSourceIndex := printerVmStopLine(machine)

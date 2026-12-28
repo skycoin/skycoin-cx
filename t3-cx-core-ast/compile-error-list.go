@@ -94,6 +94,7 @@ func CompileErrorOperandIntern[OperandText ~string](prgrm *CXProgram, text Opera
 
 // CXProgramCompileErrorExit prints the compile errors not printed yet and
 // ends the process, for a compile error the compiler cannot go on after.
+// VIOLATION HOST-068: P, a compile error ends the process, needs an error that the caller gets.
 func (prgrm *CXProgram) CXProgramCompileErrorExit() {
 	if prgrm.CompileErrorPrint != nil {
 		prgrm.CompileErrorPrint(prgrm)

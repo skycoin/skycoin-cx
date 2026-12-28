@@ -1,5 +1,8 @@
 //go:build !nocxos
 
+// VIOLATION HOST-119: P, starts processes of the host, waits in goroutines and measures time. It needs the new
+// command cx-host-abi.executable_start.
+
 package fileopcodes
 
 import (
@@ -275,6 +278,8 @@ func OpOsprocRunWait(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.C
 // process, and false when it is not set. Under js/wasm it reads what the
 // host gave the Go runtime, every variable of Node and none in a browser.
 // VIOLATION STRHOT-369: B, os.LookupEnv takes the name as a Go string and gives the value as one, #412.
+// VIOLATION HOST-120: E, reads any environment variable of the host once osproc is enabled. It needs the new
+// command cx-host-abi.environment_variable-read.
 func OpOsprocEnvironmentVariableRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	variableNameBytes := inputs[0].StrBytesGet(prgrm)
 	variableText, found := "", false

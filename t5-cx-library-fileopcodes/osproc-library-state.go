@@ -16,6 +16,7 @@ import "sync"
 // osprocCommandRunSlotsLock guards which slot is taken by which handle.
 // VIOLATION: state outside State. Owner: t5-cx-library-fileopcodes; one table of processes per process, D139 on #412.
 var (
+	// VIOLATION HOST-121: H, one table of processes for all programs of the process. It moves to cx-host.
 	osprocCommandRunSlots     = commandRunSlotsMake()
 	osprocCommandRunSlotsLock sync.Mutex
 )

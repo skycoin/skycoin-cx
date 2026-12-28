@@ -34,6 +34,7 @@ func (provider *TraceProvider) ProviderCommandClass(kind hostcommand.CommandKind
 }
 
 // ProviderCommandRun runs command on the wrapped provider and traces it.
+// VIOLATION HOST-040: T, reads the clock of the host to time a command. It moves to cx-host.
 func (provider *TraceProvider) ProviderCommandRun(command *hostcommand.Command, commandResult *hostcommand.CommandResult) {
 	creating := command.CommandKind == hostcommand.CommandKindFileOpen && command.CommandIntegers[0] != hostcommand.CommandFileOpenModeRead
 	var before []byte

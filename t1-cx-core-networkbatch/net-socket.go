@@ -1,3 +1,6 @@
+// VIOLATION HOST-051: N, reads and writes sockets of the host in goroutines.
+// cx-host-abi.tcp-socket_bytes-send replaces it.
+
 package networkbatch
 
 import (

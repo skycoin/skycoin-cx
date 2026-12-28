@@ -1,5 +1,8 @@
 //go:build js
 
+// VIOLATION HOST-050: N, opens sockets of the page or its virtual network and reads an environment variable at
+// start. cx-host-abi.tcp-socket_dial replaces it.
+
 package networkbatch
 
 import (

@@ -1,5 +1,7 @@
 //go:build !nocxos && (!cxcore || cxcorelibraryfile)
 
+// VIOLATION HOST-093: H, the machine holds the open files and the file log. It moves to cx-host.
+
 package vm
 
 import (

@@ -1,3 +1,5 @@
+// VIOLATION HOST-002: F, the compiler opens and lists source files itself. It moves to cx-host.
+
 package sourceargs
 
 import (

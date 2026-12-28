@@ -1,5 +1,7 @@
 //go:build !tinygo && !js && !wasip1
 
+// VIOLATION HOST-006: C, the output buffer of the core starts a goroutine that writes. It moves to cx-host.
+
 package output
 
 import (

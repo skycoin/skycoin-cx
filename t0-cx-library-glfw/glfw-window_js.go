@@ -1,3 +1,5 @@
+// VIOLATION HOST-027: G, the canvas, the keyboard and the mouse of a browser page. It moves to cx-host.
+
 package glfw
 
 import (

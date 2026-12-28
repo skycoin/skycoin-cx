@@ -71,14 +71,17 @@ type CXProgram struct {
 	// ProgramFileSystem is the backing every file opcode reaches its files
 	// through, set by the host before the run, see sandbox.FileSystem and
 	// #433. Nil means file opcodes fail.
+	// VIOLATION HOST-070: H, the program holds the files of the host. It moves to cx-host.
 	ProgramFileSystem sandbox.FileSystem
 
 	// ProgramHostProvider runs the host commands of the run, set by the host
 	// before the run, such as a recorder, see docs/Sandbox.md. Nil runs the
 	// file commands on ProgramFileSystem, see ProgramHostProviderOf.
+	// VIOLATION HOST-071: H, the program holds the old command layer beside the ABI. It moves to cx-host.
 	ProgramHostProvider hostcommand.Provider
 	// ProgramOsprocRun runs osproc.Run for vm, set by the osproc library when it
 	// links, see fileopcodes.OsprocProgramCommandRun. Nil in a build without it.
+	// VIOLATION HOST-072: H, the program holds a function that starts a process. It moves to cx-host.
 	ProgramOsprocRun OsprocCommandRunFunction
 	// ProgramOsprocCommandRun answers the osproc.Run calls of both loops in
 	// place of a started process, set by a host that embeds the run. Nil
@@ -88,12 +91,14 @@ type CXProgram struct {
 	// ProgramStdoutWriter and ProgramStderrWriter take the output of the run,
 	// set by a host that embeds it. Nil writes to the os.Stdout and os.Stderr
 	// of the moment, see ProgramStdoutWriterOf and ProgramStderrWriterOf.
+	// VIOLATION HOST-073: H, the program holds the output streams of the host. It moves to cx-host.
 	ProgramStdoutWriter io.Writer
 	ProgramStderrWriter io.Writer
 
 	// ProgramExitHaltEnabled makes os.Exit end the program and not the
 	// process, set by a host that embeds the run. os.Exit on the old loop then
 	// sets ProgramExitCalled and ProgramExitCode and halts the program.
+	// VIOLATION HOST-074: H, a setting of the host decides if os.Exit ends the process, it must always end only the run.
 	ProgramExitHaltEnabled bool
 	ProgramExitCalled      bool
 	ProgramExitCode        int32
@@ -101,6 +106,7 @@ type CXProgram struct {
 	// ProgramStopRequested asks the run to stop, set from any goroutine by
 	// ProgramStopRequest. The old loop reads it at every step and vm at every
 	// backward jump. ProgramStopped records that the old loop stopped for it.
+	// VIOLATION HOST-075: H, another goroutine stops the run at a step that differs by run, needs that step in the record.
 	ProgramStopRequested atomic.Bool
 	ProgramStopped       bool
 
@@ -122,11 +128,13 @@ type CXProgram struct {
 	// osproc.RunOutputSplit when the host traces the run, nil otherwise.
 	// ProgramOsprocCallPool and ProgramOsprocCommandWords hold the words of
 	// the command of one osproc call and are reset when the call starts.
+	// VIOLATION HOST-076: H, the program holds the trace of the host. It moves to cx-host.
 	ProgramOsprocTraceSink    hosttrace.TraceSink
 	ProgramOsprocCallPool     stringpool.StringPool
 	ProgramOsprocCommandWords []stringpool.StringGid
 	// programFileProvider is the provider ProgramHostProviderOf gives when
 	// ProgramHostProvider is nil.
+	// VIOLATION HOST-077: H, the program holds the old command layer beside the ABI. It moves to cx-host.
 	programFileProvider fileprovider.FileSystemProvider
 	// ProgramFiles is the file library of the run, its open files and its file
 	// log, and ProgramOsLibrary what its opcodes keep on the old loop.
@@ -150,14 +158,19 @@ type CXProgram struct {
 
 	// ProgramStdin is the one reader read() takes lines from for the whole run,
 	// set by ProgramStdinInit, see skycoin/cx#110. Nil reads as end of input.
+	// VIOLATION HOST-078: H, the program holds the stdin of the host.
+	// It needs the new command cx-host-abi.standard-input_bytes-read.
 	ProgramStdin *bufio.Reader
 
 	// ProgramTerminal is the terminal library of the program, its arguments,
 	// input and screen.
+	// VIOLATION HOST-079: H, the program holds the terminal of the host. It needs the new command
+	// cx-host-abi.terminal_bytes-write.
 	ProgramTerminal terminal.ProgramState
 
 	// ProgramNet is the net library of the run, its sockets, batch and clock,
 	// set by the executor when the program uses the library, nil otherwise.
+	// VIOLATION HOST-080: H, the program holds the sockets of the host. It moves to cx-host.
 	ProgramNet *ProgramNetState
 
 	// ProgramExtensionFunctionUsed records that the program calls a function
@@ -177,6 +190,8 @@ type CXProgram struct {
 	// ProgramRandomSource is the source of the rand opcodes, seeded by a host
 	// that needs the same numbers on every run. Nil
 	// takes the global source of math/rand.
+	// VIOLATION HOST-081: H, the program holds a random source, and without one the numbers cannot be repeated.
+	// cx-host-abi.random_i64-generate replaces it.
 	ProgramRandomSource *rand.ChaCha8
 
 	// ProgramStepLimit is the most steps a run may take, 0 for no limit, and

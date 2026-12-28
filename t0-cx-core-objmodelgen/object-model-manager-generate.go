@@ -1,3 +1,5 @@
+// VIOLATION HOST-004: F, a program for developers sits in the core and writes files. It moves to the tools.
+
 // Command objmodelgen writes the Gid file, the manager and the manager test of
 // every IR object type into t3-cx-core-ast, see docs/ObjectModel.md, and the site counts of that
 // document from docs/objectmodel-sites.csv. The 14 managers differ only in

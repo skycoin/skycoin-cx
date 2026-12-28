@@ -125,6 +125,8 @@ func screenKeyTilde(parameterCode int) (int32, bool) {
 
 // ScreenStdoutWrite writes sequence to standard output. A failed write is
 // ignored, as a failed print is.
+// VIOLATION HOST-007: S, writes to the stdout of the host.
+// It needs the new command cx-host-abi.terminal_bytes-write.
 func ScreenStdoutWrite(sequence []byte) {
 	if _, err := os.Stdout.Write(sequence); err != nil {
 		return

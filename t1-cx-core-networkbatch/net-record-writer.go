@@ -1,3 +1,5 @@
+// VIOLATION HOST-044: F, creates the record file outside the sandbox. It moves to cx-host.
+
 package networkbatch
 
 import (

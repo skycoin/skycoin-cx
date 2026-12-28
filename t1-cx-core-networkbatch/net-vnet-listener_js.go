@@ -1,5 +1,8 @@
 //go:build js
 
+// VIOLATION HOST-053: N, accepts connections of the virtual network of a page. cx-host-abi.tcp-socket_accept
+// replaces it.
+
 package networkbatch
 
 import (

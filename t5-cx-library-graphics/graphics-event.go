@@ -1,5 +1,8 @@
 //go:build cxfx
 
+// VIOLATION HOST-130: T, reads the clock of the host for an event. It needs the new command
+// cx-host-abi.window_event-read.
+
 package graphics
 
 import (

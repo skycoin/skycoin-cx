@@ -1,5 +1,7 @@
 //go:build !cxcore || cxcorelibrarynet
 
+// VIOLATION HOST-085: H, the program holds the sockets of the host. It moves to cx-host.
+
 package ast
 
 import (

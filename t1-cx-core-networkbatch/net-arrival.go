@@ -1,3 +1,5 @@
+// VIOLATION HOST-041: C, takes arrivals from goroutines in the order they come. It moves to cx-host.
+
 package networkbatch
 
 import (

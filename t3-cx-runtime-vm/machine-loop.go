@@ -728,6 +728,7 @@ func (machine *Machine) loop() Stop {
 // slow runs the instruction at MachinePc that the loop handed over, the ones
 // that call into Go: prints, test, float mod, max and min and the float
 // math of package math. It returns stopSlow to go on, or a stop.
+// VIOLATION HOST-095: M, sin, pow and others of Go differ by processor in the last bit, needs one own implementation.
 func (machine *Machine) slow() Stop {
 	if cap(machine.MachineOutput)-len(machine.MachineOutput) < machinePrintMax {
 		return StopOutputFull

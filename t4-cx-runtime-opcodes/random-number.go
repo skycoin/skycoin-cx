@@ -16,6 +16,7 @@ import (
 // of prgrm or from the global source of math/rand without one. The seeded
 // reduction is Lemire's with rejection on 64 bits, so 32 and 64 bit hosts
 // draw the same numbers, which IntN of math/rand/v2 does not promise.
+// VIOLATION HOST-112: R, takes the random source of the process. cx-host-abi.random_i64-generate replaces it.
 func randomBelow(prgrm *ast.CXProgram, n uint64) uint64 {
 	source := prgrm.ProgramRandomSource
 	if source == nil {
@@ -32,6 +33,7 @@ func randomBelow(prgrm *ast.CXProgram, n uint64) uint64 {
 
 // randomUint64 returns 64 random bits from the seeded source of prgrm, or
 // from the global source of math/rand without one.
+// VIOLATION HOST-113: R, takes the random source of the process. cx-host-abi.random_i64-generate replaces it.
 func randomUint64(prgrm *ast.CXProgram) uint64 {
 	if prgrm.ProgramRandomSource == nil {
 		return rand.Uint64()

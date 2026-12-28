@@ -1,3 +1,5 @@
+// VIOLATION HOST-034: G, the WebGL calls of a browser page. It moves to cx-host.
+
 package webgl
 
 import (
