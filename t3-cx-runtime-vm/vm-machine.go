@@ -176,7 +176,10 @@ func (machine *Machine) Resume() Stop {
 		stop := machine.loop()
 		machine.machineResumePc--
 		machine.MachinePc = machine.machineResumePc
-		if stop == stopSlow {
+		switch stop {
+		case stopHostAbi:
+			stop = machine.hostAbiOpcodeRun()
+		case stopSlow:
 			stop = machine.slow()
 		}
 		if stop != stopSlow {

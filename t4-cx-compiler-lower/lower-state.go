@@ -304,6 +304,10 @@ func (s *state) builtIn(code []ir.Instr, line int, cxAtomicOp *ast.CXAtomicOpera
 		return code, noFixup, false, reason, 0
 	}
 	if libraryOpcode := libraryOpcodeOf(opcode); libraryOpcode != ir.OpcodeInvalid {
+		if hostAbiCommandFixedSize(libraryOpcode) {
+			code, reason := s.hostAbiCommand(code, cxAtomicOp, operator, libraryOpcode)
+			return code, noFixup, false, reason, 0
+		}
 		call, reason := s.reflectCall(ir.Instr{InstrOpcode: libraryOpcode}, inputs)
 		if reason != ReasonNone {
 			return code, noFixup, false, reason, 0

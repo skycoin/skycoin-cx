@@ -331,8 +331,10 @@ const (
 	OpcodeCompilerCxAstPackageGlobalCountGet
 	OpcodeCompilerCxAstPackageGlobalNameGet
 	OpcodeCompilerCxCompilerAstRelease
-	// The commands of the host ABI in the order of their numbers, each on a
-	// packed block of i64 inputs, i64 outputs and the error.
+	// The commands of the host ABI in the order of their numbers. N instructions
+	// after a command of fixed size copy its fields, an OpcodeCallArg from A to C
+	// of the struct per input, then an OpcodeCallResult from A of the struct to C
+	// per output or error taken. One with bytes has a packed block at sp.
 	OpcodeHostAbiTestSumProduct
 	OpcodeHostAbiStringCreate
 	OpcodeHostAbiStringReferenceRemove
@@ -780,6 +782,11 @@ func OpcodeCompiler(op Opcode) bool {
 // OpcodeStr reports whether op is a str opcode that allocates nothing.
 func OpcodeStr(op Opcode) bool {
 	return op >= OpcodeStrFirst && op <= OpcodeStrLast
+}
+
+// OpcodeClock reports whether op reads the clock of the host.
+func OpcodeClock(op Opcode) bool {
+	return op == OpcodeTimeUnixNano || op == OpcodeTimeUnixMilli
 }
 
 // OpcodeHost reports whether op reads the clock of the host or ends the run.

@@ -9,8 +9,8 @@ import (
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
-// loop runs instructions from the saved state until a stop, or stopSlow for
-// an instruction the slow path runs.
+// loop runs instructions from the saved state until a stop, stopHostAbi for an
+// opcode hostAbiOpcodeRun runs, or stopSlow for one the slow path runs.
 func (machine *Machine) loop() Stop {
 	mem := machine.MachineMemory
 	pc := machine.machineResumePc
@@ -719,6 +719,9 @@ func (machine *Machine) loop() Stop {
 		case ir.OpcodeF32Bits, ir.OpcodeF32OfBits:
 			wUI32(mem, c, rUI32(mem, a))
 		default:
+			if ir.OpcodeHostAbi(in.InstrOpcode) || ir.OpcodeClock(in.InstrOpcode) {
+				return machine.stopAt(stopHostAbi, pc, fp, sp)
+			}
 			return machine.stopAt(stopSlow, pc, fp, sp)
 		}
 	}
@@ -839,8 +842,6 @@ func (machine *Machine) slow() Stop {
 		wI32(mem, c, int32(bytes.Index(strText, substr)))
 	case ir.OpcodeStrParseI32, ir.OpcodeStrParseI64, ir.OpcodeStrParseF64:
 		return machine.strParse(in.InstrOpcode, a, c)
-	case ir.OpcodeTimeUnixNano, ir.OpcodeTimeUnixMilli:
-		return machine.timeRead(in.InstrOpcode, c)
 	case ir.OpcodeOsExit:
 		machine.MachineExitCode = rI32(mem, a)
 		return machine.slowStop(StopProgramExit)
@@ -905,8 +906,6 @@ func (machine *Machine) slow() Stop {
 		}
 	case ir.OpcodeFileClose, ir.OpcodeFileSeek, ir.OpcodeFileSync, ir.OpcodeFileCreate, ir.OpcodeFileReadAllText, ir.OpcodeFileWriteStr, ir.OpcodeFileWriteUI8Slice, ir.OpcodeFileRemove:
 		return machine.fileOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer)
-	case ir.OpcodeHostAbiTestSumProduct, ir.OpcodeHostAbiStringCreate, ir.OpcodeHostAbiStringReferenceRemove, ir.OpcodeHostAbiBufferCreate, ir.OpcodeHostAbiBufferReferenceAdd, ir.OpcodeHostAbiBufferReferenceRemove, ir.OpcodeHostAbiBufferBytesWrite, ir.OpcodeHostAbiBufferBytesRead, ir.OpcodeHostAbiFileOpenRead, ir.OpcodeHostAbiFileOpenWrite, ir.OpcodeHostAbiFileOpenAppend, ir.OpcodeHostAbiFileCreate, ir.OpcodeHostAbiFileClose, ir.OpcodeHostAbiFileBytesRead, ir.OpcodeHostAbiFileBytesWrite, ir.OpcodeHostAbiFileSizeRead, ir.OpcodeHostAbiFileRemove, ir.OpcodeHostAbiClockMonotonicNanosecondsRead, ir.OpcodeHostAbiRandomI64Generate, ir.OpcodeHostAbiClockWallNanosecondsRead:
-		return machine.hostAbiOpcodeRun(in.InstrOpcode, machine.MachineStackPointer)
 	case ir.OpcodeExtensionCall:
 		if machine.MachineExtensionCall == nil || !machine.MachineExtensionCall(in.InstrN, mem, machine.MachineStackPointer) {
 			return machine.slowStop(StopOpcodeInvalid)

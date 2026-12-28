@@ -840,6 +840,15 @@ one loop, and vm fails on a program that does not lower.
   `OpcodeAddressOf` writes, see [Networking.md](Networking.md). They run in
   the slow path and check nothing, as the loader refuses a program that
   uses an operation the run does not enable (D119).
+* A command of the host ABI with only `i64` fields has no block. The instruction
+  of the command counts in `InstrN` the instructions after it: one
+  `OpcodeCallArg` per input, which copies a variable to its offset in the
+  struct of the command, then one `OpcodeCallResult` per output the program
+  takes, which copies a field of the struct back. The inputs find their
+  addresses before the command, and an output with a computed address goes
+  through scratch. `ImageCheck` refuses any other list, and a jump into it. The
+  loop hands these commands and the clock opcodes to `hostAbiOpcodeRun`, past
+  the slow path. A command with bytes uses the block at sp.
 * A program that uses `reflect`, `serialize` or `meta` gets its type table, built by
   `ast.ReflectTableBuild`, placed before any function lowers. Without a heap
   it ends the data segment as a read only span, and with one it is
@@ -1048,7 +1057,7 @@ executor tells the str operations apart by image opcode, never by a name.
 
 ### Host calls
 
-The calls the micro agents make to the host run on vm on the slow path.
+The calls the micro agents make to the host run on vm outside the fast loop.
 Each is its own image opcode, and the fast loop does not change.
 
 * `time.UnixNano` and `time.UnixMilli` are `OpcodeTimeUnixNano` and

@@ -20,6 +20,10 @@ import (
 // leaves the package.
 const stopSlow = StopCount
 
+// stopHostAbi hands a command or a clock opcode from the loop to hostAbiOpcodeRun,
+// past the slow path. It never leaves the package.
+const stopHostAbi = StopCount + 1
+
 // StopExitCodes is the process exit code of each Stop, the code the old loop
 // exits with for the same failure. Read only.
 var StopExitCodes = [StopCount]int32{

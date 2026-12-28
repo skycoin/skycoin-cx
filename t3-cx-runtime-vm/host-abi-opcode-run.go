@@ -9,33 +9,17 @@ import (
 // hostAbiBlockFieldSizeBytes is the size of an i64 of the block at sp.
 const hostAbiBlockFieldSizeBytes = uint32(hostabi.CommandFieldSizeBytes)
 
-// hostAbiCommandTypes is the command of each host ABI opcode. Read only.
-var hostAbiCommandTypes = [...]hostabi.CommandType{
-	ir.OpcodeHostAbiTestSumProduct - ir.OpcodeHostAbiFirst:                hostabi.CommandTypeTestSumProduct,
-	ir.OpcodeHostAbiStringCreate - ir.OpcodeHostAbiFirst:                  hostabi.CommandTypeStringCreate,
-	ir.OpcodeHostAbiStringReferenceRemove - ir.OpcodeHostAbiFirst:         hostabi.CommandTypeStringReferenceRemove,
-	ir.OpcodeHostAbiBufferCreate - ir.OpcodeHostAbiFirst:                  hostabi.CommandTypeBufferCreate,
-	ir.OpcodeHostAbiBufferReferenceAdd - ir.OpcodeHostAbiFirst:            hostabi.CommandTypeBufferReferenceAdd,
-	ir.OpcodeHostAbiBufferReferenceRemove - ir.OpcodeHostAbiFirst:         hostabi.CommandTypeBufferReferenceRemove,
-	ir.OpcodeHostAbiBufferBytesWrite - ir.OpcodeHostAbiFirst:              hostabi.CommandTypeBufferBytesWrite,
-	ir.OpcodeHostAbiBufferBytesRead - ir.OpcodeHostAbiFirst:               hostabi.CommandTypeBufferBytesRead,
-	ir.OpcodeHostAbiFileOpenRead - ir.OpcodeHostAbiFirst:                  hostabi.CommandTypeFileOpenRead,
-	ir.OpcodeHostAbiFileOpenWrite - ir.OpcodeHostAbiFirst:                 hostabi.CommandTypeFileOpenWrite,
-	ir.OpcodeHostAbiFileOpenAppend - ir.OpcodeHostAbiFirst:                hostabi.CommandTypeFileOpenAppend,
-	ir.OpcodeHostAbiFileCreate - ir.OpcodeHostAbiFirst:                    hostabi.CommandTypeFileCreate,
-	ir.OpcodeHostAbiFileClose - ir.OpcodeHostAbiFirst:                     hostabi.CommandTypeFileClose,
-	ir.OpcodeHostAbiFileBytesRead - ir.OpcodeHostAbiFirst:                 hostabi.CommandTypeFileBytesRead,
-	ir.OpcodeHostAbiFileBytesWrite - ir.OpcodeHostAbiFirst:                hostabi.CommandTypeFileBytesWrite,
-	ir.OpcodeHostAbiFileSizeRead - ir.OpcodeHostAbiFirst:                  hostabi.CommandTypeFileSizeRead,
-	ir.OpcodeHostAbiFileRemove - ir.OpcodeHostAbiFirst:                    hostabi.CommandTypeFileRemove,
-	ir.OpcodeHostAbiClockMonotonicNanosecondsRead - ir.OpcodeHostAbiFirst: hostabi.CommandTypeClockMonotonicNanosecondsRead,
-	ir.OpcodeHostAbiRandomI64Generate - ir.OpcodeHostAbiFirst:             hostabi.CommandTypeRandomI64Generate,
-	ir.OpcodeHostAbiClockWallNanosecondsRead - ir.OpcodeHostAbiFirst:      hostabi.CommandTypeClockWallNanosecondsRead,
-}
-
-// hostAbiOpcodeRun runs the command op on the block at offset. A machine
-// without a host, as the one of sys/cxir, does not run it.
-func (machine *Machine) hostAbiOpcodeRun(op ir.Opcode, offset uint32) Stop {
+// hostAbiOpcodeRun runs the command or clock opcode at MachinePc. A command of
+// fixed size has its operands after it, and one with bytes uses the block at sp.
+// A machine without a host, as the one of sys/cxir, does not run it.
+func (machine *Machine) hostAbiOpcodeRun() Stop {
+	code := machine.MachineImage.ImageFuncs[machine.MachineFunction].FuncCode
+	in := &code[machine.MachinePc]
+	op, offset := in.InstrOpcode, machine.MachineStackPointer
+	machine.machineResumePc = machine.MachinePc + 1
+	if ir.OpcodeClock(op) {
+		return machine.timeRead(op, in.InstrC+machine.MachineFramePointer&-uint32(in.InstrMode&ir.InstrModeFrameC>>2))
+	}
 	state := machine.MachineHostAbi
 	if state == nil {
 		return machine.slowStop(StopOpcodeInvalid)
@@ -44,20 +28,36 @@ func (machine *Machine) hostAbiOpcodeRun(op ir.Opcode, offset uint32) Stop {
 		machine.machineResumePc = machine.MachinePc
 		return StopOutputFlush
 	}
-	commandType := hostAbiCommandTypes[op-ir.OpcodeHostAbiFirst]
-	switch op {
-	case ir.OpcodeHostAbiStringCreate:
+	commandType := ir.OpcodeHostAbiCommandType(op)
+	if !commandType.CommandTypeVariable() {
+		machine.machineResumePc += in.InstrN
+		return machine.hostAbiOperandsRun(state, commandType, code[machine.MachinePc+1:machine.machineResumePc])
+	}
+	if op == ir.OpcodeHostAbiStringCreate {
 		return machine.hostAbiStringCreate(state, offset)
-	case ir.OpcodeHostAbiBufferBytesWrite, ir.OpcodeHostAbiBufferBytesRead:
-		return machine.hostAbiBufferBytes(state, commandType, offset)
 	}
-	inputBytes := uint32(hostabi.CommandInputCountTable[commandType.CommandTypeIndex()]) * hostAbiBlockFieldSizeBytes
-	command, taken := state.ProgramStateCommandTake(commandType, 0)
-	if !taken {
-		return machine.hostAbiRefuse(commandType, offset+inputBytes, hostabi.CommandErrorRingFull)
+	return machine.hostAbiBufferBytes(state, commandType, offset)
+}
+
+// hostAbiOperandsRun runs a command of fixed size with operands, its inputs and
+// then the outputs the program takes, all i64. ImageCheck checked their offsets.
+func (machine *Machine) hostAbiOperandsRun(state *hostabi.ProgramState, commandType hostabi.CommandType, operands []ir.Instr) Stop {
+	memory := machine.MachineMemory
+	framePointer := machine.MachineFramePointer
+	command, _ := state.ProgramStateCommandTake(commandType, 0)
+	for len(operands) > 0 && operands[0].InstrOpcode == ir.OpcodeCallArg {
+		in := &operands[0]
+		wUI64(command, in.InstrC, rUI64(memory, in.InstrA+framePointer&-uint32(in.InstrMode&ir.InstrModeFrameA)))
+		operands = operands[1:]
 	}
-	copy(command[hostabi.CommandHeaderSizeBytes:], machine.MachineMemory[offset:offset+inputBytes])
-	return machine.hostAbiFinish(state, command, inputBytes, offset+inputBytes)
+	if !state.ProgramStateCommandRun(command, memory) {
+		return machine.slowStop(StopHostAbiEnded)
+	}
+	for i := range operands {
+		in := &operands[i]
+		wUI64(memory, in.InstrC+framePointer&-uint32(in.InstrMode&ir.InstrModeFrameC>>2), rUI64(command, in.InstrA))
+	}
+	return stopSlow
 }
 
 // hostAbiStringCreate runs string_create on the block str, string, error.

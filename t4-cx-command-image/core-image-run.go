@@ -180,7 +180,7 @@ func coreImageWrite(file *os.File, text coreImageOutputText) {
 func coreImageClockRead(image *ir.Image) bool {
 	for index := range image.ImageFuncs {
 		for _, instruction := range image.ImageFuncs[index].FuncCode {
-			if code := instruction.InstrOpcode; code == ir.OpcodeTimeUnixNano || code == ir.OpcodeTimeUnixMilli {
+			if ir.OpcodeClock(instruction.InstrOpcode) {
 				return true
 			}
 		}
