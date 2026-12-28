@@ -3,19 +3,27 @@
 package hostabilive
 
 import (
+	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-core-hostcommand"
 	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
 )
 
-// LiveHost is the hostabi.CommandHost of a live run. It keeps the strings and
-// buffers of one program.
+// LiveHost is the hostabi.CommandHost of a live run. It keeps the strings,
+// buffers and open files of one program.
 type LiveHost struct {
 	liveHostStrings hostabi.StringTable
 	liveHostBuffers hostabi.BufferTable
+	liveHostFiles   hostabi.FileTable
+	// liveHostFileProviderOf gives the provider of the program, nil for a
+	// program without the library file.
+	liveHostFileProviderOf func() hostcommand.Provider
+	liveHostFileCommand    hostcommand.Command
+	liveHostFileResult     hostcommand.CommandResult
 }
 
-// LiveHostMake returns a host without strings and buffers.
-func LiveHostMake() *LiveHost {
-	return &LiveHost{}
+// LiveHostMake returns a host without strings, buffers and files. Its file
+// commands run on the provider fileProviderOf gives, none when it is nil.
+func LiveHostMake(fileProviderOf func() hostcommand.Provider) *LiveHost {
+	return &LiveHost{liveHostFileProviderOf: fileProviderOf}
 }
 
 // CommandHostRun answers command in place. A live host never ends the program.
@@ -37,6 +45,24 @@ func (host *LiveHost) CommandHostRun(command hostabi.Command, bufferMemory []byt
 		host.bufferBytesWrite(command, bufferMemory)
 	case hostabi.CommandTypeBufferBytesRead:
 		host.bufferBytesRead(command, bufferMemory)
+	case hostabi.CommandTypeFileOpenRead:
+		host.fileOpen(command, hostcommand.CommandFileOpenModeRead, hostabi.FileAccessRead, false)
+	case hostabi.CommandTypeFileOpenWrite:
+		host.fileOpen(command, hostcommand.CommandFileOpenModeReadWrite, hostabi.FileAccessWrite, true)
+	case hostabi.CommandTypeFileOpenAppend:
+		host.fileOpen(command, hostcommand.CommandFileOpenModeReadWrite, hostabi.FileAccessAppend, true)
+	case hostabi.CommandTypeFileCreate:
+		host.fileOpen(command, hostcommand.CommandFileOpenModeCreate, hostabi.FileAccessWrite, false)
+	case hostabi.CommandTypeFileClose:
+		host.fileClose(command)
+	case hostabi.CommandTypeFileBytesRead:
+		host.fileBytesRead(command, bufferMemory)
+	case hostabi.CommandTypeFileBytesWrite:
+		host.fileBytesWrite(command, bufferMemory)
+	case hostabi.CommandTypeFileSizeRead:
+		host.fileSizeRead(command)
+	case hostabi.CommandTypeFileRemove:
+		host.fileRemove(command)
 	default:
 		command.CommandErrorSet(hostabi.CommandErrorUnsupported)
 	}

@@ -27,8 +27,7 @@ func machineHostProviderDefault() hostcommand.Provider {
 // nocxos or a core without cxcorelibraryfile leaves this file out, see
 // file-opcode-run_nocxos.go.
 func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32) Stop {
-	// The file log writes to the host directly, after what vm printed.
-	if fileLog := machine.machineFileLog(); len(machine.MachineOutput) > 0 && fileLog != nil && fileLog.FileLogWriter != nil {
+	if machine.fileLogOutputFlushNeeded() {
 		machine.machineResumePc = machine.MachinePc
 		return StopOutputFlush
 	}
@@ -129,6 +128,13 @@ func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32
 		valuetypes.BoolWrite(memory, valuetypes.Pointer(offset+pointer), removed)
 	}
 	return stopSlow
+}
+
+// fileLogOutputFlushNeeded reports whether vm holds output that must be written
+// before a file command, as the file log writes to the host directly.
+func (machine *Machine) fileLogOutputFlushNeeded() bool {
+	fileLog := machine.machineFileLog()
+	return len(machine.MachineOutput) > 0 && fileLog != nil && fileLog.FileLogWriter != nil
 }
 
 // filePath cleans the path in the str at offset into machinePath, as

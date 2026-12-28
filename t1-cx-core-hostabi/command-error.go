@@ -18,5 +18,10 @@ const (
 	CommandErrorBufferMemoryFull      CommandError = 7
 	CommandErrorReferenceCountMaximum CommandError = 8
 	// CommandErrorUnsupported is a command the host of the run does not answer.
-	CommandErrorUnsupported CommandError = 9
+	CommandErrorUnsupported   CommandError = 9
+	CommandErrorFileInvalid   CommandError = 10
+	CommandErrorFileTableFull CommandError = 11
+	// CommandErrorFileAccess is a read of a file opened to write, or a write to
+	// one opened to read.
+	CommandErrorFileAccess CommandError = 12
 )

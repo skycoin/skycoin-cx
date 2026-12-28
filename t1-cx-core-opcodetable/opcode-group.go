@@ -48,7 +48,7 @@ const (
 	// leaves out (decisions D119 and D170).
 	OpcodeGroupOsproc
 	// OpcodeGroupHostAbi is the host ABI in t4-cx-library-hostabiopcodes, in every
-	// build and every core, without the commands that reach files.
+	// build and every core. The file commands are in OpcodeGroupFile.
 	OpcodeGroupHostAbi
 	OpcodeGroupCount
 )

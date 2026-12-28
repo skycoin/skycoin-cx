@@ -341,6 +341,15 @@ const (
 	OpcodeHostAbiBufferReferenceRemove
 	OpcodeHostAbiBufferBytesWrite
 	OpcodeHostAbiBufferBytesRead
+	OpcodeHostAbiFileOpenRead
+	OpcodeHostAbiFileOpenWrite
+	OpcodeHostAbiFileOpenAppend
+	OpcodeHostAbiFileCreate
+	OpcodeHostAbiFileClose
+	OpcodeHostAbiFileBytesRead
+	OpcodeHostAbiFileBytesWrite
+	OpcodeHostAbiFileSizeRead
+	OpcodeHostAbiFileRemove
 	// OpcodeExtensionCall runs the vm form of the registered function InstrN on
 	// the block at sp, through the MachineExtensionCall of the host.
 	OpcodeExtensionCall

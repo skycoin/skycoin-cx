@@ -113,6 +113,7 @@ type, interned and library resource handles.
 | `0x20` | `CommandRun` | library resource | t5-cx-library-fileopcodes | process, `osproc.RunStart` |
 | `0x21` | `HostAbiString` | library resource | t1-cx-core-hostabi | process, `cx-host-abi.string_create` |
 | `0x22` | `HostAbiBuffer` | library resource | t1-cx-core-hostabi | process, `cx-host-abi.buffer_create` |
+| `0x23` | `HostAbiFile` | library resource | t1-cx-core-hostabi | process, `cx-host-abi.file_open-read` |
 | `0x40` | `ReflectType` | type | t2-cx-core-reflecttable | type, `reflect.CxTypeOfValueGet` |
 | `0x41` | `ReflectFunction` | interned | t2-cx-core-reflecttable | function, `reflect.CxStructMethodFunctionGet`, `meta.CxFunctionDefinitionBegin` |
 | `0x42` | `MetaPackage` | interned | t2-cx-core-reflecttable | package, `meta.CxPackageDefinitionBegin` |

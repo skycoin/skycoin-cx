@@ -208,6 +208,8 @@ func (provider *FileSystemProvider) fileRead(command *hostcommand.Command, comma
 	}
 	buffer := provider.fileSystemProviderRead
 	switch {
+	case count > 0 && int64(len(command.CommandTarget)) == count:
+		buffer = command.CommandTarget
 	case count > fileSystemProviderReadKeep:
 		buffer = make([]byte, count)
 	case int64(cap(buffer)) < count:

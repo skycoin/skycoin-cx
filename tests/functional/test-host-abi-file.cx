@@ -1,0 +1,150 @@
+package main
+
+import "sys/cx_host_abi"
+import "sys/os"
+
+// Prints the results of the file commands of the host ABI in a sandbox that
+// starts empty, on each file system and loop, see docs/CxHostAbi.md.
+
+func pathStore(path str) (gid i64) {
+	var error i64
+	gid, error = cx_host_abi.string_create(path)
+	if error != 0L {
+		printf("string_create %s error %d\n", path, error)
+	}
+}
+
+func refused(path str) {
+	var file i64
+	var error i64
+	var gid i64 = pathStore(path)
+	file, error = cx_host_abi.file_open_read(gid)
+	printf("open-read %s: file %d, error %d\n", path, file, error)
+	file, error = cx_host_abi.file_open_write(gid)
+	printf("open-write %s: file %d, error %d\n", path, file, error)
+	file, error = cx_host_abi.file_open_append(gid)
+	printf("open-append %s: file %d, error %d\n", path, file, error)
+	printf("remove %s: error %d\n", path, cx_host_abi.file_remove(gid))
+}
+
+func createRefused(path str) {
+	file, error := cx_host_abi.file_create(pathStore(path))
+	printf("create %s: file %d, error %d\n", path, file, error)
+}
+
+func main() {
+	global cx_host_abi.buffer_memory
+	var count i64
+	var error i64
+	var size i64
+	var i i64
+
+	path := pathStore("a.bin")
+	buffer, address, bufferError := cx_host_abi.buffer_create(5000L)
+	printf("buffer_create error %d\n", bufferError)
+	for i = 0L; i < 5000L; i++ {
+		cx_host_abi.buffer_memory[address + i] = i64.ui8(i % 251L)
+	}
+
+	file, createError := cx_host_abi.file_create(path)
+	printf("create error %d\n", createError)
+	count, error = cx_host_abi.file_bytes_write(file, 0L, buffer, 0L, 5000L)
+	printf("write %d, error %d\n", count, error)
+	count, error = cx_host_abi.file_bytes_write(file, 4999L, buffer, 1L, 2L)
+	printf("write over the end %d, error %d\n", count, error)
+	count, error = cx_host_abi.file_bytes_write(file, 5003L, buffer, 4999L, 1L)
+	printf("write after a gap %d, error %d\n", count, error)
+	size, error = cx_host_abi.file_size_read(file)
+	printf("size %d, error %d\n", size, error)
+	count, error = cx_host_abi.file_bytes_read(file, 0L, buffer, 0L, 1L)
+	printf("read a file opened to write %d, error %d\n", count, error)
+	count, error = cx_host_abi.file_bytes_write(file, -1L, buffer, 0L, 1L)
+	printf("write before the start %d, error %d\n", count, error)
+	count, error = cx_host_abi.file_bytes_write(file, 9223372036854775807L, buffer, 0L, 1L)
+	printf("write at an offset that overflows %d, error %d\n", count, error)
+	count, error = cx_host_abi.file_bytes_write(file, 0L, buffer, 4999L, 2L)
+	printf("write past the buffer %d, error %d\n", count, error)
+	count, error = cx_host_abi.file_bytes_write(file, 0L, 0L, 0L, 1L)
+	printf("write of no buffer %d, error %d\n", count, error)
+	printf("close error %d\n", cx_host_abi.file_close(file))
+	printf("close again error %d\n", cx_host_abi.file_close(file))
+	size, error = cx_host_abi.file_size_read(file)
+	printf("size of a closed file %d, error %d\n", size, error)
+	count, error = cx_host_abi.file_bytes_write(file, 0L, buffer, 0L, 1L)
+	printf("write to a closed file %d, error %d\n", count, error)
+
+	reader, readerError := cx_host_abi.file_open_read(path)
+	printf("open-read error %d, new id %v\n", readerError, reader != file)
+	for i = 0L; i < 5000L; i++ {
+		cx_host_abi.buffer_memory[address + i] = 255UB
+	}
+	count, error = cx_host_abi.file_bytes_read(reader, 4998L, buffer, 4000L, 1000L)
+	printf("read up to the end %d, error %d\n", count, error)
+	for i = 3999L; i < 4007L; i++ {
+		printf("%d ", cx_host_abi.buffer_memory[address + i])
+	}
+	printf("\n")
+	count, error = cx_host_abi.file_bytes_read(reader, 100L, buffer, 0L, 3L)
+	printf("read %d, error %d: %d %d %d %d\n", count, error, cx_host_abi.buffer_memory[address], cx_host_abi.buffer_memory[address + 1L], cx_host_abi.buffer_memory[address + 2L], cx_host_abi.buffer_memory[address + 3L])
+	count, error = cx_host_abi.file_bytes_read(reader, 6000L, buffer, 0L, 3L)
+	printf("read past the end %d, error %d\n", count, error)
+	count, error = cx_host_abi.file_bytes_read(reader, 0L, buffer, 5000L, 0L)
+	printf("read of nothing %d, error %d\n", count, error)
+	count, error = cx_host_abi.file_bytes_read(reader, 0L, buffer, 0L, 5001L)
+	printf("read past the buffer %d, error %d\n", count, error)
+	count, error = cx_host_abi.file_bytes_write(reader, 0L, buffer, 0L, 1L)
+	printf("write to a file opened to read %d, error %d\n", count, error)
+	printf("close error %d\n", cx_host_abi.file_close(reader))
+
+	cx_host_abi.buffer_memory[address] = 77UB
+	writer, writerError := cx_host_abi.file_open_write(path)
+	printf("open-write error %d\n", writerError)
+	count, error = cx_host_abi.file_bytes_write(writer, 1L, buffer, 0L, 1L)
+	size, error = cx_host_abi.file_size_read(writer)
+	printf("open-write keeps the file, size %d, error %d\n", size, error)
+	error = cx_host_abi.file_close(writer)
+
+	adder, adderError := cx_host_abi.file_open_append(path)
+	printf("open-append error %d\n", adderError)
+	count, error = cx_host_abi.file_bytes_write(adder, 0L, buffer, 0L, 1L)
+	printf("append %d, error %d\n", count, error)
+	count, error = cx_host_abi.file_bytes_write(adder, 5L, buffer, 0L, 1L)
+	printf("append at an offset %d, error %d\n", count, error)
+	size, error = cx_host_abi.file_size_read(adder)
+	printf("size %d, error %d\n", size, error)
+	error = cx_host_abi.file_close(adder)
+
+	reader, readerError = cx_host_abi.file_open_read(path)
+	count, error = cx_host_abi.file_bytes_read(reader, 0L, buffer, 0L, 2L)
+	printf("%d %d\n", cx_host_abi.buffer_memory[address], cx_host_abi.buffer_memory[address + 1L])
+	count, error = cx_host_abi.file_bytes_read(reader, 5004L, buffer, 0L, 9L)
+	printf("%d %d\n", count, cx_host_abi.buffer_memory[address])
+	error = cx_host_abi.file_close(reader)
+
+	printf("remove error %d\n", cx_host_abi.file_remove(path))
+	refused("a.bin")
+	refused("../outside.txt")
+	refused("/outside.txt")
+	refused("d/../../outside.txt")
+	createRefused("../created.txt")
+	createRefused("/created.txt")
+	createRefused("missing/a.bin")
+	file, error = cx_host_abi.file_open_read(0L)
+	printf("open-read of no string: file %d, error %d\n", file, error)
+
+	var opened i32
+	var files [256]i64
+	path = pathStore("many.bin")
+	for opened = 0; opened < 256; opened++ {
+		files[opened], error = cx_host_abi.file_create(path)
+		if error != 0L {
+			printf("file %d error %d\n", opened, error)
+		}
+	}
+	file, error = cx_host_abi.file_create(path)
+	printf("one file too many: file %d, error %d\n", file, error)
+	error = cx_host_abi.file_close(files[7])
+	file, error = cx_host_abi.file_create(path)
+	printf("after a close: error %d, new id %v\n", error, file != files[7])
+	printf("os.Open sees the same files %v\n", os.Open("many.bin") >= 0)
+}

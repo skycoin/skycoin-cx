@@ -294,7 +294,7 @@ provider checks the path again, so it never trusts the bytes it gets.
 |---|---|---|
 | `FileOpen` | path, integer 0 the mode: 1 read, 2 create or empty, 3 read and write keeping the content | resource, the file handle |
 | `FileClose` | resource | code |
-| `FileRead` | resource and integer 0 the count, read exactly as `binary.Read` did; or the path and no resource, the whole file as `os.ReadAllText` | bytes, integer 0 the count read |
+| `FileRead` | resource and integer 0 the count, read exactly as `binary.Read` did, into `CommandTarget` when that has room for exactly the count, a field that is not encoded; or the path and no resource, the whole file as `os.ReadAllText` | bytes, integer 0 the count read |
 | `FileWrite` | resource, the bytes | integer 0 the count written |
 | `FileSeek` | resource, integer 0 the offset, integer 1 the `io.Seek*` whence | integer 0 the new offset |
 | `FileSync` | resource | code |

@@ -1133,7 +1133,7 @@ cx --enable=file,net program.cx
 
 | library | functions |
 |---|---|
-| `file` | the file functions of `sys/os` (`os.Open`, `os.Create`, `os.OpenReadWrite`, `os.Close`, `os.Seek`, `os.Sync`, `os.Remove`, `os.Read*`, `os.Write*`, `os.ReadAllText`, `os.GetWorkingDirectory`, `os.LogFile`), `StartCPUProfile` and `StopCPUProfile` |
+| `file` | the file functions of `sys/os` (`os.Open`, `os.Create`, `os.OpenReadWrite`, `os.Close`, `os.Seek`, `os.Sync`, `os.Remove`, `os.Read*`, `os.Write*`, `os.ReadAllText`, `os.GetWorkingDirectory`, `os.LogFile`), the file commands of `sys/cx_host_abi`, `StartCPUProfile` and `StopCPUProfile` |
 | `net` | every function of `sys/net`, see [The net library](#the-net-library) |
 | `osproc` | every function of `sys/osproc`, `osproc.Run`, `osproc.RunOutputSplit`, `osproc.RunStart`, `osproc.RunPoll`, `osproc.RunKill`, `osproc.RunWait` and `osproc.EnvironmentVariableRead`, see [The osproc library](#the-osproc-library) |
 | `cxshell` | `cxshell.Run`, see [The cxshell library](#the-cxshell-library) |
@@ -5772,3 +5772,10 @@ Opcodes 1045 to 1052 are the first commands of the host ABI, the package
 `string_create`, `string_reference_remove`, `buffer_create`, `buffer_reference_add`,
 `buffer_reference_remove`, `buffer_bytes_write` and `buffer_bytes_read`. Each returns an error
 number last. See [docs/CxHostAbi.md](docs/CxHostAbi.md).
+
+## Version 2612280002, 2026-12-28
+
+Opcodes 1053 to 1061 are the file commands of the host ABI, `file_open_read`,
+`file_open_write`, `file_open_append`, `file_create`, `file_close`,
+`file_bytes_read`, `file_bytes_write`, `file_size_read` and `file_remove` of
+`sys/cx_host_abi`. They belong to the library `file`.

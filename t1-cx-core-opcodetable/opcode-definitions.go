@@ -903,4 +903,13 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{1050, "cx-host-abi.buffer_reference-remove", "hostabiopcodes.OpBufferReferenceRemove", "i64", "i64", ""},
 	{1051, "cx-host-abi.buffer_bytes-write", "hostabiopcodes.OpBufferBytesWrite", "i64 i64 i64 und", "i64", ""},
 	{1052, "cx-host-abi.buffer_bytes-read", "hostabiopcodes.OpBufferBytesRead", "i64 i64 i64 und", "i64", ""},
+	{1053, "cx-host-abi.file_open-read", "fileopcodes.OpHostAbiFileOpenRead", "i64", "i64 i64", ""},
+	{1054, "cx-host-abi.file_open-write", "fileopcodes.OpHostAbiFileOpenWrite", "i64", "i64 i64", ""},
+	{1055, "cx-host-abi.file_open-append", "fileopcodes.OpHostAbiFileOpenAppend", "i64", "i64 i64", ""},
+	{1056, "cx-host-abi.file_create", "fileopcodes.OpHostAbiFileCreate", "i64", "i64 i64", ""},
+	{1057, "cx-host-abi.file_close", "fileopcodes.OpHostAbiFileClose", "i64", "i64", ""},
+	{1058, "cx-host-abi.file_bytes-read", "fileopcodes.OpHostAbiFileBytesRead", "i64 i64 i64 i64 i64", "i64 i64", ""},
+	{1059, "cx-host-abi.file_bytes-write", "fileopcodes.OpHostAbiFileBytesWrite", "i64 i64 i64 i64 i64", "i64 i64", ""},
+	{1060, "cx-host-abi.file_size-read", "fileopcodes.OpHostAbiFileSizeRead", "i64", "i64 i64", ""},
+	{1061, "cx-host-abi.file_remove", "fileopcodes.OpHostAbiFileRemove", "i64", "i64", ""},
 }

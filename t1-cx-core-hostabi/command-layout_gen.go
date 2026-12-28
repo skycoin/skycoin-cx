@@ -33,30 +33,81 @@ const (
 	BufferBytesReadBufferPositionOffset              = 24
 	BufferBytesReadByteCountOffset                   = 32
 	BufferBytesReadBytesOffset                       = 40
+	CommandTypeFileOpenRead              CommandType = 0x0009
+	FileOpenReadPathStringGidOffset                  = 16
+	FileOpenReadFileGidOffset                        = 24
+	CommandTypeFileOpenWrite             CommandType = 0x000A
+	FileOpenWritePathStringGidOffset                 = 16
+	FileOpenWriteFileGidOffset                       = 24
+	CommandTypeFileOpenAppend            CommandType = 0x000B
+	FileOpenAppendPathStringGidOffset                = 16
+	FileOpenAppendFileGidOffset                      = 24
+	CommandTypeFileCreate                CommandType = 0x000C
+	FileCreatePathStringGidOffset                    = 16
+	FileCreateFileGidOffset                          = 24
+	CommandTypeFileClose                 CommandType = 0x000D
+	FileCloseFileGidOffset                           = 16
+	CommandTypeFileBytesRead             CommandType = 0x000E
+	FileBytesReadFileGidOffset                       = 16
+	FileBytesReadFilePositionOffset                  = 24
+	FileBytesReadBufferGidOffset                     = 32
+	FileBytesReadBufferPositionOffset                = 40
+	FileBytesReadByteCountOffset                     = 48
+	FileBytesReadByteCountReadOffset                 = 56
+	CommandTypeFileBytesWrite            CommandType = 0x000F
+	FileBytesWriteFileGidOffset                      = 16
+	FileBytesWriteFilePositionOffset                 = 24
+	FileBytesWriteBufferGidOffset                    = 32
+	FileBytesWriteBufferPositionOffset               = 40
+	FileBytesWriteByteCountOffset                    = 48
+	FileBytesWriteByteCountWrittenOffset             = 56
+	CommandTypeFileSizeRead              CommandType = 0x0010
+	FileSizeReadFileGidOffset                        = 16
+	FileSizeReadFileByteCountOffset                  = 24
+	CommandTypeFileRemove                CommandType = 0x0011
+	FileRemovePathStringGidOffset                    = 16
 )
 
 // CommandSizeTable is the size in bytes of each command by its number, without
 // the bytes of a variable one. Read only.
 var CommandSizeTable = [...]int{
-	1: 48,
-	2: 32,
-	3: 24,
-	4: 40,
-	5: 24,
-	6: 24,
-	7: 40,
-	8: 40,
+	1:  48,
+	2:  32,
+	3:  24,
+	4:  40,
+	5:  24,
+	6:  24,
+	7:  40,
+	8:  40,
+	9:  32,
+	10: 32,
+	11: 32,
+	12: 32,
+	13: 24,
+	14: 64,
+	15: 64,
+	16: 32,
+	17: 24,
 }
 
 // CommandInputCountTable is the count of input fields of each command by its
 // number. Read only.
 var CommandInputCountTable = [...]int{
-	1: 2,
-	2: 1,
-	3: 1,
-	4: 1,
-	5: 1,
-	6: 1,
-	7: 3,
-	8: 3,
+	1:  2,
+	2:  1,
+	3:  1,
+	4:  1,
+	5:  1,
+	6:  1,
+	7:  3,
+	8:  3,
+	9:  1,
+	10: 1,
+	11: 1,
+	12: 1,
+	13: 1,
+	14: 5,
+	15: 5,
+	16: 1,
+	17: 1,
 }

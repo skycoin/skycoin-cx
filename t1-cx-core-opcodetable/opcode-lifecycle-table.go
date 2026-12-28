@@ -1003,6 +1003,15 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{1050, "cx-host-abi.buffer_reference-remove", 2612280001, 0, 0},
 	{1051, "cx-host-abi.buffer_bytes-write", 2612280001, 0, 0},
 	{1052, "cx-host-abi.buffer_bytes-read", 2612280001, 0, 0},
+	{1053, "cx-host-abi.file_open-read", 2612280002, 0, 0},
+	{1054, "cx-host-abi.file_open-write", 2612280002, 0, 0},
+	{1055, "cx-host-abi.file_open-append", 2612280002, 0, 0},
+	{1056, "cx-host-abi.file_create", 2612280002, 0, 0},
+	{1057, "cx-host-abi.file_close", 2612280002, 0, 0},
+	{1058, "cx-host-abi.file_bytes-read", 2612280002, 0, 0},
+	{1059, "cx-host-abi.file_bytes-write", 2612280002, 0, 0},
+	{1060, "cx-host-abi.file_size-read", 2612280002, 0, 0},
+	{1061, "cx-host-abi.file_remove", 2612280002, 0, 0},
 }
 
 // OpcodeRenameTable is every opcode rename, in version order. A renamed opcode
@@ -1186,7 +1195,7 @@ const (
 
 	// The commands of the host ABI, docs/CxHostAbi.md.
 	OpcodeHostAbiFirst = 1045
-	OpcodeHostAbiLast  = 1052
+	OpcodeHostAbiLast  = 1061
 
 	// The file library, decision D119.
 	OpcodeFileGetWorkingDirectory = 820

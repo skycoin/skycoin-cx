@@ -15,6 +15,9 @@ type Command struct {
 	CommandIntegers [CommandIntegerCount]int64
 	// CommandBytes is a path, payload, script or host name.
 	CommandBytes []byte
+	// CommandTarget, when it holds the count of a CommandKindFileRead, takes the
+	// bytes in place of a buffer of the provider. It is not encoded.
+	CommandTarget []byte
 }
 
 // CommandAppend appends the encoding of command to buffer, docs/Sandbox.md

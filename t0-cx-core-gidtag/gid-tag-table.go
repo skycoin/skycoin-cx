@@ -47,4 +47,5 @@ var Table = []Tag{
 	{"CommandRun", 0x20, VariantLibraryResource, RangeSystemLibrary, "t5-cx-library-fileopcodes"},
 	{"HostAbiString", 0x21, VariantLibraryResource, RangeSystemLibrary, "t1-cx-core-hostabi"},
 	{"HostAbiBuffer", 0x22, VariantLibraryResource, RangeSystemLibrary, "t1-cx-core-hostabi"},
+	{"HostAbiFile", 0x23, VariantLibraryResource, RangeSystemLibrary, "t1-cx-core-hostabi"},
 }

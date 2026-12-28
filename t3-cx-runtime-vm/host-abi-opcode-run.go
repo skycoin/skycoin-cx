@@ -19,6 +19,15 @@ var hostAbiCommandTypes = [...]hostabi.CommandType{
 	ir.OpcodeHostAbiBufferReferenceRemove - ir.OpcodeHostAbiFirst: hostabi.CommandTypeBufferReferenceRemove,
 	ir.OpcodeHostAbiBufferBytesWrite - ir.OpcodeHostAbiFirst:      hostabi.CommandTypeBufferBytesWrite,
 	ir.OpcodeHostAbiBufferBytesRead - ir.OpcodeHostAbiFirst:       hostabi.CommandTypeBufferBytesRead,
+	ir.OpcodeHostAbiFileOpenRead - ir.OpcodeHostAbiFirst:          hostabi.CommandTypeFileOpenRead,
+	ir.OpcodeHostAbiFileOpenWrite - ir.OpcodeHostAbiFirst:         hostabi.CommandTypeFileOpenWrite,
+	ir.OpcodeHostAbiFileOpenAppend - ir.OpcodeHostAbiFirst:        hostabi.CommandTypeFileOpenAppend,
+	ir.OpcodeHostAbiFileCreate - ir.OpcodeHostAbiFirst:            hostabi.CommandTypeFileCreate,
+	ir.OpcodeHostAbiFileClose - ir.OpcodeHostAbiFirst:             hostabi.CommandTypeFileClose,
+	ir.OpcodeHostAbiFileBytesRead - ir.OpcodeHostAbiFirst:         hostabi.CommandTypeFileBytesRead,
+	ir.OpcodeHostAbiFileBytesWrite - ir.OpcodeHostAbiFirst:        hostabi.CommandTypeFileBytesWrite,
+	ir.OpcodeHostAbiFileSizeRead - ir.OpcodeHostAbiFirst:          hostabi.CommandTypeFileSizeRead,
+	ir.OpcodeHostAbiFileRemove - ir.OpcodeHostAbiFirst:            hostabi.CommandTypeFileRemove,
 }
 
 // hostAbiOpcodeRun runs the command op on the block at offset. A machine
@@ -27,6 +36,10 @@ func (machine *Machine) hostAbiOpcodeRun(op ir.Opcode, offset uint32) Stop {
 	state := machine.MachineHostAbi
 	if state == nil {
 		return machine.slowStop(StopOpcodeInvalid)
+	}
+	if op >= ir.OpcodeHostAbiFileOpenRead && op <= ir.OpcodeHostAbiFileRemove && machine.fileLogOutputFlushNeeded() {
+		machine.machineResumePc = machine.MachinePc
+		return StopOutputFlush
 	}
 	commandType := hostAbiCommandTypes[op-ir.OpcodeHostAbiFirst]
 	switch op {

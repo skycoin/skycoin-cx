@@ -34,6 +34,15 @@ n is the count of bytes, rounded up to a multiple of 8.
 | `0x0006` | `buffer_reference-remove` | `buffer_gid` | none | 24 |
 | `0x8007` | `buffer_bytes-write` | `buffer_gid`, `buffer_position`, `byte_count`, bytes | none | 40 + n |
 | `0x8008` | `buffer_bytes-read` | `buffer_gid`, `buffer_position`, `byte_count` | bytes | 40 + n |
+| `0x0009` | `file_open-read` | `path_string_gid` | `file_gid` | 32 |
+| `0x000A` | `file_open-write` | `path_string_gid` | `file_gid` | 32 |
+| `0x000B` | `file_open-append` | `path_string_gid` | `file_gid` | 32 |
+| `0x000C` | `file_create` | `path_string_gid` | `file_gid` | 32 |
+| `0x000D` | `file_close` | `file_gid` | none | 24 |
+| `0x000E` | `file_bytes-read` | `file_gid`, `file_position`, `buffer_gid`, `buffer_position`, `byte_count` | `byte_count_read` | 64 |
+| `0x000F` | `file_bytes-write` | `file_gid`, `file_position`, `buffer_gid`, `buffer_position`, `byte_count` | `byte_count_written` | 64 |
+| `0x0010` | `file_size-read` | `file_gid` | `file_byte_count` | 32 |
+| `0x0011` | `file_remove` | `path_string_gid` | none | 24 |
 
 The offset of each field in its struct:
 
@@ -47,6 +56,15 @@ The offset of each field in its struct:
 | `buffer_reference-remove` | 16 `buffer_gid` |
 | `buffer_bytes-write` | 16 `buffer_gid`, 24 `buffer_position`, 32 `byte_count`, 40 bytes |
 | `buffer_bytes-read` | 16 `buffer_gid`, 24 `buffer_position`, 32 `byte_count`, 40 bytes |
+| `file_open-read` | 16 `path_string_gid`, 24 `file_gid` |
+| `file_open-write` | 16 `path_string_gid`, 24 `file_gid` |
+| `file_open-append` | 16 `path_string_gid`, 24 `file_gid` |
+| `file_create` | 16 `path_string_gid`, 24 `file_gid` |
+| `file_close` | 16 `file_gid` |
+| `file_bytes-read` | 16 `file_gid`, 24 `file_position`, 32 `buffer_gid`, 40 `buffer_position`, 48 `byte_count`, 56 `byte_count_read` |
+| `file_bytes-write` | 16 `file_gid`, 24 `file_position`, 32 `buffer_gid`, 40 `buffer_position`, 48 `byte_count`, 56 `byte_count_written` |
+| `file_size-read` | 16 `file_gid`, 24 `file_byte_count` |
+| `file_remove` | 16 `path_string_gid` |
 
 <!-- end of the generated part -->
 
@@ -89,6 +107,21 @@ when its place is used again. A program holds at most 1024 strings and 256 buffe
   package have this global, and a function that uses it starts with the line
   `global cx_host_abi.buffer_memory`.
 
+## Files
+
+- `path_string_gid` is the gid of a stored string. The path rules are those of
+  `sys/os`, see [Sandbox.md](Sandbox.md).
+- `file_create` makes a file or empties it. `file_open-write` and
+  `file_open-append` keep the content and give error 1001 for a missing file.
+- Only a file of `file_open-read` can be read, and only the others written.
+- `file_bytes-read` and `file_bytes-write` copy `byte_count` bytes between
+  `file_position` of the file and `buffer_position` of the buffer, in place. At
+  the end of the file `byte_count_read` is smaller and the error is 0.
+- `file_open-append` writes at the end of the file, and `file_position` must be 0.
+- A program holds at most 256 of these files open. They close when it ends.
+- The files share the table of open files with `sys/os`. Do not pass a handle of
+  one to the other.
+
 ## Errors
 
 | error | meaning |
@@ -103,12 +136,21 @@ when its place is used again. A program holds at most 1024 strings and 256 buffe
 | 7 | no free part of `buffer_memory` is large enough |
 | 8 | the reference count is at its maximum |
 | 9 | the host of this run does not answer the command |
+| 10 | the gid names no open file |
+| 11 | too many open files |
+| 12 | the file was not opened for this |
+| 1001 | the file does not exist |
+| 1002 | the system denies access |
+| 1003, 1004 | the path is invalid or leaves the sandbox |
+| 1005, 1006, 1008 | there is no sandbox, the system call failed, the file was closed |
 
 ## Where it runs
 
 `--enable=cx-host-abi` enables the test, string and buffer commands. They reach
-nothing outside the program. Both loops, the cores of `cx build` and js/wasm
-run them. `cx build --target=llvm` and `cx-core-image` refuse a program that
+nothing outside the program. The file commands belong to the library `file`, so
+a program that uses them runs with `--enable=file,cx-host-abi`, and the sandbox,
+file log and trace of `sys/os` apply to them. Both loops, the cores of
+`cx build` and js/wasm run the commands. `cx build --target=llvm` and `cx-core-image` refuse a program that
 calls one.
 
 ## The host

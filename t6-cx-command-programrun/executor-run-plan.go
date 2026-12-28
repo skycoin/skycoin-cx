@@ -43,8 +43,9 @@ func ExecutorRunPlanBuild(prgrm *ast.CXProgram, executor ast.CompileTargetExecut
 			return ExecutorRunPlan{ExecutorRunPlanEnded: true, ExecutorRunPlanExitCode: valuetypes.CXInternalError}
 		}
 	}
-	if core.LibrariesActive(prgrm)[opcodetable.LibraryCodeHostAbi] {
-		executorHostAbiRunStart(prgrm)
+	active := core.LibrariesActive(prgrm)
+	if active[opcodetable.LibraryCodeHostAbi] {
+		executorHostAbiRunStart(prgrm, active[opcodetable.LibraryCodeFile])
 	}
 	prgrm.CxIrState.CxIrStateMngGrowBoundary()
 	prgrm.CxIrState.StringPool.StringPoolFreeze()

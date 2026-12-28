@@ -20,3 +20,8 @@ func machineHostProviderDefault() hostcommand.Provider {
 func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32) Stop {
 	return stopSlow
 }
+
+// fileLogOutputFlushNeeded is false in a build without a file log.
+func (machine *Machine) fileLogOutputFlushNeeded() bool {
+	return false
+}

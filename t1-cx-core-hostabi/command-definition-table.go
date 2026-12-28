@@ -15,4 +15,13 @@ var CommandDefinitionTable = [...]CommandDefinition{
 	{0x0006, "buffer_reference-remove", []CommandFieldName{"buffer_gid"}, nil, CommandBytesNone},
 	{0x8007, "buffer_bytes-write", []CommandFieldName{"buffer_gid", "buffer_position", "byte_count"}, nil, CommandBytesInput},
 	{0x8008, "buffer_bytes-read", []CommandFieldName{"buffer_gid", "buffer_position", "byte_count"}, nil, CommandBytesOutput},
+	{0x0009, "file_open-read", []CommandFieldName{"path_string_gid"}, []CommandFieldName{"file_gid"}, CommandBytesNone},
+	{0x000A, "file_open-write", []CommandFieldName{"path_string_gid"}, []CommandFieldName{"file_gid"}, CommandBytesNone},
+	{0x000B, "file_open-append", []CommandFieldName{"path_string_gid"}, []CommandFieldName{"file_gid"}, CommandBytesNone},
+	{0x000C, "file_create", []CommandFieldName{"path_string_gid"}, []CommandFieldName{"file_gid"}, CommandBytesNone},
+	{0x000D, "file_close", []CommandFieldName{"file_gid"}, nil, CommandBytesNone},
+	{0x000E, "file_bytes-read", []CommandFieldName{"file_gid", "file_position", "buffer_gid", "buffer_position", "byte_count"}, []CommandFieldName{"byte_count_read"}, CommandBytesNone},
+	{0x000F, "file_bytes-write", []CommandFieldName{"file_gid", "file_position", "buffer_gid", "buffer_position", "byte_count"}, []CommandFieldName{"byte_count_written"}, CommandBytesNone},
+	{0x0010, "file_size-read", []CommandFieldName{"file_gid"}, []CommandFieldName{"file_byte_count"}, CommandBytesNone},
+	{0x0011, "file_remove", []CommandFieldName{"path_string_gid"}, nil, CommandBytesNone},
 }

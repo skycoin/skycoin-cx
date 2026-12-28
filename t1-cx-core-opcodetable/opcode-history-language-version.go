@@ -378,6 +378,15 @@ package opcodetable
 // 2612280001  assigned     1050 cx-host-abi.buffer_reference-remove
 // 2612280001  assigned     1051 cx-host-abi.buffer_bytes-write
 // 2612280001  assigned     1052 cx-host-abi.buffer_bytes-read
+// 2612280002  assigned     1053 cx-host-abi.file_open-read
+// 2612280002  assigned     1054 cx-host-abi.file_open-write
+// 2612280002  assigned     1055 cx-host-abi.file_open-append
+// 2612280002  assigned     1056 cx-host-abi.file_create
+// 2612280002  assigned     1057 cx-host-abi.file_close
+// 2612280002  assigned     1058 cx-host-abi.file_bytes-read
+// 2612280002  assigned     1059 cx-host-abi.file_bytes-write
+// 2612280002  assigned     1060 cx-host-abi.file_size-read
+// 2612280002  assigned     1061 cx-host-abi.file_remove
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt
