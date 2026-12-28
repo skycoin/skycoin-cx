@@ -7,7 +7,7 @@ import (
 )
 
 // OpcodeSignatureTableSize is one past the highest live opcode number.
-const OpcodeSignatureTableSize = 1065
+const OpcodeSignatureTableSize = 1066
 
 // OpcodeParameterTable holds the parameters of every opcode signature. Read only.
 var OpcodeParameterTable = [...]OpcodeParameter{
@@ -2347,6 +2347,8 @@ var OpcodeParameterTable = [...]OpcodeParameter{
 	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
 	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
 	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
 }
 
 // OpcodeParameterStructTable holds the struct types of struct parameters. Read only.
@@ -3249,6 +3251,7 @@ var OpcodeSignatureTable = [OpcodeSignatureTableSize]OpcodeSignature{
 	1062: {OpcodeGroupHostAbi, true, 2330, 0, 2},
 	1063: {OpcodeGroupHostAbi, true, 2332, 0, 2},
 	1064: {OpcodeGroupHostAbi, true, 2334, 0, 2},
+	1065: {OpcodeGroupHostAbi, true, 2336, 1, 1},
 }
 
 // OpcodeOperatorTable is the typed form of each untyped operator by operand
@@ -4354,6 +4357,7 @@ var OpcodeNameRowTable = [OpcodeSignatureTableSize]uint16{
 	1062: 973,
 	1063: 974,
 	1064: 975,
+	1065: 976,
 }
 
 // NativeNameTable is every name a program calls a built-in by, the opcodes of
@@ -4447,6 +4451,7 @@ var NativeNameTable = [...]NativeName{
 	{"cx_host_abi.buffer_reference_add", 1049},
 	{"cx_host_abi.buffer_reference_remove", 1050},
 	{"cx_host_abi.clock_monotonic_nanoseconds_read", 1062},
+	{"cx_host_abi.clock_monotonic_nanoseconds_wait", 1065},
 	{"cx_host_abi.clock_wall_nanoseconds_read", 1064},
 	{"cx_host_abi.file_bytes_read", 1058},
 	{"cx_host_abi.file_bytes_write", 1059},

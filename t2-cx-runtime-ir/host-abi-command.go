@@ -24,6 +24,7 @@ var opcodeHostAbiCommandTypes = [...]hostabi.CommandType{
 	OpcodeHostAbiClockMonotonicNanosecondsRead - OpcodeHostAbiFirst: hostabi.CommandTypeClockMonotonicNanosecondsRead,
 	OpcodeHostAbiRandomI64Generate - OpcodeHostAbiFirst:             hostabi.CommandTypeRandomI64Generate,
 	OpcodeHostAbiClockWallNanosecondsRead - OpcodeHostAbiFirst:      hostabi.CommandTypeClockWallNanosecondsRead,
+	OpcodeHostAbiClockMonotonicNanosecondsWait - OpcodeHostAbiFirst: hostabi.CommandTypeClockMonotonicNanosecondsWait,
 }
 
 // OpcodeHostAbiCommandType returns the command of op, for which OpcodeHostAbi

@@ -357,6 +357,7 @@ const (
 	OpcodeHostAbiClockMonotonicNanosecondsRead
 	OpcodeHostAbiRandomI64Generate
 	OpcodeHostAbiClockWallNanosecondsRead
+	OpcodeHostAbiClockMonotonicNanosecondsWait
 	// OpcodeExtensionCall runs the vm form of the registered function InstrN on
 	// the block at sp, through the MachineExtensionCall of the host.
 	OpcodeExtensionCall

@@ -207,6 +207,7 @@ var OpcodeNameTable = [OpcodeCount]OpcodeName{
 	"HostAbiClockMonotonicNanosecondsRead",
 	"HostAbiRandomI64Generate",
 	"HostAbiClockWallNanosecondsRead",
+	"HostAbiClockMonotonicNanosecondsWait",
 	"ExtensionCall",
 	"OldLoopOperatorRun",
 	"FunctionValueCall",

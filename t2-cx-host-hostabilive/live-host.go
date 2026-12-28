@@ -3,6 +3,7 @@
 package hostabilive
 
 import (
+	"sync"
 	"time"
 
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-core-hostcommand"
@@ -22,14 +23,21 @@ type LiveHost struct {
 	// takes the source of the process.
 	liveHostRandomBitsNext func() uint64
 	liveHostClockStart     time.Time
-	liveHostFileCommand    hostcommand.Command
-	liveHostFileResult     hostcommand.CommandResult
+	// liveHostWaitEndNanoseconds is when the wait ends on the monotonic clock, 0
+	// without one.
+	liveHostWaitEndNanoseconds int64
+	// liveHostWaitStopped is closed by liveHostWaitStop, which may run twice.
+	liveHostWaitStopped chan struct{}
+	liveHostWaitStop    func()
+	liveHostFileCommand hostcommand.Command
+	liveHostFileResult  hostcommand.CommandResult
 }
 
 // LiveHostMake returns an empty host whose monotonic clock starts now. Without
 // fileProviderOf it has no files, without randomBitsNext its numbers are unseeded.
 func LiveHostMake(fileProviderOf func() hostcommand.Provider, randomBitsNext func() uint64) *LiveHost {
-	return &LiveHost{liveHostFileProviderOf: fileProviderOf, liveHostRandomBitsNext: randomBitsNext, liveHostClockStart: clockMonotonicStart()}
+	stopped := make(chan struct{})
+	return &LiveHost{liveHostFileProviderOf: fileProviderOf, liveHostRandomBitsNext: randomBitsNext, liveHostClockStart: clockMonotonicStart(), liveHostWaitStopped: stopped, liveHostWaitStop: sync.OnceFunc(func() { close(stopped) })}
 }
 
 // CommandHostRun answers command in place. A live host never ends the program.
@@ -73,6 +81,8 @@ func (host *LiveHost) CommandHostRun(command hostabi.Command, bufferMemory []byt
 		host.clockMonotonicNanosecondsRead(command)
 	case hostabi.CommandTypeRandomI64Generate:
 		host.randomI64Generate(command)
+	case hostabi.CommandTypeClockMonotonicNanosecondsWait:
+		host.clockMonotonicNanosecondsWait(command)
 	case hostabi.CommandTypeClockWallNanosecondsRead:
 		clockWallNanosecondsRead(command)
 	default:

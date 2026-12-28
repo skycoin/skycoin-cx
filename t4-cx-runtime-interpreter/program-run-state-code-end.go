@@ -17,6 +17,8 @@ func programRunStateCodeEnd(cxprogram *ast.CXProgram, err error) runstate.CxRunS
 		return runstate.CxRunStateCodeEndedExit
 	case cxprogram.ProgramStopped:
 		return runstate.CxRunStateCodeEndedStopRequest
+	case cxprogram.ProgramTimeWaiting:
+		return runstate.CxRunStateCodeTimeWait
 	case cxprogram.RuntimeError.RuntimeErrorRecordRaised:
 		return cxprogram.RuntimeErrorRunStateCode()
 	case cxprogram.CallStack[0].Function != ast.CXFunctionGidNil:

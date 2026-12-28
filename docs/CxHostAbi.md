@@ -46,6 +46,7 @@ n is the count of bytes, rounded up to a multiple of 8.
 | `0x001A` | `clock-monotonic_nanoseconds-read` | none | `nanoseconds` | 24 |
 | `0x001B` | `random_i64-generate` | none | `number` | 24 |
 | `0x0029` | `clock-wall_nanoseconds-read` | none | `nanoseconds` | 24 |
+| `0x002A` | `clock-monotonic_nanoseconds-wait` | `wait_nanoseconds` | none | 24 |
 
 The offset of each field in its struct:
 
@@ -71,6 +72,7 @@ The offset of each field in its struct:
 | `clock-monotonic_nanoseconds-read` | 16 `nanoseconds` |
 | `random_i64-generate` | 16 `number` |
 | `clock-wall_nanoseconds-read` | 16 `nanoseconds` |
+| `clock-monotonic_nanoseconds-wait` | 16 `wait_nanoseconds` |
 
 <!-- end of the generated part -->
 
@@ -137,6 +139,9 @@ when its place is used again. A program holds at most 1024 strings and 256 buffe
   started. Use it to measure, as it never goes back.
 - `clock-wall_nanoseconds-read` gives the nanoseconds since 1970 UTC, as
   `time.UnixNano`. It jumps when somebody sets the clock of the computer.
+- `clock-monotonic_nanoseconds-wait` waits until `wait_nanoseconds` have passed on
+  the monotonic clock. 0 does not wait and a negative number gives the error 2.
+  A stop of the run ends the wait. A replay does not wait.
 - `random_i64-generate` gives 64 random bits. A run with a seed gives the same
   numbers each time, from the same source as `i64.rand`.
 
@@ -146,7 +151,7 @@ when its place is used again. A program holds at most 1024 strings and 256 buffe
 |---|---|
 | 0 | success |
 | 1 | the command does not fit in the ring |
-| 2 | a position or byte count is negative or out of range |
+| 2 | a position, byte count or time is negative or out of range |
 | 3 | the gid names no string |
 | 4 | too many strings |
 | 5 | the gid names no buffer |
@@ -210,6 +215,24 @@ The vm copies the `i64` fields of a command straight between the variables of
 the program and the struct. A command with bytes, `string_create` and the two
 that copy the bytes of a buffer, first copies its fields to a block on the
 stack, which takes longer.
+
+## Waiting
+
+`clock-monotonic_nanoseconds-wait` only starts the wait in the host, which is a
+`CommandWaitHost` then. The run decides who waits.
+
+- `ExecutorRun`, `ExecutorRunPlanRun` and `ProgramRun` wait in place, so a Go
+  program that embeds cx changes nothing.
+- The vm returns to its caller with `StopTimeWait`. `Machine.Resume` waits for
+  the rest, so a caller that only resumes also works without a change.
+- `ExecutorRunProgressStart` and `ExecutorRunProgressContinue` of
+  `t6-cx-command-programrun` give the run back at each wait of `main` on both
+  loops. `ExecutorRunProgressWaitNanosecondsRead` says for how long. One
+  goroutine, or a timer of a browser page, can then serve many runs. A wait
+  inside `*init` or a callback of the old loop stays in place.
+
+`ProgramStopRequest` ends a wait at once. A record holds the command. The
+replay host does not wait, so a replay takes no longer than its instructions.
 
 ## Where it runs
 

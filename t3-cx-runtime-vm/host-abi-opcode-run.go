@@ -36,6 +36,9 @@ func (machine *Machine) hostAbiOpcodeRun() Stop {
 		machine.MachineRunState.CxRunStateCodeSet(previous)
 		return stop
 	}
+	if op == ir.OpcodeHostAbiClockMonotonicNanosecondsWait {
+		return machine.clockWaitRun(state, in, code[machine.machineResumePc:machine.machineResumePc+in.InstrN])
+	}
 	if in.InstrM != 0 {
 		return machine.randomNumberGenerate(state, in)
 	}

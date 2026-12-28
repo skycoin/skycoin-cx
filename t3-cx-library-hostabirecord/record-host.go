@@ -13,6 +13,7 @@ const recordHostWriteSizeBytes = 1 << 16
 // RecordHost runs every command on another host and writes what it answered.
 type RecordHost struct {
 	recordHostInner        hostabi.CommandHost
+	recordHostInnerWait    hostabi.CommandWaitHost
 	recordHostWriter       io.Writer
 	recordHostEntries      []byte
 	recordHostAddresses    bufferAddresses
@@ -23,7 +24,8 @@ type RecordHost struct {
 // RecordHostMake returns a host that runs commands on inner and writes their
 // record to writer. RecordHostEnd must follow the run.
 func RecordHostMake(inner hostabi.CommandHost, writer io.Writer) *RecordHost {
-	return &RecordHost{recordHostInner: inner, recordHostWriter: writer, recordHostEntries: []byte(recordHeader)}
+	innerWait, _ := inner.(hostabi.CommandWaitHost)
+	return &RecordHost{recordHostInner: inner, recordHostInnerWait: innerWait, recordHostWriter: writer, recordHostEntries: []byte(recordHeader)}
 }
 
 // CommandHostRun runs command and adds its entry. It keeps the first write error.

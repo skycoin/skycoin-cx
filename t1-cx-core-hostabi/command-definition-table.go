@@ -28,6 +28,7 @@ var CommandDefinitionTable = [...]CommandDefinition{
 	{0x001A, "clock-monotonic_nanoseconds-read", nil, []CommandFieldName{"nanoseconds"}, CommandBytesNone},
 	{0x001B, "random_i64-generate", nil, []CommandFieldName{"number"}, CommandBytesNone},
 	{0x0029, "clock-wall_nanoseconds-read", nil, []CommandFieldName{"nanoseconds"}, CommandBytesNone},
+	{0x002A, "clock-monotonic_nanoseconds-wait", []CommandFieldName{"wait_nanoseconds"}, nil, CommandBytesNone},
 }
 
 // CommandDefinitionOf returns the row of commandType, nil for an unknown one.

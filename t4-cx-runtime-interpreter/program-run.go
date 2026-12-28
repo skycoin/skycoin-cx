@@ -148,6 +148,9 @@ func RunCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
 }
 
 func runCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
+	if cxprogram.ProgramTimeWaiting {
+		timeWaitFinish(cxprogram)
+	}
 	if code := cxprogram.CXProgramOperationRefused(); code != 0 {
 		return errors.New(string(cxprogram.CXProgramOperationRefusalLine(code)))
 	}
@@ -168,7 +171,11 @@ func runCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
 		}
 
 		// then the program is just starting and we need to run the SysInitFunction
+		// A run cannot go on in the middle of *init, so a wait there stays in place.
+		timeWaitReturns := cxprogram.ProgramTimeWaitReturns
+		cxprogram.ProgramTimeWaitReturns = false
 		err = sysInitRun(cxprogram, mod)
+		cxprogram.ProgramTimeWaitReturns = timeWaitReturns
 		if err != nil {
 			return err
 		}
@@ -212,6 +219,11 @@ func runCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
 		return nil
 	}
 
+	if cxprogram.ProgramTimeWaiting {
+		cxprogram.ProgramHalted = false
+		return nil
+	}
+
 	if cxprogram.ProgramHalted {
 		cxprogram.ProgramHalted = false
 		cxprogram.CallStackTop = 0
@@ -224,6 +236,14 @@ func runCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
 	// }
 
 	return nil
+}
+
+// timeWaitFinish waits for the rest of the wait at which the run returned.
+func timeWaitFinish(cxprogram *ast.CXProgram) {
+	cxprogram.ProgramTimeWaiting = false
+	previous := cxprogram.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeTimeWait)
+	cxprogram.ProgramHostAbi.ProgramStateWaitRun()
+	cxprogram.CxRunState.CxRunStateCodeSet(previous)
 }
 
 // OBJMODEL: state.CXCallMng.CXCallAlloc(), phase 4 #366.

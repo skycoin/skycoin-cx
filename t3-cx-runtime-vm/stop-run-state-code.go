@@ -25,6 +25,7 @@ var stopRunStateCodes = [StopCount]runstate.CxRunStateCode{
 	StopOldLoopOperatorFault:     runstate.CxRunStateCodeEndedFault,
 	StopFunctionValueNil:         runstate.CxRunStateCodeEndedFault,
 	StopHostAbiEnded:             runstate.CxRunStateCodeEndedReplayDifference,
+	StopTimeWait:                 runstate.CxRunStateCodeTimeWait,
 }
 
 // runStateCodeStopSet sets what the run does after stop. The run of an image

@@ -915,4 +915,5 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{1062, "cx-host-abi.clock-monotonic_nanoseconds-read", "hostabiopcodes.OpClockMonotonicNanosecondsRead", "", "i64 i64", ""},
 	{1063, "cx-host-abi.random_i64-generate", "hostabiopcodes.OpRandomI64Generate", "", "i64 i64", ""},
 	{1064, "cx-host-abi.clock-wall_nanoseconds-read", "hostabiopcodes.OpClockWallNanosecondsRead", "", "i64 i64", ""},
+	{1065, "cx-host-abi.clock-monotonic_nanoseconds-wait", "hostabiopcodes.OpClockMonotonicNanosecondsWait", "i64", "i64", ""},
 }

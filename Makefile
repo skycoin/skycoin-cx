@@ -31,7 +31,7 @@ WASM_TESTS := issue-665.cx "test-preliminary-strings-a.cx test-preliminary-strin
 
 # WASM_GO_TESTS are the Go packages whose tests make test-wasm runs as js/wasm
 # under Node.
-WASM_GO_TESTS := ./t7-cx-command-embedding ./t2-cx-library-cxshell ./t5-cx-library-cxshellopcodes ./t0-cx-core-hostcommand ./t5-cx-library-fileopcodes
+WASM_GO_TESTS := ./t7-cx-command-embedding ./t2-cx-library-cxshell ./t5-cx-library-cxshellopcodes ./t0-cx-core-hostcommand ./t5-cx-library-fileopcodes ./t2-cx-host-hostabilive
 
 # names-csv output file and extra repository paths to scan.
 NAMES_CSV ?= bin/names.csv
@@ -144,6 +144,8 @@ test-wasm: ## Build cx for js/wasm, run the hello world example and the sys/js t
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o ./bin/cx.wasm .
 	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm tests/examples/hello-world.cx | grep -qx "Hello World!"
 	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=js tests/javascript/test-javascript-library.cx | diff tests/javascript/test-javascript-library.out -
+	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=clock --executor=old tests/functional/test-host-abi-clock-wait.cx | grep -qx "done"
+	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=clock --executor=vm tests/functional/test-host-abi-clock-wait.cx | grep -qx "done"
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .
 	@sandbox=$$(mktemp -d); trap 'rm -rf "$$sandbox"' EXIT; \
 	./bin/$(CXEXE) --enable=file --file-system=os --sandbox "$$sandbox" tests/functional/test-file-system-backing.cx > "$$sandbox.os" && \

@@ -18,6 +18,8 @@ type ProgramState struct {
 	// programStateRing holds the commands with bytes.
 	programStateRing Ring
 	programStateHost CommandHost
+	// programStateWaitHost is programStateHost when it can wait, else nil.
+	programStateWaitHost CommandWaitHost
 	// ProgramStateBufferMemoryStart is the address of buffer_memory in the
 	// memory of the program.
 	ProgramStateBufferMemoryStart uint32
@@ -25,7 +27,8 @@ type ProgramState struct {
 
 // ProgramStateMake returns the state of a run that host answers.
 func ProgramStateMake(host CommandHost, bufferMemoryStart uint32) *ProgramState {
-	return &ProgramState{programStateRing: RingMake(RingSizeBytes), programStateHost: host, ProgramStateBufferMemoryStart: bufferMemoryStart}
+	waitHost, _ := host.(CommandWaitHost)
+	return &ProgramState{programStateRing: RingMake(RingSizeBytes), programStateHost: host, programStateWaitHost: waitHost, ProgramStateBufferMemoryStart: bufferMemoryStart}
 }
 
 // ProgramStateCommandTake returns a struct with its header and cleared outputs,

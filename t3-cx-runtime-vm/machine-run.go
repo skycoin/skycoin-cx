@@ -47,6 +47,7 @@ var StopExitCodes = [StopCount]int32{
 	StopOldLoopOperatorFault:     valuetypes.CXRuntimeError,
 	StopFunctionValueNil:         valuetypes.CXRuntimeError,
 	StopHostAbiEnded:             valuetypes.CXRuntimeError,
+	StopTimeWait:                 valuetypes.CXSuccess,
 }
 
 // StopDescriptions is what vm prints after the error string for each error
@@ -70,7 +71,7 @@ var StopDescriptions = [StopCount]StopDescriptionText{
 
 // Resumable reports whether the caller may Resume after stop.
 func Resumable(stop Stop) bool {
-	return stop == StopOutputFull || stop == StopTestFailed || stop == StopOutputFlush
+	return stop == StopOutputFull || stop == StopTestFailed || stop == StopOutputFlush || stop == StopTimeWait
 }
 
 // The build fails here when Frame is not three uint32, 12 bytes (#418).

@@ -1,0 +1,25 @@
+package main
+
+import "sys/cx_host_abi"
+
+// Waits on the monotonic clock with the command
+// clock-monotonic_nanoseconds-wait, see docs/CxHostAbi.md.
+
+func main() {
+	var start i64
+	var end i64
+	var error i64
+	for i := 0; i < 3; i++ {
+		start, error = cx_host_abi.clock_monotonic_nanoseconds_read()
+		error = cx_host_abi.clock_monotonic_nanoseconds_wait(20000000L)
+		test(error, 0L, "a wait of 20 ms gives an error")
+		end, error = cx_host_abi.clock_monotonic_nanoseconds_read()
+		test(end - start >= 20000000L, true, "a wait of 20 ms ends too early")
+		printf("waited %d\n", i)
+	}
+	error = cx_host_abi.clock_monotonic_nanoseconds_wait(0L)
+	test(error, 0L, "a wait of 0 ns gives an error")
+	error = cx_host_abi.clock_monotonic_nanoseconds_wait(-1L)
+	test(error, 2L, "a negative wait gives another error than 2")
+	printf("done\n")
+}

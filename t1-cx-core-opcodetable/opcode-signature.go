@@ -134,6 +134,7 @@ var opcodeLibraryAssignmentTable = [...]OpcodeLibraryAssignment{
 	{"ui8.rand", LibraryCodeRandom}, {"ui16.rand", LibraryCodeRandom}, {"ui32.rand", LibraryCodeRandom}, {"ui64.rand", LibraryCodeRandom},
 	{"f32.rand", LibraryCodeRandom}, {"f64.rand", LibraryCodeRandom},
 	{"cx-host-abi.clock-monotonic_nanoseconds-read", LibraryCodeClock}, {"cx-host-abi.clock-wall_nanoseconds-read", LibraryCodeClock},
+	{"cx-host-abi.clock-monotonic_nanoseconds-wait", LibraryCodeClock},
 	{"cx-host-abi.random_i64-generate", LibraryCodeRandom},
 }
 

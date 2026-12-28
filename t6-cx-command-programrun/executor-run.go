@@ -7,7 +7,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-output"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. ExecutorRun runs vm, whose collector
 	// it gives the roots of the old loop, or the old loop, see docs/GarbageCollector.md.
@@ -91,6 +90,11 @@ func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.Failure) Execut
 // prints like printer.RuntimeErrorPrint.
 // cxArgs become os.Args before main, as on the old loop.
 func ExecutorVmRun(prgrm *ast.CXProgram, image *ir.Image, cxArgs []string) int32 {
+	return ExecutorVmRunMachine(prgrm, executorVmMachineMake(prgrm, image, cxArgs))
+}
+
+// executorVmMachineMake returns a machine for image with cxArgs as os.Args.
+func executorVmMachineMake(prgrm *ast.CXProgram, image *ir.Image, cxArgs []string) *vm.Machine {
 	machine := vm.MachineNew(image, ExecutorOutputSizeBytes)
 	if image.ImageHeapSizeBytes != 0 {
 		// os.Args lives on the heap, so only an image with one reads it.
@@ -102,60 +106,22 @@ func ExecutorVmRun(prgrm *ast.CXProgram, image *ir.Image, cxArgs []string) int32
 	if ir.ImageCompilerEnabled(image) {
 		machine.MachineCompiler = compileropcodes.VmOpcodeRun
 	}
-	return ExecutorVmRunMachine(prgrm, machine)
+	return machine
 }
 
 // ExecutorVmRunMachine runs the image of machine from a reset machine, see
-// ExecutorVmRun.
+// ExecutorVmRun. A wait for a time blocks the caller.
 func ExecutorVmRunMachine(prgrm *ast.CXProgram, machine *vm.Machine) int32 {
-	image := machine.MachineImage
-	machine.Reset()
-	machine.MachineHostProvider = prgrm.ProgramHostProviderOf()
-	machine.MachineStopRequested = &prgrm.ProgramStopRequested
-	machine.MachineTerminal = &prgrm.ProgramTerminal
-	machine.MachineNet = prgrm.ProgramNet
-	machine.MachineRunState = &prgrm.CxRunState
-	machine.MachineHostAbi, machine.MachineClockHostAbi = prgrm.ProgramHostAbi, prgrm.ProgramHostAbi
-	machine.MachineFiles = &prgrm.ProgramFiles
-	machine.MachineHeapFreeRatioMinimum = prgrm.ProgramHeapFreeRatioMinimumOf()
-	machine.MachineHeapFreeRatioMaximum = prgrm.ProgramHeapFreeRatioMaximumOf()
-	if machine.MachineExtensionCall == nil {
-		machine.MachineExtensionCall = prgrm.ProgramExtensionVmCall
+	progress := ExecutorRunProgress{executorRunProgressProgram: prgrm, executorRunProgressMachine: machine}
+	progress.executorRunProgressVmPrepare()
+	if progress.executorRunProgressLibrariesEnd != nil {
+		defer progress.executorRunProgressLibrariesEnd()
 	}
-	if machine.MachineProgramRun == nil {
-		machine.MachineProgramRun = vm.ProgramRunner(prgrm.ProgramOsprocRun)
-	}
-	if machine.MachineOldLoopOperatorRun == nil && image.ImageHeapSizeBytes != 0 {
-		machine.MachineOldLoopOperatorRun = executorOldLoopOperatorRunner(prgrm)
-	}
-	if image.ImageHeapSizeBytes != 0 && (len(image.ImageTypeTable) != 0 || machine.MachineImageStore != nil) {
-		defer executorOldLoopLibrariesShare(prgrm, machine)()
-	}
-	if image.ImageHeapSizeBytes != 0 && machine.MachineHeapCollector == nil {
-		heapStart := ir.ImageDataEnd(image)
-		ast.GarbageCollectorRootsPrepare(prgrm, valuetypes.Pointer(image.ImageHeapSizeBytes), valuetypes.Pointer(heapStart+image.ImageHeapSizeBytes))
-		machine.MachineHeapCollector = executorHeapCollector(prgrm)
-	}
-	writer := executorWriter(prgrm, image.ImageOutputMode)
-	framePointer := uint32(0)
-	if image.ImageEntryInit != ir.ImageFuncNone {
-		if code, ended := executorVmRunEntry(prgrm, machine, writer, image.ImageEntryInit, 0); ended || code != valuetypes.CXSuccess {
-			return code
+	for {
+		if exitCode, ended := progress.executorRunProgressVmContinue(); ended {
+			return exitCode
 		}
-		framePointer = image.ImageFuncs[image.ImageEntryInit].FuncFrameSizeBytes
 	}
-	if stop := machine.ArgumentsWrite(); stop != vm.StopReturn {
-		prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedFault)
-		printer.VmErrorPrint(prgrm, machine, stop)
-		return vm.StopExitCodes[stop]
-	}
-	if code, ended := executorVmRunEntry(prgrm, machine, writer, image.ImageEntryMain, framePointer); ended || code != valuetypes.CXSuccess {
-		return code
-	}
-	if machine.MachineTestFailures > 0 {
-		return valuetypes.CXAssert
-	}
-	return valuetypes.CXSuccess
 }
 
 // executorHeapCollector collects the heap of a vm run of prgrm with the roots
@@ -178,38 +144,35 @@ func executorHeapCollector(prgrm *ast.CXProgram) vm.HeapCollector {
 	}
 }
 
-// executorVmRunEntry runs one entry function, serving the resumable stops.
-// A full output is handed to writer, and every other stop waits until the
-// output is written, so an error or a failed test prints after it. ended is
-// an os.Exit, which ends the run with its code.
-func executorVmRunEntry(prgrm *ast.CXProgram, machine *vm.Machine, writer *output.Writer, entry uint32, framePointer uint32) (code int32, ended bool) {
-	stop := machine.Run(entry, framePointer)
-	for {
-		if stop == vm.StopOutputFull {
-			writer.WriterHandOff(machine.MachineOutput)
-		} else {
-			writer.WriterFlush(machine.MachineOutput)
-		}
-		machine.MachineOutput = machine.MachineOutput[:0]
-		switch {
-		case stop == vm.StopReturn:
-			return valuetypes.CXSuccess, false
-		case stop == vm.StopProgramExit:
-			return machine.MachineExitCode, true
-		case stop == vm.StopProgramStopped:
-			return valuetypes.CXRuntimeStopped, true
-		case stop == vm.StopTestFailed:
-			printer.VmTestFailureWrite(prgrm.ProgramStdoutWriterOf(), machine)
-		case stop == vm.StopOldLoopOperatorFault:
-			prgrm.CxRunState.CxRunStateCodeSet(prgrm.RuntimeErrorRunStateCode())
-			printer.VmErrorPrint(prgrm, machine, stop)
-			return int32(prgrm.RuntimeError.RuntimeErrorRecordCode), false
-		case !vm.Resumable(stop):
-			printer.VmErrorPrint(prgrm, machine, stop)
-			return vm.StopExitCodes[stop], false
-		}
-		stop = machine.Resume()
+// executorVmStopServe serves stop. A full output is handed to writer, and every
+// other stop waits until the output is written, so an error or a failed test
+// prints after it. ended is an os.Exit or a stop of the run, which end it with
+// its code. Any other code than CXSuccess ends the run too.
+func executorVmStopServe(prgrm *ast.CXProgram, machine *vm.Machine, writer *output.Writer, stop vm.Stop) (code int32, ended bool) {
+	if stop == vm.StopOutputFull {
+		writer.WriterHandOff(machine.MachineOutput)
+	} else {
+		writer.WriterFlush(machine.MachineOutput)
 	}
+	machine.MachineOutput = machine.MachineOutput[:0]
+	switch {
+	case stop == vm.StopReturn:
+		return valuetypes.CXSuccess, false
+	case stop == vm.StopProgramExit:
+		return machine.MachineExitCode, true
+	case stop == vm.StopProgramStopped:
+		return valuetypes.CXRuntimeStopped, true
+	case stop == vm.StopTestFailed:
+		printer.VmTestFailureWrite(prgrm.ProgramStdoutWriterOf(), machine)
+	case stop == vm.StopOldLoopOperatorFault:
+		prgrm.CxRunState.CxRunStateCodeSet(prgrm.RuntimeErrorRunStateCode())
+		printer.VmErrorPrint(prgrm, machine, stop)
+		return int32(prgrm.RuntimeError.RuntimeErrorRecordCode), true
+	case !vm.Resumable(stop):
+		printer.VmErrorPrint(prgrm, machine, stop)
+		return vm.StopExitCodes[stop], true
+	}
+	return valuetypes.CXSuccess, false
 }
 
 // executorWriter returns the writer of mode for a run of prgrm, made at the

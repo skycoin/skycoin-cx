@@ -8,7 +8,7 @@ const (
 	CommandErrorNone CommandError = 0
 	// CommandErrorRingFull is a command larger than the free part of the ring.
 	CommandErrorRingFull CommandError = 1
-	// CommandErrorRange is a negative size, or a start and count outside the
+	// CommandErrorRange is a negative size or time, or a start and count outside the
 	// buffer or the bytes passed.
 	CommandErrorRange                 CommandError = 2
 	CommandErrorStringInvalid         CommandError = 3

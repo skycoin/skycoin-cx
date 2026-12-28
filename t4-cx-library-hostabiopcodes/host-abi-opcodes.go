@@ -104,3 +104,9 @@ func OpClockWallNanosecondsRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outp
 func OpRandomI64Generate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	HostAbiCommandRun(prgrm, hostabi.CommandTypeRandomI64Generate, inputs, outputs)
 }
+
+// OpClockMonotonicNanosecondsWait belongs to the library clock, as time.Sleep.
+func OpClockMonotonicNanosecondsWait(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	HostAbiCommandRun(prgrm, hostabi.CommandTypeClockMonotonicNanosecondsWait, inputs, outputs)
+	prgrm.ProgramTimeWaitRun()
+}

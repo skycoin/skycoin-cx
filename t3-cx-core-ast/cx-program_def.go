@@ -108,6 +108,12 @@ type CXProgram struct {
 	ProgramStopRequested atomic.Bool
 	ProgramStopped       bool
 
+	// ProgramTimeWaitReturns makes RunCompiled return at a wait for a time, with
+	// ProgramTimeWaiting true, when its caller waits itself. The next RunCompiled
+	// goes on. False waits in place.
+	ProgramTimeWaitReturns bool
+	ProgramTimeWaiting     bool
+
 	// ProgramHeapSizeInitialBytes, ProgramHeapFreeRatioMinimum and
 	// ProgramHeapFreeRatioMaximum size the heap of this run, so two programs in
 	// one process keep their own. ProgramMake copies them from opcodetable.

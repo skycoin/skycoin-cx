@@ -1015,6 +1015,7 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{1062, "cx-host-abi.clock-monotonic_nanoseconds-read", 2612280003, 0, 0},
 	{1063, "cx-host-abi.random_i64-generate", 2612280003, 0, 0},
 	{1064, "cx-host-abi.clock-wall_nanoseconds-read", 2612280003, 0, 0},
+	{1065, "cx-host-abi.clock-monotonic_nanoseconds-wait", 2612280004, 0, 0},
 }
 
 // OpcodeRenameTable is every opcode rename, in version order. A renamed opcode
@@ -1200,7 +1201,7 @@ const (
 	// cx-host-abi come first, the others belong to file, clock and random.
 	OpcodeHostAbiFirst       = 1045
 	OpcodeHostAbiLibraryLast = 1052
-	OpcodeHostAbiLast        = 1064
+	OpcodeHostAbiLast        = 1065
 
 	// The file library, decision D119.
 	OpcodeFileGetWorkingDirectory = 820

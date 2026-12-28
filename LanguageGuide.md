@@ -5785,3 +5785,8 @@ Opcodes 1053 to 1061 are the file commands of the host ABI, `file_open_read`,
 Opcodes 1062 to 1064 are `clock_monotonic_nanoseconds_read`,
 `random_i64_generate` and `clock_wall_nanoseconds_read` of `sys/cx_host_abi`.
 The clock commands belong to the library `clock` and the random one to `random`.
+
+## Version 2612280004, 2026-12-28
+
+Opcode 1065 is `clock_monotonic_nanoseconds_wait` of `sys/cx_host_abi`. It
+waits for a number of nanoseconds and belongs to the library `clock`.
