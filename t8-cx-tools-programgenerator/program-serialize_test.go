@@ -79,11 +79,9 @@ func TestFunctionalSerialize(t *testing.T) {
 }
 
 func generateSampleProgramFromCXEvolves(t *testing.T, withLiteral bool) *ast.CXProgram {
-	var cxProgram *ast.CXProgram
-
 	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 	// Now a constructor call, site S0013.
-	cxProgram = registry.ProgramMake()
+	cxProgram := registry.ProgramMake()
 	registry.PackagesRegister(cxProgram)
 
 	// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.

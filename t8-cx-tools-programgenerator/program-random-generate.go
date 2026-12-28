@@ -295,11 +295,9 @@ func FunctionSetGet(prgrm *ast.CXProgram, builtinNames []opcodetable.CXBuiltinNa
 // OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 // Now a constructor, site S0045.
 func SampleProgramGenerate(t *testing.T, withLiteral bool) *ast.CXProgram {
-	var cxProgram *ast.CXProgram
-
 	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 	// Now a constructor call, site S0046.
-	cxProgram = registry.ProgramMake()
+	cxProgram := registry.ProgramMake()
 	registry.PackagesRegister(cxProgram)
 
 	// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
