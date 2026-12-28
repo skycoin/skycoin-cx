@@ -5,8 +5,8 @@
 package graphics
 
 import (
-	glfw "github.com/skycoin/skycoin-cx/t0-cx-library-glfw"
-	gl "github.com/skycoin/skycoin-cx/t0-cx-library-webgl"
+	glfw "github.com/skycoin/skycoin-cx/t0-cx-host-glfw"
+	gl "github.com/skycoin/skycoin-cx/t0-cx-host-webgl"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"

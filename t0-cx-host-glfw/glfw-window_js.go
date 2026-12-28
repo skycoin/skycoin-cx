@@ -1,5 +1,3 @@
-// VIOLATION HOST-027: G, the canvas, the keyboard and the mouse of a browser page. It moves to cx-host.
-
 package glfw
 
 import (
@@ -95,7 +93,7 @@ func CreateWindow(width, height int, title string, monitor *Monitor, share *Wind
 	return window, nil
 }
 
-// VIOLATION: state outside a value passed in. Owner: t0-cx-library-glfw;
+// VIOLATION: state outside a value passed in. Owner: t0-cx-host-glfw;
 // PollEvents of GLFW takes no window, so it reads the windows of the page.
 var windowsOpen []*Window
 
@@ -228,7 +226,7 @@ func eventModifierKeys(event js.Value) ModifierKey {
 }
 
 // MakeContextCurrent makes the WebGL2 context of the canvas current for
-// t0-cx-library-webgl, through globalThis.cxfxContextCurrent.
+// t0-cx-host-webgl, through globalThis.cxfxContextCurrent.
 func (window *Window) MakeContextCurrent() {
 	if window.WindowContext.IsUndefined() {
 		attributes := map[string]any{"alpha": false, "preserveDrawingBuffer": true, "antialias": true}

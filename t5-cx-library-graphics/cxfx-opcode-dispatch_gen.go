@@ -6,7 +6,7 @@ package graphics
 
 import (
 	"github.com/go-gl/gl/v3.2-compatibility/gl"
-	glfw "github.com/skycoin/skycoin-cx/t0-cx-library-glfw"
+	glfw "github.com/skycoin/skycoin-cx/t0-cx-host-glfw"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"

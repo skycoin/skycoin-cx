@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"image/gif"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-glfw"
+	"github.com/skycoin/skycoin-cx/t0-cx-host-glfw"
 
 	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"

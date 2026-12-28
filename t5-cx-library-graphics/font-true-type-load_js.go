@@ -11,7 +11,7 @@ import (
 	"github.com/golang/freetype/truetype"
 	"golang.org/x/image/math/fixed"
 
-	gl "github.com/skycoin/skycoin-cx/t0-cx-library-webgl"
+	gl "github.com/skycoin/skycoin-cx/t0-cx-host-webgl"
 )
 
 // The directions of gltext.Direction.

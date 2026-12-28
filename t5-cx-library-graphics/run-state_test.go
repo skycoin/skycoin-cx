@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-glfw"
+	"github.com/skycoin/skycoin-cx/t0-cx-host-glfw"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 

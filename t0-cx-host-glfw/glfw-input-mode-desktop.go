@@ -1,7 +1,5 @@
 //go:build cxfx && !js
 
-// VIOLATION HOST-021: G, a type of the GLFW library. It moves to cx-host.
-
 package glfw
 
 import (

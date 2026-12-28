@@ -390,7 +390,7 @@ STRHOT-373 B boundary t2-cx-library-cxshell/shell-run.go refusalOf cxshell check
 STRHOT-374 B boundary t2-cx-library-cxshell/shell-run.go refusalArithmetic cxshell checks the parsed script, whose names are Go strings, D172
 STRHOT-375 B boundary t2-cx-library-cxshell/shell-run.go diagnosticWrite cxshell writes its failures with fmt to the standard error of the script, D172
 STRHOT-376 B boundary t2-cx-core-fileprovider/file-system-provider.go fileSystemProviderWorkingDirectoryRead FileSystemWorkingDirectoryRead returns only a Go string, viewed for the copy into program memory, D139 #620
-STRHOT-377 B boundary-cxfx t0-cx-library-glfw/glfw-functions-desktop.go CreateWindow passes the title of OpGlfwCreateWindow on to glfw.CreateWindow, which takes a string, D139 #623
+STRHOT-377 B boundary-cxfx t0-cx-host-glfw/glfw-functions-desktop.go CreateWindow passes the title of OpGlfwCreateWindow on to glfw.CreateWindow, which takes a string, D139 #623
 STRHOT-378 B boundary t5-cx-library-gostd/binding-value-convert.go errorOutput a bound Go function gives its failure only as an error, whose text is copied into the str output, see docs/GoStandardLibrary.md
 STRHOT-379 B boundary t5-cx-library-gostd/gostrings-bindings_gen.go opGostringsClone the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md
 STRHOT-380 B boundary t5-cx-library-gostd/gostrings-bindings_gen.go opGostringsCompare the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md

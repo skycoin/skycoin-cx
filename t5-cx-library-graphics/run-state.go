@@ -6,7 +6,7 @@ import (
 	"image/gif"
 	"sync"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-glfw"
+	"github.com/skycoin/skycoin-cx/t0-cx-host-glfw"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"

@@ -1,5 +1,3 @@
-// VIOLATION HOST-019: G, the time and the events of a browser page. It moves to cx-host.
-
 package glfw
 
 import (
@@ -42,7 +40,7 @@ var keyCodes = map[string]Key{
 	"ShiftRight": 344, "ControlRight": 345, "AltRight": 346, "MetaRight": 347, "ContextMenu": 348,
 }
 
-// VIOLATION: state outside a value passed in. Owner: t0-cx-library-glfw;
+// VIOLATION: state outside a value passed in. Owner: t0-cx-host-glfw;
 // GetTime of GLFW counts from Init, which takes no value.
 var timeStartMilliseconds float64
 

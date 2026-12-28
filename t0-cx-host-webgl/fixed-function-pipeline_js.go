@@ -1,5 +1,3 @@
-// VIOLATION HOST-030: G, the WebGL context of a browser page. It moves to cx-host.
-
 package webgl
 
 import (

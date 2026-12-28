@@ -198,8 +198,8 @@ the wrong part.
 | core | 54 | 40 | 3 | 3 | 8 |
 | compiler | 17 | 3 | 0 | 0 | 14 |
 | runtime | 30 | 24 | 0 | 2 | 4 |
-| library | 47 | 19 | 22 | 0 | 6 |
-| all | 148 | 86 | 25 | 5 | 32 |
+| library | 47 | 19 | 2 | 0 | 26 |
+| all | 148 | 86 | 5 | 5 | 52 |
 
 ## All places
 
@@ -314,7 +314,7 @@ The text of a removed place says what was wrong before.
 |---|---|---|---|---|
 | HOST-007 | `t0-cx-core-terminal/screen-stdout.go` `ScreenStdoutWrite` | writes to the stdout of the host | equal runs, replay, limits | open |
 | HOST-008 | `t0-cx-core-terminal/terminal-argument-input.go` `ProgramState.InputLineRead` | reads the stdin of the host | equal runs, replay | open |
-| HOST-054 | `t1-cx-library-terminalos/screen-raw-terminal.go` | the terminal of the host and a goroutine that reads its keys | equal runs, replay | open, only has to move |
+| HOST-054 | `t1-cx-library-terminalos/screen-raw-terminal.go` | the terminal of the host and a goroutine that reads its keys | equal runs, replay | removed |
 | HOST-064 | `t3-cx-compiler-llvm/runtime.c.txt` | the C runtime calls files, sockets, the clock, threads and stdin of the host itself | equal runs, replay, limits | open |
 | HOST-069 | `t3-cx-core-ast/cx-ir-state.go` `cxIrStateGrowWarn` | writes a warning to the stderr of the host, needs a writer that the caller gives | none | removed |
 | HOST-086 | `t3-cx-core-ast/program-output-writer.go` `CXProgram.ProgramStdoutWriterOf` | falls back to the stdout of the host | replay | open |
@@ -345,24 +345,24 @@ The text of a removed place says what was wrong before.
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
-| HOST-017 | `t0-cx-library-glfw/glfw-action-desktop.go` | a type of the GLFW library | none | open, only has to move |
-| HOST-018 | `t0-cx-library-glfw/glfw-functions-desktop.go` | the windows and the time of the GLFW library | equal runs, replay | open, only has to move |
-| HOST-019 | `t0-cx-library-glfw/glfw-functions_js.go` | the time and the events of a browser page | equal runs, replay | open, only has to move |
-| HOST-020 | `t0-cx-library-glfw/glfw-hint-desktop.go` | a type of the GLFW library | none | open, only has to move |
-| HOST-021 | `t0-cx-library-glfw/glfw-input-mode-desktop.go` | a type of the GLFW library | none | open, only has to move |
-| HOST-022 | `t0-cx-library-glfw/glfw-key-desktop.go` | a type of the GLFW library | none | open, only has to move |
-| HOST-023 | `t0-cx-library-glfw/glfw-modifier-key-desktop.go` | a type of the GLFW library | none | open, only has to move |
-| HOST-024 | `t0-cx-library-glfw/glfw-monitor_js.go` | the size of the screen of a browser page | equal runs | open, only has to move |
-| HOST-025 | `t0-cx-library-glfw/glfw-mouse-button-desktop.go` | a type of the GLFW library | none | open, only has to move |
-| HOST-026 | `t0-cx-library-glfw/glfw-window-desktop.go` | a type of the GLFW library | none | open, only has to move |
-| HOST-027 | `t0-cx-library-glfw/glfw-window_js.go` | the canvas, the keyboard and the mouse of a browser page | equal runs, replay | open, only has to move |
-| HOST-028 | `t0-cx-library-webgl/context-object_js.go` | the WebGL context of a browser page | none | open, only has to move |
-| HOST-029 | `t0-cx-library-webgl/context-state_js.go` | the WebGL context of a browser page | none | open, only has to move |
-| HOST-030 | `t0-cx-library-webgl/fixed-function-pipeline_js.go` | the WebGL context of a browser page | none | open, only has to move |
-| HOST-031 | `t0-cx-library-webgl/gpu-compute-calls_js.go` | the WebGL context of a browser page | equal runs, replay | open, only has to move |
-| HOST-033 | `t0-cx-library-webgl/name-table_js.go` | the WebGL objects of a browser page | none | open, only has to move |
-| HOST-034 | `t0-cx-library-webgl/opengl-calls_js.go` | the WebGL calls of a browser page | equal runs, replay | open, only has to move |
-| HOST-035 | `t0-cx-library-webgl/staging-buffer_js.go` | the memory that a browser page shares with WebGL | none | open, only has to move |
+| HOST-017 | `t0-cx-library-glfw/glfw-action-desktop.go` | a type of the GLFW library | none | removed |
+| HOST-018 | `t0-cx-library-glfw/glfw-functions-desktop.go` | the windows and the time of the GLFW library | equal runs, replay | removed |
+| HOST-019 | `t0-cx-library-glfw/glfw-functions_js.go` | the time and the events of a browser page | equal runs, replay | removed |
+| HOST-020 | `t0-cx-library-glfw/glfw-hint-desktop.go` | a type of the GLFW library | none | removed |
+| HOST-021 | `t0-cx-library-glfw/glfw-input-mode-desktop.go` | a type of the GLFW library | none | removed |
+| HOST-022 | `t0-cx-library-glfw/glfw-key-desktop.go` | a type of the GLFW library | none | removed |
+| HOST-023 | `t0-cx-library-glfw/glfw-modifier-key-desktop.go` | a type of the GLFW library | none | removed |
+| HOST-024 | `t0-cx-library-glfw/glfw-monitor_js.go` | the size of the screen of a browser page | equal runs | removed |
+| HOST-025 | `t0-cx-library-glfw/glfw-mouse-button-desktop.go` | a type of the GLFW library | none | removed |
+| HOST-026 | `t0-cx-library-glfw/glfw-window-desktop.go` | a type of the GLFW library | none | removed |
+| HOST-027 | `t0-cx-library-glfw/glfw-window_js.go` | the canvas, the keyboard and the mouse of a browser page | equal runs, replay | removed |
+| HOST-028 | `t0-cx-library-webgl/context-object_js.go` | the WebGL context of a browser page | none | removed |
+| HOST-029 | `t0-cx-library-webgl/context-state_js.go` | the WebGL context of a browser page | none | removed |
+| HOST-030 | `t0-cx-library-webgl/fixed-function-pipeline_js.go` | the WebGL context of a browser page | none | removed |
+| HOST-031 | `t0-cx-library-webgl/gpu-compute-calls_js.go` | the WebGL context of a browser page | equal runs, replay | removed |
+| HOST-033 | `t0-cx-library-webgl/name-table_js.go` | the WebGL objects of a browser page | none | removed |
+| HOST-034 | `t0-cx-library-webgl/opengl-calls_js.go` | the WebGL calls of a browser page | equal runs, replay | removed |
+| HOST-035 | `t0-cx-library-webgl/staging-buffer_js.go` | the memory that a browser page shares with WebGL | none | removed |
 | HOST-125 | `t5-cx-library-graphics/cxfx-opcode-dispatch_gen.go` | calls OpenGL from the switch over the opcodes | equal runs, replay | open |
 | HOST-128 | `t5-cx-library-graphics/font-gltext.go` | draws text with a library that calls OpenGL | none | open |
 | HOST-129 | `t5-cx-library-graphics/gl-desktop-binding.go` | names the constants and functions of OpenGL | none | open |
@@ -390,7 +390,7 @@ The text of a removed place says what was wrong before.
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
-| HOST-032 | `t0-cx-library-webgl/matrix-column-major_js.go` | sin and cos of the matrix that goes to the graphics processor | none | open, only has to move |
+| HOST-032 | `t0-cx-library-webgl/matrix-column-major_js.go` | sin and cos of the matrix that goes to the graphics processor | none | removed |
 | HOST-066 | `t3-cx-compiler-llvm/runtime.c.txt` `CX_FLOAT_MATH` | sin, pow and others come from the C library and differ in the last bit, needs one own implementation | equal runs, replay | open |
 | HOST-095 | `t3-cx-runtime-vm/machine-loop.go` `Machine.slow` | sin, pow and others of Go differ by processor in the last bit, needs one own implementation | equal runs, replay | open |
 | HOST-110 | `t4-cx-runtime-opcodes/f32-opcodes.go` | sin, pow and others of Go differ by processor in the last bit, needs one own implementation | equal runs, replay | open |

@@ -1,5 +1,3 @@
-// VIOLATION HOST-024: G, the size of the screen of a browser page. It moves to cx-host.
-
 package glfw
 
 import (

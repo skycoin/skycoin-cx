@@ -3,7 +3,7 @@
 package graphics
 
 import (
-	"github.com/skycoin/skycoin-cx/t0-cx-library-glfw"
+	"github.com/skycoin/skycoin-cx/t0-cx-host-glfw"
 )
 
 // windowPointerIdentifier is the pointerId of the touch or pen of the event

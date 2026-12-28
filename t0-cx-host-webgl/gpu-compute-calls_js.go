@@ -1,5 +1,3 @@
-// VIOLATION HOST-031: G, the WebGL context of a browser page. It moves to cx-host.
-
 package webgl
 
 import (

@@ -1,5 +1,3 @@
-// VIOLATION HOST-029: G, the WebGL context of a browser page. It moves to cx-host.
-
 package webgl
 
 import (
@@ -74,6 +72,6 @@ type ContextState struct {
 	WebglImmediateTriangles           []float32
 }
 
-// VIOLATION: state outside a value passed in. Owner: t0-cx-library-webgl; a
+// VIOLATION: state outside a value passed in. Owner: t0-cx-host-webgl; a
 // page has one current GL context, as a desktop process has.
 var webglState ContextState

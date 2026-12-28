@@ -5,7 +5,7 @@ package graphics
 import (
 	"encoding/binary"
 
-	gl "github.com/skycoin/skycoin-cx/t0-cx-library-webgl"
+	gl "github.com/skycoin/skycoin-cx/t0-cx-host-webgl"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 

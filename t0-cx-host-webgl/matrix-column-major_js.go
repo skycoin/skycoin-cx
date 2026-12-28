@@ -1,5 +1,3 @@
-// VIOLATION HOST-032: M, sin and cos of the matrix that goes to the graphics processor. It moves to cx-host.
-
 package webgl
 
 import (

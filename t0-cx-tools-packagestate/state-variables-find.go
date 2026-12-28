@@ -221,7 +221,7 @@ func variableOf(target ast.Expr, imports map[string]string, directory string) (s
 }
 
 // directoryCheckNeeded reports whether directory is a package of the core, the
-// runtime or a library, whose code runs as part of a run.
+// runtime, the host or a library, whose code runs as part of a run.
 func directoryCheckNeeded(directory string) bool {
-	return strings.Contains(directory, "-cx-core-") || strings.Contains(directory, "-cx-runtime-") || strings.Contains(directory, "-cx-library-")
+	return strings.Contains(directory, "-cx-core-") || strings.Contains(directory, "-cx-runtime-") || strings.Contains(directory, "-cx-library-") || strings.Contains(directory, "-cx-host-")
 }

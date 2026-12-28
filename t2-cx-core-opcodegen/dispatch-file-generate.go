@@ -42,7 +42,7 @@ var dispatchGroups = []dispatchGroup{
 }
 
 // cxfxDispatchWebglPath is the cxfx switch of the js/wasm build, which calls
-// t0-cx-library-webgl where the desktop switch calls go-gl.
+// t0-cx-host-webgl where the desktop switch calls go-gl.
 const cxfxDispatchWebglPath generatedFilePathText = "t5-cx-library-graphics/cxfx-opcode-dispatch-webgl"
 
 // coreImports are the handler packages of OpcodeGroupCore.

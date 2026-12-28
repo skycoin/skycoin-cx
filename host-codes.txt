@@ -34,25 +34,25 @@ HOST-013 E open 1 DSR S - t0-cx-library-driver/t1-cx-core-sandbox/file-system-os
 HOST-014 F open 6 - S cx-host-abi.file_open-write t0-cx-library-driver/t1-cx-core-sandbox/path-file-operation.go * passes the open flags of the host, whose numbers differ by system
 HOST-015 F host 5 - M host t0-cx-library-driver/t1-cx-core-sandbox/root-directory.go * the files of the real computer
 HOST-016 F host 17 S M host t0-cx-library-driver/t1-cx-core-sandbox/root-directory_tinygo.go * the files of the real computer without os.Root, D130
-HOST-017 G host 1 - S host t0-cx-library-glfw/glfw-action-desktop.go * a type of the GLFW library
-HOST-018 G host 9 DR L host t0-cx-library-glfw/glfw-functions-desktop.go * the windows and the time of the GLFW library
-HOST-019 G host 2 DR M host t0-cx-library-glfw/glfw-functions_js.go * the time and the events of a browser page
-HOST-020 G host 1 - S host t0-cx-library-glfw/glfw-hint-desktop.go * a type of the GLFW library
-HOST-021 G host 1 - S host t0-cx-library-glfw/glfw-input-mode-desktop.go * a type of the GLFW library
-HOST-022 G host 1 - S host t0-cx-library-glfw/glfw-key-desktop.go * a type of the GLFW library
-HOST-023 G host 1 - S host t0-cx-library-glfw/glfw-modifier-key-desktop.go * a type of the GLFW library
-HOST-024 G host 1 D S host t0-cx-library-glfw/glfw-monitor_js.go * the size of the screen of a browser page
-HOST-025 G host 1 - S host t0-cx-library-glfw/glfw-mouse-button-desktop.go * a type of the GLFW library
-HOST-026 G host 1 - S host t0-cx-library-glfw/glfw-window-desktop.go * a type of the GLFW library
-HOST-027 G host 35 DR L host t0-cx-library-glfw/glfw-window_js.go * the canvas, the keyboard and the mouse of a browser page
-HOST-028 G host 2 - M host t0-cx-library-webgl/context-object_js.go * the WebGL context of a browser page
-HOST-029 G host 12 - M host t0-cx-library-webgl/context-state_js.go * the WebGL context of a browser page
-HOST-030 G host 2 - M host t0-cx-library-webgl/fixed-function-pipeline_js.go * the WebGL context of a browser page
-HOST-031 G host 3 DR M host t0-cx-library-webgl/gpu-compute-calls_js.go * the WebGL context of a browser page
-HOST-032 M host 2 - S host t0-cx-library-webgl/matrix-column-major_js.go * sin and cos of the matrix that goes to the graphics processor
-HOST-033 G host 7 - M host t0-cx-library-webgl/name-table_js.go * the WebGL objects of a browser page
-HOST-034 G host 20 DR L host t0-cx-library-webgl/opengl-calls_js.go * the WebGL calls of a browser page
-HOST-035 G host 8 - M host t0-cx-library-webgl/staging-buffer_js.go * the memory that a browser page shares with WebGL
+HOST-017 G removed 0 - S host t0-cx-library-glfw/glfw-action-desktop.go * a type of the GLFW library
+HOST-018 G removed 0 DR L host t0-cx-library-glfw/glfw-functions-desktop.go * the windows and the time of the GLFW library
+HOST-019 G removed 0 DR M host t0-cx-library-glfw/glfw-functions_js.go * the time and the events of a browser page
+HOST-020 G removed 0 - S host t0-cx-library-glfw/glfw-hint-desktop.go * a type of the GLFW library
+HOST-021 G removed 0 - S host t0-cx-library-glfw/glfw-input-mode-desktop.go * a type of the GLFW library
+HOST-022 G removed 0 - S host t0-cx-library-glfw/glfw-key-desktop.go * a type of the GLFW library
+HOST-023 G removed 0 - S host t0-cx-library-glfw/glfw-modifier-key-desktop.go * a type of the GLFW library
+HOST-024 G removed 0 D S host t0-cx-library-glfw/glfw-monitor_js.go * the size of the screen of a browser page
+HOST-025 G removed 0 - S host t0-cx-library-glfw/glfw-mouse-button-desktop.go * a type of the GLFW library
+HOST-026 G removed 0 - S host t0-cx-library-glfw/glfw-window-desktop.go * a type of the GLFW library
+HOST-027 G removed 0 DR L host t0-cx-library-glfw/glfw-window_js.go * the canvas, the keyboard and the mouse of a browser page
+HOST-028 G removed 0 - M host t0-cx-library-webgl/context-object_js.go * the WebGL context of a browser page
+HOST-029 G removed 0 - M host t0-cx-library-webgl/context-state_js.go * the WebGL context of a browser page
+HOST-030 G removed 0 - M host t0-cx-library-webgl/fixed-function-pipeline_js.go * the WebGL context of a browser page
+HOST-031 G removed 0 DR M host t0-cx-library-webgl/gpu-compute-calls_js.go * the WebGL context of a browser page
+HOST-032 M removed 0 - S host t0-cx-library-webgl/matrix-column-major_js.go * sin and cos of the matrix that goes to the graphics processor
+HOST-033 G removed 0 - M host t0-cx-library-webgl/name-table_js.go * the WebGL objects of a browser page
+HOST-034 G removed 0 DR L host t0-cx-library-webgl/opengl-calls_js.go * the WebGL calls of a browser page
+HOST-035 G removed 0 - M host t0-cx-library-webgl/staging-buffer_js.go * the memory that a browser page shares with WebGL
 HOST-036 E accepted 6 - S - t0-cx-runtime-buildversion/build-version-record.go * reads the version that the Go tool wrote into the binary, no program sees it
 HOST-037 F open 6 - M host t0-cx-runtime-filelog/file-log-open.go * opens files outside the sandbox for the cx command and keeps one switch per process
 HOST-038 F removed 0 S M host t1-cx-compiler-packageloader/program-load.go * the compiler reads source files itself
@@ -71,7 +71,7 @@ HOST-050 N open 43 DSR M cx-host-abi.tcp-socket_dial t1-cx-core-networkbatch/net
 HOST-051 N open 50 DR L cx-host-abi.tcp-socket_bytes-send t1-cx-core-networkbatch/net-socket.go * reads and writes sockets of the host in goroutines
 HOST-052 N open 3 DR M host t1-cx-core-networkbatch/net-state.go * the sockets, the timer and the channel of the host in the state of the core
 HOST-053 N open 11 DR M cx-host-abi.tcp-socket_accept t1-cx-core-networkbatch/net-vnet-listener_js.go * accepts connections of the virtual network of a page
-HOST-054 S host 14 DR M host t1-cx-library-terminalos/screen-raw-terminal.go * the terminal of the host and a goroutine that reads its keys
+HOST-054 S removed 0 DR M host t1-cx-library-terminalos/screen-raw-terminal.go * the terminal of the host and a goroutine that reads its keys
 HOST-055 P open 5 - S host t1-cx-runtime-profiling/profile-cpu-rate.go * starts the CPU profile of the process
 HOST-056 P open 1 - S host t1-cx-runtime-profiling/profile-cpu-rate_tinygo.go * starts the CPU profile of the process
 HOST-057 P open 1 - S host t1-cx-runtime-profiling/profile-descriptor-replace_linux.go * replaces a file descriptor of the process

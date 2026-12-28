@@ -66,66 +66,66 @@ t5-cx-library-graphics/opengl-opcodes.go|function||OpGlBufferSubData
 t5-cx-library-graphics/opengl-opcodes.go|function||OpGlGetProgramInfoLog
 t5-cx-library-graphics/opengl-opcodes.go|function||OpGlGetShaderInfoLog
 
-# The browser build of cxfx draws on WebGL2 through t0-cx-library-webgl and
-# t0-cx-library-glfw. The generated opcode switches call gl.X and glfw.X,
+# The browser build of cxfx draws on WebGL2 through t0-cx-host-webgl and
+# t0-cx-host-glfw. The generated opcode switches call gl.X and glfw.X,
 # and the same case text builds against go-gl/gl v3.2-compatibility and
 # go-gl/glfw v3.3 on the desktop (t2-cx-core-opcodegen inlineImports and
 # inlineImportsWebgl). So these packages declare the go-gl names, the
 # OpenGL and GLFW API that the sys/gl and sys/glfw functions of CX spell
 # (rule R10). The cxgl and Op functions of the browser build keep the
 # names of their desktop twins above.
-t0-cx-library-glfw/glfw-functions-desktop.go|function||CreateWindow
-t0-cx-library-glfw/glfw-functions-desktop.go|function||GetPrimaryMonitor
-t0-cx-library-glfw/glfw-functions-desktop.go|function||GetTime
-t0-cx-library-glfw/glfw-functions_js.go|function||GetTime
-t0-cx-library-glfw/glfw-monitor_js.go|function||GetPrimaryMonitor
-t0-cx-library-glfw/glfw-monitor_js.go|method|Monitor|GetContentScale
-t0-cx-library-glfw/glfw-monitor_js.go|method|Monitor|GetVideoMode
-t0-cx-library-glfw/glfw-window_js.go|function||CreateWindow
-t0-cx-library-glfw/glfw-window_js.go|method|Window|GetContentScale
-t0-cx-library-glfw/glfw-window_js.go|method|Window|GetCursorPos
-t0-cx-library-glfw/glfw-window_js.go|method|Window|GetFramebufferSize
-t0-cx-library-glfw/glfw-window_js.go|method|Window|GetKey
-t0-cx-library-glfw/glfw-window_js.go|method|Window|GetPos
-t0-cx-library-glfw/glfw-window_js.go|method|Window|GetSize
-t0-cx-library-glfw/glfw-window_js.go|method|Window|MakeContextCurrent
-t0-cx-library-glfw/glfw-window_js.go|method|Window|SetCursorPosCallback
-t0-cx-library-glfw/glfw-window_js.go|method|Window|SetFramebufferSizeCallback
-t0-cx-library-glfw/glfw-window_js.go|method|Window|SetInputMode
-t0-cx-library-glfw/glfw-window_js.go|method|Window|SetKeyCallback
-t0-cx-library-glfw/glfw-window_js.go|method|Window|SetMonitor
-t0-cx-library-glfw/glfw-window_js.go|method|Window|SetMouseButtonCallback
-t0-cx-library-glfw/glfw-window_js.go|method|Window|SetPos
-t0-cx-library-glfw/glfw-window_js.go|method|Window|SetPosCallback
-t0-cx-library-glfw/glfw-window_js.go|method|Window|SetScrollCallback
-t0-cx-library-glfw/glfw-window_js.go|method|Window|SetShouldClose
-t0-cx-library-glfw/glfw-window_js.go|method|Window|SetSizeCallback
-t0-cx-library-webgl/fixed-function-pipeline_js.go|function||LoadIdentity
-t0-cx-library-webgl/fixed-function-pipeline_js.go|function||PopMatrix
-t0-cx-library-webgl/fixed-function-pipeline_js.go|function||PushMatrix
-t0-cx-library-webgl/opengl-calls_js.go|function||BufferData
-t0-cx-library-webgl/opengl-calls_js.go|function||BufferSubData
-t0-cx-library-webgl/opengl-calls_js.go|function||CheckFramebufferStatus
-t0-cx-library-webgl/opengl-calls_js.go|function||ClearColor
-t0-cx-library-webgl/opengl-calls_js.go|function||ClearDepth
-t0-cx-library-webgl/opengl-calls_js.go|function||ClearStencil
-t0-cx-library-webgl/opengl-calls_js.go|function||CreateProgram
-t0-cx-library-webgl/opengl-calls_js.go|function||CreateShader
-t0-cx-library-webgl/opengl-calls_js.go|function||DeleteBuffers
-t0-cx-library-webgl/opengl-calls_js.go|function||DeleteFramebuffers
-t0-cx-library-webgl/opengl-calls_js.go|function||DeleteProgram
-t0-cx-library-webgl/opengl-calls_js.go|function||DeleteRenderbuffers
-t0-cx-library-webgl/opengl-calls_js.go|function||DeleteShader
-t0-cx-library-webgl/opengl-calls_js.go|function||DeleteTextures
-t0-cx-library-webgl/opengl-calls_js.go|function||DeleteVertexArrays
-t0-cx-library-webgl/opengl-calls_js.go|function||GenerateMipmap
-t0-cx-library-webgl/opengl-calls_js.go|function||GetAttribLocation
-t0-cx-library-webgl/opengl-calls_js.go|function||GetError
-t0-cx-library-webgl/opengl-calls_js.go|function||GetProgramInfoLog
-t0-cx-library-webgl/opengl-calls_js.go|function||GetProgramiv
-t0-cx-library-webgl/opengl-calls_js.go|function||GetShaderInfoLog
-t0-cx-library-webgl/opengl-calls_js.go|function||GetShaderiv
-t0-cx-library-webgl/opengl-calls_js.go|function||GetUniformLocation
+t0-cx-host-glfw/glfw-functions-desktop.go|function||CreateWindow
+t0-cx-host-glfw/glfw-functions-desktop.go|function||GetPrimaryMonitor
+t0-cx-host-glfw/glfw-functions-desktop.go|function||GetTime
+t0-cx-host-glfw/glfw-functions_js.go|function||GetTime
+t0-cx-host-glfw/glfw-monitor_js.go|function||GetPrimaryMonitor
+t0-cx-host-glfw/glfw-monitor_js.go|method|Monitor|GetContentScale
+t0-cx-host-glfw/glfw-monitor_js.go|method|Monitor|GetVideoMode
+t0-cx-host-glfw/glfw-window_js.go|function||CreateWindow
+t0-cx-host-glfw/glfw-window_js.go|method|Window|GetContentScale
+t0-cx-host-glfw/glfw-window_js.go|method|Window|GetCursorPos
+t0-cx-host-glfw/glfw-window_js.go|method|Window|GetFramebufferSize
+t0-cx-host-glfw/glfw-window_js.go|method|Window|GetKey
+t0-cx-host-glfw/glfw-window_js.go|method|Window|GetPos
+t0-cx-host-glfw/glfw-window_js.go|method|Window|GetSize
+t0-cx-host-glfw/glfw-window_js.go|method|Window|MakeContextCurrent
+t0-cx-host-glfw/glfw-window_js.go|method|Window|SetCursorPosCallback
+t0-cx-host-glfw/glfw-window_js.go|method|Window|SetFramebufferSizeCallback
+t0-cx-host-glfw/glfw-window_js.go|method|Window|SetInputMode
+t0-cx-host-glfw/glfw-window_js.go|method|Window|SetKeyCallback
+t0-cx-host-glfw/glfw-window_js.go|method|Window|SetMonitor
+t0-cx-host-glfw/glfw-window_js.go|method|Window|SetMouseButtonCallback
+t0-cx-host-glfw/glfw-window_js.go|method|Window|SetPos
+t0-cx-host-glfw/glfw-window_js.go|method|Window|SetPosCallback
+t0-cx-host-glfw/glfw-window_js.go|method|Window|SetScrollCallback
+t0-cx-host-glfw/glfw-window_js.go|method|Window|SetShouldClose
+t0-cx-host-glfw/glfw-window_js.go|method|Window|SetSizeCallback
+t0-cx-host-webgl/fixed-function-pipeline_js.go|function||LoadIdentity
+t0-cx-host-webgl/fixed-function-pipeline_js.go|function||PopMatrix
+t0-cx-host-webgl/fixed-function-pipeline_js.go|function||PushMatrix
+t0-cx-host-webgl/opengl-calls_js.go|function||BufferData
+t0-cx-host-webgl/opengl-calls_js.go|function||BufferSubData
+t0-cx-host-webgl/opengl-calls_js.go|function||CheckFramebufferStatus
+t0-cx-host-webgl/opengl-calls_js.go|function||ClearColor
+t0-cx-host-webgl/opengl-calls_js.go|function||ClearDepth
+t0-cx-host-webgl/opengl-calls_js.go|function||ClearStencil
+t0-cx-host-webgl/opengl-calls_js.go|function||CreateProgram
+t0-cx-host-webgl/opengl-calls_js.go|function||CreateShader
+t0-cx-host-webgl/opengl-calls_js.go|function||DeleteBuffers
+t0-cx-host-webgl/opengl-calls_js.go|function||DeleteFramebuffers
+t0-cx-host-webgl/opengl-calls_js.go|function||DeleteProgram
+t0-cx-host-webgl/opengl-calls_js.go|function||DeleteRenderbuffers
+t0-cx-host-webgl/opengl-calls_js.go|function||DeleteShader
+t0-cx-host-webgl/opengl-calls_js.go|function||DeleteTextures
+t0-cx-host-webgl/opengl-calls_js.go|function||DeleteVertexArrays
+t0-cx-host-webgl/opengl-calls_js.go|function||GenerateMipmap
+t0-cx-host-webgl/opengl-calls_js.go|function||GetAttribLocation
+t0-cx-host-webgl/opengl-calls_js.go|function||GetError
+t0-cx-host-webgl/opengl-calls_js.go|function||GetProgramInfoLog
+t0-cx-host-webgl/opengl-calls_js.go|function||GetProgramiv
+t0-cx-host-webgl/opengl-calls_js.go|function||GetShaderInfoLog
+t0-cx-host-webgl/opengl-calls_js.go|function||GetShaderiv
+t0-cx-host-webgl/opengl-calls_js.go|function||GetUniformLocation
 t5-cx-library-graphics/browser-library-missing_js.go|function||OpAlBufferData
 t5-cx-library-graphics/gl-webgl-binding_js.go|function||cxglBufferData
 t5-cx-library-graphics/gl-webgl-binding_js.go|function||cxglBufferSubData

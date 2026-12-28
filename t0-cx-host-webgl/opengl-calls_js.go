@@ -1,5 +1,3 @@
-// VIOLATION HOST-034: G, the WebGL calls of a browser page. It moves to cx-host.
-
 package webgl
 
 import (
@@ -10,7 +8,7 @@ import (
 )
 
 // ContextCurrentProperty is the property of globalThis where
-// t0-cx-library-glfw puts the WebGL2 context of the window made current.
+// t0-cx-host-glfw puts the WebGL2 context of the window made current.
 const ContextCurrentProperty = "cxfxContextCurrent"
 
 // The capabilities glEnable passes to WebGL2. TEXTURE_2D is kept here for the

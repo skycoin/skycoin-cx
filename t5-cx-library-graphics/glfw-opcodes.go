@@ -3,7 +3,7 @@
 package graphics
 
 import (
-	"github.com/skycoin/skycoin-cx/t0-cx-library-glfw"
+	"github.com/skycoin/skycoin-cx/t0-cx-host-glfw"
 
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"

@@ -13,14 +13,14 @@ import (
 // uses for them.
 var inlineImports = map[goPackageName]goImportPathText{
 	"gl":   "github.com/go-gl/gl/v3.2-compatibility/gl",
-	"glfw": "github.com/skycoin/skycoin-cx/t0-cx-library-glfw",
+	"glfw": "github.com/skycoin/skycoin-cx/t0-cx-host-glfw",
 }
 
 // inlineImportsWebgl are the packages of the inline calls of the cxfx
 // switch of the js/wasm build, which draws on WebGL2.
 var inlineImportsWebgl = map[goPackageName]goImportPathText{
-	"gl":   "github.com/skycoin/skycoin-cx/t0-cx-library-webgl",
-	"glfw": "github.com/skycoin/skycoin-cx/t0-cx-library-glfw",
+	"gl":   "github.com/skycoin/skycoin-cx/t0-cx-host-webgl",
+	"glfw": "github.com/skycoin/skycoin-cx/t0-cx-host-glfw",
 }
 
 // inlineReadTypes are the operand types an inline call reads, with the type
