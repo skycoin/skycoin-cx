@@ -15,9 +15,7 @@ import (
 	lower "github.com/skycoin/skycoin-cx/t4-cx-compiler-lower"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-cxiropcodes"
-	"github.com/skycoin/skycoin-cx/t4-cx-library-metaopcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-reflectopcodes"
-	"github.com/skycoin/skycoin-cx/t4-cx-library-serializeopcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"
 	core "github.com/skycoin/skycoin-cx/t5-cx-library-core"
 )
@@ -277,17 +275,15 @@ func ExecutorImageBuild(prgrm *ast.CXProgram) (image ir.Image, problem ExecutorI
 func LibrariesPrepare(prgrm *ast.CXProgram) {
 	compilerActive := core.LibrariesActive(prgrm)[opcodetable.LibraryCodeCompiler]
 	reflectopcodes.LibraryPrepare(prgrm)
-	serializeopcodes.LibraryPrepare(reflectopcodes.Library.LibraryTypeTable)
-	metaopcodes.LibraryPrepare(reflectopcodes.Library.LibraryTypeTable)
 	if core.LibrariesActive(prgrm)[opcodetable.LibraryCodeCxir] || compilerActive {
 		// The old loop reads the image vm would run, lowered once here (D153).
 		var current *ir.Image
 		if image, _, outside := ExecutorLower(prgrm); outside == "" {
 			current = &image
 		}
-		cxiropcodes.LibraryPrepare(current, &prgrm.ProgramOperationsEnabled)
+		cxiropcodes.LibraryPrepare(prgrm, current, &prgrm.ProgramOperationsEnabled)
 	}
 	if compilerActive {
-		compileropcodes.LibraryPrepare(&prgrm.ProgramOperationsEnabled, prgrm.ProgramOutputMode, reflectopcodes.Library.LibraryTypeTable.ReflectTableBytes, cxiropcodes.Library.LibraryImageStore)
+		compileropcodes.LibraryPrepare(&prgrm.ProgramOperationsEnabled, prgrm.ProgramOutputMode, prgrm.ProgramReflectTableOf().ReflectTableBytes, cxiropcodes.LibraryStateOf(prgrm).LibraryImageStore)
 	}
 }

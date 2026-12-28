@@ -12,18 +12,17 @@ import (
 	"testing"
 
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	astbuild "github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	regexp "github.com/skycoin/skycoin-cx/t4-cx-library-regexp"
 	interpreter "github.com/skycoin/skycoin-cx/t4-cx-runtime-interpreter"
 )
 
 // runtimeFaultRegexpPoolLimit lets the regexp pool hold room more
-// expressions until the test ends.
-func runtimeFaultRegexpPoolLimit(t *testing.T, room int) {
-	pool := &regexp.Library.LibraryPool
-	limit := pool.StringPoolSlotCountMax
+// expressions in the run of prgrm.
+func runtimeFaultRegexpPoolLimit(prgrm *ast.CXProgram, room int) {
+	pool := &regexp.LibraryStateOf(prgrm).LibraryPool
 	pool.StringPoolSlotCountMax = uint32(pool.StringPoolLen() + room)
-	t.Cleanup(func() { pool.StringPoolSlotCountMax = limit })
 }
 
 // TestFunctionalRuntimeFaultRegexpPoolFull runs a program that compiles more new
@@ -33,7 +32,7 @@ func TestFunctionalRuntimeFaultRegexpPoolFull(t *testing.T) {
 	initProgram()
 	discardStdout(t)
 	compileRunSources(t, []string{"regexp-pool.cx"}, []string{"package main\nimport \"sys/regexp\"\nfunc main() { var r regexp.Regexp; for i := 0; i < 8; i++ { r = regexp.MustCompile(sprintf(\"pool%dfull\", i)) } }\n"})
-	runtimeFaultRegexpPoolLimit(t, 4)
+	runtimeFaultRegexpPoolLimit(astbuild.AST, 4)
 	prgrm := astbuild.AST
 	if err := interpreter.RunCompiled(prgrm, 0, nil); err != nil {
 		t.Fatalf("run returned %v, want a recorded runtime error", err)
@@ -53,7 +52,7 @@ func TestFunctionalRuntimeFaultRegexpPoolFull(t *testing.T) {
 func TestFunctionalRuntimeFaultRegexpPoolFullExistingExpression(t *testing.T) {
 	initProgram()
 	compileRunSources(t, []string{"regexp-existing.cx"}, []string{"package main\nimport \"sys/regexp\"\nfunc main() { var r regexp.Regexp; for i := 0; i < 4; i++ { r = regexp.MustCompile(sprintf(\"existing%dheld\", i)) }; r = regexp.MustCompile(\"existing0held\"); printf(\"existing compiled\\n\"); r = regexp.MustCompile(\"existing4new\"); printf(\"new compiled\\n\") }\n"})
-	runtimeFaultRegexpPoolLimit(t, 4)
+	runtimeFaultRegexpPoolLimit(astbuild.AST, 4)
 	prgrm := astbuild.AST
 	var runError error
 	printed := captureStdout(t, func() { runError = interpreter.RunCompiled(prgrm, 0, nil) })

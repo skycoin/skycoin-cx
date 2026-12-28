@@ -5,11 +5,16 @@ import "github.com/skycoin/skycoin-cx/t1-cx-core-cipherstate"
 // CxRunStateRelease releases what the managers of a run hold. A run that a
 // failed check ended calls it, see docs/RunState.md.
 func (state *CxRunState) CxRunStateRelease() {
-	for index, library := range state.CxRunStateLibraries {
-		if library != nil {
-			library.LibraryStateRelease()
-			state.CxRunStateLibraries[index] = nil
+	libraryStatesRelease(state.CxRunStateLibraries[:])
+	libraryStatesRelease(state.CxRunStatePackages[:])
+	state.HashStateMng = cipherstate.HashStateMng{}
+}
+
+func libraryStatesRelease(states []LibraryState) {
+	for index, state := range states {
+		if state != nil {
+			state.LibraryStateRelease()
+			states[index] = nil
 		}
 	}
-	state.HashStateMng = cipherstate.HashStateMng{}
 }

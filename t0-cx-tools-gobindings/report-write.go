@@ -42,7 +42,7 @@ func libraryWrite(root string, cxNames []string) error {
 	for _, cxName := range cxNames {
 		fmt.Fprintf(&text, "\tfunctions = append(functions, %sFunctions()...)\n", cxName)
 	}
-	text.WriteString("\treturn extension.Library{LibraryRunEnd: objectReferenceTableReset, LibraryFunctions: functions}\n}\n")
+	text.WriteString("\treturn extension.Library{LibraryProgramsConcurrent: true, LibraryProgramRunEnd: objectReferenceTableDrop, LibraryFunctions: functions}\n}\n")
 	accessors := make([]string, 0, len(sliceAccessors))
 	for _, accessor := range sliceAccessors {
 		accessors = append(accessors, accessor)

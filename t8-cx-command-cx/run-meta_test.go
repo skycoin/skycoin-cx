@@ -8,9 +8,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	vm "github.com/skycoin/skycoin-cx/t3-cx-runtime-vm"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
-	"github.com/skycoin/skycoin-cx/t4-cx-library-metaopcodes"
-	"github.com/skycoin/skycoin-cx/t4-cx-library-reflectopcodes"
-	"github.com/skycoin/skycoin-cx/t4-cx-library-serializeopcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-interpreter"
 	core "github.com/skycoin/skycoin-cx/t5-cx-library-core"
 	"github.com/skycoin/skycoin-cx/t6-cx-command-programrun"
@@ -82,15 +79,11 @@ func TestFunctionalRunMetaAllocs(t *testing.T) {
 		interpreter.RunPrepare(prgrm)
 		compiled = append(compiled, prgrm)
 	}
-	tables := make([]ast.ReflectTable, len(compiled))
-	for i, prgrm := range compiled {
-		tables[i] = ast.ReflectTableBuild(prgrm)
+	for _, prgrm := range compiled {
+		prgrm.ProgramReflectTableSet(ast.ReflectTableBuild(prgrm))
 	}
 	next := 0
 	allocs := testing.AllocsPerRun(runs, func() {
-		reflectopcodes.Library.LibraryTypeTable = tables[next]
-		serializeopcodes.LibraryPrepare(tables[next])
-		metaopcodes.LibraryPrepare(tables[next])
 		if err := interpreter.RunCompiled(compiled[next], 0, nil); err != nil {
 			t.Fatal(err)
 		}

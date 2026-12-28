@@ -214,7 +214,7 @@ func opFunctionWrite(text *strings.Builder, bindings *packageBindings, function 
 			if boundValue.ValueReferenceInterface {
 				expected = "*" + expected
 			}
-			fmt.Fprintf(text, "\t%s, found%d := objectReferenceObject(%s.I32Get(prgrm)).(%s)\n\tif !found%d {\n\t\tobjectReferenceFault(prgrm, %s.I32Get(prgrm), (%s)(nil))\n\t\treturn\n\t}\n",
+			fmt.Fprintf(text, "\t%s, found%d := objectReferenceObject(prgrm, %s.I32Get(prgrm)).(%s)\n\tif !found%d {\n\t\tobjectReferenceFault(prgrm, %s.I32Get(prgrm), (%s)(nil))\n\t\treturn\n\t}\n",
 				variableName, index, input, boundValue.ValueAccessorGoType, index, input, expected)
 			arguments[index] = referenceArgument(boundValue, variableName, function.FunctionReceiver && index == 0)
 		case valueFormAnyHeldI32:

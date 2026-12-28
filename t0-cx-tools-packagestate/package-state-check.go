@@ -1,5 +1,5 @@
-// Command packagestate lists the package variables of the core and the runtime
-// that hold state, which belongs in the state struct of a run, see
+// Command packagestate lists the package variables of the core, the runtime and the
+// libraries that hold state, which belongs in the state struct of a run, see
 // docs/RunState.md. It compares them with package-state-allowlist.txt, which
 // must only shrink.
 package main
@@ -38,7 +38,7 @@ func main() {
 			failed = true
 		}
 	}
-	fmt.Println(len(variables), "package variables of the core and the runtime hold state")
+	fmt.Println(len(variables), "package variables of the core, the runtime and the libraries hold state")
 	if failed {
 		os.Exit(1)
 	}

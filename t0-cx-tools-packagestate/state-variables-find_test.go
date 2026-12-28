@@ -34,7 +34,7 @@ func change() *int {
 }
 `,
 		"t0-cx-core-sample/sample_test.go": "package sample\n\nvar testOnly int\n",
-		"t1-cx-library-other/other.go":     "package other\n\nimport \"github.com/skycoin/skycoin-cx/t0-cx-core-sample\"\n\nvar notCore int\n\nfunc change() { sample.Elsewhere = 2 }\n",
+		"t1-cx-tools-other/other.go":       "package other\n\nimport \"github.com/skycoin/skycoin-cx/t0-cx-core-sample\"\n\nvar notCore int\n\nfunc change() { sample.Elsewhere = 2 }\n",
 	} {
 		path := filepath.Join(root, name)
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {

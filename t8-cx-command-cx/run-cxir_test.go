@@ -189,7 +189,6 @@ func TestFunctionalRunCxirAllocs(t *testing.T) {
 	discardStdout(t)
 	const runs = 3
 	var compiled []*ast.CXProgram
-	var states []cxiropcodes.LibraryState
 	for i := 0; i <= runs; i++ {
 		prgrm := runCxirCompile(t, runCxirSource)
 		image, _, outside := programrun.ExecutorLower(prgrm)
@@ -198,12 +197,10 @@ func TestFunctionalRunCxirAllocs(t *testing.T) {
 		}
 		interpreter.RunPrepare(prgrm)
 		compiled = append(compiled, prgrm)
-		cxiropcodes.LibraryPrepare(&image, &prgrm.ProgramOperationsEnabled)
-		states = append(states, cxiropcodes.Library)
+		cxiropcodes.LibraryPrepare(prgrm, &image, &prgrm.ProgramOperationsEnabled)
 	}
 	next := 0
 	allocs := testing.AllocsPerRun(runs, func() {
-		cxiropcodes.Library = states[next]
 		if err := interpreter.RunCompiled(compiled[next], 0, nil); err != nil {
 			t.Fatal(err)
 		}

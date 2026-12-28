@@ -78,10 +78,10 @@ var programRunExtensionTurn = make(chan struct{}, 1)
 // only the program.
 //
 // ProgramRun may be called from several goroutines at once. The compiles
-// take turns. The runs of programs that use only the core and the file, net,
-// terminal, osproc, clock, random and host ABI libraries go on at the same time, each
-// with its own open files, file log, sockets, arguments, input and screen. A
-// program that uses another system library, or files in localstorage, runs
+// take turns. The runs of programs go on at the same time, each with its own
+// open files, file log, sockets, arguments, input, screen and library objects,
+// see docs/RunState.md. A program that uses the compiler, cxshell or graphics
+// library, or files in localstorage, runs
 // alone, so no other program starts before it ends. Programs that call
 // registered functions take turns with each other, except those that call only
 // libraries of extension.Library.LibraryProgramsConcurrent.
@@ -109,7 +109,7 @@ func ProgramRun(args []string, options ProgramRunOptions) int {
 func programRunStateShared(prgrm *ast.CXProgram) bool {
 	for library, used := range prgrm.ProgramLibrariesUsed {
 		switch library {
-		case opcodetable.LibraryCodeNet, opcodetable.LibraryCodeTerminal, opcodetable.LibraryCodeOsproc, opcodetable.LibraryCodeClock, opcodetable.LibraryCodeRandom, opcodetable.LibraryCodeHostAbi:
+		case opcodetable.LibraryCodeNet, opcodetable.LibraryCodeTerminal, opcodetable.LibraryCodeOsproc, opcodetable.LibraryCodeCipher, opcodetable.LibraryCodeReflect, opcodetable.LibraryCodeSerialize, opcodetable.LibraryCodeMeta, opcodetable.LibraryCodeCxir, opcodetable.LibraryCodeClock, opcodetable.LibraryCodeRandom, opcodetable.LibraryCodeHostAbi:
 		case opcodetable.LibraryCodeFile:
 			if used && prgrm.ProgramFileSystem != nil && prgrm.ProgramFileSystem.FileSystemName() == sandbox.FileSystemLogName(sandbox.FileSystemBackingLocalStorage) {
 				return true

@@ -12,7 +12,8 @@ import (
 )
 
 // StateVariablesFind returns path|name of every package variable below root
-// that holds state, in the packages of the core and the runtime. A variable
+// that holds state, in the packages of the core, the runtime and the
+// libraries. A variable
 // holds state when it has no initial value, when its initial value is made to
 // be changed, or when any package assigns it, a part of it or its address.
 func StateVariablesFind(root string) ([]string, error) {
@@ -42,7 +43,7 @@ func StateVariablesFind(root string) ([]string, error) {
 		}
 		relative = filepath.ToSlash(relative)
 		fileWritesFind(file, path.Dir(relative), written)
-		if directory := path.Dir(relative); strings.Contains(directory, "-cx-core-") || strings.Contains(directory, "-cx-runtime-") {
+		if directory := path.Dir(relative); directoryCheckNeeded(directory) {
 			fileVariablesFind(file, relative, declared, written)
 		}
 		return nil
@@ -217,4 +218,10 @@ func variableOf(target ast.Expr, imports map[string]string, directory string) (s
 			return "", false
 		}
 	}
+}
+
+// directoryCheckNeeded reports whether directory is a package of the core, the
+// runtime or a library, whose code runs as part of a run.
+func directoryCheckNeeded(directory string) bool {
+	return strings.Contains(directory, "-cx-core-") || strings.Contains(directory, "-cx-runtime-") || strings.Contains(directory, "-cx-library-")
 }

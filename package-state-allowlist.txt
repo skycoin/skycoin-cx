@@ -1,5 +1,8 @@
 t0-cx-core-syspackages/package-default-import.go|DefaultPackages
 t0-cx-library-driver/t0-cx-core-hostpath/path-base-table.go|baseTable
+t0-cx-library-glfw/glfw-functions_js.go|timeStartMilliseconds
+t0-cx-library-glfw/glfw-window_js.go|windowsOpen
+t0-cx-library-webgl/context-state_js.go|webglState
 t0-cx-runtime-filelog/file-log-open.go|enabled
 t1-cx-core-hostabi/command-definition-table.go|CommandDefinitionTable
 t1-cx-core-networkbatch/net-socket-errno_windows.go|netErrnoAddressInUse
@@ -31,3 +34,9 @@ t3-cx-core-ast/opcode-dispatch-table.go|OpcodeDispatch
 t3-cx-core-ast/operation-count.go|OperationCount
 t3-cx-core-ast/program-memory-allocate.go|programMemoryReserve
 t3-cx-runtime-vm/operation-count.go|OperationCount
+t4-cx-library-compileropcodes/compiler-library-state.go|Library
+t5-cx-library-gostd/binding-function-value.go|functionValueResultZero
+t5-cx-library-graphics/cxfx-state.go|cxfxState
+t5-cx-library-javascript/javascript-library_js.go|exceptionCatchingApply
+t5-cx-library-javascript/value-reference-table_js.go|valueReferences
+t6-cx-library-registry/library-package-register.go|opcodeDispatchLinkOnce

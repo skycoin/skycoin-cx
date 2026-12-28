@@ -34,7 +34,8 @@ gid. `HashStateGidOfIndex` turns that number into the gid of the live object.
 
 A package of the core cannot name a library, so `CxRunStateLibraries` has one
 place for the state struct of each system library. The library makes its state
-at first use. `CxRunStateRelease` calls `LibraryStateRelease` of each one, which
+at first use. `CxRunStatePackages` is the same for a package without a library
+number. `CxRunStateRelease` calls `LibraryStateRelease` of each one, which
 releases its objects through its managers.
 
 | State | Owner | Package |
@@ -42,10 +43,17 @@ releases its objects through its managers.
 | hashes of the cipher library | `HashStateMng`, `HashTable` | `t1-cx-core-cipherstate`, `t4-cx-library-cipher` |
 | processes of `osproc.RunStart` | `CommandRunMng` | `t1-cx-library-osprocstate` |
 | where the net library reads from | `NetSource` | `t2-cx-core-runstate` |
+| types that reflect, serialize and meta read | `ReflectTableRunState` | `t3-cx-core-ast` |
+| images of the cxir library | `LibraryState` | `t4-cx-library-cxiropcodes` |
+| compiled regular expressions | `CompiledMng`, `LibraryState` | `t4-cx-library-regexp` |
+| Go objects that a program holds by number | `objectReferenceTable` | `t5-cx-library-gostd` |
 | windows, events, fonts, pictures and callbacks | `RunState` | `t5-cx-library-graphics` |
 
 The tables of the graphics library are not made by the generator yet. One text
 buffer for the GL calls still belongs to the process.
+The compiler library, the JavaScript library and the shell also have one state
+for the process. No other such program runs before a program that calls one of
+them ends.
 
 ## The two asserts
 
@@ -69,6 +77,6 @@ A check that a CX program or its input can make fail is always the first one.
 
 ## The check
 
-`make check-packagestate` looks for package variables with state in the core
-and the runtime. It fails on a new one. `package-state-allowlist.txt` lists
+`make check-packagestate` looks for package variables with state in the core,
+the runtime and the libraries. It fails on a new one. `package-state-allowlist.txt` lists
 those that are left, and the list only gets shorter.

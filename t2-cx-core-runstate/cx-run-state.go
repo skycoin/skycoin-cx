@@ -16,4 +16,6 @@ type CxRunState struct {
 	// core cannot name, by library number. The library makes it at first use.
 	// An entry is nil until then.
 	CxRunStateLibraries [opcodetable.LibraryCount]LibraryState
+	// CxRunStatePackages is the same for the packages without a library number.
+	CxRunStatePackages [PackageCodeCount]LibraryState
 }
