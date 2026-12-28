@@ -122,6 +122,8 @@ A Go program sets `ProgramRunStateReaderCounted` and calls
 at each change of the state. It never reaches the program, its record or its
 replay. Two clock reads take about 65 ns, so with a profile a short command
 takes about twice as long. Without a profile no clock is read.
+The clock of Windows can move in steps of half a millisecond, so a short stay may
+count as 0 ns there.
 
 ## The two asserts
 

@@ -59,8 +59,8 @@ func main() {
 					t.Errorf("%s entered %d times, want %d", runstate.CxRunStateCodeNameOf(state), entryCount, want)
 				}
 			}
-			if entryCount, nanoseconds := reader.ProgramRunStateReaderCountRead(runstate.CxRunStateCodeHeapCollect); entryCount == 0 || nanoseconds == 0 {
-				t.Errorf("heap-collect entered %d times for %d ns", entryCount, nanoseconds)
+			if entryCount, _ := reader.ProgramRunStateReaderCountRead(runstate.CxRunStateCodeHeapCollect); entryCount == 0 {
+				t.Error("heap-collect never entered")
 			}
 			if _, nanoseconds := reader.ProgramRunStateReaderCountRead(runstate.CxRunStateCodeHostAnswerWait); nanoseconds < holdNanoseconds {
 				t.Errorf("host-answer-wait for %d ns, want at least %d", nanoseconds, holdNanoseconds)
