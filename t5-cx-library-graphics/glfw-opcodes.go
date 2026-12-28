@@ -40,7 +40,8 @@ func OpGlfwCreateWindow(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 	window, err := glfw.CreateWindow(int(inputs[0].I32Get(prgrm)), int(inputs[1].I32Get(prgrm)),
 		stringpool.StringView(ast.ProgramStringBytesRead(prgrm, &inputs[2])), nil, nil)
 	if err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 	outputs[0].I32Set(prgrm, cxfxWindowAdd(prgrm, window))
 }

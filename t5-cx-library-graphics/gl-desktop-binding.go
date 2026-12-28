@@ -7,7 +7,6 @@ package graphics
 
 import (
 	"github.com/go-gl/gl/v3.2-compatibility/gl"
-	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
@@ -58,31 +57,19 @@ func cxglBindTexture(target uint32, texture uint32) {
 }
 
 func cxglDeleteTextures(n int32, textures *uint32) {
-	if n > 1 {
-		panic(valuetypes.CXRuntimeNotImplemented)
-	}
 	gl.DeleteTextures(n, textures)
 }
 
 func cxglGenTextures(n int32, textures *uint32) {
-	if n > 1 {
-		panic(valuetypes.CXRuntimeNotImplemented)
-	}
 	gl.GenTextures(n, textures)
 }
 
 // cxgl_1_5
 func cxglDeleteBuffers(n int32, buffers *uint32) {
-	if n > 1 {
-		panic(valuetypes.CXRuntimeNotImplemented)
-	}
 	gl.DeleteBuffers(n, buffers)
 }
 
 func cxglGenBuffers(n int32, buffers *uint32) {
-	if n > 1 {
-		panic(valuetypes.CXRuntimeNotImplemented)
-	}
 	gl.GenBuffers(n, buffers)
 }
 
@@ -151,9 +138,6 @@ func cxglGetUniformLocation(program uint32, uniformName []byte) int32 {
 // length, so it is not copied. The memory stays pinned while GL reads it.
 // GCREACH: allocates the argument holder once, see docs/GarbageCollector.md.
 func cxglShaderSource(shader uint32, count int32, source []byte) {
-	if count > 1 {
-		panic(valuetypes.CXRuntimeNotImplemented)
-	}
 	if cxfxState.CxfxShaderSource == nil {
 		cxfxState.CxfxShaderSource = &ShaderSourceArgument{}
 	}
@@ -228,30 +212,18 @@ func cxglClearBufferfv(buffer uint32, drawBuffer int32, clearValues []float32) {
 }
 
 func cxglDeleteRenderbuffers(n int32, renderbuffers *uint32) {
-	if n > 1 {
-		panic(valuetypes.CXRuntimeNotImplemented)
-	}
 	gl.DeleteRenderbuffers(n, renderbuffers)
 }
 
 func cxglGenRenderbuffers(n int32, renderbuffers *uint32) {
-	if n > 1 {
-		panic(valuetypes.CXRuntimeNotImplemented)
-	}
 	gl.GenRenderbuffers(n, renderbuffers)
 }
 
 func cxglDeleteFramebuffers(n int32, framebuffers *uint32) {
-	if n > 1 {
-		panic(valuetypes.CXRuntimeNotImplemented)
-	}
 	gl.DeleteFramebuffers(n, framebuffers)
 }
 
 func cxglGenFramebuffers(n int32, framebuffers *uint32) {
-	if n > 1 {
-		panic(valuetypes.CXRuntimeNotImplemented)
-	}
 	gl.GenFramebuffers(n, framebuffers)
 }
 
@@ -264,37 +236,25 @@ func cxglBindVertexArray(array uint32) {
 }
 
 func cxglDeleteVertexArraysAPPLE(n int32, arrays *uint32) {
-	if n > 1 {
-		panic(valuetypes.CXRuntimeNotImplemented)
-	}
 	gl.DeleteVertexArraysAPPLE(n, arrays)
 }
 
 func cxglDeleteVertexArrays(n int32, arrays *uint32) {
-	if n > 1 {
-		panic(valuetypes.CXRuntimeNotImplemented)
-	}
 	gl.DeleteVertexArrays(n, arrays)
 }
 
 func cxglGenVertexArraysAPPLE(n int32, arrays *uint32) {
-	if n > 1 {
-		panic(valuetypes.CXRuntimeNotImplemented)
-	}
 	gl.GenVertexArraysAPPLE(n, arrays)
 }
 
 func cxglGenVertexArrays(n int32, arrays *uint32) {
-	if n > 1 {
-		panic(valuetypes.CXRuntimeNotImplemented)
-	}
 	gl.GenVertexArrays(n, arrays)
 }
 
 // gl_0_0
 func OpGlLightfv(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	// pointers
-	panic("gl.Lightfv")
+	glCallMissingReport(prgrm)
 }
 
 // cxglFloatExtensionsCore are the WebGL extensions whose features OpenGL

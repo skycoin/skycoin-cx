@@ -16,19 +16,22 @@ import (
 func OpAlLoadWav(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	file, fileError := ast.ProgramSandboxFileOpen(prgrm, &inputs[0], cxfxCallPoolReset(prgrm))
 	if fileError != nil {
-		cxfxFileFailureReport(cxfxFileFailureWavOpen, ast.ProgramStringBytesRead(prgrm, &inputs[0]), fileError, nil)
+		cxfxFileFailureReport(prgrm, cxfxFileFailureWavOpen, ast.ProgramStringBytesRead(prgrm, &inputs[0]), fileError, nil)
+		return
 	}
 	defer file.Close()
 	reader := bufio.NewReader(file)
 
 	wav, err := wav.New(reader)
 	if err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 
 	samples, err := wav.ReadSamples(wav.Samples)
 	if err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 
 	encoded := encoder.Serialize(samples)

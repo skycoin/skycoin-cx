@@ -34,7 +34,8 @@ func OpGltextLoadTrueTypeCore(prgrm *ast.CXProgram, inputs []ast.CXValue, output
 // VIOLATION STRHOT-185: B, hands the text to gltext as a view of program memory, #432.
 func OpGltextPrintf(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	if err := cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)).Printf(inputs[1].F32Get(prgrm), inputs[2].F32Get(prgrm), "%s", stringpool.StringView(ast.ProgramStringBytesRead(prgrm, &inputs[3]))); err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 }
 

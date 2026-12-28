@@ -82,17 +82,14 @@ func imageDecode(file filetable.File) (image.Image, error) {
 	return nil, image.ErrFormat
 }
 
-func decodeImg(file filetable.File, cpuCopy bool) (pixelBytes []byte, width int32, height int32, pixels []float32) {
+func decodeImg(prgrm *ast.CXProgram, file filetable.File, cpuCopy bool) (pixelBytes []byte, width int32, height int32, pixels []float32) {
 	img, err := imageDecode(file)
 	if err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 
 	rgba := image.NewRGBA(img.Bounds())
-	if rgba.Stride != rgba.Rect.Size().X*4 {
-		panic("unsupported stride")
-	}
-
 	draw.Draw(rgba, rgba.Bounds(), img, image.Point{0, 0}, draw.Src)
 	pixelBytes = rgba.Pix
 	width = int32(rgba.Rect.Size().X)
@@ -337,11 +334,13 @@ func decodeHdr(file filetable.File) (pixelBytes []byte, i32Width int32, i32Heigh
 func uploadTexture(prgrm *ast.CXProgram, pathBytes []byte, target uint32, level uint32, cpuCopy bool) int32 {
 	programPath, fileError := sandbox.PathClean(cxfxCallPoolReset(prgrm).StringPoolArenaFree(), pathBytes)
 	if fileError != nil {
-		cxfxFileFailureReport(cxfxFileFailureTexturePath, pathBytes, fileError, nil)
+		cxfxFileFailureReport(prgrm, cxfxFileFailureTexturePath, pathBytes, fileError, nil)
+		return -1
 	}
 	file, fileError := sandbox.FileOpen(prgrm.ProgramFileSystem, programPath)
 	if fileError != nil {
-		cxfxFileFailureReport(cxfxFileFailureTextureOpen, pathBytes, fileError, nil)
+		cxfxFileFailureReport(prgrm, cxfxFileFailureTextureOpen, pathBytes, fileError, nil)
+		return -1
 	}
 	defer file.Close()
 
@@ -358,7 +357,7 @@ func uploadTexture(prgrm *ast.CXProgram, pathBytes []byte, target uint32, level 
 		internalFormat = cxglRGBA8
 		inputFormat = cxglRGBA
 		inputType = cxglUnsignedByte
-		pixelBytes, width, height, pixels = decodeImg(file, cpuCopy)
+		pixelBytes, width, height, pixels = decodeImg(prgrm, file, cpuCopy)
 		if len(pixels) > 0 {
 			texturePixelsIndex = cxfxTexturePixelsAdd(prgrm, TexturePixels{
 				TexturePixelsWidth:  width,
@@ -418,6 +417,9 @@ func OpGlNewTextureCube(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 		path := make([]byte, 0, len(pattern)+len(faces[i])+len(extension))
 		path = append(append(append(path, pattern...), faces[i][:]...), extension...)
 		uploadTexture(prgrm, path, uint32(cxglTextureCubeMapPositiveX+i), 0, false)
+		if prgrm.RuntimeFaultRaised() {
+			return
+		}
 	}
 	outputs[0].I32Set(prgrm, int32(texture))
 }
@@ -447,13 +449,15 @@ func OpGlUploadImageToTexture(prgrm *ast.CXProgram, inputs []ast.CXValue, output
 func OpGlNewGIF(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	file, fileError := ast.ProgramSandboxFileOpen(prgrm, &inputs[0], cxfxCallPoolReset(prgrm))
 	if fileError != nil {
-		cxfxFileFailureReport(cxfxFileFailureGifOpen, ast.ProgramStringBytesRead(prgrm, &inputs[0]), fileError, nil)
+		cxfxFileFailureReport(prgrm, cxfxFileFailureGifOpen, ast.ProgramStringBytesRead(prgrm, &inputs[0]), fileError, nil)
+		return
 	}
 	defer file.Close()
 
 	animation, err := gif.DecodeAll(bufio.NewReader(file))
 	if err != nil {
-		cxfxFileFailureReport(cxfxFileFailureGifDecode, ast.ProgramStringBytesRead(prgrm, &inputs[0]), nil, err)
+		cxfxFileFailureReport(prgrm, cxfxFileFailureGifDecode, ast.ProgramStringBytesRead(prgrm, &inputs[0]), nil, err)
+		return
 	}
 
 	outputs[0].I32Set(prgrm, cxfxGifAdd(prgrm, animation))
@@ -533,29 +537,41 @@ func OpGlGetTexLevelParameteriv(prgrm *ast.CXProgram, inputs []ast.CXValue, outp
 
 // gl_1_1
 func OpGlDeleteTextures(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	if !objectCountSupported(prgrm, inputs[0].I32Get(prgrm)) {
+		return
+	}
 	inpV1 := uint32(inputs[1].I32Get(prgrm))
-	cxglDeleteTextures(inputs[0].I32Get(prgrm), &inpV1) // will panic if inp0 > 1
+	cxglDeleteTextures(inputs[0].I32Get(prgrm), &inpV1)
 }
 
 func OpGlGenTextures(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	if !objectCountSupported(prgrm, inputs[0].I32Get(prgrm)) {
+		return
+	}
 	inpV1 := uint32(inputs[1].I32Get(prgrm))
-	cxglGenTextures(inputs[0].I32Get(prgrm), &inpV1) // will panic if inp0 > 1
+	cxglGenTextures(inputs[0].I32Get(prgrm), &inpV1)
 	outputs[0].I32Set(prgrm, int32(inpV1))
 }
 
 // gl_1_5
 func OpGlDeleteBuffers(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	if !objectCountSupported(prgrm, inputs[0].I32Get(prgrm)) {
+		return
+	}
 	inpV1 := uint32(inputs[1].I32Get(prgrm))
 	cxglDeleteBuffers(
 		inputs[0].I32Get(prgrm),
-		&inpV1) // will panic if inp0 > 1
+		&inpV1)
 }
 
 func OpGlGenBuffers(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	if !objectCountSupported(prgrm, inputs[0].I32Get(prgrm)) {
+		return
+	}
 	inpV1 := uint32(inputs[1].I32Get(prgrm))
 	cxglGenBuffers(
 		inputs[0].I32Get(prgrm),
-		&inpV1) // will panic if inp0 > 1
+		&inpV1)
 	outputs[0].I32Set(prgrm, int32(inpV1))
 }
 
@@ -631,6 +647,9 @@ func OpGlGetUniformLocation(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs 
 }
 
 func OpGlShaderSource(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	if !objectCountSupported(prgrm, inputs[1].I32Get(prgrm)) {
+		return
+	}
 	cxglShaderSource(
 		uint32(inputs[0].I32Get(prgrm)),
 		inputs[1].I32Get(prgrm),
@@ -780,24 +799,36 @@ func OpGlClearBufferF(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.
 }
 
 func OpGlDeleteRenderbuffers(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	if !objectCountSupported(prgrm, inputs[0].I32Get(prgrm)) {
+		return
+	}
 	inpV1 := uint32(inputs[1].I32Get(prgrm))
-	cxglDeleteRenderbuffers(inputs[0].I32Get(prgrm), &inpV1) // will panic if inp0 > 1
+	cxglDeleteRenderbuffers(inputs[0].I32Get(prgrm), &inpV1)
 }
 
 func OpGlGenRenderbuffers(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	if !objectCountSupported(prgrm, inputs[0].I32Get(prgrm)) {
+		return
+	}
 	inpV1 := uint32(inputs[1].I32Get(prgrm))
-	cxglGenRenderbuffers(inputs[0].I32Get(prgrm), &inpV1) // will panic if inp0 > 1
+	cxglGenRenderbuffers(inputs[0].I32Get(prgrm), &inpV1)
 	outputs[0].I32Set(prgrm, int32(inpV1))
 }
 
 func OpGlDeleteFramebuffers(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	if !objectCountSupported(prgrm, inputs[0].I32Get(prgrm)) {
+		return
+	}
 	inpV1 := uint32(inputs[1].I32Get(prgrm))
-	cxglDeleteFramebuffers(inputs[0].I32Get(prgrm), &inpV1) // will panic if inp0 > 1
+	cxglDeleteFramebuffers(inputs[0].I32Get(prgrm), &inpV1)
 }
 
 func OpGlGenFramebuffers(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	if !objectCountSupported(prgrm, inputs[0].I32Get(prgrm)) {
+		return
+	}
 	inpV1 := uint32(inputs[1].I32Get(prgrm))
-	cxglGenFramebuffers(inputs[0].I32Get(prgrm), &inpV1) // will panic if inp0 > 1
+	cxglGenFramebuffers(inputs[0].I32Get(prgrm), &inpV1)
 	outputs[0].I32Set(prgrm, int32(inpV1))
 }
 
@@ -811,34 +842,46 @@ func OpGlBindVertexArray(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 }
 
 func OpGlDeleteVertexArrays(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	if !objectCountSupported(prgrm, inputs[0].I32Get(prgrm)) {
+		return
+	}
 	inpV0 := inputs[0].I32Get(prgrm)
 	inpV1 := uint32(inputs[1].I32Get(prgrm))
 	if runtime.GOOS == "darwin" {
-		cxglDeleteVertexArraysAPPLE(inpV0, &inpV1) // will panic if inp0 > 1
+		cxglDeleteVertexArraysAPPLE(inpV0, &inpV1)
 	} else {
-		cxglDeleteVertexArrays(inpV0, &inpV1) // will panic if inp0 > 1
+		cxglDeleteVertexArrays(inpV0, &inpV1)
 	}
 }
 
 func OpGlDeleteVertexArraysCore(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	if !objectCountSupported(prgrm, inputs[0].I32Get(prgrm)) {
+		return
+	}
 	inpV1 := uint32(inputs[1].I32Get(prgrm))
-	cxglDeleteVertexArrays(inputs[0].I32Get(prgrm), &inpV1) // will panic if inp0 > 1
+	cxglDeleteVertexArrays(inputs[0].I32Get(prgrm), &inpV1)
 }
 
 func OpGlGenVertexArrays(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	if !objectCountSupported(prgrm, inputs[0].I32Get(prgrm)) {
+		return
+	}
 	inpV0 := inputs[0].I32Get(prgrm)
 	inpV1 := uint32(inputs[1].I32Get(prgrm))
 	if runtime.GOOS == "darwin" {
-		cxglGenVertexArraysAPPLE(inpV0, &inpV1) // will panic if inp0 > 1
+		cxglGenVertexArraysAPPLE(inpV0, &inpV1)
 	} else {
-		cxglGenVertexArrays(inpV0, &inpV1) // will panic if inp0 > 1
+		cxglGenVertexArrays(inpV0, &inpV1)
 	}
 	outputs[0].I32Set(prgrm, int32(inpV1))
 }
 
 func OpGlGenVertexArraysCore(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	if !objectCountSupported(prgrm, inputs[0].I32Get(prgrm)) {
+		return
+	}
 	inpV1 := uint32(inputs[1].I32Get(prgrm))
-	cxglGenVertexArrays(inputs[0].I32Get(prgrm), &inpV1) // will panic if inp0 > 1
+	cxglGenVertexArrays(inputs[0].I32Get(prgrm), &inpV1)
 	outputs[0].I32Set(prgrm, int32(inpV1))
 }
 
@@ -858,4 +901,20 @@ func texturePathExtension(path []byte) []byte {
 		}
 	}
 	return nil
+}
+
+// objectCountSupported is false, and raises a runtime error, for more than one
+// object in a call, since an opcode hands over one object name.
+func objectCountSupported(prgrm *ast.CXProgram, count int32) bool {
+	if count > 1 {
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeNotImplemented)
+		return false
+	}
+	return true
+}
+
+// glCallMissingReport raises the runtime error of gl.Lightfv, which no build has.
+// STRHOT REPORTER: names the call in the error that ends the program, #412.
+func glCallMissingReport(prgrm *ast.CXProgram) {
+	ast.RuntimeFaultRaise(prgrm, "gl.Lightfv")
 }

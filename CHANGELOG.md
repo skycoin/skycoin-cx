@@ -326,6 +326,7 @@
 
 #### Fixed
 
+- An error in `sys/gl`, `sys/al`, `sys/glfw` or `sys/gltext`, such as a missing picture or two objects in a `gl.GenBuffers` call, is raised as a runtime error of the program. It was a Go panic that the loop turned into the same error.
 - Source text cannot make the compiler panic in the ways a random search found. An index of a call without a result, as in `f()[0]`, is a compile error, a string or comment longer than 1 MiB is read whole and in linear time, and an embedded compile that ended early leaves no global statement for the next one. `make test-fuzz` runs the search and CI runs it.
 - `gotime.Parse` gives the same time on every computer. It took a zone name such as `EDT` from the time zone of the computer and now reads it as UTC does. A program that wants another zone calls `gotime.ParseInLocation`
 - `&&` and `||` do not read a bool field on their right side when the left side decides, as in `i < 0 || list.items[i].open` and `present && node.next.open`. The index or the pointer was read before the test and ended the program. A program with such an operand compiles to other bytes, so its program hash changes. The language version does not change

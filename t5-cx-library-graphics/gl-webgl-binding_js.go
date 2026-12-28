@@ -5,7 +5,6 @@ package graphics
 import (
 	"encoding/binary"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	gl "github.com/skycoin/skycoin-cx/t0-cx-library-webgl"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
@@ -36,15 +35,7 @@ const (
 // OpGlInit takes the WebGL2 context of the current window.
 func OpGlInit(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	if err := gl.Init(); err != nil {
-		panic(err.Error())
-	}
-}
-
-// cxglOneObjectRequire ends a program that makes or deletes more than one GL
-// object in a call, which the desktop build does not do either.
-func cxglOneObjectRequire(n int32) {
-	if n > 1 {
-		panic(valuetypes.CXRuntimeNotImplemented)
+		ast.RuntimeFaultRaise(prgrm, err.Error())
 	}
 }
 
@@ -77,22 +68,18 @@ func cxglBindTexture(target uint32, texture uint32) {
 }
 
 func cxglDeleteTextures(n int32, textures *uint32) {
-	cxglOneObjectRequire(n)
 	gl.DeleteTextures(*textures)
 }
 
 func cxglGenTextures(n int32, textures *uint32) {
-	cxglOneObjectRequire(n)
 	*textures = gl.GenTextures()
 }
 
 func cxglDeleteBuffers(n int32, buffers *uint32) {
-	cxglOneObjectRequire(n)
 	gl.DeleteBuffers(*buffers)
 }
 
 func cxglGenBuffers(n int32, buffers *uint32) {
-	cxglOneObjectRequire(n)
 	*buffers = gl.GenBuffers()
 }
 
@@ -155,7 +142,6 @@ func cxglGetUniformLocation(program uint32, uniformName []byte) int32 {
 }
 
 func cxglShaderSource(shader uint32, count int32, source []byte) {
-	cxglOneObjectRequire(count)
 	gl.ShaderSource(shader, string(source))
 }
 
@@ -216,22 +202,18 @@ func cxglClearBufferfv(buffer uint32, drawBuffer int32, clearValues []float32) {
 }
 
 func cxglDeleteRenderbuffers(n int32, renderbuffers *uint32) {
-	cxglOneObjectRequire(n)
 	gl.DeleteRenderbuffers(*renderbuffers)
 }
 
 func cxglGenRenderbuffers(n int32, renderbuffers *uint32) {
-	cxglOneObjectRequire(n)
 	*renderbuffers = gl.GenRenderbuffers()
 }
 
 func cxglDeleteFramebuffers(n int32, framebuffers *uint32) {
-	cxglOneObjectRequire(n)
 	gl.DeleteFramebuffers(*framebuffers)
 }
 
 func cxglGenFramebuffers(n int32, framebuffers *uint32) {
-	cxglOneObjectRequire(n)
 	*framebuffers = gl.GenFramebuffers()
 }
 
@@ -244,29 +226,25 @@ func cxglBindVertexArray(array uint32) {
 }
 
 func cxglDeleteVertexArraysAPPLE(n int32, arrays *uint32) {
-	cxglOneObjectRequire(n)
 	gl.DeleteVertexArrays(*arrays)
 }
 
 func cxglDeleteVertexArrays(n int32, arrays *uint32) {
-	cxglOneObjectRequire(n)
 	gl.DeleteVertexArrays(*arrays)
 }
 
 func cxglGenVertexArraysAPPLE(n int32, arrays *uint32) {
-	cxglOneObjectRequire(n)
 	*arrays = gl.GenVertexArrays()
 }
 
 func cxglGenVertexArrays(n int32, arrays *uint32) {
-	cxglOneObjectRequire(n)
 	*arrays = gl.GenVertexArrays()
 }
 
 // OpGlLightfv ends the program, as on the desktop: the fixed pipeline has
 // no lighting.
 func OpGlLightfv(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	panic("gl.Lightfv")
+	glCallMissingReport(prgrm)
 }
 
 func cxglGetExtension(extensionNameBytes []byte) bool {

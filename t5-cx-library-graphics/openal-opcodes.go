@@ -62,7 +62,8 @@ func OpAlExtensions(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CX
 
 func OpAlOpenDevice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	if err := al.OpenDevice(); err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 }
 
