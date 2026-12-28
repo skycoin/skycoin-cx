@@ -239,7 +239,7 @@ The text of a removed place says what was wrong before.
 | HOST-104 | `t3-cx-runtime-vm/vm-machine.go` `Machine.MachineProgramRun` | the machine holds a function that starts a process | equal runs, replay, limits | open |
 | HOST-105 | `t3-cx-runtime-vm/vm-machine.go` `MachineNew` | makes a terminal state of the host for every machine | none | open |
 | HOST-121 | `t5-cx-library-fileopcodes/osproc-library-state.go` `osprocCommandRunSlots` | one table of processes for all programs of the process | equal runs, limits | removed |
-| HOST-126 | `t5-cx-library-graphics/cxfx-state.go` `cxfxState` | one set of windows, fonts and textures for all programs of the process | equal runs | open |
+| HOST-126 | `t5-cx-library-graphics/cxfx-state.go` `cxfxState` | one text buffer for the GL calls of all programs of the process | equal runs | open |
 | HOST-127 | `t5-cx-library-graphics/event-queue.go` `events` | one queue of window events for all programs of the process | equal runs, replay | removed |
 | HOST-147 | `t2-cx-core-runstate/net-source.go` `NetSource` | the state of a run names the record file of the host | replay | open |
 

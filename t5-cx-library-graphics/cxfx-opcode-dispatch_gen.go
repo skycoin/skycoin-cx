@@ -293,15 +293,15 @@ func CxfxOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 	case 731:
 		OpGlfwCreateWindow(prgrm, inputs, outputs)
 	case 732:
-		cxfxWindowGet(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)).MakeContextCurrent()
+		cxfxWindowGet(prgrm, valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)).MakeContextCurrent()
 	case 733:
-		valuetypes.BoolWrite(prgrm.Memory, outputs[0].Offset, cxfxWindowGet(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)).ShouldClose())
+		valuetypes.BoolWrite(prgrm.Memory, outputs[0].Offset, cxfxWindowGet(prgrm, valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)).ShouldClose())
 	case 734:
-		cxfxWindowGet(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)).SetShouldClose(valuetypes.BoolRead(prgrm.Memory, inputs[1].Offset))
+		cxfxWindowGet(prgrm, valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)).SetShouldClose(valuetypes.BoolRead(prgrm.Memory, inputs[1].Offset))
 	case 735:
 		OpGlfwPollEvents(prgrm, inputs, outputs)
 	case 736:
-		cxfxWindowGet(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)).SwapBuffers()
+		cxfxWindowGet(prgrm, valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)).SwapBuffers()
 	case 737:
 		OpGlfwGetFramebufferSize(prgrm, inputs, outputs)
 	case 738:
@@ -335,11 +335,11 @@ func CxfxOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 	case 752:
 		OpGlfwGetCursorPos(prgrm, inputs, outputs)
 	case 753:
-		cxfxWindowGet(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)).SetInputMode(glfw.InputMode(valuetypes.I32Read(prgrm.Memory, inputs[1].Offset)), int(valuetypes.I32Read(prgrm.Memory, inputs[2].Offset)))
+		cxfxWindowGet(prgrm, valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)).SetInputMode(glfw.InputMode(valuetypes.I32Read(prgrm.Memory, inputs[1].Offset)), int(valuetypes.I32Read(prgrm.Memory, inputs[2].Offset)))
 	case 754:
-		cxfxWindowGet(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)).SetPos(int(valuetypes.I32Read(prgrm.Memory, inputs[1].Offset)), int(valuetypes.I32Read(prgrm.Memory, inputs[2].Offset)))
+		cxfxWindowGet(prgrm, valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)).SetPos(int(valuetypes.I32Read(prgrm.Memory, inputs[1].Offset)), int(valuetypes.I32Read(prgrm.Memory, inputs[2].Offset)))
 	case 755:
-		valuetypes.I32Write(prgrm.Memory, outputs[0].Offset, int32(cxfxWindowGet(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)).GetKey(glfw.Key(valuetypes.I32Read(prgrm.Memory, inputs[1].Offset)))))
+		valuetypes.I32Write(prgrm.Memory, outputs[0].Offset, int32(cxfxWindowGet(prgrm, valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)).GetKey(glfw.Key(valuetypes.I32Read(prgrm.Memory, inputs[1].Offset)))))
 	case 756:
 		OpGlfwFuncI32I32(prgrm, inputs, outputs)
 	case 757:

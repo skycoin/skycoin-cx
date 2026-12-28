@@ -6,15 +6,16 @@ import (
 	"image/gif"
 	"sync"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-library-glfw"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
 // RunState holds what one run of a cxfx program creates, in fixed tables an
-// i32 handle indexes, see #432 and docs/RunState.md. The windows are in State,
-// as GLFW has one set of them for the process.
+// i32 handle indexes, see #432 and docs/RunState.md.
 type RunState struct {
+	CxfxWindowTable        [WindowCountMax]*glfw.Window
 	CxfxFontTable          [FontCountMax]*Font
 	CxfxTexturePixelsTable [TexturePixelsCountMax]TexturePixels
 	CxfxGifTable           [GifCountMax]*gif.GIF
@@ -54,8 +55,14 @@ func runStateOf(prgrm *ast.CXProgram) *RunState {
 	return state
 }
 
-// LibraryStateRelease drops the fonts, pictures, callbacks and events.
+// LibraryStateRelease ends the windows and drops the fonts, pictures, callbacks and events.
 func (state *RunState) LibraryStateRelease() {
+	for windowIndex, window := range state.CxfxWindowTable {
+		if window != nil {
+			window.Destroy()
+			state.CxfxWindowTable[windowIndex] = nil
+		}
+	}
 	state.CxfxFontTable = [FontCountMax]*Font{}
 	state.CxfxTexturePixelsTable = [TexturePixelsCountMax]TexturePixels{}
 	state.CxfxGifTable = [GifCountMax]*gif.GIF{}

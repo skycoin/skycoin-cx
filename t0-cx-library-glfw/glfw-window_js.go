@@ -4,6 +4,7 @@ package glfw
 
 import (
 	"errors"
+	"slices"
 	"syscall/js"
 )
 
@@ -337,4 +338,19 @@ func (window *Window) SetScrollCallback(callback func(w *Window, xoff float64, y
 // SetPosCallback keeps the callback. A canvas keeps its place.
 func (window *Window) SetPosCallback(callback func(w *Window, x int, y int)) {
 	window.WindowPositionCallback = callback
+}
+
+// Destroy ends the window. It drops its callbacks and waiting events, so the
+// page can no longer reach the program. The canvas stays in the page.
+func (window *Window) Destroy() {
+	window.WindowCloseRequested = true
+	window.WindowEventsPending = nil
+	window.WindowKeyCallback = nil
+	window.WindowCursorPositionCallback = nil
+	window.WindowMouseButtonCallback = nil
+	window.WindowFramebufferSizeCallback = nil
+	window.WindowSizeCallback = nil
+	window.WindowPositionCallback = nil
+	window.WindowScrollCallback = nil
+	windowsOpen = slices.DeleteFunc(windowsOpen, func(open *Window) bool { return open == window })
 }

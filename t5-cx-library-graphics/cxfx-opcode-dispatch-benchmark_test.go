@@ -72,9 +72,8 @@ func BenchmarkCxfxOpcodeDispatch(b *testing.B) {
 	for _, bench := range benches {
 		b.Run(bench.name, func(b *testing.B) {
 			benchContext(b)
-			handle := cxfxWindowAdd(benchWindow)
-			defer func() { cxfxState.CxfxWindowTable[handle] = nil }()
 			prgrm := &ast.CXProgram{Memory: make([]byte, 64)}
+			handle := cxfxWindowAdd(prgrm, benchWindow)
 			valuetypes.F32Write(prgrm.Memory, 0, 0.25)
 			valuetypes.F32Write(prgrm.Memory, 4, 0.5)
 			valuetypes.F32Write(prgrm.Memory, 8, 0.75)

@@ -31,7 +31,7 @@ const (
 )
 
 // VIOLATION: state outside State. Owner: t5-cx-library-graphics; GLFW and GL are per process, see D45.
-// VIOLATION HOST-126: H, one set of windows, fonts and textures for all programs of the process. It moves to cx-host.
+// VIOLATION HOST-126: H, one text buffer for the GL calls of all programs of the process. It moves to cx-host.
 var cxfxState State
 
 // cxfxTableIndexAssertFailure ends the run for an index out of its table's
@@ -49,21 +49,23 @@ func cxfxTableFullAssertFailure(run *assert.RunInvariantState, kind CxfxTableKin
 	assert.RunInvariantTrue(run, false, assert.ViolationText(fmt.Sprintf("cxfx %s table is full, it holds %d", names[kind], count)))
 }
 
-func cxfxWindowGet(windowIndex int32) *glfw.Window {
-	if uint32(windowIndex) >= WindowCountMax || cxfxState.CxfxWindowTable[windowIndex] == nil {
-		cxfxTableIndexAssertFailure(nil, CxfxTableKindWindow, windowIndex)
+func cxfxWindowGet(prgrm *ast.CXProgram, windowIndex int32) *glfw.Window {
+	state := runStateOf(prgrm)
+	if uint32(windowIndex) >= WindowCountMax || state.CxfxWindowTable[windowIndex] == nil {
+		cxfxTableIndexAssertFailure(&prgrm.CxIrState.CxIrStateRunInvariant, CxfxTableKindWindow, windowIndex)
 	}
-	return cxfxState.CxfxWindowTable[windowIndex]
+	return state.CxfxWindowTable[windowIndex]
 }
 
-func cxfxWindowAdd(window *glfw.Window) int32 {
-	for windowIndex := range cxfxState.CxfxWindowTable {
-		if cxfxState.CxfxWindowTable[windowIndex] == nil {
-			cxfxState.CxfxWindowTable[windowIndex] = window
+func cxfxWindowAdd(prgrm *ast.CXProgram, window *glfw.Window) int32 {
+	state := runStateOf(prgrm)
+	for windowIndex := range state.CxfxWindowTable {
+		if state.CxfxWindowTable[windowIndex] == nil {
+			state.CxfxWindowTable[windowIndex] = window
 			return int32(windowIndex)
 		}
 	}
-	cxfxTableFullAssertFailure(nil, CxfxTableKindWindow, WindowCountMax)
+	cxfxTableFullAssertFailure(&prgrm.CxIrState.CxIrStateRunInvariant, CxfxTableKindWindow, WindowCountMax)
 	return -1
 }
 

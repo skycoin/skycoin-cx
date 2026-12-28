@@ -143,7 +143,7 @@ HOST-122 P open 13 DSR M new:executable_start t5-cx-library-fileopcodes/osproc-r
 HOST-123 M open 72 DR M - t5-cx-library-gostd/gomath-bindings_gen.go * the functions of Go math differ by processor in the last bit, needs one own implementation
 HOST-124 T removed 0 D S - t5-cx-library-gostd/gotime-bindings_gen.go * time.Parse compares an offset or a zone name with the time zone of the host, needs time.ParseInLocation with UTC
 HOST-125 G open 87 DR L new:graphics-immediate t5-cx-library-graphics/cxfx-opcode-dispatch_gen.go * calls OpenGL from the switch over the opcodes
-HOST-126 H open 0 D M host t5-cx-library-graphics/cxfx-state.go cxfxState one set of windows, fonts and textures for all programs of the process
+HOST-126 H open 0 D M host t5-cx-library-graphics/cxfx-state.go cxfxState one text buffer for the GL calls of all programs of the process
 HOST-127 H removed 0 DR M new:window_event-read t5-cx-library-graphics/event-queue.go events one queue of window events for all programs of the process
 HOST-128 G open 3 - M new:graphics-immediate t5-cx-library-graphics/font-gltext.go * draws text with a library that calls OpenGL
 HOST-129 G open 74 - M new:graphics-immediate t5-cx-library-graphics/gl-desktop-binding.go * names the constants and functions of OpenGL

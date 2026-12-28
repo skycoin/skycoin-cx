@@ -6,15 +6,11 @@ package graphics
 
 import (
 	"runtime"
-
-	"github.com/skycoin/skycoin-cx/t0-cx-library-glfw"
 )
 
 // State holds what GLFW and GL have once for the process, see #432. RunState
 // holds what belongs to one run.
 type State struct {
-	CxfxWindowTable [WindowCountMax]*glfw.Window
-
 	// CxfxTextBuffer is the scratch a GL name is copied into with a NUL.
 	CxfxTextBuffer []byte
 

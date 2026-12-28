@@ -42,10 +42,10 @@ releases its objects through its managers.
 | hashes of the cipher library | `HashStateMng`, `HashTable` | `t1-cx-core-cipherstate`, `t4-cx-library-cipher` |
 | processes of `osproc.RunStart` | `CommandRunMng` | `t1-cx-library-osprocstate` |
 | where the net library reads from | `NetSource` | `t2-cx-core-runstate` |
-| events, fonts, pictures and callbacks | `RunState` | `t5-cx-library-graphics` |
+| windows, events, fonts, pictures and callbacks | `RunState` | `t5-cx-library-graphics` |
 
-The tables of the graphics library are not made by the generator yet. The
-windows are still one set for the process.
+The tables of the graphics library are not made by the generator yet. One text
+buffer for the GL calls still belongs to the process.
 
 ## The two asserts
 
