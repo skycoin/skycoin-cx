@@ -106,6 +106,7 @@ var opcodeGroupLinked = [OpcodeGroupCount]bool{
 	OpcodeGroupCxir:      true,
 	OpcodeGroupCompiler:  true,
 	OpcodeGroupOsproc:    opcodeGroupFileLinked,
+	OpcodeGroupHostAbi:   true,
 }
 
 // opcodeGroupLibrary is the system library of each group whose opcodes are
@@ -122,6 +123,7 @@ var opcodeGroupLibrary = [OpcodeGroupCount]int{
 	OpcodeGroupCompiler:  LibraryCodeCompiler,
 	OpcodeGroupOsproc:    LibraryCodeOsproc,
 	OpcodeGroupCxfx:      LibraryCodeGraphics,
+	OpcodeGroupHostAbi:   LibraryCodeHostAbi,
 }
 
 // opcodeLibraryAssignmentTable lists by hand the opcodes of the clock and random

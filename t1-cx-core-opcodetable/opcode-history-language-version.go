@@ -370,6 +370,14 @@ package opcodetable
 // 2612190002  assigned     1042 FunctionValueCall
 // 2612230001  assigned     1043 net.WriteWaitSet
 // 2612230001  assigned     1044 net.ReadPauseSet
+// 2612280001  assigned     1045 cx-host-abi.test_sum-product
+// 2612280001  assigned     1046 cx-host-abi.string_create
+// 2612280001  assigned     1047 cx-host-abi.string_reference-remove
+// 2612280001  assigned     1048 cx-host-abi.buffer_create
+// 2612280001  assigned     1049 cx-host-abi.buffer_reference-add
+// 2612280001  assigned     1050 cx-host-abi.buffer_reference-remove
+// 2612280001  assigned     1051 cx-host-abi.buffer_bytes-write
+// 2612280001  assigned     1052 cx-host-abi.buffer_bytes-read
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt

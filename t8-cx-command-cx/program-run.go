@@ -78,7 +78,7 @@ var programRunExtensionTurn = make(chan struct{}, 1)
 //
 // ProgramRun may be called from several goroutines at once. The compiles
 // take turns. The runs of programs that use only the core and the file, net,
-// terminal, osproc, clock and random libraries go on at the same time, each
+// terminal, osproc, clock, random and host ABI libraries go on at the same time, each
 // with its own open files, file log, sockets, arguments, input and screen. A
 // program that uses another system library, or files in localstorage, runs
 // alone, so no other program starts before it ends. Programs that call
@@ -108,7 +108,7 @@ func ProgramRun(args []string, options ProgramRunOptions) int {
 func programRunStateShared(prgrm *ast.CXProgram) bool {
 	for library, used := range prgrm.ProgramLibrariesUsed {
 		switch library {
-		case opcodetable.LibraryCodeNet, opcodetable.LibraryCodeTerminal, opcodetable.LibraryCodeOsproc, opcodetable.LibraryCodeClock, opcodetable.LibraryCodeRandom:
+		case opcodetable.LibraryCodeNet, opcodetable.LibraryCodeTerminal, opcodetable.LibraryCodeOsproc, opcodetable.LibraryCodeClock, opcodetable.LibraryCodeRandom, opcodetable.LibraryCodeHostAbi:
 		case opcodetable.LibraryCodeFile:
 			if used && prgrm.ProgramFileSystem != nil && prgrm.ProgramFileSystem.FileSystemName() == sandbox.FileSystemLogName(sandbox.FileSystemBackingLocalStorage) {
 				return true

@@ -995,6 +995,14 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{1042, "FunctionValueCall", 2612190002, 0, 0},
 	{1043, "net.WriteWaitSet", 2612230001, 0, 0},
 	{1044, "net.ReadPauseSet", 2612230001, 0, 0},
+	{1045, "cx-host-abi.test_sum-product", 2612280001, 0, 0},
+	{1046, "cx-host-abi.string_create", 2612280001, 0, 0},
+	{1047, "cx-host-abi.string_reference-remove", 2612280001, 0, 0},
+	{1048, "cx-host-abi.buffer_create", 2612280001, 0, 0},
+	{1049, "cx-host-abi.buffer_reference-add", 2612280001, 0, 0},
+	{1050, "cx-host-abi.buffer_reference-remove", 2612280001, 0, 0},
+	{1051, "cx-host-abi.buffer_bytes-write", 2612280001, 0, 0},
+	{1052, "cx-host-abi.buffer_bytes-read", 2612280001, 0, 0},
 }
 
 // OpcodeRenameTable is every opcode rename, in version order. A renamed opcode
@@ -1175,6 +1183,10 @@ const (
 	OpcodeNetUDPPeerResolve = 819
 	OpcodeNetWriteWaitSet   = 1043
 	OpcodeNetReadPauseSet   = 1044
+
+	// The commands of the host ABI, docs/CxHostAbi.md.
+	OpcodeHostAbiFirst = 1045
+	OpcodeHostAbiLast  = 1052
 
 	// The file library, decision D119.
 	OpcodeFileGetWorkingDirectory = 820

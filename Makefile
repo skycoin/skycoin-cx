@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-file-names check-file-types check-test-names check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-vmsize check-strhot check-hostseparation check-strhot-gui test-gui generate-objmodel generate-gobindings generate-gidtags check-gidtags names-csv check build-parser bench-compare clean help
+.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-file-names check-file-types check-test-names check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-vmsize check-strhot check-hostseparation check-strhot-gui test-gui generate-objmodel generate-gobindings generate-gidtags check-gidtags generate-hostabi check-hostabi names-csv check build-parser bench-compare clean help
 
 CXEXE := cx
 EXE :=
@@ -317,6 +317,12 @@ check-opcodes: ## Check that the opcode and library tables and switches are up t
 generate-gobindings: ## Regenerate the Go standard library bindings of t5-cx-library-gostd from its package-list.txt, see docs/GoStandardLibrary.md
 	go run ./t0-cx-tools-gobindings -root .
 
+generate-hostabi: ## Regenerate the struct offsets of t1-cx-core-hostabi and the tables of docs/CxHostAbi.md from CommandDefinitionTable
+	go run ./t2-cx-tools-hostabigen
+
+check-hostabi: ## Check that the struct offsets and tables of the host ABI are up to date with CommandDefinitionTable
+	go run ./t2-cx-tools-hostabigen -check
+
 generate-gidtags: ## Regenerate the tag constants and name table of t0-cx-core-gidtag from gidtag.Table, see docs/GidVariants.md
 	go run ./t1-cx-core-gidtaggen
 
@@ -326,7 +332,7 @@ check-gidtags: ## Check that t0-cx-core-gidtag/gid-tag-constants_gen.go is up to
 generate-objmodel: ## Regenerate the Gid, manager and manager test files of t3-cx-core-ast and the site counts of docs/ObjectModel.md
 	go run ./t0-cx-core-objmodelgen -dir t3-cx-core-ast
 
-check: check-tiers check-file-names check-file-types check-test-names llvm-clang check-inits check-ifaces check-names check-parser check-json check-environment check-dependencies check-recovers check-panic check-assert check-objmodel check-gidtags check-opcodes check-gcreach check-vmloop check-vmsize check-strhot check-hostseparation vet test-go test test-ptr64 test-386 ## tier, file name, one type per file, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop, STRHOT and HOST checks, vet, Go tests and CX program tests (default, ptr64 and 386)
+check: check-tiers check-file-names check-file-types check-test-names llvm-clang check-inits check-ifaces check-names check-parser check-json check-environment check-dependencies check-recovers check-panic check-assert check-objmodel check-gidtags check-hostabi check-opcodes check-gcreach check-vmloop check-vmsize check-strhot check-hostseparation vet test-go test test-ptr64 test-386 ## tier, file name, one type per file, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop, STRHOT and HOST checks, vet, Go tests and CX program tests (default, ptr64 and 386)
 
 bench-compare: ## Time the t0-cx-tools-benchmarks/compare programs in cx and Go (needs taskset, and clang for cx native)
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .

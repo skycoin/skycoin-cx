@@ -45,4 +45,6 @@ var Table = []Tag{
 	{"CxirImage", 0x43, VariantLibraryResource, RangeReflect, "t2-cx-runtime-ir"},
 	{"CompilerAst", 0x44, VariantLibraryResource, RangeReflect, "t4-cx-library-compileropcodes"},
 	{"CommandRun", 0x20, VariantLibraryResource, RangeSystemLibrary, "t5-cx-library-fileopcodes"},
+	{"HostAbiString", 0x21, VariantLibraryResource, RangeSystemLibrary, "t1-cx-core-hostabi"},
+	{"HostAbiBuffer", 0x22, VariantLibraryResource, RangeSystemLibrary, "t1-cx-core-hostabi"},
 }

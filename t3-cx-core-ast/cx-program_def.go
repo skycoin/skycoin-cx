@@ -12,6 +12,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
 	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-core-hosttrace"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	fileprovider "github.com/skycoin/skycoin-cx/t2-cx-core-fileprovider"
@@ -172,6 +173,10 @@ type CXProgram struct {
 	// set by the executor when the program uses the library, nil otherwise.
 	// VIOLATION HOST-080: H, the program holds the sockets of the host. It moves to cx-host.
 	ProgramNet *ProgramNetState
+
+	// ProgramHostAbi is the host ABI of the run, its ring and its host, set by
+	// the executor when the program uses the library, nil otherwise.
+	ProgramHostAbi *hostabi.ProgramState
 
 	// ProgramExtensionFunctionUsed records that the program calls a function
 	// of a registered library.

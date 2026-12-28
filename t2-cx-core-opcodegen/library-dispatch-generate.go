@@ -76,6 +76,7 @@ var libraryConstants = map[int]goConstantName{
 	opcodetable.LibraryCodeSerialize: "LibraryCodeSerialize",
 	opcodetable.LibraryCodeMeta:      "LibraryCodeMeta",
 	opcodetable.LibraryCodeCxir:      "LibraryCodeCxir",
+	opcodetable.LibraryCodeHostAbi:   "LibraryCodeHostAbi",
 	opcodetable.LibraryCodeCompiler:  "LibraryCodeCompiler",
 	opcodetable.LibraryCodeCxshell:   "LibraryCodeCxshell",
 }

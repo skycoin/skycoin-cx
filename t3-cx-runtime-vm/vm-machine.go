@@ -6,6 +6,7 @@ import (
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-core-hostcommand"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-terminal"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
@@ -76,6 +77,9 @@ type Machine struct {
 	// VIOLATION HOST-103: H, the machine holds the terminal of the host. It moves to cx-host.
 	MachineTerminal *terminal.ProgramState
 	MachineNet      *MachineNetState
+	// MachineHostAbi is the host ABI of the program, nil for a program without
+	// it. The host sets it.
+	MachineHostAbi *hostabi.ProgramState
 	// MachineExitCode is the code of the os.Exit that stopped the run with
 	// StopProgramExit.
 	MachineExitCode int32

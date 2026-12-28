@@ -51,6 +51,7 @@ those of docs/Sandbox.md section 2.
 | `sys/meta` | utility | `meta` (8) | every core | none | no |
 | `sys/cxir` | utility | `cxir` (9) | every core | none | no |
 | `sys/compiler` | utility | `compiler` (10) | no core | none | no |
+| `sys/cx_host_abi` | system | `cx-host-abi` (15) | every core | none | no |
 | `sys/cx` (language constants) | utility | none | every build | none | yes |
 
 `sys/gl` calls OpenGL 3.2 through go-gl on the desktop and WebGL2 through

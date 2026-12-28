@@ -47,5 +47,8 @@ const (
 	// t5-cx-library-fileopcodes with the file library and which the nocxos tag
 	// leaves out (decisions D119 and D170).
 	OpcodeGroupOsproc
+	// OpcodeGroupHostAbi is the host ABI in t4-cx-library-hostabiopcodes, in every
+	// build and every core, without the commands that reach files.
+	OpcodeGroupHostAbi
 	OpcodeGroupCount
 )

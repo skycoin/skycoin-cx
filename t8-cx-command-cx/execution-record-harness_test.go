@@ -118,6 +118,8 @@ func (harness executionRecordHarness) native(dir string, index int, name string,
 		return executionRecordFormOutcome{note: "uses the cxir library, which has no native form"}
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmCompilerRefusal)):
 		return executionRecordFormOutcome{note: "uses the compiler library, which has no native form"}
+	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmHostAbiRefusal)):
+		return executionRecordFormOutcome{note: "uses the host ABI, which has no native form yet"}
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmHeapRefusal)):
 		return executionRecordFormOutcome{note: "uses the heap or a str operation, which have no native form yet"}
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmHostRefusal)):
@@ -148,7 +150,7 @@ func (harness executionRecordHarness) imageCore(dir string, index int, runner st
 	build := executionRecordProcess(harness.t, harness.cxExecutable, []string{"CX_TEST_RUN_MAIN=1"}, harness.directory(name), "", buildArgs...)
 	switch {
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte("which cx-core-image does not link")):
-		return executionRecordFormOutcome{note: "uses the file, net or compiler library"}
+		return executionRecordFormOutcome{note: "uses the file, net, compiler or host ABI library"}
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(programrun.ExecutorImageHeapRefusal)):
 		return executionRecordFormOutcome{note: "uses the heap, which an image file cannot collect yet"}
 	case build.exitCode != valuetypes.CXSuccess && executionRecordOldLoopOnlyRefused(build):

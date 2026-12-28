@@ -17,6 +17,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-cxiropcodes"
+	"github.com/skycoin/skycoin-cx/t4-cx-library-hostabiopcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-metaopcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-reflectopcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-serializeopcodes"
@@ -42,6 +43,7 @@ var coreLibraryOpcodesLinked = [opcodetable.LibraryCount]bool{
 	opcodetable.LibraryCodeSerialize: true,
 	opcodetable.LibraryCodeMeta:      true,
 	opcodetable.LibraryCodeCxir:      true,
+	opcodetable.LibraryCodeHostAbi:   true,
 	opcodetable.LibraryCodeClock:     true,
 	opcodetable.LibraryCodeRandom:    true,
 }
@@ -49,7 +51,7 @@ var coreLibraryOpcodesLinked = [opcodetable.LibraryCount]bool{
 // coreOpcodeDispatch is the opcode switch of this core, the switch of
 // t5-cx-library-core and then the switches of the libraries it links.
 func coreOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
-	return core.CoreOpcodeDispatch(prgrm, code, inputs, outputs) || coreOpcodeDispatchCipher(prgrm, code, inputs, outputs) || coreOpcodeDispatchNet(prgrm, code, inputs, outputs) || coreOpcodeDispatchFile(prgrm, code, inputs, outputs) || coreOpcodeDispatchOsproc(prgrm, code, inputs, outputs) || reflectopcodes.ReflectOpcodeDispatch(prgrm, code, inputs, outputs) || serializeopcodes.SerializeOpcodeDispatch(prgrm, code, inputs, outputs) || metaopcodes.MetaOpcodeDispatch(prgrm, code, inputs, outputs) || cxiropcodes.CxirOpcodeDispatch(prgrm, code, inputs, outputs)
+	return core.CoreOpcodeDispatch(prgrm, code, inputs, outputs) || coreOpcodeDispatchCipher(prgrm, code, inputs, outputs) || coreOpcodeDispatchNet(prgrm, code, inputs, outputs) || coreOpcodeDispatchFile(prgrm, code, inputs, outputs) || coreOpcodeDispatchOsproc(prgrm, code, inputs, outputs) || reflectopcodes.ReflectOpcodeDispatch(prgrm, code, inputs, outputs) || serializeopcodes.SerializeOpcodeDispatch(prgrm, code, inputs, outputs) || metaopcodes.MetaOpcodeDispatch(prgrm, code, inputs, outputs) || cxiropcodes.CxirOpcodeDispatch(prgrm, code, inputs, outputs) || hostabiopcodes.HostAbiOpcodeDispatch(prgrm, code, inputs, outputs)
 }
 
 func main() {

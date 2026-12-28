@@ -906,6 +906,8 @@ func (machine *Machine) slow() Stop {
 		}
 	case ir.OpcodeFileClose, ir.OpcodeFileSeek, ir.OpcodeFileSync, ir.OpcodeFileCreate, ir.OpcodeFileReadAllText, ir.OpcodeFileWriteStr, ir.OpcodeFileWriteUI8Slice, ir.OpcodeFileRemove:
 		return machine.fileOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer)
+	case ir.OpcodeHostAbiTestSumProduct, ir.OpcodeHostAbiStringCreate, ir.OpcodeHostAbiStringReferenceRemove, ir.OpcodeHostAbiBufferCreate, ir.OpcodeHostAbiBufferReferenceAdd, ir.OpcodeHostAbiBufferReferenceRemove, ir.OpcodeHostAbiBufferBytesWrite, ir.OpcodeHostAbiBufferBytesRead:
+		return machine.hostAbiOpcodeRun(in.InstrOpcode, machine.MachineStackPointer)
 	case ir.OpcodeExtensionCall:
 		if machine.MachineExtensionCall == nil || !machine.MachineExtensionCall(in.InstrN, mem, machine.MachineStackPointer) {
 			return machine.slowStop(StopOpcodeInvalid)

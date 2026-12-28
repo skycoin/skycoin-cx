@@ -1144,6 +1144,7 @@ cx --enable=file,net program.cx
 | `meta` | every function of `sys/meta`, see [The meta library](#the-meta-library) |
 | `cxir` | every function of `sys/cxir`, see [The cxir library](#the-cxir-library) |
 | `compiler` | every function of `sys/compiler`, see [The compiler library](#the-compiler-library) |
+| `cx-host-abi` | the test, string and buffer commands of `sys/cx_host_abi`, see [docs/CxHostAbi.md](docs/CxHostAbi.md) |
 | `clock` | `time.Sleep`, `time.UnixMilli` and `time.UnixNano` of `sys/time`. Discouraged, see below |
 | `random` | `i8.rand` to `f64.rand`, named `random.i32.rand` for one operation. Discouraged, see below |
 | `graphics` | every function of `sys/gl`, `sys/glfw`, `sys/gltext` and `sys/al`, in the `cxfx` build. Discouraged, see below |
@@ -5763,3 +5764,11 @@ calls the function a variable, parameter, result, global, field or element
 holds. The call is opcode 1042, `FunctionValueCall`. There are no closures.
 `cx build` refuses a program that calls a function value. See
 [Functions](#functions).
+
+## Version 2612280001, 2026-12-28
+
+Opcodes 1045 to 1052 are the first commands of the host ABI, the package
+`sys/cx_host_abi` and the library `cx-host-abi`: `test_sum_product`,
+`string_create`, `string_reference_remove`, `buffer_create`, `buffer_reference_add`,
+`buffer_reference_remove`, `buffer_bytes_write` and `buffer_bytes_read`. Each returns an error
+number last. See [docs/CxHostAbi.md](docs/CxHostAbi.md).

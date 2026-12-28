@@ -51,6 +51,7 @@ var opcodeLibraryRanges = [...]struct {
 	{OpcodeMetaFirst, OpcodeMetaLast, opcodetable.OpcodeMetaCxStructDefinitionBegin},
 	{OpcodeCxirFirst, OpcodeCxirLast, opcodetable.OpcodeCxirCxProgramImageCurrentGet},
 	{OpcodeCompilerFirst, OpcodeCompilerLast, opcodetable.OpcodeCompilerCxCompilerSourceFileAppend},
+	{OpcodeHostAbiFirst, OpcodeHostAbiLast, opcodetable.OpcodeHostAbiFirst},
 }
 
 // OpcodeLibraryOperation returns the language opcode of the library opcode

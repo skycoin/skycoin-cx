@@ -23,6 +23,8 @@ const (
 	ReflectTypeName       = 0x11
 	CxirName              = 0x12
 	CommandRun            = 0x20
+	HostAbiString         = 0x21
+	HostAbiBuffer         = 0x22
 	ReflectType           = 0x40
 	ReflectFunction       = 0x41
 	MetaPackage           = 0x42
@@ -51,6 +53,8 @@ var NameTable = [256]TagConstantName{
 	0x11: "ReflectTypeName",
 	0x12: "CxirName",
 	0x20: "CommandRun",
+	0x21: "HostAbiString",
+	0x22: "HostAbiBuffer",
 	0x40: "ReflectType",
 	0x41: "ReflectFunction",
 	0x42: "MetaPackage",

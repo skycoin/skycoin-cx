@@ -895,4 +895,12 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{1041, "gl.DeleteTransformFeedbacks", "graphics.OpGlDeleteTransformFeedbacks", "i32 i32", "", ""},
 	{1043, "net.WriteWaitSet", "netopcodes.OpNetWriteWaitSet", "i32 bool", "bool", ""},
 	{1044, "net.ReadPauseSet", "netopcodes.OpNetReadPauseSet", "i32 bool", "bool", ""},
+	{1045, "cx-host-abi.test_sum-product", "hostabiopcodes.OpTestSumProduct", "i64 i64", "i64 i64 i64", ""},
+	{1046, "cx-host-abi.string_create", "hostabiopcodes.OpStringCreate", "str", "i64 i64", ""},
+	{1047, "cx-host-abi.string_reference-remove", "hostabiopcodes.OpStringReferenceRemove", "i64", "i64", ""},
+	{1048, "cx-host-abi.buffer_create", "hostabiopcodes.OpBufferCreate", "i64", "i64 i64 i64", ""},
+	{1049, "cx-host-abi.buffer_reference-add", "hostabiopcodes.OpBufferReferenceAdd", "i64", "i64", ""},
+	{1050, "cx-host-abi.buffer_reference-remove", "hostabiopcodes.OpBufferReferenceRemove", "i64", "i64", ""},
+	{1051, "cx-host-abi.buffer_bytes-write", "hostabiopcodes.OpBufferBytesWrite", "i64 i64 i64 und", "i64", ""},
+	{1052, "cx-host-abi.buffer_bytes-read", "hostabiopcodes.OpBufferBytesRead", "i64 i64 i64 und", "i64", ""},
 }

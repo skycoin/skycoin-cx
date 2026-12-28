@@ -58,6 +58,9 @@ const (
 	// StopFunctionValueNil is f(x) for a function value f that names no
 	// function, as one never assigned (skycoin-cx#895).
 	StopFunctionValueNil
+	// StopHostAbiEnded is a command after which the host of the host ABI ended
+	// the program, as a replay does when the program differs from the record.
+	StopHostAbiEnded
 	// StopCount is one past the last Stop.
 	StopCount
 )

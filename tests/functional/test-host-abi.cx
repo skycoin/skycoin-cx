@@ -1,0 +1,100 @@
+package main
+
+import "sys/cx_host_abi"
+import "sys/string"
+
+// The commands of the host ABI that reach nothing outside the program, see
+// docs/CxHostAbi.md. The errors are the numbers of that page.
+
+func commandsTest() {
+	sum, product, error := cx_host_abi.test_sum_product(3L, -4L)
+	test(sum, -1L, "sum")
+	test(product, -12L, "product")
+	test(error, 0L, "test_sum-product")
+}
+
+func commandsString() {
+	name, stored := cx_host_abi.string_create("data.bin")
+	test(stored, 0L, "string_create")
+	same, storedAgain := cx_host_abi.string_create("data.bin")
+	test(storedAgain, 0L, "string_create of equal bytes")
+	test(name == same, true, "equal bytes have one id")
+	other, storedOther := cx_host_abi.string_create("")
+	test(storedOther, 0L, "string_create of no bytes")
+	test(name == other, false, "other bytes have another id")
+	test(cx_host_abi.string_reference_remove(name), 0L, "string_reference_remove")
+	test(cx_host_abi.string_reference_remove(name), 0L, "string_reference_remove of the last use")
+	test(cx_host_abi.string_reference_remove(name), 3L, "a released string")
+	test(cx_host_abi.string_reference_remove(0L), 3L, "an id that never was")
+	reused, storedReused := cx_host_abi.string_create("other")
+	test(storedReused, 0L, "string_create in the place of a released string")
+	test(cx_host_abi.string_reference_remove(name), 3L, "an old id does not name the new string")
+	test(cx_host_abi.string_reference_remove(reused), 0L, "the new id does")
+
+	var long str = "0123456789abcdef"
+	for i := 0; i < 10; i++ {
+		long = string.Concatenation(long, long)
+	}
+	tooLong, storedLong := cx_host_abi.string_create(long)
+	test(tooLong, 0L, "no id")
+	test(storedLong, 1L, "a string larger than the ring")
+}
+
+func commandsBuffer() {
+	global cx_host_abi.buffer_memory
+
+	first, firstAddress, firstError := cx_host_abi.buffer_create(100L)
+	test(firstError, 0L, "buffer_create")
+	buffer, address, error := cx_host_abi.buffer_create(5000L)
+	test(error, 0L, "buffer_create of two pages")
+	test(address % 4096L, 0L, "the address is a multiple of 4096")
+	test(address == firstAddress, false, "another address")
+
+	cx_host_abi.buffer_memory[address + 4999L] = 7UB
+	var bytes [8]ui8
+	test(cx_host_abi.buffer_bytes_read(buffer, 4992L, 8L, bytes), 0L, "buffer_bytes_read of the last bytes")
+	test(bytes[7], 7UB, "a byte the program wrote in place")
+	test(cx_host_abi.buffer_bytes_read(buffer, 4993L, 8L, bytes), 2L, "a download past the end")
+	bytes[0] = 9UB
+	test(cx_host_abi.buffer_bytes_write(buffer, 4992L, 1L, bytes), 0L, "buffer_bytes_write")
+	test(cx_host_abi.buffer_memory[address + 4992L], 9UB, "the uploaded byte")
+	test(cx_host_abi.buffer_memory[address + 4999L], 7UB, "the byte after the upload")
+	test(cx_host_abi.buffer_bytes_write(buffer, 5000L, 0L, bytes), 0L, "no bytes at the end")
+	test(cx_host_abi.buffer_bytes_write(buffer, 5000L, 1L, bytes), 2L, "one byte at the end")
+	test(cx_host_abi.buffer_bytes_write(buffer, -1L, 1L, bytes), 2L, "a start below 0")
+	test(cx_host_abi.buffer_bytes_write(buffer, 9223372036854775807L, 8L, bytes), 2L, "a start that overflows")
+	test(cx_host_abi.buffer_bytes_write(buffer, 0L, 9L, bytes), 2L, "more bytes than the array has")
+	test(cx_host_abi.buffer_bytes_write(buffer, 0L, -1L, bytes), 2L, "a count below 0")
+	test(cx_host_abi.buffer_bytes_write(first, 99L, 2L, bytes), 2L, "an upload past the size inside the page")
+
+	test(cx_host_abi.buffer_reference_add(buffer), 0L, "buffer_reference_add")
+	test(cx_host_abi.buffer_reference_remove(buffer), 0L, "buffer_reference_remove")
+	test(cx_host_abi.buffer_bytes_write(buffer, 0L, 1L, bytes), 0L, "one use is left")
+	test(cx_host_abi.buffer_reference_remove(buffer), 0L, "buffer_reference_remove of the last use")
+	test(cx_host_abi.buffer_reference_remove(buffer), 5L, "a released buffer")
+	test(cx_host_abi.buffer_reference_add(buffer), 5L, "retain of a released buffer")
+	test(cx_host_abi.buffer_bytes_read(buffer, 0L, 1L, bytes), 5L, "download of a released buffer")
+
+	next, nextAddress, nextError := cx_host_abi.buffer_create(1L)
+	test(nextError, 0L, "buffer_create after a release")
+	test(nextAddress, address, "the freed memory is used again")
+	test(next == buffer, false, "with a new id")
+	test(cx_host_abi.buffer_memory[nextAddress], 0UB, "and cleared")
+
+	zero, zeroAddress, zeroError := cx_host_abi.buffer_create(0L)
+	test(zeroError, 2L, "a buffer of no bytes")
+	large, largeAddress, largeError := cx_host_abi.buffer_create(1048576L)
+	test(largeError, 7L, "a buffer larger than the free memory")
+
+	var page [16384]ui8
+	wide, wideAddress, wideError := cx_host_abi.buffer_create(16384L)
+	test(wideError, 0L, "buffer_create of the size of the ring")
+	test(cx_host_abi.buffer_bytes_write(wide, 0L, 16344L, page), 0L, "the largest upload")
+	test(cx_host_abi.buffer_bytes_write(wide, 0L, 16345L, page), 1L, "an upload larger than the ring")
+}
+
+func main() {
+	commandsTest()
+	commandsString()
+	commandsBuffer()
+}

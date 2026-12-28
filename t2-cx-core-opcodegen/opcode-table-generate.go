@@ -40,6 +40,7 @@ var goFunctionPackages = map[goPackageName]opcodetable.OpcodeGroup{
 	"metaopcodes":      opcodetable.OpcodeGroupMeta,
 	"cxiropcodes":      opcodetable.OpcodeGroupCxir,
 	"compileropcodes":  opcodetable.OpcodeGroupCompiler,
+	"hostabiopcodes":   opcodetable.OpcodeGroupHostAbi,
 }
 
 func main() {
@@ -205,7 +206,7 @@ func generate() (*generated, error) {
 			gen.codeCount = row.Code + 1
 		}
 		if defined[row.Code] {
-			gen.names = append(gen.names, opcodetable.NativeName{NativeNameText: row.BuiltinName, NativeNameCode: row.Code})
+			gen.names = append(gen.names, opcodetable.NativeName{NativeNameText: nativeNameOf(row.BuiltinName), NativeNameCode: row.Code})
 		}
 	}
 	for _, row := range opcodetable.LibraryFunctionLifecycleTable {
@@ -256,6 +257,7 @@ var groupNames = map[opcodetable.OpcodeGroup]goConstantName{
 	opcodetable.OpcodeGroupCxir:      "OpcodeGroupCxir",
 	opcodetable.OpcodeGroupCompiler:  "OpcodeGroupCompiler",
 	opcodetable.OpcodeGroupOsproc:    "OpcodeGroupOsproc",
+	opcodetable.OpcodeGroupHostAbi:   "OpcodeGroupHostAbi",
 }
 
 // definitionGroup returns the group of the handler of row, by the package of
@@ -268,4 +270,10 @@ func definitionGroup(row opcodetable.OpcodeDefinition) (opcodetable.OpcodeGroup,
 		group = opcodetable.OpcodeGroupOsproc
 	}
 	return group, known
+}
+
+// nativeNameOf returns the name a program calls the opcode by. A CX name has
+// no hyphen, so cx-host-abi.test_sum-product is cx_host_abi.test_sum_product.
+func nativeNameOf(opcodeName opcodetable.CXBuiltinName) opcodetable.CXBuiltinName {
+	return opcodetable.CXBuiltinName(strings.ReplaceAll(string(opcodeName), "-", "_"))
 }

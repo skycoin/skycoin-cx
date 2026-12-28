@@ -7,6 +7,7 @@ var PackageClassTable = [...]PackageClass{
 	{"cipher", PackageKindUtility, []PackageLibraryName{"cipher"}, []PackageModuleDirectoryName{"t4-cx-library-cipher", "t0-cx-core-cipherstate"}, nil, []PackageImportPathText{"cipher"}},
 	{"compiler", PackageKindUtility, []PackageLibraryName{"compiler"}, []PackageModuleDirectoryName{"t4-cx-library-compileropcodes"}, nil, []PackageImportPathText{"compiler"}},
 	{"cx", PackageKindUtility, nil, nil, nil, []PackageImportPathText{"cx"}},
+	{"cx_host_abi", PackageKindSystem, []PackageLibraryName{"cx-host-abi"}, []PackageModuleDirectoryName{"t4-cx-library-hostabiopcodes", "t2-cx-library-hostabilive", "t1-cx-core-hostabi"}, nil, []PackageImportPathText{"sys/host"}},
 	{"cxir", PackageKindUtility, []PackageLibraryName{"cxir"}, []PackageModuleDirectoryName{"t4-cx-library-cxiropcodes"}, nil, []PackageImportPathText{"cxir"}},
 	{"cxshell", PackageKindSystem, []PackageLibraryName{"cxshell"}, []PackageModuleDirectoryName{"t2-cx-library-cxshell", "t5-cx-library-cxshellopcodes"}, []PackageHostCommandGroupName{"shell"}, []PackageImportPathText{"sys/shell"}},
 	{"gl", PackageKindSystem, []PackageLibraryName{"graphics"}, []PackageModuleDirectoryName{"t5-cx-library-graphics"}, []PackageHostCommandGroupName{"graphics"}, []PackageImportPathText{"sys/gpu"}},

@@ -12,6 +12,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-cipherstate"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 )
 
@@ -41,6 +42,7 @@ var StopExitCodes = [StopCount]int32{
 	StopProgramStopped:           valuetypes.CXRuntimeStopped,
 	StopOldLoopOperatorFault:     valuetypes.CXRuntimeError,
 	StopFunctionValueNil:         valuetypes.CXRuntimeError,
+	StopHostAbiEnded:             valuetypes.CXRuntimeError,
 }
 
 // StopDescriptions is what vm prints after the error string for each error
@@ -59,6 +61,7 @@ var StopDescriptions = [StopCount]StopDescriptionText{
 	StopStrParseInvalid:          StopDescriptionText(strconv.Itoa(valuetypes.CXRuntimeError)),
 	// The text of ast.RuntimeFunctionValueNil, which the old loop prints.
 	StopFunctionValueNil: "runtime error: call of a nil function value",
+	StopHostAbiEnded:     StopDescriptionText(hostabi.CommandHostEnded{}.Error()),
 }
 
 // Resumable reports whether the caller may Resume after stop.

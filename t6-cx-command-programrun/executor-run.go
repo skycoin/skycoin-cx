@@ -115,6 +115,7 @@ func ExecutorVmRunMachine(prgrm *ast.CXProgram, machine *vm.Machine) int32 {
 	machine.MachineStopRequested = &prgrm.ProgramStopRequested
 	machine.MachineTerminal = &prgrm.ProgramTerminal
 	machine.MachineNet = prgrm.ProgramNet
+	machine.MachineHostAbi = prgrm.ProgramHostAbi
 	machine.MachineFiles = &prgrm.ProgramFiles
 	machine.MachineHeapFreeRatioMinimum = prgrm.ProgramHeapFreeRatioMinimumOf()
 	machine.MachineHeapFreeRatioMaximum = prgrm.ProgramHeapFreeRatioMaximumOf()

@@ -103,6 +103,9 @@ func buildLlvm(options buildOptions) int {
 	if buildLlvmOpcodeUsed(&image, ir.OpcodeCompiler) {
 		return buildFail(buildLlvmCompilerRefusal)
 	}
+	if buildLlvmOpcodeUsed(&image, ir.OpcodeHostAbi) {
+		return buildFail(buildLlvmHostAbiRefusal)
+	}
 	if buildLlvmOpcodeUsed(&image, ir.OpcodeCxir) {
 		return buildFail(buildLlvmCxirRefusal)
 	}
@@ -313,6 +316,10 @@ func buildLlvmOutputThread(mode output.Mode) bool {
 // form: a native executable holds machine code, not an image to read, and
 // has no vm to run one (decision D153).
 const buildLlvmCxirRefusal = "the program uses the cxir library, which has no native form, run it with cx or build an image"
+
+// buildLlvmHostAbiRefusal is why a program that calls sys/cx_host_abi has no
+// native form yet: the C runtime has no ring and no host.
+const buildLlvmHostAbiRefusal = "the program uses the cx-host-abi library, which has no native form yet, run it with cx"
 
 // buildLlvmHeapRefusal is why a program that uses the heap has no native
 // form yet: the C runtime has no heap, append, collector or len of a str.

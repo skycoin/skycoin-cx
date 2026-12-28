@@ -331,6 +331,16 @@ const (
 	OpcodeCompilerCxAstPackageGlobalCountGet
 	OpcodeCompilerCxAstPackageGlobalNameGet
 	OpcodeCompilerCxCompilerAstRelease
+	// The commands of the host ABI in the order of their numbers, each on a
+	// packed block of i64 inputs, i64 outputs and the error.
+	OpcodeHostAbiTestSumProduct
+	OpcodeHostAbiStringCreate
+	OpcodeHostAbiStringReferenceRemove
+	OpcodeHostAbiBufferCreate
+	OpcodeHostAbiBufferReferenceAdd
+	OpcodeHostAbiBufferReferenceRemove
+	OpcodeHostAbiBufferBytesWrite
+	OpcodeHostAbiBufferBytesRead
 	// OpcodeExtensionCall runs the vm form of the registered function InstrN on
 	// the block at sp, through the MachineExtensionCall of the host.
 	OpcodeExtensionCall
@@ -743,6 +753,11 @@ func OpcodeLibrary(op Opcode) bool {
 // OpcodeCxir reports whether op is an opcode of the cxir library.
 func OpcodeCxir(op Opcode) bool {
 	return op >= OpcodeCxirFirst && op <= OpcodeCxirLast
+}
+
+// OpcodeHostAbi reports whether op is a command of the host ABI.
+func OpcodeHostAbi(op Opcode) bool {
+	return op >= OpcodeHostAbiFirst && op <= OpcodeHostAbiLast
 }
 
 // OpcodeCompiler reports whether op is an opcode of the compiler library.
