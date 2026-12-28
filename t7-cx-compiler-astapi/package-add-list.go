@@ -18,9 +18,8 @@ import (
 // We use PackagesNameListGet(cxprogram).
 // The Result will be the list of package names:
 // []ast.CXNameText{"main", "secondpackage", "thirdpackage"}
-// VIOLATION HOST-143: D, the order of the names follows a Go map, needs the order of the packages.
 func PackagesNameListGet(cxprogram *ast.CXProgram) (list []ast.CXNameText) {
-	for _, pkgIdx := range cxprogram.Packages {
+	for _, pkgIdx := range packageIndexesSorted(cxprogram.Packages) {
 		// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
 		// Now an arena getter, site S1610.
 		pkg, err := cxprogram.PackageFromArrayGet(pkgIdx)

@@ -1,12 +1,8 @@
-// VIOLATION HOST-061: C, the order of the result and the first error depend on which goroutine ends first, needs
-// one pass in source order.
-
 package declarationextractor
 
 import (
 	"fmt"
 	"path/filepath"
-	"sync"
 
 	"github.com/skycoin/skycoin-cx/t1-cx-compiler-packageloader" // thin: only File; no depth gain
 )
@@ -107,228 +103,63 @@ func DeclarationsGet(source []byte, Glbls []GlobalDeclaration, Enums []EnumDecla
 	return declarations
 }
 
+// AllDeclarationsExtract returns the declarations of every file in the order
+// of source, and the first error in that order. A file with an error still
+// gives the declarations that could be read.
 func AllDeclarationsExtract(source []*packageloader.File) ([]ImportDeclaration, []GlobalDeclaration, []EnumDeclaration, []TypeDefinitionDeclaration, []StructDeclaration, []FuncDeclaration, error) {
-
-	//Variable declarations
 	var Imports []ImportDeclaration
 	var Globals []GlobalDeclaration
 	var Enums []EnumDeclaration
 	var TypeDefinitions []TypeDefinitionDeclaration
 	var Structs []StructDeclaration
 	var Funcs []FuncDeclaration
+	var firstError error
 
-	//Channel declarations
-	importChannel := make(chan []ImportDeclaration, len(source))
-	globalChannel := make(chan []GlobalDeclaration, len(source))
-	enumChannel := make(chan []EnumDeclaration, len(source))
-	typeDefinitionChannel := make(chan []TypeDefinitionDeclaration, len(source))
-	structChannel := make(chan []StructDeclaration, len(source))
-	funcChannel := make(chan []FuncDeclaration, len(source))
-	// Each file sends at most one error from each of its six extractors.
-	errorChannel := make(chan error, 6*len(source))
-
-	var wg sync.WaitGroup
-
-	// concurrent extractions start
 	for _, currentFile := range source {
-
-		wg.Add(1)
-
-		go func(currentFile *packageloader.File, globalChannel chan<- []GlobalDeclaration, enumChannel chan<- []EnumDeclaration, typeDefinition chan<- []TypeDefinitionDeclaration, structChannel chan<- []StructDeclaration, funcChannel chan<- []FuncDeclaration, errorChannel chan<- error, wg *sync.WaitGroup) {
-
-			defer wg.Done()
-
-			srcBytes := currentFile.Content
-
-			sourceFileName := currentFile.FileName
-			replaceComments := ReplaceCommentsWithWhitespaces(srcBytes)
-			replaceStringContents, err := ReplaceStringContentsWithWhitespaces(replaceComments)
-			if err != nil {
-				errorChannel <- fmt.Errorf("%v:%v", filepath.Base(string(sourceFileName)), err)
-				return
+		sourceFileName := currentFile.FileName
+		replaceComments := ReplaceCommentsWithWhitespaces(currentFile.Content)
+		replaceStringContents, err := ReplaceStringContentsWithWhitespaces(replaceComments)
+		if err != nil {
+			if firstError == nil {
+				firstError = fmt.Errorf("%v:%v", filepath.Base(string(sourceFileName)), err)
 			}
+			continue
+		}
 
-			wg.Add(6)
+		imports, importError := ImportsExtract(replaceComments, sourceFileName)
+		if importError == nil {
+			Imports = append(Imports, imports...)
+		}
+		globals, globalError := GlobalsExtract(replaceStringContents, sourceFileName)
+		if globalError == nil {
+			Globals = append(Globals, globals...)
+		}
+		enums, enumError := EnumsExtract(replaceStringContents, sourceFileName)
+		if enumError == nil {
+			Enums = append(Enums, enums...)
+		}
+		typeDefinitions, typeDefinitionError := TypeDefinitionsExtract(replaceStringContents, sourceFileName)
+		if typeDefinitionError == nil {
+			TypeDefinitions = append(TypeDefinitions, typeDefinitions...)
+		}
+		structs, structError := StructsExtract(replaceStringContents, sourceFileName)
+		if structError == nil {
+			Structs = append(Structs, structs...)
+		}
+		funcs, funcError := FuncsExtract(replaceStringContents, sourceFileName)
+		if funcError == nil {
+			Funcs = append(Funcs, funcs...)
+		}
 
-			go func(importChannel chan<- []ImportDeclaration, replaceComments []byte, sourceFileName packageloader.SourceFileName, wg *sync.WaitGroup) {
-
-				defer wg.Done()
-
-				imports, err := ImportsExtract(replaceComments, sourceFileName)
-
-				if err != nil {
-					errorChannel <- err
-					return
-				}
-
-				importChannel <- imports
-
-			}(importChannel, replaceComments, sourceFileName, wg)
-
-			go func(globalChannel chan<- []GlobalDeclaration, replaceStringContents []byte, sourceFileName packageloader.SourceFileName, wg *sync.WaitGroup) {
-
-				defer wg.Done()
-
-				globals, err := GlobalsExtract(replaceStringContents, sourceFileName)
-
-				if err != nil {
-					errorChannel <- err
-					return
-				}
-
-				globalChannel <- globals
-
-			}(globalChannel, replaceStringContents, sourceFileName, wg)
-
-			go func(enumChannel chan<- []EnumDeclaration, replaceStringContents []byte, sourceFileName packageloader.SourceFileName, wg *sync.WaitGroup) {
-
-				defer wg.Done()
-
-				enums, err := EnumsExtract(replaceStringContents, sourceFileName)
-
-				if err != nil {
-					errorChannel <- err
-					return
-				}
-
-				enumChannel <- enums
-
-			}(enumChannel, replaceStringContents, sourceFileName, wg)
-
-			go func(typeDefinitionChannel chan<- []TypeDefinitionDeclaration, replaceStringContents []byte, sourceFileName packageloader.SourceFileName, wg *sync.WaitGroup) {
-
-				defer wg.Done()
-
-				typeDefinitions, err := TypeDefinitionsExtract(replaceStringContents, sourceFileName)
-
-				if err != nil {
-					errorChannel <- err
-					return
-				}
-
-				typeDefinitionChannel <- typeDefinitions
-
-			}(typeDefinitionChannel, replaceStringContents, sourceFileName, wg)
-
-			go func(structChannel chan<- []StructDeclaration, replaceStringContents []byte, sourceFileName packageloader.SourceFileName, wg *sync.WaitGroup) {
-
-				defer wg.Done()
-
-				structs, err := StructsExtract(replaceStringContents, sourceFileName)
-
-				if err != nil {
-					errorChannel <- err
-					return
-				}
-
-				structChannel <- structs
-
-			}(structChannel, replaceStringContents, sourceFileName, wg)
-
-			go func(funcChannel chan<- []FuncDeclaration, replaceStringContents []byte, sourceFileName packageloader.SourceFileName, wg *sync.WaitGroup) {
-
-				defer wg.Done()
-
-				funcs, err := FuncsExtract(replaceStringContents, sourceFileName)
-
-				if err != nil {
-					errorChannel <- err
-					return
-				}
-
-				funcChannel <- funcs
-
-			}(funcChannel, replaceStringContents, sourceFileName, wg)
-
-		}(currentFile, globalChannel, enumChannel, typeDefinitionChannel, structChannel, funcChannel, errorChannel, &wg)
+		for _, extractError := range []error{importError, globalError, enumError, typeDefinitionError, structError, funcError} {
+			if firstError == nil {
+				firstError = extractError
+			}
+		}
 	}
 
-	wg.Wait()
-
-	// Close all channels for reading
-	close(importChannel)
-	close(globalChannel)
-	close(enumChannel)
-	close(typeDefinitionChannel)
-	close(structChannel)
-	close(funcChannel)
-	close(errorChannel)
-
-	//Read from channels concurrently
-	wg.Add(6)
-
-	go func() {
-
-		for imprt := range importChannel {
-			Imports = append(Imports, imprt...)
-		}
-
-		wg.Done()
-
-	}()
-
-	go func() {
-
-		for global := range globalChannel {
-			Globals = append(Globals, global...)
-		}
-
-		wg.Done()
-
-	}()
-
-	go func() {
-
-		for enum := range enumChannel {
-			Enums = append(Enums, enum...)
-		}
-
-		wg.Done()
-	}()
-
-	go func() {
-
-		for typeDef := range typeDefinitionChannel {
-			TypeDefinitions = append(TypeDefinitions, typeDef...)
-		}
-
-		wg.Done()
-
-	}()
-
-	go func() {
-
-		for strct := range structChannel {
-			Structs = append(Structs, strct...)
-		}
-
-		wg.Done()
-
-	}()
-
-	go func() {
-
-		for fun := range funcChannel {
-			Funcs = append(Funcs, fun...)
-		}
-
-		wg.Done()
-
-	}()
-
-	wg.Wait()
-
-	// there's an error, return values with first error
-	if err := <-errorChannel; err != nil {
-		return Imports, Globals, Enums, TypeDefinitions, Structs, Funcs, err
+	if firstError == nil {
+		firstError = ReDeclarationCheck(Imports, Globals, Enums, TypeDefinitions, Structs, Funcs)
 	}
-
-	reDeclarationCheck := ReDeclarationCheck(Imports, Globals, Enums, TypeDefinitions, Structs, Funcs)
-
-	// there's declaration redeclared return values with error
-	if reDeclarationCheck != nil {
-		return Imports, Globals, Enums, TypeDefinitions, Structs, Funcs, reDeclarationCheck
-	}
-
-	return Imports, Globals, Enums, TypeDefinitions, Structs, Funcs, nil
+	return Imports, Globals, Enums, TypeDefinitions, Structs, Funcs, firstError
 }

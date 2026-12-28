@@ -78,7 +78,7 @@ HOST-057 P open 1 - S host t1-cx-runtime-profiling/profile-descriptor-replace_li
 HOST-058 P open 1 - S host t1-cx-runtime-profiling/profile-descriptor-replace_unix.go * replaces a file descriptor of the process
 HOST-059 P open 9 - M host t1-cx-runtime-profiling/profile-start-stop.go * reads the clock, writes profiles, ends the process and keeps its state per process
 HOST-060 P open 6 - S host t1-cx-runtime-profiling/profile-stderr-mute_unix.go * replaces the stderr of the process with a pipe
-HOST-061 C open 46 D S - t2-cx-compiler-declarationextractor/declaration-extract.go * the order of the result and the first error depend on which goroutine ends first, needs one pass in source order
+HOST-061 C removed 0 D S - t2-cx-compiler-declarationextractor/declaration-extract.go * the order of the result and the first error depend on which goroutine ends first, needs one pass in source order
 HOST-062 F open 18 - S tools t2-cx-core-opcodegen/opcode-table-generate.go * a program for developers sits in the core and writes files
 HOST-063 F open 3 R M cx-host-abi.file_open-read t2-cx-library-cxshell/shell-run.go * a shell uses the file system directly, needs the file commands (T55j)
 HOST-064 S open 17 DSR L host t3-cx-compiler-llvm/runtime.c.txt * the C runtime calls files, sockets, the clock, threads and stdin of the host itself
@@ -159,6 +159,6 @@ HOST-138 F open 1 S M host t6-cx-compiler-parsing/preliminary-stage.go prelimina
 HOST-139 F open 1 S M host t6-cx-compiler-parsing/preliminary-stage.go preliminaryImport the compiler takes open files of the host
 HOST-140 F open 3 D M host t6-cx-compiler-parsing/preliminary-stage.go preliminaryImportPath the working directory of the host decides which package an import finds
 HOST-141 T open 6 - S host t6-cx-compiler-parsing/source-strings-parse.go parseSourceStrings the compiler starts profile timers of the process
-HOST-142 D open 0 D S - t7-cx-compiler-astapi/argument-add.go FunctionAccessibleArgsByTypeGet the order of the arguments follows a Go map, needs the order of the packages
-HOST-143 D open 0 D S - t7-cx-compiler-astapi/package-add-list.go PackagesNameListGet the order of the names follows a Go map, needs the order of the packages
-HOST-144 D open 0 D S - t7-cx-compiler-astapi/package-function-find.go FunctionFind a Go map decides which of two functions with one name is found, needs the order of the packages
+HOST-142 D removed 0 D S - t7-cx-compiler-astapi/argument-add.go FunctionAccessibleArgsByTypeGet the order of the arguments follows a Go map, needs the order of the packages
+HOST-143 D removed 0 D S - t7-cx-compiler-astapi/package-add-list.go PackagesNameListGet the order of the names follows a Go map, needs the order of the packages
+HOST-144 D removed 0 D S - t7-cx-compiler-astapi/package-function-find.go FunctionFind a Go map decides which of two functions with one name is found, needs the order of the packages

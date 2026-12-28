@@ -21,15 +21,14 @@ func PackageFind(cxprogram *ast.CXProgram, packageName ast.CXNameText) (*ast.CXP
 	return cxprogram.PackageGet(packageNameGid)
 }
 
-// FunctionFind returns the function named functionName in any package.
-// VIOLATION HOST-144: D, a Go map decides which of two functions with one name is found, needs the order of the
-// packages.
+// FunctionFind returns the function named functionName of the first package that
+// has one, in the order the packages were added.
 func FunctionFind(cxprogram *ast.CXProgram, functionName ast.CXNameText) (*ast.CXFunction, error) {
 	functionNameGid, found := cxprogram.CXProgramNameFind(functionName)
 	if !found {
 		return nil, errors.New("function not found")
 	}
-	for _, pkgIdx := range cxprogram.Packages {
+	for _, pkgIdx := range packageIndexesSorted(cxprogram.Packages) {
 		// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
 		// Now an arena getter, site S1616.
 		pkg, err := cxprogram.PackageFromArrayGet(pkgIdx)
