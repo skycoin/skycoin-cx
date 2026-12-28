@@ -88,13 +88,16 @@ Every field is a little endian `i64`. The header is 16 bytes:
 `make generate-hostabi` writes the tables above and the Go offsets from
 `CommandDefinitionTable` in `t1-cx-core-hostabi`.
 
-## Ring
+## Where a struct lies
 
-The structs of a program lie in a ring of 16384 bytes, at multiples of 8. A
-struct is cleared before it is used and never crosses the end of the ring. The
-ring belongs to the host side, so a program cannot damage it. A command that
-does not fit gives the error 1. Commands run at once and in order, so a program
-always finds the ring empty and only a command larger than the ring fails.
+Commands run at once and in order, so one struct of 64 bytes in the state of the
+run holds every command of fixed size, one after the other. A command with bytes,
+one of `0x8000` and up, lies in a ring of 16384 bytes at a multiple of 8 and never
+crosses its end. One that does not fit gives the error 1.
+
+Both belong to the host side, so a program cannot damage them. The outputs and
+the error are cleared before the host sees a struct, and a struct of the ring is
+cleared whole, so a program never sees the bytes of an older command.
 
 ## Strings and buffers
 
@@ -216,6 +219,6 @@ with `--target=llvm` or `--target=image` refuses a program that calls one.
 
 `CommandHost` in `t1-cx-core-hostabi` is the one boundary between a program and
 what answers its commands. It gets a struct and the buffer memory and fills in
-the outputs. The ring, the opcodes and the program know nothing of the host
+the outputs. The structs, the opcodes and the program know nothing of the host
 behind it. The state of the libraries that `CXProgram` holds today, such as open
 files, can move behind this interface later.

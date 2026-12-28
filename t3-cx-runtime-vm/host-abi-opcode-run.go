@@ -110,7 +110,7 @@ func (machine *Machine) hostAbiBufferBytes(state *hostabi.ProgramState, commandT
 // hostAbiFinish runs command and copies its outputs, the fields after
 // inputBytes, and its error to the block at outputs.
 func (machine *Machine) hostAbiFinish(state *hostabi.ProgramState, command hostabi.Command, inputBytes uint32, outputs uint32) Stop {
-	if !state.ProgramStateCommandsRun(machine.MachineMemory) {
+	if !state.ProgramStateCommandRun(command, machine.MachineMemory) {
 		return machine.slowStop(StopHostAbiEnded)
 	}
 	fieldsEnd := uint32(hostabi.CommandSizeTable[command.CommandTypeOf().CommandTypeIndex()])

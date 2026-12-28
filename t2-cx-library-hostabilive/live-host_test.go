@@ -12,7 +12,7 @@ func liveHostTestRun(t *testing.T, host *LiveHost, commandType hostabi.CommandTy
 	t.Helper()
 	state := hostabi.ProgramStateMake(host, 0)
 	command, taken := state.ProgramStateCommandTake(commandType, 0)
-	if !taken || !state.ProgramStateCommandsRun(make([]byte, hostabi.BufferMemorySizeBytes)) || command.CommandErrorOf() != hostabi.CommandErrorNone {
+	if !taken || !state.ProgramStateCommandRun(command, make([]byte, hostabi.BufferMemorySizeBytes)) || command.CommandErrorOf() != hostabi.CommandErrorNone {
 		t.Fatalf("command %#x did not run", uint16(commandType))
 	}
 	return command.CommandField(hostabi.CommandHeaderSizeBytes)

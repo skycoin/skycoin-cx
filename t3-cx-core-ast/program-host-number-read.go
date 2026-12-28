@@ -12,7 +12,7 @@ func (prgrm *CXProgram) ProgramHostNumberRead(commandType hostabi.CommandType) i
 		return 0
 	}
 	command, taken := state.ProgramStateCommandTake(commandType, 0)
-	if !taken || !state.ProgramStateCommandsRun(prgrm.Memory) {
+	if !taken || !state.ProgramStateCommandRun(command, prgrm.Memory) {
 		RuntimeFaultRaise(prgrm, hostabi.CommandHostEnded{})
 		return 0
 	}

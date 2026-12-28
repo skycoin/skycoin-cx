@@ -1,5 +1,5 @@
 // Package hostabiopcodes holds the old loop form of the commands of the CX
-// host ABI, docs/CxHostAbi.md. Each opcode writes one struct in the ring.
+// host ABI, docs/CxHostAbi.md. Each opcode writes one struct.
 package hostabiopcodes
 
 import (
@@ -20,7 +20,7 @@ func HostAbiCommandRun(prgrm *ast.CXProgram, commandType hostabi.CommandType, in
 	hostAbiCommandFinish(prgrm, command, len(inputs), outputs)
 }
 
-// hostAbiCommandTake takes room in the ring. Without room it sets the outputs
+// hostAbiCommandTake takes a struct. Without room for it, it sets the outputs
 // to 0 and the error, the last output, and returns false.
 func hostAbiCommandTake(prgrm *ast.CXProgram, commandType hostabi.CommandType, bytesCount int, outputs []ast.CXValue) (hostabi.Command, bool) {
 	if prgrm.ProgramHostAbi == nil {
@@ -44,7 +44,7 @@ func hostAbiErrorSet(prgrm *ast.CXProgram, outputs []ast.CXValue, commandError h
 // hostAbiCommandFinish runs command, copies its outputs, the fields after
 // inputCount, and its error out. False means that the program ended.
 func hostAbiCommandFinish(prgrm *ast.CXProgram, command hostabi.Command, inputCount int, outputs []ast.CXValue) bool {
-	if !prgrm.ProgramHostAbi.ProgramStateCommandsRun(prgrm.Memory) {
+	if !prgrm.ProgramHostAbi.ProgramStateCommandRun(command, prgrm.Memory) {
 		ast.RuntimeFaultRaise(prgrm, hostabi.CommandHostEnded{})
 		return false
 	}

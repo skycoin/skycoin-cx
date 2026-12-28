@@ -22,7 +22,10 @@ func recordTestRun(host hostabi.CommandHost, count int) bool {
 		}
 		command, _ := state.ProgramStateCommandTake(commandType, 0)
 		command.CommandFieldSet(offset, int64(index))
-		if !state.ProgramStateCommandsRun(memory) {
+		if commandType == hostabi.CommandTypeTestSumProduct {
+			command.CommandFieldSet(hostabi.TestSumProductSecondNumberOffset, 3)
+		}
+		if !state.ProgramStateCommandRun(command, memory) {
 			return false
 		}
 		state.ProgramStateCommandsReclaim()

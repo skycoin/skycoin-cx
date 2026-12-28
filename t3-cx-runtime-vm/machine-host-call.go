@@ -17,7 +17,7 @@ func (machine *Machine) timeRead(op ir.Opcode, c uint32) Stop {
 		return machine.slowStop(StopOpcodeInvalid)
 	}
 	command, taken := state.ProgramStateCommandTake(hostabi.CommandTypeClockWallNanosecondsRead, 0)
-	if !taken || !state.ProgramStateCommandsRun(machine.MachineMemory) {
+	if !taken || !state.ProgramStateCommandRun(command, machine.MachineMemory) {
 		return machine.slowStop(StopHostAbiEnded)
 	}
 	now := command.CommandField(hostabi.ClockWallNanosecondsReadNanosecondsOffset)
