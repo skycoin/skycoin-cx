@@ -59,6 +59,18 @@ func commandsTime(rounds i64) {
 	}
 	resultPrint("sum-product-command", start, rounds)
 
+	start = time.UnixNano()
+	for i = 0L; i < rounds; i++ {
+		total = total + time.UnixNano()
+	}
+	resultPrint("clock-read", start, rounds)
+
+	start = time.UnixNano()
+	for i = 0L; i < rounds; i++ {
+		total = total + i64.rand(0L, 100L)
+	}
+	resultPrint("random-i64", start, rounds)
+
 	var gid i64
 	var address i64
 	start = time.UnixNano()

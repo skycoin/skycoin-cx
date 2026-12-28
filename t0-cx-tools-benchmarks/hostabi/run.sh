@@ -24,7 +24,7 @@ echo "load before: $(cut -d' ' -f1-3 /proc/loadavg)"
 for _ in $(seq "$RUNS"); do
 	for cx in "$builds"/cx-*; do
 		for executor in old vm; do
-			taskset -c "$CPU" "$cx" --enable=file,clock,cx-host-abi --executor="$executor" --sandbox "$work/sandbox" host-abi.cx >>"$work/$executor.txt"
+			taskset -c "$CPU" "$cx" --enable=file,clock,random,cx-host-abi --executor="$executor" --sandbox "$work/sandbox" host-abi.cx >>"$work/$executor.txt"
 		done
 	done
 done

@@ -184,25 +184,32 @@ library has [its own record](Networking.md).
 ## Speed
 
 Nanoseconds of one round, with the loop around it. Median of 5 builds with 5
-runs each on an Intel i7-2600, at a load of 0.8 before the run.
+runs each on an Intel i7-2600, at a load of 0.9 before the run.
 `t0-cx-tools-benchmarks/hostabi/run.sh` measures them.
 
 | work | old loop | vm |
 |---|---|---|
 | empty loop | 376 | 27 |
-| fill the fields of a struct in CX, add and multiply | 1667 | 87 |
-| `test_sum-product`, the same work as a command | 604 | 178 |
-| `string_create` and `string_reference-remove` | 765 | 314 |
-| `buffer_create` and `buffer_reference-remove` | 722 | 333 |
-| write 4096 bytes, `file_bytes-write` | 2833 | 2140 |
-| write 4096 bytes, `os.Seek` and `os.WriteUI8Slice` | 2863 | 1833 |
-| read 4096 bytes, `file_bytes-read` | 2860 | 2290 |
-| read 4096 bytes, `os.Seek` and `os.ReadUI8Slice` | 23242 | 22840 |
+| fill the fields of a struct in CX, add and multiply | 1720 | 85 |
+| `test_sum-product`, the same work as a command | 577 | 78 |
+| `time.UnixNano`, the wall clock command | 516 | 106 |
+| `i64.rand`, the random command | 513 | 83 |
+| `string_create` and `string_reference-remove` | 790 | 237 |
+| `buffer_create` and `buffer_reference-remove` | 669 | 159 |
+| write 4096 bytes, `file_bytes-write` | 2852 | 1996 |
+| write 4096 bytes, `os.Seek` and `os.WriteUI8Slice` | 2882 | 1872 |
+| read 4096 bytes, `file_bytes-read` | 2858 | 2037 |
+| read 4096 bytes, `os.Seek` and `os.ReadUI8Slice` | 23786 | 23233 |
 
-On the vm a command costs about 150 ns, more than twice the 60 ns of writing
-the same fields in CX. On the old loop it costs less than a fifth. A read is
-about ten times as fast as `os.ReadUI8Slice`, and a write is a little slower on
-the vm than `os.WriteUI8Slice`.
+On the vm a command costs about 50 ns, as much as writing the same fields in
+CX. On the old loop it costs about 200 ns, and the fields 1340. A read is about ten
+times as fast as `os.ReadUI8Slice`, and a write is a little slower on the vm
+than `os.WriteUI8Slice`.
+
+The vm copies the `i64` fields of a command straight between the variables of
+the program and the struct. A command with bytes, `string_create` and the two
+that copy the bytes of a buffer, first copies its fields to a block on the
+stack, which takes longer.
 
 ## Where it runs
 
