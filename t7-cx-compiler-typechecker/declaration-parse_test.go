@@ -6,8 +6,8 @@ import (
 	"os"
 	"testing"
 
-	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages" // thin: tests use only IsDefaultPackage; no depth gain
+	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-host-sourceargs"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-compiler-packageloader" // thin: tests use only CXProgramLoad and ImportFilesGet
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"

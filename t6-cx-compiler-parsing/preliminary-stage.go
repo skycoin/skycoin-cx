@@ -3,20 +3,12 @@ package parsing
 import (
 	"bufio"
 	"bytes"
-	"errors"
-	"io"
-	"io/fs"
-	"os"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
 
-	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages" // thin: only IsBuiltinImport; no depth gain
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
-	"github.com/skycoin/skycoin-cx/t1-cx-runtime-profiling" // thin: only CleanupAndExit, StartProfile, StopProfile; no depth gain
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
@@ -31,11 +23,11 @@ var preliminaryImportName = regexp.MustCompile(`(^|[\s])import\s+(?:[_a-zA-Z][_a
 // preliminarystage performs a first pass for the CX cxgo. Globals, packages and
 // custom types are added to `cxpartialparsing.Program`.
 // It returns the number of syntax errors and the packages the files declare.
-// VIOLATION HOST-137: T, the compiler starts profile timers of the process. It moves to cx-host.
 func Preliminarystage(srcStrs []string, srcNames []ast.CXSourceFilePathText) (int, []*ast.CXPackage) {
 	var prePkg *ast.CXPackage
 	var packages []*ast.CXPackage
 	parseErrors := 0
+	compileHost := &astbuild.AST.CxIrState.CxIrStateCompileHost
 
 	reMultiCommentOpen := regexp.MustCompile(`/\*`)
 	reMultiCommentClose := regexp.MustCompile(`\*/`)
@@ -54,12 +46,12 @@ func Preliminarystage(srcStrs []string, srcNames []ast.CXSourceFilePathText) (in
 
 	reImp := regexp.MustCompile("import")
 
-	profiling.ProfileStart("1. packages/structs")
+	compileHost.StageBegin("1. packages/structs")
 	// 1. Identify all the packages and structs
 	for srcI, sourceText := range srcStrs {
 		astbuild.AST.CxIrState.CxIrStateMngGrowBoundary(astbuild.AST.ProgramStderrWriterOf())
 		srcName := srcNames[srcI]
-		profiling.ProfileStart(profiling.ProfileStageName(srcName))
+		compileHost.StageBegin(ast.CompileStageText(srcName))
 
 		reader := strings.NewReader(preliminarySourceStringsBlank(sourceText))
 		scanner := bufio.NewScanner(reader)
@@ -141,17 +133,17 @@ func Preliminarystage(srcStrs []string, srcNames []ast.CXSourceFilePathText) (in
 				}
 			}
 		}
-		profiling.ProfileStop(profiling.ProfileStageName(srcName))
+		compileHost.StageEnd(ast.CompileStageText(srcName))
 	} // for range srcStrs
-	profiling.ProfileStop("1. packages/structs")
+	compileHost.StageEnd("1. packages/structs")
 
-	profiling.ProfileStart("2. globals")
+	compileHost.StageBegin("2. globals")
 	// 2. Identify all global variables
 	//    We also identify packages again, so we know to what
 	//    package we're going to add the variable declaration to.
 	for i, source := range srcStrs {
 		astbuild.AST.CxIrState.CxIrStateMngGrowBoundary(astbuild.AST.ProgramStderrWriterOf())
-		profiling.ProfileStart(profiling.ProfileStageName(srcNames[i]))
+		compileHost.StageBegin(ast.CompileStageText(srcNames[i]))
 		// inBlock needs to be 0 to guarantee that we're in the global scope
 		var inBlock int
 		var commentedCode bool
@@ -203,14 +195,13 @@ func Preliminarystage(srcStrs []string, srcNames []ast.CXSourceFilePathText) (in
 							preliminaryImportFailed(partialparsing.Program, importPath, partialparsing.Program.CXProgramSourceFileIntern(srcNames[i]), lineno, match[len(match)-2], "the program is the files it was given, so every package it imports must be one of them")
 							continue
 						}
-						importDirectoryText := filepath.Join(preliminarySourcePath(partialparsing.Program), string(importPath))
-						sourceFiles, sourceCode, err := preliminaryImportSourceFilesOpen(importDirectoryText)
+						sources, err := partialparsing.Program.CxIrState.CxIrStateCompileHost.PackageRead(partialparsing.Program, importPath)
 						if err != nil {
 							// The column is the opening quote of the path.
-							preliminaryImportFailed(partialparsing.Program, importPath, partialparsing.Program.CXProgramSourceFileIntern(srcNames[i]), lineno, match[len(match)-2], preliminaryImportReason(partialparsing.Program, importDirectoryText, err))
+							preliminaryImportFailed(partialparsing.Program, importPath, partialparsing.Program.CXProgramSourceFileIntern(srcNames[i]), lineno, match[len(match)-2], err.Error())
 							continue
 						}
-						preliminaryImport(partialparsing.Program, importPath, sourceFiles, sourceCode)
+						preliminaryImport(partialparsing.Program, importPath, sources)
 					}
 				}
 			}
@@ -315,15 +306,15 @@ func Preliminarystage(srcStrs []string, srcNames []ast.CXSourceFilePathText) (in
 				}
 			}
 		}
-		profiling.ProfileStop(profiling.ProfileStageName(srcNames[i]))
+		compileHost.StageEnd(ast.CompileStageText(srcNames[i]))
 	}
-	profiling.ProfileStop("2. globals")
+	compileHost.StageEnd("2. globals")
 
-	profiling.ProfileStart("3. cxpartialparsing")
+	compileHost.StageBegin("3. cxpartialparsing")
 
 	for i, source := range srcStrs {
 		astbuild.AST.CxIrState.CxIrStateMngGrowBoundary(astbuild.AST.ProgramStderrWriterOf())
-		profiling.ProfileStart(profiling.ProfileStageName(srcNames[i]))
+		compileHost.StageBegin(ast.CompileStageText(srcNames[i]))
 		source = source + "\n"
 		// Each file selects its package with its package clause.
 		astbuild.AST.CurrentPackage = -1
@@ -335,10 +326,10 @@ func Preliminarystage(srcStrs []string, srcNames []ast.CXSourceFilePathText) (in
 			passone
 		*/
 		parseErrors += Passone(source)
-		profiling.ProfileStop(profiling.ProfileStageName(srcNames[i]))
+		compileHost.StageEnd(ast.CompileStageText(srcNames[i]))
 	}
 
-	profiling.ProfileStop("3. cxpartialparsing")
+	compileHost.StageEnd("3. cxpartialparsing")
 	return parseErrors, packages
 }
 
@@ -380,42 +371,18 @@ func preliminaryImportIdent(prgrm *ast.CXProgram, path syspackages.PackageImport
 	return prgrm.CXProgramNameIntern(ast.CXNameText(path[strings.LastIndexByte(string(path), '/')+1:]))
 }
 
-// preliminaryImportSourceFilesOpen opens the .cx files of the import
-// directory. The directory and every file are validated host paths.
-// VIOLATION HOST-138: F, the compiler takes open files of the host. It moves to cx-host.
-func preliminaryImportSourceFilesOpen(importDirectoryText string) ([]hostpath.SourceFile, []*os.File, error) {
-	importDirectory, err := hostpath.PathNew(importDirectoryText)
-	if err != nil {
-		return nil, nil, err
-	}
-	_, sourceFiles, sourceCode, err := sourceargs.ProjectDirectoryParse([]string{importDirectory.Text()}, false, hostpath.SourceFileInDirectoryNew)
-	return sourceFiles, sourceCode, err
-}
-
-// preliminaryImport compiles the files of the package of the import path,
-// sourceCode opened from sourceFiles. Their errors print with the errors of
-// the program, and a package with errors is a failed import, whose members
-// report no error of their own.
-// VIOLATION HOST-139: F, the compiler takes open files of the host. It moves to cx-host.
-func preliminaryImport(prgrm *ast.CXProgram, path syspackages.PackageImportPathText, sourceFiles []hostpath.SourceFile, sourceCode []*os.File) {
-	sources := make([]string, len(sourceCode))
-	fileNames := make([]ast.CXSourceFilePathText, len(sourceCode))
-	for index, file := range sourceCode {
-		text, err := io.ReadAll(file)
-		file.Close()
-		if err != nil {
-			prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeImportFailed, astbuild.CurrentFile, astbuild.LineNo, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, path), ast.CompileErrorOperandIntern(prgrm, err.Error())})
-			prgrm.CXProgramImportFailedAdd(preliminaryImportIdent(prgrm, path))
-			return
-		}
-		sources[index] = string(text)
-	}
-	for index, sourceFile := range sourceFiles {
-		fileNames[index] = preliminaryImportPath(prgrm, sourceFile.Text())
+// preliminaryImport compiles sources, the files of the package of the import
+// path. Their errors print with the errors of the program, and a package with
+// errors is a failed import, whose members report no error of their own.
+func preliminaryImport(prgrm *ast.CXProgram, path syspackages.PackageImportPathText, sources []ast.CompileSource) {
+	sourceTexts := make([]string, len(sources))
+	fileNames := make([]ast.CXSourceFilePathText, len(sources))
+	for index, source := range sources {
+		sourceTexts[index], fileNames[index] = source.CompileSourceText, source.CompileSourcePath
 	}
 	records := prgrm.CXProgramCompileErrorCount()
 	// The error return also counts the errors recorded before the import.
-	parseSourceStrings(sources, fileNames)
+	parseSourceStrings(sourceTexts, fileNames)
 	if prgrm.CXProgramCompileErrorCount() == records {
 		return
 	}
@@ -427,50 +394,6 @@ func preliminaryImport(prgrm *ast.CXProgram, path syspackages.PackageImportPathT
 		clear(pkg.Methods)
 		pkg.Globals.Fields = nil
 	}
-}
-
-// preliminarySourcePathDefault is the import directory of a program whose
-// host set no ProgramSourcePath, the $CXPATH/src/ of an unset CXPATH.
-const preliminarySourcePathDefault = "/src/"
-
-// preliminarySourcePath is the directory the imports of prgrm resolve under,
-// as text for filepath.
-func preliminarySourcePath(prgrm *ast.CXProgram) string {
-	if prgrm.ProgramSourcePath == (hostpath.Path{}) {
-		return preliminarySourcePathDefault
-	}
-	return prgrm.ProgramSourcePath.Text()
-}
-
-// preliminaryImportPath is path relative to the working directory, or to
-// the parent of the source path of prgrm as $CXPATH/..., so the errors do not depend on where
-// the program is.
-// VIOLATION HOST-140: F, the working directory of the host decides which package an import finds. It moves to cx-host.
-func preliminaryImportPath(prgrm *ast.CXProgram, path string) ast.CXSourceFilePathText {
-	if abs, err := filepath.Abs(path); err == nil {
-		path = abs
-	}
-	if wd, err := os.Getwd(); err == nil {
-		if rel, err := filepath.Rel(wd, path); err == nil && filepath.IsLocal(rel) {
-			return ast.CXSourceFilePathText(filepath.ToSlash(rel))
-		}
-	}
-	if root, err := filepath.Abs(filepath.Dir(preliminarySourcePath(prgrm))); err == nil {
-		if rel, err := filepath.Rel(root, path); err == nil && filepath.IsLocal(rel) {
-			return ast.CXSourceFilePathText("$CXPATH/" + filepath.ToSlash(rel))
-		}
-	}
-	return ast.CXSourceFilePathText(filepath.ToSlash(path))
-}
-
-// preliminaryImportReason is the text of err, which loading dir returned,
-// with dir as preliminaryImportPath prints it.
-func preliminaryImportReason(prgrm *ast.CXProgram, dir string, err error) string {
-	shown := string(preliminaryImportPath(prgrm, dir))
-	if errors.Is(err, fs.ErrNotExist) {
-		return shown + ": source file or library not found"
-	}
-	return strings.ReplaceAll(err.Error(), dir, shown)
 }
 
 // preliminarySourceStringsBlank is source with the text inside its string

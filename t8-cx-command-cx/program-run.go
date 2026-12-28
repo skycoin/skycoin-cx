@@ -9,10 +9,10 @@ import (
 	"strings"
 	"sync"
 
-	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
 	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-output"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-host-sourceargs"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
@@ -21,6 +21,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t1-cx-runtime-profiling"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
+	"github.com/skycoin/skycoin-cx/t4-cx-command-compilehost"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-extension"
@@ -489,6 +490,7 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 	astbuild.AST.ProgramSourcePath = sourceDirectory
 	astbuild.AST.ProgramDebugGoStack = options.debugGoStack
 	astbuild.AST.ProgramFileLogEnable(options.debugFileAccess)
+	compilehost.CompileHostProvide(astbuild.AST)
 	astbuild.AST.CxIrState.CxIrStateCompileTarget.CompileTargetExecutor = ast.CompileTargetExecutorName(options.executor)
 	// Init 9: built-in opcode and operator tables
 

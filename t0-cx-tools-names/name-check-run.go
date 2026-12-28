@@ -251,7 +251,7 @@ func NameCheckPackageLevel(row NameRow) bool {
 
 // NameCheckDirectoryPattern is the form of a package directory,
 // t<N>-cx-<layer>-<subject>, see docs/NamingPlan.md.
-var NameCheckDirectoryPattern = regexp.MustCompile(`^t[0-9]+-cx-(core|compiler|runtime|library|tools|command)-([a-z0-9]+)$`)
+var NameCheckDirectoryPattern = regexp.MustCompile(`^t[0-9]+-cx-(core|host|compiler|runtime|library|tools|command)-([a-z0-9]+)$`)
 
 // NameCheckDirectoryFinding returns why a package directory breaks the
 // form, or why its package clause is not its subject, or "".

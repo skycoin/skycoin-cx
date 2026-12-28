@@ -9,7 +9,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 
-	"github.com/skycoin/skycoin-cx/t1-cx-runtime-profiling" // thin: only CleanupAndExit, StartProfile, StopProfile; no depth gain
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"         // thin: only CompileErrorsPrint; no depth gain
 	"github.com/skycoin/skycoin-cx/t5-cx-compiler-partialparsing" // thin: only CurrentFile, Parse, Program; no depth gain
@@ -36,7 +35,6 @@ func SourceStringsParseQuiet(sourceCodeStrings []string, fileNames []ast.CXSourc
 
 // parseSourceStrings is SourceStringsParse without printing the errors, which
 // an imported package leaves to the program that imports it.
-// VIOLATION HOST-141: T, the compiler starts profile timers of the process. It moves to cx-host.
 func parseSourceStrings(sourceCodeStrings []string, fileNames []ast.CXSourceFilePathText) error {
 	partialparsing.Program = astbuild.AST
 	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary(astbuild.AST.ProgramStderrWriterOf())
@@ -104,7 +102,8 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []ast.CXSourceFile
 	// The body pass meets the errors of the values of deferred globals again.
 	astbuild.AST.CxIrState.CompileErrorList.CompileErrorListPreliminary = len(astbuild.AST.CxIrState.CompileErrorList.CompileErrorListRecords)
 
-	profiling.ProfileStart("4. passtwo")
+	compileHost := &astbuild.AST.CxIrState.CxIrStateCompileHost
+	compileHost.StageBegin("4. passtwo")
 
 	/*
 	 The pass two of parsing that generates the actual output.
@@ -132,15 +131,15 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []ast.CXSourceFile
 			astbuild.CurrentFile = astbuild.AST.CXProgramSourceFileIntern(fileNames[i])
 		}
 
-		profiling.ProfileStart(profiling.ProfileStageName(astbuild.AST.CXProgramSourceFileText(astbuild.CurrentFile)))
+		compileHost.StageBegin(ast.CompileStageText(astbuild.AST.CXProgramSourceFileText(astbuild.CurrentFile)))
 
 		astbuild.ImportScopedDirectivesRead(astbuild.CurrentFile, b.Bytes())
 		parseErrors += Passtwo(b)
 
-		profiling.ProfileStop(profiling.ProfileStageName(astbuild.AST.CXProgramSourceFileText(astbuild.CurrentFile)))
+		compileHost.StageEnd(ast.CompileStageText(astbuild.AST.CXProgramSourceFileText(astbuild.CurrentFile)))
 	}
 
-	profiling.ProfileStop("4. passtwo")
+	compileHost.StageEnd("4. passtwo")
 	astbuild.AffordanceLiteralsResolve(astbuild.AST)
 	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary(astbuild.AST.ProgramStderrWriterOf())
 

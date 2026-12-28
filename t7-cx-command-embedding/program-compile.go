@@ -7,6 +7,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
+	"github.com/skycoin/skycoin-cx/t4-cx-command-compilehost"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-netopcodes"
@@ -49,7 +50,9 @@ func LibrariesDefault() (enabled [opcodetable.LibraryCount]bool) {
 // CompilerStateReset makes prgrm the program the compiler builds and clears
 // what the compile before left in the compiler: the current file and line,
 // the error flag, the heap offset, the temporary variables and the scopes.
+// It gives prgrm the files and target of this computer where it has none.
 func CompilerStateReset(prgrm *ast.CXProgram) {
+	compilehost.CompileHostProvide(prgrm)
 	astbuild.AST = prgrm
 	astbuild.CurrentFile = ast.SourceFileGidNil
 	astbuild.LineNo = 0
@@ -78,12 +81,17 @@ func ProgramCompile(prgrm *ast.CXProgram, fileNames []ast.CXSourceFilePathText, 
 	if prgrm.CxIrState.CompileErrorList.CompileErrorListFailed && err == nil {
 		err = parsing.ErrCompilation
 	}
+	return compileErrorTexts(prgrm), err
+}
+
+// compileErrorTexts returns the compile errors of prgrm as cx prints them.
+func compileErrorTexts(prgrm *ast.CXProgram) []string {
 	_, texts := printer.CompileErrorsCollect(prgrm)
 	lines := make([]string, len(texts))
 	for index, text := range texts {
 		lines[index] = string(text)
 	}
-	return lines, err
+	return lines
 }
 
 // MainPackageAdd adds a main package with an empty main function to prgrm.

@@ -61,6 +61,9 @@ type CxIrState struct {
 	// CxIrStateCompileTarget holds the facts a compile-time #if reads. It is
 	// compile state and is not serialized.
 	CxIrStateCompileTarget CompileTarget
+	// CxIrStateCompileHost is what the caller gives the compiler of the computer.
+	// It is compile state and is not serialized.
+	CxIrStateCompileHost CompileHost
 }
 
 // CxIrStateInit sets up every manager. One state holds one program, and the

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
+	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-host-sourceargs"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-compiler-packageloader"
 )

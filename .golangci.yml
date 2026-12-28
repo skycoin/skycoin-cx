@@ -124,7 +124,7 @@ linters:
         linters: [errcheck]
       - path: ^t0-cx-core-valuetypes/type-definition-read\.go$
         linters: [unconvert, unparam]
-      - path: ^t0-cx-compiler-sourceargs/source-argument-parse\.go$
+      - path: ^t0-cx-host-sourceargs/source-argument-parse\.go$
         linters: [errcheck, staticcheck]
       - path: ^t0-cx-library-driver/t1-cx-core-sandbox/path-file-operation\.go$
         linters: [errcheck]

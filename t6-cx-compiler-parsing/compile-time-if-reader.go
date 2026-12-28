@@ -2,7 +2,6 @@ package parsing
 
 import (
 	"fmt"
-	"runtime"
 	"strconv"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
@@ -122,26 +121,28 @@ func (reader *compileTimeIfReader) operandRead() (compileTimeIfValue, string) {
 
 // builtinRead reads the built-in cx.<name> of builtin, see the Compile-time
 // if section of LanguageGuide.md.
-// VIOLATION HOST-136: E, the system of the host chooses the code that is compiled, needs a target that the caller
-// gives.
 func (reader *compileTimeIfReader) builtinRead(builtin compileTimeIfBuiltinCode) (compileTimeIfValue, string) {
 	target := reader.pass.program.CxIrState.CxIrStateCompileTarget
 	if compileTimeIfBuiltinHostFacts[builtin] && target.CompileTargetHostIndependent {
 		return compileTimeIfValue{}, compileTimeIfHostIndependentRefusal(builtin)
 	}
-	text := func(targetText string, fallback string) (compileTimeIfValue, string) {
+	text := func(targetText string) (compileTimeIfValue, string) {
 		if targetText == "" {
-			targetText = fallback
+			return compileTimeIfValue{}, "the caller of the compiler gives no cx." + compileTimeIfBuiltinTexts[builtin]
 		}
 		return compileTimeIfValue{valueKind: compileTimeIfKindStr, valueUnquotedText: targetText}, ""
 	}
 	switch builtin {
 	case compileTimeIfBuiltinCodeOperatingSystem:
-		return text(string(target.CompileTargetOS), runtime.GOOS)
+		return text(string(target.CompileTargetOS))
 	case compileTimeIfBuiltinCodeArchitecture:
-		return text(string(target.CompileTargetArch), runtime.GOARCH)
+		return text(string(target.CompileTargetArch))
 	case compileTimeIfBuiltinCodeExecutor:
-		return text(string(target.CompileTargetExecutor), "auto")
+		executor := string(target.CompileTargetExecutor)
+		if executor == "" {
+			executor = "auto"
+		}
+		return text(executor)
 	case compileTimeIfBuiltinCodeHostIndependent:
 		return compileTimeIfValue{valueKind: compileTimeIfKindBool, valueTruth: target.CompileTargetHostIndependent}, ""
 	case compileTimeIfBuiltinCodeVersion:

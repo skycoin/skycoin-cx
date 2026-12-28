@@ -32,9 +32,11 @@ func programReset(debugGoStack bool) {
 	// VIOLATION: init chaining. Init 7-8 again, a fresh program on REPL reset.
 	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0001 S0002.
+	compileHost, compileTarget := astbuild.AST.CxIrState.CxIrStateCompileHost, astbuild.AST.CxIrState.CxIrStateCompileTarget
 	astbuild.AST = registry.ProgramMake()
 	registry.PackagesRegister(astbuild.AST)
 	astbuild.AST.ProgramDebugGoStack = debugGoStack
+	astbuild.AST.CxIrState.CxIrStateCompileHost, astbuild.AST.CxIrState.CxIrStateCompileTarget = compileHost, compileTarget
 }
 
 // programEvaluate compiles sources, named by sourceNames, as one CX program
