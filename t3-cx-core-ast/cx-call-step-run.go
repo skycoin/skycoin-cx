@@ -106,14 +106,16 @@ func stepDeclarationRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator) error {
 	return nil
 }
 
-// nativeDispatch runs the native callee, a library function, an opcode or a
-// registered function.
-func nativeDispatch(prgrm *CXProgram, callee *CXFunction, inputValues []CXValue, outputValues []CXValue) {
+// nativeShownRun runs the native callee with the state of the run around it. The
+// opcodes of runstate.CxRunStateOpcodeShown hold every library and registered function.
+func nativeShownRun(prgrm *CXProgram, callee *CXFunction, inputValues []CXValue, outputValues []CXValue) {
+	previous := prgrm.CxRunState.CxRunStateOpcodeBegin(callee.Opcode)
 	if callee.Opcode == opcodetable.OpLibraryCall {
 		libraryCall(prgrm, callee, inputValues, outputValues)
 	} else if !OpcodeDispatch(prgrm, callee.Opcode, inputValues, outputValues) && !extensionCall(prgrm, callee.Opcode, inputValues, outputValues) {
 		RuntimeFaultRaise(prgrm, RuntimeOpcodeUnlinked(callee.Opcode))
 	}
+	prgrm.CxRunState.CxRunStateCodeSet(previous)
 }
 
 func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOperator, callee *CXFunction, inputScratch *[]CXValue, outputScratch *[]CXValue, fp valuetypes.Pointer) error {
@@ -206,12 +208,10 @@ func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOpe
 	if prgrm.RuntimeFaultRaised() {
 		return nil
 	}
-	if code := prgrm.CxRunState.CxRunStateOpcodeCodeOf(callee.Opcode); code == runstate.CxRunStateCodeInstructionsExecute {
-		nativeDispatch(prgrm, callee, inputValues, outputValues)
-	} else {
-		previous := prgrm.CxRunState.CxRunStateCodeSet(code)
-		nativeDispatch(prgrm, callee, inputValues, outputValues)
-		prgrm.CxRunState.CxRunStateCodeSet(previous)
+	if runstate.CxRunStateOpcodeShown(callee.Opcode) && prgrm.CxRunState.CxRunStateOpcodeWritten(callee.Opcode) {
+		nativeShownRun(prgrm, callee, inputValues, outputValues)
+	} else if !OpcodeDispatch(prgrm, callee.Opcode, inputValues, outputValues) {
+		RuntimeFaultRaise(prgrm, RuntimeOpcodeUnlinked(callee.Opcode))
 	}
 
 	// Expr points into fn.Expressions and is valid for this step only.

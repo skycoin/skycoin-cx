@@ -55,18 +55,38 @@ func cxRunStateOpcodeCodeOfRow(opcode int, builtinName opcodetable.CXBuiltinName
 	return CxRunStateCodeInstructionsExecute, false
 }
 
-// CxRunStateOpcodeCodeOf returns what the run does in opcode on the old loop.
-// A short command that no reader asked for counts as an instruction.
-func (state *CxRunState) CxRunStateOpcodeCodeOf(opcode int) CxRunStateCode {
-	if uint(opcode) >= uint(len(cxRunStateOpcodeCodes)) {
-		// A registered Go function.
-		return CxRunStateCodeHostCommandExecute
+// cxRunStateOpcodesShown marks the opcodes that CxRunStateOpcodeBegin is for. Read only.
+var cxRunStateOpcodesShown = cxRunStateOpcodesShownMake()
+
+func cxRunStateOpcodesShownMake() (shown [opcodetable.OpcodeSignatureTableSize]bool) {
+	for opcode, code := range cxRunStateOpcodeCodes {
+		shown[opcode] = opcode == opcodetable.OpLibraryCall || code != CxRunStateCodeInstructionsExecute
 	}
-	if opcode == opcodetable.OpLibraryCall {
-		return CxRunStateCodeHostAnswerWait
+	return shown
+}
+
+// CxRunStateOpcodeShown reports whether opcode on the old loop can have a state of its
+// own. The loop asks at every step, so it is one read of a table and inlined.
+func CxRunStateOpcodeShown(opcode int) bool {
+	return uint(opcode) >= uint(len(cxRunStateOpcodesShown)) || cxRunStateOpcodesShown[opcode]
+}
+
+// CxRunStateOpcodeWritten reports whether the state of an opcode of CxRunStateOpcodeShown
+// is written, false for a short command that no reader asked for.
+func (state *CxRunState) CxRunStateOpcodeWritten(opcode int) bool {
+	return uint(opcode) >= uint(len(cxRunStateOpcodesShort)) || !cxRunStateOpcodesShort[opcode] || state.CxRunStateShortCommandsShown()
+}
+
+// CxRunStateOpcodeBegin sets what the run does in opcode on the old loop and returns
+// what it did before.
+func (state *CxRunState) CxRunStateOpcodeBegin(opcode int) CxRunStateCode {
+	// A number past the table is a registered Go function.
+	code := CxRunStateCodeHostCommandExecute
+	switch {
+	case opcode == opcodetable.OpLibraryCall:
+		code = CxRunStateCodeHostAnswerWait
+	case uint(opcode) < uint(len(cxRunStateOpcodeCodes)):
+		code = cxRunStateOpcodeCodes[opcode]
 	}
-	if cxRunStateOpcodesShort[opcode] && !state.CxRunStateShortCommandsShown() {
-		return CxRunStateCodeInstructionsExecute
-	}
-	return cxRunStateOpcodeCodes[opcode]
+	return state.CxRunStateCodeSet(code)
 }
