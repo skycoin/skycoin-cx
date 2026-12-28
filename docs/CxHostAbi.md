@@ -178,15 +178,39 @@ Only commands of the host ABI are recorded. A program that also calls `sys/os`,
 `sys/time` or the `rand` functions, or reads its input, depends on those too. The net
 library has [its own record](Networking.md).
 
+## Speed
+
+Nanoseconds of one round, with the loop around it. Median of 5 builds with 5
+runs each on an Intel i7-2600, at a load of 0.8 before the run.
+`t0-cx-tools-benchmarks/hostabi/run.sh` measures them.
+
+| work | old loop | vm |
+|---|---|---|
+| empty loop | 376 | 27 |
+| fill the fields of a struct in CX, add and multiply | 1667 | 87 |
+| `test_sum-product`, the same work as a command | 604 | 178 |
+| `string_create` and `string_reference-remove` | 765 | 314 |
+| `buffer_create` and `buffer_reference-remove` | 722 | 333 |
+| write 4096 bytes, `file_bytes-write` | 2833 | 2140 |
+| write 4096 bytes, `os.Seek` and `os.WriteUI8Slice` | 2863 | 1833 |
+| read 4096 bytes, `file_bytes-read` | 2860 | 2290 |
+| read 4096 bytes, `os.Seek` and `os.ReadUI8Slice` | 23242 | 22840 |
+
+On the vm a command costs about 150 ns, more than twice the 60 ns of writing
+the same fields in CX. On the old loop it costs less than a fifth. A read is
+about ten times as fast as `os.ReadUI8Slice`, and a write is a little slower on
+the vm than `os.WriteUI8Slice`.
+
 ## Where it runs
 
 `--enable=cx-host-abi` enables the test, string and buffer commands. They reach
 nothing outside the program. The file commands belong to the library `file`, so
 a program that uses them runs with `--enable=file,cx-host-abi`, and the sandbox,
 file log and trace of `sys/os` apply to them. In the same way the clock commands
-belong to the library `clock` and `random_i64-generate` to `random`. Both loops, the cores of
-`cx build` and js/wasm run the commands. `cx build --target=llvm` and `cx-core-image` refuse a program that
-calls one.
+belong to the library `clock` and `random_i64-generate` to `random`.
+
+Both loops, the cores of `cx build` and js/wasm run the commands. `cx build`
+with `--target=llvm` or `--target=image` refuses a program that calls one.
 
 ## The host
 

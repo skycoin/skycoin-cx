@@ -1,0 +1,154 @@
+package main
+
+import "sys/cx_host_abi"
+import "sys/os"
+import "sys/time"
+
+// Times the commands of the host ABI against the same work without them. Each
+// line is a name and the nanoseconds of one round, see run.sh.
+
+type TestCommand struct {
+	structByteCount i32
+	commandType     i16
+	flags           i16
+	error           i64
+	firstNumber     i64
+	secondNumber    i64
+	sum             i64
+	product         i64
+}
+
+var testCommand TestCommand
+
+func resultPrint(name str, start i64, rounds i64) {
+	printf("%s %f\n", name, i64.f64(time.UnixNano() - start) / i64.f64(rounds))
+}
+
+func commandsTime(rounds i64) {
+	global testCommand
+	var i i64
+	var sum i64
+	var product i64
+	var error i64
+	var total i64
+
+	start := time.UnixNano()
+	for i = 0L; i < rounds; i++ {
+		total = total + i
+	}
+	resultPrint("loop", start, rounds)
+
+	start = time.UnixNano()
+	for i = 0L; i < rounds; i++ {
+		testCommand.structByteCount = 48
+		testCommand.commandType = 1H
+		testCommand.flags = 0H
+		testCommand.error = 0L
+		testCommand.firstNumber = i
+		testCommand.secondNumber = 3L
+		testCommand.sum = testCommand.firstNumber + testCommand.secondNumber
+		testCommand.product = testCommand.firstNumber * testCommand.secondNumber
+		total = total + testCommand.sum
+	}
+	resultPrint("sum-product-fields", start, rounds)
+
+	start = time.UnixNano()
+	for i = 0L; i < rounds; i++ {
+		sum, product, error = cx_host_abi.test_sum_product(i, 3L)
+		total = total + sum
+	}
+	resultPrint("sum-product-command", start, rounds)
+
+	var gid i64
+	var address i64
+	start = time.UnixNano()
+	for i = 0L; i < rounds; i++ {
+		gid, error = cx_host_abi.string_create("data/input.bin")
+		error = cx_host_abi.string_reference_remove(gid)
+	}
+	resultPrint("string-create-remove", start, rounds)
+
+	start = time.UnixNano()
+	for i = 0L; i < rounds; i++ {
+		gid, address, error = cx_host_abi.buffer_create(64L)
+		error = cx_host_abi.buffer_reference_remove(gid)
+	}
+	resultPrint("buffer-create-remove", start, rounds)
+	if total == 1L {
+		printf("total\n")
+	}
+}
+
+func filesTime(rounds i64, byteCount i64) {
+	var i i64
+	var error i64
+	var done i64
+	var wrong i64
+	var ok bool
+	var position i64
+
+	path, stored := cx_host_abi.string_create("host-abi-benchmark.tmp")
+	buffer, address, created := cx_host_abi.buffer_create(65536L)
+	file, opened := cx_host_abi.file_create(path)
+	start := time.UnixNano()
+	for i = 0L; i < rounds; i++ {
+		done, error = cx_host_abi.file_bytes_write(file, 0L, buffer, 0L, byteCount)
+		if done != byteCount {
+			wrong++
+		}
+	}
+	printf("%d-", byteCount)
+	resultPrint("write-command", start, rounds)
+	error = cx_host_abi.file_close(file)
+
+	file, opened = cx_host_abi.file_open_read(path)
+	start = time.UnixNano()
+	for i = 0L; i < rounds; i++ {
+		done, error = cx_host_abi.file_bytes_read(file, 0L, buffer, 0L, byteCount)
+		if done != byteCount {
+			wrong++
+		}
+	}
+	printf("%d-", byteCount)
+	resultPrint("read-command", start, rounds)
+	error = cx_host_abi.file_close(file)
+
+	var bytes []ui8
+	for i = 0L; i < byteCount; i++ {
+		bytes = append(bytes, 7UB)
+	}
+	var handle i32 = os.OpenReadWrite("host-abi-benchmark.tmp")
+	start = time.UnixNano()
+	for i = 0L; i < rounds; i++ {
+		position = os.Seek(handle, 0L, 0)
+		ok = os.WriteUI8Slice(handle, bytes)
+		if !ok {
+			wrong++
+		}
+	}
+	printf("%d-", byteCount)
+	resultPrint("write-os", start, rounds)
+	start = time.UnixNano()
+	for i = 0L; i < rounds; i++ {
+		position = os.Seek(handle, 0L, 0)
+		bytes, ok = os.ReadUI8Slice(handle, bytes, i64.ui64(byteCount))
+		if !ok {
+			wrong++
+		}
+	}
+	printf("%d-", byteCount)
+	resultPrint("read-os", start, rounds)
+	ok = os.Close(handle)
+	ok = os.Remove("host-abi-benchmark.tmp")
+	error = cx_host_abi.buffer_reference_remove(buffer)
+	if wrong != 0L {
+		printf("wrong %d\n", wrong)
+	}
+}
+
+func main() {
+	commandsTime(200000L)
+	filesTime(20000L, 16L)
+	filesTime(20000L, 4096L)
+	filesTime(4000L, 65536L)
+}
