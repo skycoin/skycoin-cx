@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 // goStandardLibrarySectionMark starts the output of each call of an oracle,
@@ -96,4 +97,28 @@ func firstDifference(got string, want string) string {
 		}
 	}
 	return "none"
+}
+
+// gotime.Parse gives the same time in every time zone of the computer. EDT is
+// four hours behind UTC in New York and an unknown name in UTC.
+func TestFunctionalGoTimeParseOfHostTimeZone(t *testing.T) {
+	const source = "package main\n\nimport \"sys/gotime\"\nimport \"sys/string\"\n\nfunc main() {\n\tvar parsed i32\n\tvar failure str\n\tparsed, failure = gotime.Parse(\"2006-01-02 15:04 MST\", \"2026-07-01 12:00 EDT\")\n\tstring.PrintLine(failure)\n\ti64.print(gotime.TimeUnix(parsed))\n}\n"
+	newYork, err := time.LoadLocation("America/New_York")
+	if err != nil {
+		t.Skip("no time zone table:", err)
+	}
+	hostLocation := time.Local
+	defer func() { time.Local = hostLocation }()
+	var outputs []string
+	for _, location := range []*time.Location{time.UTC, newYork} {
+		time.Local = location
+		code, output := extensionTestRun(t, source)
+		if code != 0 {
+			t.Fatalf("%s: exit %d, output %q", location, code, output)
+		}
+		outputs = append(outputs, output)
+	}
+	if outputs[0] != outputs[1] {
+		t.Errorf("in UTC %q, in New York %q", outputs[0], outputs[1])
+	}
 }

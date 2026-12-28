@@ -274,7 +274,7 @@ func opGotimeMonthString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 func opGotimeParse(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	input1 := string(inputs[1].StrBytesGet(prgrm))
-	output0, output1 := time.Parse(input0, input1)
+	output0, output1 := time.ParseInLocation(input0, input1, time.UTC)
 	outputs[0].I32Set(prgrm, objectReferenceAdd(prgrm, &output0, false))
 	errorOutput(prgrm, &outputs[1], output1)
 }

@@ -226,7 +226,7 @@ func opFunctionWrite(text *strings.Builder, bindings *packageBindings, function 
 	}
 	outputs := outputNames(len(function.FunctionOutputs))
 	if len(outputs) > 0 {
-		fmt.Fprintf(text, "\t%s := %s\n", strings.Join(outputs, ", "), callExpression(function, arguments))
+		fmt.Fprintf(text, "\t%s := %s\n", strings.Join(outputs, ", "), bindingCallExpression(bindings, function, arguments))
 	} else {
 		fmt.Fprintf(text, "\t%s\n", callExpression(function, arguments))
 	}

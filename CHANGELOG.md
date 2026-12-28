@@ -322,6 +322,7 @@
 
 #### Fixed
 
+- `gotime.Parse` gives the same time on every computer. It took a zone name such as `EDT` from the time zone of the computer and now reads it as UTC does. A program that wants another zone calls `gotime.ParseInLocation`
 - `&&` and `||` do not read a bool field on their right side when the left side decides, as in `i < 0 || list.items[i].open` and `present && node.next.open`. The index or the pointer was read before the test and ended the program. A program with such an operand compiles to other bytes, so its program hash changes. The language version does not change
 - A global or const whose value reads a const or global of an imported package gets its value whatever the names of the packages, also when cx compiles a folder that holds `src`. It was 0 there when the imported package had a later name, and `const Total = other.Half + 1` was refused (#921). `var Size = other.Size` is no longer refused as an initialization cycle. Packages of one folder that import each other are ordered by what their values refer to, and a value that needs itself is the compile error `initialization cycle`, where it was 0
 - A real click in the browser graphics build no longer ends the program with a panic while the page holds the pointer lock. `setPointerCapture` throws then, and is not called now.

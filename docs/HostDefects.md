@@ -198,8 +198,8 @@ the wrong part.
 | core | 54 | 46 | 3 | 2 | 3 |
 | compiler | 17 | 13 | 0 | 0 | 4 |
 | runtime | 30 | 29 | 0 | 1 | 0 |
-| library | 47 | 22 | 22 | 0 | 3 |
-| all | 148 | 110 | 25 | 3 | 10 |
+| library | 47 | 21 | 22 | 0 | 4 |
+| all | 148 | 109 | 25 | 3 | 11 |
 
 ## All places
 
@@ -280,7 +280,7 @@ The text of a removed place says what was wrong before.
 | HOST-107 | `t4-cx-library-osopcodes/time-opcodes.go` `makeTimestamp` | reads the clock of the host | equal runs, replay | open |
 | HOST-108 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeUnixNano` | reads the clock of the host | equal runs, replay | open |
 | HOST-109 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeSleep` | sleeps in the process of the host | equal runs, replay | open |
-| HOST-124 | `t5-cx-library-gostd/gotime-bindings_gen.go` | time.Parse compares an offset or a zone name with the time zone of the host, needs time.ParseInLocation with UTC | equal runs | open |
+| HOST-124 | `t5-cx-library-gostd/gotime-bindings_gen.go` | time.Parse compares an offset or a zone name with the time zone of the host, needs time.ParseInLocation with UTC | equal runs | removed |
 | HOST-130 | `t5-cx-library-graphics/graphics-event.go` | reads the clock of the host for an event | equal runs, replay | open |
 | HOST-137 | `t6-cx-compiler-parsing/preliminary-stage.go` `Preliminarystage` | the compiler starts profile timers of the process | none | open |
 | HOST-141 | `t6-cx-compiler-parsing/source-strings-parse.go` `parseSourceStrings` | the compiler starts profile timers of the process | none | open |
