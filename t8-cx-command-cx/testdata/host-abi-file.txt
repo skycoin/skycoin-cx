@@ -53,4 +53,3 @@ create missing/a.bin: file 0, error 1001
 open-read of no string: file 0, error 3
 one file too many: file 0, error 11
 after a close: error 0, new id true
-os.Open sees the same files true

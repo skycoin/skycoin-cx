@@ -177,6 +177,9 @@ type CXProgram struct {
 	// ProgramHostAbi is the host ABI of the run, its ring and its host, set by
 	// the executor when the program uses the library, nil otherwise.
 	ProgramHostAbi *hostabi.ProgramState
+	// ProgramHostAbiHost answers the commands of the host ABI, set by the host
+	// before the run, such as a recorder. Nil is a live host.
+	ProgramHostAbiHost hostabi.CommandHost
 
 	// ProgramExtensionFunctionUsed records that the program calls a function
 	// of a registered library.

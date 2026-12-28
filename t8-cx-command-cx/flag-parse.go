@@ -110,6 +110,8 @@ func flagsDefine(commandLine *flag.FlagSet, options *cxCmdFlags) {
 	commandLine.StringVar(&options.outputMode, "output-mode", "batch", "How the prints of a vm run, an image or a native executable reach the terminal: batch writes when the output buffer fills, at os.OutputFlush and at exit, instant writes every print, thread hands every print to a second thread that writes it. cx build stores it in the program. The old loop writes every print. See Output modes in LanguageGuide.md.")
 	commandLine.StringVar(&options.netRecord, "net-record", options.netRecord, "Write every batch of the net library to this replay record, see docs/Networking.md")
 	commandLine.StringVar(&options.netReplay, "net-replay", options.netReplay, "Run the net library from this replay record and open no socket, see docs/Networking.md")
+	commandLine.StringVar(&options.hostAbiRecord, "host-abi-record", options.hostAbiRecord, "Write every host ABI command of the run and its answer to this file, see docs/CxHostAbi.md")
+	commandLine.StringVar(&options.hostAbiReplay, "host-abi-replay", options.hostAbiReplay, "Answer the host ABI commands of the run from this record and open no file for them, see docs/CxHostAbi.md")
 	commandLine.StringVar(&options.trace, "trace", options.trace, "Append every host command of the run and every osproc run, with its time and, for a file the run writes, the content before and after, to this file in the text form of t1-cx-core-hosttrace. Off by default, and then nothing is traced.")
 
 	// Debug flags

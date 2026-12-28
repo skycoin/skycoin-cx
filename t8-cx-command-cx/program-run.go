@@ -267,6 +267,11 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 		return valuetypes.CXCompilationError
 	}
 	defer traceStop()
+	hostAbiRecordEnd, problem := hostAbiRecordStart(astbuild.AST, options)
+	if problem != "" {
+		fmt.Fprintln(stderr, problem)
+		return valuetypes.CXCompilationError
+	}
 	programTerminal := &astbuild.AST.ProgramTerminal
 	programTerminal.ArgsSet(cxArgs)
 	if host == nil {
@@ -314,6 +319,12 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 	extensionEnd()
 	// A program that ends in raw mode leaves its screen as it found it.
 	programTerminal.ScreenRawSet(false)
+	if problem := hostAbiRecordEnd(); problem != "" {
+		fmt.Fprintln(stderr, problem)
+		if code == valuetypes.CXSuccess {
+			return valuetypes.CXRuntimeError
+		}
+	}
 	return int(code)
 }
 

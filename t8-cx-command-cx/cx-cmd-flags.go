@@ -22,6 +22,8 @@ type cxCmdFlags struct {
 	outputMode       string
 	netRecord        string
 	netReplay        string
+	hostAbiRecord    string
+	hostAbiReplay    string
 	trace            string
 
 	// Debug flags for the CX developers

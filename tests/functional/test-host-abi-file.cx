@@ -1,7 +1,6 @@
 package main
 
 import "sys/cx_host_abi"
-import "sys/os"
 
 // Prints the results of the file commands of the host ABI in a sandbox that
 // starts empty, on each file system and loop, see docs/CxHostAbi.md.
@@ -146,5 +145,4 @@ func main() {
 	error = cx_host_abi.file_close(files[7])
 	file, error = cx_host_abi.file_create(path)
 	printf("after a close: error %d, new id %v\n", error, file != files[7])
-	printf("os.Open sees the same files %v\n", os.Open("many.bin") >= 0)
 }

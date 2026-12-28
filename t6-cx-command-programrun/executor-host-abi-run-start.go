@@ -9,14 +9,18 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// executorHostAbiRunStart gives prgrm a host ABI of its own that a live host
-// answers, with files when fileActive says the run enables the library file.
+// executorHostAbiRunStart gives prgrm a host ABI of its own. ProgramHostAbiHost
+// answers it, or a live host, with files when the run enables the library file.
 func executorHostAbiRunStart(prgrm *ast.CXProgram, fileActive bool) {
-	var fileProviderOf func() hostcommand.Provider
-	if fileActive {
-		fileProviderOf = prgrm.ProgramHostProviderOf
+	host := prgrm.ProgramHostAbiHost
+	if host == nil {
+		var fileProviderOf func() hostcommand.Provider
+		if fileActive {
+			fileProviderOf = prgrm.ProgramHostProviderOf
+		}
+		host = hostabilive.LiveHostMake(fileProviderOf)
 	}
-	prgrm.ProgramHostAbi = hostabi.ProgramStateMake(hostabilive.LiveHostMake(fileProviderOf), executorHostAbiBufferMemoryStart(prgrm))
+	prgrm.ProgramHostAbi = hostabi.ProgramStateMake(host, executorHostAbiBufferMemoryStart(prgrm))
 }
 
 // executorHostAbiBufferMemoryStart returns the address of

@@ -144,6 +144,25 @@ when its place is used again. A program holds at most 1024 strings and 256 buffe
 | 1003, 1004 | the path is invalid or leaves the sandbox |
 | 1005, 1006, 1008 | there is no sandbox, the system call failed, the file was closed |
 
+## Record and replay
+
+    cx --enable=file,cx-host-abi --host-abi-record=run.hostabi program.cx
+    cx --enable=file,cx-host-abi --host-abi-replay=run.hostabi program.cx
+
+The record holds each command of the run with a checksum of its inputs, its
+error, its outputs and the bytes it read from a file. A replay takes the answers
+of the file commands from the record and opens no file. It computes the test,
+string and buffer commands again and compares them. The program then prints what
+it printed in the recorded run.
+
+A replay stops with a runtime error at the first command that differs, and says
+which one. It fails as well when the program ends before the record does. A
+record that was cut off, because the recorded run was killed, is refused.
+
+Only commands of the host ABI are recorded. A program that also reads files with
+`sys/os`, the clock, random numbers or its input depends on those too. The net
+library has [its own record](Networking.md).
+
 ## Where it runs
 
 `--enable=cx-host-abi` enables the test, string and buffer commands. They reach
