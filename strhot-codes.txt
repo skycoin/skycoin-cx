@@ -120,8 +120,8 @@ STRHOT-103 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrToUI8 fixed, byte
 STRHOT-104 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrToUI16 fixed, byte views of CX memory and the format buffer
 STRHOT-105 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrToUI32 fixed, byte views of CX memory and the format buffer
 STRHOT-106 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrToUI64 fixed, byte views of CX memory and the format buffer
-STRHOT-107 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrToF32 fixed, floatparse.FloatParseBytes reads the bytes, D92
-STRHOT-108 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrToF64 fixed, floatparse.FloatParseBytes reads the bytes, D92
+STRHOT-107 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrToF32 replaced by STRHOT-575 or 576, a view passed to strconv.ParseFloat
+STRHOT-108 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrToF64 replaced by STRHOT-575 or 576, a view passed to strconv.ParseFloat
 STRHOT-109 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrPrint fixed, byte views of CX memory and the format buffer
 STRHOT-110 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrConcat fixed, byte views of CX memory and the format buffer
 STRHOT-111 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrSubstr fixed, byte views of CX memory and the format buffer
@@ -588,3 +588,6 @@ STRHOT-571 B removed t5-cx-library-gostd/gojson-bindings_gen.go opGojsonMarshalI
 STRHOT-572 B removed t5-cx-library-gostd/gojson-bindings_gen.go opGojsonNumberFloat64 the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md
 STRHOT-573 B removed t5-cx-library-gostd/gojson-bindings_gen.go opGojsonNumberInt64 the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md
 STRHOT-574 B removed t5-cx-library-gostd/gojson-bindings_gen.go opGojsonNumberString the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md
+STRHOT-575 B boundary t4-cx-runtime-opcodes/str-opcodes.go OpStrToF32 strconv.ParseFloat takes a string, a view of the program bytes held for the call
+STRHOT-576 B boundary t4-cx-runtime-opcodes/str-opcodes.go OpStrToF64 strconv.ParseFloat takes a string, a view of the program bytes held for the call
+STRHOT-577 B boundary t3-cx-runtime-vm/machine-string-format.go *Machine.strParse strconv.ParseFloat takes a string, a view of the program bytes held for the call

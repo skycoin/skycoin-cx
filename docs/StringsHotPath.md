@@ -43,9 +43,8 @@ free number, and a fixed one is marked removed, never deleted.
   profile, read and serialize.
 
 No code is open. Every string operation left on the run path is a `boundary`
-code, see [Boundaries](#boundaries), and a new one is fixed or becomes one. The str to f32 and f64 opcodes parse with
-t0-cx-runtime-floatparse, a port of strconv.ParseFloat that reads bytes and
-returns the same bits and errors (D92). Printing appends to the format buffer
+code, see [Boundaries](#boundaries), and a new one is fixed or becomes one. The str to f32 and f64 opcodes pass a
+view of the program bytes to strconv.ParseFloat. Printing appends to the format buffer
 of the program, names viewed from the string pool and the byte tables of the
 type, built-in and library function names, and numbers with
 `strconv.Append*`.

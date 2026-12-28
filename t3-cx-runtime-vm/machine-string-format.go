@@ -1,8 +1,10 @@
 package vm
 
 import (
+	"strconv"
+	"unsafe"
+
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t0-cx-runtime-floatparse"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
@@ -130,8 +132,9 @@ func (machine *Machine) strParse(op ir.Opcode, a uint32, c uint32) Stop {
 			wI64(mem, c, parsedInt)
 		}
 	default:
-		parsedFloat, parseOutcome := floatparse.FloatParseBytes(strText, 64)
-		if parsed = parseOutcome == floatparse.FloatParseResultOK; parsed {
+		// VIOLATION STRHOT-577: B, strconv.ParseFloat takes a string, a view of the program bytes, #412.
+		parsedFloat, err := strconv.ParseFloat(unsafe.String(unsafe.SliceData(strText), len(strText)), 64)
+		if parsed = err == nil; parsed {
 			wF64(mem, c, parsedFloat)
 		}
 	}

@@ -188,6 +188,7 @@
 
 #### Removed
 
+- `t0-cx-runtime-floatparse`, a copy of the float parser of Go. The `str.f32` and `str.f64` opcodes call `strconv.ParseFloat` on a view of the program bytes. Results and errors are the same.
 - Needs action: `cx chain` and `t5-cx-runtime-chain` moved to [cx-chain](https://github.com/skycoin/cx-chain), a project above cx that imports it, with the chain examples, docs/Chain.md, check-chain-386.sh and check-chain-wasm.sh. `cx chain spec`, `genesis`, `apply`, `key`, `publish` and `replay` are `cx-chain spec` and so on, with the same flags, and an unknown flag is now an error. Import `github.com/skycoin/cx-chain/cx-chain.state` instead of `t5-cx-runtime-chain`. Specs, states and logs made by cx chain load in cx-chain unchanged. cx imports nothing of cx-chain
 - Needs action: `ast.CompileTarget.CompileTargetChain` is two generic options a host sets. `CompileTargetHostIndependent` refuses `cx.OS`, `cx.ARCH` and `cx.Executor` in `#if` and makes `cx.LibraryEnabled` false, and `CompileTargetSourcesClosed` refuses an import of a package whose files the host did not give, where the compile would read `CXPATH`. `hostpath.ChainFile` is `hostpath.PathFile`, a host path that names a file, and the unused `syspackages.PackageClass.PackageClassChainAllowed` is removed
 - `t5-cx-tools-packagefiles`. It held one function, `ImportFilesGet`, which only tests called. It is now `packageloader.ImportFilesGet`. Its tests were the only reason t6-cx-compiler-declarationextractor sat at tier 6, so that folder is now t2-cx-compiler-declarationextractor.
