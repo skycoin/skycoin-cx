@@ -43,6 +43,9 @@ n is the count of bytes, rounded up to a multiple of 8.
 | `0x000F` | `file_bytes-write` | `file_gid`, `file_position`, `buffer_gid`, `buffer_position`, `byte_count` | `byte_count_written` | 64 |
 | `0x0010` | `file_size-read` | `file_gid` | `file_byte_count` | 32 |
 | `0x0011` | `file_remove` | `path_string_gid` | none | 24 |
+| `0x001A` | `clock-monotonic_nanoseconds-read` | none | `nanoseconds` | 24 |
+| `0x001B` | `random_i64-generate` | none | `number` | 24 |
+| `0x0029` | `clock-wall_nanoseconds-read` | none | `nanoseconds` | 24 |
 
 The offset of each field in its struct:
 
@@ -65,6 +68,9 @@ The offset of each field in its struct:
 | `file_bytes-write` | 16 `file_gid`, 24 `file_position`, 32 `buffer_gid`, 40 `buffer_position`, 48 `byte_count`, 56 `byte_count_written` |
 | `file_size-read` | 16 `file_gid`, 24 `file_byte_count` |
 | `file_remove` | 16 `path_string_gid` |
+| `clock-monotonic_nanoseconds-read` | 16 `nanoseconds` |
+| `random_i64-generate` | 16 `number` |
+| `clock-wall_nanoseconds-read` | 16 `nanoseconds` |
 
 <!-- end of the generated part -->
 
@@ -122,6 +128,15 @@ when its place is used again. A program holds at most 1024 strings and 256 buffe
 - The files share the table of open files with `sys/os`. Do not pass a handle of
   one to the other.
 
+## Clock and random
+
+- `clock-monotonic_nanoseconds-read` gives the nanoseconds since the run
+  started. Use it to measure, as it never goes back.
+- `clock-wall_nanoseconds-read` gives the nanoseconds since 1970 UTC, as
+  `time.UnixNano`. It jumps when somebody sets the clock of the computer.
+- `random_i64-generate` gives 64 random bits. A run with a seed gives the same
+  numbers each time, from the same source as `i64.rand`.
+
 ## Errors
 
 | error | meaning |
@@ -151,16 +166,16 @@ when its place is used again. A program holds at most 1024 strings and 256 buffe
 
 The record holds each command of the run with a checksum of its inputs, its
 error, its outputs and the bytes it read from a file. A replay takes the answers
-of the file commands from the record and opens no file. It computes the test,
-string and buffer commands again and compares them. The program then prints what
+of the file, clock and random commands from the record and opens no file. It
+computes the test, string and buffer commands again and compares them. The program then prints what
 it printed in the recorded run.
 
 A replay stops with a runtime error at the first command that differs, and says
 which one. It fails as well when the program ends before the record does. A
 record that was cut off, because the recorded run was killed, is refused.
 
-Only commands of the host ABI are recorded. A program that also reads files with
-`sys/os`, the clock, random numbers or its input depends on those too. The net
+Only commands of the host ABI are recorded. A program that also calls `sys/os`,
+`sys/time` or the `rand` functions, or reads its input, depends on those too. The net
 library has [its own record](Networking.md).
 
 ## Where it runs
@@ -168,7 +183,8 @@ library has [its own record](Networking.md).
 `--enable=cx-host-abi` enables the test, string and buffer commands. They reach
 nothing outside the program. The file commands belong to the library `file`, so
 a program that uses them runs with `--enable=file,cx-host-abi`, and the sandbox,
-file log and trace of `sys/os` apply to them. Both loops, the cores of
+file log and trace of `sys/os` apply to them. In the same way the clock commands
+belong to the library `clock` and `random_i64-generate` to `random`. Both loops, the cores of
 `cx build` and js/wasm run the commands. `cx build --target=llvm` and `cx-core-image` refuse a program that
 calls one.
 

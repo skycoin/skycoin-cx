@@ -26,6 +26,12 @@ func HostAbiOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue,
 		OpBufferBytesWrite(prgrm, inputs, outputs)
 	case 1052:
 		OpBufferBytesRead(prgrm, inputs, outputs)
+	case 1062:
+		OpClockMonotonicNanosecondsRead(prgrm, inputs, outputs)
+	case 1063:
+		OpRandomI64Generate(prgrm, inputs, outputs)
+	case 1064:
+		OpClockWallNanosecondsRead(prgrm, inputs, outputs)
 	default:
 		return false
 	}

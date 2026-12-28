@@ -36,7 +36,7 @@ func hostAbiRecordStart(prgrm *ast.CXProgram, options cxCmdFlags) (end func() st
 	if err != nil {
 		return nil, fmt.Sprintf("%s: %v", flagName, err)
 	}
-	host := hostabirecord.RecordHostMake(hostabilive.LiveHostMake(prgrm.ProgramHostProviderOf), file)
+	host := hostabirecord.RecordHostMake(hostabilive.LiveHostMake(prgrm.ProgramHostProviderOf, nil), file)
 	prgrm.ProgramHostAbiHost = host
 	return func() string {
 		err := host.RecordHostEnd()
@@ -57,7 +57,7 @@ func hostAbiReplayStart(prgrm *ast.CXProgram, flagName string, recordPath hostpa
 	if err != nil {
 		return nil, fmt.Sprintf("%s: %v", flagName, err)
 	}
-	host, err := hostabirecord.ReplayHostMake(hostabilive.LiveHostMake(nil), record)
+	host, err := hostabirecord.ReplayHostMake(hostabilive.LiveHostMake(nil, nil), record)
 	if err != nil {
 		return nil, fmt.Sprintf("%s: %s: %v", flagName, recordPath.Text(), err)
 	}

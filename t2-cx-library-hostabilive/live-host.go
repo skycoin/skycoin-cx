@@ -3,6 +3,8 @@
 package hostabilive
 
 import (
+	"time"
+
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-core-hostcommand"
 	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
 )
@@ -16,14 +18,18 @@ type LiveHost struct {
 	// liveHostFileProviderOf gives the provider of the program, nil for a
 	// program without the library file.
 	liveHostFileProviderOf func() hostcommand.Provider
+	// liveHostRandomBitsNext draws from the seeded source of the program, nil
+	// takes the source of the process.
+	liveHostRandomBitsNext func() uint64
+	liveHostClockStart     time.Time
 	liveHostFileCommand    hostcommand.Command
 	liveHostFileResult     hostcommand.CommandResult
 }
 
-// LiveHostMake returns a host without strings, buffers and files. Its file
-// commands run on the provider fileProviderOf gives, none when it is nil.
-func LiveHostMake(fileProviderOf func() hostcommand.Provider) *LiveHost {
-	return &LiveHost{liveHostFileProviderOf: fileProviderOf}
+// LiveHostMake returns an empty host whose monotonic clock starts now. Without
+// fileProviderOf it has no files, without randomBitsNext its numbers are unseeded.
+func LiveHostMake(fileProviderOf func() hostcommand.Provider, randomBitsNext func() uint64) *LiveHost {
+	return &LiveHost{liveHostFileProviderOf: fileProviderOf, liveHostRandomBitsNext: randomBitsNext, liveHostClockStart: clockMonotonicStart()}
 }
 
 // CommandHostRun answers command in place. A live host never ends the program.
@@ -63,6 +69,12 @@ func (host *LiveHost) CommandHostRun(command hostabi.Command, bufferMemory []byt
 		host.fileSizeRead(command)
 	case hostabi.CommandTypeFileRemove:
 		host.fileRemove(command)
+	case hostabi.CommandTypeClockMonotonicNanosecondsRead:
+		host.clockMonotonicNanosecondsRead(command)
+	case hostabi.CommandTypeRandomI64Generate:
+		host.randomI64Generate(command)
+	case hostabi.CommandTypeClockWallNanosecondsRead:
+		clockWallNanosecondsRead(command)
 	default:
 		command.CommandErrorSet(hostabi.CommandErrorUnsupported)
 	}

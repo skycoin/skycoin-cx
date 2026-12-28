@@ -4,68 +4,74 @@ package hostabi
 
 // The type of each command and the offsets of its fields.
 const (
-	CommandTypeTestSumProduct            CommandType = 0x0001
-	TestSumProductFirstNumberOffset                  = 16
-	TestSumProductSecondNumberOffset                 = 24
-	TestSumProductSumOffset                          = 32
-	TestSumProductProductOffset                      = 40
-	CommandTypeStringCreate              CommandType = 0x8002
-	StringCreateByteCountOffset                      = 16
-	StringCreateStringGidOffset                      = 24
-	StringCreateBytesOffset                          = 32
-	CommandTypeStringReferenceRemove     CommandType = 0x0003
-	StringReferenceRemoveStringGidOffset             = 16
-	CommandTypeBufferCreate              CommandType = 0x0004
-	BufferCreateByteCountOffset                      = 16
-	BufferCreateBufferGidOffset                      = 24
-	BufferCreateBufferAddressOffset                  = 32
-	CommandTypeBufferReferenceAdd        CommandType = 0x0005
-	BufferReferenceAddBufferGidOffset                = 16
-	CommandTypeBufferReferenceRemove     CommandType = 0x0006
-	BufferReferenceRemoveBufferGidOffset             = 16
-	CommandTypeBufferBytesWrite          CommandType = 0x8007
-	BufferBytesWriteBufferGidOffset                  = 16
-	BufferBytesWriteBufferPositionOffset             = 24
-	BufferBytesWriteByteCountOffset                  = 32
-	BufferBytesWriteBytesOffset                      = 40
-	CommandTypeBufferBytesRead           CommandType = 0x8008
-	BufferBytesReadBufferGidOffset                   = 16
-	BufferBytesReadBufferPositionOffset              = 24
-	BufferBytesReadByteCountOffset                   = 32
-	BufferBytesReadBytesOffset                       = 40
-	CommandTypeFileOpenRead              CommandType = 0x0009
-	FileOpenReadPathStringGidOffset                  = 16
-	FileOpenReadFileGidOffset                        = 24
-	CommandTypeFileOpenWrite             CommandType = 0x000A
-	FileOpenWritePathStringGidOffset                 = 16
-	FileOpenWriteFileGidOffset                       = 24
-	CommandTypeFileOpenAppend            CommandType = 0x000B
-	FileOpenAppendPathStringGidOffset                = 16
-	FileOpenAppendFileGidOffset                      = 24
-	CommandTypeFileCreate                CommandType = 0x000C
-	FileCreatePathStringGidOffset                    = 16
-	FileCreateFileGidOffset                          = 24
-	CommandTypeFileClose                 CommandType = 0x000D
-	FileCloseFileGidOffset                           = 16
-	CommandTypeFileBytesRead             CommandType = 0x000E
-	FileBytesReadFileGidOffset                       = 16
-	FileBytesReadFilePositionOffset                  = 24
-	FileBytesReadBufferGidOffset                     = 32
-	FileBytesReadBufferPositionOffset                = 40
-	FileBytesReadByteCountOffset                     = 48
-	FileBytesReadByteCountReadOffset                 = 56
-	CommandTypeFileBytesWrite            CommandType = 0x000F
-	FileBytesWriteFileGidOffset                      = 16
-	FileBytesWriteFilePositionOffset                 = 24
-	FileBytesWriteBufferGidOffset                    = 32
-	FileBytesWriteBufferPositionOffset               = 40
-	FileBytesWriteByteCountOffset                    = 48
-	FileBytesWriteByteCountWrittenOffset             = 56
-	CommandTypeFileSizeRead              CommandType = 0x0010
-	FileSizeReadFileGidOffset                        = 16
-	FileSizeReadFileByteCountOffset                  = 24
-	CommandTypeFileRemove                CommandType = 0x0011
-	FileRemovePathStringGidOffset                    = 16
+	CommandTypeTestSumProduct                      CommandType = 0x0001
+	TestSumProductFirstNumberOffset                            = 16
+	TestSumProductSecondNumberOffset                           = 24
+	TestSumProductSumOffset                                    = 32
+	TestSumProductProductOffset                                = 40
+	CommandTypeStringCreate                        CommandType = 0x8002
+	StringCreateByteCountOffset                                = 16
+	StringCreateStringGidOffset                                = 24
+	StringCreateBytesOffset                                    = 32
+	CommandTypeStringReferenceRemove               CommandType = 0x0003
+	StringReferenceRemoveStringGidOffset                       = 16
+	CommandTypeBufferCreate                        CommandType = 0x0004
+	BufferCreateByteCountOffset                                = 16
+	BufferCreateBufferGidOffset                                = 24
+	BufferCreateBufferAddressOffset                            = 32
+	CommandTypeBufferReferenceAdd                  CommandType = 0x0005
+	BufferReferenceAddBufferGidOffset                          = 16
+	CommandTypeBufferReferenceRemove               CommandType = 0x0006
+	BufferReferenceRemoveBufferGidOffset                       = 16
+	CommandTypeBufferBytesWrite                    CommandType = 0x8007
+	BufferBytesWriteBufferGidOffset                            = 16
+	BufferBytesWriteBufferPositionOffset                       = 24
+	BufferBytesWriteByteCountOffset                            = 32
+	BufferBytesWriteBytesOffset                                = 40
+	CommandTypeBufferBytesRead                     CommandType = 0x8008
+	BufferBytesReadBufferGidOffset                             = 16
+	BufferBytesReadBufferPositionOffset                        = 24
+	BufferBytesReadByteCountOffset                             = 32
+	BufferBytesReadBytesOffset                                 = 40
+	CommandTypeFileOpenRead                        CommandType = 0x0009
+	FileOpenReadPathStringGidOffset                            = 16
+	FileOpenReadFileGidOffset                                  = 24
+	CommandTypeFileOpenWrite                       CommandType = 0x000A
+	FileOpenWritePathStringGidOffset                           = 16
+	FileOpenWriteFileGidOffset                                 = 24
+	CommandTypeFileOpenAppend                      CommandType = 0x000B
+	FileOpenAppendPathStringGidOffset                          = 16
+	FileOpenAppendFileGidOffset                                = 24
+	CommandTypeFileCreate                          CommandType = 0x000C
+	FileCreatePathStringGidOffset                              = 16
+	FileCreateFileGidOffset                                    = 24
+	CommandTypeFileClose                           CommandType = 0x000D
+	FileCloseFileGidOffset                                     = 16
+	CommandTypeFileBytesRead                       CommandType = 0x000E
+	FileBytesReadFileGidOffset                                 = 16
+	FileBytesReadFilePositionOffset                            = 24
+	FileBytesReadBufferGidOffset                               = 32
+	FileBytesReadBufferPositionOffset                          = 40
+	FileBytesReadByteCountOffset                               = 48
+	FileBytesReadByteCountReadOffset                           = 56
+	CommandTypeFileBytesWrite                      CommandType = 0x000F
+	FileBytesWriteFileGidOffset                                = 16
+	FileBytesWriteFilePositionOffset                           = 24
+	FileBytesWriteBufferGidOffset                              = 32
+	FileBytesWriteBufferPositionOffset                         = 40
+	FileBytesWriteByteCountOffset                              = 48
+	FileBytesWriteByteCountWrittenOffset                       = 56
+	CommandTypeFileSizeRead                        CommandType = 0x0010
+	FileSizeReadFileGidOffset                                  = 16
+	FileSizeReadFileByteCountOffset                            = 24
+	CommandTypeFileRemove                          CommandType = 0x0011
+	FileRemovePathStringGidOffset                              = 16
+	CommandTypeClockMonotonicNanosecondsRead       CommandType = 0x001A
+	ClockMonotonicNanosecondsReadNanosecondsOffset             = 16
+	CommandTypeRandomI64Generate                   CommandType = 0x001B
+	RandomI64GenerateNumberOffset                              = 16
+	CommandTypeClockWallNanosecondsRead            CommandType = 0x0029
+	ClockWallNanosecondsReadNanosecondsOffset                  = 16
 )
 
 // CommandSizeTable is the size in bytes of each command by its number, without
@@ -88,6 +94,9 @@ var CommandSizeTable = [...]int{
 	15: 64,
 	16: 32,
 	17: 24,
+	26: 24,
+	27: 24,
+	41: 24,
 }
 
 // CommandInputCountTable is the count of input fields of each command by its
@@ -110,4 +119,7 @@ var CommandInputCountTable = [...]int{
 	15: 5,
 	16: 1,
 	17: 1,
+	26: 0,
+	27: 0,
+	41: 0,
 }

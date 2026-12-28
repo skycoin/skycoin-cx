@@ -18,7 +18,11 @@ func executorHostAbiRunStart(prgrm *ast.CXProgram, fileActive bool) {
 		if fileActive {
 			fileProviderOf = prgrm.ProgramHostProviderOf
 		}
-		host = hostabilive.LiveHostMake(fileProviderOf)
+		var randomBitsNext func() uint64
+		if prgrm.ProgramRandomSource != nil {
+			randomBitsNext = prgrm.ProgramRandomSource.Uint64
+		}
+		host = hostabilive.LiveHostMake(fileProviderOf, randomBitsNext)
 	}
 	prgrm.ProgramHostAbi = hostabi.ProgramStateMake(host, executorHostAbiBufferMemoryStart(prgrm))
 }

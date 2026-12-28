@@ -387,6 +387,9 @@ package opcodetable
 // 2612280002  assigned     1059 cx-host-abi.file_bytes-write
 // 2612280002  assigned     1060 cx-host-abi.file_size-read
 // 2612280002  assigned     1061 cx-host-abi.file_remove
+// 2612280003  assigned     1062 cx-host-abi.clock-monotonic_nanoseconds-read
+// 2612280003  assigned     1063 cx-host-abi.random_i64-generate
+// 2612280003  assigned     1064 cx-host-abi.clock-wall_nanoseconds-read
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt

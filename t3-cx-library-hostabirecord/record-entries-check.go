@@ -21,11 +21,10 @@ func recordEntriesCheck(entries []byte) error {
 			}
 			return nil
 		}
-		index := commandType.CommandTypeIndex()
-		if index < 1 || index > len(hostabi.CommandDefinitionTable) || hostabi.CommandDefinitionTable[index-1].CommandDefinitionType != commandType {
+		if hostabi.CommandDefinitionOf(commandType) == nil {
 			return replayError(fmt.Sprintf("the record has a command of unknown type %#x", uint16(commandType)))
 		}
-		sizeBytes := recordEntryHeaderSizeBytes + hostabi.CommandSizeTable[index] - commandInputsEnd(commandType)
+		sizeBytes := recordEntryHeaderSizeBytes + hostabi.CommandSizeTable[commandType.CommandTypeIndex()] - commandInputsEnd(commandType)
 		if len(entries) < sizeBytes {
 			return replayError("the record is cut off")
 		}

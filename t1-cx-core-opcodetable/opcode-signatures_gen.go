@@ -7,7 +7,7 @@ import (
 )
 
 // OpcodeSignatureTableSize is one past the highest live opcode number.
-const OpcodeSignatureTableSize = 1062
+const OpcodeSignatureTableSize = 1065
 
 // OpcodeParameterTable holds the parameters of every opcode signature. Read only.
 var OpcodeParameterTable = [...]OpcodeParameter{
@@ -2341,6 +2341,12 @@ var OpcodeParameterTable = [...]OpcodeParameter{
 	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
 	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
 	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
 }
 
 // OpcodeParameterStructTable holds the struct types of struct parameters. Read only.
@@ -3240,6 +3246,9 @@ var OpcodeSignatureTable = [OpcodeSignatureTableSize]OpcodeSignature{
 	1059: {OpcodeGroupFile, true, 2318, 5, 2},
 	1060: {OpcodeGroupFile, true, 2325, 1, 2},
 	1061: {OpcodeGroupFile, true, 2328, 1, 1},
+	1062: {OpcodeGroupHostAbi, true, 2330, 0, 2},
+	1063: {OpcodeGroupHostAbi, true, 2332, 0, 2},
+	1064: {OpcodeGroupHostAbi, true, 2334, 0, 2},
 }
 
 // OpcodeOperatorTable is the typed form of each untyped operator by operand
@@ -4342,6 +4351,9 @@ var OpcodeNameRowTable = [OpcodeSignatureTableSize]uint16{
 	1059: 970,
 	1060: 971,
 	1061: 972,
+	1062: 973,
+	1063: 974,
+	1064: 975,
 }
 
 // NativeNameTable is every name a program calls a built-in by, the opcodes of
@@ -4434,6 +4446,8 @@ var NativeNameTable = [...]NativeName{
 	{"cx_host_abi.buffer_create", 1048},
 	{"cx_host_abi.buffer_reference_add", 1049},
 	{"cx_host_abi.buffer_reference_remove", 1050},
+	{"cx_host_abi.clock_monotonic_nanoseconds_read", 1062},
+	{"cx_host_abi.clock_wall_nanoseconds_read", 1064},
 	{"cx_host_abi.file_bytes_read", 1058},
 	{"cx_host_abi.file_bytes_write", 1059},
 	{"cx_host_abi.file_close", 1057},
@@ -4443,6 +4457,7 @@ var NativeNameTable = [...]NativeName{
 	{"cx_host_abi.file_open_write", 1054},
 	{"cx_host_abi.file_remove", 1061},
 	{"cx_host_abi.file_size_read", 1060},
+	{"cx_host_abi.random_i64_generate", 1063},
 	{"cx_host_abi.string_create", 1046},
 	{"cx_host_abi.string_reference_remove", 1047},
 	{"cx_host_abi.test_sum_product", 1045},

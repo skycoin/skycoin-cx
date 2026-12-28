@@ -1145,8 +1145,8 @@ cx --enable=file,net program.cx
 | `cxir` | every function of `sys/cxir`, see [The cxir library](#the-cxir-library) |
 | `compiler` | every function of `sys/compiler`, see [The compiler library](#the-compiler-library) |
 | `cx-host-abi` | the test, string and buffer commands of `sys/cx_host_abi`, see [docs/CxHostAbi.md](docs/CxHostAbi.md) |
-| `clock` | `time.Sleep`, `time.UnixMilli` and `time.UnixNano` of `sys/time`. Discouraged, see below |
-| `random` | `i8.rand` to `f64.rand`, named `random.i32.rand` for one operation. Discouraged, see below |
+| `clock` | `time.Sleep`, `time.UnixMilli` and `time.UnixNano` of `sys/time`, the clock commands of `sys/cx_host_abi`. Discouraged, see below |
+| `random` | `i8.rand` to `f64.rand`, named `random.i32.rand` for one operation, and `random_i64_generate` of `sys/cx_host_abi`. Discouraged, see below |
 | `graphics` | every function of `sys/gl`, `sys/glfw`, `sys/gltext` and `sys/al`, in the `cxfx` build. Discouraged, see below |
 
 `os.Exit`, `sys/regexp` and `sys/string` are not system libraries. They
@@ -5779,3 +5779,9 @@ Opcodes 1053 to 1061 are the file commands of the host ABI, `file_open_read`,
 `file_open_write`, `file_open_append`, `file_create`, `file_close`,
 `file_bytes_read`, `file_bytes_write`, `file_size_read` and `file_remove` of
 `sys/cx_host_abi`. They belong to the library `file`.
+
+## Version 2612280003, 2026-12-28
+
+Opcodes 1062 to 1064 are `clock_monotonic_nanoseconds_read`,
+`random_i64_generate` and `clock_wall_nanoseconds_read` of `sys/cx_host_abi`.
+The clock commands belong to the library `clock` and the random one to `random`.

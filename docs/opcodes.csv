@@ -971,3 +971,6 @@ number,name,version_assigned,version_deprecated,version_reassignment_allowed,for
 1059,cx-host-abi.file_bytes-write,2612280002,0,0,
 1060,cx-host-abi.file_size-read,2612280002,0,0,
 1061,cx-host-abi.file_remove,2612280002,0,0,
+1062,cx-host-abi.clock-monotonic_nanoseconds-read,2612280003,0,0,
+1063,cx-host-abi.random_i64-generate,2612280003,0,0,
+1064,cx-host-abi.clock-wall_nanoseconds-read,2612280003,0,0,

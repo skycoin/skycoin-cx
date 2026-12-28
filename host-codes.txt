@@ -162,3 +162,5 @@ HOST-141 T open 6 - S host t6-cx-compiler-parsing/source-strings-parse.go parseS
 HOST-142 D removed 0 D S - t7-cx-compiler-astapi/argument-add.go FunctionAccessibleArgsByTypeGet the order of the arguments follows a Go map, needs the order of the packages
 HOST-143 D removed 0 D S - t7-cx-compiler-astapi/package-add-list.go PackagesNameListGet the order of the names follows a Go map, needs the order of the packages
 HOST-144 D removed 0 D S - t7-cx-compiler-astapi/package-function-find.go FunctionFind a Go map decides which of two functions with one name is found, needs the order of the packages
+HOST-145 T host 3 DR S cx-host-abi.clock-monotonic_nanoseconds-read,cx-host-abi.clock-wall_nanoseconds-read t2-cx-library-hostabilive/clock-commands.go * the live host reads the clocks of the real computer
+HOST-146 R host 1 DR S cx-host-abi.random_i64-generate t2-cx-library-hostabilive/random-commands.go * the live host takes the random source of the process

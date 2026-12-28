@@ -89,3 +89,18 @@ func hostAbiBytesCommandTake(prgrm *ast.CXProgram, commandType hostabi.CommandTy
 	}
 	return command, content[:count]
 }
+
+// OpClockMonotonicNanosecondsRead and OpClockWallNanosecondsRead belong to the
+// library clock, as time.UnixNano does.
+func OpClockMonotonicNanosecondsRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	HostAbiCommandRun(prgrm, hostabi.CommandTypeClockMonotonicNanosecondsRead, inputs, outputs)
+}
+
+func OpClockWallNanosecondsRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	HostAbiCommandRun(prgrm, hostabi.CommandTypeClockWallNanosecondsRead, inputs, outputs)
+}
+
+// OpRandomI64Generate belongs to the library random, as i64.rand does.
+func OpRandomI64Generate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	HostAbiCommandRun(prgrm, hostabi.CommandTypeRandomI64Generate, inputs, outputs)
+}

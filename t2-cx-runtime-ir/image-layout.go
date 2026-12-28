@@ -71,7 +71,7 @@ const (
 // ABI, in the order of opcodetable.OpcodeHostAbiFirst on.
 const (
 	OpcodeHostAbiFirst = OpcodeHostAbiTestSumProduct
-	OpcodeHostAbiLast  = OpcodeHostAbiFileRemove
+	OpcodeHostAbiLast  = OpcodeHostAbiClockWallNanosecondsRead
 )
 
 // OpcodeStrFirst and OpcodeStrLast bound the str opcodes that allocate

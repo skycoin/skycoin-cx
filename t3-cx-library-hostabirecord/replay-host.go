@@ -88,5 +88,5 @@ func commandNameOf(commandType hostabi.CommandType) hostabi.CommandName {
 	if commandType == recordEntryEnd {
 		return "its end"
 	}
-	return hostabi.CommandDefinitionTable[commandType.CommandTypeIndex()-1].CommandDefinitionName
+	return hostabi.CommandDefinitionOf(commandType).CommandDefinitionName
 }

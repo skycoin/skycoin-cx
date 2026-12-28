@@ -4,7 +4,8 @@ package hostabi
 
 //go:generate go run ../t2-cx-tools-hostabigen -root ..
 
-// CommandDefinitionTable is every command in number order. Run make
+// CommandDefinitionTable is every command in number order. The numbers left out
+// are planned for directories, network, sound and graphics. Run make
 // generate-hostabi after a change. Read only.
 var CommandDefinitionTable = [...]CommandDefinition{
 	{0x0001, "test_sum-product", []CommandFieldName{"first_number", "second_number"}, []CommandFieldName{"sum", "product"}, CommandBytesNone},
@@ -24,4 +25,17 @@ var CommandDefinitionTable = [...]CommandDefinition{
 	{0x000F, "file_bytes-write", []CommandFieldName{"file_gid", "file_position", "buffer_gid", "buffer_position", "byte_count"}, []CommandFieldName{"byte_count_written"}, CommandBytesNone},
 	{0x0010, "file_size-read", []CommandFieldName{"file_gid"}, []CommandFieldName{"file_byte_count"}, CommandBytesNone},
 	{0x0011, "file_remove", []CommandFieldName{"path_string_gid"}, nil, CommandBytesNone},
+	{0x001A, "clock-monotonic_nanoseconds-read", nil, []CommandFieldName{"nanoseconds"}, CommandBytesNone},
+	{0x001B, "random_i64-generate", nil, []CommandFieldName{"number"}, CommandBytesNone},
+	{0x0029, "clock-wall_nanoseconds-read", nil, []CommandFieldName{"nanoseconds"}, CommandBytesNone},
+}
+
+// CommandDefinitionOf returns the row of commandType, nil for an unknown one.
+func CommandDefinitionOf(commandType CommandType) *CommandDefinition {
+	for index := range CommandDefinitionTable {
+		if CommandDefinitionTable[index].CommandDefinitionType == commandType {
+			return &CommandDefinitionTable[index]
+		}
+	}
+	return nil
 }

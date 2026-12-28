@@ -350,6 +350,9 @@ const (
 	OpcodeHostAbiFileBytesWrite
 	OpcodeHostAbiFileSizeRead
 	OpcodeHostAbiFileRemove
+	OpcodeHostAbiClockMonotonicNanosecondsRead
+	OpcodeHostAbiRandomI64Generate
+	OpcodeHostAbiClockWallNanosecondsRead
 	// OpcodeExtensionCall runs the vm form of the registered function InstrN on
 	// the block at sp, through the MachineExtensionCall of the host.
 	OpcodeExtensionCall

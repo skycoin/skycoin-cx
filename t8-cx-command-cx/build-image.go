@@ -34,6 +34,9 @@ func buildImage(options buildOptions) int {
 			return buildFail(fmt.Sprintf("the program uses the %s library, which cx-core-image does not link", opcodetable.LibraryTable[library-1].LibraryName))
 		}
 	}
+	if buildLlvmOpcodeUsed(&image, ir.OpcodeHostAbi) {
+		return buildFail("the program calls sys/cx_host_abi, which cx-core-image does not run")
+	}
 	report, recursive := buildCallGraphReport(&image, options.buildOptionsDepthQuiet, options.buildOptionsRecursionRefuse)
 	fmt.Fprint(os.Stderr, report)
 	if recursive && options.buildOptionsRecursionRefuse {

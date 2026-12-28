@@ -33,7 +33,7 @@ func recordTestRun(host hostabi.CommandHost, count int) bool {
 func recordTestMake(t *testing.T, count int) []byte {
 	t.Helper()
 	var record bytes.Buffer
-	host := RecordHostMake(hostabilive.LiveHostMake(nil), &record)
+	host := RecordHostMake(hostabilive.LiveHostMake(nil, nil), &record)
 	if !recordTestRun(host, count) {
 		t.Fatal("the recorded run ended")
 	}
@@ -54,7 +54,7 @@ func TestFunctionalReplayCommandCount(t *testing.T) {
 			if replay.count < 0 {
 				continue
 			}
-			host, err := ReplayHostMake(hostabilive.LiveHostMake(nil), record)
+			host, err := ReplayHostMake(hostabilive.LiveHostMake(nil, nil), record)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -79,7 +79,7 @@ func TestFunctionalReplayRecordDamaged(t *testing.T) {
 	for index := range record {
 		damaged := bytes.Clone(record)
 		damaged[index] ^= 0x81
-		host, err := ReplayHostMake(hostabilive.LiveHostMake(nil), damaged)
+		host, err := ReplayHostMake(hostabilive.LiveHostMake(nil, nil), damaged)
 		if err != nil {
 			continue
 		}
@@ -102,7 +102,7 @@ func (recordTestWriterFull) Write([]byte) (int, error) {
 }
 
 func TestFunctionalRecordWriteError(t *testing.T) {
-	host := RecordHostMake(hostabilive.LiveHostMake(nil), recordTestWriterFull{})
+	host := RecordHostMake(hostabilive.LiveHostMake(nil, nil), recordTestWriterFull{})
 	recordTestRun(host, 1)
 	if err := host.RecordHostEnd(); err == nil || err.Error() != "disk full" {
 		t.Errorf("a failed write gives %v", err)

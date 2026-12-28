@@ -44,7 +44,8 @@ func ExecutorRunPlanBuild(prgrm *ast.CXProgram, executor ast.CompileTargetExecut
 		}
 	}
 	active := core.LibrariesActive(prgrm)
-	if active[opcodetable.LibraryCodeHostAbi] {
+	// The file, clock and random commands belong to those libraries.
+	if active[opcodetable.LibraryCodeHostAbi] || active[opcodetable.LibraryCodeFile] || active[opcodetable.LibraryCodeClock] || active[opcodetable.LibraryCodeRandom] {
 		executorHostAbiRunStart(prgrm, active[opcodetable.LibraryCodeFile])
 	}
 	prgrm.CxIrState.CxIrStateMngGrowBoundary()

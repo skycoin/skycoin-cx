@@ -149,7 +149,7 @@ var coreImageLibrariesUnlinked = [...]coreImageLibrary{
 	{opcodetable.LibraryCodeNet, opcodetable.OpcodeNetUpdate, opcodetable.OpcodeNetUDPPeerResolve},
 	{opcodetable.LibraryCodeNet, opcodetable.OpcodeNetWriteWaitSet, opcodetable.OpcodeNetReadPauseSet},
 	{opcodetable.LibraryCodeCompiler, opcodetable.OpcodeCompilerCxCompilerSourceFileAppend, opcodetable.OpcodeCompilerCxCompilerAstRelease},
-	{opcodetable.LibraryCodeHostAbi, opcodetable.OpcodeHostAbiFirst, opcodetable.OpcodeHostAbiLast},
+	{opcodetable.LibraryCodeHostAbi, opcodetable.OpcodeHostAbiFirst, opcodetable.OpcodeHostAbiLibraryLast},
 }
 
 // coreImageOpcodesEnabled reports whether set holds an opcode from first to
