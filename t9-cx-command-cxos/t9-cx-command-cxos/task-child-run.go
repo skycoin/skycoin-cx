@@ -9,6 +9,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t2-cx-host-sandboxfiles"
 	cx "github.com/skycoin/skycoin-cx/t8-cx-command-cx"
 )
 
@@ -45,13 +46,13 @@ func TaskChildRun(arguments []string) (code int, child bool) {
 		}
 		sandboxRoot = root
 	}
-	backing, fileError := sandbox.FileSystemOpen(backingName, sandboxRoot)
+	backing, fileError := sandboxfiles.FileSystemOpen(backingName, sandboxRoot)
 	if fileError != nil {
 		fmt.Fprintf(os.Stderr, "cxos: cannot open the sandbox: %s\n", fileError.FileErrorText)
 		return 2, true
 	}
 	defer func() {
-		if err := sandbox.FileSystemClose(backing); err != nil {
+		if err := sandboxfiles.FileSystemClose(backing); err != nil {
 			fmt.Fprintln(os.Stderr, "cxos: closing the sandbox:", err)
 		}
 	}()
