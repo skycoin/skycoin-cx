@@ -9,7 +9,7 @@ import (
 
 	bbolt "go.etcd.io/bbolt"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-core-compression"
+	"github.com/skycoin/skycoin-cx/t0-cx-compiler-compression"
 )
 
 // packageDatabaseLoad loads the test tree as the program P into a new

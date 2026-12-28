@@ -539,7 +539,7 @@ per-expression native copies.
   nonzero byte. Without it `Deserialize` makes zeroed memory of the same
   size, so literals in the data segment read as zero.
 * With a non-nil `ast.SerializeCodec`, such as a `*lz4codec.Codec`
-  (`t0-cx-core-compression`), the memory always goes
+  (`t0-cx-compiler-compression`), the memory always goes
   in and the result is one LZ4 block from `Codec.Compress`. The block does
   not store the original length, so `Codec.Decompress` relies on the limits
   set in `lz4codec.Config`. `Deserialize` must be given a codec when the

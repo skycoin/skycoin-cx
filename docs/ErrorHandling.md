@@ -89,7 +89,7 @@ A new area takes the next free block and is added here in the same change.
 | 3000 - 3999 | Networking | `NetworkingError` | `t4-cx-library-netopcodes` | planned |
 | 4000 - 4999 | Package store database | `PackageStoreError` | `t0-cx-compiler-packagestore` | planned |
 | 5000 - 5999 | Package loader | `PackageLoaderError` | `t1-cx-compiler-packageloader` | planned |
-| 6000 - 6999 | LZ4 compression | `LZ4CodecError` | `t0-cx-core-compression` | planned |
+| 6000 - 6999 | LZ4 compression | `LZ4CodecError` | `t0-cx-compiler-compression` | planned |
 | 7000 - 7999 | Compiler | `CompileErrorRecord`, held as a list | `t3-cx-core-ast` | exists |
 | 8000 - 8999 | Program table lookups | `CXProgramLookupError` | `t3-cx-core-ast` | exists |
 | 9000 - 9999 | Host command decoding | `RecordErrorCode` | `t0-cx-core-hostcommand` | exists |

@@ -90,7 +90,7 @@ Not libraries of skycoin-cx:
   functions, and every float from spec version 2 (D194).
 - json was the built-in `sys/json` until 2611240002 (D46). A CX source
   package is in skywire-cx, `dmsg-cx/json`.
-- lz4 is the Go package `t0-cx-core-compression`, used for package files
+- lz4 is the Go package `t0-cx-compiler-compression`, used for package files
   and manifests. A program cannot import it.
 - dsp exists in neither skycoin-cx nor skywire-cx.
 

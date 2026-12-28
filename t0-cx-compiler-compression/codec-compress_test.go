@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-core-compression"
+	"github.com/skycoin/skycoin-cx/t0-cx-compiler-compression"
 )
 
 func newCodec(tb testing.TB, cfg compression.Config) *compression.Codec {

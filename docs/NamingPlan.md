@@ -86,7 +86,8 @@ Every package directory reads `t<N>-cx-<layer>-<subject>`, and its Go
 package is the subject, or `main` for a command. The tier N does not
 change. The layers are
 
-- `core`, the language model that the compiler and the runtime share, with
+- `core`, what more than one system uses, the language model that the
+  compiler and the runtime share, with
   the host state a program holds, its files, sockets, terminal and output;
 - `compiler`, from source to the IR;
 - `runtime`, running a program;
@@ -109,7 +110,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | `t0-cxhash` | `t0-cx-core-digest` | `digest` | the BLAKE3-256 digest of CX |
 | `t0-cxtestrunner` | `t0-cx-tools-testrunner` | `testrunner` | the runner of the CX program tests |
 | `t0-ifacecheck` | `t0-cx-tools-interfacecheck` | `main` | the interface embedding check |
-| `t0-lz4codec` | `t0-cx-core-compression` | `compression` | the LZ4 block codec of serialized programs |
+| `t0-lz4codec` | `t0-cx-compiler-compression` | `compression` | the LZ4 block codec of serialized programs |
 | `t0-packages` | `t0-cx-core-syspackages` | `syspackages` | the built-in sys/ packages |
 | `t0-plbolt` | `t0-cx-compiler-packagestore` | `packagestore` | the bolt store of the package loader |
 | `t0-textsections` | `t0-cx-core-textsections` | `textsections` | the CX text form of stored files |

@@ -102,11 +102,11 @@ linters:
       # linter. Fixing a file removes its rule, and the list only shrinks.
       - path: ^t0-cx-tools-benchmarks/compare-program_test\.go$
         linters: [errcheck]
-      - path: ^t0-cx-core-floatparse/float-text-parse\.go$
+      - path: ^t0-cx-runtime-floatparse/float-text-parse\.go$
         linters: [nakedret, staticcheck, unparam]
-      - path: ^t0-cx-core-floatparse/float-text-parse_test\.go$
+      - path: ^t0-cx-runtime-floatparse/float-text-parse_test\.go$
         linters: [errcheck, misspell]
-      - path: ^t0-cx-core-floatparse/float-unrounded-scale\.go$
+      - path: ^t0-cx-runtime-floatparse/float-unrounded-scale\.go$
         linters: [staticcheck]
       - path: ^t0-cx-core-objmodelgen/object-model-site-counts\.go$
         linters: [errcheck, gosec]
@@ -118,7 +118,7 @@ linters:
         linters: [errcheck, gosec]
       - path: ^t0-cx-tools-interfacecheck/interface-embedding-check\.go$
         linters: [errcheck, gosec]
-      - path: ^t0-cx-core-compression/codec-compress_test\.go$
+      - path: ^t0-cx-compiler-compression/codec-compress_test\.go$
         linters: [errcheck]
       - path: ^t0-cx-compiler-packagestore/bolt-database\.go$
         linters: [errcheck]

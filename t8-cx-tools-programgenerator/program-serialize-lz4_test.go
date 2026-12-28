@@ -8,7 +8,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-core-compression"
+	"github.com/skycoin/skycoin-cx/t0-cx-compiler-compression"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 

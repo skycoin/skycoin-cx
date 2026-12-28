@@ -247,7 +247,7 @@ dependencies: ## Write docs/dependencies.md, one line per module outside the sta
 check-dependencies: ## Check the modules, importers, paths and cgo of docs/dependencies.md and that cx links no cgo package
 	./check-dependencies.sh
 
-check-tiers: ## Check that packages only import lower tiers and no higher layer and sit at <dir>/<file>.go
+check-tiers: ## Check the tiers and layers, that core serves more than one system, and that files sit at <dir>/<file>.go
 	./check-tiers.sh
 
 check-file-names: ## Check that every Go file of a tier folder is named in lower case words joined by hyphens, see file-names-allowlist.txt

@@ -401,6 +401,9 @@ CX repositories with a keep, merge or delete recommendation.
 The names are `t<N>-cx-<system>-<subject>`, and the systems form three
 layers. A package imports only its own layer and the layers below, and the
 systems of one layer do not import each other in a circle.
+Core holds only what more than one system or another core package uses. A
+package that one system uses, or that holds the settings of one program, has
+the name of that system.
 
 | Layer | Systems | Holds |
 |---|---|---|

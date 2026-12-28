@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-core-compression"
+	"github.com/skycoin/skycoin-cx/t0-cx-compiler-compression"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-textsections"
 )
 

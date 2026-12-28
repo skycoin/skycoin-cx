@@ -7,7 +7,8 @@ document or check script.
    `t<N>-<name>`, where N is 1 plus the highest tier it imports. It imports
    no package of a higher layer, `core`, then `runtime`, `library` and
    `compiler`, then `command` and `tools`, and the systems of one layer do
-   not import each other in a circle. `make
+   not import each other in a circle. A `core` package is used by more than
+   one system or by another core package, without counting tests. `make
    check-tiers` runs [check-tiers.sh](../check-tiers.sh). See the layout
    section of the [README](../README.md#repository-layout). The packages of
    the `t0-cx-library-driver` and `t9-cx-command-cxos` modules sit one

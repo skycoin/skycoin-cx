@@ -3,8 +3,8 @@ package opcodes
 import (
 	"bytes"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-core-floatparse"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-floatparse"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. This file allocates strs, which
 	// adds to the GC pressure, see docs/GarbageCollector.md.
