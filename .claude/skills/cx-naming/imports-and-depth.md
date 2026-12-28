@@ -14,7 +14,7 @@ Rules R13 to R18 of
 ## Listing the graph with go list
 
 Run from the module root. The repository has more than one module, so run it
-in each, such as the root, `t0-cx-library-driver` and `t12-cx-runtime-cxos`.
+in each, such as the root, `t0-cx-library-driver` and `t9-cx-command-cxos`.
 
 ```
 mkdir -p bin && go list -f '{{.ImportPath}}{{range .Imports}} {{.}}{{end}}' ./... > bin/imports.txt

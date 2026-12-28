@@ -2,25 +2,36 @@
 # Checks the layout rule in README.md. Every package is t<N>-<name>, imports
 # only lower tiers (tests and every build tag set included), N is 1 + the
 # highest tier it imports, and no .go file is deeper than <dir>/<file>.go.
-# A package of the t0-cx-library-driver or t12-cx-runtime-cxos module sits
+# A package of the t0-cx-library-driver or t9-cx-command-cxos module sits
 # at <module>/<dir>/<file>.go and keeps the tier of its <dir>.
+# The systems in the names form three layers: core, then runtime, library and
+# compiler, then command and tools. No package imports one of a higher layer,
+# and the systems of one layer do not import each other in a circle.
 M=$(go list -m)
 D=t0-cx-library-driver
-C=t12-cx-runtime-cxos
+C=t9-cx-command-cxos
 E=$(mktemp)
 # tiers_check reads the packages on stdin and their import edges from $E.
 tiers_check() {
 	awk -v E="$E" '
 	function tier(p) { if (p !~ /^t[0-9]+-/) return -1; return substr(p, 2, index(p, "-") - 2) + 0 }
+	function systemof(p, a) { split(p, a, "-"); return a[3] }
+	BEGIN { layer["core"] = 1; layer["runtime"] = layer["library"] = layer["compiler"] = 2; layer["command"] = layer["tools"] = 3 }
 	{ pk[$0] = 1; mx[$0] = -1; if (tier($0) < 0) { print "untiered package: " $0; bad = 1 } }
+	!(systemof($0) in layer) { print "package of no known system: " $0; bad = 1 }
 	END {
 		while ((getline l < E) > 0) {
 			split(l, a, " "); n++
 			if (tier(a[1]) <= tier(a[2])) { print "import of an equal or higher tier: " l; bad = 1 }
+			from = systemof(a[1]); to = systemof(a[2])
+			if (layer[from] < layer[to]) { print "import of a higher layer: " l; bad = 1 }
+			if (from != to && layer[from] == layer[to]) { uses[from, to] = l; reach[from, to] = 1 }
 			if (tier(a[2]) > mx[a[1]]) mx[a[1]] = tier(a[2])
 		}
 		for (p in pk) if (tier(p) != mx[p] + 1) { print "tier is not 1 + highest import: " p; bad = 1 }
-		printf "%d packages, %d import edges, tiers ok unless listed above\n", length(pk), n
+		for (via in layer) for (from in layer) for (to in layer) if (reach[from, via] && reach[via, to]) reach[from, to] = 1
+		for (from in layer) for (to in layer) if (from != to && uses[from, to] != "" && reach[to, from]) { print "systems of one layer import each other: " uses[from, to]; bad = 1 }
+		printf "%d packages, %d import edges, tiers and layers ok unless listed above\n", length(pk), n
 		exit bad
 	}'
 }
@@ -33,9 +44,11 @@ edges='.ImportPath as $p | ((.Imports//[])+(.TestImports//[])+(.XTestImports//[]
 	for tags in "" cxfx; do
 		GOOS=js GOARCH=wasm go list -e -tags "$tags" -json ./... | jq -r --arg m "$M" "$edges"
 	done
-} | sed "s#$M/##g; s#$D/##g; s#^$M #t9-cx-root #" | sort -u >"$E"
-go list -e ./... | sed "s#^$M/##; s#^${M}\$#t9-cx-root#" | tiers_check
+} | sed "s#$M/##g; s#$D/##g; s#^$M #t9-cx-command-root #" | sort -u >"$E"
+go list -e ./... | sed "s#^$M/##; s#^${M}\$#t9-cx-command-root#" | tiers_check
 rc=$?
+(cd $D && go list -e -json ./... | jq -r --arg m "$M" "$edges") | sed "s#$M/##g; s#$D/##g" | sort -u >"$E"
+(cd $D && go list -e ./...) | sed "s#^$M/$D/##" | tiers_check || rc=1
 (cd $C && go list -e -json ./... | jq -r --arg m "$M" "$edges") | sed "s#$M/##g; s#$D/##g; s#$C/##g" | sort -u >"$E"
 (cd $C && go list -e ./...) | sed "s#^$M/$C/##" | tiers_check || rc=1
 deep=$( (find . -path ./vendor -prune -o -path ./.git -prune -o -path ./.claude -prune -o -path ./$D -prune -o -path ./$C -prune -o -name '*.go' -print | awk -F/ 'NF > 3'; find ./$D ./$C -name '*.go' | awk -F/ 'NF > 4') )

@@ -1,4 +1,4 @@
-// Command cxos serves the CX process server of t12-cx-runtime-cxos over
+// Command cxos serves the CX process server of t9-cx-command-cxos over
 // HTTP. Each task it starts runs in a child of this same binary.
 package main
 
@@ -12,7 +12,7 @@ import (
 	"os/signal"
 	"time"
 
-	cxos "github.com/skycoin/skycoin-cx/t12-cx-runtime-cxos/t12-cx-runtime-cxos"
+	cxos "github.com/skycoin/skycoin-cx/t9-cx-command-cxos/t9-cx-command-cxos"
 )
 
 func main() {

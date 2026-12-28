@@ -86,12 +86,14 @@ Every package directory reads `t<N>-cx-<layer>-<subject>`, and its Go
 package is the subject, or `main` for a command. The tier N does not
 change. The layers are
 
-- `core`, the language model that the compiler and the runtime share;
+- `core`, the language model that the compiler and the runtime share, with
+  the host state a program holds, its files, sockets, terminal and output;
 - `compiler`, from source to the IR;
 - `runtime`, running a program;
 - `library`, the system libraries;
 - `tools`, the developer commands and test harnesses;
-- `command`, the binaries that ship, cx, cx-core and mobile.
+- `command`, the binaries that ship, cx, cx-core and cxos, and what a Go
+  program embeds CX with.
 
 `make check-names` reports a directory outside this form, or a package
 clause that is not its subject. These renames are step 8, a few

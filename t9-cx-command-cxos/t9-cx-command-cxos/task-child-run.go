@@ -7,9 +7,9 @@ import (
 	"os"
 	"time"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-runtime-sandbox"
-	cx "github.com/skycoin/skycoin-cx/t11-cx-command-cx"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	cx "github.com/skycoin/skycoin-cx/t8-cx-command-cx"
 )
 
 // TaskChildCommandWord is the first argument of the child of a task.

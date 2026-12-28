@@ -4,10 +4,13 @@ Every rule of this repository in one list. Each item links to its detailed
 document or check script.
 
 1. **Tiers.** Every Go package sits one level below the root as
-   `t<N>-<name>`, where N is 1 plus the highest tier it imports. `make
+   `t<N>-<name>`, where N is 1 plus the highest tier it imports. It imports
+   no package of a higher layer, `core`, then `runtime`, `library` and
+   `compiler`, then `command` and `tools`, and the systems of one layer do
+   not import each other in a circle. `make
    check-tiers` runs [check-tiers.sh](../check-tiers.sh). See the layout
    section of the [README](../README.md#repository-layout). The packages of
-   the `t0-cx-library-driver` and `t12-cx-runtime-cxos` modules sit one
+   the `t0-cx-library-driver` and `t9-cx-command-cxos` modules sit one
    level below their folder.
 2. **Explicit Init.** No `func init()` outside package main. Setup is an
    exported Init function that the cx command (`t8-cx-command-cx`) calls in order. `make

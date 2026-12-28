@@ -13,19 +13,19 @@ the CX stack.
 | 3 | agents and skills | skycoin-cx-agents |
 
 This folder is a Go module of its own,
-`github.com/skycoin/skycoin-cx/t12-cx-runtime-cxos`. It requires the cx
+`github.com/skycoin/skycoin-cx/t9-cx-command-cxos`. It requires the cx
 module and the driver module, and neither imports it. Its packages sit one
 level below it and keep the tier of their folder.
 
-- `t12-cx-runtime-cxos`, package `cxos`, the library: `TaskServer` and its
+- `t9-cx-command-cxos`, package `cxos`, the library: `TaskServer` and its
   HTTP API.
-- `t13-cx-command-cxos`, the `cxos` command, which serves the API alone.
+- `t10-cx-command-main`, the `cxos` command, which serves the API alone.
 
 ## Run it
 
 ```
-cd t12-cx-runtime-cxos
-go build -o cxos ./t13-cx-command-cxos
+cd t9-cx-command-cxos
+go build -o cxos ./t10-cx-command-main
 ./cxos -address 127.0.0.1:7480
 curl -X POST localhost:7480/tasks -d '{"sources": ["/path/hello.cx"]}'
 curl localhost:7480/tasks/1/output

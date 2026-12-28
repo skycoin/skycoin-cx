@@ -1,6 +1,6 @@
 package cxos
 
-import "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-library-filetable"
+import "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
 
 // fileWatched is an open file of a fileSystemWatched. It counts the bytes
 // the program reads and writes, under the lock of its owner.

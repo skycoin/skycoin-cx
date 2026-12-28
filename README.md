@@ -338,7 +338,8 @@ Older numbers: [docs/benchmarks-archive/](docs/benchmarks-archive/).
 - `make check` runs every check below, `go vet` and gofmt, the Go tests, and
   the stable CX program tests with a default, a `ptr64` and a 386 build. CI
   runs it on Linux, macOS and Windows.
-  - `check-tiers`, a package imports only packages of lower tiers.
+  - `check-tiers`, a package imports only packages of lower tiers and none of
+    a higher layer.
   - `check-file-names`, every Go file of a tier folder is named in lower
     case words joined by hyphens.
   - `check-inits`, no `func init()` outside package main.
@@ -397,6 +398,18 @@ runner. `tests/` holds the CX test programs, `lib/` CX libraries and
 `t0-cx-tools-benchmarks/` the benchmarks. `CLEANUP.md` lists every file of the former
 CX repositories with a keep, merge or delete recommendation.
 
+The names are `t<N>-cx-<system>-<subject>`, and the systems form three
+layers. A package imports only its own layer and the layers below, and the
+systems of one layer do not import each other in a circle.
+
+| Layer | Systems | Holds |
+|---|---|---|
+| 0 | `core` | the values, opcode tables and program (`t3-cx-core-ast`), and what a program reaches the host with, its files, sockets, terminal, output and host commands |
+| 1 | `runtime`, `library`, `compiler` | `runtime` runs a program, `library` has the system libraries and uses `runtime`, `compiler` goes from source to the image vm runs and uses both |
+| 2 | `command`, `tools` | the cx, cx-core and cxos binaries and the Go packages a host embeds CX with, and the developer tools |
+
+`make check-tiers` checks the tiers and the layers.
+
 `t0-cx-library-driver/` is a Go module of its own, the base library layer
 under CX. It imports nothing from CX, so another program can use it alone.
 It holds the file system driver, the sandbox with its OS, memory and
@@ -409,12 +422,12 @@ operation pairs. FileLog is not `t0-cx-runtime-filelog`, the text log of the
 file calls a run makes that `cx --log-file` turns on.
 Its packages sit one level below it and keep the tier of their folder.
 
-`t12-cx-runtime-cxos/` is a Go module of its own too, cxos, the CX process
+`t9-cx-command-cxos/` is a Go module of its own too, cxos, the CX process
 server. It runs CX programs as tasks, each in a child process, and reports
 their state, open files and output, as a Go library and as a JSON HTTP API
 that the `cxos` command serves. The layers are base drivers
 (`t0-cx-library-driver`), the CX language and VM, cxos, then agents and
-skills. See [its README](t12-cx-runtime-cxos/README.md).
+skills. See [its README](t9-cx-command-cxos/README.md).
 
 The code follows these rules, each listed in
 [docs/Conventions.md](docs/Conventions.md).

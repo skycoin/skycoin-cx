@@ -1,10 +1,10 @@
-module github.com/skycoin/skycoin-cx/t12-cx-runtime-cxos
+module github.com/skycoin/skycoin-cx/t9-cx-command-cxos
 
 go 1.27.5
 
 require (
-	github.com/skycoin/skycoin-cx v0.9.0-alpha2.0.20261211115927-3bec59f2e7d9
-	github.com/skycoin/skycoin-cx/t0-cx-library-driver v0.0.0-20261211071825-58410d06deb1
+	github.com/skycoin/skycoin-cx v0.9.0-alpha2.0.20261228115921-1d6c7ea01edb
+	github.com/skycoin/skycoin-cx/t0-cx-library-driver v0.0.0-20261228115921-1d6c7ea01edb
 )
 
 require (

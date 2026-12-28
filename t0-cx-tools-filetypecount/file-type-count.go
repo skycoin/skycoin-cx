@@ -20,7 +20,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	// The packages of the t0-cx-library-driver and t12-cx-runtime-cxos modules.
+	// The packages of the t0-cx-library-driver and t9-cx-command-cxos modules.
 	modulePackageFiles, err := filepath.Glob("t[0-9]*-*/t[0-9]*-*/*.go")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
