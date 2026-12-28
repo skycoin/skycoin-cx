@@ -104,6 +104,25 @@ that first read can miss a short command.
 An image of `sys/cxir` runs inside the run that started it. The state says
 `image-end-wait` for it, or what the image waits for.
 
+### Counts
+
+A profile counts how often a run entered each state and how long it stayed.
+`cx --debug-profile N program.cx` prints one line for each state after the time
+of the run:
+
+```
+run : 665ms
+run instructions-execute : 103 times, 543.133ms
+run host-command-execute : 100 times, 0.802ms
+run host-answer-wait : 1 times, 103.962ms
+```
+
+A Go program sets `ProgramRunStateReaderCounted` and calls
+`ProgramRunStateReaderCountRead`. The time comes from the clock of the host, read
+at each change of the state. It never reaches the program, its record or its
+replay. Two clock reads take about 65 ns, so with a profile a short command
+takes about twice as long. Without a profile no clock is read.
+
 ## The two asserts
 
 An assert checks something that must be true. There are two, in

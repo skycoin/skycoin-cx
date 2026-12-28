@@ -22,6 +22,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t1-cx-runtime-profiling"
 	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
+	hostabilive "github.com/skycoin/skycoin-cx/t2-cx-host-hostabilive"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-command-compilehost"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
@@ -305,6 +306,10 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 	}
 
 	if host == nil {
+		if profiling.DebugProfile {
+			prgrm.CxRunState.CxRunStateProfileStart(hostabilive.ClockMonotonicMake())
+			defer runStateProfilePrint(os.Stdout, &prgrm.CxRunState)
+		}
 		profiling.ProfileStart("run")
 		defer profiling.ProfileStop("run")
 	}

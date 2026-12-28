@@ -25,4 +25,6 @@ type CxRunState struct {
 	cxRunStateCode atomic.Uint32
 	// cxRunStateShortCommandsShown is true once a reader asked for the code.
 	cxRunStateShortCommandsShown atomic.Bool
+	// cxRunStateProfile is nil unless the host asked for counts.
+	cxRunStateProfile *CxRunStateProfile
 }

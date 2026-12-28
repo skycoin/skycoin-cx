@@ -14,6 +14,9 @@ func (state *CxRunState) CxRunStateCodeSet(code CxRunStateCode) CxRunStateCode {
 	previous := CxRunStateCode(state.cxRunStateCode.Load())
 	if previous != code {
 		state.cxRunStateCode.Store(uint32(code))
+		if state.cxRunStateProfile != nil {
+			state.cxRunStateProfile.cxRunStateProfileChange(previous, code)
+		}
 	}
 	return previous
 }
