@@ -3,6 +3,8 @@
 package runstate
 
 import (
+	"sync/atomic"
+
 	"github.com/skycoin/skycoin-cx/t1-cx-core-cipherstate"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 )
@@ -18,4 +20,9 @@ type CxRunState struct {
 	CxRunStateLibraries [opcodetable.LibraryCount]LibraryState
 	// CxRunStatePackages is the same for the packages without a library number.
 	CxRunStatePackages [PackageCodeCount]LibraryState
+	// cxRunStateCode is the CxRunStateCode of the run. Its goroutine writes it and
+	// any goroutine reads it.
+	cxRunStateCode atomic.Uint32
+	// cxRunStateShortCommandsShown is true once a reader asked for the code.
+	cxRunStateShortCommandsShown atomic.Bool
 }

@@ -4,6 +4,7 @@ import (
 	"errors"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. The old loop runs opcodes that
 	// allocate, which adds to the GC pressure, see docs/GarbageCollector.md.
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -140,6 +141,13 @@ func RunPrepare(cxprogram *ast.CXProgram) {
 // RunCompiled runs cxprogram from *init and main, or goes on with the call
 // in progress, for at most maxOps steps when maxOps is not 0.
 func RunCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
+	cxprogram.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeInstructionsExecute)
+	err := runCompiled(cxprogram, maxOps, args)
+	cxprogram.CxRunState.CxRunStateCodeSet(programRunStateCodeEnd(cxprogram, err))
+	return err
+}
+
+func runCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
 	if code := cxprogram.CXProgramOperationRefused(); code != 0 {
 		return errors.New(string(cxprogram.CXProgramOperationRefusalLine(code)))
 	}

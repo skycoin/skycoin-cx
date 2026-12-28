@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
@@ -901,13 +902,19 @@ func (machine *Machine) slow() Stop {
 			return machine.slowStop(StopCipherHashStateInvalid)
 		}
 	case ir.OpcodeNetUpdate, ir.OpcodeNetReadyCount, ir.OpcodeNetReadyNext, ir.OpcodeNetClock, ir.OpcodeNetRead, ir.OpcodeNetWrite, ir.OpcodeNetClose, ir.OpcodeNetTimeoutSet, ir.OpcodeNetTCPListen, ir.OpcodeNetTCPDial, ir.OpcodeNetUDPListen, ir.OpcodeNetUDPDial, ir.OpcodeNetUDPReadFrom, ir.OpcodeNetUDPWriteTo, ir.OpcodeNetUDPPeerResolve, ir.OpcodeNetWriteWaitSet, ir.OpcodeNetReadPauseSet:
-		if !netOpcodeRun(machine.MachineNet, in.InstrOpcode, mem, machine.MachineStackPointer) {
+		if !machine.netOpcodeShownRun(in.InstrOpcode, machine.MachineStackPointer) {
 			return machine.slowStop(StopNetReplayRecordMismatch)
 		}
 	case ir.OpcodeFileClose, ir.OpcodeFileSeek, ir.OpcodeFileSync, ir.OpcodeFileCreate, ir.OpcodeFileReadAllText, ir.OpcodeFileWriteStr, ir.OpcodeFileWriteUI8Slice, ir.OpcodeFileRemove:
-		return machine.fileOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer)
+		previous := machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostCommandExecute)
+		stop := machine.fileOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer)
+		machine.MachineRunState.CxRunStateCodeSet(previous)
+		return stop
 	case ir.OpcodeExtensionCall:
-		if machine.MachineExtensionCall == nil || !machine.MachineExtensionCall(in.InstrN, mem, machine.MachineStackPointer) {
+		previous := machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostCommandExecute)
+		ran := machine.MachineExtensionCall != nil && machine.MachineExtensionCall(in.InstrN, mem, machine.MachineStackPointer)
+		machine.MachineRunState.CxRunStateCodeSet(previous)
+		if !ran {
 			return machine.slowStop(StopOpcodeInvalid)
 		}
 	case ir.OpcodeOldLoopOperatorRun:
@@ -925,16 +932,23 @@ func (machine *Machine) slow() Stop {
 	case ir.OpcodeFunctionValueCall:
 		return machine.functionValueCall(rI64(mem, a), in.InstrN)
 	case ir.OpcodeOsprocRun:
-		return machine.osprocRun(machine.MachineStackPointer)
+		previous := machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostAnswerWait)
+		stop := machine.osprocRun(machine.MachineStackPointer)
+		machine.MachineRunState.CxRunStateCodeSet(previous)
+		return stop
 	case ir.OpcodeTerminalInputLineRead:
 		// A prompt printed before the read reaches the terminal first.
 		if len(machine.MachineOutput) > 0 {
 			machine.machineResumePc = machine.MachinePc
 			return StopOutputFlush
 		}
+		previous := machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeInputWait)
 		terminalOpcodeRun(machine.MachineTerminal, in.InstrOpcode, mem, machine.MachineStackPointer)
+		machine.MachineRunState.CxRunStateCodeSet(previous)
 	case ir.OpcodeTerminalArgCount, ir.OpcodeTerminalArgRead:
+		previous := machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostCommandExecute)
 		terminalOpcodeRun(machine.MachineTerminal, in.InstrOpcode, mem, machine.MachineStackPointer)
+		machine.MachineRunState.CxRunStateCodeSet(previous)
 	case ir.OpcodeReflectCxTypeOfValueGet, ir.OpcodeReflectCxTypeKindGet, ir.OpcodeReflectCxTypeNameGet, ir.OpcodeReflectCxTypeSizeInBytesGet,
 		ir.OpcodeReflectCxTypeAlignmentInBytesGet, ir.OpcodeReflectCxStructFieldCountGet, ir.OpcodeReflectCxStructFieldNameGet,
 		ir.OpcodeReflectCxStructFieldTypeGet, ir.OpcodeReflectCxStructFieldOffsetInBytesGet, ir.OpcodeReflectCxStructFieldOrdinalByNameGet,
@@ -953,7 +967,10 @@ func (machine *Machine) slow() Stop {
 		ir.OpcodeMetaCxPackageDefinitionNameGet, ir.OpcodeMetaCxStringPoolTextAppend:
 		metaOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer, in.InstrAux)
 	case ir.OpcodeCxirCxProgramImageRun:
-		return machine.cxirRun()
+		previous := machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeImageEndWait)
+		stop := machine.cxirRun()
+		machine.MachineRunState.CxRunStateCodeSet(previous)
+		return stop
 	case ir.OpcodePrintValue:
 		machine.MachineOutput = printValue(machine.MachineOutput, mem, a, valuetypes.Code(in.InstrM), byte(in.InstrN))
 	case ir.OpcodeTestEqual:
@@ -1076,7 +1093,9 @@ func (machine *Machine) slow() Stop {
 			return stopSlow
 		}
 		if ir.OpcodeCompiler(in.InstrOpcode) && machine.MachineCompiler != nil {
+			previous := machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeImageCompile)
 			machine.MachineCompiler(in.InstrOpcode, mem, machine.MachineStackPointer, in.InstrAux, machine.MachineImageStore)
+			machine.MachineRunState.CxRunStateCodeSet(previous)
 			return stopSlow
 		}
 		machine.machineResumePc = machine.MachinePc

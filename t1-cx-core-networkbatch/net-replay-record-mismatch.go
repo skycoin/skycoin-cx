@@ -9,3 +9,6 @@ type NetReplayRecordMismatch struct{}
 func (NetReplayRecordMismatch) Error() string {
 	return "the net replay record has no such update, or one of its entries names a socket the program did not open"
 }
+
+// RuntimeErrorReplayDifference makes it an ast.RuntimeReplayDifference.
+func (NetReplayRecordMismatch) RuntimeErrorReplayDifference() {}

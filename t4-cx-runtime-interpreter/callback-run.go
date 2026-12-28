@@ -2,6 +2,7 @@ package interpreter
 
 import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. Callback runs a nested old loop
 	// inside a native opcode, see docs/GarbageCollector.md.
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -46,7 +47,9 @@ func Callback(cxprogram *ast.CXProgram, gid ast.CXFunctionGid, inputs [][]byte) 
 	// the outer loop is in the middle of an opcode with its own (#407).
 	values := cxprogram.RunCallbackValues(cxprogram.ProgramCallbackDepth)
 	cxprogram.ProgramCallbackDepth++
+	previous := cxprogram.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeInstructionsExecute)
 	err := runLoop(cxprogram, true, maxOps, previousCall, &values.CallbackValuesInputs, &values.CallbackValuesOutputs)
+	cxprogram.CxRunState.CxRunStateCodeSet(previous)
 	cxprogram.ProgramCallbackDepth--
 	if err != nil {
 		ast.RuntimeFaultRaise(cxprogram, valuetypes.CXInternalError)

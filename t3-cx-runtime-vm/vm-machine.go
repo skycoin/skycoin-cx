@@ -81,6 +81,11 @@ type Machine struct {
 	// MachineRunState is the run state the machine shares with its program,
 	// never nil. The host sets it.
 	MachineRunState *runstate.CxRunState
+	// machineRunStateParent is true for an image that another machine runs, whose
+	// stops are no state of the run.
+	machineRunStateParent bool
+	// machineEntry is the function that Run started.
+	machineEntry uint32
 	// MachineHostAbi is the host ABI of the program, nil for a program without
 	// it. The host sets it.
 	MachineHostAbi *hostabi.ProgramState
@@ -159,11 +164,13 @@ func (machine *Machine) Run(entry uint32, framePointer uint32) Stop {
 	image := machine.MachineImage
 	machine.MachineDepth = 0
 	machine.MachineFunction = entry
+	machine.machineEntry = entry
 	machine.MachinePc = 0
 	machine.MachineFramePointer = framePointer
 	machine.MachineStackPointer = framePointer + image.ImageFuncs[entry].FuncFrameSizeBytes
 	if machine.MachineStackPointer > image.ImageStackSizeBytes || machine.MachineStackPointer < framePointer {
 		machine.MachineStackPointer = framePointer
+		machine.runStateCodeStopSet(StopStackOverflow)
 		return StopStackOverflow
 	}
 	machine.machineResumePc = 0
@@ -172,17 +179,25 @@ func (machine *Machine) Run(entry uint32, framePointer uint32) Stop {
 
 // Resume continues a run after a resumable stop.
 func (machine *Machine) Resume() Stop {
+	if !machine.machineRunStateParent {
+		machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeInstructionsExecute)
+	}
 	for {
 		stop := machine.loop()
 		machine.machineResumePc--
 		machine.MachinePc = machine.machineResumePc
 		switch stop {
 		case stopHostAbi:
-			stop = machine.hostAbiOpcodeRun()
+			if machine.MachineRunState.CxRunStateShortCommandsShown() {
+				stop = machine.hostAbiOpcodeShownRun()
+			} else {
+				stop = machine.hostAbiOpcodeRun()
+			}
 		case stopSlow:
 			stop = machine.slow()
 		}
 		if stop != stopSlow {
+			machine.runStateCodeStopSet(stop)
 			return stop
 		}
 	}

@@ -36,6 +36,7 @@ func ImageRunnerNew(store *ir.ImageStore, operations *opcodetable.OpcodeSet) *Im
 	runner.imageRunnerMachine.MachineHeapFreeRatioMinimum = opcodetable.HeapFreeRatioMinimumDefault
 	runner.imageRunnerMachine.MachineHeapFreeRatioMaximum = opcodetable.HeapFreeRatioMaximumDefault
 	runner.imageRunnerMachine.MachineStopRequested = &runner.imageRunnerMachine.machineStopRequestedNever
+	runner.imageRunnerMachine.machineRunStateParent = true
 	return runner
 }
 

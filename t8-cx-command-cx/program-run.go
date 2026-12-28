@@ -21,6 +21,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t1-cx-runtime-profiling"
+	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-command-compilehost"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
@@ -146,11 +147,14 @@ func programRunExtensionStart(prgrm *ast.CXProgram, host *ProgramRunOptions) (en
 	if host != nil && host.ProgramRunOptionsStopContext != nil {
 		stopped = host.ProgramRunOptionsStopContext.Done()
 	}
+	previous := prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeLibraryTurnWait)
 	select {
 	case programRunExtensionTurn <- struct{}{}:
 	case <-stopped:
+		prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedStopRequest)
 		return nil, false
 	}
+	prgrm.CxRunState.CxRunStateCodeSet(previous)
 	return func() {
 		programEnd()
 		for _, runEnd := range ast.ExtensionRunEnds {
@@ -178,6 +182,9 @@ func programRunHostApply(prgrm *ast.CXProgram, host *ProgramRunOptions) {
 	prgrm.ProgramStdoutWriter = host.ProgramRunOptionsStdoutWriter
 	prgrm.ProgramStderrWriter = host.ProgramRunOptionsStderrWriter
 	prgrm.ProgramOsprocCommandRun = host.ProgramRunOptionsOsprocCommandRun
+	if host.ProgramRunOptionsStateReader != nil {
+		host.ProgramRunOptionsStateReader.programRunStateReaderStart(&prgrm.CxRunState)
+	}
 }
 
 // programRunStdoutWriterOf and programRunStderrWriterOf return where the

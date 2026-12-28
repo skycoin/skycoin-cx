@@ -7,3 +7,6 @@ type CommandHostEnded struct{}
 func (CommandHostEnded) Error() string {
 	return "the program differs from the host ABI record it replays"
 }
+
+// RuntimeErrorReplayDifference makes it an ast.RuntimeReplayDifference.
+func (CommandHostEnded) RuntimeErrorReplayDifference() {}

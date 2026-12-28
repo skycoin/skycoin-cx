@@ -36,6 +36,10 @@ type ProgramRunOptions struct {
 	// called from their goroutines at once. Nil opens the backing as cx does.
 	ProgramRunOptionsFileSystem sandbox.FileSystem
 
+	// ProgramRunOptionsStateReader reads what the run does while it runs. The
+	// host makes one for each run. Nil reads nothing.
+	ProgramRunOptionsStateReader *ProgramRunStateReader
+
 	// programRunStateRelease ends the part of the run that holds
 	// programRunStateLock. ProgramRun sets it.
 	programRunStateRelease func()

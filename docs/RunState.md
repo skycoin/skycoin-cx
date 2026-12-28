@@ -55,6 +55,55 @@ The compiler library, the JavaScript library and the shell also have one state
 for the process. No other such program runs before a program that calls one of
 them ends.
 
+## What a run does
+
+`CxRunState.CxRunStateCodeRead` says what a run does now. It is one number with one
+name, not a state and a reason, so two values cannot disagree. Both loops write
+the same field. Any goroutine may read it while the program runs. A host of
+`ProgramRun` gives a `ProgramRunStateReader` in its options. The program cannot
+read the state, as it would differ from run to run.
+
+| Number | Name | The run |
+| --- | --- | --- |
+| 0 | `not-started` | has not run its first instruction |
+| 1 | `instructions-execute` | executes instructions, the normal case |
+| 2 | `host-command-execute` | stands while a function of the host works for it |
+| 3 | `heap-collect` | stands while the collector works |
+| 4 | `image-compile` | stands while the compiler library works |
+| 5 | `host-answer-wait` | waits for the network, a process or a promise |
+| 6 | `time-wait` | waits until the clock reaches a time |
+| 7 | `input-wait` | waits for a line of the input |
+| 8 | `screen-frame-wait` | waits until the screen shows the picture |
+| 9 | `output-room-wait` | waits until its caller has taken the full output buffer |
+| 10 | `output-written-wait` | waits until its output is written |
+| 12 | `turn-wait` | waits for the next `RunCompiled` with a number of steps, old loop only |
+| 13 | `image-end-wait` | waits for an image that it runs with `sys/cxir` |
+| 14 | `library-turn-wait` | waits for another run that uses a library with one state for the process |
+| 17 | `test-failure-report` | waits until its caller has printed a failed test |
+| 18 | `ended-return` | has ended, `main` returned |
+| 19 | `ended-exit` | has ended with `os.Exit` |
+| 20 | `ended-fault` | has ended with a runtime error |
+| 21 | `ended-assert` | has ended with `panic`, `panicIf` or `panicIfNot` |
+| 22 | `ended-stop-request` | was stopped by its host |
+| 23 | `ended-limit` | reached a limit of its host, the steps of the old loop |
+| 24 | `ended-replay-difference` | asked for something that its record does not hold |
+| 25 | `ended-opcode-refused` | used an opcode that is not enabled or that its loop does not run |
+
+A run in a state from 18 on never goes on. Three states are planned and have a
+number, but no run enters them yet. They are `ring-room-wait` (11, commands
+that overlap), `permission-answer-wait` (15, the host asks before a command)
+and `continue-wait` (16, a pause).
+
+The loop never writes the state for an instruction. It writes it when it starts,
+when it stops and around a slow operation. A command that only reaches memory,
+the clock, random numbers or a drawing call takes about 50 ns, and two
+writes would add 7 ns. The run shows such a short command as
+`host-command-execute` only after somebody asked. The first read asks, so only
+that first read can miss a short command.
+
+An image of `sys/cxir` runs inside the run that started it. The state says
+`image-end-wait` for it, or what the image waits for.
+
 ## The two asserts
 
 An assert checks something that must be true. There are two, in

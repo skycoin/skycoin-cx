@@ -5,6 +5,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
+	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. ExecutorRun runs vm, whose collector
 	// it gives the roots of the old loop, or the old loop, see docs/GarbageCollector.md.
@@ -35,11 +36,13 @@ func ExecutorRunPlanBuild(prgrm *ast.CXProgram, executor ast.CompileTargetExecut
 	core.LibrariesEnabledResolve(prgrm)
 	if code := core.OperationRefused(prgrm); code != 0 {
 		fmt.Fprintln(prgrm.ProgramStdoutWriterOf(), core.OperationRefusalLine(prgrm, code))
+		prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedOpcodeRefused)
 		return ExecutorRunPlan{ExecutorRunPlanEnded: true, ExecutorRunPlanExitCode: valuetypes.CXRuntimeLibraryDisabled}
 	}
 	if core.LibrariesActive(prgrm)[opcodetable.LibraryCodeNet] {
 		if err := executorNetRunStart(prgrm); err != nil {
 			fmt.Fprintf(prgrm.ProgramStderrWriterOf(), "library %s: %s\n", opcodetable.LibraryNameOf(opcodetable.LibraryCodeNet), err)
+			prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedFault)
 			return ExecutorRunPlan{ExecutorRunPlanEnded: true, ExecutorRunPlanExitCode: valuetypes.CXInternalError}
 		}
 	}
@@ -61,6 +64,7 @@ func ExecutorRunPlanBuild(prgrm *ast.CXProgram, executor ast.CompileTargetExecut
 			return ExecutorRunPlan{ExecutorRunPlanImage: image, ExecutorRunPlanVm: true}
 		case executor == ExecutorVm:
 			fmt.Fprintf(prgrm.ProgramStderrWriterOf(), "cannot run on vm: %s\n", outside)
+			prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedOpcodeRefused)
 			return ExecutorRunPlan{ExecutorRunPlanEnded: true, ExecutorRunPlanExitCode: valuetypes.CXRuntimeNotImplemented}
 		}
 	}

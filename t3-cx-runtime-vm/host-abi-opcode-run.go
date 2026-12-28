@@ -3,6 +3,7 @@ package vm
 import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
+	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
@@ -24,9 +25,16 @@ func (machine *Machine) hostAbiOpcodeRun() Stop {
 	if state == nil {
 		return machine.slowStop(StopOpcodeInvalid)
 	}
-	if op >= ir.OpcodeHostAbiFileOpenRead && op <= ir.OpcodeHostAbiFileRemove && machine.fileLogOutputFlushNeeded() {
-		machine.machineResumePc = machine.MachinePc
-		return StopOutputFlush
+	if op >= ir.OpcodeHostAbiFileOpenRead && op <= ir.OpcodeHostAbiFileRemove {
+		if machine.fileLogOutputFlushNeeded() {
+			machine.machineResumePc = machine.MachinePc
+			return StopOutputFlush
+		}
+		machine.machineResumePc += in.InstrN
+		previous := machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostCommandExecute)
+		stop := machine.hostAbiOperandsRun(state, ir.OpcodeHostAbiCommandType(op), code[machine.MachinePc+1:machine.machineResumePc])
+		machine.MachineRunState.CxRunStateCodeSet(previous)
+		return stop
 	}
 	if in.InstrM != 0 {
 		return machine.randomNumberGenerate(state, in)

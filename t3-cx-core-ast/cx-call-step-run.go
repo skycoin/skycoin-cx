@@ -4,6 +4,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
+	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 	//"fmt"
 )
 
@@ -105,6 +106,16 @@ func stepDeclarationRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator) error {
 	return nil
 }
 
+// nativeDispatch runs the native callee, a library function, an opcode or a
+// registered function.
+func nativeDispatch(prgrm *CXProgram, callee *CXFunction, inputValues []CXValue, outputValues []CXValue) {
+	if callee.Opcode == opcodetable.OpLibraryCall {
+		libraryCall(prgrm, callee, inputValues, outputValues)
+	} else if !OpcodeDispatch(prgrm, callee.Opcode, inputValues, outputValues) && !extensionCall(prgrm, callee.Opcode, inputValues, outputValues) {
+		RuntimeFaultRaise(prgrm, RuntimeOpcodeUnlinked(callee.Opcode))
+	}
+}
+
 func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOperator, callee *CXFunction, inputScratch *[]CXValue, outputScratch *[]CXValue, fp valuetypes.Pointer) error {
 	inputs := cxAtomicOp.InputsGet(prgrm)
 	inputCount := len(inputs)
@@ -195,10 +206,12 @@ func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOpe
 	if prgrm.RuntimeFaultRaised() {
 		return nil
 	}
-	if callee.Opcode == opcodetable.OpLibraryCall {
-		libraryCall(prgrm, callee, inputValues, outputValues)
-	} else if !OpcodeDispatch(prgrm, callee.Opcode, inputValues, outputValues) && !extensionCall(prgrm, callee.Opcode, inputValues, outputValues) {
-		RuntimeFaultRaise(prgrm, RuntimeOpcodeUnlinked(callee.Opcode))
+	if code := prgrm.CxRunState.CxRunStateOpcodeCodeOf(callee.Opcode); code == runstate.CxRunStateCodeInstructionsExecute {
+		nativeDispatch(prgrm, callee, inputValues, outputValues)
+	} else {
+		previous := prgrm.CxRunState.CxRunStateCodeSet(code)
+		nativeDispatch(prgrm, callee, inputValues, outputValues)
+		prgrm.CxRunState.CxRunStateCodeSet(previous)
 	}
 
 	// Expr points into fn.Expressions and is valid for this step only.

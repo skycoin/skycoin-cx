@@ -3,6 +3,7 @@ package netopcodes
 import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-networkbatch"
+	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
@@ -33,7 +34,11 @@ func netBufferLength(buffer []byte, bufferUsedBytes int32) []byte {
 // program with a runtime error, since the program then differs from the
 // recorded one.
 func OpNetUpdate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	count := prgrm.ProgramNet.NetUpdate(inputs[0].I32Get(prgrm))
+	waitMilliseconds := inputs[0].I32Get(prgrm)
+	if waitMilliseconds != 0 {
+		defer prgrm.CxRunState.CxRunStateCodeSet(prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostAnswerWait))
+	}
+	count := prgrm.ProgramNet.NetUpdate(waitMilliseconds)
 	if count < 0 {
 		ast.RuntimeFaultRaise(prgrm, networkbatch.NetReplayRecordMismatch{})
 		return

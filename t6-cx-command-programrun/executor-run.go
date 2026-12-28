@@ -7,6 +7,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-output"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
+	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. ExecutorRun runs vm, whose collector
 	// it gives the roots of the old loop, or the old loop, see docs/GarbageCollector.md.
@@ -144,6 +145,7 @@ func ExecutorVmRunMachine(prgrm *ast.CXProgram, machine *vm.Machine) int32 {
 		framePointer = image.ImageFuncs[image.ImageEntryInit].FuncFrameSizeBytes
 	}
 	if stop := machine.ArgumentsWrite(); stop != vm.StopReturn {
+		prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedFault)
 		printer.VmErrorPrint(prgrm, machine, stop)
 		return vm.StopExitCodes[stop]
 	}
@@ -199,6 +201,7 @@ func executorVmRunEntry(prgrm *ast.CXProgram, machine *vm.Machine, writer *outpu
 		case stop == vm.StopTestFailed:
 			printer.VmTestFailureWrite(prgrm.ProgramStdoutWriterOf(), machine)
 		case stop == vm.StopOldLoopOperatorFault:
+			prgrm.CxRunState.CxRunStateCodeSet(prgrm.RuntimeErrorRunStateCode())
 			printer.VmErrorPrint(prgrm, machine, stop)
 			return int32(prgrm.RuntimeError.RuntimeErrorRecordCode), false
 		case !vm.Resumable(stop):

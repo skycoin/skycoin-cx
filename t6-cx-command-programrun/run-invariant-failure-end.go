@@ -5,6 +5,7 @@ import (
 	"io"
 
 	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
+	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. Only the state of a
 	// run that ended is released here, see docs/GarbageCollector.md.
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -24,5 +25,6 @@ func RunInvariantFailureEnd(prgrm *ast.CXProgram, failure *assert.RunInvariantFa
 	executorNetRunStop(prgrm)
 	prgrm.ProgramFilesClose()
 	prgrm.CxRunState.CxRunStateRelease()
+	prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedFault)
 	return RunInvariantFailurePrint(prgrm.ProgramStderrWriterOf(), failure)
 }
