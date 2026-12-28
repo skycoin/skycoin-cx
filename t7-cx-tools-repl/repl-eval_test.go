@@ -7,7 +7,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t5-cx-library-fileopcodes"
 	"github.com/skycoin/skycoin-cx/t6-cx-library-registry"
@@ -146,7 +145,6 @@ func TestFunctionalReplTargetFunctionPrompt(t *testing.T) {
 	}
 	t.Cleanup(func() {
 		os.Stdin, os.Stdout = stdin, stdout
-		ast.InREPL = false
 		repl.TargetFunctionName = ""
 	})
 	os.Stdin, os.Stdout = inputReader, outputWriter

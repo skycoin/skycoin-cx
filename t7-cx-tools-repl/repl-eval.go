@@ -89,6 +89,7 @@ func programEvaluate(sources []string, sourceNames []ast.CXSourceFilePathText, p
 	astbuild.AST.CxIrState.CompileErrorList.CompileErrorListFailed = false
 	astbuild.AST.Heap.GlobalsOffset = 0
 	astbuild.TemporaryVariableCounter = 0
+	astbuild.ScopeStateReset()
 
 	parseError := parsing.SourceStringsParse(sources, sourceNames)
 	if parseError == nil {

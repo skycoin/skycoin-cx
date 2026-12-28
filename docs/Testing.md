@@ -45,6 +45,11 @@ and are not classed. A benchmark measures speed or allocations and a fuzz
 target searches for crashing input. Example functions are documentation and
 are kept too.
 
+Source text is untrusted, so it must never make the compiler panic. `make
+test-fuzz` gives random text to the two lexers and to the whole compile for
+15 seconds each, and CI runs it. Text that made one panic is added to the seeds
+of its target, which every `go test` runs.
+
 ## Inventory
 
 [TestInventory](TestInventory/summary.md) lists every test in skycoin-cx,

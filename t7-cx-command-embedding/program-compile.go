@@ -48,13 +48,14 @@ func LibrariesDefault() (enabled [opcodetable.LibraryCount]bool) {
 
 // CompilerStateReset makes prgrm the program the compiler builds and clears
 // what the compile before left in the compiler: the current file and line,
-// the error flag, the heap offset and the temporary variable counter.
+// the error flag, the heap offset, the temporary variables and the scopes.
 func CompilerStateReset(prgrm *ast.CXProgram) {
 	astbuild.AST = prgrm
 	astbuild.CurrentFile = ast.SourceFileGidNil
 	astbuild.LineNo = 0
 	astbuild.LineText = ""
 	astbuild.TemporaryVariableCounter = 0
+	astbuild.ScopeStateReset()
 	prgrm.CxIrState.CompileErrorList.CompileErrorListFailed = false
 	prgrm.Heap.GlobalsOffset = 0
 }

@@ -2,7 +2,6 @@ package fullparsing
 
 import (
 	"bytes"
-	"fmt"
 	"io"
 
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -12,10 +11,6 @@ import (
 
 func (yylex Lexer) Error(msg string) {
 	yylex.stop()
-	if ast.InREPL {
-		yylex.errorf(msg)
-		return
-	}
 	tokenText := ""
 	if yylex.tok.yys == IDENTIFIER || yylex.tok.yys == SEMICOLON {
 		tokenText = yylex.tok.tok
@@ -57,10 +52,6 @@ func (yylex *Lexer) Next() int {
 func LexerNew(rdr io.Reader) *Lexer {
 	lx := &Lexer{}
 	lx.init(rdr, func(l, c int, msg string) {
-		// The REPL recovers this panic and keeps going.
-		if ast.InREPL {
-			panic(fmt.Sprintf("[%d:%d] %s\n", l, c, msg))
-		}
 		astbuild.AST.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, astbuild.CurrentFile, l, c, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(astbuild.AST, msg)})
 	})
 	return lx

@@ -13,10 +13,10 @@ import (
 )
 
 type Lexer struct {
-	line, column                       int                  //line and column numbers
-	lineText                           ast.CXSourceLineText // text of the current source line
-	bufferBegin, bufferRead, bufferEnd int                  //used for buffer mechanics
-	buf                                []byte               //buffer
+	line, column                       int             //line and column numbers
+	lineText                           strings.Builder // text of the current source line, whose String is no copy
+	bufferBegin, bufferRead, bufferEnd int             //used for buffer mechanics
+	buf                                []byte          //buffer
 	scan                               io.Reader
 	ch                                 rune //most recently read character
 	chw                                int  //width of character, in bytes
@@ -40,14 +40,13 @@ type Lexer struct {
 
 const sentinel = utf8.RuneSelf
 const LexerBufferMin = 12
-const LexerBufferMax = 20
 const readCountMax = 10
 
 /* the following code is provided */
 func (s *Lexer) init(r io.Reader, errh func(l, c int, msg string)) {
 	s.scan = r
 	s.line, s.column, s.bufferBegin, s.bufferRead, s.bufferEnd = 0, 1, -1, 0, 0
-	s.lineText = ""
+	s.lineText.Reset()
 	s.buf = make([]byte, 1<<LexerBufferMin)
 	s.buf[0] = sentinel
 	s.ch = ' '
@@ -85,16 +84,15 @@ redo:
 	s.column += int(s.chw)
 
 	if s.ch != '\n' {
-		s.lineText = s.lineText + ast.CXSourceLineText(string(s.ch))
-		s.tok.lineText = s.lineText
+		s.lineText.WriteRune(s.ch)
 	}
-	s.tok.lineText = s.lineText
+	s.tok.lineText = ast.CXSourceLineText(s.lineText.String())
 
 	if s.ch == '\n' {
 		s.line++
 		s.column = 0
 
-		s.lineText = ""
+		s.lineText.Reset()
 	}
 
 	//first test for ASCII
@@ -148,9 +146,6 @@ func (s *Lexer) fill() {
 	content := s.buf[b:s.bufferEnd]
 	if len(content)*2 > len(s.buf) {
 		s.bsize++
-		if s.bsize > LexerBufferMax {
-			s.bsize = LexerBufferMax
-		}
 		s.buf = make([]byte, 1<<s.bsize)
 		copy(s.buf, content)
 	} else if b > 0 {

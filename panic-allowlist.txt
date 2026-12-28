@@ -1,6 +1,5 @@
 t0-cx-core-valuetypes/type-definition-read.go:1 runtime: panicIf of the cast helpers unwinds the old loop to its run boundary
 t8-cx-tools-programgenerator/program-random-generate.go:2 tools: developer program generator, not on a run or chain path
-t5-cx-compiler-partialparsing/lexer-token-value.go:1 repl: a lexer error of the REPL unwinds to its recover, the compiler records it
 t5-cx-library-graphics/browser-library-missing_js.go:1 graphics: sys/gltext and sys/al called in the browser build of cxfx, never in a chain
 t5-cx-library-graphics/cxfx-file-failure.go:5 graphics: handle table failures of the cxfx build, never in a chain
 t5-cx-library-graphics/gl-desktop-binding.go:14 graphics: GL loader failures of the cxfx build, never in a chain
@@ -10,6 +9,5 @@ t5-cx-library-graphics/gltext-opcodes.go:1 graphics: font failures of the cxfx b
 t5-cx-library-graphics/openal-opcodes.go:1 graphics: OpenAL failures of the cxfx build, never in a chain
 t5-cx-library-graphics/openal-wav-load.go:2 graphics: OpenAL failures of the cxfx build, never in a chain
 t5-cx-library-graphics/opengl-opcodes.go:2 graphics: GL failures of the cxfx build, never in a chain
-t5-cx-compiler-fullparsing/lexer-token-value.go:1 repl: a lexer error of the REPL unwinds to its recover, the compiler records it
 t0-cx-core-assert/run-invariant.go:2 a failed check of a run unwinds to the edge of the run, and the edge lets every other panic go on
 t3-cx-core-ast/runtime-error-record.go:1 a failed check of a run goes on from the recover of the old loop to the edge of the run

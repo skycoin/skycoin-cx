@@ -99,6 +99,8 @@ jobs:
           go-version-file: go.mod
       - run: make build-wasm
       - run: make test-wasm
+      - name: give the lexers and the compiler random source text
+        run: make test-fuzz
 
   # The TinyGo builds are an alternative to the Go builds, see
   # docs/Microcontrollers.md. This job builds them with the 0magnet TinyGo fork

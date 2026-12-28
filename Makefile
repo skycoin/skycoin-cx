@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-file-names check-file-types check-test-names check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-vmsize check-strhot check-hostseparation generate-hostdefects check-hostdefects check-packagestate check-strhot-gui test-gui generate-objmodel generate-gobindings generate-gidtags check-gidtags generate-hostabi check-hostabi names-csv check build-parser bench-compare clean help
+.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm test-fuzz build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-file-names check-file-types check-test-names check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-vmsize check-strhot check-hostseparation generate-hostdefects check-hostdefects check-packagestate check-strhot-gui test-gui generate-objmodel generate-gobindings generate-gidtags check-gidtags generate-hostabi check-hostabi names-csv check build-parser bench-compare clean help
 
 CXEXE := cx
 EXE :=
@@ -131,6 +131,14 @@ build-debug: ## Build cx without optimizations
 
 build-wasm: ## Compile check cx for js/wasm with the default tags, as the playground builds it
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o /dev/null .
+
+# FUZZ_TIME is how long test-fuzz runs each target.
+FUZZ_TIME ?= 15s
+
+test-fuzz: ## Give the two lexers and the whole compile random source text for FUZZ_TIME each, which must never make them panic
+	go test -run=^$$ -fuzz=^FuzzLexer$$ -fuzztime=$(FUZZ_TIME) ./t5-cx-compiler-partialparsing
+	go test -run=^$$ -fuzz=^FuzzLexer$$ -fuzztime=$(FUZZ_TIME) ./t5-cx-compiler-fullparsing
+	go test -run=^$$ -fuzz=^FuzzProgramCompile$$ -fuzztime=$(FUZZ_TIME) ./t7-cx-command-embedding
 
 test-wasm: ## Build cx for js/wasm, run the hello world example and the sys/js test under Node and check that the wasm ram disk and localstorage give the file and cx shell results of the native OS backing
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o ./bin/cx.wasm .
