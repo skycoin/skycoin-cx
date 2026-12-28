@@ -4,7 +4,7 @@ import (
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-core-hostcommand"
 	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	hostabilive "github.com/skycoin/skycoin-cx/t2-cx-library-hostabilive"
+	hostabilive "github.com/skycoin/skycoin-cx/t2-cx-host-hostabilive"
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. Only the host ABI
 	// of the program is set here, see docs/GarbageCollector.md.
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"

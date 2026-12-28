@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
-	hostabilive "github.com/skycoin/skycoin-cx/t2-cx-library-hostabilive"
+	hostabilive "github.com/skycoin/skycoin-cx/t2-cx-host-hostabilive"
 )
 
 // recordTestRun runs count commands test_sum-product and buffer_create on host.

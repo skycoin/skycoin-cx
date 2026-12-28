@@ -26,7 +26,7 @@ var coreImportsAllowed = map[string]bool{
 	"t1-cx-core-objmodel":                          true,
 	"t1-cx-core-hosttrace":                         true,
 	"t1-cx-core-hostabi":                           true,
-	"t2-cx-library-hostabilive":                    true,
+	"t2-cx-host-hostabilive":                       true,
 	"t4-cx-library-hostabiopcodes":                 true,
 	"t0-cx-library-driver/t1-cx-core-sandbox":      true,
 	"t0-cx-library-driver/t2-cx-host-sandboxfiles": true,

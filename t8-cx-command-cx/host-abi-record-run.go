@@ -5,7 +5,7 @@ import (
 	"os"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
-	hostabilive "github.com/skycoin/skycoin-cx/t2-cx-library-hostabilive"
+	hostabilive "github.com/skycoin/skycoin-cx/t2-cx-host-hostabilive"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	hostabirecord "github.com/skycoin/skycoin-cx/t3-cx-library-hostabirecord"
 )

@@ -162,7 +162,7 @@ HOST-141 T removed 0 - S host t6-cx-compiler-parsing/source-strings-parse.go par
 HOST-142 D removed 0 D S - t7-cx-compiler-astapi/argument-add.go FunctionAccessibleArgsByTypeGet the order of the arguments follows a Go map, needs the order of the packages
 HOST-143 D removed 0 D S - t7-cx-compiler-astapi/package-add-list.go PackagesNameListGet the order of the names follows a Go map, needs the order of the packages
 HOST-144 D removed 0 D S - t7-cx-compiler-astapi/package-function-find.go FunctionFind a Go map decides which of two functions with one name is found, needs the order of the packages
-HOST-145 T host 3 DR S cx-host-abi.clock-monotonic_nanoseconds-read,cx-host-abi.clock-wall_nanoseconds-read t2-cx-library-hostabilive/clock-commands.go * the live host reads the clocks of the real computer
-HOST-146 R host 1 DR S cx-host-abi.random_i64-generate t2-cx-library-hostabilive/random-commands.go * the live host takes the random source of the process
+HOST-145 T removed 0 DR S cx-host-abi.clock-monotonic_nanoseconds-read,cx-host-abi.clock-wall_nanoseconds-read t2-cx-library-hostabilive/clock-commands.go * the live host reads the clocks of the real computer
+HOST-146 R removed 0 DR S cx-host-abi.random_i64-generate t2-cx-library-hostabilive/random-commands.go * the live host takes the random source of the process
 HOST-147 H open 1 R S host t2-cx-core-runstate/net-source.go NetSource the state of a run names the record file of the host
 HOST-148 E accepted 2 - S - t0-cx-core-assert/violation-location.go * names the Go line and stack of a failed check in its error text, no program sees them

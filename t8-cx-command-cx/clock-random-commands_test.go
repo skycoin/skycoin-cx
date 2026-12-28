@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	hostabilive "github.com/skycoin/skycoin-cx/t2-cx-library-hostabilive"
+	hostabilive "github.com/skycoin/skycoin-cx/t2-cx-host-hostabilive"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	astbuild "github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t6-cx-command-programrun"

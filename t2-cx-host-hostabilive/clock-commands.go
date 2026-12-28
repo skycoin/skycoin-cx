@@ -1,5 +1,3 @@
-// VIOLATION HOST-145: T, reads the clocks, which is the work of this host.
-
 package hostabilive
 
 import (

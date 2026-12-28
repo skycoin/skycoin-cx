@@ -7,7 +7,7 @@ import (
 )
 
 // coreImageClockHost answers the wall clock command and no other. The host of
-// t2-cx-library-hostabilive is too large for a microcontroller.
+// t2-cx-host-hostabilive is too large for a microcontroller.
 type coreImageClockHost struct{}
 
 // CommandHostRun answers command in place. It never ends the program.

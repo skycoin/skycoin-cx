@@ -1,5 +1,3 @@
-// VIOLATION HOST-146: R, takes the random source of the process, which is the work of this host.
-
 package hostabilive
 
 import (

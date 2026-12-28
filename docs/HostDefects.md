@@ -198,9 +198,9 @@ the wrong part.
 | core | 53 | 39 | 0 | 3 | 11 |
 | compiler | 17 | 3 | 0 | 0 | 14 |
 | runtime | 30 | 24 | 0 | 2 | 4 |
-| library | 47 | 19 | 2 | 0 | 26 |
+| library | 47 | 19 | 0 | 0 | 28 |
 | host | 1 | 1 | 0 | 0 | 0 |
-| all | 148 | 86 | 2 | 5 | 55 |
+| all | 148 | 86 | 0 | 5 | 57 |
 
 ## All places
 
@@ -285,7 +285,7 @@ The text of a removed place says what was wrong before.
 | HOST-130 | `t5-cx-library-graphics/graphics-event.go` | reads the clock of the host for an event | equal runs, replay | open |
 | HOST-137 | `t6-cx-compiler-parsing/preliminary-stage.go` `Preliminarystage` | the compiler starts profile timers of the process | none | removed |
 | HOST-141 | `t6-cx-compiler-parsing/source-strings-parse.go` `parseSourceStrings` | the compiler starts profile timers of the process | none | removed |
-| HOST-145 | `t2-cx-library-hostabilive/clock-commands.go` | the live host reads the clocks of the real computer | equal runs, replay | open, only has to move |
+| HOST-145 | `t2-cx-library-hostabilive/clock-commands.go` | the live host reads the clocks of the real computer | equal runs, replay | removed |
 
 ### Places: Random numbers
 
@@ -293,7 +293,7 @@ The text of a removed place says what was wrong before.
 |---|---|---|---|---|
 | HOST-112 | `t4-cx-runtime-opcodes/random-number.go` `randomBelow` | takes the random source of the process | equal runs, replay | removed |
 | HOST-113 | `t4-cx-runtime-opcodes/random-number.go` `randomUint64` | takes the random source of the process | equal runs, replay | removed |
-| HOST-146 | `t2-cx-library-hostabilive/random-commands.go` | the live host takes the random source of the process | equal runs, replay | open, only has to move |
+| HOST-146 | `t2-cx-library-hostabilive/random-commands.go` | the live host takes the random source of the process | equal runs, replay | removed |
 
 ### Places: Network
 
