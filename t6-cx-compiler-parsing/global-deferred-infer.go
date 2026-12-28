@@ -190,7 +190,7 @@ func globalDeferredDeclare(prgrm *ast.CXProgram, deferred *ast.GlobalDeferred, t
 	}
 	astbuild.GlobalInPackageDeclare(prgrm, pkg, declarator, spec, nil, false)
 	prgrm.CurrentPackage = currentPackage
-	prgrm.CxIrState.CxIrStateMngGrowBoundary()
+	prgrm.CxIrState.CxIrStateMngGrowBoundary(prgrm.ProgramStderrWriterOf())
 }
 
 // globalsInvalidNamed reports whether text, in file of pkg, names a global

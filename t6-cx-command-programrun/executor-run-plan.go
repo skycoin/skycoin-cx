@@ -48,7 +48,7 @@ func ExecutorRunPlanBuild(prgrm *ast.CXProgram, executor ast.CompileTargetExecut
 	if active[opcodetable.LibraryCodeHostAbi] || active[opcodetable.LibraryCodeFile] || active[opcodetable.LibraryCodeClock] || active[opcodetable.LibraryCodeRandom] {
 		executorHostAbiRunStart(prgrm, active[opcodetable.LibraryCodeFile])
 	}
-	prgrm.CxIrState.CxIrStateMngGrowBoundary()
+	prgrm.CxIrState.CxIrStateMngGrowBoundary(prgrm.ProgramStderrWriterOf())
 	prgrm.CxIrState.StringPool.StringPoolFreeze()
 	if core.LibrariesActive(prgrm)[opcodetable.LibraryCodeCompiler] {
 		// vm passes its type table and image store to every call (D152).

@@ -195,11 +195,11 @@ the wrong part.
 
 | layer | places | open | only has to move | stays | removed |
 |---|---|---|---|---|---|
-| core | 54 | 46 | 3 | 2 | 3 |
+| core | 54 | 44 | 3 | 3 | 4 |
 | compiler | 17 | 13 | 0 | 0 | 4 |
-| runtime | 30 | 29 | 0 | 1 | 0 |
+| runtime | 30 | 27 | 0 | 2 | 1 |
 | library | 47 | 21 | 22 | 0 | 4 |
-| all | 148 | 109 | 25 | 3 | 11 |
+| all | 148 | 105 | 25 | 5 | 13 |
 
 ## All places
 
@@ -316,13 +316,11 @@ The text of a removed place says what was wrong before.
 | HOST-008 | `t0-cx-core-terminal/terminal-argument-input.go` `ProgramState.InputLineRead` | reads the stdin of the host | equal runs, replay | open |
 | HOST-054 | `t1-cx-library-terminalos/screen-raw-terminal.go` | the terminal of the host and a goroutine that reads its keys | equal runs, replay | open, only has to move |
 | HOST-064 | `t3-cx-compiler-llvm/runtime.c.txt` | the C runtime calls files, sockets, the clock, threads and stdin of the host itself | equal runs, replay, limits | open |
-| HOST-069 | `t3-cx-core-ast/cx-ir-state.go` `cxIrStateGrowWarn` | writes a warning to the stderr of the host, needs a writer that the caller gives | none | open |
+| HOST-069 | `t3-cx-core-ast/cx-ir-state.go` `cxIrStateGrowWarn` | writes a warning to the stderr of the host, needs a writer that the caller gives | none | removed |
 | HOST-086 | `t3-cx-core-ast/program-output-writer.go` `CXProgram.ProgramStdoutWriterOf` | falls back to the stdout of the host | replay | open |
 | HOST-087 | `t3-cx-core-ast/program-output-writer.go` `CXProgram.ProgramStderrWriterOf` | falls back to the stderr of the host | replay | open |
-| HOST-089 | `t3-cx-core-ast/runtime-error-record.go` `runtimeErrorRecordSet` | prints the Go stack to the stderr of the host, needs a text in the error record | none | open |
 | HOST-098 | `t3-cx-runtime-vm/terminal-opcode-run.go` | the executor calls the terminal of the host itself | equal runs, replay | open |
-| HOST-114 | `t4-cx-runtime-printer/vm-stop-print.go` `VmTestFailurePrint` | writes to the stdout of the host and not to the writer of the run | replay | open |
-| HOST-115 | `t4-cx-runtime-printer/vm-stop-print.go` `VmErrorPrint` | prints the Go stack to the stderr of the host, needs a text in the error record | none | open |
+| HOST-114 | `t4-cx-runtime-printer/vm-stop-print.go` `VmTestFailurePrint` | writes to the stdout of the host and not to the writer of the run | replay | removed |
 
 ### Places: Processes and the end of a run
 
@@ -380,6 +378,8 @@ The text of a removed place says what was wrong before.
 | HOST-036 | `t0-cx-runtime-buildversion/build-version-record.go` | reads the version that the Go tool wrote into the binary, no program sees it | none | stays |
 | HOST-065 | `t3-cx-compiler-llvm/runtime.c.txt` `stackBudgetDefault` | the stack limit of the host decides where a program overflows, needs a fixed size in the image | equal runs | open |
 | HOST-067 | `t3-cx-compiler-llvm/runtime.c.txt` `netStart` | an environment variable of the host turns replay on | replay | open |
+| HOST-089 | `t3-cx-core-ast/runtime-error-record.go` `runtimeErrorRecordSet` | gives the Go stack to the writer of the run for --debug, no program sees it | none | stays |
+| HOST-115 | `t4-cx-runtime-printer/vm-stop-print.go` `VmErrorPrint` | gives the Go stack to the writer of the run for --debug, no program sees it | none | stays |
 | HOST-117 | `t5-cx-library-fileopcodes/os-file-opcodes.go` `OpOsGetWorkingDirectory` | adds the path separator of the host, needs always a slash | equal runs | open |
 | HOST-118 | `t5-cx-library-fileopcodes/os-file-opcodes.go` `osPathSeparator` | gives the program the path separator of the host, needs always a slash | equal runs | open |
 | HOST-120 | `t5-cx-library-fileopcodes/osproc-command-run.go` `OpOsprocEnvironmentVariableRead` | reads any environment variable of the host once osproc is enabled | equal runs, replay, limits | open |

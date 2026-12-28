@@ -1,8 +1,6 @@
 package cx
 
 import (
-	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -28,24 +26,9 @@ func TestFunctionalObjectModelManagersGrowPastCap(t *testing.T) {
 	}
 	source.WriteString("\tprintf(\"%d\\n\", s)\n}\n")
 
-	warningPath := filepath.Join(t.TempDir(), "warnings")
-	warningFile, err := os.Create(warningPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	savedStderr := os.Stderr
-	os.Stderr = warningFile
-	code, output := astSourceProgramRunOutputText(t, "managers.cx", source.String())
-	os.Stderr = savedStderr
-	if err := warningFile.Close(); err != nil {
-		t.Fatal(err)
-	}
+	code, output, warnings := sourceRunStreams(t, "managers.cx", source.String())
 	if code != int(valuetypes.CXSuccess) || output != strconv.Itoa(wantSum)+"\n" {
 		t.Fatalf("exit %d, output %q, want 0 and %d", code, output, wantSum)
-	}
-	warnings, err := os.ReadFile(warningPath)
-	if err != nil {
-		t.Fatal(err)
 	}
 	// A manager with overflow pages is merged into an array of the slots it
 	// used plus a quarter more.
@@ -55,7 +38,7 @@ func TestFunctionalObjectModelManagersGrowPastCap(t *testing.T) {
 		"CXLineMng grew from Cap 2048 to 15002",
 		"CXArgumentMng grew from Cap 8192 to 30006",
 	} {
-		if !strings.Contains(string(warnings), "warning: object model "+growth+"\n") {
+		if !strings.Contains(warnings, "warning: object model "+growth+"\n") {
 			t.Errorf("no warning %q in:\n%s", growth, warnings)
 		}
 	}

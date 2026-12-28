@@ -34,7 +34,7 @@ func TestFunctionalGoStandardLibrary(t *testing.T) {
 			want = goStandardLibraryOracleRun(t, mustRead(t, base+"-oracle.txt"))
 		}
 		for _, executor := range []string{"old", "auto"} {
-			code, output := extensionTestRun(t, mustRead(t, program), "--executor="+executor)
+			code, output, _ := sourceRunStreams(t, "library.cx", mustRead(t, program), "--executor="+executor)
 			if code != 0 || output != want {
 				t.Errorf("%s on %s: exit %d, first difference: %s", filepath.Base(program), executor, code, firstDifference(output, want))
 			}

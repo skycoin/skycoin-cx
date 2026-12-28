@@ -39,7 +39,7 @@ func SourceStringsParseQuiet(sourceCodeStrings []string, fileNames []ast.CXSourc
 // VIOLATION HOST-141: T, the compiler starts profile timers of the process. It moves to cx-host.
 func parseSourceStrings(sourceCodeStrings []string, fileNames []ast.CXSourceFilePathText) error {
 	partialparsing.Program = astbuild.AST
-	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
+	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary(astbuild.AST.ProgramStderrWriterOf())
 	sourceCodeStrings, fileNames = sourcesWithPackageClause(astbuild.AST, sourceCodeStrings, fileNames)
 	// A compile-time #if keeps one branch before anything reads the source.
 	sourceCodeStrings, resolved := compileTimeIfExpand(astbuild.AST, sourceCodeStrings, fileNames)
@@ -68,7 +68,7 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []ast.CXSourceFile
 	}
 
 	astbuild.AST = partialparsing.Program
-	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
+	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary(astbuild.AST.ProgramStderrWriterOf())
 
 	// A syntax error leaves the declarations incomplete. After other errors the
 	// bodies are compiled too, and report each error pass one found once.
@@ -111,7 +111,7 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []ast.CXSourceFile
 	*/
 
 	for i, source := range sourceCodeStrings {
-		astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
+		astbuild.AST.CxIrState.CxIrStateMngGrowBoundary(astbuild.AST.ProgramStderrWriterOf())
 
 		/*
 			Because of an unknown reason, sometimes some CX programs
@@ -142,7 +142,7 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []ast.CXSourceFile
 
 	profiling.ProfileStop("4. passtwo")
 	astbuild.AffordanceLiteralsResolve(astbuild.AST)
-	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
+	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary(astbuild.AST.ProgramStderrWriterOf())
 
 	if astbuild.AST.CxIrState.CompileErrorList.CompileErrorListFailed || parseErrors > 0 {
 		return ErrCompilation

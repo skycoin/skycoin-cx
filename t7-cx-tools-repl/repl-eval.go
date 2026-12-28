@@ -104,7 +104,7 @@ func programEvaluate(sources []string, sourceNames []ast.CXSourceFilePathText, p
 		return parseError.Error(), false
 	}
 
-	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
+	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary(astbuild.AST.ProgramStderrWriterOf())
 	astbuild.AST.CxIrState.StringPool.StringPoolFreeze()
 	succeeded = true
 	if printTree {

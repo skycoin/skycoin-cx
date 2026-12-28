@@ -167,7 +167,7 @@ func compileRunSources(tb testing.TB, names []string, sources []string) {
 	if err := compileSourceStrings(fileNames, sources); err != nil {
 		tb.Fatalf("%s: %v", names, err)
 	}
-	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
+	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary(astbuild.AST.ProgramStderrWriterOf())
 	astbuild.AST.CxIrState.StringPool.StringPoolFreeze()
 }
 

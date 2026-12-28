@@ -57,7 +57,7 @@ func Preliminarystage(srcStrs []string, srcNames []ast.CXSourceFilePathText) (in
 	profiling.ProfileStart("1. packages/structs")
 	// 1. Identify all the packages and structs
 	for srcI, sourceText := range srcStrs {
-		astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
+		astbuild.AST.CxIrState.CxIrStateMngGrowBoundary(astbuild.AST.ProgramStderrWriterOf())
 		srcName := srcNames[srcI]
 		profiling.ProfileStart(profiling.ProfileStageName(srcName))
 
@@ -150,7 +150,7 @@ func Preliminarystage(srcStrs []string, srcNames []ast.CXSourceFilePathText) (in
 	//    We also identify packages again, so we know to what
 	//    package we're going to add the variable declaration to.
 	for i, source := range srcStrs {
-		astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
+		astbuild.AST.CxIrState.CxIrStateMngGrowBoundary(astbuild.AST.ProgramStderrWriterOf())
 		profiling.ProfileStart(profiling.ProfileStageName(srcNames[i]))
 		// inBlock needs to be 0 to guarantee that we're in the global scope
 		var inBlock int
@@ -322,7 +322,7 @@ func Preliminarystage(srcStrs []string, srcNames []ast.CXSourceFilePathText) (in
 	profiling.ProfileStart("3. cxpartialparsing")
 
 	for i, source := range srcStrs {
-		astbuild.AST.CxIrState.CxIrStateMngGrowBoundary()
+		astbuild.AST.CxIrState.CxIrStateMngGrowBoundary(astbuild.AST.ProgramStderrWriterOf())
 		profiling.ProfileStart(profiling.ProfileStageName(srcNames[i]))
 		source = source + "\n"
 		// Each file selects its package with its package clause.
@@ -343,7 +343,7 @@ func Preliminarystage(srcStrs []string, srcNames []ast.CXSourceFilePathText) (in
 }
 
 func SysInitFunctionAdd(prgrm *ast.CXProgram) error {
-	prgrm.CxIrState.CxIrStateMngGrowBoundary()
+	prgrm.CxIrState.CxIrStateMngGrowBoundary(prgrm.ProgramStderrWriterOf())
 	mainPkg, err := prgrm.PackageGet(prgrm.CxIrState.CxIrStateNameMain)
 	if err != nil {
 		return err

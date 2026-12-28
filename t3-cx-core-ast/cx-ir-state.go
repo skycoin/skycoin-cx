@@ -4,7 +4,7 @@ package ast
 
 import (
 	"fmt"
-	"os"
+	"io"
 
 	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
@@ -129,27 +129,26 @@ func (state *CxIrState) CxIrStateTeardown2() {
 // for each. It moves the arrays, so it runs only where no Get pointer is
 // held, between compile stages and main loop iterations, see
 // docs/ObjectModel.md.
-func (state *CxIrState) CxIrStateMngGrowBoundary() {
-	cxIrStateGrowWarn("CXProgramMng", state.CXProgramMng.CXProgramMngGrowBoundary)
-	cxIrStateGrowWarn("CXPackageMng", state.CXPackageMng.CXPackageMngGrowBoundary)
-	cxIrStateGrowWarn("CXFunctionMng", state.CXFunctionMng.CXFunctionMngGrowBoundary)
-	cxIrStateGrowWarn("CXNativeFunctionMng", state.CXNativeFunctionMng.CXNativeFunctionMngGrowBoundary)
-	cxIrStateGrowWarn("CXStructMng", state.CXStructMng.CXStructMngGrowBoundary)
-	cxIrStateGrowWarn("CXExpressionMng", state.CXExpressionMng.CXExpressionMngGrowBoundary)
-	cxIrStateGrowWarn("CXAtomicOperatorMng", state.CXAtomicOperatorMng.CXAtomicOperatorMngGrowBoundary)
-	cxIrStateGrowWarn("CXLineMng", state.CXLineMng.CXLineMngGrowBoundary)
-	cxIrStateGrowWarn("CXArgumentMng", state.CXArgumentMng.CXArgumentMngGrowBoundary)
-	cxIrStateGrowWarn("CXArgumentDebugMng", state.CXArgumentDebugMng.CXArgumentDebugMngGrowBoundary)
-	cxIrStateGrowWarn("CXTypeSignatureMng", state.CXTypeSignatureMng.CXTypeSignatureMngGrowBoundary)
-	cxIrStateGrowWarn("CXTypeSignatureArrayMng", state.CXTypeSignatureArrayMng.CXTypeSignatureArrayMngGrowBoundary)
-	cxIrStateGrowWarn("CXTypeSignatureStructMng", state.CXTypeSignatureStructMng.CXTypeSignatureStructMngGrowBoundary)
-	cxIrStateGrowWarn("CXCallMng", state.CXCallMng.CXCallMngGrowBoundary)
+func (state *CxIrState) CxIrStateMngGrowBoundary(stderr io.Writer) {
+	cxIrStateGrowWarn(stderr, "CXProgramMng", state.CXProgramMng.CXProgramMngGrowBoundary)
+	cxIrStateGrowWarn(stderr, "CXPackageMng", state.CXPackageMng.CXPackageMngGrowBoundary)
+	cxIrStateGrowWarn(stderr, "CXFunctionMng", state.CXFunctionMng.CXFunctionMngGrowBoundary)
+	cxIrStateGrowWarn(stderr, "CXNativeFunctionMng", state.CXNativeFunctionMng.CXNativeFunctionMngGrowBoundary)
+	cxIrStateGrowWarn(stderr, "CXStructMng", state.CXStructMng.CXStructMngGrowBoundary)
+	cxIrStateGrowWarn(stderr, "CXExpressionMng", state.CXExpressionMng.CXExpressionMngGrowBoundary)
+	cxIrStateGrowWarn(stderr, "CXAtomicOperatorMng", state.CXAtomicOperatorMng.CXAtomicOperatorMngGrowBoundary)
+	cxIrStateGrowWarn(stderr, "CXLineMng", state.CXLineMng.CXLineMngGrowBoundary)
+	cxIrStateGrowWarn(stderr, "CXArgumentMng", state.CXArgumentMng.CXArgumentMngGrowBoundary)
+	cxIrStateGrowWarn(stderr, "CXArgumentDebugMng", state.CXArgumentDebugMng.CXArgumentDebugMngGrowBoundary)
+	cxIrStateGrowWarn(stderr, "CXTypeSignatureMng", state.CXTypeSignatureMng.CXTypeSignatureMngGrowBoundary)
+	cxIrStateGrowWarn(stderr, "CXTypeSignatureArrayMng", state.CXTypeSignatureArrayMng.CXTypeSignatureArrayMngGrowBoundary)
+	cxIrStateGrowWarn(stderr, "CXTypeSignatureStructMng", state.CXTypeSignatureStructMng.CXTypeSignatureStructMngGrowBoundary)
+	cxIrStateGrowWarn(stderr, "CXCallMng", state.CXCallMng.CXCallMngGrowBoundary)
 }
 
-// VIOLATION HOST-069: S, writes a warning to the stderr of the host, needs a writer that the caller gives.
-func cxIrStateGrowWarn(mngName cxIrStateMngName, grow func() (int, int)) {
+func cxIrStateGrowWarn(stderr io.Writer, mngName cxIrStateMngName, grow func() (int, int)) {
 	if oldCap, newCap := grow(); newCap != oldCap {
-		fmt.Fprintf(os.Stderr, "warning: object model %s grew from Cap %d to %d\n", mngName, oldCap, newCap)
+		fmt.Fprintf(stderr, "warning: object model %s grew from Cap %d to %d\n", mngName, oldCap, newCap) //nolint:errcheck // the warning is advice
 	}
 }
 

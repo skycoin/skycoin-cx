@@ -256,7 +256,7 @@ func ExecutorImageBuild(prgrm *ast.CXProgram) (image ir.Image, problem ExecutorI
 			prgrm.ProgramOperationsEnabled.OpcodeSetLibraryRemove(library)
 		}
 	}
-	prgrm.CxIrState.CxIrStateMngGrowBoundary()
+	prgrm.CxIrState.CxIrStateMngGrowBoundary(prgrm.ProgramStderrWriterOf())
 	prgrm.CxIrState.StringPool.StringPoolFreeze()
 	if refused := core.OperationRefused(prgrm); refused != 0 {
 		return image, ExecutorImageRefusalText(core.OperationRefusalLine(prgrm, refused)), valuetypes.CXRuntimeLibraryDisabled

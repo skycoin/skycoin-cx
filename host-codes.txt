@@ -86,7 +86,7 @@ HOST-065 E open 0 D S - t3-cx-compiler-llvm/runtime.c.txt stackBudgetDefault the
 HOST-066 M open 0 DR M - t3-cx-compiler-llvm/runtime.c.txt CX_FLOAT_MATH sin, pow and others come from the C library and differ in the last bit, needs one own implementation
 HOST-067 E open 0 R S host t3-cx-compiler-llvm/runtime.c.txt netStart an environment variable of the host turns replay on
 HOST-068 P removed 0 S S - t3-cx-core-ast/compile-error-list.go CXProgram.CXProgramCompileErrorExit a compile error ends the process, needs an error that the caller gets
-HOST-069 S open 1 - S - t3-cx-core-ast/cx-ir-state.go cxIrStateGrowWarn writes a warning to the stderr of the host, needs a writer that the caller gives
+HOST-069 S removed 0 - S - t3-cx-core-ast/cx-ir-state.go cxIrStateGrowWarn writes a warning to the stderr of the host, needs a writer that the caller gives
 HOST-070 H open 1 SR M host t3-cx-core-ast/cx-program_def.go CXProgram.ProgramFileSystem the program holds the files of the host
 HOST-071 H open 1 SR M host t3-cx-core-ast/cx-program_def.go CXProgram.ProgramHostProvider the program holds the old command layer beside the ABI
 HOST-072 H open 0 DSR M host t3-cx-core-ast/cx-program_def.go CXProgram.ProgramOsprocRun the program holds a function that starts a process
@@ -106,7 +106,7 @@ HOST-085 H open 1 DR M host t3-cx-core-ast/program-net-state.go * the program ho
 HOST-086 S open 1 R S new:standard-output_bytes-write t3-cx-core-ast/program-output-writer.go CXProgram.ProgramStdoutWriterOf falls back to the stdout of the host
 HOST-087 S open 1 R S new:standard-error_bytes-write t3-cx-core-ast/program-output-writer.go CXProgram.ProgramStderrWriterOf falls back to the stderr of the host
 HOST-088 F open 9 R M cx-host-abi.file_open-read t3-cx-core-ast/program-sandbox-file-open.go * opens textures and sounds beside the command layer, so no record holds them
-HOST-089 S open 1 - S - t3-cx-core-ast/runtime-error-record.go runtimeErrorRecordSet prints the Go stack to the stderr of the host, needs a text in the error record
+HOST-089 E accepted 1 - S - t3-cx-core-ast/runtime-error-record.go runtimeErrorRecordSet gives the Go stack to the writer of the run for --debug, no program sees it
 HOST-090 F open 14 R M cx-host-abi.file_bytes-read t3-cx-runtime-vm/file-opcode-run.go * the executor makes and runs commands of the old layer
 HOST-091 H open 1 - S host t3-cx-runtime-vm/file-opcode-run_nocxos.go * the executor names the old command layer
 HOST-092 H open 1 - S host t3-cx-runtime-vm/image-runner.go ImageRunner.ImageRunnerRun gives an image a terminal state of the host
@@ -131,8 +131,8 @@ HOST-110 M open 13 DR M - t4-cx-runtime-opcodes/f32-opcodes.go * sin, pow and ot
 HOST-111 M open 13 DR M - t4-cx-runtime-opcodes/f64-opcodes.go * sin, pow and others of Go differ by processor in the last bit, needs one own implementation
 HOST-112 R open 1 DR S cx-host-abi.random_i64-generate t4-cx-runtime-opcodes/random-number.go randomBelow takes the random source of the process
 HOST-113 R open 1 DR S cx-host-abi.random_i64-generate t4-cx-runtime-opcodes/random-number.go randomUint64 takes the random source of the process
-HOST-114 S open 1 R S new:standard-output_bytes-write t4-cx-runtime-printer/vm-stop-print.go VmTestFailurePrint writes to the stdout of the host and not to the writer of the run
-HOST-115 S open 1 - S - t4-cx-runtime-printer/vm-stop-print.go VmErrorPrint prints the Go stack to the stderr of the host, needs a text in the error record
+HOST-114 S removed 0 R S new:standard-output_bytes-write t4-cx-runtime-printer/vm-stop-print.go VmTestFailurePrint writes to the stdout of the host and not to the writer of the run
+HOST-115 E accepted 1 - S - t4-cx-runtime-printer/vm-stop-print.go VmErrorPrint gives the Go stack to the writer of the run for --debug, no program sees it
 HOST-116 P open 2 DSR M new:executable_start t1-cx-library-osprocstate/command-run_def.go * holds a process of the host and its channels
 HOST-117 E open 1 D S - t5-cx-library-fileopcodes/os-file-opcodes.go OpOsGetWorkingDirectory adds the path separator of the host, needs always a slash
 HOST-118 E open 1 D S - t5-cx-library-fileopcodes/os-file-opcodes.go osPathSeparator gives the program the path separator of the host, needs always a slash

@@ -85,7 +85,7 @@ func errorCode(r interface{}) int {
 
 // runtimeErrorRecordSet records the panic value r with the call the program
 // stopped in. stackPrint is false for an overflow at the entry point.
-// VIOLATION HOST-089: S, prints the Go stack to the stderr of the host, needs a text in the error record.
+// VIOLATION HOST-089: E, gives the Go stack to the writer of the run for --debug, no program sees it.
 func runtimeErrorRecordSet(prgrm *CXProgram, r interface{}, stackPrint bool, defaultError int) {
 	call := prgrm.CallStack[prgrm.CallStackTop]
 	code := errorCode(r)
@@ -103,7 +103,7 @@ func runtimeErrorRecordSet(prgrm *CXProgram, r interface{}, stackPrint bool, def
 
 	// The Go stack of the panic exists only here, so it is printed here.
 	if prgrm.ProgramDebugGoStack {
-		debug.PrintStack()
+		prgrm.ProgramStderrWriterOf().Write(debug.Stack()) //nolint:errcheck // a closed stderr changes no result
 	}
 }
 

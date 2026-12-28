@@ -66,7 +66,7 @@ func buildLlvmOptions() llvm.Options {
 func buildLlvm(options buildOptions) int {
 	prgrm := astbuild.AST
 	core.LibrariesEnabledResolve(prgrm)
-	prgrm.CxIrState.CxIrStateMngGrowBoundary()
+	prgrm.CxIrState.CxIrStateMngGrowBoundary(prgrm.ProgramStderrWriterOf())
 	prgrm.CxIrState.StringPool.StringPoolFreeze()
 	llvmOptions := buildLlvmOptions()
 	llvmOptions.Debug = options.buildOptionsDebug

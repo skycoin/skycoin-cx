@@ -218,6 +218,7 @@
 
 #### Changed
 
+- An embedded run writes its warnings about grown compiler tables and the Go stack of `--debug-go-stack` to its own stderr writer. `CxIrStateMngGrowBoundary` takes that writer, and `printer.VmTestFailurePrint`, which nothing called, is gone
 - Runs in one process share less state (docs/RunState.md). `runstate.CxRunState`, in `CXProgram.CxRunState` and `vm.Machine.MachineRunState`, owns the hashes of the cipher library, the processes of `osproc.RunStart` and the source of the net library, and the graphics library keeps its windows, events, fonts, pictures and callbacks there. `networkbatch.NetRunMode` and `NetRunRecordPath` are now `CxRunState.CxRunStateNetSource`, `t0-cx-core-cipherstate` is `t1-cx-core-cipherstate`, and `vm.ImageRunner.ImageRunnerRun` takes the run state. `make check-packagestate` fails on a new package variable with state in the core or the runtime
 - A failed assert in cx ends only the run it belongs to. `assert.RunInvariantTrue` takes the state of the run, and `cx.ProgramRun` returns 3 with the assert on its stderr while other runs go on. `assert.SharedInvariantTrue` is for what no run can cause and ends the process. They replace `PreconditionTrue`, `InvariantTrue`, `PostconditionTrue` and `Unreachable`. The managers and `objmodel.GidCompose` take the `assert.RunInvariantState` of their run
 - `os.Exit` ends the run and never the process, and cx exits with the code of its run. `CXProgram.ProgramExitHaltEnabled` and `CXProgramCompileErrorExit` are gone
