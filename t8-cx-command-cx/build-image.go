@@ -19,6 +19,10 @@ const buildTargetImage = "image"
 // buildImageExtension ends the file name of an image.
 const buildImageExtension = ".cximage"
 
+// buildImageHostAbiRefusal is why a program that calls sys/cx_host_abi has no
+// image file: cx-core-image has no host.
+const buildImageHostAbiRefusal = "the program calls sys/cx_host_abi, which cx-core-image does not run"
+
 // buildImage writes the image vm runs to the output. A program outside the
 // vm subset, or one that uses a library cx-core-image leaves out, is
 // refused. -stack-size sets the stack of the image, which a microcontroller
@@ -35,7 +39,7 @@ func buildImage(options buildOptions) int {
 		}
 	}
 	if buildLlvmOpcodeUsed(&image, ir.OpcodeHostAbi) {
-		return buildFail("the program calls sys/cx_host_abi, which cx-core-image does not run")
+		return buildFail(buildImageHostAbiRefusal)
 	}
 	report, recursive := buildCallGraphReport(&image, options.buildOptionsDepthQuiet, options.buildOptionsRecursionRefuse)
 	fmt.Fprint(os.Stderr, report)

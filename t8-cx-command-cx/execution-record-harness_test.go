@@ -149,6 +149,8 @@ func (harness executionRecordHarness) imageCore(dir string, index int, runner st
 	buildArgs = append(buildArgs, "-o", output)
 	build := executionRecordProcess(harness.t, harness.cxExecutable, []string{"CX_TEST_RUN_MAIN=1"}, harness.directory(name), "", buildArgs...)
 	switch {
+	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildImageHostAbiRefusal)):
+		return executionRecordFormOutcome{note: "calls sys/cx_host_abi, which has no image form yet"}
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte("which cx-core-image does not link")):
 		return executionRecordFormOutcome{note: "uses the file, net, compiler or host ABI library"}
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(programrun.ExecutorImageHeapRefusal)):
