@@ -1,3 +1,6 @@
+// VIOLATION HOST-014: F, passes the open flags of the host, whose numbers differ by system.
+// cx-host-abi.file_open-write replaces it.
+
 package sandbox
 
 import (

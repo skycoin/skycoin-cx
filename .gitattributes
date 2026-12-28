@@ -15,7 +15,7 @@ tests/execution-records/*.out -text
 *.calls text eol=lf
 
 # The golden host command records are compared byte for byte, see docs/Sandbox.md.
-t2-cx-core-fileprovider/testdata/* -text
+t5-cx-library-fileopcodes/testdata/* -text
 
 # check-hostabi compares the tables of this page byte for byte.
 docs/CxHostAbi.md text eol=lf

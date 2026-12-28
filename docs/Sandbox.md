@@ -80,7 +80,7 @@ empty) and `localstorage` (the ram disk kept in browser localStorage under
 js/wasm). `sandbox.PathClean` rejects absolute paths and paths that leave the
 virtual root. `FileSystemEntry` carries no size, mode or time, so no backing
 leaks them. `TestIntegrationFileSystemBackingsDeterministic` checks the same results on every
-backing. Under TinyGo there is no `os.Root`, so `root-directory_tinygo.go` checks the
+backing. Under TinyGo there is no `os.Root`, so `t2-cx-host-sandboxfiles/root-directory_tinygo.go` checks the
 path in Go (D130), and CI runs the `TestIntegrationProgramSandbox` tests of t8-cx-command-cx with the TinyGo cx. Since T55b every file opcode issues a file command to the
 provider of section 2, which runs it on this backing. Nothing records file
 results yet (T55c). A program on the `os` backing depends on what the

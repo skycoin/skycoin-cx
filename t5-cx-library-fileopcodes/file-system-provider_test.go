@@ -1,4 +1,4 @@
-package fileprovider
+package fileopcodes
 
 import (
 	"bytes"
@@ -15,6 +15,8 @@ import (
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-core-hostcommand"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t2-cx-host-sandboxfiles"
+	fileprovider "github.com/skycoin/skycoin-cx/t2-cx-core-fileprovider"
 )
 
 var fileCommandsGoldenWrite = flag.Bool("golden-write", false, "write testdata/file-commands.txt instead of comparing")
@@ -111,29 +113,29 @@ func fileScriptTranscript(entries []fileScriptEntry) string {
 	return out.String()
 }
 
-func fileProviderOsMake(t *testing.T) *FileSystemProvider {
+func fileProviderOsMake(t *testing.T) *fileprovider.FileSystemProvider {
 	t.Helper()
 	sandboxRoot, err := hostpath.SandboxRootNew(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
-	fileSystem, fileError := sandbox.FileSystemOsOpen(sandboxRoot)
+	fileSystem, fileError := sandboxfiles.FileSystemOsOpen(sandboxRoot)
 	if fileError != nil {
 		t.Fatal(fileError.FileErrorTextOf(nil))
 	}
 	t.Cleanup(func() {
-		if err := sandbox.FileSystemClose(fileSystem); err != nil {
+		if err := sandboxfiles.FileSystemClose(fileSystem); err != nil {
 			t.Error(err)
 		}
 	})
-	return FileSystemProviderMake(fileSystem)
+	return fileprovider.FileSystemProviderMake(fileSystem)
 }
 
 // Every file command gives a program the same results on the OS backing
 // and on the ram disk, decision D170.
 func TestFunctionalFileSystemProviderBackingsAgree(t *testing.T) {
 	want := fileScriptTranscript(fileScriptRun(t, fileProviderOsMake(t)))
-	if got := fileScriptTranscript(fileScriptRun(t, FileSystemProviderMake(sandbox.FileSystemMemoryMake()))); got != want {
+	if got := fileScriptTranscript(fileScriptRun(t, fileprovider.FileSystemProviderMake(sandbox.FileSystemMemoryMake()))); got != want {
 		t.Errorf("ram disk gave\n%s\nOS backing gave\n%s", got, want)
 	}
 	for _, line := range []string{
@@ -162,7 +164,7 @@ func fileCommandsGolden(entries []fileScriptEntry) []byte {
 }
 
 func TestFunctionalFileSystemProviderGolden(t *testing.T) {
-	got := fileCommandsGolden(fileScriptRun(t, FileSystemProviderMake(sandbox.FileSystemMemoryMake())))
+	got := fileCommandsGolden(fileScriptRun(t, fileprovider.FileSystemProviderMake(sandbox.FileSystemMemoryMake())))
 	path := filepath.Join("testdata", "file-commands.txt")
 	if *fileCommandsGoldenWrite {
 		if err := os.WriteFile(path, got, 0o644); err != nil {
@@ -193,13 +195,13 @@ func TestFunctionalFileSystemProviderGolden(t *testing.T) {
 
 func TestFunctionalFileSystemProviderClass(t *testing.T) {
 	providers := []struct {
-		provider *FileSystemProvider
+		provider *fileprovider.FileSystemProvider
 		name     string
 		class    hostcommand.CommandClass
 	}{
 		{fileProviderOsMake(t), "host", hostcommand.CommandClassHostState},
-		{FileSystemProviderMake(sandbox.FileSystemMemoryMake()), "memory", hostcommand.CommandClassPure},
-		{&FileSystemProvider{}, "none", hostcommand.CommandClassPure},
+		{fileprovider.FileSystemProviderMake(sandbox.FileSystemMemoryMake()), "memory", hostcommand.CommandClassPure},
+		{&fileprovider.FileSystemProvider{}, "none", hostcommand.CommandClassPure},
 	}
 	for _, test := range providers {
 		for _, row := range hostcommand.CommandKindTable {
@@ -216,8 +218,9 @@ func TestFunctionalFileSystemProviderClass(t *testing.T) {
 
 // fileProviderMemoryResource opens a file of 8 bytes on a ram disk and
 // returns its provider and handle.
-func fileProviderMemoryResource(t testing.TB) (*FileSystemProvider, int64) {
-	provider := FileSystemProviderMake(sandbox.FileSystemMemoryMake())
+func fileProviderMemoryResource(t testing.TB) (*fileprovider.FileSystemProvider, int64) {
+	provider := fileprovider.FileSystemProviderMake(sandbox.FileSystemMemoryMake())
+	provider.FileSystemProviderFiles = &fileprovider.ProgramFileState{}
 	var result hostcommand.CommandResult
 	command := hostcommand.CommandFileOpenMake([]byte("a"), hostcommand.CommandFileOpenModeCreate)
 	provider.ProviderCommandRun(&command, &result)
@@ -227,7 +230,7 @@ func fileProviderMemoryResource(t testing.TB) (*FileSystemProvider, int64) {
 	resource := result.CommandResultResource
 	command = hostcommand.CommandFileWriteMake(resource, make([]byte, 8))
 	provider.ProviderCommandRun(&command, &result)
-	t.Cleanup(func() { provider.fileSystemProviderFilesOwn.ProgramFileStateTable.FileClose(int32(resource)) })
+	t.Cleanup(func() { provider.FileSystemProviderFiles.ProgramFileStateTable.FileClose(int32(resource)) })
 	return provider, resource
 }
 
@@ -235,7 +238,7 @@ func fileProviderMemoryResource(t testing.TB) (*FileSystemProvider, int64) {
 // did them before commands: binary.Write and binary.Read on the handle.
 func BenchmarkFileI32Direct(b *testing.B) {
 	provider, resource := fileProviderMemoryResource(b)
-	table := &provider.fileSystemProviderFilesOwn.ProgramFileStateTable
+	table := &provider.FileSystemProviderFiles.ProgramFileStateTable
 	file := table.FileGet(int32(resource))
 	var value int32
 	b.ReportAllocs()

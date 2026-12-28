@@ -14,7 +14,7 @@ import (
 	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t2-cx-host-sandboxfiles"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-cxiropcodes"
@@ -99,12 +99,12 @@ func coreRun(args []string) (code int32) {
 	if core.LibrariesActive(prgrm)[opcodetable.LibraryCodeFile] {
 		// The file library resolves paths in the working directory, as cx
 		// does without --sandbox. The core has no flags to name another.
-		fileSystem, fileError := sandbox.FileSystemOpen("", hostpath.SandboxRoot{})
+		fileSystem, fileError := sandboxfiles.FileSystemOpen("", hostpath.SandboxRoot{})
 		if fileError != nil {
 			fmt.Fprintf(os.Stderr, "cx-core: cannot open the sandbox: %s\n", fileError.FileErrorText)
 			return valuetypes.CXCompilationError
 		}
-		defer sandbox.FileSystemClose(fileSystem)
+		defer sandboxfiles.FileSystemClose(fileSystem)
 		prgrm.ProgramFileSystem = fileSystem
 	}
 	if problem := coreNetSourceSet(prgrm); problem != "" {

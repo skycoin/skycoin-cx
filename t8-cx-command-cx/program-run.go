@@ -15,6 +15,7 @@ import (
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-host-sourceargs"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t2-cx-host-sandboxfiles"
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
 	"github.com/skycoin/skycoin-cx/t1-cx-host-terminalos"
 
@@ -263,12 +264,12 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 			fmt.Fprintf(stderr, "cannot open the sandbox: --sandbox %v\n", err)
 			return valuetypes.CXCompilationError
 		}
-		fileSystem, fileError := sandbox.FileSystemOpen(sandbox.FileSystemBackingName(options.fileSystem), sandboxRoot)
+		fileSystem, fileError := sandboxfiles.FileSystemOpen(sandbox.FileSystemBackingName(options.fileSystem), sandboxRoot)
 		if fileError != nil {
 			fmt.Fprintf(stderr, "cannot open the sandbox: %s\n", fileError.FileErrorText)
 			return valuetypes.CXCompilationError
 		}
-		defer sandbox.FileSystemClose(fileSystem)
+		defer sandboxfiles.FileSystemClose(fileSystem)
 		astbuild.AST.ProgramFileSystem = fileSystem
 	}
 	traceStop, problem := traceStart(astbuild.AST, options.trace)

@@ -20,6 +20,7 @@ type WorkspaceRoot struct {
 // directory that homeDirectoryRead returns. The command reads the
 // environment and passes it in, as check-environment.sh asks. The workspace
 // is a project base, so an import below it is checked from the workspace down.
+// VIOLATION HOST-010: F, resolves a path from the working directory of the host. It moves to cx-host.
 func WorkspaceRootResolve(flagText string, environmentText string, homeDirectoryRead func() (string, error)) (WorkspaceRoot, error) {
 	rootText := environmentText
 	if flagText != "" {

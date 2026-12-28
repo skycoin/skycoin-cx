@@ -1,4 +1,4 @@
-package fileprovider
+package fileopcodes
 
 import (
 	"testing"

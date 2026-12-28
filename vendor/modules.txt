@@ -109,11 +109,12 @@ github.com/skycoin/skycoin/src/cipher/ripemd160
 github.com/skycoin/skycoin/src/cipher/secp256k1-go
 github.com/skycoin/skycoin/src/cipher/secp256k1-go/secp256k1-go2
 github.com/skycoin/skycoin/src/util/calvin
-# github.com/skycoin/skycoin-cx/t0-cx-library-driver v0.0.0-20261228113217-3c51001324fe
+# github.com/skycoin/skycoin-cx/t0-cx-library-driver v0.0.0-20261228204513-1ab6f8cca4d2
 ## explicit; go 1.27.5
 github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable
 github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath
 github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox
+github.com/skycoin/skycoin-cx/t0-cx-library-driver/t2-cx-host-sandboxfiles
 # github.com/spf13/cobra v1.10.2
 ## explicit; go 1.15
 github.com/spf13/cobra

@@ -59,6 +59,8 @@ func (fileSystem *FileSystemMemory) fileSystemMemoryParentCheck(operation fileSy
 
 // FileSystemFileOpen opens programPath with flag, creating and truncating as
 // os.OpenFile does.
+// VIOLATION HOST-012: F, takes the open flags of the host, whose numbers differ by system.
+// cx-host-abi.file_open-write replaces it.
 func (fileSystem *FileSystemMemory) FileSystemFileOpen(programPath FileSystemPathText, flag int) (filetable.File, error) {
 	fileSystem.fileSystemMemoryLock.Lock()
 	defer fileSystem.fileSystemMemoryLock.Unlock()
@@ -188,4 +190,24 @@ func (programPath FileSystemPathText) fileSystemPathParent() FileSystemPathText 
 // fileSystemPathBase returns the last part of programPath.
 func (programPath FileSystemPathText) fileSystemPathBase() FileSystemPathText {
 	return FileSystemPathText(path.Base(string(programPath)))
+}
+
+// FileSystemMemoryEntryWrite makes programPath a directory, or a file that
+// holds content, for a backing that loads its files into a ram disk.
+func (fileSystem *FileSystemMemory) FileSystemMemoryEntryWrite(programPath FileSystemPathText, directory bool, content []byte) {
+	fileSystem.fileSystemMemoryLock.Lock()
+	defer fileSystem.fileSystemMemoryLock.Unlock()
+	fileSystem.fileSystemMemoryNodes[programPath] = &fileSystemMemoryNode{fileSystemMemoryNodeDirectory: directory, fileSystemMemoryNodeContent: content}
+}
+
+// FileSystemMemoryEntriesVisit calls visit for every directory and file but
+// the root, in no order. The content is only valid during the call.
+func (fileSystem *FileSystemMemory) FileSystemMemoryEntriesVisit(visit func(programPath FileSystemPathText, directory bool, content []byte)) {
+	fileSystem.fileSystemMemoryLock.Lock()
+	defer fileSystem.fileSystemMemoryLock.Unlock()
+	for programPath, node := range fileSystem.fileSystemMemoryNodes {
+		if programPath != "." {
+			visit(programPath, node.fileSystemMemoryNodeDirectory, node.fileSystemMemoryNodeContent)
+		}
+	}
 }

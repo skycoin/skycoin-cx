@@ -1,4 +1,4 @@
-package fileprovider
+package fileopcodes
 
 import (
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-core-hostcommand"

@@ -13,6 +13,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t2-cx-host-sandboxfiles"
 	"github.com/skycoin/skycoin-cx/t2-cx-library-cxshell"
 )
 
@@ -120,13 +121,13 @@ func shellRun(command *cobra.Command, args []string) int {
 		fmt.Fprintf(os.Stderr, "cx shell: cannot open the sandbox: %v\n", err)
 		return valuetypes.CXCompilationError
 	}
-	fileSystem, fileError := sandbox.FileSystemOpen(sandbox.FileSystemBackingName(*fileSystemName), sandboxRoot)
+	fileSystem, fileError := sandboxfiles.FileSystemOpen(sandbox.FileSystemBackingName(*fileSystemName), sandboxRoot)
 	if fileError != nil {
 		fmt.Fprintf(os.Stderr, "cx shell: cannot open the sandbox: %s\n", fileError.FileErrorText)
 		return valuetypes.CXCompilationError
 	}
 	defer func() {
-		if err := sandbox.FileSystemClose(fileSystem); err != nil {
+		if err := sandboxfiles.FileSystemClose(fileSystem); err != nil {
 			fmt.Fprintf(os.Stderr, "cx shell: %v\n", err)
 		}
 	}()
