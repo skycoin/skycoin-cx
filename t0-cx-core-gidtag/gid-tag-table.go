@@ -4,7 +4,7 @@
 // fmt (docs/Microcontrollers.md).
 package gidtag
 
-//go:generate go run ../t1-cx-core-gidtaggen -root ..
+//go:generate go run ../t1-cx-tools-gidtaggen -root ..
 
 // The tag ranges of decision D154. Tag 0x00 is GidNil and 0x80 to 0xFF are
 // never used, so every valid Gid is positive.

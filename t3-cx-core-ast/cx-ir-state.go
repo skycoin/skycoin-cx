@@ -1,6 +1,6 @@
 package ast
 
-//go:generate go run ../t0-cx-core-objmodelgen -dir .
+//go:generate go run ../t0-cx-tools-objmodelgen -dir .
 
 import (
 	"fmt"

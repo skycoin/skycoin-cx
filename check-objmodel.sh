@@ -4,9 +4,9 @@
 # and a Fon or Fof file names no manager, no CxIrState and no Alloc, Release
 # or Get of a managed type.
 rc=0
-go run ./t0-cx-core-objmodelgen -dir t3-cx-core-ast -check || rc=1
-objs=$(sed -n 's/^[[:space:]]*{"\([A-Za-z_]*\)"},$/\1/p' t0-cx-core-objmodelgen/object-model-manager-generate.go | paste -sd'|' -)
-[ -n "$objs" ] || { echo "no object types read from t0-cx-core-objmodelgen/object-model-manager-generate.go"; exit 1; }
+go run ./t0-cx-tools-objmodelgen -dir t3-cx-core-ast -check || rc=1
+objs=$(sed -n 's/^[[:space:]]*{"\([A-Za-z_]*\)"},$/\1/p' t0-cx-tools-objmodelgen/object-model-manager-generate.go | paste -sd'|' -)
+[ -n "$objs" ] || { echo "no object types read from t0-cx-tools-objmodelgen/object-model-manager-generate.go"; exit 1; }
 files=$(find . -path ./vendor -prune -o -path ./.git -prune -o -path ./.claude -prune -o -name '*.go' -print | sed 's#^\./##')
 for f in $(echo "$files" | grep '_def\.go$'); do
 	types=$(grep -c '^type ' "$f")

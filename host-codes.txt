@@ -21,8 +21,8 @@
 HOST-001 F open 6 - M host t0-cx-compiler-packagestore/bolt-database.go * the compiler keeps packages in a database file of the host
 HOST-002 F open 7 S M host t0-cx-compiler-sourceargs/source-argument-parse.go * the compiler opens and lists source files itself
 HOST-003 P accepted 2 S S - t0-cx-core-assert/shared-invariant.go SharedInvariantTrue ends the process only for what no run can cause, the check of a run is RunInvariantTrue and ends only that run
-HOST-004 F open 17 - S tools t0-cx-core-objmodelgen/object-model-manager-generate.go * a program for developers sits in the core and writes files
-HOST-005 F open 5 - S tools t0-cx-core-objmodelgen/object-model-site-counts.go * a program for developers sits in the core and reads files
+HOST-004 F removed 0 - S tools t0-cx-core-objmodelgen/object-model-manager-generate.go * a program for developers sits in the core and writes files
+HOST-005 F removed 0 - S tools t0-cx-core-objmodelgen/object-model-site-counts.go * a program for developers sits in the core and reads files
 HOST-006 C open 10 - M host t0-cx-core-output/ring-buffer-thread.go * the output buffer of the core starts a goroutine that writes
 HOST-007 S open 1 DSR S new:terminal_bytes-write t0-cx-core-terminal/screen-stdout.go ScreenStdoutWrite writes to the stdout of the host
 HOST-008 S open 1 DR S new:standard-input_bytes-read t0-cx-core-terminal/terminal-argument-input.go ProgramState.InputLineRead reads the stdin of the host
@@ -56,7 +56,7 @@ HOST-035 G host 8 - M host t0-cx-library-webgl/staging-buffer_js.go * the memory
 HOST-036 E accepted 6 - S - t0-cx-runtime-buildversion/build-version-record.go * reads the version that the Go tool wrote into the binary, no program sees it
 HOST-037 F open 6 - M host t0-cx-runtime-filelog/file-log-open.go * opens files outside the sandbox for the cx command and keeps one switch per process
 HOST-038 F open 15 S M host t1-cx-compiler-packageloader/program-load.go * the compiler reads source files itself
-HOST-039 F open 7 - S tools t1-cx-core-gidtaggen/gid-tag-generate.go * a program for developers sits in the core and writes files
+HOST-039 F removed 0 - S tools t1-cx-core-gidtaggen/gid-tag-generate.go * a program for developers sits in the core and writes files
 HOST-040 T open 2 - S host t1-cx-core-hosttrace/trace-provider.go TraceProvider.ProviderCommandRun reads the clock of the host to time a command
 HOST-041 C open 5 DR M host t1-cx-core-networkbatch/net-arrival.go * takes arrivals from goroutines in the order they come
 HOST-042 T open 13 DR M host t1-cx-core-networkbatch/net-batch-state.go * reads the clock and waits on a timer and a channel

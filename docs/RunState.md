@@ -23,7 +23,7 @@ A gid that is too old, or that belongs to another type, finds nothing.
 slot, such as `HashState gid 0x2400000100000000 is too old, slot 0 is at
 generation 2`.
 
-`t0-cx-core-objmodelgen` writes the managers from the table
+`t0-cx-tools-objmodelgen` writes the managers from the table
 `objmodelgenRunObjects`, as it writes those of the compiler. A manager of a
 run differs in two ways. It has a fixed number of slots, so a run cannot take
 memory without end. A bad gid gives nil and no failed assert, because a CX

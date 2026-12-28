@@ -333,13 +333,13 @@ check-hostabi: ## Check that the struct offsets and tables of the host ABI are u
 	go run ./t2-cx-tools-hostabigen -check
 
 generate-gidtags: ## Regenerate the tag constants and name table of t0-cx-core-gidtag from gidtag.Table, see docs/GidVariants.md
-	go run ./t1-cx-core-gidtaggen
+	go run ./t1-cx-tools-gidtaggen
 
 check-gidtags: ## Check that t0-cx-core-gidtag/gid-tag-constants_gen.go is up to date with gidtag.Table
-	go run ./t1-cx-core-gidtaggen -check
+	go run ./t1-cx-tools-gidtaggen -check
 
 generate-objmodel: ## Regenerate the Gid, manager and manager test files of t3-cx-core-ast and the site counts of docs/ObjectModel.md
-	go run ./t0-cx-core-objmodelgen -dir t3-cx-core-ast
+	go run ./t0-cx-tools-objmodelgen -dir t3-cx-core-ast
 
 check: check-tiers check-file-names check-file-types check-test-names llvm-clang check-inits check-ifaces check-names check-parser check-json check-environment check-dependencies check-recovers check-panic check-assert check-objmodel check-gidtags check-hostabi check-opcodes check-gcreach check-vmloop check-vmsize check-strhot check-hostseparation check-hostdefects check-packagestate vet test-go test test-ptr64 test-386 ## tier, file name, one type per file, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop, STRHOT and HOST checks, vet, Go tests and CX program tests (default, ptr64 and 386)
 

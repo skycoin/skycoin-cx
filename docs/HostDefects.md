@@ -195,11 +195,11 @@ the wrong part.
 
 | layer | places | open | only has to move | stays | removed |
 |---|---|---|---|---|---|
-| core | 54 | 44 | 3 | 3 | 4 |
+| core | 54 | 41 | 3 | 3 | 7 |
 | compiler | 17 | 13 | 0 | 0 | 4 |
 | runtime | 30 | 27 | 0 | 2 | 1 |
 | library | 47 | 21 | 22 | 0 | 4 |
-| all | 148 | 105 | 25 | 5 | 13 |
+| all | 148 | 102 | 25 | 5 | 16 |
 
 ## All places
 
@@ -249,8 +249,8 @@ The text of a removed place says what was wrong before.
 |---|---|---|---|---|
 | HOST-001 | `t0-cx-compiler-packagestore/bolt-database.go` | the compiler keeps packages in a database file of the host | none | open |
 | HOST-002 | `t0-cx-compiler-sourceargs/source-argument-parse.go` | the compiler opens and lists source files itself | limits | open |
-| HOST-004 | `t0-cx-core-objmodelgen/object-model-manager-generate.go` | a program for developers sits in the core and writes files | none | open |
-| HOST-005 | `t0-cx-core-objmodelgen/object-model-site-counts.go` | a program for developers sits in the core and reads files | none | open |
+| HOST-004 | `t0-cx-core-objmodelgen/object-model-manager-generate.go` | a program for developers sits in the core and writes files | none | removed |
+| HOST-005 | `t0-cx-core-objmodelgen/object-model-site-counts.go` | a program for developers sits in the core and reads files | none | removed |
 | HOST-010 | `t0-cx-library-driver/t0-cx-core-hostpath/workspace-root-resolve.go` `WorkspaceRootResolve` | resolves a path from the working directory of the host | equal runs | open |
 | HOST-011 | `t0-cx-library-driver/t1-cx-core-sandbox/file-system-local-storage_js.go` | the files of a browser page | none | open, only has to move |
 | HOST-012 | `t0-cx-library-driver/t1-cx-core-sandbox/file-system-memory.go` `FileSystemMemory.FileSystemFileOpen` | takes the open flags of the host, whose numbers differ by system | none | open |
@@ -259,7 +259,7 @@ The text of a removed place says what was wrong before.
 | HOST-016 | `t0-cx-library-driver/t1-cx-core-sandbox/root-directory_tinygo.go` | the files of the real computer without os.Root, D130 | limits | open, only has to move |
 | HOST-037 | `t0-cx-runtime-filelog/file-log-open.go` | opens files outside the sandbox for the cx command and keeps one switch per process | none | open |
 | HOST-038 | `t1-cx-compiler-packageloader/program-load.go` | the compiler reads source files itself | limits | open |
-| HOST-039 | `t1-cx-core-gidtaggen/gid-tag-generate.go` | a program for developers sits in the core and writes files | none | open |
+| HOST-039 | `t1-cx-core-gidtaggen/gid-tag-generate.go` | a program for developers sits in the core and writes files | none | removed |
 | HOST-044 | `t1-cx-core-networkbatch/net-record-writer.go` | creates the record file outside the sandbox | none | open |
 | HOST-045 | `t1-cx-core-networkbatch/net-replay.go` | reads the record file outside the sandbox | none | open |
 | HOST-062 | `t2-cx-core-opcodegen/opcode-table-generate.go` | a program for developers sits in the core and writes files | none | open |

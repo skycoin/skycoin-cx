@@ -364,7 +364,7 @@ than it declares. The next most is 448 in `test-slices.cx`.
 
 The 14 managers differ only in their type, so `<obj>_gid.go`,
 `<obj>_mng.go` and the test `<obj>_mng_test.go` are generated from one
-template by `t0-cx-core-objmodelgen` (`make generate-objmodel`), a tier 0
+template by `t0-cx-tools-objmodelgen` (`make generate-objmodel`), a tier 0
 `package main` that holds the type table above, and the type tag of each
 is the constant of its name in `t0-cx-core-gidtag`. `objmodel.GidTypeTagNameTable`
 is `gidtag.NameTable`, which `make generate-gidtags` writes from

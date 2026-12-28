@@ -164,7 +164,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | 5 | function | `AssertPreconditionTrue` | `PreconditionTrue` |
 | 5 | function | `AssertUnreachable` | `Unreachable` |
 
-### t0-cx-core-objmodelgen
+### t0-cx-tools-objmodelgen
 
 | Step | Kind | Old | New |
 |---|---|---|---|
