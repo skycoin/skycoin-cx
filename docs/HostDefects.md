@@ -196,10 +196,10 @@ the wrong part.
 | layer | places | open | only has to move | stays | removed |
 |---|---|---|---|---|---|
 | core | 54 | 40 | 3 | 3 | 8 |
-| compiler | 17 | 4 | 0 | 0 | 13 |
+| compiler | 17 | 3 | 0 | 0 | 14 |
 | runtime | 30 | 24 | 0 | 2 | 4 |
 | library | 47 | 19 | 22 | 0 | 6 |
-| all | 148 | 87 | 25 | 5 | 31 |
+| all | 148 | 86 | 25 | 5 | 32 |
 
 ## All places
 
@@ -376,7 +376,7 @@ The text of a removed place says what was wrong before.
 |---|---|---|---|---|
 | HOST-013 | `t0-cx-library-driver/t1-cx-core-sandbox/file-system-os.go` `FileSystemOs.FileSystemWorkingDirectoryRead` | gives the program the path of the working directory of the host, needs the fixed path / | equal runs, replay, limits | open |
 | HOST-036 | `t0-cx-runtime-buildversion/build-version-record.go` | reads the version that the Go tool wrote into the binary, no program sees it | none | stays |
-| HOST-065 | `t3-cx-compiler-llvm/runtime.c.txt` `stackBudgetDefault` | the stack limit of the host decides where a program overflows, needs a fixed size in the image | equal runs | open |
+| HOST-065 | `t3-cx-compiler-llvm/runtime.c.txt` `stackBudgetDefault` | the stack limit of the host decides where a program overflows, needs a fixed size in the image | equal runs | removed |
 | HOST-067 | `t3-cx-compiler-llvm/runtime.c.txt` `netStart` | an environment variable of the host turns replay on | replay | open |
 | HOST-089 | `t3-cx-core-ast/runtime-error-record.go` `runtimeErrorRecordSet` | gives the Go stack to the writer of the run for --debug, no program sees it | none | stays |
 | HOST-115 | `t4-cx-runtime-printer/vm-stop-print.go` `VmErrorPrint` | gives the Go stack to the writer of the run for --debug, no program sees it | none | stays |

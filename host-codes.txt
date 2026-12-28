@@ -82,7 +82,7 @@ HOST-061 C removed 0 D S - t2-cx-compiler-declarationextractor/declaration-extra
 HOST-062 F open 18 - S tools t2-cx-core-opcodegen/opcode-table-generate.go * a program for developers sits in the core and writes files
 HOST-063 F open 3 R M cx-host-abi.file_open-read t2-cx-library-cxshell/shell-run.go * a shell uses the file system directly, needs the file commands (T55j)
 HOST-064 S open 17 DSR L host t3-cx-compiler-llvm/runtime.c.txt * the C runtime calls files, sockets, the clock, threads and stdin of the host itself
-HOST-065 E open 0 D S - t3-cx-compiler-llvm/runtime.c.txt stackBudgetDefault the stack limit of the host decides where a program overflows, needs a fixed size in the image
+HOST-065 E removed 0 D S - t3-cx-compiler-llvm/runtime.c.txt stackBudgetDefault the stack limit of the host decides where a program overflows, needs a fixed size in the image
 HOST-066 M open 0 DR M - t3-cx-compiler-llvm/runtime.c.txt CX_FLOAT_MATH sin, pow and others come from the C library and differ in the last bit, needs one own implementation
 HOST-067 E open 0 R S host t3-cx-compiler-llvm/runtime.c.txt netStart an environment variable of the host turns replay on
 HOST-068 P removed 0 S S - t3-cx-core-ast/compile-error-list.go CXProgram.CXProgramCompileErrorExit a compile error ends the process, needs an error that the caller gets

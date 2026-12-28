@@ -85,11 +85,13 @@ the runtime doing as little work as possible.
   avoids the cycle makes its calls `notail`, so its runaway recursion grows
   the stack and reaches the check instead of looping.
 * The budget is `--llvm-stack-bytes`, which needs `--llvm-stack-guard`, or
-  by default 7/8 of the stack of the main thread: the soft `RLIMIT_STACK`
-  on Linux and macOS (8 MiB when it is unlimited), 1 MiB on Windows, the
-  reserve of its linkers, and the `default-stack-size` of the target for
-  TinyGo off Linux and for wasm. On wasm the stack pointer is
-  `__stack_pointer`, the shadow stack in linear memory, which TinyGo runs
+  by default 7/8 of a stack of fixed size, 8 MiB on Linux and macOS, 1 MiB on
+  Windows, the reserve of its linkers, and the `default-stack-size` of the
+  target for TinyGo off Linux and for wasm. So a program overflows at the same
+  depth whatever `ulimit -s` says. A lower soft limit is raised at the start,
+  and a program that still gets too little ends with an error. On wasm the
+  stack pointer is `__stack_pointer`, the shadow stack in linear memory, which
+  TinyGo runs
   with `-scheduler=none`.
 * With the guard, an overflow prints the stack overflow line of vm with the
   limit, `error: fib.cx:9, CX_RUNTIME_STACK_OVERFLOW_ERROR, stack overflow,

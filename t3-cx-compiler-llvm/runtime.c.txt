@@ -481,10 +481,10 @@ void cx_rt_stop(int32_t code, const char *text) {
 // The native stack guard of decision D143. A function in or reaching a cycle
 // of calls stops the run when its stack pointer is below cx_rt_stack_limit,
 // which cx_rt_stack_start sets to the stack base of the entry less the byte
-// budget. A budget of 0 is 7/8 of the stack of the main thread: the soft
-// RLIMIT_STACK on POSIX (8 MiB when unlimited), the 1 MiB that the Windows
-// linkers reserve by default, or CX_RT_STACK_SIZE for wasm and TinyGo off
-// Linux. TinyGo on Linux runs main on the main thread.
+// budget. A budget of 0 is 7/8 of a stack of fixed size, 8 MiB on POSIX, the
+// 1 MiB that the Windows linkers reserve by default, or CX_RT_STACK_SIZE for
+// wasm and TinyGo off Linux, so a program overflows at the same depth on every
+// computer of a target. TinyGo on Linux runs main on the main thread.
 #if !defined(_WIN32) && !defined(__wasm__) && (!defined(CX_RT_TINYGO) || defined(__linux__))
 #define CX_RT_STACK_RLIMIT
 #include <sys/resource.h>
@@ -495,24 +495,41 @@ void cx_rt_stop(int32_t code, const char *text) {
 uint64_t cx_rt_stack_limit;
 static uint64_t stackBudget;
 
-// VIOLATION HOST-065: E, the stack limit of the host decides where a program overflows, needs a fixed size in the
-// image.
 static uint64_t stackBudgetDefault(void) {
-	uint64_t size = (uint64_t)8 << 20;
 #if defined(CX_RT_STACK_RLIMIT)
-	struct rlimit limit;
-	if (getrlimit(RLIMIT_STACK, &limit) == 0 && limit.rlim_cur != RLIM_INFINITY)
-		size = (uint64_t)limit.rlim_cur;
+	uint64_t size = (uint64_t)8 << 20;
 #elif defined(_WIN32)
-	size = (uint64_t)1 << 20;
+	uint64_t size = (uint64_t)1 << 20;
 #else
-	size = CX_RT_STACK_SIZE;
+	uint64_t size = CX_RT_STACK_SIZE;
 #endif
 	return size / 8 * 7;
 }
 
+#if defined(CX_RT_STACK_RLIMIT)
+// stackRoomRequire raises a soft limit of the stack that is below budget with
+// an eighth more, or ends the run when the budget still does not fit.
+static void stackRoomRequire(uint64_t budget) {
+	struct rlimit limit;
+	uint64_t size = budget + budget / 7;
+	if (getrlimit(RLIMIT_STACK, &limit) != 0 || limit.rlim_cur == RLIM_INFINITY || (uint64_t)limit.rlim_cur >= size)
+		return;
+	rlim_t before = limit.rlim_cur;
+	limit.rlim_cur = limit.rlim_max == RLIM_INFINITY || (uint64_t)limit.rlim_max > size ? (rlim_t)size : limit.rlim_max;
+	if (setrlimit(RLIMIT_STACK, &limit) != 0)
+		limit.rlim_cur = before;
+	if ((uint64_t)limit.rlim_cur >= budget + (64 << 10))
+		return;
+	fprintf(stderr, "cx: the program needs a stack of %llu bytes, see ulimit -s\n", (unsigned long long)size);
+	CX_RT_EXIT(1);
+}
+#endif
+
 void cx_rt_stack_start(char *base, uint64_t budget) {
 	stackBudget = budget ? budget : stackBudgetDefault();
+#if defined(CX_RT_STACK_RLIMIT)
+	stackRoomRequire(stackBudget);
+#endif
 	uint64_t at = (uint64_t)(uintptr_t)base;
 	cx_rt_stack_limit = at > stackBudget ? at - stackBudget : 0;
 }

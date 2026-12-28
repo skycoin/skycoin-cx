@@ -764,6 +764,16 @@ func main() {
 			if stackBytes != "" && string(limit[1]) != stackBytes {
 				t.Errorf("%s: limit %s bytes, want %s", name, limit[1], stackBytes)
 			}
+			if goruntime.GOOS == "windows" {
+				continue
+			}
+			// The soft limit of the shell that starts the program changes nothing.
+			for _, shellLimit := range []string{"1024", "16384"} {
+				limited := executionRecordProcess(t, "/bin/sh", nil, dir, "", "-c", "ulimit -S -s "+shellLimit+"; exec \"$0\"", output)
+				if limited.exitCode != run.exitCode || !bytes.Equal(limited.stdout, run.stdout) {
+					t.Errorf("%s: exit code %d and %q with a stack of %s KiB, want %d and %q", name, limited.exitCode, limited.stdout, shellLimit, run.exitCode, run.stdout)
+				}
+			}
 		}
 	}
 }
