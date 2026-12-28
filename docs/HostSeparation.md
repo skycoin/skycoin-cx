@@ -10,7 +10,8 @@ that is not so yet, and the check that keeps the list complete.
 
 ## Codes
 
-[host-codes.txt](../host-codes.txt) lists the codes. Its first lines explain
+[host-codes.txt](../host-codes.txt) lists the codes, and
+[HostDefects.md](HostDefects.md) explains them. The first lines of the list explain
 the columns. A comment above the place names the code:
 
 ```go

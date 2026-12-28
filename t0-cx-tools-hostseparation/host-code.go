@@ -7,4 +7,9 @@ type hostCode struct {
 	codeRemoved   bool
 	codeSiteCount int
 	codeFile      string
+	// The rest is for docs/HostDefects.md only.
+	codeStatus   string
+	codeEffects  string
+	codeFunction string
+	codeNote     string
 }

@@ -33,11 +33,20 @@ var (
 func main() {
 	list := flag.Bool("l", false, "list every site with its code")
 	codesPath := flag.String("codes", "host-codes.txt", "the HOST code table")
+	documentUpdate := flag.Bool("document", false, "write the tables of docs/HostDefects.md")
+	documentCheck := flag.Bool("check-document", false, "fail when the tables of docs/HostDefects.md are out of date")
 	flag.Parse()
 	codes, err := codesRead(*codesPath)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
+	}
+	if *documentUpdate || *documentCheck {
+		if err := documentWrite(codes, *documentCheck); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
 	}
 	sites, comments, err := sourceScan(".")
 	if err != nil {
@@ -80,7 +89,8 @@ func codesRead(path string) (map[string]hostCode, error) {
 		if _, found := codes[fields[0]]; found {
 			return nil, fmt.Errorf("%s:%d: %s listed twice", path, lineCount, fields[0])
 		}
-		codes[fields[0]] = hostCode{codeClass: fields[1], codeRemoved: fields[2] == "removed", codeSiteCount: siteCount, codeFile: fields[7]}
+		codes[fields[0]] = hostCode{codeClass: fields[1], codeRemoved: fields[2] == "removed", codeSiteCount: siteCount, codeFile: fields[7],
+			codeStatus: fields[2], codeEffects: fields[4], codeFunction: fields[8], codeNote: strings.Join(fields[9:], " ")}
 	}
 	return codes, scanner.Err()
 }
