@@ -4,8 +4,8 @@ import (
 	"context"
 	"io"
 
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-runtime-sandbox"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-terminal"
+	"github.com/skycoin/skycoin-cx/t0-cx-core-terminal"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 

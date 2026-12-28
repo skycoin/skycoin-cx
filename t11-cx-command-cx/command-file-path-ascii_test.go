@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-runtime-hosttrace"
+	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-core-hosttrace"
 )
 
 // commandFilePathRefusalWant is the refusal of the host path "caf\u00e9".

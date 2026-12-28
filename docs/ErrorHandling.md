@@ -87,12 +87,12 @@ A new area takes the next free block and is added here in the same change.
 | 1000 - 1999 | Files | `FileError` | `t0-cx-library-driver/t1-cx-core-sandbox` | exists |
 | 2000 - 2999 | Paths and the working directory | `PathError` | `t0-cx-library-driver/t1-cx-core-sandbox` | planned |
 | 3000 - 3999 | Networking | `NetworkingError` | `t4-cx-library-netopcodes` | planned |
-| 4000 - 4999 | Package store database | `PackageStoreError` | `t0-cx-tools-packagestore` | planned |
-| 5000 - 5999 | Package loader | `PackageLoaderError` | `t1-cx-tools-packageloader` | planned |
+| 4000 - 4999 | Package store database | `PackageStoreError` | `t0-cx-compiler-packagestore` | planned |
+| 5000 - 5999 | Package loader | `PackageLoaderError` | `t1-cx-compiler-packageloader` | planned |
 | 6000 - 6999 | LZ4 compression | `LZ4CodecError` | `t0-cx-core-compression` | planned |
 | 7000 - 7999 | Compiler | `CompileErrorRecord`, held as a list | `t3-cx-core-ast` | exists |
 | 8000 - 8999 | Program table lookups | `CXProgramLookupError` | `t3-cx-core-ast` | exists |
-| 9000 - 9999 | Host command decoding | `RecordErrorCode` | `t0-cx-runtime-hostcommand` | exists |
+| 9000 - 9999 | Host command decoding | `RecordErrorCode` | `t0-cx-core-hostcommand` | exists |
 
 A planned struct does not exist yet. Its block and name are reserved for the
 phases of #196. Until then those packages return a Go `error` or an error

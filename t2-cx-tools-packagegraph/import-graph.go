@@ -4,9 +4,9 @@ import (
 	"errors"
 	"strconv"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-compiler-packagestore"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
-	"github.com/skycoin/skycoin-cx/t0-cx-tools-packagestore"
-	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
+	"github.com/skycoin/skycoin-cx/t1-cx-compiler-packageloader"
 )
 
 // ImportGraphText is the import graph of a stored program, one line per

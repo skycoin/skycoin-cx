@@ -3,7 +3,7 @@
 package core
 
 import (
-	"github.com/skycoin/skycoin-cx/t1-cx-library-networkbatch"
+	"github.com/skycoin/skycoin-cx/t1-cx-core-networkbatch"
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. Only the net library
 	// of the program is set here, see docs/GarbageCollector.md.
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"

@@ -11,10 +11,10 @@ import (
 	"strings"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
+	"github.com/skycoin/skycoin-cx/t1-cx-core-networkbatch"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	"github.com/skycoin/skycoin-cx/t1-cx-library-networkbatch"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core" // thin: only ExecutorAuto; no depth gain
 )
@@ -110,7 +110,7 @@ func flagsDefine(commandLine *flag.FlagSet, options *cxCmdFlags) {
 	commandLine.StringVar(&options.outputMode, "output-mode", "batch", "How the prints of a vm run, an image or a native executable reach the terminal: batch writes when the output buffer fills, at os.OutputFlush and at exit, instant writes every print, thread hands every print to a second thread that writes it. cx build stores it in the program. The old loop writes every print. See Output modes in LanguageGuide.md.")
 	commandLine.StringVar(&options.netRecord, "net-record", options.netRecord, "Write every batch of the net library to this replay record, see docs/Networking.md")
 	commandLine.StringVar(&options.netReplay, "net-replay", options.netReplay, "Run the net library from this replay record and open no socket, see docs/Networking.md")
-	commandLine.StringVar(&options.trace, "trace", options.trace, "Append every host command of the run and every osproc run, with its time and, for a file the run writes, the content before and after, to this file in the text form of t1-cx-runtime-hosttrace. Off by default, and then nothing is traced.")
+	commandLine.StringVar(&options.trace, "trace", options.trace, "Append every host command of the run and every osproc run, with its time and, for a file the run writes, the content before and after, to this file in the text form of t1-cx-core-hosttrace. Off by default, and then nothing is traced.")
 
 	// Debug flags
 	commandLine.BoolVar(&options.debugFileAccess, "debug-file-access", options.debugFileAccess, "Print each file the compiler opens, creates or stats")

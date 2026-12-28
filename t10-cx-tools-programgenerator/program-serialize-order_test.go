@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
-	"github.com/skycoin/skycoin-cx/t9-cx-core-astapi"
+	"github.com/skycoin/skycoin-cx/t9-cx-compiler-astapi"
 )
 
 // sampleProgramWithPackages is the sample program plus packages that each

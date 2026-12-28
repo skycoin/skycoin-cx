@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-runtime-sandbox"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	vm "github.com/skycoin/skycoin-cx/t3-cx-runtime-vm"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"

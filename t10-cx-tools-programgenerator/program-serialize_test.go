@@ -13,7 +13,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries"    // thin: tests use only MakeProgram, RegisterPackages; no depth gain
 	"github.com/skycoin/skycoin-cx/t8-cx-compiler-fullparsing" // thin: tests use only InitCXCore; no depth gain
-	"github.com/skycoin/skycoin-cx/t9-cx-core-astapi"
+	"github.com/skycoin/skycoin-cx/t9-cx-compiler-astapi"
 )
 
 // t.Logf("Stack size=%v\n", tc.program.StackSize)

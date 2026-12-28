@@ -10,11 +10,11 @@ import (
 
 	"golang.org/x/crypto/blake2b"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-compiler-packagestore"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-compression"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
-	"github.com/skycoin/skycoin-cx/t0-cx-tools-packagestore"
-	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
+	"github.com/skycoin/skycoin-cx/t1-cx-compiler-packageloader"
 )
 
 // packageSourceWrite writes files, keyed by slash separated path under src,

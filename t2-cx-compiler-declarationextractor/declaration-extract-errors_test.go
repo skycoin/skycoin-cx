@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: only File; no depth gain
+	"github.com/skycoin/skycoin-cx/t1-cx-compiler-packageloader" // thin: only File; no depth gain
 	"github.com/skycoin/skycoin-cx/t2-cx-compiler-declarationextractor"
 )
 

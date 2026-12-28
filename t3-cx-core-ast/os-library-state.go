@@ -1,7 +1,7 @@
 package ast
 
 import (
-	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
+	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-core-hostcommand"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 )
 

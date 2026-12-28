@@ -8,7 +8,7 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-terminal"
+	"github.com/skycoin/skycoin-cx/t0-cx-core-terminal"
 )
 
 // Screen is the terminal of the process, standard output and standard

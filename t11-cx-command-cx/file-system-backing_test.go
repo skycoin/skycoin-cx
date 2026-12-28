@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-runtime-sandbox"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 )
 
 // Every file system backing gives a program the same output and exit code,

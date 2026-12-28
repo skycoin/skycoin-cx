@@ -31,7 +31,7 @@ WASM_TESTS := issue-665.cx "test-preliminary-strings-a.cx test-preliminary-strin
 
 # WASM_GO_TESTS are the Go packages whose tests make test-wasm runs as js/wasm
 # under Node.
-WASM_GO_TESTS := ./t10-cx-compiler-embedding ./t2-cx-library-cxshell ./t0-cx-runtime-hostcommand ./t2-cx-runtime-fileprovider
+WASM_GO_TESTS := ./t10-cx-compiler-embedding ./t2-cx-library-cxshell ./t0-cx-core-hostcommand ./t2-cx-core-fileprovider
 
 # names-csv output file and extra repository paths to scan.
 NAMES_CSV ?= bin/names.csv
@@ -204,7 +204,7 @@ test-386: ## Run the stable CX program tests with a GOARCH=386 build, where the 
 	@case "$$(go env GOHOSTOS)/$$(go env GOHOSTARCH)" in linux/amd64) ;; *) echo "test-386: skipped on $$(go env GOHOSTOS)/$$(go env GOHOSTARCH)"; exit 0;; esac; \
 	set -e; \
 	GOARCH=386 go build -tags="$(TAGS)" -o ./bin/cx386$(EXE) .; \
-	GOARCH=386 go test ./t0-cx-runtime-hostcommand; \
+	GOARCH=386 go test ./t0-cx-core-hostcommand; \
 	go build -o ./bin/cxtest ./t1-cx-tools-programtest; \
 	./bin/cxtest --cxpath=$(CURDIR)/bin/cx386$(EXE) --wdir=./tests --log=fail,stderr --disable-tests=gui,issue
 

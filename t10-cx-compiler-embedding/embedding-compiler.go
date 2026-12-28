@@ -1,7 +1,7 @@
 package embedding
 
 import (
-	output "github.com/skycoin/skycoin-cx/t0-cx-runtime-output"
+	output "github.com/skycoin/skycoin-cx/t0-cx-core-output"
 	opcodetable "github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	ir "github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 	ast "github.com/skycoin/skycoin-cx/t3-cx-core-ast"

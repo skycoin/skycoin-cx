@@ -1,4 +1,4 @@
-t1-cx-tools-packageloader/import-files-get_test.go TestFile_Output_GetImportFiles
+t1-cx-compiler-packageloader/import-files-get_test.go TestFile_Output_GetImportFiles
 t11-cx-command-cx/trace-file-writer_test.go TestTraceOffWrapsNothing
 t2-cx-compiler-declarationextractor/declaration-extract-errors_test.go TestDeclarationExtractor_ExtractAllDeclarationsManyErrors
 t2-cx-compiler-declarationextractor/declaration-extract_test.go TestDeclarationExtractor_ExtractAllDeclarations

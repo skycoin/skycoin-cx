@@ -8,7 +8,7 @@ import (
 	"io"
 	"os"
 
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-runtime-sandbox"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 )
 
 // Trailer describes the program a trailer marks.

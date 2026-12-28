@@ -3,8 +3,8 @@
 package ast
 
 import (
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-library-filetable"
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-runtime-sandbox"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 )
 
 // ProgramFileState is empty in a build without the file library.

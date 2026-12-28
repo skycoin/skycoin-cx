@@ -1,7 +1,7 @@
 package hostpath
 
 // HostTraceFile is the file cx --trace appends the host commands of a run
-// to, in the text form of t1-cx-runtime-hosttrace.
+// to, in the text form of t1-cx-core-hosttrace.
 type HostTraceFile struct {
 	parts pathBaseRelative
 }

@@ -5,11 +5,11 @@ package vm
 import (
 	"encoding/binary"
 
+	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-core-hostcommand"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-runtime-sandbox"
-	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	fileprovider "github.com/skycoin/skycoin-cx/t2-cx-runtime-fileprovider"
+	fileprovider "github.com/skycoin/skycoin-cx/t2-cx-core-fileprovider"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 

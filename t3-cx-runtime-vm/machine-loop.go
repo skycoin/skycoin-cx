@@ -5,8 +5,8 @@ import (
 	"math"
 	"strconv"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-core-cipherstate"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-cipherstate"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 

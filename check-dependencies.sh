@@ -89,7 +89,7 @@ of this module imports the Skycoin daemon, daemon/gnet, daemon/pex or
 util/iputil.
 
 cx links the standard net package for the sys/net library
-(t1-cx-library-networkbatch), and os/user through the shell of sys/cxshell.
+(t1-cx-core-networkbatch), and os/user through the shell of sys/cxshell.
 The Makefile builds with the netgo and osusergo tags, so both use their pure
 Go code and the default build has no cgo package.
 EOF

@@ -1,9 +1,9 @@
 package ast
 
 import (
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-library-filetable"
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-runtime-sandbox"
-	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
+	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-core-hostcommand"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 )
 

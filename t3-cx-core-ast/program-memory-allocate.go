@@ -5,7 +5,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	gc "github.com/skycoin/skycoin-cx/t2-cx-runtime-gc"
+	gc "github.com/skycoin/skycoin-cx/t2-cx-core-gc"
 )
 
 // MinHeapSize is the initial heap of a program with the heap cap

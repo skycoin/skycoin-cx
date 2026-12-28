@@ -3,7 +3,7 @@
 package ast
 
 import (
-	networkbatch "github.com/skycoin/skycoin-cx/t1-cx-library-networkbatch"
+	networkbatch "github.com/skycoin/skycoin-cx/t1-cx-core-networkbatch"
 )
 
 // ProgramNetState is the net runtime of one program run.

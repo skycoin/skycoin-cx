@@ -5,14 +5,14 @@ package cipher
 import (
 	"hash"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-core-cipherstate"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-digest"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-cipherstate"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin/src/cipher"
 )
 
-// HashTable holds the hash of each handle of t0-cx-library-cipherstate. Each hash
+// HashTable holds the hash of each handle of t0-cx-core-cipherstate. Each hash
 // is made once and reset when its handle is taken, so a run allocates
 // nothing for it.
 type HashTable struct {

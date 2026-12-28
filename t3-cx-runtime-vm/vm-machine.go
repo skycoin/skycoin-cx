@@ -3,9 +3,9 @@ package vm
 import (
 	"sync/atomic"
 
+	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-core-hostcommand"
+	"github.com/skycoin/skycoin-cx/t0-cx-core-terminal"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-terminal"
-	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )

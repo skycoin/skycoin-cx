@@ -6,16 +6,16 @@ import (
 	"math/rand/v2"
 	"sync/atomic"
 
+	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-core-hostcommand"
+	"github.com/skycoin/skycoin-cx/t0-cx-core-output"
+	"github.com/skycoin/skycoin-cx/t0-cx-core-terminal"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-runtime-sandbox"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-terminal"
-	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
-	"github.com/skycoin/skycoin-cx/t0-cx-runtime-output"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-core-hosttrace"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-runtime-hosttrace"
+	fileprovider "github.com/skycoin/skycoin-cx/t2-cx-core-fileprovider"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
-	fileprovider "github.com/skycoin/skycoin-cx/t2-cx-runtime-fileprovider"
 )
 
 // CXProgram is used to represent a full CX program.

@@ -88,7 +88,7 @@ directory holds when it starts.
 
 ### Networking (#508, D48 to D53, D82, D86)
 
-`t1-cx-library-networkbatch` reads every socket in the background. The
+`t1-cx-core-networkbatch` reads every socket in the background. The
 program only sees a fixed batch made by `net.Update`, and nothing it sees
 changes between two updates. `net.Clock` is the monotonic clock read once
 per update (D51). `--net-record` writes every batch to a text sections replay
@@ -179,10 +179,10 @@ CX program -> host opcode -> Command -> policy check -> Provider -> host
 
 ### Types
 
-The layer is two packages below the opcodes. `t0-cx-runtime-hostcommand`
+The layer is two packages below the opcodes. `t0-cx-core-hostcommand`
 holds the kinds, `Command`, `CommandResult`, their encoding and `Provider`,
 and imports nothing of the module, so the vm and every core can import it.
-`t2-cx-runtime-fileprovider` runs the file kinds on
+`t2-cx-core-fileprovider` runs the file kinds on
 `t0-cx-library-driver/t1-cx-core-sandbox`.
 
 ```go
@@ -238,7 +238,7 @@ load, as the output mode is (D142).
 The kinds are numbered by group in blocks of 100, file from 101, net from
 201, program from 301, shell 401, terminal from 501, graphics from 601,
 input 701, clock from 801, random 901 and environment 1001, in the order of
-this table. `CommandKindTable` of `t0-cx-runtime-hostcommand` holds the
+this table. `CommandKindTable` of `t0-cx-core-hostcommand` holds the
 numbers, which are stored in records and never change. Names go from the
 general to the specific so related kinds sort together. The process kinds
 are named `Program*`, because the naming check refuses the word process.
@@ -425,7 +425,7 @@ answering from the backing the run chose.
 
 ### The trace provider (T57)
 
-`t1-cx-runtime-hosttrace` uses the same seam to show a run to a person
+`t1-cx-core-hosttrace` uses the same seam to show a run to a person
 rather than replay it. `hosttrace.TraceProviderMake(inner, sink)` wraps the
 provider of the run and hands every command, its result and its time to a
 `TraceSink`. For a file the run creates or writes it reads the content
@@ -633,7 +633,7 @@ Each task is one pull request with its acceptance test. The order is the
 build order. The `make check` vm comparison must stay at 0 mismatches and the
 vm at 0 allocations after every task.
 
-- T55a, done. `t0-cx-runtime-hostcommand`: `CommandKind` table, `Command`,
+- T55a, done. `t0-cx-core-hostcommand`: `CommandKind` table, `Command`,
   `CommandResult` and encoding. The record writer and reader with the hash chain were
   moved to `t1-cx-runtime-hostrecord` in T55b and deleted in #753.
   Accepted when encode and decode round trip for every kind.

@@ -12,7 +12,7 @@ import (
 	"time"
 
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-runtime-sandbox"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 )
 
 // programRunNetDeadline is how long a test waits for a program that must

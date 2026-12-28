@@ -12,7 +12,7 @@ import (
 	"time"
 	"unsafe"
 
-	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-runtime-hosttrace"
+	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-core-hosttrace"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )

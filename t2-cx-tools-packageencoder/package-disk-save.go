@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
-	"github.com/skycoin/skycoin-cx/t0-cx-tools-packagestore"
-	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: only ReadProgram and StoredPackage; no depth gain
+	"github.com/skycoin/skycoin-cx/t0-cx-compiler-packagestore"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
+	"github.com/skycoin/skycoin-cx/t1-cx-compiler-packageloader" // thin: only ReadProgram and StoredPackage; no depth gain
 )
 
 func PackagesToDiskSave(programKey packagestore.BucketKeyText, outputDirectory hostpath.OutputDirectory) error {

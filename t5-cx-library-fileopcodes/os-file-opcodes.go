@@ -7,9 +7,9 @@ import (
 	"math"
 	"os"
 
+	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-core-hostcommand"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-library-filetable"
-	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 

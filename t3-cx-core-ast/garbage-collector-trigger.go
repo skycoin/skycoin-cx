@@ -2,7 +2,7 @@ package ast
 
 import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	gc "github.com/skycoin/skycoin-cx/t2-cx-runtime-gc"
+	gc "github.com/skycoin/skycoin-cx/t2-cx-core-gc"
 )
 
 // GarbageCollectorCheck reports whether the heap has taken more bytes since

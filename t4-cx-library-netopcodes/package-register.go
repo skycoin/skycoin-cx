@@ -1,8 +1,8 @@
 package netopcodes
 
 import (
+	networkbatch "github.com/skycoin/skycoin-cx/t1-cx-core-networkbatch"
 	opcodetable "github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	networkbatch "github.com/skycoin/skycoin-cx/t1-cx-library-networkbatch"
 	ast "github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 

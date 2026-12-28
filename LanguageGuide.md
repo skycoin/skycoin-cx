@@ -1386,7 +1386,7 @@ and vm, an image and a native executable refuse it. cx draws on the terminal
 of the process, `terminalos.ScreenNew` of `t1-cx-library-terminalos`. Without
 it the control sequences go to standard output and there is no size, raw
 mode or key. A host that embeds CX, such as a wasm page, or a test gives
-its own terminal to `terminal.ScreenSet` of `t0-cx-library-terminal`.
+its own terminal to `terminal.ScreenSet` of `t0-cx-core-terminal`.
 
 | function | does |
 |---|---|

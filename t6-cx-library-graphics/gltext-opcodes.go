@@ -8,7 +8,7 @@ import (
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 
-	"github.com/skycoin/skycoin-cx/t5-cx-library-fileopcodes" // thin: only ValidFile; could move ValidFile to t0-cx-library-driver/t1-cx-runtime-sandbox or t3-cx-core-ast, max tier 11 to 10
+	"github.com/skycoin/skycoin-cx/t5-cx-library-fileopcodes" // thin: only ValidFile; could move ValidFile to t0-cx-library-driver/t1-cx-core-sandbox or t3-cx-core-ast, max tier 11 to 10
 )
 
 // A font is an i32 handle into State.CxfxFontTable, returned by

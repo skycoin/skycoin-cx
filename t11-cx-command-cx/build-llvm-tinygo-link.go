@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	llvm "github.com/skycoin/skycoin-cx/t3-cx-compiler-llvm"
 )
 

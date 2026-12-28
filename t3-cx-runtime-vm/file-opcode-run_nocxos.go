@@ -3,7 +3,7 @@
 package vm
 
 import (
-	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
+	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-core-hostcommand"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 

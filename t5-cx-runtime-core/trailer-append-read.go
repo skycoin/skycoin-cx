@@ -1,7 +1,7 @@
 package core
 
 import (
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-runtime-sandbox"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 )
 
 // The trailer ends a file that cx build made: the core binary, the serialized

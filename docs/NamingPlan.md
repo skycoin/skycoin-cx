@@ -109,14 +109,14 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | `t0-ifacecheck` | `t0-cx-tools-interfacecheck` | `main` | the interface embedding check |
 | `t0-lz4codec` | `t0-cx-core-compression` | `compression` | the LZ4 block codec of serialized programs |
 | `t0-packages` | `t0-cx-core-syspackages` | `syspackages` | the built-in sys/ packages |
-| `t0-plbolt` | `t0-cx-tools-packagestore` | `packagestore` | the bolt store of the package loader |
+| `t0-plbolt` | `t0-cx-compiler-packagestore` | `packagestore` | the bolt store of the package loader |
 | `t0-textsections` | `t0-cx-core-textsections` | `textsections` | the CX text form of stored files |
 | `t0-types` | `t0-cx-core-valuetypes` | `valuetypes` | the CX value types, their sizes and memory form |
-| `t1-cipherstate` | `t0-cx-library-cipherstate` | `cipherstate` | the hash states of the cipher library |
+| `t1-cipherstate` | `t0-cx-core-cipherstate` | `cipherstate` | the hash states of the cipher library |
 | `t1-constants` | `t1-cx-core-opcodetable` | `opcodetable` | the opcode and library tables and their constants |
 | `t1-cxtest` | `t1-cx-tools-programtest` | `main` | the command that runs the CX program tests |
-| `t1-netbatch` | `t1-cx-library-networkbatch` | `networkbatch` | the batched runtime of the net library |
-| `t1-plloader` | `t1-cx-tools-packageloader` | `packageloader` | the package loader |
+| `t1-netbatch` | `t1-cx-core-networkbatch` | `networkbatch` | the batched runtime of the net library |
+| `t1-plloader` | `t1-cx-compiler-packageloader` | `packageloader` | the package loader |
 | `t1-profiling` | `t1-cx-runtime-profiling` | `profiling` | the CPU and memory profiles |
 | `t2-globals` | removed | | CXPATH, the debug switches and the error exit, now in the program and the cx command |
 | `t2-plencoder` | `t2-cx-tools-packageencoder` | `packageencoder` | writes stored packages to disk |
@@ -141,7 +141,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | `t7-init` | `t7-cx-runtime-libraries` | `libraries` | registers the libraries of a program |
 | `t8-cxparsingcompletor` | `t8-cx-compiler-fullparsing` | `fullparsing` | the parser of function bodies |
 | `t8-typechecker` | `t8-cx-compiler-typechecker` | `typechecker` | the type checker |
-| `t9-astapi` | `t9-cx-core-astapi` | `astapi` | the AST editing API |
+| `t9-astapi` | `t9-cx-compiler-astapi` | `astapi` | the AST editing API |
 | `t9-cxparsing` | `t9-cx-compiler-parsing` | `parsing` | the parse driver |
 | `t9-token-fuzzer` | `t9-cx-tools-tokenfuzzer` | `main` | the token fuzzer |
 | `t10-cxrepl` | `t10-cx-tools-repl` | `repl` | the REPL |
@@ -545,7 +545,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | 3 | global_variable | `handlerPackages` | `goFunctionPackages` |
 | 3 | local_variable | `librariesGenerated.dispatchFiles handler` | `goFunction` |
 
-### t2-cx-runtime-gc
+### t2-cx-core-gc
 
 | Step | Kind | Old | New |
 |---|---|---|---|

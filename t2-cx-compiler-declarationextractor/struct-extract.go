@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"regexp"
 
-	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
+	"github.com/skycoin/skycoin-cx/t1-cx-compiler-packageloader"
 )
 
 func StructsExtract(source []byte, sourceFileName packageloader.SourceFileName) ([]StructDeclaration, error) {

@@ -108,12 +108,12 @@ type, interned and library resource handles.
 | `0x0E` | `CXCall` | object | t3-cx-core-ast | `CXCallGid` |
 | `0x0F` | `String` | interned | t2-cx-core-stringpool | `stringpool.StringGid`, and the member names of sys/reflect |
 | `0x10` | `SourceFile` | interned | t3-cx-core-ast | `SourceFileGid` |
-| `0x11` | `ReflectTypeName` | interned | t2-cx-library-reflecttable | type name, `reflect.CxTypeNameGet` |
+| `0x11` | `ReflectTypeName` | interned | t2-cx-core-reflecttable | type name, `reflect.CxTypeNameGet` |
 | `0x12` | `CxirName` | interned | t2-cx-runtime-ir | name of the sys/cxir image store |
 | `0x20` | `CommandRun` | library resource | t5-cx-library-fileopcodes | process, `osproc.RunStart` |
-| `0x40` | `ReflectType` | type | t2-cx-library-reflecttable | type, `reflect.CxTypeOfValueGet` |
-| `0x41` | `ReflectFunction` | interned | t2-cx-library-reflecttable | function, `reflect.CxStructMethodFunctionGet`, `meta.CxFunctionDefinitionBegin` |
-| `0x42` | `MetaPackage` | interned | t2-cx-library-reflecttable | package, `meta.CxPackageDefinitionBegin` |
+| `0x40` | `ReflectType` | type | t2-cx-core-reflecttable | type, `reflect.CxTypeOfValueGet` |
+| `0x41` | `ReflectFunction` | interned | t2-cx-core-reflecttable | function, `reflect.CxStructMethodFunctionGet`, `meta.CxFunctionDefinitionBegin` |
+| `0x42` | `MetaPackage` | interned | t2-cx-core-reflecttable | package, `meta.CxPackageDefinitionBegin` |
 | `0x43` | `CxirImage` | library resource | t2-cx-runtime-ir | image, `cxir.CxProgramImageCurrentGet`, `cxir.CxProgramImageCreate` |
 | `0x44` | `CompilerAst` | library resource | t4-cx-library-compileropcodes | AST, `compiler.CxCompilerSourceParse` |
 

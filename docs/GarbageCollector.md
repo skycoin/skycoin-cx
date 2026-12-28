@@ -15,7 +15,7 @@ The heap is the part of `CXProgram.Memory` after the stack and the data
 segment, described by `CXProgram.Heap` (`HeapSegmentStruct` in
 t3-cx-core-ast/cx-program-object-access.go). Objects are allocated by bumping `Heap.Pointer`.
 
-`gc.GarbageCollectorCollect` in t2-cx-runtime-gc is a mark and compact
+`gc.GarbageCollectorCollect` in t2-cx-core-gc is a mark and compact
 collector. It marks every object reachable from the roots, gives each live
 object a new address, rewrites the references it recorded while marking, and
 slides the objects down. It imports t0-cx-core-valuetypes and t1-cx-core-opcodetable only.
@@ -45,7 +45,7 @@ t3-cx-core-ast/garbage-collector-type-cache.go turn the globals and each functio
 `ListOfPointers` into `Root`s, cached in `Heap.Types`.
 `GarbageCollectorPrepare` builds them for the globals and every function
 before the run. `make
-check-gcreach` fails when any package but t3-cx-core-ast imports t2-cx-runtime-gc.
+check-gcreach` fails when any package but t3-cx-core-ast imports t2-cx-core-gc.
 
 ### The tick
 
@@ -150,7 +150,7 @@ the pressure limit and the resize after a collection on the machine fields
   the globals and the frames of the machine, `MachineFrames[:MachineDepth]`
   and the current function, with the roots `gcFrameRoots` gives the old
   loop, and runs `gc.GarbageCollectorCollect` on the machine memory. vm
-  imports neither t3-cx-core-ast nor t2-cx-runtime-gc.
+  imports neither t3-cx-core-ast nor t2-cx-core-gc.
 - `ast.GarbageCollectorRootsPrepare` builds the roots and the collector
   scratch before the run, as `GarbageCollectorPrepare` does for the old
   loop, so a collection allocates nothing.
@@ -164,14 +164,14 @@ the pressure limit and the resize after a collection on the machine fields
 | --- | --- | --- |
 | t2-cx-runtime-ir, the IR base | no | no |
 | t3-cx-runtime-vm, the vm executor | no | allocation and the tick of its own heap. The collection is the vm.HeapCollector of the host |
-| t2-cx-runtime-gc, the collector | no | it is the collector |
+| t2-cx-core-gc, the collector | no | it is the collector |
 | t4-cx-compiler-lower | yes | no. It reads the program and emits the heap opcodes |
 | t4-cx-runtime-interpreter, the old loop | yes | the tick, and allocation through its opcodes |
 | t4-cx-runtime-opcodes | yes | allocation, in 17 of its 22 files |
 | t5-cx-runtime-core, the executor | yes | through the old loop, and the collector it gives vm |
 
 `make check-gcreach` fails when t2-cx-runtime-ir or t3-cx-runtime-vm imports
-t3-cx-core-ast or t2-cx-runtime-gc.
+t3-cx-core-ast or t2-cx-core-gc.
 
 ## Reach list
 
@@ -300,15 +300,15 @@ the collector between steps.
   `FramePointer` and `gcFrameRoots` (t3-cx-core-ast/garbage-collector-type-cache.go:197). It then calls the
   collector and resizes the heap with `heapFreeRatioKeep`
   (t3-cx-core-ast/garbage-collector-trigger.go:48).
-- `GarbageCollectorCollect` (t2-cx-runtime-gc/garbage-collector.go:108) receives the memory,
-  the heap bounds, the `RootTable` (t2-cx-runtime-gc/garbage-collector.go:68) and its own
-  `State` (t2-cx-runtime-gc/garbage-collector.go:82). It imports only t0-cx-core-valuetypes and
+- `GarbageCollectorCollect` (t2-cx-core-gc/garbage-collector.go:108) receives the memory,
+  the heap bounds, the `RootTable` (t2-cx-core-gc/garbage-collector.go:68) and its own
+  `State` (t2-cx-core-gc/garbage-collector.go:82). It imports only t0-cx-core-valuetypes and
   t1-cx-core-opcodetable and sees no CX IR, no `CXProgram` and no call stack.
 - `Heap.Pinned`, the `types.Allocator` hook, `types.Write_obj`,
   `types.Write_str`, `types.AllocWrite_obj_data` and
   `types.AllocWrite_str_data` are removed. The unused `DisplaceReferences` is
   removed with the old collector file.
-- Only t3-cx-core-ast may import t2-cx-runtime-gc. The old loop, t4-cx-runtime-opcodes, t5-cx-library-fileopcodes,
+- Only t3-cx-core-ast may import t2-cx-core-gc. The old loop, t4-cx-runtime-opcodes, t5-cx-library-fileopcodes,
   t4-cx-library-regexp, t4-cx-library-netopcodes and t6-cx-library-graphics still allocate through t3-cx-core-ast, which adds to
   the pressure but never collects. The vm and the IR base still reach nothing,
   and `make check-gcreach` enforces both rules.
@@ -330,7 +330,7 @@ t4-cx-runtime-interpreter: runLoop step, then GarbageCollectorCheck / GarbageCol
                    table), garbage-collector-trigger.go (check, trigger, heap resize)
                       |
                       v  memory, heap bounds, RootTable, State
-                 t2-cx-runtime-gc: GarbageCollectorCollect
+                 t2-cx-core-gc: GarbageCollectorCollect
                       |
                  t0-cx-core-valuetypes, t1-cx-core-opcodetable
 ```
@@ -406,8 +406,8 @@ references and keep the tick to collect cycles. The lead decides.
 `make check-gcreach` runs [check-gcreach.sh](../check-gcreach.sh) as part of
 `make check`. It fails when
 
-- t2-cx-runtime-ir or t3-cx-runtime-vm imports t3-cx-core-ast or t2-cx-runtime-gc,
-- a package other than t3-cx-core-ast imports t2-cx-runtime-gc, or
+- t2-cx-runtime-ir or t3-cx-runtime-vm imports t3-cx-core-ast or t2-cx-core-gc,
+- a package other than t3-cx-core-ast imports t2-cx-core-gc, or
 - a reach has no comment containing `GCREACH:` directly above it or in the
   doc comment of its function.
 

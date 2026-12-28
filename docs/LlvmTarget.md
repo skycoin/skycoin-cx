@@ -156,7 +156,7 @@ by TinyGo they call back into the Go side for `os.Args` and `os.Stdin`.
 
 The reflect functions take two more arguments, the address of the type
 table in `cx_mem` and the type number of `CxTypeOfValueGet`, and read the
-table as `t2-cx-library-reflecttable` does. They need nothing from the Go
+table as `t2-cx-core-reflecttable` does. They need nothing from the Go
 side, so a TinyGo build links the same C.
 
 The serialize functions take the same two arguments and encode as

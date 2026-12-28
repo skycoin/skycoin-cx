@@ -97,7 +97,7 @@ linters:
       - linters:
           - gosec
         text: "G103:"
-        path: (t2-cx-core-stringpool/|t11-cx-command-cx/run-heap_test\.go|t1-cx-core-sandbox/path-file-operation\.go|t2-cx-runtime-fileprovider/file-system-provider\.go|t1-cx-library-networkbatch/net-socket\.go|t4-cx-library-regexp/regexp-opcodes\.go|t5-cx-library-fileopcodes/osproc-run-opcode\.go|t5-cx-library-fileopcodes/osproc-command-run\.go)
+        path: (t2-cx-core-stringpool/|t11-cx-command-cx/run-heap_test\.go|t1-cx-core-sandbox/path-file-operation\.go|t2-cx-core-fileprovider/file-system-provider\.go|t1-cx-core-networkbatch/net-socket\.go|t4-cx-library-regexp/regexp-opcodes\.go|t5-cx-library-fileopcodes/osproc-run-opcode\.go|t5-cx-library-fileopcodes/osproc-command-run\.go)
       # Lint debt from before golangci-lint ran in CI, one rule per file and
       # linter. Fixing a file removes its rule, and the list only shrinks.
       - path: ^t0-cx-tools-benchmarks/compare-program_test\.go$
@@ -120,11 +120,11 @@ linters:
         linters: [errcheck, gosec]
       - path: ^t0-cx-core-compression/codec-compress_test\.go$
         linters: [errcheck]
-      - path: ^t0-cx-tools-packagestore/bolt-database\.go$
+      - path: ^t0-cx-compiler-packagestore/bolt-database\.go$
         linters: [errcheck]
-      - path: ^t0-cx-tools-packagestore/bolt-database_test\.go$
+      - path: ^t0-cx-compiler-packagestore/bolt-database_test\.go$
         linters: [errcheck]
-      - path: ^t0-cx-tools-packagestore/bolt-database-setup_test\.go$
+      - path: ^t0-cx-compiler-packagestore/bolt-database-setup_test\.go$
         linters: [errcheck]
       - path: ^t0-cx-core-valuetypes/type-definition-read\.go$
         linters: [unconvert, unparam]
@@ -188,17 +188,17 @@ linters:
         linters: [errcheck, gosec]
       - path: ^t1-cx-tools-programtest/program-test-run\.go$
         linters: [errcheck, misspell, staticcheck, unparam]
-      - path: ^t1-cx-library-networkbatch/net-batch-state\.go$
+      - path: ^t1-cx-core-networkbatch/net-batch-state\.go$
         linters: [errcheck]
-      - path: ^t1-cx-library-networkbatch/net-batch-state_test\.go$
+      - path: ^t1-cx-core-networkbatch/net-batch-state_test\.go$
         linters: [errcheck]
-      - path: ^t1-cx-library-networkbatch/net-record-writer\.go$
+      - path: ^t1-cx-core-networkbatch/net-record-writer\.go$
         linters: [errcheck]
-      - path: ^t1-cx-library-networkbatch/net-socket\.go$
+      - path: ^t1-cx-core-networkbatch/net-socket\.go$
         linters: [errcheck]
-      - path: ^t1-cx-tools-packageloader/program-load\.go$
+      - path: ^t1-cx-compiler-packageloader/program-load\.go$
         linters: [errcheck]
-      - path: ^t1-cx-tools-packageloader/text-form-encode\.go$
+      - path: ^t1-cx-compiler-packageloader/text-form-encode\.go$
         linters: [errcheck]
       - path: ^t1-cx-runtime-profiling/profile-start-stop\.go$
         linters: [errcheck]
@@ -276,9 +276,9 @@ linters:
         linters: [errcheck]
       - path: ^t5-cx-runtime-core/core-trailer\.go$
         linters: [errcheck]
-      - path: ^t1-cx-tools-packageloader/import-files-get_test\.go$
+      - path: ^t1-cx-compiler-packageloader/import-files-get_test\.go$
         linters: [staticcheck]
-      - path: ^t1-cx-tools-packageloader/import-files-get-setup_test\.go$
+      - path: ^t1-cx-compiler-packageloader/import-files-get-setup_test\.go$
         linters: [errcheck]
       - path: ^t6-cx-command-core/core-run\.go$
         linters: [errcheck]
@@ -308,11 +308,11 @@ linters:
         linters: [errcheck, ineffassign, staticcheck, unconvert]
       - path: ^t8-cx-compiler-typechecker/parameter-declaration-parse\.go$
         linters: [staticcheck]
-      - path: ^t9-cx-core-astapi/argument-add\.go$
+      - path: ^t9-cx-compiler-astapi/argument-add\.go$
         linters: [unconvert]
-      - path: ^t9-cx-core-astapi/argument-add_test\.go$
+      - path: ^t9-cx-compiler-astapi/argument-add_test\.go$
         linters: [errcheck]
-      - path: ^t9-cx-core-astapi/function-add-remove\.go$
+      - path: ^t9-cx-compiler-astapi/function-add-remove\.go$
         linters: [unconvert]
       - path: ^t9-cx-compiler-parsing/preliminary-stage\.go$
         linters: [errcheck]

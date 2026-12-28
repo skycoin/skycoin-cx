@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
-	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: tests use only CXProgramLoad and ImportFilesGet
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
+	"github.com/skycoin/skycoin-cx/t1-cx-compiler-packageloader" // thin: tests use only CXProgramLoad and ImportFilesGet
 	"github.com/skycoin/skycoin-cx/t2-cx-compiler-declarationextractor"
 )
 

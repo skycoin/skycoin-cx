@@ -6,13 +6,13 @@ import (
 	"log"
 	"path/filepath"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-compiler-packagestore" // thin: only Init and Close; no depth gain
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath" // thin: only the DatabaseFile and OutputDirectory paths; no depth gain
-	"github.com/skycoin/skycoin-cx/t0-cx-tools-packagestore"                    // thin: only Init and Close; no depth gain
-	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"                   // thin: only LoadCXProgram; no depth gain
-	"github.com/skycoin/skycoin-cx/t2-cx-tools-packageencoder"                  // thin: only SavePackagesToDisk; no depth gain
-	"github.com/skycoin/skycoin-cx/t2-cx-tools-packagegraph"                    // thin: only GetImportGraph; no depth gain
-	"github.com/skycoin/skycoin-cx/t2-cx-tools-packagetree"                     // thin: only GetImportTree; no depth gain
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath" // thin: only the DatabaseFile and OutputDirectory paths; no depth gain
+	"github.com/skycoin/skycoin-cx/t1-cx-compiler-packageloader"             // thin: only LoadCXProgram; no depth gain
+	"github.com/skycoin/skycoin-cx/t2-cx-tools-packageencoder"               // thin: only SavePackagesToDisk; no depth gain
+	"github.com/skycoin/skycoin-cx/t2-cx-tools-packagegraph"                 // thin: only GetImportGraph; no depth gain
+	"github.com/skycoin/skycoin-cx/t2-cx-tools-packagetree"                  // thin: only GetImportTree; no depth gain
 )
 
 func main() {

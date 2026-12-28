@@ -102,7 +102,7 @@ source text only, never a host path, and may not enable `osproc` or `net`.
 ## Why each task is a child process
 
 The CX VM keeps state per process. The compiler, the library tables and
-the open file table of `t0-cx-library-filetable` are globals, and
+the open file table of `t0-cx-core-filetable` are globals, and
 `cx.ProgramRun` runs a program that uses any system library but osproc,
 clock and random to its end under one lock. In one process a task that
 reads a file in a loop would hold every other task back. So each task is a

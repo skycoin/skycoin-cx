@@ -259,7 +259,7 @@ func TestFunctionalRun(t *testing.T) {
 // Thing is vague.
 type Thing struct{}
 `,
-	"t9-cx-core-astapi/argument-add_test.go": `package astapi_test
+	"t9-cx-compiler-astapi/argument-add_test.go": `package astapi_test
 
 import "testing"
 

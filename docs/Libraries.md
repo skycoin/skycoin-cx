@@ -14,7 +14,7 @@ The classification is data in code, `syspackages.PackageClassTable` in
 `syspackages.PackageKindOf`. Its tests fail when a built-in package or a
 `LibraryTable` library has no row, and when a Go package of a utility
 imports a system package, the host command layer
-(`t0-cx-runtime-hostcommand`) or a host package of the Go standard library
+(`t0-cx-core-hostcommand`) or a host package of the Go standard library
 (`os`, `net`, `os/exec`, `syscall`, `time`, `crypto/rand`, `math/rand` and
 the like). The exceptions are in `packagekind-allowlist.txt`, which only
 shrinks.
@@ -34,7 +34,7 @@ those of docs/Sandbox.md section 2.
 | `sys/os`, files | system | `file` (1) | `cxcorelibraryfile`, `nocxos` drops | file 101 to 111 | no |
 | `sys/os`, args, stdin, screen | system | `terminal` (5), on | every core | terminal 501 to 507 | no |
 | `sys/os`, `os.Exit` | system | none | `nocxos` drops | none | no |
-| `sys/net` (`t1-cx-library-networkbatch`) | system | `net` (2) | `cxcorelibrarynet` | net 201 to 210 | no |
+| `sys/net` (`t1-cx-core-networkbatch`) | system | `net` (2) | `cxcorelibrarynet` | net 201 to 210 | no |
 | `sys/osproc` | system | `osproc` (3) | `cxcorelibraryosproc`, `nocxos` drops | program 301 to 305, environment 1001 | no |
 | `sys/cxshell` | system | `cxshell` (11) | none, `cx build` refuses | shell 401 | no |
 | `sys/time` | system | `clock` (12), discouraged | `nocxos` drops | clock 801 and 802 | no |
@@ -103,7 +103,7 @@ Utilities that still read the host:
   expression on `os.Stderr`, past the terminal output. Both are in
   `packagekind-allowlist.txt`.
 
-The core vm (`t3-cx-runtime-vm`) imports `t1-cx-library-networkbatch` for
+The core vm (`t3-cx-runtime-vm`) imports `t1-cx-core-networkbatch` for
 `net.Update`. That goes away when `NetUpdate` becomes a command (T55f).
 
 ## 2. Proposal

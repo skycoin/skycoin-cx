@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-runtime-hosttrace"
+	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-core-hosttrace"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 

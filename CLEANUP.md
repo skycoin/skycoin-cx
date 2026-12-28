@@ -42,7 +42,7 @@ Counts are files, not rows.
 
 | Repo | Path | Files | Action | Now in | Reason |
 |---|---|---:|---|---|---|
-| cx | `cx/astapi/` | 10 | keep | `t9-cx-core-astapi` | Programmatic AST construction, used by the generator and tests |
+| cx | `cx/astapi/` | 10 | keep | `t9-cx-compiler-astapi` | Programmatic AST construction, used by the generator and tests |
 | cx | `cx/generator/` | 2 | keep | `t10-cx-tools-programgenerator` | Random program generator for the serializer tests |
 | cx | `cxparser/actions/` | 16 | keep | `t4-cx-compiler-astbuild` | Semantic actions called from the grammars |
 | cx | `cxparser/cxparsing/` | 3 | keep | `t9-cx-compiler-parsing` | Driver for the parse passes, gained SourceStringsParse |
@@ -75,18 +75,18 @@ Counts are files, not rows.
 | cx | `cmd/declaration_extractor/` | 70 | keep | `t2-cx-compiler-declarationextractor` | Declaration extraction for the new type checker, tests pass |
 | cx | `cmd/packageloader/` | 3 | keep | `t3-cx-tools-packagecli` | CLI main and makefile for the v1 loader |
 | cx | `cmd/packageloader2/` | 3 | merge | `t3-packageloader2` | CLI for the v2 loader, merge into t3-cx-tools-packagecli |
-| cx | `cmd/packageloader2/bolt/` | 1 | delete | `(shared t0-cx-tools-packagestore)` | Byte identical copy of packageloader/bolt |
+| cx | `cmd/packageloader2/bolt/` | 1 | delete | `(shared t0-cx-compiler-packagestore)` | Byte identical copy of packageloader/bolt |
 | cx | `cmd/packageloader2/encoder/` | 2 | delete | `(shared t2-cx-tools-packageencoder)` | Byte identical copy of packageloader/encoder |
-| cx | `cmd/packageloader2/file_output/` | 10 | delete | `(shared t1-cx-tools-packageloader)` | Byte identical copy of packageloader/file_output |
+| cx | `cmd/packageloader2/file_output/` | 10 | delete | `(shared t1-cx-compiler-packageloader)` | Byte identical copy of packageloader/file_output |
 | cx | `cmd/packageloader2/graph/` | 2 | merge | `t2-cx-tools-packagegraph` | Same code as v1, only its newer graph_test.go was kept |
-| cx | `cmd/packageloader2/loader/` | 26 | merge | `t1-plloader2` | Newer loader, merge into t1-cx-tools-packageloader once the type checker moves to it |
+| cx | `cmd/packageloader2/loader/` | 26 | merge | `t1-plloader2` | Newer loader, merge into t1-cx-compiler-packageloader once the type checker moves to it |
 | cx | `cmd/packageloader2/redis/` | 1 | delete | `(shared t0-plredis)` | Byte identical copy of packageloader/redis |
 | cx | `cmd/packageloader2/tree/` | 9 | merge | `t2-pltree2` | Newer tree, merge with t2-cx-tools-packagetree together with the loaders |
-| cx | `cmd/packageloader/bolt/` | 1 | keep | `t0-cx-tools-packagestore` | BoltDB store for the package loader |
+| cx | `cmd/packageloader/bolt/` | 1 | keep | `t0-cx-compiler-packagestore` | BoltDB store for the package loader |
 | cx | `cmd/packageloader/encoder/` | 2 | keep | `t2-cx-tools-packageencoder` | Package encoder |
-| cx | `cmd/packageloader/file_output/` | 10 | keep | `t1-cx-tools-packageloader` | Loads files back from the store |
+| cx | `cmd/packageloader/file_output/` | 10 | keep | `t1-cx-compiler-packageloader` | Loads files back from the store |
 | cx | `cmd/packageloader/graph/` | 2 | keep | `t2-cx-tools-packagegraph` | Import graph output |
-| cx | `cmd/packageloader/loader/` | 17 | keep | `t1-cx-tools-packageloader` | v1 loader, used by the type checker |
+| cx | `cmd/packageloader/loader/` | 17 | keep | `t1-cx-compiler-packageloader` | v1 loader, used by the type checker |
 | cx | `cmd/packageloader/redis/` | 1 | removed (#114) | `t0-plredis` | Redis store, superseded by bolt or a minimalist key-value store |
 | cx | `cmd/packageloader/tree/` | 7 | keep | `t2-cx-tools-packagetree` | Import tree output |
 | cx | `cmd/type_checker/` | 24 | keep | `t8-cx-compiler-typechecker` | Work in progress type checker, its tests panic upstream too |

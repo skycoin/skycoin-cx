@@ -5,7 +5,7 @@
 package serializeopcodes
 
 import (
-	reflecttable "github.com/skycoin/skycoin-cx/t2-cx-library-reflecttable"
+	reflecttable "github.com/skycoin/skycoin-cx/t2-cx-core-reflecttable"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 

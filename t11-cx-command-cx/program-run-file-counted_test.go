@@ -1,6 +1,6 @@
 package cx
 
-import "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-library-filetable"
+import "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
 
 // programRunFileCounted is an open file of a programRunFileCounter.
 type programRunFileCounted struct {

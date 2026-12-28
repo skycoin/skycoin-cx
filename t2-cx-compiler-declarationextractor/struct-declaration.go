@@ -1,7 +1,7 @@
 package declarationextractor
 
 import (
-	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
+	"github.com/skycoin/skycoin-cx/t1-cx-compiler-packageloader"
 )
 
 type StructDeclaration struct {

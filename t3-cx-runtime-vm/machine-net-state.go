@@ -3,7 +3,7 @@
 package vm
 
 import (
-	"github.com/skycoin/skycoin-cx/t1-cx-library-networkbatch"
+	"github.com/skycoin/skycoin-cx/t1-cx-core-networkbatch"
 )
 
 // MachineNetState is the net runtime of one program run.

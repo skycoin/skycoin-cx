@@ -102,7 +102,7 @@ document or check script.
     #380 and #379.
 15. **GC reach.** The vm executor (`t3-cx-runtime-vm`) and the IR base
     (`t2-cx-runtime-ir`) never import t3-cx-core-ast or the collector
-    (`t2-cx-runtime-gc`), which only t3-cx-core-ast imports. Every other place that
+    (`t2-cx-core-gc`), which only t3-cx-core-ast imports. Every other place that
     allocates on the heap, ticks the collector or touches a GC root table
     has a two line `GCREACH:` comment above it or above its function. `make
     check-gcreach` runs [check-gcreach.sh](../check-gcreach.sh). See
