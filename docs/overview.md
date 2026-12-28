@@ -14,9 +14,9 @@ See the README for the rule.
 * **t3-cx-core-ast/** the data structures representing a CX program, the memory
 model and the serializer. The root of the tree is the `CXProgram` struct.
 * **t4-cx-runtime-opcodes/**, **t4-cx-runtime-interpreter/** the runtime part of CX.
-* **t5-cx-compiler-partialparsing/**, **t8-cx-compiler-fullparsing/**, **t9-cx-compiler-parsing/**
+* **t5-cx-compiler-partialparsing/**, **t5-cx-compiler-fullparsing/**, **t6-cx-compiler-parsing/**
 the parser. It analyzes the source code and builds the tree above.
-* **t11-cx-command-cx/** the cx binary.
+* **t8-cx-command-cx/** the cx binary.
 * **vendor/** 3rd party code needed to build CX. It is not part of the CX
 sources themselves.
 
@@ -34,7 +34,7 @@ The CX parser analyzes the source code of a CX program and
 
 1. The first pass (in `t5-cx-compiler-partialparsing`) reads all the types, global variables and
 function names and stores them.
-2. The second pass (in `t8-cx-compiler-fullparsing`) reads the full source code of the program and
+2. The second pass (in `t5-cx-compiler-fullparsing`) reads the full source code of the program and
 creates the object tree representing the program. This tree will be passed to
 the interpreter run.
 

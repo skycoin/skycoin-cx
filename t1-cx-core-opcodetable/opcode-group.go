@@ -14,7 +14,7 @@ const (
 	OpcodeGroupOsCore
 	// OpcodeGroupRegexp is t4-cx-library-regexp, left out by the noregexp tag.
 	OpcodeGroupRegexp
-	// OpcodeGroupCxfx is t6-cx-library-graphics, linked only with the cxfx tag.
+	// OpcodeGroupCxfx is t5-cx-library-graphics, linked only with the cxfx tag.
 	OpcodeGroupCxfx
 	// OpcodeGroupCipher is the cipher library in t4-cx-library-cipher, left out by the
 	// nocipher tag.

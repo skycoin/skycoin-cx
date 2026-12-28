@@ -13,7 +13,7 @@
 
 ## CX Libraries:
 
-* https://github.com/skycoin/cxfx [video game library, now built in as t6-cx-library-graphics, see `make build-gui`]
+* https://github.com/skycoin/cxfx [video game library, now built in as t5-cx-library-graphics, see `make build-gui`]
 * cxm [math library], CXSL [general utilities library], CXCIPHER [crypto library] and CXML [machine learning library] by ReewassSquared. Their repositories are no longer online.
 * https://github.com/asahi3g/pumpcx [user interface library]
 

@@ -34,7 +34,7 @@ Counts are files, not rows.
 | cx | `cx/ast/` | 32 | keep | `t3-cx-core-ast` | AST, memory model, serializer and GC |
 | cx | `cx/constants/` | 2 | keep | `t1-cx-core-opcodetable` | Opcode, type and exit code constants |
 | cx | `cx/globals/` | 3 | removed | `CXProgram`, `CompileErrorList` | Its state moved into the program, and the cx command resolves CXPATH |
-| cx | `cx/init/` | 1 | keep | `t7-cx-runtime-libraries` | Builds an empty program and registers the stdlib |
+| cx | `cx/init/` | 1 | keep | `t6-cx-library-registry` | Builds an empty program and registers the stdlib |
 | cx | `cx/types/` | 5 | keep | `t0-cx-core-valuetypes` | Leaf type codes and pointer size, imported by everything |
 | cx | `cx/util/` | 1 | keep | `t0-cx-library-driver/t1-cx-core-sandbox`, `t0-cx-compiler-sourceargs`, `t0-cx-runtime-filelog` | Split by subject |
 
@@ -42,11 +42,11 @@ Counts are files, not rows.
 
 | Repo | Path | Files | Action | Now in | Reason |
 |---|---|---:|---|---|---|
-| cx | `cx/astapi/` | 10 | keep | `t9-cx-compiler-astapi` | Programmatic AST construction, used by the generator and tests |
-| cx | `cx/generator/` | 2 | keep | `t10-cx-tools-programgenerator` | Random program generator for the serializer tests |
+| cx | `cx/astapi/` | 10 | keep | `t7-cx-compiler-astapi` | Programmatic AST construction, used by the generator and tests |
+| cx | `cx/generator/` | 2 | keep | `t8-cx-tools-programgenerator` | Random program generator for the serializer tests |
 | cx | `cxparser/actions/` | 16 | keep | `t4-cx-compiler-astbuild` | Semantic actions called from the grammars |
-| cx | `cxparser/cxparsing/` | 3 | keep | `t9-cx-compiler-parsing` | Driver for the parse passes, gained SourceStringsParse |
-| cx | `cxparser/cxparsingcompletor/` | 7 | keep | `t8-cx-compiler-fullparsing` | Pass two grammar (.y) and its generated parser |
+| cx | `cxparser/cxparsing/` | 3 | keep | `t6-cx-compiler-parsing` | Driver for the parse passes, gained SourceStringsParse |
+| cx | `cxparser/cxparsingcompletor/` | 7 | keep | `t5-cx-compiler-fullparsing` | Pass two grammar (.y) and its generated parser |
 | cx | `cxparser/cxpartialparsing/` | 5 | keep | `t5-cx-compiler-partialparsing` | Pass one grammar (.y) and its generated parser |
 
 ## VM and runtime
@@ -62,7 +62,7 @@ Counts are files, not rows.
 |---|---|---:|---|---|---|
 | cx | `cx/packages/` | 1 | keep | `t0-cx-core-syspackages` | Registry of built in package names |
 | cx | `cx/packages/cipher/` | 3 | keep | `t4-cx-library-cipher` | CX cipher package, on by default now |
-| cx | `cx/packages/cxfx/` | 15 | keep | `t6-cx-library-graphics` | GL, GLFW, OpenAL and gltext bindings behind the cxfx tag (cgo) |
+| cx | `cx/packages/cxfx/` | 15 | keep | `t5-cx-library-graphics` | GL, GLFW, OpenAL and gltext bindings behind the cxfx tag (cgo) |
 | cx | `cx/packages/cxos/` | 7 | keep | `t5-cx-library-fileopcodes` | CX os, json, time and profile packages, on by default now |
 | cx | `cx/packages/regexp/` | 3 | keep | `t4-cx-library-regexp` | CX regexp package, on by default now |
 | cx | `cx/packages/tcp/` | 2 | keep | `t4-cx-library-netopcodes` | CX net library, batched since skycoin-cx 508 |
@@ -89,19 +89,19 @@ Counts are files, not rows.
 | cx | `cmd/packageloader/loader/` | 17 | keep | `t1-cx-compiler-packageloader` | v1 loader, used by the type checker |
 | cx | `cmd/packageloader/redis/` | 1 | removed (#114) | `t0-plredis` | Redis store, superseded by bolt or a minimalist key-value store |
 | cx | `cmd/packageloader/tree/` | 7 | keep | `t2-cx-tools-packagetree` | Import tree output |
-| cx | `cmd/type_checker/` | 24 | keep | `t8-cx-compiler-typechecker` | Work in progress type checker, its tests panic upstream too |
+| cx | `cmd/type_checker/` | 24 | keep | `t7-cx-compiler-typechecker` | Work in progress type checker, its tests panic upstream too |
 
 ## Tooling
 
 | Repo | Path | Files | Action | Now in | Reason |
 |---|---|---:|---|---|---|
-| cx | `cmd/cx/` | 5 | keep | `t11-cx-command-cx` | The cx compiler and interpreter binary |
+| cx | `cmd/cx/` | 5 | keep | `t8-cx-command-cx` | The cx compiler and interpreter binary |
 | cx | `cmd/cxmobile/` | 2 | delete | `t7-cx-command-mobile` | Android only (cxfx && android), unbuilt since 2021, cannot be tested here |
-| cx | `cmd/cxrepl/` | 1 | keep | `t10-cx-tools-repl` | REPL used by t11-cx-command-cx |
+| cx | `cmd/cxrepl/` | 1 | keep | `t7-cx-tools-repl` | REPL used by t8-cx-command-cx |
 | cx | `cmd/goyacc/` | 187 | delete | `go tool goyacc` | modernc goyacc copy, did not build and did not generate the parsers. golang.org/x/tools goyacc does |
-| cx | `cmd/token-fuzzer/` | 1 | keep | `t9-cx-tools-tokenfuzzer` | Lexer fuzzer, small |
+| cx | `cmd/token-fuzzer/` | 1 | keep | `t6-cx-tools-tokenfuzzer` | Lexer fuzzer, small |
 | cx | `cxparser/util/cxprof/` | 1 | merge | `t1-cxprof` | Nothing imports it, fold into t1-cx-runtime-profiling or delete |
-| cx | `cxparser/util/profiling/` | 1 | keep | `t1-cx-runtime-profiling` | Used by t11-cx-command-cx and the parser |
+| cx | `cxparser/util/profiling/` | 1 | keep | `t1-cx-runtime-profiling` | Used by t8-cx-command-cx and the parser |
 
 ## Tests
 

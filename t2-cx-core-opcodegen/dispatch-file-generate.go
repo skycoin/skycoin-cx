@@ -24,10 +24,10 @@ type dispatchGroup struct {
 }
 
 var dispatchGroups = []dispatchGroup{
-	{opcodetable.OpcodeGroupOsCore, "t5-cx-runtime-core/core-opcode-dispatch-os-core", "core", "coreOpcodeDispatchOsCore", "!nocxos", "nocxos", "github.com/skycoin/skycoin-cx/t4-cx-library-osopcodes", "osopcodes"},
-	{opcodetable.OpcodeGroupRegexp, "t5-cx-runtime-core/core-opcode-dispatch-regexp", "core", "coreOpcodeDispatchRegexp", "!noregexp", "noregexp", "github.com/skycoin/skycoin-cx/t4-cx-library-regexp", "regexp"},
-	{opcodetable.OpcodeGroupTerminal, "t5-cx-runtime-core/core-opcode-dispatch-terminal", "core", "coreOpcodeDispatchTerminal", "", "", "github.com/skycoin/skycoin-cx/t4-cx-library-terminalopcodes", "terminalopcodes"},
-	{opcodetable.OpcodeGroupCxfx, "t6-cx-library-graphics/cxfx-opcode-dispatch", "graphics", "CxfxOpcodeDispatch", "cxfx && !js", "!cxfx", "", ""},
+	{opcodetable.OpcodeGroupOsCore, "t5-cx-library-core/core-opcode-dispatch-os-core", "core", "coreOpcodeDispatchOsCore", "!nocxos", "nocxos", "github.com/skycoin/skycoin-cx/t4-cx-library-osopcodes", "osopcodes"},
+	{opcodetable.OpcodeGroupRegexp, "t5-cx-library-core/core-opcode-dispatch-regexp", "core", "coreOpcodeDispatchRegexp", "!noregexp", "noregexp", "github.com/skycoin/skycoin-cx/t4-cx-library-regexp", "regexp"},
+	{opcodetable.OpcodeGroupTerminal, "t5-cx-library-core/core-opcode-dispatch-terminal", "core", "coreOpcodeDispatchTerminal", "", "", "github.com/skycoin/skycoin-cx/t4-cx-library-terminalopcodes", "terminalopcodes"},
+	{opcodetable.OpcodeGroupCxfx, "t5-cx-library-graphics/cxfx-opcode-dispatch", "graphics", "CxfxOpcodeDispatch", "cxfx && !js", "!cxfx", "", ""},
 	{opcodetable.OpcodeGroupCxfx, cxfxDispatchWebglPath, "graphics", "CxfxOpcodeDispatch", "cxfx && js", "", "", ""},
 	{opcodetable.OpcodeGroupCipher, "t4-cx-library-cipher/cipher-opcode-dispatch", "cipher", "CipherOpcodeDispatch", "!nocipher", "nocipher", "", ""},
 	{opcodetable.OpcodeGroupNet, "t4-cx-library-netopcodes/net-opcode-dispatch", "netopcodes", "NetOpcodeDispatch", "", "", "", ""},
@@ -42,7 +42,7 @@ var dispatchGroups = []dispatchGroup{
 
 // cxfxDispatchWebglPath is the cxfx switch of the js/wasm build, which calls
 // t0-cx-library-webgl where the desktop switch calls go-gl.
-const cxfxDispatchWebglPath generatedFilePathText = "t6-cx-library-graphics/cxfx-opcode-dispatch-webgl"
+const cxfxDispatchWebglPath generatedFilePathText = "t5-cx-library-graphics/cxfx-opcode-dispatch-webgl"
 
 // coreImports are the handler packages of OpcodeGroupCore.
 var coreImports = map[goPackageName]goImportPathText{
@@ -56,7 +56,7 @@ const dispatchParameters goSourceText = "(prgrm *ast.CXProgram, code int, inputs
 
 // dispatchFiles returns the switch files: CoreOpcodeDispatch for the core
 // group, with the opcodes of the tagged core groups in their own files, and
-// CxfxOpcodeDispatch in t6-cx-library-graphics.
+// CxfxOpcodeDispatch in t5-cx-library-graphics.
 func (gen *generated) dispatchFiles() map[generatedFilePathText][]byte {
 	files := map[generatedFilePathText][]byte{}
 	var b bytes.Buffer
@@ -84,7 +84,7 @@ func (gen *generated) dispatchFiles() map[generatedFilePathText][]byte {
 		fmt.Fprintf(&b, ":\n\t\treturn %s(prgrm, code, inputs, outputs)\n", group.function)
 	}
 	b.WriteString("\tdefault:\n\t\treturn false\n\t}\n\treturn true\n}\n")
-	files["t5-cx-runtime-core/core-opcode-dispatch_gen.go"] = b.Bytes()
+	files["t5-cx-library-core/core-opcode-dispatch_gen.go"] = b.Bytes()
 	for _, group := range dispatchGroups {
 		files[group.path+"_gen.go"] = gen.dispatchGroupFile(group)
 		if group.tagOff != "" {

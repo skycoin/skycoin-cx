@@ -9,7 +9,6 @@ import (
 
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-core-hostcommand"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
@@ -18,11 +17,6 @@ const (
 	OsSeekCurrent
 	OsSeekEnd
 )
-
-// ValidFile returns the open file of the handle resource of prgrm, nil for one that is not open.
-func ValidFile(prgrm *ast.CXProgram, resource int32) filetable.File {
-	return prgrm.ProgramFileGet(resource)
-}
 
 // osFileCommandRun runs OsLibraryCommand on the provider of prgrm, docs/Sandbox.md section 2.
 func osFileCommandRun(prgrm *ast.CXProgram) *hostcommand.CommandResult {

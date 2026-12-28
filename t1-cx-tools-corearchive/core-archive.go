@@ -47,7 +47,7 @@ func FileName(libraries []syspackages.PackageLibraryName, goos PlatformOperating
 }
 
 // LibraryTags returns the go build tags that select libraries in
-// t6-cx-command-core, cxcorelibrary<library> for each.
+// t7-cx-command-core, cxcorelibrary<library> for each.
 func LibraryTags(libraries []syspackages.PackageLibraryName) []string {
 	tags := make([]string, 0, len(libraries))
 	for _, library := range libraries {

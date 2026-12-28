@@ -259,7 +259,7 @@ calls every bound function with sample inputs and prints the outputs,
 `testdata/go<package>.txt`, what that program printed on the machine that
 ran the generator. A function Go panics for with the sample inputs, such as
 `hex.Encode` into a short slice, is bound but not called by the test, and
-the report says so. `TestFunctionalGoStandardLibrary` of t11-cx-command-cx
+the report says so. `TestFunctionalGoStandardLibrary` of t8-cx-command-cx
 runs each program on the old loop and with `--executor=auto` and compares
 the output byte for byte with the oracle run by the Go of the host. math
 gives other last digits on other CPUs, such as arm64, where Go fuses

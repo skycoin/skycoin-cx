@@ -74,7 +74,7 @@ func main() {
 	os.Exit(report(os.Stdout, functions, codes, mode))
 }
 
-// buildTagsCxfx reports a build with the cxfx tag, which adds t6-cx-library-graphics.
+// buildTagsCxfx reports a build with the cxfx tag, which adds t5-cx-library-graphics.
 func buildTagsCxfx(tags string) bool {
 	for _, tag := range strings.FieldsFunc(tags, func(r rune) bool { return r == ',' || r == ' ' }) {
 		if tag == "cxfx" {
@@ -84,7 +84,7 @@ func buildTagsCxfx(tags string) bool {
 	return false
 }
 
-// codesCxfxOpen makes the codes of t6-cx-library-graphics open, for a build that has it.
+// codesCxfxOpen makes the codes of t5-cx-library-graphics open, for a build that has it.
 func codesCxfxOpen(codes map[codeIdentifier]codeEntry) {
 	for code, entry := range codes {
 		entry.cxfx = false
@@ -95,7 +95,7 @@ func codesCxfxOpen(codes map[codeIdentifier]codeEntry) {
 // readCodes reads the code table, one "STRHOT-nnn CLASS STATUS file function"
 // line per code. STATUS is open, removed, cxfx, open in the build with the
 // cxfx tag only, boundary, or boundary-cxfx, a boundary reached in the build
-// with the cxfx tag only. A boundary code in t6-cx-library-graphics is
+// with the cxfx tag only. A boundary code in t5-cx-library-graphics is
 // checked in that build only too. # starts a comment line.
 func readCodes(path string) (map[codeIdentifier]codeEntry, error) {
 	f, err := os.Open(path)
@@ -118,7 +118,7 @@ func readCodes(path string) (map[codeIdentifier]codeEntry, error) {
 			return nil, fmt.Errorf("%s:%d: %s listed twice", path, n, code)
 		}
 		boundary := status == codeStatusBoundary || status == codeStatusBoundaryCxfx
-		cxfx := status == codeStatusCxfx || status == codeStatusBoundaryCxfx || boundary && strings.HasPrefix(fields[3], "t6-cx-library-graphics/")
+		cxfx := status == codeStatusCxfx || status == codeStatusBoundaryCxfx || boundary && strings.HasPrefix(fields[3], "t5-cx-library-graphics/")
 		codes[code] = codeEntry{class: class, removed: status == codeStatusRemoved, cxfx: cxfx, boundary: boundary}
 	}
 	return codes, scanner.Err()
@@ -131,7 +131,7 @@ func codeStatusKnown(status codeStatusName) bool {
 // load type checks the module packages of the cx build and returns its
 // functions by full name.
 func load(tags string) (map[functionQualifiedName]*function, error) {
-	cmd := exec.Command("go", "list", "-deps", "-export", "-json", "-tags", tags, "./t11-cx-command-cx")
+	cmd := exec.Command("go", "list", "-deps", "-export", "-json", "-tags", tags, "./t8-cx-command-cx")
 	cmd.Stderr = os.Stderr
 	out, err := cmd.Output()
 	if err != nil {

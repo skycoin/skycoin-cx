@@ -69,7 +69,7 @@ records, see [ExecutionRecords.md](ExecutionRecords.md):
 ```
 CX_EXECUTION_RECORDS_IMAGE_CORE=$PWD/t4-cx-command-image/emulator-run.sh \
 CX_EXECUTION_RECORDS_IMAGE_FLAGS=-stack-size=16K CX_MCU_TARGET=cortex-m-qemu \
-go test -count=1 -run '^TestIntegrationExecutionRecords$' ./t11-cx-command-cx
+go test -count=1 -run '^TestIntegrationExecutionRecords$' ./t8-cx-command-cx
 ```
 
 With TinyGo 0.45.0-dev of the 0magnet fork and `-stack-size=16K`, all 236

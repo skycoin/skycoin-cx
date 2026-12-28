@@ -18,7 +18,7 @@ Found in [t5-cx-compiler-partialparsing/lexer-scan.go](../t5-cx-compiler-partial
 
 `Preliminarystage`
 
-The compiler creates an AST first by using regular expression parsing (found in [preliminary-stage.go](../t9-cx-compiler-parsing/preliminary-stage.go) which structures the AST to include all package declarations, import chains, struct declarations, and globals, skipping over comments. 
+The compiler creates an AST first by using regular expression parsing (found in [preliminary-stage.go](../t6-cx-compiler-parsing/preliminary-stage.go) which structures the AST to include all package declarations, import chains, struct declarations, and globals, skipping over comments. 
 This preliminary stage of parsing aids further stages since the structure of a CX repository and the names of custom types are already known. 
 
 `Passone`
@@ -32,7 +32,7 @@ The second parsing stage fully compiles functions and all expressions. This func
 Finally, the `main` function and invisible `*init` functions are created, the latter of which acts as an initializer for global variables. 
 
 The lifetime of a CX program in depth is given here:
-1. [Preliminarystage](../t9-cx-compiler-parsing/preliminary-stage.go) - here, a copy of the source code is passed in as an array of strings, along with the file names. A series of regular expressions are compiled to check for various things. Finally, the source code is iterated over, and for each file, we iterate over a scanner of the file. Then, for each successful scan:
+1. [Preliminarystage](../t6-cx-compiler-parsing/preliminary-stage.go) - here, a copy of the source code is passed in as an array of strings, along with the file names. A series of regular expressions are compiled to check for various things. Finally, the source code is iterated over, and for each file, we iterate over a scanner of the file. Then, for each successful scan:
     1. We first check if we’re in a comment or not. If we are, we continue scanning and ignore the following steps.
     2. Next, we check if this current line contains a package declaration. If so, then we check if the program has added a package with that name. If not, then we add that package to the CXProgram (PRGM0, basically the main program). Remember, now that package is the current package.
     3. We do the same thing for structures.

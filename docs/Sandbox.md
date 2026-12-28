@@ -47,7 +47,7 @@ that uses an operation that is not enabled is refused at load with
 | `js` | registered | off | `sys/js`, see JavascriptLibrary.md | none, cx for js/wasm only |
 
 `nocxos` drops the os opcodes entirely. The graphics opcodes of
-`t6-cx-library-graphics` are linked only with the `cxfx` tag and need cgo.
+`t5-cx-library-graphics` are linked only with the `cxfx` tag and need cgo.
 `clock`, `random` and `graphics` always ran until #822. They are gated
 because they break the determinism and self-containment of a program, and
 are discouraged. `clock` reads the host clock, so a program should take the
@@ -81,7 +81,7 @@ js/wasm). `sandbox.PathClean` rejects absolute paths and paths that leave the
 virtual root. `FileSystemEntry` carries no size, mode or time, so no backing
 leaks them. `TestIntegrationFileSystemBackingsDeterministic` checks the same results on every
 backing. Under TinyGo there is no `os.Root`, so `root-directory_tinygo.go` checks the
-path in Go (D130), and CI runs the `TestIntegrationProgramSandbox` tests of t11 with the TinyGo cx. Since T55b every file opcode issues a file command to the
+path in Go (D130), and CI runs the `TestIntegrationProgramSandbox` tests of t8-cx-command-cx with the TinyGo cx. Since T55b every file opcode issues a file command to the
 provider of section 2, which runs it on this backing. Nothing records file
 results yet (T55c). A program on the `os` backing depends on what the
 directory holds when it starts.
@@ -131,7 +131,7 @@ execution record. Keys and terminal size are not recorded.
 
 ### Graphics and input (cxfx)
 
-`t6-cx-library-graphics` binds go-gl, glfw and OpenAL. Input arrives as glfw
+`t5-cx-library-graphics` binds go-gl, glfw and OpenAL. Input arrives as glfw
 callbacks that call a CX function through the interpreter's `Callback`
 (`event-queue.go`, event types `AppKeyboard` to `AppPaint`). Nothing is recorded,
 and the order of events depends on the window system.
@@ -420,7 +420,7 @@ answers each command from the next entry, resource numbers included, so
 the opcodes never touch `filetable` or a backing on replay. For a pure
 entry it runs the command on a fresh `FileSystemProvider` over
 `sandbox.FileSystemMemoryMake()` and compares the result hash.
-`TestFunctionalFileSyncVm` in `t11-cx-command-cx` shows the vm file opcodes
+`TestFunctionalFileSyncVm` in `t8-cx-command-cx` shows the vm file opcodes
 answering from the backing the run chose.
 
 ### The trace provider (T57)
@@ -456,7 +456,7 @@ command, since the chain profile allows only pure ones. If question 4 allows
 a per-call ram disk, the chain entry adds the head hash of the call's record
 so a node checks the call's file effects too.
 
-The execution records harness of `t11-cx-command-cx` keeps its tuple. The
+The execution records harness of `t8-cx-command-cx` keeps its tuple. The
 record joins the input hash where the net record is now (D53).
 
 ## 5. Providers

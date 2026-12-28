@@ -29,11 +29,11 @@ numbers quoted below are the same in every build. See [Opcodes](#opcodes).
 
 ## Pipeline
 
-The `cx` command (`t11-cx-command-cx/program-run.go`) builds the program in this order.
+The `cx` command (`t8-cx-command-cx/program-run.go`) builds the program in this order.
 
 1. `actions.ConstantsInit`, `cxos.ConstantsInit` and `cxfx.ConstantsInit`
    fill the constant tables.
-2. `cxinit.ProgramMake` (`t7-cx-runtime-libraries/library-package-register.go`) returns an empty
+2. `cxinit.ProgramMake` (`t6-cx-library-registry/library-package-register.go`) returns an empty
    `*ast.CXProgram` and stores it in the package variable `actions.AST`.
    Every later stage writes into `actions.AST`.
 3. `cxinit.PackagesRegister` adds the native packages and registers the
@@ -46,10 +46,10 @@ The `cx` command (`t11-cx-command-cx/program-run.go`) builds the program in this
    of a name with the sorted names of `ast.NativeNames` once and caches the
    result by Gids in `CxIrState.CxIrStateNativeNames`. Constants such as
    `cx.SUCCESS` are found the same way in `actions.ConstNames`.
-4. `compileSourceStrings` (`t11-cx-command-cx/source-parse-compile.go`), which the cx command and
+4. `compileSourceStrings` (`t8-cx-command-cx/source-parse-compile.go`), which the cx command and
    the tests share, calls `cxparsing.SourceStringsParse`, which runs the
    two passes below.
-5. `cxparsing.SysInitFunctionAdd` (`t9-cx-compiler-parsing/preliminary-stage.go`) adds the function
+5. `cxparsing.SysInitFunctionAdd` (`t6-cx-compiler-parsing/preliminary-stage.go`) adds the function
    `*init` (`constants.SYS_INIT_FUNC`) to package `main`. Its body is
    `CXProgram.SysInitExpressions`, the global initializers collected by
    `actions.GlobalInPackageDeclare`.
@@ -59,7 +59,7 @@ The `cx` command (`t11-cx-command-cx/program-run.go`) builds the program in this
 
 ### Pass 1, declarations
 
-`cxparsing.Preliminarystage` (`t9-cx-compiler-parsing/preliminary-stage.go`) first scans every
+`cxparsing.Preliminarystage` (`t6-cx-compiler-parsing/preliminary-stage.go`) first scans every
 file with regular expressions for `package`, `type`, `var` and `import`
 lines. It then calls `cxparsing.Passone` for each file, which calls
 `cxpartialparsing.Parse` (`t5-cx-compiler-partialparsing`, generated from
@@ -73,7 +73,7 @@ global, but no function.
 
 `SourceStringsParse` then calls `cxparsing.Passtwo` for each file, which
 calls `cxparsingcompletor.Parse(cxparsingcompletor.LexerNew(b))`
-(`t8-cx-compiler-fullparsing`, generated from `parsingcompletor.y`). The grammar
+(`t5-cx-compiler-fullparsing`, generated from `parsingcompletor.y`). The grammar
 actions call into `t4-cx-compiler-astbuild`. They build expression lists bottom up, for
 example `actions.OperatorExpression`, `actions.PostfixExpressionFunCall`,
 `actions.SelectionExpressions`, `actions.IterationExpressions`,
@@ -380,7 +380,7 @@ run, so the heap grows without a Go allocation (D42). `Stack.StartsAt` stays 0.
 * Data. `actions.PrimaryWrite` (`t4-cx-compiler-astbuild/primary-expression-write.go`) appends every
   literal and global to the data segment at compile time, grows
   `Data.Size` and moves `Heap.StartsAt` to `Data.StartsAt + Data.Size`.
-  `libraries.ProgramMake` starts both at the stack size, so a program
+  `registry.ProgramMake` starts both at the stack size, so a program
   without data has its heap right after the stack.
   A literal's `Offset` is absolute.
 * Heap. `ast.SequenceAllocate` (`t3-cx-core-ast/program-memory-allocate.go`) allocates objects.
@@ -533,7 +533,7 @@ per-expression native copies.
 * A serialized program is a snapshot of the arenas and managers of a
   compiled program. `Deserialize` gives back a program that lowers and runs
   as the original does, on vm and on the old loop. The image-old and
-  image-vm forms of `TestIntegrationExecutionRecords` in `t11-cx-command-cx` check this for every
+  image-vm forms of `TestIntegrationExecutionRecords` in `t8-cx-command-cx` check this for every
   recorded program, see [ExecutionRecords.md](ExecutionRecords.md).
 * With `includeMemory` the memory goes in too, from its first to its last
   nonzero byte. Without it `Deserialize` makes zeroed memory of the same
@@ -675,8 +675,8 @@ after one, so a program only loads in a build with its pointer size
 
 ### Built programs
 
-`cx build` (`t11-cx-command-cx/build-command.go`) writes one executable file: the core binary
-of `t6-cx-command-core`, then the serialized program with its memory and no
+`cx build` (`t8-cx-command-cx/build-command.go`) writes one executable file: the core binary
+of `t7-cx-command-core`, then the serialized program with its memory and no
 compression, then a 32 byte trailer, little endian.
 
 | Offset from the trailer start | Size | Field |
@@ -689,8 +689,8 @@ compression, then a 32 byte trailer, little endian.
 
 The serialized form has no total length, so the trailer gives both the
 offset and the length, and the offset plus the length plus 32 must be the
-file size. `core.TrailerAppend` writes it and `core.TrailerRead`
-(`t5-cx-runtime-core/trailer-append-read.go`) reads it from `os.Executable()` when the
+file size. `programrun.TrailerAppend` writes it and `programrun.TrailerRead`
+(`t6-cx-command-programrun/trailer-append-read.go`) reads it from `os.Executable()` when the
 core starts. A file without the magic is no built program, and the core
 prints a message and exits with `CX_COMPILATION_ERROR`. A trailer that does
 not fit the file or whose checksum fails is `FileErrorCodeContentInvalid`.
@@ -699,7 +699,7 @@ not fit the file or whose checksum fails is `FileErrorCodeContentInvalid`.
 `LibraryCall` and those of `sys/regexp`, `sys/time` and `os.Exit`
 (`t4-cx-library-osopcodes`), and the system libraries the core links. A library is
 linked by the build tag `cxcorelibraryfile`, `cxcorelibrarynet`,
-`cxcorelibraryosproc` or `cxcorelibrarycipher`, whose file in `t6-cx-command-core` adds its register
+`cxcorelibraryosproc` or `cxcorelibrarycipher`, whose file in `t7-cx-command-core` adds its register
 function and its opcode switch. Every core is also built with the tag
 `cxcore`, so the vm and the run start leave the net library out of a core
 without `cxcorelibrarynet` (D119). `make build` builds a core for every set, named by
@@ -735,9 +735,9 @@ This document does not list the opcodes. The list is
   with its handler, signature and typed operator form. `make
   generate-opcodes` runs t2-cx-core-opcodegen, which writes the signature,
   operator and name tables of `t1-cx-core-opcodetable/opcode-signatures_gen.go` and
-  the opcode switch: `CoreOpcodeDispatch` in t5-cx-runtime-core, with the
+  the opcode switch: `CoreOpcodeDispatch` in t5-cx-library-core, with the
   `nocxos` and `noregexp` groups in their own files, and `CxfxOpcodeDispatch`
-  in t6-cx-library-graphics under the `cxfx` tag. Each case calls the handler directly,
+  in t5-cx-library-graphics under the `cxfx` tag. Each case calls the handler directly,
   or, for a row whose handler is a call such as
   `cxfx.gl.Clear(uint32(%0))`, makes that call inline with the operands read
   at their offsets, which the simple GL and GLFW calls do (#432).
@@ -752,7 +752,7 @@ This document does not list the opcodes. The list is
   functions, adds opcodes outside the table. It names each one in
   `ast.NativeNames`, gives the compiler its native through
   `ast.NativeFunctionHost` and runs it from a wrapper of `ast.OpcodeDispatch`.
-  These opcodes run on the old loop only. `TestFunctionalNativeFunctionHost` in t11-cx-command-cx
+  These opcodes run on the old loop only. `TestFunctionalNativeFunctionHost` in t8-cx-command-cx
   shows the three steps.
 * `LibraryCall` (795, `constants.OP_LIBRARY_CALL`) has no definition row
   and no name, so no program calls it by name, and the loop runs it. The system library functions have
@@ -1082,7 +1082,7 @@ and the rest of the program runs on vm.
   random or clock library, or a registered function without a vm form, to
   `OpcodeOldLoopOperatorRun` with `InstrN` the index of its atomic operator,
   followed by `OpcodeHeapCollect`.
-  `core.ExecutorLowerWithOldLoopOperators` uses it for
+  `programrun.ExecutorLowerWithOldLoopOperators` uses it for
   `--executor=auto` and `vm`. `cx build`, cxir and `--target=llvm` use
   `lower.Program`, and `ImageCheck` refuses the opcode, as an image file has
   no program whose old loop could run it.

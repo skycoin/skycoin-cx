@@ -147,7 +147,7 @@ do not change.
 ### Local dependencies
 
 Today an import resolves only under `$CXPATH/src` (`--cxpath`, else
-`CXPATH`, else `~/cx`, in `t11-cx-command-cx/source-parse-compile.go`). That is one
+`CXPATH`, else `~/cx`, in `t8-cx-command-cx/source-parse-compile.go`). That is one
 global workspace per user, outside the project and not versioned with it.
 
 ```

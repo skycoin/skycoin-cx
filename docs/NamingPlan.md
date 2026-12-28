@@ -134,19 +134,19 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | `t5-cxos` | `t5-cx-library-fileopcodes` | `fileopcodes` | the file library opcodes |
 | `t5-cxpartialparsing` | `t5-cx-compiler-partialparsing` | `partialparsing` | the declaration pass parser |
 | `t5-plfileoutput` | `t5-cx-tools-packagefiles` | `packagefiles` | the files of stored packages |
-| `t6-cx-core-run` | `t6-cx-command-core` | `main` | the cx-core command of cx build |
-| `t6-cxfx` | `t6-cx-library-graphics` | `graphics` | the GL, GLFW, AL and gltext libraries |
+| `t6-cx-core-run` | `t7-cx-command-core` | `main` | the cx-core command of cx build |
+| `t6-cxfx` | `t5-cx-library-graphics` | `graphics` | the GL, GLFW, AL and gltext libraries |
 | `t6-declextractor` | `t6-cx-compiler-declarationextractor` | `declarationextractor` | the declaration extractor |
 | `t7-cxmobile` | `t7-cx-command-mobile` | `main` | the mobile command |
-| `t7-init` | `t7-cx-runtime-libraries` | `libraries` | registers the libraries of a program |
-| `t8-cxparsingcompletor` | `t8-cx-compiler-fullparsing` | `fullparsing` | the parser of function bodies |
-| `t8-typechecker` | `t8-cx-compiler-typechecker` | `typechecker` | the type checker |
-| `t9-astapi` | `t9-cx-compiler-astapi` | `astapi` | the AST editing API |
-| `t9-cxparsing` | `t9-cx-compiler-parsing` | `parsing` | the parse driver |
-| `t9-token-fuzzer` | `t9-cx-tools-tokenfuzzer` | `main` | the token fuzzer |
-| `t10-cxrepl` | `t10-cx-tools-repl` | `repl` | the REPL |
-| `t10-generator` | `t10-cx-tools-programgenerator` | `programgenerator` | the random program generator |
-| `t11-cx` | `t11-cx-command-cx` | `main` | the cx command |
+| `t7-init` | `t6-cx-library-registry` | `libraries` | registers the libraries of a program |
+| `t8-cxparsingcompletor` | `t5-cx-compiler-fullparsing` | `fullparsing` | the parser of function bodies |
+| `t8-typechecker` | `t7-cx-compiler-typechecker` | `typechecker` | the type checker |
+| `t9-astapi` | `t7-cx-compiler-astapi` | `astapi` | the AST editing API |
+| `t9-cxparsing` | `t6-cx-compiler-parsing` | `parsing` | the parse driver |
+| `t9-token-fuzzer` | `t6-cx-tools-tokenfuzzer` | `main` | the token fuzzer |
+| `t10-cxrepl` | `t7-cx-tools-repl` | `repl` | the REPL |
+| `t10-generator` | `t8-cx-tools-programgenerator` | `programgenerator` | the random program generator |
+| `t11-cx` | `t8-cx-command-cx` | `main` | the cx command |
 | `t4-cx-core-image` | `t4-cx-command-image` | `main` | the command that runs a vm image with no parser |
 
 ## Renames
@@ -1155,7 +1155,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | 7 | field | `Lexer.l` | `l` |
 | 7 | field | `Lexer.r` | `r` |
 
-### t5-cx-runtime-core
+### t5-cx-library-core
 
 | Step | Kind | Old | New |
 |---|---|---|---|

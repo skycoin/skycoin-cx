@@ -1,5 +1,5 @@
 t0-cx-core-valuetypes/type-definition-read.go:1 runtime: panicIf of the cast helpers unwinds the old loop to its run boundary
-t10-cx-tools-programgenerator/program-random-generate.go:2 tools: developer program generator, not on a run or chain path
+t8-cx-tools-programgenerator/program-random-generate.go:2 tools: developer program generator, not on a run or chain path
 t3-cx-core-ast/cx-argument-make.go:2 compiler: struct parameter of a package the compiler has just added
 t3-cx-core-ast/cx-expression-type.go:4 unreachable: Deserialize checks the references of a state, the compiler those of source
 t3-cx-core-ast/cx-function-make.go:2 unreachable: Deserialize checks the references of a state, the compiler those of source
@@ -11,13 +11,13 @@ t3-cx-core-ast/printable-value-append.go:1 runtime: unknown type code in a print
 t3-cx-core-ast/program-memory-allocate.go:1 host: a run of a program whose memory the host released, a host bug
 t4-cx-runtime-printer/stack-print.go:3 unreachable: Deserialize checks the references of a state, the compiler those of source
 t5-cx-compiler-partialparsing/lexer-token-value.go:1 repl: a lexer error of the REPL unwinds to its recover, the compiler records it
-t6-cx-library-graphics/browser-library-missing_js.go:1 graphics: sys/gltext and sys/al called in the browser build of cxfx, never in a chain
-t6-cx-library-graphics/cxfx-file-failure.go:5 graphics: handle table failures of the cxfx build, never in a chain
-t6-cx-library-graphics/gl-desktop-binding.go:14 graphics: GL loader failures of the cxfx build, never in a chain
-t6-cx-library-graphics/gl-webgl-binding_js.go:3 graphics: WebGL context and GL object failures of the browser build of cxfx, never in a chain
-t6-cx-library-graphics/glfw-opcodes.go:1 graphics: GLFW failures of the cxfx build, never in a chain
-t6-cx-library-graphics/gltext-opcodes.go:1 graphics: font failures of the cxfx build, never in a chain
-t6-cx-library-graphics/openal-opcodes.go:1 graphics: OpenAL failures of the cxfx build, never in a chain
-t6-cx-library-graphics/openal-wav-load.go:2 graphics: OpenAL failures of the cxfx build, never in a chain
-t6-cx-library-graphics/opengl-opcodes.go:2 graphics: GL failures of the cxfx build, never in a chain
-t8-cx-compiler-fullparsing/lexer-token-value.go:1 repl: a lexer error of the REPL unwinds to its recover, the compiler records it
+t5-cx-library-graphics/browser-library-missing_js.go:1 graphics: sys/gltext and sys/al called in the browser build of cxfx, never in a chain
+t5-cx-library-graphics/cxfx-file-failure.go:5 graphics: handle table failures of the cxfx build, never in a chain
+t5-cx-library-graphics/gl-desktop-binding.go:14 graphics: GL loader failures of the cxfx build, never in a chain
+t5-cx-library-graphics/gl-webgl-binding_js.go:3 graphics: WebGL context and GL object failures of the browser build of cxfx, never in a chain
+t5-cx-library-graphics/glfw-opcodes.go:1 graphics: GLFW failures of the cxfx build, never in a chain
+t5-cx-library-graphics/gltext-opcodes.go:1 graphics: font failures of the cxfx build, never in a chain
+t5-cx-library-graphics/openal-opcodes.go:1 graphics: OpenAL failures of the cxfx build, never in a chain
+t5-cx-library-graphics/openal-wav-load.go:2 graphics: OpenAL failures of the cxfx build, never in a chain
+t5-cx-library-graphics/opengl-opcodes.go:2 graphics: GL failures of the cxfx build, never in a chain
+t5-cx-compiler-fullparsing/lexer-token-value.go:1 repl: a lexer error of the REPL unwinds to its recover, the compiler records it

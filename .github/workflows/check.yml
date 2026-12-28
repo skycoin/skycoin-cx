@@ -69,7 +69,7 @@ jobs:
         with:
           go-version-file: go.mod
       - run: make check-reproducible
-      - run: CX_RELEASE_ARCHIVE_TEST=1 go test -count=1 -run TestIntegrationReleaseArchiveSingleBinary ./t11-cx-command-cx
+      - run: CX_RELEASE_ARCHIVE_TEST=1 go test -count=1 -run TestIntegrationReleaseArchiveSingleBinary ./t8-cx-command-cx
 
   vet-gui:
     runs-on: ubuntu-latest
@@ -148,7 +148,7 @@ jobs:
           path: ~/.cache/tinygo
           key: tinygo-${{ env.TINYGO_RELEASE }}-${{ hashFiles('go.sum', '**/*.go') }}
           restore-keys: tinygo-${{ env.TINYGO_RELEASE }}-
-      - run: go test -count=1 -run 'TestIntegrationBuildLlvmToolchainChoice|TestIntegrationBuildLlvmTinygo' ./t11-cx-command-cx
+      - run: go test -count=1 -run 'TestIntegrationBuildLlvmToolchainChoice|TestIntegrationBuildLlvmTinygo' ./t8-cx-command-cx
       - run: make run-mcu MCU_TARGET=cortex-m-qemu
       - run: make build-mcu MCU_TARGET=pico
       - if: steps.scope.outputs.full == 'true'
@@ -161,7 +161,7 @@ jobs:
           ./bin/cx-tinygo tests/examples/hello-world.cx | grep -qx "Hello World!"
       - name: hash the BLAKE3 vectors with the portable hash of the TinyGo cx
         if: steps.scope.outputs.full == 'true'
-        run: CX_EXECUTION_RECORDS_CX="$PWD/bin/cx-tinygo" go test -count=1 -run '^TestFunctionalCipherHashMatchesBlake3Vectors$' ./t11-cx-command-cx
+        run: CX_EXECUTION_RECORDS_CX="$PWD/bin/cx-tinygo" go test -count=1 -run '^TestFunctionalCipherHashMatchesBlake3Vectors$' ./t8-cx-command-cx
       - name: run the sandbox tests with the TinyGo cx, whose root checks paths in Go
         if: steps.scope.outputs.full == 'true'
-        run: CX_EXECUTION_RECORDS_CX="$PWD/bin/cx-tinygo" go test -count=1 -run '^TestIntegrationProgramSandbox' ./t11-cx-command-cx
+        run: CX_EXECUTION_RECORDS_CX="$PWD/bin/cx-tinygo" go test -count=1 -run '^TestIntegrationProgramSandbox' ./t8-cx-command-cx

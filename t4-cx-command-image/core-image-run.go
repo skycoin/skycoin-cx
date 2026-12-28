@@ -58,7 +58,7 @@ func coreImageRun() int32 {
 }
 
 // coreImageMachineRun runs the init entry and then main, as
-// ExecutorVmRunMachine of t5-cx-runtime-core does.
+// ExecutorVmRunMachine of t6-cx-command-programrun does.
 func coreImageMachineRun(machine *vm.Machine, writer *output.Writer) int32 {
 	image := machine.MachineImage
 	framePointer := uint32(0)

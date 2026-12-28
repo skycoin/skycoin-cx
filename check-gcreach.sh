@@ -30,7 +30,7 @@ find . -path ./vendor -prune -o -path ./.git -prune -o -path ./.claude -prune -o
 	xargs awk -v list="$list" '
 function reach(line) {
 	if (line ~ /"github\.com\/skycoin\/skycoin-cx\/t3-cx-core-ast"/)
-		return FILENAME ~ /^(t4-cx-runtime-interpreter|t5-cx-runtime-core|t4-cx-compiler-lower|t4-cx-runtime-opcodes)\//
+		return FILENAME ~ /^(t4-cx-runtime-interpreter|t5-cx-library-core|t6-cx-command-programrun|t4-cx-compiler-lower|t4-cx-runtime-opcodes)\//
 	if (line ~ /"github\.com\/skycoin\/skycoin-cx\/t2-cx-core-gc"/)
 		return 0
 	if (line ~ /^func (\([^)]*\) )?(GarbageCollectorCheck|GarbageCollectorTrigger|SequenceAllocate|StrAllocate|StrAllocateAt|StrBytesAllocateAt|EscapedAllocate|SliceResizeEx|MemoryResize|gcFrameRoots|gcGlobalRoots)\(/)

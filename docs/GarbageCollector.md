@@ -104,7 +104,7 @@ scratch go to a reserve that the next `EnsureMinimumHeapSize` takes, so the
 process allocates them once instead of once per load (D106). The reserve is
 not cleared. The heap clears the bytes it grows into, and a collection leaves
 the bitmaps clear, so only scratch from a collection that did not finish is
-dropped. The REPL, the t11-cx-command-cx tests and the playground release each
+dropped. The REPL, the t8-cx-command-cx tests and the playground release each
 program before the next.
 
 | Scratch | Size | Use |
@@ -145,7 +145,7 @@ the pressure limit and the resize after a collection on the machine fields
   expression that allocates. The pressure only grows at an allocation, so
   it collects after the same expressions as the tick of the old loop after
   every step. Code that allocates nothing has no tick.
-- The collection is a `vm.HeapCollector`, which t5-cx-runtime-core gives
+- The collection is a `vm.HeapCollector`, which t6-cx-command-programrun gives
   the machine. `ast.GarbageCollectorVmCollect` builds the root table from
   the globals and the frames of the machine, `MachineFrames[:MachineDepth]`
   and the current function, with the roots `gcFrameRoots` gives the old
@@ -168,7 +168,8 @@ the pressure limit and the resize after a collection on the machine fields
 | t4-cx-compiler-lower | yes | no. It reads the program and emits the heap opcodes |
 | t4-cx-runtime-interpreter, the old loop | yes | the tick, and allocation through its opcodes |
 | t4-cx-runtime-opcodes | yes | allocation, in 17 of its 22 files |
-| t5-cx-runtime-core, the executor | yes | through the old loop, and the collector it gives vm |
+| t5-cx-library-core, the opcode switch | yes | no. It hands the operands to the handlers |
+| t6-cx-command-programrun, the executor | yes | through the old loop, and the collector it gives vm |
 
 `make check-gcreach` fails when t2-cx-runtime-ir or t3-cx-runtime-vm imports
 t3-cx-core-ast or t2-cx-core-gc.
@@ -190,7 +191,7 @@ Lines are as of this document. Regenerate them with `./check-gcreach.sh -l`.
 
 - t4-cx-compiler-lower/lower-program.go:20, lower-printf.go:12. Reads only
 - t4-cx-runtime-interpreter/program-run.go:11, callback-run.go:9
-- t5-cx-runtime-core/library-opcode-register.go:15, executor-run.go:12
+- t5-cx-library-core/library-opcode-register.go, t6-cx-command-programrun/executor-run.go
 - t4-cx-runtime-opcodes, allocating: op_aff.go:11, f32-opcodes.go:10, f64-opcodes.go:10,
   format-print-opcodes.go:11, i8-opcodes.go:9, i16-opcodes.go:9, i32-opcodes.go:9, i64-opcodes.go:9,
   serialize-opcodes.go:8, slice-opcodes.go:8, stdin-read-output-flush.go:10, str-opcodes.go:12,
@@ -219,7 +220,7 @@ Lines are as of this document. Regenerate them with `./check-gcreach.sh -l`.
 - t4-cx-runtime-opcodes/serialize-opcodes.go:24 `OpSerialize`
 - t4-cx-runtime-opcodes/str-opcodes.go:159 `OpStrBytesOfString`
 - t4-cx-library-regexp/regexp-opcodes.go:32 `regexpCompile`
-- t6-cx-library-graphics/event-queue.go:64, glfw-opcodes.go:237, openal-wav-load.go:47,
+- t5-cx-library-graphics/event-queue.go:64, glfw-opcodes.go:237, openal-wav-load.go:47,
   opengl-opcodes.go:464
 
 Through these, every opcode that writes a str or grows a slice allocates.
@@ -250,27 +251,27 @@ allocator ran the collector itself.
 - `StrAllocateAt` (t3-cx-core-ast/program-memory-allocate.go:141) protected one such address by
   storing it in `Heap.Pinned` at line 142, and nothing else was protected.
 - t0-cx-core-valuetypes held a function variable `Allocator` (t0-cx-core-valuetypes/type-definition-read.go:149), which
-  t11-cx-command-cx/program-run.go:94 and t6-cx-command-core/core-run.go:27 set to `ast.SequenceAllocate`,
+  t8-cx-command-cx/program-run.go:94 and t7-cx-command-core/core-run.go:27 set to `ast.SequenceAllocate`,
   so the lowest tier reached the collector through a hook.
 - `MarkAndCompact` took the whole `*CXProgram`. It read the globals through
   `gcGlobalRoots` (t3-cx-core-ast/garbage-collector-type-cache.go:276), walked `CallStack` and each
   function's `ListOfSlots` and `ListOfPointers` (t3-cx-core-ast/cx-function_def.go:57
   and :48) through `gcFrameRoots` (t3-cx-core-ast/garbage-collector-type-cache.go:241), and kept its
   scratch memory in `HeapSegmentStruct` (t3-cx-core-ast/cx-program-object-access.go:31).
-- The old loop (t4-cx-runtime-interpreter), t4-cx-runtime-opcodes, t5-cx-library-fileopcodes, t4-cx-library-regexp, t4-cx-library-netopcodes, t6-cx-library-graphics
-  and t5-cx-runtime-core all reached the collector through allocation. The vm
+- The old loop (t4-cx-runtime-interpreter), t4-cx-runtime-opcodes, t5-cx-library-fileopcodes, t4-cx-library-regexp, t4-cx-library-netopcodes, t5-cx-library-graphics
+  and t6-cx-command-programrun all reached the collector through allocation. The vm
   (t3-cx-runtime-vm) and the IR base (t2-cx-runtime-ir) did not.
 
 ```
-t11-cx-command-cx, t6-cx-command-core ----- set types.Allocator = ast.SequenceAllocate
+t8-cx-command-cx, t7-cx-command-core ----- set types.Allocator = ast.SequenceAllocate
         |
-t5-cx-runtime-core
+t6-cx-command-programrun --> t5-cx-library-core
    |            \
    |             t4-cx-compiler-lower --> t2-cx-runtime-ir   (GC free)
    |                                           ^
    |             t3-cx-runtime-vm -------------+             (GC free)
    |
-t4-cx-runtime-interpreter (old loop) --> t4-cx-runtime-opcodes, t5-*, t6-cx-library-graphics
+t4-cx-runtime-interpreter (old loop) --> t4-cx-runtime-opcodes, t5-*, t5-cx-library-graphics
    |                          |
    +--------------------------+--> t3-cx-core-ast
                                      SequenceAllocate --> MarkAndCompact(*CXProgram)
@@ -309,14 +310,14 @@ the collector between steps.
   `types.AllocWrite_str_data` are removed. The unused `DisplaceReferences` is
   removed with the old collector file.
 - Only t3-cx-core-ast may import t2-cx-core-gc. The old loop, t4-cx-runtime-opcodes, t5-cx-library-fileopcodes,
-  t4-cx-library-regexp, t4-cx-library-netopcodes and t6-cx-library-graphics still allocate through t3-cx-core-ast, which adds to
+  t4-cx-library-regexp, t4-cx-library-netopcodes and t5-cx-library-graphics still allocate through t3-cx-core-ast, which adds to
   the pressure but never collects. The vm and the IR base still reach nothing,
   and `make check-gcreach` enforces both rules.
 
 ```
-t11-cx-command-cx, t6-cx-command-core
+t8-cx-command-cx, t7-cx-command-core
         |
-t5-cx-runtime-core
+t6-cx-command-programrun --> t5-cx-library-core
    |            \
    |             t4-cx-compiler-lower --> t2-cx-runtime-ir   (GC free)
    |                                           ^
@@ -324,7 +325,7 @@ t5-cx-runtime-core
    |
 t4-cx-runtime-interpreter: runLoop step, then GarbageCollectorCheck / GarbageCollectorTrigger
    |    \
-   |     t4-cx-runtime-opcodes, t5-*, t6-cx-library-graphics: allocate, add to Heap.Pressure
+   |     t4-cx-runtime-opcodes, t5-*, t5-cx-library-graphics: allocate, add to Heap.Pressure
    |          |
    +----------+--> t3-cx-core-ast: SequenceAllocate (grows, counts), garbage-collector-type-cache.go (root
                    table), garbage-collector-trigger.go (check, trigger, heap resize)
@@ -411,7 +412,7 @@ references and keep the tick to collect cycles. The lead decides.
 - a reach has no comment containing `GCREACH:` directly above it or in the
   doc comment of its function.
 
-A reach is an import of t3-cx-core-ast in t4-cx-runtime-interpreter, t5-cx-runtime-core,
+A reach is an import of t3-cx-core-ast in t4-cx-runtime-interpreter, t5-cx-library-core, t6-cx-command-programrun,
 t4-cx-compiler-lower or t4-cx-runtime-opcodes, a call of `GarbageCollectorCheck`,
 `GarbageCollectorTrigger`, `GarbageCollectorCollect`, `SequenceAllocate`,
 `StrAllocate`, `StrAllocateAt`, `StrBytesAllocateAt`, `EscapedAllocate`, `SliceResizeEx`,

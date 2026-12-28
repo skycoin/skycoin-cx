@@ -31,8 +31,8 @@ STRHOT-001 P open t4-cx-runtime-opcodes/op.go coded
 STRHOT-002 O open t4-cx-runtime-opcodes/op.go line
 STRHOT-003 E open t4-cx-runtime-opcodes/op.go gone
 STRHOT-004 I removed t4-cx-runtime-opcodes/op.go older
-STRHOT-005 O cxfx t6-cx-library-graphics/graphics.go OpGraphicsName
-STRHOT-006 B boundary t6-cx-library-graphics/graphics.go graphicsName
+STRHOT-005 O cxfx t5-cx-library-graphics/graphics.go OpGraphicsName
+STRHOT-006 B boundary t5-cx-library-graphics/graphics.go graphicsName
 STRHOT-007 B boundary t4-cx-runtime-opcodes/op.go gone
 `,
 	"t3-cx-core-ast/ast.go": `package ast
@@ -117,9 +117,9 @@ func OpResult(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 	return unreached("r")
 }
 `,
-	"t6-cx-library-graphics/doc.go": `package graphics
+	"t5-cx-library-graphics/doc.go": `package graphics
 `,
-	"t6-cx-library-graphics/graphics.go": `//go:build cxfx
+	"t5-cx-library-graphics/graphics.go": `//go:build cxfx
 
 package graphics
 
@@ -133,11 +133,11 @@ func OpGraphicsName(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CX
 
 func graphicsName(s string) string { return s }
 `,
-	"t11-cx-command-cx/program-run.go": `package main
+	"t8-cx-command-cx/program-run.go": `package main
 
 import (
 	_ "github.com/skycoin/skycoin-cx/t4-cx-runtime-opcodes"
-	_ "github.com/skycoin/skycoin-cx/t6-cx-library-graphics"
+	_ "github.com/skycoin/skycoin-cx/t5-cx-library-graphics"
 )
 
 func main() {}

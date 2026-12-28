@@ -389,10 +389,10 @@ that [docs/ObjectModel.md](docs/ObjectModel.md) and
 
 Every Go package, binaries included, sits one level below the root as
 `t<N>-<name>`, where N is its tier in the import graph. A tier N package
-imports only packages of lower tiers. `t11-cx-command-cx` is the cx command,
-`t12-cx-command-main` its main package, and `cx.go` at the root a copy of that
+imports only packages of lower tiers. `t8-cx-command-cx` is the cx command,
+`t9-cx-command-main` its main package, and `cx.go` at the root a copy of that
 main, so `go install github.com/skycoin/skycoin-cx@main` works.
-`t6-cx-command-core` the `cx build` core and `t1-cx-tools-programtest` the CX program test
+`t7-cx-command-core` the `cx build` core and `t1-cx-tools-programtest` the CX program test
 runner. `tests/` holds the CX test programs, `lib/` CX libraries and
 `t0-cx-tools-benchmarks/` the benchmarks. `CLEANUP.md` lists every file of the former
 CX repositories with a keep, merge or delete recommendation.

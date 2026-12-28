@@ -10,7 +10,7 @@ document or check script.
    the `t0-cx-library-driver` and `t12-cx-runtime-cxos` modules sit one
    level below their folder.
 2. **Explicit Init.** No `func init()` outside package main. Setup is an
-   exported Init function that the cx command (`t11-cx-command-cx`) calls in order. `make
+   exported Init function that the cx command (`t8-cx-command-cx`) calls in order. `make
    check-inits` runs [check-inits.sh](../check-inits.sh) against
    [init-allowlist.txt](../init-allowlist.txt), which only shrinks.
 3. **No interface embedding.** An interface lists its methods and never

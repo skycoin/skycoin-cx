@@ -69,7 +69,7 @@ func Library() extension.Library {
 
 `extension.LibraryRegister` registers a library before any program compiles
 and fails when a name is taken or a type is unknown. There is no
-`func init`. `cx.MainWithLibraries` of t11-cx-command-cx registers libraries
+`func init`. `cx.MainWithLibraries` of t8-cx-command-cx registers libraries
 and then runs the cx command, for tests and hosts that link cx as a library.
 How a CX program gets a Go library it imports, whether cx is built with it
 as Go programs are or loads it at run time as a WebAssembly module, is being
@@ -91,7 +91,7 @@ with `cannot run on vm: opcode outside subset <name>`. The LLVM executor, the
 `cx build` cores and chain mode run no registered function.
 
 The test in
-[t11-cx-command-cx/extension-library_test.go](../t11-cx-command-cx/extension-library_test.go)
+[t8-cx-command-cx/extension-library_test.go](../t8-cx-command-cx/extension-library_test.go)
 registers small libraries and runs them on the old loop and on vm.
 
 ## Built-in packages
@@ -136,7 +136,7 @@ outside the standard library is a system library instead, see
    types or structs. In [t4-cx-library-regexp/package-register.go](../t4-cx-library-regexp/package-register.go) it calls
    `ast.PackageMake(prgrm.CXProgramNameIntern("regexp"))`, then
    `prgrm.PackageAdd` and `StructAdd` for the `Regexp` struct. Call it from
-   `PackagesRegister` in [t7-cx-runtime-libraries/library-package-register.go](../t7-cx-runtime-libraries/library-package-register.go), next to
+   `PackagesRegister` in [t6-cx-library-registry/library-package-register.go](../t6-cx-library-registry/library-package-register.go), next to
    `regexp.PackageRegister(prgrm)`. There is no `func init`.
 
 5. **Make it importable.** Add the package name to `DefaultPackages` in
@@ -145,7 +145,7 @@ outside the standard library is a system library instead, see
 
 6. **Respect the tiers.** The package is named `t<N>-<name>`, where N is one
    more than the highest tier it imports, and it must sit below
-   t5-cx-runtime-core, which holds the opcode switch. t4-cx-library-regexp imports
+   t5-cx-library-core, which holds the opcode switch. t4-cx-library-regexp imports
    t3-cx-core-ast, so it is tier 4.
 
 To make the package optional, give its files a build tag and the

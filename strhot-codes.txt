@@ -9,7 +9,7 @@
 # the string to Go, the OS or compiler code run by an opcode (I/O, system
 # libraries, serialize, affordances).
 # STATUS is open (a VIOLATION comment marks it), removed (no longer on the run
-# path), cxfx (open in t6-cx-library-graphics, which only the build with the cxfx tag has,
+# path), cxfx (open in t5-cx-library-graphics, which only the build with the cxfx tag has,
 # checked by ./check-strhot.sh -tags cxfx, #432), boundary (accepted: the one
 # call that hands a view of pool or program bytes to a Go or OS API that takes
 # a string, with the reason in the note, D139 #412) or boundary-cxfx (a
@@ -162,71 +162,71 @@ STRHOT-145 B removed t5-tcp/op_tcp.go errString deleted with the blocking tcp fu
 STRHOT-146 B removed t5-tcp/op_tcp.go opTCPDial deleted with the blocking tcp functions, #508
 STRHOT-147 B removed t5-tcp/op_tcp.go opTCPAccept deleted with the blocking tcp functions, #508
 STRHOT-148 B removed t5-tcp/op_tcp.go opTCPListen deleted with the blocking tcp functions, #508
-STRHOT-149 O removed t6-cx-library-graphics/gl-desktop-binding.go getCString handles and byte views, #432
-STRHOT-150 O removed t6-cx-library-graphics/gl-desktop-binding.go freeCString handles and byte views, #432
-STRHOT-151 O removed t6-cx-library-graphics/gl-desktop-binding.go opGlDestroy handles and byte views, #432
-STRHOT-152 O removed t6-cx-library-graphics/gl-desktop-binding.go opGlStrs handles and byte views, #432
-STRHOT-153 O removed t6-cx-library-graphics/gl-desktop-binding.go opGlFree handles and byte views, #432
-STRHOT-154 O removed t6-cx-library-graphics/gl-desktop-binding.go cxglBindAttribLocation handles and byte views, #432
-STRHOT-155 O removed t6-cx-library-graphics/gl-desktop-binding.go cxglGetAttribLocation handles and byte views, #432
-STRHOT-156 O removed t6-cx-library-graphics/gl-desktop-binding.go cxglGetProgramInfoLog handles and byte views, #432
-STRHOT-157 O removed t6-cx-library-graphics/gl-desktop-binding.go cxglGetShaderInfoLog handles and byte views, #432
-STRHOT-158 O removed t6-cx-library-graphics/gl-desktop-binding.go cxglGetUniformLocation handles and byte views, #432
-STRHOT-159 O removed t6-cx-library-graphics/gl-desktop-binding.go cxglShaderSource handles and byte views, #432
-STRHOT-160 O removed t6-cx-library-graphics/event-queue.go *CXCallback.init handles and byte views, #432
-STRHOT-161 O removed t6-cx-library-graphics/event-queue.go *CXCallback.Init handles and byte views, #432
-STRHOT-162 O removed t6-cx-library-graphics/event-queue.go *CXCallback.InitEx handles and byte views, #432
-STRHOT-163 O removed t6-cx-library-graphics/event-queue.go *CXCallback.Call handles and byte views, #432
-STRHOT-164 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwFullscreen handles and byte views, #432
-STRHOT-165 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwSwapBuffers handles and byte views, #432
-STRHOT-166 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwMakeContextCurrent handles and byte views, #432
-STRHOT-167 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwSetInputMode handles and byte views, #432
-STRHOT-168 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwGetCursorPos handles and byte views, #432
-STRHOT-169 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwGetKey handles and byte views, #432
-STRHOT-170 B boundary t6-cx-library-graphics/glfw-opcodes.go OpGlfwCreateWindow glfw.CreateWindow takes the title as a string, a view of program memory, D139 #623
-STRHOT-171 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwGetWindowContentScale handles and byte views, #432
-STRHOT-172 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwSetWindowPos handles and byte views, #432
-STRHOT-173 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwShouldClose handles and byte views, #432
-STRHOT-174 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwGetFramebufferSize handles and byte views, #432
-STRHOT-175 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwGetWindowPos handles and byte views, #432
-STRHOT-176 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwGetWindowSize handles and byte views, #432
-STRHOT-177 O removed t6-cx-library-graphics/glfw-opcodes.go glfwSetKeyCallback handles and byte views, #432
-STRHOT-178 O removed t6-cx-library-graphics/glfw-opcodes.go glfwSetCursorPosCallback handles and byte views, #432
-STRHOT-179 O removed t6-cx-library-graphics/glfw-opcodes.go glfwSetMouseButtonCallback handles and byte views, #432
-STRHOT-180 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwSetFramebufferSizeCallback handles and byte views, #432
-STRHOT-181 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwSetWindowSizeCallback handles and byte views, #432
-STRHOT-182 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwSetWindowPosCallback handles and byte views, #432
-STRHOT-183 O removed t6-cx-library-graphics/glfw-opcodes.go OpGlfwSetShouldClose handles and byte views, #432
-STRHOT-184 O removed t6-cx-library-graphics/gltext-opcodes.go loadTrueType handles and byte views, #432
-STRHOT-185 B boundary t6-cx-library-graphics/gltext-opcodes.go OpGltextPrintf gltext Printf takes the text as a string, a view of program memory, D139 #623
-STRHOT-186 B boundary t6-cx-library-graphics/gltext-opcodes.go OpGltextMetrics gltext Metrics takes the text as a string, a view of program memory, D139 #623
-STRHOT-187 O removed t6-cx-library-graphics/gltext-opcodes.go OpGltextTexture handles and byte views, #432
-STRHOT-188 O removed t6-cx-library-graphics/gltext-opcodes.go OpGltextNextGlyph handles and byte views, #432
-STRHOT-189 O removed t6-cx-library-graphics/gltext-opcodes.go OpGltextGlyphBounds handles and byte views, #432
-STRHOT-190 O removed t6-cx-library-graphics/gltext-opcodes.go OpGltextGlyphMetrics handles and byte views, #432
-STRHOT-191 O removed t6-cx-library-graphics/gltext-opcodes.go OpGltextGlyphInfo handles and byte views, #432
-STRHOT-192 B boundary t6-cx-library-graphics/openal-opcodes.go OpAlExtensions OpenAL gives the text only as a Go string, viewed for the copy into the str, D139 #623
-STRHOT-193 B boundary t6-cx-library-graphics/openal-opcodes.go OpAlRenderer OpenAL gives the text only as a Go string, viewed for the copy into the str, D139 #623
-STRHOT-194 B boundary t6-cx-library-graphics/openal-opcodes.go OpAlVendor OpenAL gives the text only as a Go string, viewed for the copy into the str, D139 #623
-STRHOT-195 B boundary t6-cx-library-graphics/openal-opcodes.go OpAlVersion OpenAL gives the text only as a Go string, viewed for the copy into the str, D139 #623
-STRHOT-196 B removed t6-cx-library-graphics/openal-wav-load.go OpAlLoadWav a failed open ends through cxfxFileFailureReport, a STRHOT REPORTER, D139 #623
-STRHOT-197 E boundary t6-cx-library-graphics/opengl-opcodes.go decodeHdr prints why an HDR file does not decode and goes on without the texture, failure branch only, D139 #623
-STRHOT-198 B removed t6-cx-library-graphics/opengl-opcodes.go uploadTexture the extension is compared as bytes, failures end through cxfxFileFailureReport, D139 #623
-STRHOT-199 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlNewTexture handles and byte views, #432
-STRHOT-200 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlNewTextureCube handles and byte views, #432
-STRHOT-201 O removed t6-cx-library-graphics/opengl-opcodes.go OpCxReleaseTexture handles and byte views, #432
-STRHOT-202 O removed t6-cx-library-graphics/opengl-opcodes.go OpCxTextureGetPixel handles and byte views, #432
-STRHOT-203 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlUploadImageToTexture handles and byte views, #432
-STRHOT-204 B removed t6-cx-library-graphics/opengl-opcodes.go OpGlNewGIF failures end through cxfxFileFailureReport, D139 #623
-STRHOT-205 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlFreeGIF handles and byte views, #432
-STRHOT-206 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlGIFFrameToTexture handles and byte views, #432
-STRHOT-207 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlBindAttribLocation handles and byte views, #432
-STRHOT-208 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlGetAttribLocation handles and byte views, #432
-STRHOT-209 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlGetProgramInfoLog handles and byte views, #432
-STRHOT-210 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlGetShaderInfoLog handles and byte views, #432
-STRHOT-211 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlGetUniformLocation handles and byte views, #432
-STRHOT-212 O removed t6-cx-library-graphics/opengl-opcodes.go OpGlShaderSource handles and byte views, #432
-STRHOT-213 O removed t6-cx-library-graphics/glfw-callback-i32.go OpGlfwFuncI32I32 handles and byte views, #432
+STRHOT-149 O removed t5-cx-library-graphics/gl-desktop-binding.go getCString handles and byte views, #432
+STRHOT-150 O removed t5-cx-library-graphics/gl-desktop-binding.go freeCString handles and byte views, #432
+STRHOT-151 O removed t5-cx-library-graphics/gl-desktop-binding.go opGlDestroy handles and byte views, #432
+STRHOT-152 O removed t5-cx-library-graphics/gl-desktop-binding.go opGlStrs handles and byte views, #432
+STRHOT-153 O removed t5-cx-library-graphics/gl-desktop-binding.go opGlFree handles and byte views, #432
+STRHOT-154 O removed t5-cx-library-graphics/gl-desktop-binding.go cxglBindAttribLocation handles and byte views, #432
+STRHOT-155 O removed t5-cx-library-graphics/gl-desktop-binding.go cxglGetAttribLocation handles and byte views, #432
+STRHOT-156 O removed t5-cx-library-graphics/gl-desktop-binding.go cxglGetProgramInfoLog handles and byte views, #432
+STRHOT-157 O removed t5-cx-library-graphics/gl-desktop-binding.go cxglGetShaderInfoLog handles and byte views, #432
+STRHOT-158 O removed t5-cx-library-graphics/gl-desktop-binding.go cxglGetUniformLocation handles and byte views, #432
+STRHOT-159 O removed t5-cx-library-graphics/gl-desktop-binding.go cxglShaderSource handles and byte views, #432
+STRHOT-160 O removed t5-cx-library-graphics/event-queue.go *CXCallback.init handles and byte views, #432
+STRHOT-161 O removed t5-cx-library-graphics/event-queue.go *CXCallback.Init handles and byte views, #432
+STRHOT-162 O removed t5-cx-library-graphics/event-queue.go *CXCallback.InitEx handles and byte views, #432
+STRHOT-163 O removed t5-cx-library-graphics/event-queue.go *CXCallback.Call handles and byte views, #432
+STRHOT-164 O removed t5-cx-library-graphics/glfw-opcodes.go OpGlfwFullscreen handles and byte views, #432
+STRHOT-165 O removed t5-cx-library-graphics/glfw-opcodes.go OpGlfwSwapBuffers handles and byte views, #432
+STRHOT-166 O removed t5-cx-library-graphics/glfw-opcodes.go OpGlfwMakeContextCurrent handles and byte views, #432
+STRHOT-167 O removed t5-cx-library-graphics/glfw-opcodes.go OpGlfwSetInputMode handles and byte views, #432
+STRHOT-168 O removed t5-cx-library-graphics/glfw-opcodes.go OpGlfwGetCursorPos handles and byte views, #432
+STRHOT-169 O removed t5-cx-library-graphics/glfw-opcodes.go OpGlfwGetKey handles and byte views, #432
+STRHOT-170 B boundary t5-cx-library-graphics/glfw-opcodes.go OpGlfwCreateWindow glfw.CreateWindow takes the title as a string, a view of program memory, D139 #623
+STRHOT-171 O removed t5-cx-library-graphics/glfw-opcodes.go OpGlfwGetWindowContentScale handles and byte views, #432
+STRHOT-172 O removed t5-cx-library-graphics/glfw-opcodes.go OpGlfwSetWindowPos handles and byte views, #432
+STRHOT-173 O removed t5-cx-library-graphics/glfw-opcodes.go OpGlfwShouldClose handles and byte views, #432
+STRHOT-174 O removed t5-cx-library-graphics/glfw-opcodes.go OpGlfwGetFramebufferSize handles and byte views, #432
+STRHOT-175 O removed t5-cx-library-graphics/glfw-opcodes.go OpGlfwGetWindowPos handles and byte views, #432
+STRHOT-176 O removed t5-cx-library-graphics/glfw-opcodes.go OpGlfwGetWindowSize handles and byte views, #432
+STRHOT-177 O removed t5-cx-library-graphics/glfw-opcodes.go glfwSetKeyCallback handles and byte views, #432
+STRHOT-178 O removed t5-cx-library-graphics/glfw-opcodes.go glfwSetCursorPosCallback handles and byte views, #432
+STRHOT-179 O removed t5-cx-library-graphics/glfw-opcodes.go glfwSetMouseButtonCallback handles and byte views, #432
+STRHOT-180 O removed t5-cx-library-graphics/glfw-opcodes.go OpGlfwSetFramebufferSizeCallback handles and byte views, #432
+STRHOT-181 O removed t5-cx-library-graphics/glfw-opcodes.go OpGlfwSetWindowSizeCallback handles and byte views, #432
+STRHOT-182 O removed t5-cx-library-graphics/glfw-opcodes.go OpGlfwSetWindowPosCallback handles and byte views, #432
+STRHOT-183 O removed t5-cx-library-graphics/glfw-opcodes.go OpGlfwSetShouldClose handles and byte views, #432
+STRHOT-184 O removed t5-cx-library-graphics/gltext-opcodes.go loadTrueType handles and byte views, #432
+STRHOT-185 B boundary t5-cx-library-graphics/gltext-opcodes.go OpGltextPrintf gltext Printf takes the text as a string, a view of program memory, D139 #623
+STRHOT-186 B boundary t5-cx-library-graphics/gltext-opcodes.go OpGltextMetrics gltext Metrics takes the text as a string, a view of program memory, D139 #623
+STRHOT-187 O removed t5-cx-library-graphics/gltext-opcodes.go OpGltextTexture handles and byte views, #432
+STRHOT-188 O removed t5-cx-library-graphics/gltext-opcodes.go OpGltextNextGlyph handles and byte views, #432
+STRHOT-189 O removed t5-cx-library-graphics/gltext-opcodes.go OpGltextGlyphBounds handles and byte views, #432
+STRHOT-190 O removed t5-cx-library-graphics/gltext-opcodes.go OpGltextGlyphMetrics handles and byte views, #432
+STRHOT-191 O removed t5-cx-library-graphics/gltext-opcodes.go OpGltextGlyphInfo handles and byte views, #432
+STRHOT-192 B boundary t5-cx-library-graphics/openal-opcodes.go OpAlExtensions OpenAL gives the text only as a Go string, viewed for the copy into the str, D139 #623
+STRHOT-193 B boundary t5-cx-library-graphics/openal-opcodes.go OpAlRenderer OpenAL gives the text only as a Go string, viewed for the copy into the str, D139 #623
+STRHOT-194 B boundary t5-cx-library-graphics/openal-opcodes.go OpAlVendor OpenAL gives the text only as a Go string, viewed for the copy into the str, D139 #623
+STRHOT-195 B boundary t5-cx-library-graphics/openal-opcodes.go OpAlVersion OpenAL gives the text only as a Go string, viewed for the copy into the str, D139 #623
+STRHOT-196 B removed t5-cx-library-graphics/openal-wav-load.go OpAlLoadWav a failed open ends through cxfxFileFailureReport, a STRHOT REPORTER, D139 #623
+STRHOT-197 E boundary t5-cx-library-graphics/opengl-opcodes.go decodeHdr prints why an HDR file does not decode and goes on without the texture, failure branch only, D139 #623
+STRHOT-198 B removed t5-cx-library-graphics/opengl-opcodes.go uploadTexture the extension is compared as bytes, failures end through cxfxFileFailureReport, D139 #623
+STRHOT-199 O removed t5-cx-library-graphics/opengl-opcodes.go OpGlNewTexture handles and byte views, #432
+STRHOT-200 O removed t5-cx-library-graphics/opengl-opcodes.go OpGlNewTextureCube handles and byte views, #432
+STRHOT-201 O removed t5-cx-library-graphics/opengl-opcodes.go OpCxReleaseTexture handles and byte views, #432
+STRHOT-202 O removed t5-cx-library-graphics/opengl-opcodes.go OpCxTextureGetPixel handles and byte views, #432
+STRHOT-203 O removed t5-cx-library-graphics/opengl-opcodes.go OpGlUploadImageToTexture handles and byte views, #432
+STRHOT-204 B removed t5-cx-library-graphics/opengl-opcodes.go OpGlNewGIF failures end through cxfxFileFailureReport, D139 #623
+STRHOT-205 O removed t5-cx-library-graphics/opengl-opcodes.go OpGlFreeGIF handles and byte views, #432
+STRHOT-206 O removed t5-cx-library-graphics/opengl-opcodes.go OpGlGIFFrameToTexture handles and byte views, #432
+STRHOT-207 O removed t5-cx-library-graphics/opengl-opcodes.go OpGlBindAttribLocation handles and byte views, #432
+STRHOT-208 O removed t5-cx-library-graphics/opengl-opcodes.go OpGlGetAttribLocation handles and byte views, #432
+STRHOT-209 O removed t5-cx-library-graphics/opengl-opcodes.go OpGlGetProgramInfoLog handles and byte views, #432
+STRHOT-210 O removed t5-cx-library-graphics/opengl-opcodes.go OpGlGetShaderInfoLog handles and byte views, #432
+STRHOT-211 O removed t5-cx-library-graphics/opengl-opcodes.go OpGlGetUniformLocation handles and byte views, #432
+STRHOT-212 O removed t5-cx-library-graphics/opengl-opcodes.go OpGlShaderSource handles and byte views, #432
+STRHOT-213 O removed t5-cx-library-graphics/glfw-callback-i32.go OpGlfwFuncI32I32 handles and byte views, #432
 STRHOT-214 P removed t0-cx-core-valuetypes/types.go Code.Name not on the run path at dfcc46ab
 STRHOT-215 P removed t3-cx-core-ast/syntax-tree-text.go valueAt appends bytes to the format buffer, PrintableValueAppend in printable-value-append.go, #407
 STRHOT-216 P removed t3-cx-core-ast/syntax-tree-text.go elementsAt appends bytes to the format buffer, PrintableValueAppend in printable-value-append.go, #407
@@ -336,9 +336,9 @@ STRHOT-319 O removed t4-cx-runtime-opcodes/str-opcodes.go OpStrStringOfBytes fix
 STRHOT-320 P removed t4-cx-runtime-printer/stack-print.go printerStackValueLine appends names viewed from the string pool, #412
 STRHOT-321 E removed t4-cx-library-regexp/regexp-opcodes.go OpRegexpMustCompile a failed compile calls regexpMustCompileFailureReport, a STRHOT REPORTER, #412
 STRHOT-322 B boundary-cxfx t2-cx-core-stringpool/string-view.go StringView the view of program bytes that the GLFW title and gltext calls take, D139 #623
-STRHOT-323 E removed t6-cx-library-graphics/cxfx-state.go cxfxHandleAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
-STRHOT-324 E removed t6-cx-library-graphics/cxfx-state.go cxfxTableFullAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
-STRHOT-325 B removed t6-cx-library-graphics/opengl-opcodes.go decodeImg fixed, picks the decoder by the first bytes of the file, #432
+STRHOT-323 E removed t5-cx-library-graphics/cxfx-state.go cxfxHandleAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
+STRHOT-324 E removed t5-cx-library-graphics/cxfx-state.go cxfxTableFullAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
+STRHOT-325 B removed t5-cx-library-graphics/opengl-opcodes.go decodeImg fixed, picks the decoder by the first bytes of the file, #432
 STRHOT-326 E removed t1-cx-library-cipherstate/cipherstate.go hashStateAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
 STRHOT-327 E removed t1-cx-library-cipherstate/cipherstate.go hashStateFullAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
 STRHOT-328 E removed t4-cx-library-netopcodes/net-opcodes.go netReplayEndAssertFailure a STRHOT REPORTER, its callers pass integers only, #412
@@ -525,9 +525,9 @@ STRHOT-508 B boundary t5-cx-library-gostd/gostrings-bindings_gen.go opGostringsR
 STRHOT-509 B boundary t5-cx-library-gostd/gostrings-bindings_gen.go opGostringsReaderSize the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md
 STRHOT-510 B boundary t5-cx-library-gostd/gostrings-bindings_gen.go opGostringsReaderUnreadByte the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md
 STRHOT-511 B boundary t5-cx-library-gostd/gostrings-bindings_gen.go opGostringsReaderUnreadRune the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md
-STRHOT-512 B boundary t6-cx-library-graphics/opengl-compute-opcodes.go OpGlTransformFeedbackVaryings GL takes the names of the varyings as C or JavaScript strings, copied from program memory once a link, #412
-STRHOT-513 B boundary t6-cx-library-graphics/gl-desktop-binding.go cxglTransformFeedbackVaryings glTransformFeedbackVaryings takes the names of the varyings as NUL terminated C strings, built once a link, #412
-STRHOT-514 B boundary t6-cx-library-graphics/gl-desktop-binding.go cxglGetExtension GL names its extensions in C strings, read and compared with the name the program gave, a lookup and not a per frame call, #412
+STRHOT-512 B boundary t5-cx-library-graphics/opengl-compute-opcodes.go OpGlTransformFeedbackVaryings GL takes the names of the varyings as C or JavaScript strings, copied from program memory once a link, #412
+STRHOT-513 B boundary t5-cx-library-graphics/gl-desktop-binding.go cxglTransformFeedbackVaryings glTransformFeedbackVaryings takes the names of the varyings as NUL terminated C strings, built once a link, #412
+STRHOT-514 B boundary t5-cx-library-graphics/gl-desktop-binding.go cxglGetExtension GL names its extensions in C strings, read and compared with the name the program gave, a lookup and not a per frame call, #412
 STRHOT-515 B boundary t5-cx-library-gostd/goutf8-bindings_gen.go opGoutf8DecodeLastRuneInString the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md
 STRHOT-516 B boundary t5-cx-library-gostd/goutf8-bindings_gen.go opGoutf8DecodeRuneInString the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md
 STRHOT-517 B boundary t5-cx-library-gostd/goutf8-bindings_gen.go opGoutf8FullRuneInString the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md

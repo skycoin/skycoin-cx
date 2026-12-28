@@ -12,7 +12,7 @@ package opcodetable
 // GoFunction is the Go function the switch calls, package.Function, with the
 // package one of opcodes (t4-cx-runtime-opcodes), printer (t4-cx-runtime-printer),
 // cxoscore (t4-cx-library-osopcodes, left out by the nocxos tag), regexp (t4-cx-library-regexp,
-// left out by noregexp) or cxfx (t6-cx-library-graphics, only with the cxfx tag). Outside
+// left out by noregexp) or cxfx (t5-cx-library-graphics, only with the cxfx tag). Outside
 // the core a GoFunction may instead be package.call, a Go call the switch makes
 // inline (#432), with %N for input N read at its offset and the value of the
 // call written to the one output when there is one. An empty GoFunction is an opcode the compiler replaces, such as the jumps and the

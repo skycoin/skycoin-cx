@@ -648,7 +648,7 @@ No object model function returns an error value.
 
 ## Compile benchmark
 
-`BenchmarkCompile` in `t11-cx-command-cx/compile-benchmark_test.go` compiles seven programs
+`BenchmarkCompile` in `t8-cx-command-cx/compile-benchmark_test.go` compiles seven programs
 from `tests/` with no run. It registers the opcodes once, as `cx` does.
 Each iteration makes a fresh program with `cxinit.ProgramMake` and
 `cxinit.PackagesRegister` outside the timer, then times
@@ -658,7 +658,7 @@ B/op, allocs/op and `irobjects/op`, the number of objects in the arenas after
 the compile.
 
 ```
-go test -run '^$' -bench BenchmarkCompile -count=10 ./t11-cx-command-cx
+go test -run '^$' -bench BenchmarkCompile -count=10 ./t8-cx-command-cx
 ```
 
 Every phase PR runs it, compares with the baseline using `benchstat`, and
@@ -724,7 +724,7 @@ constructors create it.
 | 3 | `CXStruct` (21, 9) | 21 | 9 |
 | 4 | `CXAtomicOperator` (14, 76), `CXExpression` (112, 9) | 126 | 85 |
 | 5 | `CXFunction` (0, 0), `CXNativeFunction` (3, 0) | 3 | 0 |
-| 6 | `CXPackage` (44, 38), `CXCall` (5, 1), `CXProgram` (53, 2) | 102 | 41 |
+| 6 | `CXPackage` (44, 38), `CXCall` (5, 1), `CXProgram` (51, 2) | 100 | 41 |
 
 `CXArgumentDebug` takes phases 4 and 5 in one step. Every allocation stores
 the object in `ArgDetails`, a pointer field that a `CXArgument` and its
@@ -744,7 +744,7 @@ every site in the table, in one PR. Phase 6 adds the teardown functions and thei
 ## Inventory
 
 [objectmodel-sites.csv](objectmodel-sites.csv) has one row for every site
-that breaks the standard today, 941 in all, plus one row for
+that breaks the standard today, 939 in all, plus one row for
 `DereferenceStruct.arg`, which lives on the stack and needs no change. Its
 columns are
 
@@ -802,8 +802,8 @@ The counts per object.
 | `CXNativeFunction` | 1 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 3 |
 | `CXPackage` | 1 | 16 | 24 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 37 | 1 | 0 | 0 | 0 | 44 | 38 | 82 |
 | `CXCall` | 1 | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 5 | 1 | 6 |
-| `CXProgram` | 3 | 31 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 17 | 0 | 0 | 0 | 2 | 0 | 53 | 2 | 55 |
-| total | 15 | 135 | 39 | 3 | 32 | 2 | 11 | 2 | 27 | 2 | 27 | 612 | 4 | 19 | 2 | 9 | 302 | 639 | 941 |
+| `CXProgram` | 3 | 30 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 16 | 0 | 0 | 0 | 2 | 0 | 51 | 2 | 53 |
+| total | 15 | 134 | 39 | 3 | 32 | 2 | 11 | 2 | 27 | 2 | 26 | 612 | 4 | 19 | 2 | 9 | 300 | 639 | 939 |
 
 
 

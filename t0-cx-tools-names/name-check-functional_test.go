@@ -149,7 +149,7 @@ func main() {
 	data = 1
 }
 `,
-	"t11-cx-command-cx/program-run.go": `package main
+	"t8-cx-command-cx/program-run.go": `package main
 
 func main() {}
 `,
@@ -259,7 +259,7 @@ func TestFunctionalRun(t *testing.T) {
 // Thing is vague.
 type Thing struct{}
 `,
-	"t9-cx-compiler-astapi/argument-add_test.go": `package astapi_test
+	"t7-cx-compiler-astapi/argument-add_test.go": `package astapi_test
 
 import "testing"
 

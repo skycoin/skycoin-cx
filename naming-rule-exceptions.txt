@@ -9,7 +9,7 @@
 # Read and Write (rows 929 to 931, decision D153),
 # compiler.CxCompilerErrorMessageRead (row 964), and os.ReadStr and
 # os.WriteStr. CX programs call them by these names, as
-# t11-cx-command-cx/run-cxir_test.go does. The ir constants are
+# t8-cx-command-cx/run-cxir_test.go does. The ir constants are
 # ir.OpcodeNameTable without the Opcode prefix, the text that
 # cxir.CxOpcodeNameGet returns to a program and cxir.CxOpcodeByNameGet looks
 # up.
@@ -55,16 +55,16 @@ t4-cx-library-compileropcodes/compiler-opcodes.go|function||OpCxCompilerErrorMes
 t4-cx-library-cxiropcodes/cxir-opcodes.go|function||OpCxProgramImageDataRead
 t4-cx-library-cxiropcodes/cxir-opcodes.go|function||OpCxProgramImageDataStartGet
 t4-cx-library-cxiropcodes/cxir-opcodes.go|function||OpCxProgramImageDataWrite
-t6-cx-library-graphics/gl-desktop-binding.go|function||cxglBufferData
-t6-cx-library-graphics/gl-desktop-binding.go|function||cxglBufferSubData
-t6-cx-library-graphics/gl-desktop-binding.go|function||cxglGetProgramInfoLog
-t6-cx-library-graphics/gl-desktop-binding.go|function||cxglGetShaderInfoLog
-t6-cx-library-graphics/gltext-opcodes.go|function||OpGltextGlyphInfo
-t6-cx-library-graphics/openal-opcodes.go|function||OpAlBufferData
-t6-cx-library-graphics/opengl-opcodes.go|function||OpGlBufferData
-t6-cx-library-graphics/opengl-opcodes.go|function||OpGlBufferSubData
-t6-cx-library-graphics/opengl-opcodes.go|function||OpGlGetProgramInfoLog
-t6-cx-library-graphics/opengl-opcodes.go|function||OpGlGetShaderInfoLog
+t5-cx-library-graphics/gl-desktop-binding.go|function||cxglBufferData
+t5-cx-library-graphics/gl-desktop-binding.go|function||cxglBufferSubData
+t5-cx-library-graphics/gl-desktop-binding.go|function||cxglGetProgramInfoLog
+t5-cx-library-graphics/gl-desktop-binding.go|function||cxglGetShaderInfoLog
+t5-cx-library-graphics/gltext-opcodes.go|function||OpGltextGlyphInfo
+t5-cx-library-graphics/openal-opcodes.go|function||OpAlBufferData
+t5-cx-library-graphics/opengl-opcodes.go|function||OpGlBufferData
+t5-cx-library-graphics/opengl-opcodes.go|function||OpGlBufferSubData
+t5-cx-library-graphics/opengl-opcodes.go|function||OpGlGetProgramInfoLog
+t5-cx-library-graphics/opengl-opcodes.go|function||OpGlGetShaderInfoLog
 
 # The browser build of cxfx draws on WebGL2 through t0-cx-library-webgl and
 # t0-cx-library-glfw. The generated opcode switches call gl.X and glfw.X,
@@ -126,11 +126,11 @@ t0-cx-library-webgl/opengl-calls_js.go|function||GetProgramiv
 t0-cx-library-webgl/opengl-calls_js.go|function||GetShaderInfoLog
 t0-cx-library-webgl/opengl-calls_js.go|function||GetShaderiv
 t0-cx-library-webgl/opengl-calls_js.go|function||GetUniformLocation
-t6-cx-library-graphics/browser-library-missing_js.go|function||OpAlBufferData
-t6-cx-library-graphics/gl-webgl-binding_js.go|function||cxglBufferData
-t6-cx-library-graphics/gl-webgl-binding_js.go|function||cxglBufferSubData
-t6-cx-library-graphics/gl-webgl-binding_js.go|function||cxglGetProgramInfoLog
-t6-cx-library-graphics/gl-webgl-binding_js.go|function||cxglGetShaderInfoLog
+t5-cx-library-graphics/browser-library-missing_js.go|function||OpAlBufferData
+t5-cx-library-graphics/gl-webgl-binding_js.go|function||cxglBufferData
+t5-cx-library-graphics/gl-webgl-binding_js.go|function||cxglBufferSubData
+t5-cx-library-graphics/gl-webgl-binding_js.go|function||cxglGetProgramInfoLog
+t5-cx-library-graphics/gl-webgl-binding_js.go|function||cxglGetShaderInfoLog
 
 # Added with the R6 check. The last word of a value name is a
 # representation outside the closed list of rule R6 in
