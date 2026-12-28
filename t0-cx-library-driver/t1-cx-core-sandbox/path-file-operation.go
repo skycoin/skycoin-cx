@@ -6,7 +6,7 @@ import (
 	"sort"
 	"unsafe"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-library-filetable"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
 )
 
 // PathLengthMaximum is the longest path a program may pass, in bytes. Synth

@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-library-filetable"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
 )
 
 // fileProgramRun does what one program does on fileSystem: it writes a file

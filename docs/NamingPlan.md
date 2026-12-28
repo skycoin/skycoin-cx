@@ -62,7 +62,7 @@ pull request may refine one where the mechanical form reads badly, saying so.
 
 1. `make check-names` with all rules, the full allowlist and this plan.
 2. `t0-util` is split by subject. The sandbox paths and file errors go to
-   `t1-cx-runtime-sandbox` (package `sandbox`), the source arguments to
+   `t1-cx-core-sandbox` (package `sandbox`), the source arguments to
    `t0-cx-compiler-sourceargs` (`sourceargs.Parse`), the logged file calls to
    `t0-cx-runtime-filelog` (`filelog.Open`, `Create`, `Stat`, `Enable`), and
    `ProgramTextStringView` to `stringpool.StringView`.
@@ -103,7 +103,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 |---|---|---|---|
 | `t0-benchmarks` | `t0-cx-tools-benchmarks` | `benchmarks` | the Go benchmarks and the language comparison |
 | `t0-benchmarks-structser` | `t0-cx-tools-benchmarkserialize` | `main` | the struct serialization benchmark |
-| `t0-cxfiles` | `t0-cx-library-filetable` | `filetable` | the open files of the file library by i32 handle |
+| `t0-cxfiles` | `t0-cx-core-filetable` | `filetable` | the open files of the file library by i32 handle |
 | `t0-cxhash` | `t0-cx-core-digest` | `digest` | the BLAKE3-256 digest of CX |
 | `t0-cxtestrunner` | `t0-cx-tools-testrunner` | `testrunner` | the runner of the CX program tests |
 | `t0-ifacecheck` | `t0-cx-tools-interfacecheck` | `main` | the interface embedding check |

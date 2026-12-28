@@ -3,8 +3,8 @@ package sandbox
 import (
 	"fmt"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-library-filetable"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 )
 
 // FileSystem is the backing every file opcode reaches its files through, the

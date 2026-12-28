@@ -72,7 +72,7 @@ the host.
 
 ### File system (T31, D171)
 
-`sandbox.FileSystem` in `t0-cx-library-driver/t1-cx-runtime-sandbox/file-system.go` is the one
+`sandbox.FileSystem` in `t0-cx-library-driver/t1-cx-core-sandbox/file-system.go` is the one
 interception point of every file opcode, set by the host as
 `CXProgram.ProgramFileSystem`. Backings are `os` (a host directory opened
 with `os.Root`, `--sandbox` names it), `memory` (a ram disk that starts
@@ -183,7 +183,7 @@ The layer is two packages below the opcodes. `t0-cx-runtime-hostcommand`
 holds the kinds, `Command`, `CommandResult`, their encoding and `Provider`,
 and imports nothing of the module, so the vm and every core can import it.
 `t2-cx-runtime-fileprovider` runs the file kinds on
-`t0-cx-library-driver/t1-cx-runtime-sandbox`.
+`t0-cx-library-driver/t1-cx-core-sandbox`.
 
 ```go
 // CommandKind numbers a command. Numbers follow the rules of opcode

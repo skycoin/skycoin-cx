@@ -4877,7 +4877,7 @@ call and the order of `os.DirectoryList`, and none gives a size, mode or
 time. The one difference is `os.GetWorkingDirectory`, the host directory on
 `os` and the empty `str` on the others. A host that embeds cx sets its own
 backing, an implementation of `sandbox.FileSystem` in
-`t0-cx-library-driver/t1-cx-runtime-sandbox`, as `CXProgram.ProgramFileSystem`, to wrap, limit
+`t0-cx-library-driver/t1-cx-core-sandbox`, as `CXProgram.ProgramFileSystem`, to wrap, limit
 or replace the files a program sees.
 
 File paths passed to `os`, `gl`, `al` and `StartCPUProfile` are relative

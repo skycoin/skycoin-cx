@@ -97,7 +97,7 @@ linters:
       - linters:
           - gosec
         text: "G103:"
-        path: (t2-cx-core-stringpool/|t11-cx-command-cx/run-heap_test\.go|t1-cx-runtime-sandbox/path-file-operation\.go|t2-cx-runtime-fileprovider/file-system-provider\.go|t1-cx-library-networkbatch/net-socket\.go|t4-cx-library-regexp/regexp-opcodes\.go|t5-cx-library-fileopcodes/osproc-run-opcode\.go|t5-cx-library-fileopcodes/osproc-command-run\.go)
+        path: (t2-cx-core-stringpool/|t11-cx-command-cx/run-heap_test\.go|t1-cx-core-sandbox/path-file-operation\.go|t2-cx-runtime-fileprovider/file-system-provider\.go|t1-cx-library-networkbatch/net-socket\.go|t4-cx-library-regexp/regexp-opcodes\.go|t5-cx-library-fileopcodes/osproc-run-opcode\.go|t5-cx-library-fileopcodes/osproc-command-run\.go)
       # Lint debt from before golangci-lint ran in CI, one rule per file and
       # linter. Fixing a file removes its rule, and the list only shrinks.
       - path: ^t0-cx-tools-benchmarks/compare-program_test\.go$
@@ -130,7 +130,7 @@ linters:
         linters: [unconvert, unparam]
       - path: ^t0-cx-compiler-sourceargs/source-argument-parse\.go$
         linters: [errcheck, staticcheck]
-      - path: ^t0-cx-library-driver/t1-cx-runtime-sandbox/path-file-operation\.go$
+      - path: ^t0-cx-library-driver/t1-cx-core-sandbox/path-file-operation\.go$
         linters: [errcheck]
       # The approved FileLog names keep the error kind last (NamingStandard.md R4).
       - path: ^t0-cx-library-driver/t0-cx-library-filelogdriver/file-log-operation-conflict-invalid-errors\.go$

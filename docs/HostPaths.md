@@ -1,7 +1,7 @@
 # Host paths
 
 This page is the policy for the paths of the host file system that cx and
-the tools read and write, the types of `t0-cx-library-driver/t0-cx-runtime-hostpath`. Program
+the tools read and write, the types of `t0-cx-library-driver/t0-cx-core-hostpath`. Program
 paths inside the sandbox, `sandbox.Path`, are covered in the file library
 section of the language guide and are unchanged by this page.
 
@@ -115,7 +115,7 @@ hash in #808, which is why this matters.
 
 `BaseGid` is not a tagged handle of [GidVariants.md](GidVariants.md). Those
 are the handles of CX programs, and `t0-cx-core-gidtag` is tier 0 like
-`t0-cx-library-driver/t0-cx-runtime-hostpath`, which cannot import it.
+`t0-cx-library-driver/t0-cx-core-hostpath`, which cannot import it.
 
 The existing types, `Path`, `SourceFile`, `CoreDirectory` and the rest, carry
 the base Gid with their relative part rather than a second set of types. Their

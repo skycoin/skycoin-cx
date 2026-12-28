@@ -1,7 +1,7 @@
 // Package hostpath holds the paths of the host file system that cx and the
 // tools read and write, each in a type whose constructor validates it, see
 // #414 and docs/HostPaths.md. Program paths are sandbox.Path in
-// t1-cx-runtime-sandbox.
+// t1-cx-core-sandbox.
 package hostpath
 
 import (

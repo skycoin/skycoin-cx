@@ -23,7 +23,7 @@ Errors are plain structs. There is no interface, and there is no shared
 error package that every module imports.
 
 Each module or system area defines its own error struct in its own package.
-`FileError` in `t0-cx-library-driver/t1-cx-runtime-sandbox` is the only class A struct so far, see
+`FileError` in `t0-cx-library-driver/t1-cx-core-sandbox` is the only class A struct so far, see
 [Error records today](#error-records-today). Its fields are
 
 - the failure code, a specific code for each failure,
@@ -32,7 +32,7 @@ Each module or system area defines its own error struct in its own package.
 - any context fields the area needs, such as a path or an address.
 
 ```go
-// in t0-cx-library-driver/t1-cx-runtime-sandbox, next to the file calls
+// in t0-cx-library-driver/t1-cx-core-sandbox, next to the file calls
 type FileErrorCode uint32
 type FileOperationCode uint32
 
@@ -84,8 +84,8 @@ A new area takes the next free block and is added here in the same change.
 | Block | Area | Struct | Package | Status |
 |---|---|---|---|---|
 | 0 - 999 | CX exit and runtime codes | none, `CX_*` constants | `t0-cx-core-valuetypes` | exists |
-| 1000 - 1999 | Files | `FileError` | `t0-cx-library-driver/t1-cx-runtime-sandbox` | exists |
-| 2000 - 2999 | Paths and the working directory | `PathError` | `t0-cx-library-driver/t1-cx-runtime-sandbox` | planned |
+| 1000 - 1999 | Files | `FileError` | `t0-cx-library-driver/t1-cx-core-sandbox` | exists |
+| 2000 - 2999 | Paths and the working directory | `PathError` | `t0-cx-library-driver/t1-cx-core-sandbox` | planned |
 | 3000 - 3999 | Networking | `NetworkingError` | `t4-cx-library-netopcodes` | planned |
 | 4000 - 4999 | Package store database | `PackageStoreError` | `t0-cx-tools-packagestore` | planned |
 | 5000 - 5999 | Package loader | `PackageLoaderError` | `t1-cx-tools-packageloader` | planned |
@@ -124,7 +124,7 @@ Only a binary's `main` turns a class A error into an exit code.
 
 Five error records exist.
 
-- `FileError` in `t0-cx-library-driver/t1-cx-runtime-sandbox/file-error-code.go` is the class A struct for file
+- `FileError` in `t0-cx-library-driver/t1-cx-core-sandbox/file-error-code.go` is the class A struct for file
   calls. Its failure codes are `FileErrorCodeNotFound` (1001) to
   `FileErrorCodeContentInvalid` (1007), a file whose content is not in the
   expected format such as a damaged `cx build` trailer. 1008
