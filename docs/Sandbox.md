@@ -138,13 +138,14 @@ and the order of events depends on the window system.
 
 ### Time, randomness and the environment
 
-`time.UnixMilli`, `time.UnixNano` and `time.Sleep` are the `clock` library
-and read the wall clock directly (`t4-cx-library-osopcodes/time-opcodes.go`),
-with nothing recorded. The rand opcodes are the `random` library and draw from
-`CXProgram.ProgramRandomSource`, a ChaCha8 that only chain mode seeds, from
-the hash of the state a step starts from. Otherwise they use the global
-source of `math/rand`, which differs every run. A seeded run may draw without
-`--enable=random`, as it draws the same numbers every time. `CXProgram.ProgramStepCount`
+`time.UnixMilli`, `time.UnixNano` and `time.Sleep` are the `clock` library. The
+first two ask the host with the command `clock-wall_nanoseconds-read` of the
+host ABI, so a record holds the times, and `time.Sleep` still waits on the
+clock of the computer. The rand opcodes are the `random` library and ask with
+`random_i64-generate`. A host that needs the same numbers on every run gives
+`CXProgram.ProgramHostAbiHost` a host with a seeded source and sets
+`ProgramRandomSeeded`, and the program may then draw without
+`--enable=random`. `CXProgram.ProgramStepCount`
 and `ProgramStepLimit` count old-loop steps, and only chains set a limit.
 `osproc.EnvironmentVariableRead` is the one way to read the host
 environment. `t2-cx-core-environment/globals.go` still reads `CXPATH` at
@@ -601,8 +602,8 @@ chooses another.
    added. (c) `sys/time` becomes a system library behind `--enable`.
    Recommended (a), because a program that reads the clock cannot replay
    otherwise.
-7. `HostCommandRandomSeedDecision`. Outside chain mode the rand opcodes use
-   the global `math/rand`. (a) Every run seeds `ProgramRandomSource` with
+7. `HostCommandRandomSeedDecision`. Without a seed the rand opcodes take the
+   random numbers of the live host. (a) Every run seeds its host with
    ChaCha8, from the policy seed or from host entropy written to the record
    header. (b) Only the `test` profile seeds. (c) Leave it. Recommended (a),
    one code path and every run replays.

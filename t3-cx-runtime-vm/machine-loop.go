@@ -840,7 +840,7 @@ func (machine *Machine) slow() Stop {
 	case ir.OpcodeStrParseI32, ir.OpcodeStrParseI64, ir.OpcodeStrParseF64:
 		return machine.strParse(in.InstrOpcode, a, c)
 	case ir.OpcodeTimeUnixNano, ir.OpcodeTimeUnixMilli:
-		machine.timeRead(in.InstrOpcode, c)
+		return machine.timeRead(in.InstrOpcode, c)
 	case ir.OpcodeOsExit:
 		machine.MachineExitCode = rI32(mem, a)
 		return machine.slowStop(StopProgramExit)

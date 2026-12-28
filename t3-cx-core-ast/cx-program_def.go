@@ -3,7 +3,6 @@ package ast
 import (
 	"bufio"
 	"io"
-	"math/rand/v2"
 	"sync/atomic"
 
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-core-hostcommand"
@@ -196,12 +195,10 @@ type CXProgram struct {
 	// ProgramExtensionLibrariesCopy.
 	ProgramExtensionLibrariesEnabled []bool
 
-	// ProgramRandomSource is the source of the rand opcodes, seeded by a host
-	// that needs the same numbers on every run. Nil
-	// takes the global source of math/rand.
-	// VIOLATION HOST-081: H, the program holds a random source, and without one the numbers cannot be repeated.
-	// cx-host-abi.random_i64-generate replaces it.
-	ProgramRandomSource *rand.ChaCha8
+	// ProgramRandomSeeded lets the program use the rand opcodes without
+	// --enable=random. A host sets it with a ProgramHostAbiHost whose random bits
+	// are the same on every run, see hostabilive.LiveHostMake.
+	ProgramRandomSeeded bool
 
 	// ProgramStepLimit is the most steps a run may take, 0 for no limit, and
 	// ProgramStepCount the steps taken. A step is one expression of the old

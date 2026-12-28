@@ -98,7 +98,7 @@ HOST-077 H open 1 SR S host t3-cx-core-ast/cx-program_def.go CXProgram.programFi
 HOST-078 H open 0 DR S new:standard-input_bytes-read t3-cx-core-ast/cx-program_def.go CXProgram.ProgramStdin the program holds the stdin of the host
 HOST-079 H open 1 DR M new:terminal_bytes-write t3-cx-core-ast/cx-program_def.go CXProgram.ProgramTerminal the program holds the terminal of the host
 HOST-080 H open 0 DR M host t3-cx-core-ast/cx-program_def.go CXProgram.ProgramNet the program holds the sockets of the host
-HOST-081 H open 1 DR S cx-host-abi.random_i64-generate t3-cx-core-ast/cx-program_def.go CXProgram.ProgramRandomSource the program holds a random source, and without one the numbers cannot be repeated
+HOST-081 H removed 0 DR S cx-host-abi.random_i64-generate t3-cx-core-ast/cx-program_def.go CXProgram.ProgramRandomSource the program holds a random source, and without one the numbers cannot be repeated
 HOST-082 H open 2 R M host t3-cx-core-ast/os-library-state.go * the state of the file opcodes holds commands of the old layer
 HOST-083 H open 4 SR M host t3-cx-core-ast/program-file-state.go * the program holds the open files and the file log
 HOST-084 H open 2 - S host t3-cx-core-ast/program-file-state_nocxcorelibraryfile.go * the program holds the open files and the file log
@@ -111,7 +111,7 @@ HOST-090 F open 14 R M cx-host-abi.file_bytes-read t3-cx-runtime-vm/file-opcode-
 HOST-091 H open 1 - S host t3-cx-runtime-vm/file-opcode-run_nocxos.go * the executor names the old command layer
 HOST-092 H open 1 - S host t3-cx-runtime-vm/image-runner.go ImageRunner.ImageRunnerRun gives an image a terminal state of the host
 HOST-093 H open 3 SR M host t3-cx-runtime-vm/machine-file-state.go * the machine holds the open files and the file log
-HOST-094 T open 1 DR S new:clock-wall_nanoseconds-read t3-cx-runtime-vm/machine-host-call.go Machine.timeRead reads the clock of the host in the executor
+HOST-094 T removed 0 DR S new:clock-wall_nanoseconds-read t3-cx-runtime-vm/machine-host-call.go Machine.timeRead reads the clock of the host in the executor
 HOST-095 M open 26 DR M - t3-cx-runtime-vm/machine-loop.go Machine.slow sin, pow and others of Go differ by processor in the last bit, needs one own implementation
 HOST-096 H open 1 DR M host t3-cx-runtime-vm/machine-net-state.go * the machine holds the sockets of the host
 HOST-097 N open 1 DR M cx-host-abi.tcp-socket_bytes-receive t3-cx-runtime-vm/net-opcode-run.go * the executor calls the sockets of the host itself
@@ -124,13 +124,13 @@ HOST-103 H open 1 DR M host t3-cx-runtime-vm/vm-machine.go Machine.MachineTermin
 HOST-104 H open 0 DSR M host t3-cx-runtime-vm/vm-machine.go Machine.MachineProgramRun the machine holds a function that starts a process
 HOST-105 H open 1 - S host t3-cx-runtime-vm/vm-machine.go MachineNew makes a terminal state of the host for every machine
 HOST-106 P removed 0 S S - t4-cx-library-osopcodes/os-exit-opcode.go OpOsExit os.Exit ends the process, needs the exit code in the result of the run
-HOST-107 T open 1 DR S new:clock-wall_nanoseconds-read t4-cx-library-osopcodes/time-opcodes.go makeTimestamp reads the clock of the host
-HOST-108 T open 1 DR S new:clock-wall_nanoseconds-read t4-cx-library-osopcodes/time-opcodes.go OpTimeUnixNano reads the clock of the host
+HOST-107 T removed 0 DR S new:clock-wall_nanoseconds-read t4-cx-library-osopcodes/time-opcodes.go makeTimestamp reads the clock of the host
+HOST-108 T removed 0 DR S new:clock-wall_nanoseconds-read t4-cx-library-osopcodes/time-opcodes.go OpTimeUnixNano reads the clock of the host
 HOST-109 T open 1 DR S new:clock-monotonic_nanoseconds-wait t4-cx-library-osopcodes/time-opcodes.go OpTimeSleep sleeps in the process of the host
 HOST-110 M open 13 DR M - t4-cx-runtime-opcodes/f32-opcodes.go * sin, pow and others of Go differ by processor in the last bit, needs one own implementation
 HOST-111 M open 13 DR M - t4-cx-runtime-opcodes/f64-opcodes.go * sin, pow and others of Go differ by processor in the last bit, needs one own implementation
-HOST-112 R open 1 DR S cx-host-abi.random_i64-generate t4-cx-runtime-opcodes/random-number.go randomBelow takes the random source of the process
-HOST-113 R open 1 DR S cx-host-abi.random_i64-generate t4-cx-runtime-opcodes/random-number.go randomUint64 takes the random source of the process
+HOST-112 R removed 0 DR S cx-host-abi.random_i64-generate t4-cx-runtime-opcodes/random-number.go randomBelow takes the random source of the process
+HOST-113 R removed 0 DR S cx-host-abi.random_i64-generate t4-cx-runtime-opcodes/random-number.go randomUint64 takes the random source of the process
 HOST-114 S removed 0 R S new:standard-output_bytes-write t4-cx-runtime-printer/vm-stop-print.go VmTestFailurePrint writes to the stdout of the host and not to the writer of the run
 HOST-115 E accepted 1 - S - t4-cx-runtime-printer/vm-stop-print.go VmErrorPrint gives the Go stack to the writer of the run for --debug, no program sees it
 HOST-116 P open 2 DSR M new:executable_start t1-cx-library-osprocstate/command-run_def.go * holds a process of the host and its channels

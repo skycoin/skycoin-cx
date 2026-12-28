@@ -5,27 +5,20 @@ package osopcodes
 import (
 	"time"
 
+	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
-
-// VIOLATION HOST-107: T, reads the clock of the host.
-// It needs the new command cx-host-abi.clock-wall_nanoseconds-read.
-func makeTimestamp() int64 {
-	return time.Now().UnixNano() / (int64(time.Millisecond) / int64(time.Nanosecond))
-}
 
 // OpTimeUnixMilli reads the host clock for the clock library, discouraged as it
 // breaks self-containment. Pass the time in as an argument instead.
 func OpTimeUnixMilli(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, makeTimestamp())
+	outputs[0].I64Set(prgrm, prgrm.ProgramHostNumberRead(hostabi.CommandTypeClockWallNanosecondsRead)/int64(time.Millisecond))
 }
 
 // OpTimeUnixNano reads the host clock for the clock library, discouraged as it
 // breaks self-containment. Pass the time in as an argument instead.
-// VIOLATION HOST-108: T, reads the clock of the host.
-// It needs the new command cx-host-abi.clock-wall_nanoseconds-read.
 func OpTimeUnixNano(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, time.Now().UnixNano())
+	outputs[0].I64Set(prgrm, prgrm.ProgramHostNumberRead(hostabi.CommandTypeClockWallNanosecondsRead))
 }
 
 // OpTimeSleep waits on the host clock for the clock library, discouraged as it

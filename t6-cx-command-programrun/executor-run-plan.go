@@ -43,11 +43,7 @@ func ExecutorRunPlanBuild(prgrm *ast.CXProgram, executor ast.CompileTargetExecut
 			return ExecutorRunPlan{ExecutorRunPlanEnded: true, ExecutorRunPlanExitCode: valuetypes.CXInternalError}
 		}
 	}
-	active := core.LibrariesActive(prgrm)
-	// The file, clock and random commands belong to those libraries.
-	if active[opcodetable.LibraryCodeHostAbi] || active[opcodetable.LibraryCodeFile] || active[opcodetable.LibraryCodeClock] || active[opcodetable.LibraryCodeRandom] {
-		executorHostAbiRunStart(prgrm, active[opcodetable.LibraryCodeFile])
-	}
+	core.HostAbiRunStart(prgrm)
 	prgrm.CxIrState.CxIrStateMngGrowBoundary(prgrm.ProgramStderrWriterOf())
 	prgrm.CxIrState.StringPool.StringPoolFreeze()
 	if core.LibrariesActive(prgrm)[opcodetable.LibraryCodeCompiler] {

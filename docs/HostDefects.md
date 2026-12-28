@@ -77,8 +77,8 @@ the source text from the caller and opens nothing.
 **What is wrong.** The time is different in every run. When a program reads it
 directly, the run cannot be repeated.
 
-**Example.** `HOST-108`. `time.UnixNano` asks the computer for the time, and no
-record notes the answer.
+**Example.** `HOST-109`. `time.Sleep` waits on the clock of the computer, and a
+replay waits as long as the first run did.
 
 **Repair.** The program asks with a clock command. The host answers with the
 real time, with the recorded time, or with a fixed time in a test.
@@ -88,8 +88,8 @@ real time, with the recorded time, or with a fixed time in a test.
 **What is wrong.** Without a given start value, the random numbers come from the
 computer and are different in every run.
 
-**Example.** `HOST-113`. `ui64.rand` takes its number from the random source of
-the cx process.
+**Example.** `HOST-113`, now removed. `ui64.rand` took its number from the
+random source of the cx process. It asks the host now.
 
 **Repair.** The random command of the host ABI. The host notes the numbers or
 makes them from a start value that the caller gives.
@@ -195,11 +195,11 @@ the wrong part.
 
 | layer | places | open | only has to move | stays | removed |
 |---|---|---|---|---|---|
-| core | 54 | 41 | 3 | 3 | 7 |
+| core | 54 | 40 | 3 | 3 | 8 |
 | compiler | 17 | 13 | 0 | 0 | 4 |
-| runtime | 30 | 27 | 0 | 2 | 1 |
-| library | 47 | 21 | 22 | 0 | 4 |
-| all | 148 | 102 | 25 | 5 | 16 |
+| runtime | 30 | 24 | 0 | 2 | 4 |
+| library | 47 | 19 | 22 | 0 | 6 |
+| all | 148 | 96 | 25 | 5 | 22 |
 
 ## All places
 
@@ -222,7 +222,7 @@ The text of a removed place says what was wrong before.
 | HOST-078 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramStdin` | the program holds the stdin of the host | equal runs, replay | open |
 | HOST-079 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramTerminal` | the program holds the terminal of the host | equal runs, replay | open |
 | HOST-080 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramNet` | the program holds the sockets of the host | equal runs, replay | open |
-| HOST-081 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramRandomSource` | the program holds a random source, and without one the numbers cannot be repeated | equal runs, replay | open |
+| HOST-081 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramRandomSource` | the program holds a random source, and without one the numbers cannot be repeated | equal runs, replay | removed |
 | HOST-082 | `t3-cx-core-ast/os-library-state.go` | the state of the file opcodes holds commands of the old layer | replay | open |
 | HOST-083 | `t3-cx-core-ast/program-file-state.go` | the program holds the open files and the file log | replay, limits | open |
 | HOST-084 | `t3-cx-core-ast/program-file-state_nocxcorelibraryfile.go` | the program holds the open files and the file log | none | open |
@@ -276,9 +276,9 @@ The text of a removed place says what was wrong before.
 |---|---|---|---|---|
 | HOST-040 | `t1-cx-core-hosttrace/trace-provider.go` `TraceProvider.ProviderCommandRun` | reads the clock of the host to time a command | none | open |
 | HOST-042 | `t1-cx-core-networkbatch/net-batch-state.go` | reads the clock and waits on a timer and a channel | equal runs, replay | open |
-| HOST-094 | `t3-cx-runtime-vm/machine-host-call.go` `Machine.timeRead` | reads the clock of the host in the executor | equal runs, replay | open |
-| HOST-107 | `t4-cx-library-osopcodes/time-opcodes.go` `makeTimestamp` | reads the clock of the host | equal runs, replay | open |
-| HOST-108 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeUnixNano` | reads the clock of the host | equal runs, replay | open |
+| HOST-094 | `t3-cx-runtime-vm/machine-host-call.go` `Machine.timeRead` | reads the clock of the host in the executor | equal runs, replay | removed |
+| HOST-107 | `t4-cx-library-osopcodes/time-opcodes.go` `makeTimestamp` | reads the clock of the host | equal runs, replay | removed |
+| HOST-108 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeUnixNano` | reads the clock of the host | equal runs, replay | removed |
 | HOST-109 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeSleep` | sleeps in the process of the host | equal runs, replay | open |
 | HOST-124 | `t5-cx-library-gostd/gotime-bindings_gen.go` | time.Parse compares an offset or a zone name with the time zone of the host, needs time.ParseInLocation with UTC | equal runs | removed |
 | HOST-130 | `t5-cx-library-graphics/graphics-event.go` | reads the clock of the host for an event | equal runs, replay | open |
@@ -290,8 +290,8 @@ The text of a removed place says what was wrong before.
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
-| HOST-112 | `t4-cx-runtime-opcodes/random-number.go` `randomBelow` | takes the random source of the process | equal runs, replay | open |
-| HOST-113 | `t4-cx-runtime-opcodes/random-number.go` `randomUint64` | takes the random source of the process | equal runs, replay | open |
+| HOST-112 | `t4-cx-runtime-opcodes/random-number.go` `randomBelow` | takes the random source of the process | equal runs, replay | removed |
+| HOST-113 | `t4-cx-runtime-opcodes/random-number.go` `randomUint64` | takes the random source of the process | equal runs, replay | removed |
 | HOST-146 | `t2-cx-library-hostabilive/random-commands.go` | the live host takes the random source of the process | equal runs, replay | open, only has to move |
 
 ### Places: Network

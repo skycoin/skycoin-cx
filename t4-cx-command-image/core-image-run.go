@@ -9,6 +9,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-output"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 	vm "github.com/skycoin/skycoin-cx/t3-cx-runtime-vm"
@@ -54,6 +55,9 @@ func coreImageRun() int32 {
 	}
 	machine := vm.MachineNew(&image, coreImageOutputSizeBytes)
 	machine.MachineTerminal.ArgsSet(args)
+	if coreImageClockRead(&image) {
+		machine.MachineClockHostAbi = hostabi.ProgramStateMake(coreImageClockHost{}, 0)
+	}
 	return coreImageMachineRun(machine, output.WriterNew(os.Stdout, image.ImageOutputMode))
 }
 
@@ -169,4 +173,17 @@ func coreImageWrite(file *os.File, text coreImageOutputText) {
 	if _, err := file.WriteString(string(text)); err != nil {
 		return
 	}
+}
+
+// coreImageClockRead reports whether the image reads the clock. A program that
+// does not needs no ring, which takes a quarter of the RAM of a small board.
+func coreImageClockRead(image *ir.Image) bool {
+	for index := range image.ImageFuncs {
+		for _, instruction := range image.ImageFuncs[index].FuncCode {
+			if code := instruction.InstrOpcode; code == ir.OpcodeTimeUnixNano || code == ir.OpcodeTimeUnixMilli {
+				return true
+			}
+		}
+	}
+	return false
 }

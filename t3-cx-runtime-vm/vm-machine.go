@@ -84,6 +84,9 @@ type Machine struct {
 	// MachineHostAbi is the host ABI of the program, nil for a program without
 	// it. The host sets it.
 	MachineHostAbi *hostabi.ProgramState
+	// MachineClockHostAbi is the host ABI that the clock opcodes read. An image
+	// of sys/cxir has it too and no MachineHostAbi. The host sets it.
+	MachineClockHostAbi *hostabi.ProgramState
 	// MachineExitCode is the code of the os.Exit that stopped the run with
 	// StopProgramExit.
 	MachineExitCode int32

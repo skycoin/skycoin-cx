@@ -4,6 +4,7 @@
 
 #### Language
 
+- `time.UnixNano`, `time.UnixMilli` and the `i8.rand` to `f64.rand` opcodes ask the host through the clock and random commands of the host ABI. `--host-abi-record` holds their times and numbers, and `--host-abi-replay` prints the same ones. A Go program that embeds cx and seeded `CXProgram.ProgramRandomSource` sets `ProgramHostAbiHost` with a seeded host and `ProgramRandomSeeded` instead.
 - `cx --host-abi-record=FILE` records every host ABI command of a run and `--host-abi-replay=FILE` runs the program again from the record, with the same output and without opening a file. A command that differs from the record stops the replay with a message.
 - Language version 2612280003. `sys/cx_host_abi` gets `clock_monotonic_nanoseconds_read`, `clock_wall_nanoseconds_read` and `random_i64_generate`, opcodes 1062 to 1064. They belong to the libraries `clock` and `random`, and a record holds what they gave, so a replay prints the same times and numbers.
 - Language version 2612280002. `sys/cx_host_abi` gets its file commands, opcodes 1053 to 1061: open, create, close, read, write, size and remove. A read or write moves bytes between a file and a buffer in place. They belong to the library `file` and obey the same sandbox.
