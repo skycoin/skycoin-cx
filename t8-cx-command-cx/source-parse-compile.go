@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"strconv"
 	"strings"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
@@ -201,47 +200,6 @@ func printProgramAST(options cxCmdFlags, cxArgs []string, sourceCode []*os.File)
 		return valuetypes.CXAssert
 	}
 	return valuetypes.CXSuccess
-}
-
-// Used for the -heap-initial, -heap-max and -stack-size flags.
-// This function parses, for example, "1M" to 1048576 (the corresponding number of bytes)
-// Possible suffixes are: G or g (gigabytes), M or m (megabytes), K or k (kilobytes)
-func parseMemoryString(memorySizeText string) valuetypes.Pointer {
-	suffix := memorySizeText[len(memorySizeText)-1]
-	_, notSuffix := strconv.ParseFloat(string(suffix), 64)
-
-	if notSuffix == nil {
-		// then we don't have a suffix
-		// A negative size or one wider than a pointer is malformed.
-		parsedUint, err := strconv.ParseUint(memorySizeText, 10, int(valuetypes.PointerSizeBytes)*8)
-
-		if err != nil {
-			// malformed size
-			return valuetypes.InvalidPointer
-		}
-
-		return valuetypes.UI64ToPtrCast(parsedUint)
-	} else {
-		// then we have a suffix
-		parsedFloat, err := strconv.ParseFloat(memorySizeText[:len(memorySizeText)-1], 64)
-
-		if err != nil {
-			// malformed size
-			return valuetypes.InvalidPointer
-		}
-
-		// The user can use suffixes to give as input gigabytes, megabytes or kilobytes.
-		switch suffix {
-		case 'G', 'g':
-			return valuetypes.F64ToPtrCast(parsedFloat * 1073741824)
-		case 'M', 'm':
-			return valuetypes.F64ToPtrCast(parsedFloat * 1048576)
-		case 'K', 'k':
-			return valuetypes.F64ToPtrCast(parsedFloat * 1024)
-		default:
-			return valuetypes.InvalidPointer
-		}
-	}
 }
 
 // WorkspaceSourceDirectory is the src directory of the workspace that imports

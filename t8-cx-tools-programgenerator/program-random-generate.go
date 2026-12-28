@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
@@ -114,9 +115,7 @@ func getAtomicOp(prgrm *ast.CXProgram, index int) *ast.CXAtomicOperator {
 	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
 	// Now an arena getter, site S0027.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(index)
-	if err != nil {
-		panic(err)
-	}
+	assert.RunInvariantTrue(&prgrm.CxIrState.CxIrStateRunInvariant, err == nil, "an expression of the generator has an operator")
 	return cxAtomicOp
 }
 
@@ -283,9 +282,7 @@ func getRandOut(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, outType valuetype
 func FunctionSetGet(prgrm *ast.CXProgram, builtinNames []opcodetable.CXBuiltinName) (fns []*ast.CXNativeFunction) {
 	for _, builtinName := range builtinNames {
 		fn := ast.NativeFunctionOf(prgrm, nativeCode(builtinName))
-		if fn == nil {
-			panic("standard library function not found.")
-		}
+		assert.RunInvariantTrue(&prgrm.CxIrState.CxIrStateRunInvariant, fn != nil, "a name of the generator is a built-in")
 
 		fns = append(fns, fn)
 	}

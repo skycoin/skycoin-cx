@@ -83,6 +83,11 @@ func parseFlags(options *cxCmdFlags, args []string, stderr io.Writer) (code int,
 		commandUsagePrint()
 		return 2, false
 	}
+	if problem := memorySizeFlagsCheck(commandLine); problem != "" {
+		fmt.Fprintln(stderr, problem)
+		commandUsagePrint()
+		return 2, false
+	}
 	return 0, true
 }
 

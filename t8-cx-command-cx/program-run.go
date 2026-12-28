@@ -433,28 +433,16 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 		filelog.Enable(true)
 	}
 
-	/*
-		options.initialHeap checks for flags string "heap-initial"
-		$cx --heap-initial
-	*/
-	if options.initialHeap != "" {
-		opcodetable.HeapSizeInit = parseMemoryString(options.initialHeap)
-	}
-
-	/*
-		options.maxHeap checks for flags string "maxHeap"
-		$cx --maxHeap
-	*/
+	// parseFlags has refused malformed sizes. The cap comes first, as it
+	// limits the initial heap.
 	if options.maxHeap != "" {
-		opcodetable.HeapSizeMaxBytes = parseMemoryString(options.maxHeap)
-		if opcodetable.HeapSizeMaxBytes < opcodetable.HeapSizeInit {
-			// Then HeapSizeMaxBytes overrides HeapSizeInit's value.
-			opcodetable.HeapSizeInit = opcodetable.HeapSizeMaxBytes
-		}
+		opcodetable.HeapSizeMaxBytes = memorySizeLimit(stderr, "heap-max", options.maxHeap, opcodetable.EscapeOffsetFlag/2)
 	}
-
+	if options.initialHeap != "" {
+		opcodetable.HeapSizeInit = memorySizeLimit(stderr, "heap-initial", options.initialHeap, opcodetable.HeapSizeMaxBytes)
+	}
 	if options.stackSizeText != "" {
-		opcodetable.StackSizeBytes = parseMemoryString(options.stackSizeText)
+		opcodetable.StackSizeBytes = memorySizeLimit(stderr, "stack-size", options.stackSizeText, opcodetable.EscapeOffsetFlag/4)
 	}
 	// Memory stays below constants.EscapeOffsetFlag.
 	programrun.ExecutorMemoryLimitsClamp()

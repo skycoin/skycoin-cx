@@ -327,6 +327,7 @@
 
 #### Fixed
 
+- `--heap-initial`, `--heap-max` and `--stack-size` refuse a size cx cannot read, such as `-1K`, `9e10G` or `many`. cx names the flag and the value, says what is allowed and exits with 2 before the program runs. Some of these sizes were ignored and some ended cx with a Go panic. A size above the limit of cx is lowered with one line on stderr. A `--min-heap-free` near 1 with a large heap grows the heap to its cap, which was a Go panic too.
 - An error in `sys/gl`, `sys/al`, `sys/glfw` or `sys/gltext`, such as a missing picture or two objects in a `gl.GenBuffers` call, is raised as a runtime error of the program. It was a Go panic that the loop turned into the same error.
 - Source text cannot make the compiler panic in the ways a random search found. An index of a call without a result, as in `f()[0]`, is a compile error, a string or comment longer than 1 MiB is read whole and in linear time, and an embedded compile that ended early leaves no global statement for the next one. `make test-fuzz` runs the search and CI runs it.
 - `gotime.Parse` gives the same time on every computer. It took a zone name such as `EDT` from the time zone of the computer and now reads it as UTC does. A program that wants another zone calls `gotime.ParseInLocation`
