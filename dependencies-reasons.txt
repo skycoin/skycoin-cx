@@ -18,7 +18,7 @@ go.etcd.io/bbolt the program store of t0-cx-compiler-packagestore
 github.com/urfave/cli/v3 the command line of t1-cx-tools-programtest
 github.com/pierrec/lz4/v4 LZ4 compression of stored programs in t1-cx-compiler-packageloader
 github.com/0magnet/websh the commands and the file system backing of sys/cxshell
-github.com/u-root/u-root the ls and other core commands of websh
+github.com/0magnet/u-root the ls and other core commands of websh
 github.com/0magnet/afero the file system interface of websh, a fork of spf13/afero
 github.com/benhoyt/goawk the awk command of websh
 github.com/itchyny/gojq the jq command of websh

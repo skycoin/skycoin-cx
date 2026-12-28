@@ -300,6 +300,9 @@ func TestFunctionalSandboxEscape(t *testing.T) {
 		`rm ../secret`, `mv ../secret here`, `cat < ../secret`, `sh -c 'cat ../secret'`, `. ../secret`,
 		`cat absolute`, `cat relative`, `cat directory/secret`, `ls directory`, `cp absolute copy; cat copy`,
 		`echo x > directory/escaped`, `rm -r directory/secret`, `cat ` + strings.ReplaceAll(slashSecret, "/", "//"),
+		`awk 'BEGIN { while ((getline line < "` + slashSecret + `") > 0) print line }'`, `awk 'BEGIN { "cat ` + slashSecret + `" | getline line; print line }'`,
+		`awk 'BEGIN { ARGV[1] = "` + slashSecret + `"; ARGC = 2 } { print }'`, `awk 'BEGIN { print "x" > "` + filepath.ToSlash(outside) + `/escaped" }'`,
+		`awk 'BEGIN { system("echo x > ` + filepath.ToSlash(outside) + `/made") }'`, `awk 'BEGIN { print "x" | "cat > ` + filepath.ToSlash(outside) + `/touched" }'`,
 	}
 	for _, script := range scripts {
 		code, stdout, stderr := RunText(context.Background(), ScriptText(script), Options{OptionsFileSystem: osBacking})

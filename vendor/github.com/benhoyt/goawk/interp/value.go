@@ -59,7 +59,7 @@ func (v value) String() string {
 	case typeStr:
 		return fmt.Sprintf("str(%q)", v.s)
 	case typeNum:
-		return fmt.Sprintf("num(%s)", v.str("%.6g"))
+		return fmt.Sprintf("num(%s)", v.str())
 	case typeNumStr:
 		return fmt.Sprintf("numStr(%q)", v.s)
 	default:
@@ -107,7 +107,7 @@ func (v value) boolean() bool {
 // allow "+nan" and "-nan" (though they both return math.NaN()). Also disallow
 // underscore digit separators.
 func parseFloat(s string) (float64, error) {
-	s = strings.TrimSpace(s)
+	s = trimASCIISpace(s)
 	if len(s) > 1 && (s[0] == '+' || s[0] == '-') {
 		if len(s) == 4 && hasNaNPrefix(s[1:]) {
 			// ParseFloat doesn't handle "nan" with sign prefix, so handle it here.
@@ -127,21 +127,33 @@ func parseFloat(s string) (float64, error) {
 	return n, err
 }
 
-// Return value's string value, or convert to a string using given
-// format if a number value. Integers are a special case and don't
-// use floatFormat.
-func (v value) str(floatFormat string) string {
+// Like strings.TrimSpace, but only trims ASCII whitespace (as parseFloatPrefix does).
+func trimASCIISpace(s string) string {
+	start, end := 0, len(s)
+	for start < end && asciiSpace[s[start]] != 0 {
+		start++
+	}
+	for end > start && asciiSpace[s[end-1]] != 0 {
+		end--
+	}
+	return s[start:end]
+}
+
+// Return value's string value, or convert to a string using the default
+// CONVFMT if a number value.
+func (v value) str() string {
 	if v.typ == typeNum {
-		return numToStr(v.n, floatFormat)
+		return numToStr(v.n)
 	}
 	// For typeStr and typeNumStr we already have the string, for
 	// typeNull v.s == "".
 	return v.s
 }
 
-// Convert a number to a string using the given Go float format. Integers and
-// nan/inf are special cases and don't use floatFormat.
-func numToStr(n float64, floatFormat string) string {
+// Convert a number to a string using the default CONVFMT/OFMT ("%.6g").
+// Integers and nan/inf are special cases that never use the format (see
+// needsNumFormat).
+func numToStr(n float64) string {
 	switch {
 	case math.IsNaN(n):
 		return "nan"
@@ -151,20 +163,33 @@ func numToStr(n float64, floatFormat string) string {
 		} else {
 			return "inf"
 		}
-	case n == float64(int64(n)):
-		return strconv.FormatInt(int64(n), 10)
-	case floatFormat == "%.6g": // speed up the default case
-		return strconv.FormatFloat(n, 'g', 6, 64)
+	case n == math.Trunc(n):
+		// Integral values are printed in full as integers (never via
+		// OFMT/CONVFMT), matching gawk and the one true awk.
+		if inInt64Range(n) {
+			// Fast path for the common int64 range.
+			return strconv.FormatInt(int64(n), 10)
+		}
+		// Integral values outside the int64 range are formatted without an
+		// exponent, so 1e20 prints as "100000000000000000000".
+		return strconv.FormatFloat(n, 'f', 0, 64)
 	default:
-		return fmt.Sprintf(floatFormat, n)
+		return strconv.FormatFloat(n, 'g', 6, 64)
 	}
+}
+
+// Report whether n converts to an int64 exactly (after truncation). Note
+// the upper bound: math.MaxInt64 as a float64 rounds up to 1<<63. NaN is
+// out of range, as every comparison with it is false.
+func inInt64Range(n float64) bool {
+	return n >= math.MinInt64 && n < 1<<63
 }
 
 // Report whether converting the number n to a string actually applies CONVFMT
 // or OFMT: integers and nan/inf are converted without reference to the format
 // (as in other AWKs).
 func needsNumFormat(n float64) bool {
-	return !math.IsNaN(n) && !math.IsInf(n, 0) && n != float64(int64(n))
+	return !math.IsNaN(n) && !math.IsInf(n, 0) && n != math.Trunc(n)
 }
 
 // Return value's number value, converting from string if necessary

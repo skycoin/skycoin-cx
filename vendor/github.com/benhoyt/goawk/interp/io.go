@@ -5,6 +5,7 @@ package interp
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"encoding/csv"
 	"errors"
 	"fmt"
@@ -16,9 +17,11 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 	"unicode/utf8"
 
+	"github.com/benhoyt/goawk/internal/compiler"
 	"github.com/benhoyt/goawk/internal/resolver"
 	"github.com/benhoyt/goawk/lexer"
 )
@@ -85,6 +88,12 @@ var errCantOpen = errors.New("can't open file")
 
 // Print a line of output followed by a newline
 func (p *interp) printLine(writer io.Writer, line string) error {
+	if s, ok := writer.(*syncWriter); ok {
+		// Write the whole record under one lock (see syncWriter).
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		writer = s.w
+	}
 	err := writeOutput(writer, line, p.newlineOutputCRLF)
 	if err != nil {
 		return err
@@ -94,6 +103,12 @@ func (p *interp) printLine(writer io.Writer, line string) error {
 
 // Print given arguments followed by a newline (for "print" statement).
 func (p *interp) printArgs(writer io.Writer, args []value) error {
+	if s, ok := writer.(*syncWriter); ok {
+		// Write the whole record under one lock (see syncWriter).
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		writer = s.w
+	}
 	switch p.outputMode {
 	case CSVMode, TSVMode:
 		fields := make([]string, 0, 7) // up to 7 args won't require a heap allocation
@@ -215,15 +230,12 @@ func (p *interp) getOutputStream(redirect lexer.Token, destValue value) (io.Writ
 		if p.noExec {
 			return nil, newError("can't write to pipe due to NoExec")
 		}
-		cmd := p.execShell(name)
-		cmd.Stdout = p.output
-		cmd.Stderr = p.errorOutput
 		p.flushOutputAndError() // ensure synchronization
-		out, err := newOutCmdStream(cmd)
-		if err != nil {
-			p.printErrorf("%s\n", err)
-			out = newOutNullStream()
-		}
+		p.syncOutputs()
+		run, ctx, stdout, stderr := p.exec, p.ctx, p.output, p.errorOutput
+		out := newOutCmdStream(func(stdin io.Reader) (int, error) {
+			return run(ctx, name, stdin, stdout, stderr)
+		})
 		p.outputStreams[name] = out
 		return out, nil
 
@@ -233,21 +245,64 @@ func (p *interp) getOutputStream(redirect lexer.Token, destValue value) (io.Writ
 	}
 }
 
-// Executes code using configured system shell
-func (p *interp) execShell(code string) *exec.Cmd {
-	executable := p.shellCommand[0]
-	args := p.shellCommand[1:]
-	args = append(args, code)
+// Makes stdout and stderr safe for concurrent use, before starting a command
+// that runs in its own goroutine and may write to them while the program
+// also does. This is done only when needed, as locking on every write slows
+// down print.
+func (p *interp) syncOutputs() {
+	p.output, p.errorOutput = syncWriters(p.output, p.errorOutput)
+}
 
-	var cmd *exec.Cmd
-	if p.checkCtx {
-		cmd = exec.CommandContext(p.ctx, executable, args...)
-	} else {
-		cmd = exec.Command(executable, args...)
+// Reports whether the execution context has been cancelled. If so, an error
+// from a command is most likely due to the cancellation, so isn't printed.
+func (p *interp) ctxCanceled() bool {
+	return p.checkCtx && p.ctx.Err() != nil
+}
+
+// shellExec returns the default Config.Exec function, which runs the command
+// line using shellCommand and os/exec.
+//
+// The exit status returned mimics gawk:
+//
+//  1. Returns the exit status of the child process and nil error on normal exit.
+//  2. Returns 256 + signal on unhandled signal exit.
+//  3. Returns 512 + signal on unhandled signal exit which caused a core dump.
+//
+// Any other error (such as failure to start the command) returns -1 and err.
+func shellExec(shellCommand []string) ExecFunc {
+	return func(ctx context.Context, cmdline string, stdin io.Reader, stdout, stderr io.Writer) (int, error) {
+		args := append(shellCommand[1:len(shellCommand):len(shellCommand)], cmdline)
+		cmd := exec.CommandContext(ctx, shellCommand[0], args...)
+		cmd.Stdin = stdin
+		cmd.Stdout = stdout
+		cmd.Stderr = stderr
+		// Ensure stdout/stderr pipes being held open don't keep process running.
+		cmd.WaitDelay = 250 * time.Millisecond
+		err := cmd.Run()
+		if err != nil {
+			var ee *exec.ExitError
+			if !errors.As(err, &ee) {
+				// Start error or I/O error copying stdin/stdout/stderr.
+				return -1, err
+			}
+			status, ok := ee.ProcessState.Sys().(syscall.WaitStatus)
+			if !ok {
+				// Maybe not all platforms support WaitStatus?
+				return -1, err
+			}
+			switch {
+			case status.CoreDump():
+				return 512 + int(status.Signal()), nil
+			case status.Signaled():
+				return 256 + int(status.Signal()), nil
+			case status.Exited():
+				return status.ExitStatus(), nil
+			default:
+				return -1, err
+			}
+		}
+		return 0, nil
 	}
-	// Ensure stdout/stderr pipes being held open don't keep process running.
-	cmd.WaitDelay = 250 * time.Millisecond
-	return cmd
 }
 
 // Get input Scanner to use for "getline" based on file name
@@ -292,16 +347,12 @@ func (p *interp) getInputScannerPipe(name string) (*bufio.Scanner, error) {
 	if p.noExec {
 		return nil, newError("can't read from pipe due to NoExec")
 	}
-	cmd := p.execShell(name)
-	cmd.Stdin = p.stdin
-	cmd.Stderr = p.errorOutput
 	p.flushOutputAndError() // ensure synchronization
-	in, err := newInCmdStream(cmd)
-	if err != nil {
-		p.printErrorf("%s\n", err)
-		return bufio.NewScanner(strings.NewReader("")), nil
-	}
-
+	p.syncOutputs()
+	run, ctx, stdin, stderr := p.exec, p.ctx, p.stdin, p.errorOutput
+	in := newInCmdStream(func(stdout io.Writer) (int, error) {
+		return run(ctx, name, stdin, stdout, stderr)
+	})
 	scanner := p.newScanner(in, make([]byte, inputBufSize))
 	p.inputStreams[name] = in
 	p.scanners[name] = scanner
@@ -322,18 +373,12 @@ func (p *interp) newScanner(input io.Reader, buffer []byte) *bufio.Scanner {
 			setFieldNames: p.setFieldNames,
 		}
 		scanner.Split(splitter.scan)
-	case p.recordSep == "\n":
-		// Scanner default is to split on newlines
-	case p.recordSep == "":
-		// Empty string for RS means split on \n\n (blank lines)
-		splitter := blankLineSplitter{terminator: &p.recordTerminator}
-		scanner.Split(splitter.scan)
-	case len(p.recordSep) == 1:
-		splitter := byteSplitter{sep: p.recordSep[0]}
-		scanner.Split(splitter.scan)
-	case utf8.RuneCountInString(p.recordSep) >= 1:
-		// Multi-byte and single char but multi-byte RS use regex
-		splitter := regexSplitter{re: &p.recordSepRegex, terminator: &p.recordTerminator}
+	default:
+		splitter := recordSplitter{
+			rs:        &p.recordSep,
+			blankLine: blankLineSplitter{terminator: &p.recordTerminator},
+			regex:     regexSplitter{re: &p.recordSepRegex, terminator: &p.recordTerminator},
+		}
 		scanner.Split(splitter.scan)
 	}
 	scanner.Buffer(buffer, maxRecordLength)
@@ -370,6 +415,33 @@ func dropLF(data []byte) []byte {
 		return data[:len(data)-1]
 	}
 	return data
+}
+
+// Splitter that splits records according to the current value of RS. It
+// chooses the splitter on every call, rather than once when the Scanner is
+// created, so that a change to RS takes effect from the next record, even
+// partway through an input stream. The Scanner's buffered input is kept.
+type recordSplitter struct {
+	rs        *string // pointer to p.recordSep
+	blankLine blankLineSplitter
+	regex     regexSplitter
+}
+
+func (s recordSplitter) scan(data []byte, atEOF bool) (advance int, token []byte, err error) {
+	rs := *s.rs
+	switch {
+	case rs == "\n":
+		// Handles Windows line endings by dropping a CR before the LF
+		return bufio.ScanLines(data, atEOF)
+	case rs == "":
+		// Empty string for RS means split on \n\n (blank lines)
+		return s.blankLine.scan(data, atEOF)
+	case len(rs) == 1:
+		return byteSplitter{sep: rs[0]}.scan(data, atEOF)
+	default:
+		// Multi-byte and single char but multi-byte RS use regex
+		return s.regex.scan(data, atEOF)
+	}
 }
 
 type blankLineSplitter struct {
@@ -456,6 +528,9 @@ type regexSplitter struct {
 	terminator *string
 }
 
+// regexFlagsLen is the number of bytes compiler.AddRegexFlags adds to a regex.
+var regexFlagsLen = len(compiler.AddRegexFlags(""))
+
 func (s regexSplitter) scan(data []byte, atEOF bool) (advance int, token []byte, err error) {
 	if atEOF && len(data) == 0 {
 		return 0, nil, nil
@@ -464,6 +539,16 @@ func (s regexSplitter) scan(data []byte, atEOF bool) (advance int, token []byte,
 	// Note: for a regex such as "()", loc[0]==loc[1]. Gawk behavior for this
 	// case is to match the entire input.
 	if loc != nil && loc[0] != loc[1] {
+		// More data could give a longer match (RS="\n+") or one that starts
+		// earlier (RS="b|abcd" with "abc" read so far). Like gawk, unless RS
+		// is a plain string, request more data if the match ends within
+		// len(RS) bytes of the end of the data read so far.
+		rsLen := len((*s.re).String()) - regexFlagsLen
+		if !atEOF && len(data)-loc[1] < rsLen {
+			if _, complete := (*s.re).LiteralPrefix(); !complete {
+				return 0, nil, nil
+			}
+		}
 		*s.terminator = string(data[loc[0]:loc[1]]) // set RT special variable
 		return loc[1], data[:loc[0]], nil
 	}
@@ -485,7 +570,7 @@ type csvSplitter struct {
 
 	recordBuffer []byte
 	fieldIndexes []int
-	noBOMCheck   bool
+	doneBOMCheck bool
 
 	fields        *[]string
 	setFieldNames func(names []string)
@@ -498,11 +583,30 @@ type csvSplitter struct {
 // We don't support all encoding/csv features: FieldsPerRecord is not
 // supported, LazyQuotes is always on, and TrimLeadingSpace is always off.
 func (s *csvSplitter) scan(data []byte, atEOF bool) (advance int, token []byte, err error) {
+	// scanRecord can consume input without returning a token (the BOM or the
+	// header row). Keep scanning in the same call, because once the reader
+	// has hit EOF, bufio.Scanner stops after any call that returns no token.
+	for {
+		n, tok, err := s.scanRecord(data[advance:], atEOF)
+		advance += n
+		if n == 0 || tok != nil || err != nil {
+			return advance, tok, err
+		}
+	}
+}
+
+// scanRecord scans a single CSV record, or skips a leading BOM or the header
+// row (returning a nil token in that case).
+func (s *csvSplitter) scanRecord(data []byte, atEOF bool) (advance int, token []byte, err error) {
 	// Some CSV files are saved with a UTF-8 BOM at the start; skip it.
-	if !s.noBOMCheck && len(data) >= 3 && data[0] == 0xEF && data[1] == 0xBB && data[2] == 0xBF {
-		data = data[3:]
-		advance = 3
-		s.noBOMCheck = true
+	if !s.doneBOMCheck {
+		if !atEOF && (len(data) == 1 && data[0] == 0xEF || len(data) == 2 && data[0] == 0xEF && data[1] == 0xBB) {
+			return 0, nil, nil // not enough bytes for BOM, request more data
+		}
+		s.doneBOMCheck = true
+		if len(data) >= 3 && data[0] == 0xEF && data[1] == 0xBB && data[2] == 0xBF {
+			return 3, nil, nil // skip BOM, Scanner will call us again
+		}
 	}
 
 	origData := data
@@ -650,8 +754,6 @@ parseField:
 		preIdx = idx
 	}
 
-	s.noBOMCheck = true
-
 	if s.rowNum == 0 && s.header {
 		// Set header field names and advance, but don't return a line (token).
 		s.rowNum++
@@ -709,10 +811,10 @@ func (p *interp) setLine(line string, isTrueStr bool) {
 	p.savedFieldSepRegex = p.fieldSepRegex
 }
 
-// Splits on FS as a regex, appending each field to fields and returning the
+// Splits on a regex, appending each field to fields and returning the
 // new slice (for efficiency).
-func (p *interp) splitOnFieldSepRegex(fields []string, line string) []string {
-	indices := p.savedFieldSepRegex.FindAllStringIndex(line, -1)
+func splitOnRegex(fields []string, line string, re *regexp.Regexp) []string {
+	indices := re.FindAllStringIndex(line, -1)
 	prevIndex := 0
 	for _, match := range indices {
 		start, end := match[0], match[1]
@@ -725,6 +827,19 @@ func (p *interp) splitOnFieldSepRegex(fields []string, line string) []string {
 	}
 	fields = append(fields, line[prevIndex:])
 	return fields
+}
+
+// Splits on a single byte, appending each field to fields and returning
+// the new slice (for efficiency).
+func splitOnByte(fields []string, line string, sep byte) []string {
+	for {
+		i := strings.IndexByte(line, sep)
+		if i < 0 {
+			return append(fields, line)
+		}
+		fields = append(fields, line[:i])
+		line = line[i+1:]
+	}
 }
 
 // Ensure that the current line is parsed into fields, splitting it
@@ -757,12 +872,14 @@ func (p *interp) ensureFields() {
 		p.fields = strings.Fields(p.line)
 	case p.line == "":
 		p.fields = nil
+	case len(p.savedFieldSep) == 1:
+		p.fields = splitOnByte(p.fields[:0], p.line, p.savedFieldSep[0])
 	case utf8.RuneCountInString(p.savedFieldSep) <= 1:
 		// 1-char FS is handled as plain split (not regex)
 		p.fields = strings.Split(p.line, p.savedFieldSep)
 	default:
 		// Split on FS as a regex
-		p.fields = p.splitOnFieldSepRegex(p.fields[:0], p.line)
+		p.fields = splitOnRegex(p.fields[:0], p.line, p.savedFieldSepRegex)
 	}
 
 	// Special case for when RS=="" and FS is single character,
@@ -892,16 +1009,22 @@ func writeOutput(w io.Writer, s string, crlfNewline bool) error {
 	return err
 }
 
-// Close all streams and so on (after program execution).
-func (p *interp) closeAll() {
+// Close all streams and so on (after program execution). Errors closing
+// streams are printed, like close() does, unless quiet is true.
+func (p *interp) closeAll(quiet bool) {
 	if prevInput, ok := p.input.(io.Closer); ok {
 		_ = prevInput.Close()
 	}
-	for _, r := range p.inputStreams {
-		_ = r.Close()
+	for name, r := range p.inputStreams {
+		// Check ctxCanceled after Close, as the command may only finish then.
+		if err := r.Close(); err != nil && !quiet && !p.ctxCanceled() {
+			p.printErrorf("error closing %q: %v\n", name, err)
+		}
 	}
-	for _, w := range p.outputStreams {
-		_ = w.Close()
+	for name, w := range p.outputStreams {
+		if err := w.Close(); err != nil && !quiet && !p.ctxCanceled() {
+			p.printErrorf("error closing %q: %v\n", name, err)
+		}
 	}
 	if f, ok := p.output.(flusher); ok {
 		_ = f.Flush()

@@ -21,7 +21,7 @@ import (
 // Cmd is one child process: a program in the page filesystem plus the argv,
 // env, cwd and stdio to run it with. Zero value is not useful; use Command.
 type Cmd struct {
-	Path   string   // argv[0]: resolved against jsfs (abs, cwd-relative, or PATH)
+	Path   string   // the program, resolved against jsfs (abs, cwd-relative, or PATH); run even when Args[0] differs
 	Args   []string // argv, including Args[0] == the program name
 	Env    []string // "KEY=value"; empty inherits nothing (pass explicitly)
 	Dir    string   // working directory; empty means the page cwd
@@ -39,33 +39,41 @@ type Cmd struct {
 	Program []byte
 	Stamp   string
 
+	// Store, if set, is the key of an installed program in the program
+	// store (see StorePut), which is run instead of anything at Path.
+	Store string
+
 	stdin *stdinPipe
 
 	// OffThread runs the child in a Worker instead of on the page's one JS
 	// thread, so a long build does not freeze the tab. The child still sees
-	// this tab's filesystem -- it reaches jsfs over a blocking channel -- but
-	// not its vnet or a terminal. Its stdin works as on the page thread.
-	// Suitable for compute like cmd/compile and cmd/link, and for a program
-	// that must not hold the page; not for a child that listens or dials.
+	// this tab's filesystem and can dial its vnet, but cannot listen on vnet
+	// and has no terminal. Its stdin works as on the page thread, and the page
+	// starts the children it spawns. Suitable for compute like cmd/go and
+	// cmd/compile, and for a program that must not hold the page; not for a
+	// child that listens.
 	//
-	// It needs cross-origin isolation, which is a property of how the page was
-	// served (COOP/COEP headers). Where that is missing, Run falls back to an
-	// on-thread child: same result, same output, just a busy main thread. Use
-	// OffThreadAvailable to find out which one you will get.
+	// On a cross-origin isolated page (COOP/COEP headers) the child reaches
+	// jsfs over a blocking channel. Without isolation it reaches it over a
+	// MessagePort, which only a program built by Go can use: a TinyGo program
+	// exits 1 there. Where proc.js or fsbridge.js is missing, Run falls back to
+	// an on-thread child. OffThreadAvailable says which one you will get.
 	OffThread bool
 }
 
-// OffThreadAvailable reports whether OffThread children can actually run here:
-// proc.js and fsbridge.js are loaded and the page is cross-origin isolated.
+// OffThreadAvailable reports whether OffThread children can run in a Worker
+// here: proc.js and fsbridge.js are loaded, and either the page is cross-origin
+// isolated or fsbridge has its MessagePort bridge (Go programs only).
 func OffThreadAvailable() bool {
 	proc := js.Global().Get("proc")
 	if !proc.Truthy() || !proc.Get("spawnWorker").Truthy() {
 		return false
 	}
-	if !js.Global().Get("fsbridge").Truthy() {
+	fsbridge := js.Global().Get("fsbridge")
+	if !fsbridge.Truthy() {
 		return false
 	}
-	return js.Global().Get("crossOriginIsolated").Truthy()
+	return js.Global().Get("crossOriginIsolated").Truthy() || fsbridge.Get("serveAsync").Truthy()
 }
 
 // Cached reports whether the program at path, as of stamp, is compiled and
@@ -87,6 +95,9 @@ type TTY struct {
 	// OnRaw, if set, is told each time the child turns raw mode on or off,
 	// so the parent's terminal can stop (or resume) cooking its input.
 	OnRaw func(raw bool)
+	// StdinPiped says the child's stdin comes from a pipe or file, not the
+	// terminal, so its fstat reports a pipe as Unix does for `a | b`.
+	StdinPiped bool
 }
 
 // Process is a started child.
@@ -151,10 +162,16 @@ func (c *Cmd) Start() (*Process, error) {
 	if c.Stamp != "" {
 		opts.Set("stamp", c.Stamp)
 	}
+	if c.Store != "" {
+		opts.Set("store", c.Store)
+	}
 	if c.Program != nil {
 		u := js.Global().Get("Uint8Array").New(len(c.Program))
 		js.CopyBytesToJS(u, c.Program)
 		opts.Set("bytes", u)
+	}
+	if c.Program == nil && c.Store == "" && c.Stamp == "" && c.Path != "" && len(c.Args) > 0 && c.Path != c.Args[0] {
+		opts.Set("path", c.Path) // run the program at Path, its argv[0] kept as given
 	}
 
 	if c.Stdout != nil {
@@ -175,6 +192,7 @@ func (c *Cmd) Start() (*Process, error) {
 			t := js.Global().Get("Object").New()
 			t.Set("cols", c.TTY.Cols)
 			t.Set("rows", c.TTY.Rows)
+			t.Set("stdinPiped", c.TTY.StdinPiped)
 			if on := c.TTY.OnRaw; on != nil {
 				t.Set("onRaw", fn(func(_ js.Value, args []js.Value) any {
 					on(len(args) > 0 && args[0].Truthy())

@@ -14,7 +14,7 @@ import (
 	humanize "github.com/dustin/go-humanize"
 
 	"github.com/0magnet/afero"
-	"github.com/u-root/u-root/pkg/ls"
+	"github.com/0magnet/u-root/pkg/ls"
 	"mvdan.cc/sh/v3/expand"
 	"mvdan.cc/sh/v3/interp"
 )
@@ -164,7 +164,10 @@ func runLs(ctx context.Context, s *Shell, hc *interp.HandlerContext, args []stri
 	}
 	var stringer ls.Stringer = ls.NameStringer{}
 	if flags['l'] {
-		stringer = ls.LongStringer{Human: flags['h'], Name: ls.NameStringer{}}
+		stringer = unknownOwner{
+			LongStringer: ls.LongStringer{Human: flags['h'], Name: ls.NameStringer{}},
+			fixed:        longListingFixed{owner: s.Var("USER"), human: flags['h']},
+		}
 		if s.longListingOwner != "" {
 			stringer = longListingFixed{owner: s.longListingOwner, human: flags['h']}
 		}
@@ -561,6 +564,10 @@ func runWhich(ctx context.Context, s *Shell, hc *interp.HandlerContext, args []s
 					fprintln(hc.Stdout, path)
 					continue
 				}
+			} else if path := s.programLookPath(hc, arg); path != "" {
+				// A program on the PATH: a wasm file, or an installed link.
+				fprintln(hc.Stdout, path)
+				continue
 			}
 			fprintf(hc.Stderr, "which: %s not found\n", arg)
 			code = 1
@@ -611,6 +618,21 @@ func (s *Shell) now() time.Time {
 		return s.clock()
 	}
 	return time.Now()
+}
+
+// unknownOwner lists a file with no owner as the shell's user. In the browser
+// an in-memory file has none, and u-root marks that with uid MaxUint32.
+type unknownOwner struct {
+	ls.LongStringer
+	fixed longListingFixed
+}
+
+// FileString implements ls.Stringer.
+func (u unknownOwner) FileString(fi ls.FileInfo) string {
+	if fileOwnerUnknown(fi) && u.fixed.owner != "" {
+		return u.fixed.FileString(fi)
+	}
+	return u.LongStringer.FileString(fi)
 }
 
 // longListingFixed is ls -l with one owner and group for every file and the

@@ -25,6 +25,10 @@ type Shell struct {
 	FS     afero.Fs
 	Runner *interp.Runner
 
+	// stdin is the shell's own input. A command whose stdin is anything else
+	// reads a pipe or a file, not the terminal.
+	stdin io.Reader
+
 	// stopJobs cancels the context background jobs run under, which is not
 	// any line's: a job started with & outlives its line, as in bash.
 	stopJobs context.CancelFunc
@@ -63,11 +67,18 @@ type Shell struct {
 	Exec func(ctx context.Context, args []string) (code int, handled bool)
 
 	// OffThread, if set, is asked for each program run from the filesystem on
-	// js/wasm, and true runs it in a Worker (bottle's proc.spawnWorker) where
-	// the page is cross-origin isolated. A program there cannot hold the page
-	// with an endless loop and Ctrl+C ends it, but it has no terminal and no
-	// vnet. Nil, or false, runs it on the page thread as before.
+	// js/wasm, and true runs it in a Worker (bottle's proc.spawnWorker). A Go
+	// program works there on any page, a TinyGo one only where the page is
+	// cross-origin isolated. A program there cannot hold the page with an
+	// endless loop and Ctrl+C ends it, but it has no terminal and no vnet.
+	// Nil, or false, runs it on the page thread as before.
 	OffThread func(args []string) bool
+
+	// HTTPClient, if set, gives the client a download of rawURL uses, with
+	// the shell's environment, so an embedder can honor a proxy the page
+	// itself cannot reach (ALL_PROXY to a SOCKS server on bottle's vnet, say).
+	// Nil uses http.DefaultClient: the browser's fetch on js/wasm.
+	HTTPClient DownloadClient
 
 	// source is whose output the terminal is showing now: "page" (this
 	// program's own), "local" (a program launched from the filesystem) or
@@ -212,6 +223,7 @@ func NewWithOptions(options Options) (*Shell, error) {
 	if err != nil {
 		return nil, err
 	}
+	s.platformSetup()
 	if options.BinStubsSkipped {
 		return s, nil
 	}
@@ -226,6 +238,7 @@ func NewWithOptions(options Options) (*Shell, error) {
 // whatever the caller adds. The file handlers are the caller's: a virtual
 // filesystem needs its own, and the OS needs the interpreter's.
 func (s *Shell) start(env []string, stdin io.Reader, stdout, stderr io.Writer, opts ...interp.RunnerOption) error {
+	s.stdin = stdin
 	bg, stop := context.WithCancel(context.Background())
 	runner, err := interp.New(append([]interp.RunnerOption{
 		interp.StdIO(stdin, stdout, stderr),

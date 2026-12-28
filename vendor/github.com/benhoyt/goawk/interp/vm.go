@@ -68,7 +68,7 @@ func (p *interp) execute(code []compiler.Opcode) error {
 
 		case compiler.Field:
 			index := p.peekTop()
-			v := p.getField(int(index.num()))
+			v := p.getField(intClamp(index.num(), math.MinInt, math.MaxInt))
 			p.replaceTop(v)
 
 		case compiler.FieldInt:
@@ -144,7 +144,7 @@ func (p *interp) execute(code []compiler.Opcode) error {
 
 		case compiler.AssignField:
 			right, index := p.popTwo()
-			err := p.setField(int(index.num()), p.toString(right))
+			err := p.setField(intClamp(index.num(), math.MinInt, math.MaxInt), p.toString(right))
 			if err != nil {
 				return err
 			}
@@ -155,7 +155,7 @@ func (p *interp) execute(code []compiler.Opcode) error {
 			right, index := p.popTwo()
 			n := p.peekTop()
 			if n.num() > 0 {
-				err := p.setField(int(index.num()), p.toString(right))
+				err := p.setField(intClamp(index.num(), math.MinInt, math.MaxInt), p.toString(right))
 				if err != nil {
 					return err
 				}
@@ -213,7 +213,7 @@ func (p *interp) execute(code []compiler.Opcode) error {
 		case compiler.IncrField:
 			amount := code[ip]
 			ip++
-			index := int(p.pop().num())
+			index := intClamp(p.pop().num(), math.MinInt, math.MaxInt)
 			v := p.getField(index)
 			err := p.setField(index, p.toString(num(v.num()+float64(amount))))
 			if err != nil {
@@ -262,7 +262,7 @@ func (p *interp) execute(code []compiler.Opcode) error {
 			operation := compiler.AugOp(code[ip])
 			ip++
 			right, indexVal := p.popTwo()
-			index := int(indexVal.num())
+			index := intClamp(indexVal.num(), math.MinInt, math.MaxInt)
 			field := p.getField(index)
 			v, err := p.augAssignOp(operation, field, right)
 			if err != nil {
@@ -848,12 +848,13 @@ func (p *interp) execute(code []compiler.Opcode) error {
 				return err
 			}
 			if ret == 1 {
-				err := p.setField(0, line)
+				index := p.peekTop()
+				err := p.setField(intClamp(index.num(), math.MinInt, math.MaxInt), line)
 				if err != nil {
 					return err
 				}
 			}
-			p.push(num(ret))
+			p.replaceTop(num(ret))
 
 		case compiler.GetlineGlobal:
 			redirect := lexer.Token(code[ip])
@@ -944,7 +945,7 @@ func (p *interp) callBuiltin(builtinOp compiler.BuiltinOp) error {
 			err = stream.Close()
 			code = stream.ExitCode()
 		}
-		if err != nil {
+		if err != nil && !p.ctxCanceled() {
 			p.printErrorf("error closing %q: %v\n", name, err)
 		}
 		p.replaceTop(num(float64(code)))
@@ -979,13 +980,18 @@ func (p *interp) callBuiltin(builtinOp compiler.BuiltinOp) error {
 			p.push(num(0))
 		}
 
-	case compiler.BuiltinGsub:
+	case compiler.BuiltinGsub, compiler.BuiltinSub:
 		regex, repl, in := p.peekPeekPop()
-		out, n, err := p.sub(p.toString(regex), p.toString(repl), p.toString(in), true)
+		global := builtinOp == compiler.BuiltinGsub
+		out, n, err := p.sub(p.toString(regex), p.toString(repl), p.toString(in), global)
 		if err != nil {
 			return err
 		}
-		p.replaceTwo(num(float64(n)), str(out))
+		// Preserve the original value and its type when nothing matched.
+		if n > 0 {
+			in = str(out)
+		}
+		p.replaceTwo(num(float64(n)), in)
 
 	case compiler.BuiltinIndex:
 		sValue, substr := p.peekPop()
@@ -1002,7 +1008,9 @@ func (p *interp) callBuiltin(builtinOp compiler.BuiltinOp) error {
 		p.replaceTop(num(float64(awkIndex)))
 
 	case compiler.BuiltinInt:
-		p.replaceTop(num(float64(int64(p.peekTop().num()))))
+		// Truncate in floating point: converting to int64 would saturate for
+		// values outside the int64 range (and for inf/nan).
+		p.replaceTop(num(math.Trunc(p.peekTop().num())))
 
 	case compiler.BuiltinLength:
 		var length int
@@ -1067,56 +1075,34 @@ func (p *interp) callBuiltin(builtinOp compiler.BuiltinOp) error {
 		p.random.Seed(int64(math.Float64bits(p.randSeed)))
 		p.replaceTop(num(prevSeed))
 
-	case compiler.BuiltinSub:
-		regex, repl, in := p.peekPeekPop()
-		out, n, err := p.sub(p.toString(regex), p.toString(repl), p.toString(in), false)
-		if err != nil {
-			return err
-		}
-		p.replaceTwo(num(float64(n)), str(out))
-
 	case compiler.BuiltinSubstr:
 		sValue, posValue := p.peekPop()
-		pos := int(posValue.num())
 		s := p.toString(sValue)
+		// In chars mode, len(s) in bytes is an upper bound on the character
+		// count, so clamping to it doesn't change what substrChars returns.
+		start := intClamp(posValue.num()-1, 0, len(s))
 		var substr string
 		if p.chars {
-			substr = substrChars(s, pos)
+			substr = substrChars(s, start+1)
 		} else {
-			if pos > len(s) {
-				pos = len(s) + 1
-			}
-			if pos < 1 {
-				pos = 1
-			}
-			length := len(s) - pos + 1
-			substr = s[pos-1 : pos-1+length]
+			substr = s[start:]
 		}
 		p.replaceTop(str(substr))
 
 	case compiler.BuiltinSubstrLength:
 		posValue, lengthValue := p.popTwo()
-		length := int(lengthValue.num())
-		pos := int(posValue.num())
 		s := p.toString(p.peekTop())
+		// In chars mode, len(s) in bytes is an upper bound on the character
+		// count, so clamping to it doesn't change what substrChars and
+		// substrLengthChars return.
+		start := intClamp(posValue.num()-1, 0, len(s))
 		var substr string
 		if p.chars {
-			substr = substrLengthChars(s, pos, length)
+			length := intClamp(lengthValue.num(), 0, len(s))
+			substr = substrLengthChars(s, start+1, length)
 		} else {
-			if pos > len(s) {
-				pos = len(s) + 1
-			}
-			if pos < 1 {
-				pos = 1
-			}
-			maxLength := len(s) - pos + 1
-			if length < 0 {
-				length = 0
-			}
-			if length > maxLength {
-				length = maxLength
-			}
-			substr = s[pos-1 : pos-1+length]
+			length := intClamp(lengthValue.num(), 0, len(s)-start)
+			substr = s[start : start+length]
 		}
 		p.replaceTop(str(substr))
 
@@ -1125,24 +1111,14 @@ func (p *interp) callBuiltin(builtinOp compiler.BuiltinOp) error {
 			return newError("can't call system() due to NoExec")
 		}
 		cmdline := p.toString(p.peekTop())
-		cmd := p.execShell(cmdline)
-		cmd.Stdin = p.stdin
-		cmd.Stdout = p.output
-		cmd.Stderr = p.errorOutput
 		_ = p.flushAll() // ensure synchronization
-		err := cmd.Start()
+		exitCode, err := p.exec(p.ctx, cmdline, p.stdin, p.output, p.errorOutput)
 		if err != nil {
-			// Could not start the shell so skip waiting on it.
-			p.printErrorf("%v\n", err)
-			p.replaceTop(num(-1.0))
-			return nil
-		}
-		exitCode, err := waitExitCode(cmd)
-		if err != nil {
-			if p.checkCtx && p.ctx.Err() != nil {
+			if p.ctxCanceled() {
 				return p.ctx.Err()
 			}
 			p.printErrorf("%v\n", err)
+			exitCode = -1
 		}
 		p.replaceTop(num(float64(exitCode)))
 
@@ -1166,6 +1142,21 @@ func arrayGet(array map[string]value, index string) value {
 		array[index] = v
 	}
 	return v
+}
+
+// intClamp clamps value to the range [lo, hi] and converts it to an int.
+// Clamping before converting avoids Go's implementation-defined conversion
+// of out-of-range floats (for example, 1e20). NaN is converted to lo.
+//
+// Use intClamp(value, math.MinInt, math.MaxInt) for a saturating conversion.
+func intClamp(value float64, lo, hi int) int {
+	if value <= float64(lo) || math.IsNaN(value) {
+		return lo
+	}
+	if value >= float64(hi) {
+		return hi
+	}
+	return int(value)
 }
 
 // Stack operations follow. These should be inlined. Instead of just push and

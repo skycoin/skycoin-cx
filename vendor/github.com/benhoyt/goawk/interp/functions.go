@@ -4,7 +4,6 @@ package interp
 
 import (
 	"bufio"
-	"errors"
 	"fmt"
 	"reflect"
 	"sort"
@@ -67,45 +66,54 @@ func (p *interp) callNative(index int, args []value) (value, error) {
 
 // Convert from an AWK value to a native Go value
 func (p *interp) toNative(v value, typ reflect.Type) reflect.Value {
+	var native reflect.Value
+
 	switch typ.Kind() {
 	case reflect.Bool:
-		return reflect.ValueOf(v.boolean())
+		native = reflect.ValueOf(v.boolean())
 	case reflect.Int:
-		return reflect.ValueOf(int(v.num()))
+		native = reflect.ValueOf(int(v.num()))
 	case reflect.Int8:
-		return reflect.ValueOf(int8(v.num()))
+		native = reflect.ValueOf(int8(v.num()))
 	case reflect.Int16:
-		return reflect.ValueOf(int16(v.num()))
+		native = reflect.ValueOf(int16(v.num()))
 	case reflect.Int32:
-		return reflect.ValueOf(int32(v.num()))
+		native = reflect.ValueOf(int32(v.num()))
 	case reflect.Int64:
-		return reflect.ValueOf(int64(v.num()))
+		native = reflect.ValueOf(int64(v.num()))
 	case reflect.Uint:
-		return reflect.ValueOf(uint(int64(v.num())))
+		native = reflect.ValueOf(uint(int64(v.num())))
 	case reflect.Uint8:
-		return reflect.ValueOf(uint8(int64(v.num())))
+		native = reflect.ValueOf(uint8(int64(v.num())))
 	case reflect.Uint16:
-		return reflect.ValueOf(uint16(int64(v.num())))
+		native = reflect.ValueOf(uint16(int64(v.num())))
 	case reflect.Uint32:
-		return reflect.ValueOf(uint32(int64(v.num())))
+		native = reflect.ValueOf(uint32(int64(v.num())))
 	case reflect.Uint64:
-		return reflect.ValueOf(uint64(int64(v.num())))
+		native = reflect.ValueOf(uint64(int64(v.num())))
 	case reflect.Float32:
-		return reflect.ValueOf(float32(v.num()))
+		native = reflect.ValueOf(float32(v.num()))
 	case reflect.Float64:
-		return reflect.ValueOf(v.num())
+		native = reflect.ValueOf(v.num())
 	case reflect.String:
-		return reflect.ValueOf(p.toString(v))
+		native = reflect.ValueOf(p.toString(v))
 	case reflect.Slice:
 		if typ.Elem().Kind() != reflect.Uint8 {
 			// Shouldn't happen: prevented by checkNativeFunc
 			panic(fmt.Sprintf("unexpected argument slice: %s", typ.Elem().Kind()))
 		}
-		return reflect.ValueOf([]byte(p.toString(v)))
+		native = reflect.New(typ).Elem()
+		native.SetBytes([]byte(p.toString(v)))
 	default:
 		// Shouldn't happen: prevented by checkNativeFunc
 		panic(fmt.Sprintf("unexpected argument type: %s", typ.Kind()))
 	}
+
+	if native.Type() != typ {
+		// Convert concrete type to named Go type if needed
+		native = native.Convert(typ)
+	}
+	return native
 }
 
 // Convert from a native Go value to an AWK value
@@ -122,11 +130,11 @@ func fromNative(v reflect.Value) value {
 	case reflect.String:
 		return str(v.String())
 	case reflect.Slice:
-		if b, ok := v.Interface().([]byte); ok {
-			return str(string(b))
+		if v.Type().Elem().Kind() != reflect.Uint8 {
+			// Shouldn't happen: prevented by checkNativeFunc
+			panic(fmt.Sprintf("unexpected return slice: %s", v.Type().Elem().Kind()))
 		}
-		// Shouldn't happen: prevented by checkNativeFunc
-		panic(fmt.Sprintf("unexpected return slice: %s", v.Type().Elem().Kind()))
+		return str(string(v.Bytes()))
 	default:
 		// Shouldn't happen: prevented by checkNativeFunc
 		panic(fmt.Sprintf("unexpected return type: %s", v.Kind()))
@@ -267,14 +275,14 @@ func (p *interp) split(s string, scope resolver.Scope, index int, sep string, se
 		parts = strings.Fields(s)
 	case s == "":
 		// Leave parts 0 length on empty string
-	case !sepIsRegex && utf8.RuneCountInString(sep) <= 1:
+	case sep == "" || (!sepIsRegex && utf8.RuneCountInString(sep) == 1):
 		parts = strings.Split(s, sep)
 	default:
 		re, err := p.compileRegex(sep)
 		if err != nil {
 			return 0, err
 		}
-		parts = re.Split(s, -1)
+		parts = splitOnRegex(nil, s, re)
 	}
 	array := make(map[string]value, len(parts))
 	for i, part := range parts {
@@ -290,13 +298,14 @@ func (p *interp) sub(regex, repl, in string, global bool) (out string, num int, 
 	if err != nil {
 		return "", 0, err
 	}
+	// A replacement without & or \ is the same for every match.
+	literal := !strings.ContainsAny(repl, "&\\")
 	count := 0
-	out = re.ReplaceAllStringFunc(in, func(s string) string {
-		// Only do the first replacement for sub(), or all for gsub()
-		if !global && count > 0 {
-			return s
-		}
+	replace := func(s string) string {
 		count++
+		if literal {
+			return repl
+		}
 		// Handle & (ampersand) properly in replacement string
 		r := make([]byte, 0, 64) // Up to 64 byte replacement won't require heap allocation
 		for i := 0; i < len(repl); i++ {
@@ -322,200 +331,50 @@ func (p *interp) sub(regex, repl, in string, global bool) (out string, num int, 
 			}
 		}
 		return string(r)
-	})
+	}
+	if !global {
+		// sub() replaces only the first match, so don't look for the others.
+		loc := re.FindStringIndex(in)
+		if loc == nil {
+			return in, 0, nil
+		}
+		return in[:loc[0]] + replace(in[loc[0]:loc[1]]) + in[loc[1]:], 1, nil
+	}
+	out = re.ReplaceAllStringFunc(in, replace)
 	return out, count, nil
-}
-
-type cachedFormat struct {
-	format string
-	types  []byte
-}
-
-// Parse given sprintf format string into Go format string, along with
-// type conversion specifiers. Output is memoized in a simple cache
-// for performance.
-func (p *interp) parseFmtTypes(s string) (format string, types []byte, err error) {
-	if item, ok := p.formatCache[s]; ok {
-		return item.format, item.types, nil
-	}
-
-	out := make([]byte, 0, len(s))
-	for i := 0; i < len(s); i++ {
-		if s[i] != '%' {
-			out = append(out, s[i])
-			continue
-		}
-		out = append(out, '%')
-		i++
-		if i >= len(s) {
-			return "", nil, errors.New("expected type specifier after %")
-		}
-		if s[i] == '%' {
-			out = append(out, '%')
-			continue
-		}
-		dotSeen := false
-		for i < len(s) && strings.IndexByte(" .-+*#0123456789", s[i]) >= 0 {
-			if s[i] == '*' {
-				types = append(types, 'd')
-			}
-			if s[i] == '.' {
-				dotSeen = true
-			}
-			out = append(out, s[i])
-			i++
-		}
-		if i >= len(s) {
-			return "", nil, errors.New("expected type specifier after %")
-		}
-		var t byte
-		switch s[i] {
-		case 's':
-			t = 's'
-			out = append(out, 's')
-		case 'd':
-			t = 'd'
-			out = append(out, 'd')
-		case 'o', 'x', 'X':
-			t = 'u'
-			out = append(out, s[i])
-		case 'i':
-			t = 'd'
-			out = append(out, 'd')
-		case 'f', 'e', 'E':
-			t = 'f'
-			out = append(out, s[i])
-		case 'g', 'G':
-			t = 'f'
-			// C's %g/%G default to 6 significant digits, but Go's fmt uses the
-			// shortest round-trippable representation when no precision is given.
-			// Inject the C default so a bare %g matches POSIX awk, gawk, etc.
-			if !dotSeen {
-				out = append(out, '.', '6')
-			}
-			out = append(out, s[i])
-		case 'a':
-			t = 'f'
-			out = append(out, 'x')
-		case 'A':
-			t = 'f'
-			out = append(out, 'X')
-		case 'u':
-			t = 'u'
-			out = append(out, 'd')
-		case 'c':
-			t = 'c'
-			out = append(out, 's')
-		default:
-			return "", nil, fmt.Errorf("invalid format type %q", s[i])
-		}
-		types = append(types, t)
-	}
-
-	// Dumb, non-LRU cache: just cache the first N formats
-	format = string(out)
-	if len(p.formatCache) < maxCachedFormats {
-		p.formatCache[s] = cachedFormat{format, types}
-	}
-	return format, types, nil
 }
 
 // numFormat is a parsed CONVFMT or OFMT value. Parsing it when the special
 // variable is set (rather than on every conversion) keeps number-to-string
-// conversion fast in the usual case.
+// conversion fast.
 type numFormat struct {
-	format   string // format as set by the AWK program (what getSpecial returns)
-	goFormat string // equivalent Go format string (only used if isFloat)
-	isFloat  bool   // format is a single float conversion, so value.str can do it
-	hasStr   bool   // format includes an %s conversion (see interp.numToString)
+	format string        // format as set by the AWK program (what getSpecial returns)
+	parsed *printfFormat // parsed format, or nil if it's the default or can't be used
+	hasStr bool          // format includes an %s conversion (see interp.numToString)
 }
 
-// The default CONVFMT and OFMT, also used as the fallback for a format that
-// value.str can't apply directly.
-var defaultNumFormat = numFormat{format: "%.6g", goFormat: "%.6g", isFloat: true}
+// The default CONVFMT and OFMT, which numToStr handles directly.
+var defaultNumFormat = numFormat{format: "%.6g"}
 
-// Parse a CONVFMT or OFMT value for later use by interp.formatNum.
+// Parse a CONVFMT or OFMT value for later use by interp.numToString.
 func (p *interp) parseNumFormat(format string) numFormat {
-	goFormat, types, err := p.parseFmtTypes(format)
-	if err == nil && len(types) == 1 && types[0] == 'f' {
-		// A single floating-point conversion: the normal case, which
-		// value.str can format directly.
-		return numFormat{format: format, goFormat: goFormat, isFloat: true}
+	f := numFormat{format: format}
+	if format == defaultNumFormat.format {
+		return f
 	}
-	// Anything else (no conversions at all, or one that needs the number
-	// converted to an integer or character, such as %d or %c) goes via sprintf.
-	f := numFormat{format: format, goFormat: defaultNumFormat.goFormat}
-	for _, t := range types {
-		if t == 's' {
+	parsed, err := p.parseFormat(format)
+	if err != nil || parsed.nargs > 1 {
+		// Format is invalid or needs more than one argument, so it's used
+		// as a literal string (see interp.numToString).
+		return f
+	}
+	f.parsed = parsed
+	for _, c := range parsed.convs {
+		if c.verb == 's' {
 			f.hasStr = true
 		}
 	}
 	return f
-}
-
-// Format a number using a CONVFMT or OFMT value that value.str can't apply
-// directly, such as "%d" or "%c". Only called for values that actually need
-// formatting (see needsNumFormat).
-func (p *interp) formatNum(f numFormat, v value) string {
-	s, err := p.sprintf(f.format, []value{v})
-	if err != nil {
-		// Format is invalid or needs more than one argument. Other AWKs
-		// raise an error here; we use the format as a literal string, which
-		// is what Gawk does for an invalid conversion.
-		return f.format
-	}
-	return s
-}
-
-// Guts of sprintf() function (also used by "printf" statement)
-func (p *interp) sprintf(format string, args []value) (string, error) {
-	format, types, err := p.parseFmtTypes(format)
-	if err != nil {
-		return "", newError("format error: %s", err)
-	}
-	if len(types) > len(args) {
-		return "", newError("format error: got %d args, expected %d", len(args), len(types))
-	}
-	converted := make([]any, 0, 7) // up to 7 args won't require heap allocation
-	for i, t := range types {
-		a := args[i]
-		var v any
-		switch t {
-		case 's':
-			v = p.toString(a)
-		case 'd':
-			v = int64(a.num())
-		case 'f':
-			v = a.num()
-		case 'u':
-			v = uint64(int64(a.num()))
-		case 'c':
-			var c []byte
-			n, isStr := a.isTrueStr()
-			if isStr {
-				s := p.toString(a)
-				if len(s) == 0 {
-					c = []byte{0}
-				} else if p.chars {
-					_, size := utf8.DecodeRuneInString(s)
-					c = []byte(s[:size])
-				} else {
-					c = []byte{s[0]}
-				}
-			} else {
-				if p.chars {
-					buf := make([]byte, utf8.UTFMax)
-					size := utf8.EncodeRune(buf, rune(n))
-					c = buf[:size]
-				} else {
-					c = []byte{byte(n)}
-				}
-			}
-			v = c
-		}
-		converted = append(converted, v)
-	}
-	return fmt.Sprintf(format, converted...), nil
 }
 
 func substrChars(s string, pos int) string {
