@@ -192,7 +192,7 @@ func gcGlobalRoots(prgrm *CXProgram) []gc.Root {
 	for _, pkgIdx := range prgrm.Packages {
 		pkg, err := prgrm.PackageFromArrayGet(pkgIdx)
 		if err != nil {
-			panic(err)
+			prgrm.RunInvariantErrorReport(err)
 		}
 		count += len(pkg.Globals.Fields)
 	}
@@ -203,7 +203,7 @@ func gcGlobalRoots(prgrm *CXProgram) []gc.Root {
 	for _, pkgIdx := range prgrm.Packages {
 		pkg, err := prgrm.PackageFromArrayGet(pkgIdx)
 		if err != nil {
-			panic(err)
+			prgrm.RunInvariantErrorReport(err)
 		}
 		for _, glblFldIdx := range pkg.Globals.Fields {
 			sig := prgrm.CXTypeSignatureFromArrayGet(glblFldIdx)

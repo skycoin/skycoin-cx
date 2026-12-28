@@ -3,19 +3,14 @@ package ast
 import (
 	"testing"
 
+	gidtag "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 )
 
-func TestUnreachableAssertSourceFileMngAssertChild(t *testing.T) {
-	if objmodelTestCaseName() != "path of an unknown file" {
-		t.Skip("subprocess only")
-	}
+func TestUnreachableAssertSourceFileMng(t *testing.T) {
 	var state CxIrState
 	state.CxIrStateInit()
-	state.SourceFileMng.SourceFilePath(SourceFileGid(objmodel.GidCompose(SourceFileGidTypeTag, objmodel.GidGenerationFirst, 3)))
-	t.Fatal("returned after a failed assert")
-}
-
-func TestUnreachableAssertSourceFileMngAssert(t *testing.T) {
-	objmodelTestAssertSubprocess(t, "TestUnreachableAssertSourceFileMngAssertChild", "path of an unknown file", "SourceFile Gid")
+	objmodelTestRunInvariant(t, &state.CxIrStateRunInvariant, "SourceFile Gid", func() {
+		state.SourceFileMng.SourceFilePath(SourceFileGid(gidtag.GidOfSlot(uint8(SourceFileGidTypeTag), objmodel.GidGenerationFirst, 3)))
+	})
 }

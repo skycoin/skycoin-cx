@@ -7,6 +7,8 @@ package graphics
 
 import (
 	"time"
+
+	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
 type Event struct {
@@ -22,25 +24,12 @@ type Event struct {
 	mods       int32
 }
 
-func EventPush(eventType EventType) {
-	mutex.Lock()
-	defer mutex.Unlock()
-
-	// VIOLATION: created outside manager; phase 1.
-	event := Event{
-		eventType,
-		ActionRelease, // TODO : ACTION_NONE
-		uint64(time.Now().UnixNano()),
-		0.0,
-		0.0,
-		0,
-		0,
-		0,
-	}
-	if eventCount < len(events) {
-		events[eventCount] = event
-	} else {
-		events = append(events, event)
-	}
-	eventCount++
+// EventPush queues event for the callbacks of the run of prgrm, with the time
+// it came.
+func EventPush(prgrm *ast.CXProgram, event Event) {
+	event.time = uint64(time.Now().UnixNano())
+	state := runStateOf(prgrm)
+	state.CxfxEventsLock.Lock()
+	defer state.CxfxEventsLock.Unlock()
+	state.CxfxEvents = append(state.CxfxEvents, event)
 }

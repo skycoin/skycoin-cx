@@ -2,7 +2,7 @@
 
 Every failure in this module is one of two classes. A failure the program
 cannot prevent is class A and is returned to the caller. Every other failure
-is class B and crashes the process at once. Nothing recovers from a crash.
+is class B and ends the run at once. Only what no run can cause ends the process.
 
 The error design and its phases are in skycoin/skycoin-cx#196.
 
@@ -284,49 +284,41 @@ no zero value error struct that means success.
 
 ## Asserts
 
-Package `t0-cx-core-assert` (package `assert`) holds the class B checks.
+Package `t0-cx-core-assert` (package `assert`) holds two checks for class B.
+[RunState.md](RunState.md#the-two-asserts) says which one to use.
 
 ```go
-assert.PreconditionTrue(condition bool, message string)
-assert.InvariantTrue(condition bool, message string)
-assert.PostconditionTrue(condition bool, message string)
-assert.Unreachable(message string)
+assert.RunInvariantTrue(run *assert.RunInvariantState, condition bool, message string)
+assert.SharedInvariantTrue(condition bool, message string)
 ```
 
-```go
-func StackFramePop(prgrm *CXProgram) {
-	assert.PreconditionTrue(prgrm.CallStackTop > 0, "pop of the entry frame")
-	...
-}
-```
-
-A failed assert prints to stderr
+`RunInvariantTrue` ends one run. It prints to the stderr of the run
 
 ```
-assert failed: precondition violated at /path/t3-cx-core-ast/stack.go:42: pop of the entry frame
+assert failed: run invariant violated at /path/t3-cx-core-ast/stack.go:42: pop of the entry frame
 
 goroutine 1 [running]:
 ...
 ```
 
-and ends the process with `os.Exit(assert.ExitCode)`, which is 3, the
-same value as `CX_INTERNAL_ERROR`.
+and the run ends with `assert.ExitCode`, which is 3, the same value as
+`CX_INTERNAL_ERROR`. It records the failure in the state of the run and then
+unwinds with a panic to the edge of the run, so other runs go on.
 
-The assert calls `os.Exit` rather than `panic`. A panic can be caught by any
-`recover` on the stack, including the ones in vendored code that wraps a
-callback, and it runs every deferred function on the way out. `os.Exit` cannot
-be caught, so a violation can never be hidden, and the output is the same in
-every caller. Deferred functions do not run, which is what no recovery means.
+`SharedInvariantTrue` prints the same with `shared invariant` and ends the
+process with `os.Exit`, which no `recover` can catch. No deferred function
+runs.
 
 The message says what was violated in terms of the code, not what the user
 should do. The file, line and stack come from the assert.
 
 ## No recover
 
-No code in this module calls `recover`. A test that needs to see a crash runs
-the crashing code in a subprocess and checks its exit status and stderr, as
-`t0-cx-core-assert/assert-condition-crash_test.go` does. `t1-cx-tools-programtest` already runs CX programs
-this way.
+`assert.RunInvariantCatch` is the one `recover` for a failed check of a run. It
+lets every other panic go on. It is deferred only at the edge of a run, in
+`runMain` and `runProgramCode` of `t8-cx-command-cx`, in `coreRun` of
+`t7-cx-command-core` and around a compile of `sys/compiler`. No other code
+recovers.
 
 `make check-recovers` fails on a `recover(` call outside `vendor/`. The sites
 that still break the rule are listed in `recover-allowlist.txt`, which only
@@ -342,9 +334,9 @@ a panic that reports a class A failure becomes a returned error struct.
 directories. The files that still panic are listed in `panic-allowlist.txt`
 with their count and the reason they remain, and the list only shrinks.
 
-An assert ends the process with `os.Exit`, so a failure that a program, its
+An assert ends the run, so a failure that a program, its
 source or a host input can cause is a returned error, a CX runtime error or a
-compile error instead. `make check-assert` fails on an assert call outside
+compile error instead. `make check-assert` fails on `SharedInvariantTrue` outside
 tests, vendor directories and `t0-cx-core-assert`, with the remaining calls in
 `assert-allowlist.txt`, which only shrinks.
 
@@ -354,7 +346,7 @@ The same two classes apply to a running CX program.
 
 Class B failures in a CX program crash it. Division by zero, an index out of
 range, a failed cast, stack overflow and heap exhaustion print the CX file and
-line, the CX call stack and the message to stderr, then end the process with
+line, the CX call stack and the message to stderr, then end the run with
 the matching `CX_RUNTIME_*` exit code. The CX `assert`, `test` and `panic`
 builtins do the same with `CX_ASSERT` or `CX_PANIC`. This holds under the REPL
 and any embedding host too.
@@ -386,9 +378,7 @@ formats indexed by the code when compilation returns, as
 record printed once. A syntax error is a record too, and stops the parse of
 its file only. After errors of the preliminary stage other than syntax
 errors the bodies are compiled as well, and an error that stage recorded is
-not recorded again. Only an unterminated string still calls
-`CXProgramCompileErrorExit`, which prints through the printer the program
-registered and exits, see #413. A value whose error is recorded, such as `y`
+not recorded again. A value whose error is recorded, such as `y`
 in `y := noout()` or the result of a missing method, is declared with the
 type `types.INVALID`, and the checks skip an expression that uses one. A call
 of a missing function, native or package member calls a stand in that takes

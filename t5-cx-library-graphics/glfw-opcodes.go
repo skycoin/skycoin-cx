@@ -82,76 +82,76 @@ func OpGlfwPollEvents(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.
 	PollEvents(prgrm)
 }
 
-func glfwSetKeyCallback(window *glfw.Window) {
+func glfwSetKeyCallback(prgrm *ast.CXProgram, window *glfw.Window) {
 	window.SetKeyCallback(func(w *glfw.Window, key glfw.Key, scancode int, action glfw.Action, mods glfw.ModifierKey) {
-		KeyboardEventPush(ActionType(action), int32(key), int64(scancode), int32(mods))
+		KeyboardEventPush(prgrm, ActionType(action), int32(key), int64(scancode), int32(mods))
 	})
 }
 
-func glfwSetCursorPosCallback(window *glfw.Window, eventType EventType) {
+func glfwSetCursorPosCallback(prgrm *ast.CXProgram, window *glfw.Window, eventType EventType) {
 	window.SetCursorPosCallback(func(w *glfw.Window, xpos float64, ypos float64) {
-		MouseEventPush(eventType, ActionMove, 0, windowPointerIdentifier(w), 0, xpos, ypos)
+		MouseEventPush(prgrm, eventType, ActionMove, 0, windowPointerIdentifier(w), 0, xpos, ypos)
 	})
 }
 
-func glfwSetMouseButtonCallback(window *glfw.Window, eventType EventType) {
+func glfwSetMouseButtonCallback(prgrm *ast.CXProgram, window *glfw.Window, eventType EventType) {
 	window.SetMouseButtonCallback(func(w *glfw.Window, key glfw.MouseButton, action glfw.Action, mods glfw.ModifierKey) {
 		x, y := w.GetCursorPos()
-		MouseEventPush(eventType, ActionType(action), int32(key), windowPointerIdentifier(w), int32(mods), x, y)
+		MouseEventPush(prgrm, eventType, ActionType(action), int32(key), windowPointerIdentifier(w), int32(mods), x, y)
 	})
 }
 
 func OpGlfwSetKeyCallback(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) { // TODO : to deprecate
-	glfwSetKeyCallback(cxfxWindowGet(inputs[0].I32Get(prgrm)))
+	glfwSetKeyCallback(prgrm, cxfxWindowGet(inputs[0].I32Get(prgrm)))
 	cxfxAppCallbackSet(prgrm, AppKeyboard, inputs)
 }
 
 func OpGlfwSetCursorPosCallback(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) { // TODO : to deprecate
-	glfwSetCursorPosCallback(cxfxWindowGet(inputs[0].I32Get(prgrm)), AppCursorPos)
+	glfwSetCursorPosCallback(prgrm, cxfxWindowGet(inputs[0].I32Get(prgrm)), AppCursorPos)
 	cxfxAppCallbackSet(prgrm, AppCursorPos, inputs)
 }
 
 func OpGlfwSetMouseButtonCallback(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) { // TODO : to deprecate
-	glfwSetMouseButtonCallback(cxfxWindowGet(inputs[0].I32Get(prgrm)), AppMouseButton)
+	glfwSetMouseButtonCallback(prgrm, cxfxWindowGet(inputs[0].I32Get(prgrm)), AppMouseButton)
 	cxfxAppCallbackSet(prgrm, AppMouseButton, inputs)
 }
 
 func OpGlfwSetKeyboardCallback(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	glfwSetKeyCallback(cxfxWindowGet(inputs[0].I32Get(prgrm)))
+	glfwSetKeyCallback(prgrm, cxfxWindowGet(inputs[0].I32Get(prgrm)))
 	cxfxAppCallbackSet(prgrm, AppKeyboard, inputs)
 }
 
 func OpGlfwSetMouseCallback(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	window := cxfxWindowGet(inputs[0].I32Get(prgrm))
-	glfwSetCursorPosCallback(window, AppMouse)
-	glfwSetMouseButtonCallback(window, AppMouse)
+	glfwSetCursorPosCallback(prgrm, window, AppMouse)
+	glfwSetMouseButtonCallback(prgrm, window, AppMouse)
 	cxfxAppCallbackSet(prgrm, AppMouse, inputs)
 }
 
 func OpGlfwSetFramebufferSizeCallback(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	cxfxWindowGet(inputs[0].I32Get(prgrm)).SetFramebufferSizeCallback(func(w *glfw.Window, width int, height int) {
-		FramebufferSizeEventPush(float64(width), float64(height)) // TODO : to deprecate, use float64
+		FramebufferSizeEventPush(prgrm, float64(width), float64(height)) // TODO : to deprecate, use float64
 	})
 	cxfxAppCallbackSet(prgrm, AppFramebufferSize, inputs)
 }
 
 func OpGlfwSetWindowSizeCallback(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	cxfxWindowGet(inputs[0].I32Get(prgrm)).SetSizeCallback(func(w *glfw.Window, width int, height int) {
-		WindowSizeEventPush(float64(width), float64(height)) // TODO : to deprecate, use float64
+		WindowSizeEventPush(prgrm, float64(width), float64(height)) // TODO : to deprecate, use float64
 	})
 	cxfxAppCallbackSet(prgrm, AppWindowSize, inputs)
 }
 
 func OpGlfwSetWindowPosCallback(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	cxfxWindowGet(inputs[0].I32Get(prgrm)).SetPosCallback(func(w *glfw.Window, x int, y int) {
-		WindowPositionEventPush(float64(x), float64(y)) // TODO to deprecate, use float64
+		WindowPositionEventPush(prgrm, float64(x), float64(y)) // TODO to deprecate, use float64
 	})
 	cxfxAppCallbackSet(prgrm, AppWindowPosition, inputs)
 }
 
 func OpGlfwSetScrollCallback(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	cxfxWindowGet(inputs[0].I32Get(prgrm)).SetScrollCallback(func(w *glfw.Window, xoff float64, yoff float64) {
-		ScrollEventPush(xoff, yoff)
+		ScrollEventPush(prgrm, xoff, yoff)
 	})
 	cxfxAppCallbackSet(prgrm, AppScroll, inputs)
 }
@@ -159,7 +159,7 @@ func OpGlfwSetScrollCallback(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs
 func OpGlfwSetStartCallback(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	cxfxWindowGet(inputs[0].I32Get(prgrm))
 	cxfxAppCallbackSet(prgrm, AppStart, inputs)
-	EventPush(AppStart)
+	EventPush(prgrm, Event{eventType: AppStart})
 }
 
 func OpGlfwSetStopCallback(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {

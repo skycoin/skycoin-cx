@@ -44,8 +44,9 @@ var Table = []Tag{
 	{"MetaPackage", 0x42, VariantInterned, RangeReflect, "t2-cx-core-reflecttable"},
 	{"CxirImage", 0x43, VariantLibraryResource, RangeReflect, "t2-cx-runtime-ir"},
 	{"CompilerAst", 0x44, VariantLibraryResource, RangeReflect, "t4-cx-library-compileropcodes"},
-	{"CommandRun", 0x20, VariantLibraryResource, RangeSystemLibrary, "t5-cx-library-fileopcodes"},
+	{"CommandRun", 0x20, VariantLibraryResource, RangeSystemLibrary, "t1-cx-library-osprocstate"},
 	{"HostAbiString", 0x21, VariantLibraryResource, RangeSystemLibrary, "t1-cx-core-hostabi"},
 	{"HostAbiBuffer", 0x22, VariantLibraryResource, RangeSystemLibrary, "t1-cx-core-hostabi"},
 	{"HostAbiFile", 0x23, VariantLibraryResource, RangeSystemLibrary, "t1-cx-core-hostabi"},
+	{"HashState", 0x24, VariantObject, RangeSystemLibrary, "t1-cx-core-cipherstate"},
 }

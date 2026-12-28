@@ -5,7 +5,6 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-core-cipherstate"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
@@ -891,13 +890,13 @@ func (machine *Machine) slow() Stop {
 	case ir.OpcodeOutputFlush:
 		return StopOutputFlush
 	case ir.OpcodeCipherHashStateNew:
-		hashState, free := cipherstate.HashStateNew()
+		hashState, free := machine.MachineRunState.HashStateMng.HashStateNew()
 		if !free {
 			return machine.slowStop(StopCipherHashStateTableFull)
 		}
 		wI32(mem, machine.MachineStackPointer, hashState)
 	case ir.OpcodeCipherHashStateRelease:
-		if !cipherstate.HashStateRelease(rI32(mem, machine.MachineStackPointer)) {
+		if !machine.MachineRunState.HashStateMng.HashStateIndexRelease(rI32(mem, machine.MachineStackPointer)) {
 			return machine.slowStop(StopCipherHashStateInvalid)
 		}
 	case ir.OpcodeNetUpdate, ir.OpcodeNetReadyCount, ir.OpcodeNetReadyNext, ir.OpcodeNetClock, ir.OpcodeNetRead, ir.OpcodeNetWrite, ir.OpcodeNetClose, ir.OpcodeNetTimeoutSet, ir.OpcodeNetTCPListen, ir.OpcodeNetTCPDial, ir.OpcodeNetUDPListen, ir.OpcodeNetUDPDial, ir.OpcodeNetUDPReadFrom, ir.OpcodeNetUDPWriteTo, ir.OpcodeNetUDPPeerResolve, ir.OpcodeNetWriteWaitSet, ir.OpcodeNetReadPauseSet:

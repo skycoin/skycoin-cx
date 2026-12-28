@@ -5,6 +5,7 @@ package ast
 import (
 	"testing"
 
+	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	gidtag "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 )
@@ -18,10 +19,10 @@ func CXArgumentMngTestCheck(t *testing.T, manager *CXArgumentMng, step string, w
 
 func TestUnreachableAssertCXArgumentMngRetirement(t *testing.T) {
 	var manager CXArgumentMng
-	manager.CXArgumentMngInit(2, false)
+	manager.CXArgumentMngInit(&assert.RunInvariantState{}, 2, false)
 	manager.CXArgumentAlloc()
 	manager.CXArgumentMngGenerations[0] = objmodel.GidGenerationLast - 1
-	manager.CXArgumentRelease(CXArgumentGid(objmodel.GidCompose(CXArgumentGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+	manager.CXArgumentRelease(CXArgumentGid(objmodel.GidCompose(nil, CXArgumentGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 	CXArgumentMngTestCheck(t, &manager, "retire", 0, 2)
 	if manager.CXArgumentMngRetired != 1 || len(manager.CXArgumentMngFree) != 0 {
 		t.Fatalf("retired %d free %d, want 1 and 0", manager.CXArgumentMngRetired, len(manager.CXArgumentMngFree))
@@ -35,8 +36,8 @@ func TestUnreachableAssertCXArgumentMngRetirement(t *testing.T) {
 	CXArgumentMngTestCheck(t, &manager, "teardown", 0, 0)
 }
 
-// CXArgumentMngTestAsserts are the cases that must crash, with the assert kind
-// and a part of the message.
+// CXArgumentMngTestAsserts are the cases that must end the run, with
+// a part of the message.
 var CXArgumentMngTestAsserts = map[string]struct {
 	run  func(manager *CXArgumentMng)
 	want string
@@ -45,11 +46,11 @@ var CXArgumentMngTestAsserts = map[string]struct {
 	"get negative": {func(manager *CXArgumentMng) { manager.CXArgumentGet(-1) }, "is nil or negative"},
 	"get other type": {func(manager *CXArgumentMng) {
 		manager.CXArgumentAlloc()
-		manager.CXArgumentGet(CXArgumentGid(objmodel.GidCompose(gidtag.CXProgram, 1, 0)))
+		manager.CXArgumentGet(CXArgumentGid(objmodel.GidCompose(nil, gidtag.CXProgram, 1, 0)))
 	}, "has type tag"},
 	"get index at cap": {func(manager *CXArgumentMng) {
 		manager.CXArgumentAlloc()
-		manager.CXArgumentGet(CXArgumentGid(objmodel.GidCompose(CXArgumentGidTypeTag, 1, 1)))
+		manager.CXArgumentGet(CXArgumentGid(objmodel.GidCompose(nil, CXArgumentGidTypeTag, 1, 1)))
 	}, "Cap is 1"},
 	"get released": {func(manager *CXArgumentMng) {
 		gid := manager.CXArgumentAlloc()
@@ -80,12 +81,12 @@ var CXArgumentMngTestAsserts = map[string]struct {
 	"alloc retired full": {func(manager *CXArgumentMng) {
 		manager.CXArgumentAlloc()
 		manager.CXArgumentMngGenerations[0] = objmodel.GidGenerationLast - 1
-		manager.CXArgumentRelease(CXArgumentGid(objmodel.GidCompose(CXArgumentGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+		manager.CXArgumentRelease(CXArgumentGid(objmodel.GidCompose(nil, CXArgumentGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 		manager.CXArgumentAlloc()
 	}, "on a full manager"},
 	"init holding objects": {func(manager *CXArgumentMng) {
 		manager.CXArgumentAlloc()
-		manager.CXArgumentMngInit(1, false)
+		manager.CXArgumentMngInit(manager.CXArgumentMngRunInvariant, 1, false)
 	}, "MngInit on a manager holding 1 objects"},
 	"teardown holding objects": {func(manager *CXArgumentMng) {
 		manager.CXArgumentAlloc()
@@ -93,24 +94,15 @@ var CXArgumentMngTestAsserts = map[string]struct {
 	}, "invariant violated"},
 }
 
-// TestUnreachableAssertCXArgumentMngAssertChild is the subprocess body. It
-// does nothing in a normal run.
-func TestUnreachableAssertCXArgumentMngAssertChild(t *testing.T) {
-	name := objmodelTestCaseName()
-	if name == "" {
-		t.Skip("subprocess only")
-	}
-	var manager CXArgumentMng
-	manager.CXArgumentMngInit(1, false)
-	CXArgumentMngTestAsserts[name].run(&manager)
-	t.Fatal("returned after a failed assert")
-}
-
 func TestUnreachableAssertCXArgumentMngAsserts(t *testing.T) {
 	for name, testCase := range CXArgumentMngTestAsserts {
 		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			objmodelTestAssertSubprocess(t, "TestUnreachableAssertCXArgumentMngAssertChild", name, testCase.want)
+			run := &assert.RunInvariantState{}
+			objmodelTestRunInvariant(t, run, testCase.want, func() {
+				var manager CXArgumentMng
+				manager.CXArgumentMngInit(run, 1, false)
+				testCase.run(&manager)
+			})
 		})
 	}
 }

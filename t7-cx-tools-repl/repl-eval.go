@@ -111,6 +111,11 @@ func programEvaluate(sources []string, sourceNames []ast.CXSourceFilePathText, p
 		astbuild.AST.ProgramPrint()
 	} else {
 		err = interpreter.RunCompiled(astbuild.AST, 0, nil)
+		if astbuild.AST.ProgramExitCalled {
+			// os.Exit in the REPL also ends the REPL.
+			fmt.Print(restore())
+			os.Exit(int(astbuild.AST.ProgramExitCode))
+		}
 		if astbuild.AST.RuntimeError.RuntimeErrorRecordRaised {
 			printer.RuntimeErrorPrint(astbuild.AST)
 			succeeded = false

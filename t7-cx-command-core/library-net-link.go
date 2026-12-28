@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-networkbatch"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -21,18 +20,24 @@ const coreNetReplayEnv = "CX_NET_REPLAY"
 // coreLibraryNetLinked says that the net library is linked into this core.
 const coreLibraryNetLinked = true
 
-// The net library is linked into this core, see coreLibraryRegisters. A
-// CX_NET_REPLAY that is not a valid host path ends the program before it runs.
+// The net library is linked into this core, see coreLibraryRegisters.
 func init() {
 	coreLibraryRegisters = append(coreLibraryRegisters, netopcodes.PackageRegister)
-	if recordPathText := os.Getenv(coreNetReplayEnv); recordPathText != "" {
-		recordFile, err := hostpath.NetReplayRecordFileNew(recordPathText)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "cx-core: %s: %v\n", coreNetReplayEnv, err)
-			os.Exit(valuetypes.CXCompilationError)
-		}
-		networkbatch.NetRunMode, networkbatch.NetRunRecordPath = networkbatch.NetModeReplay, recordFile
+}
+
+// coreNetSourceSet lets prgrm replay the record CX_NET_REPLAY names. It
+// returns a problem when that is not a valid host path.
+func coreNetSourceSet(prgrm *ast.CXProgram) string {
+	recordPathText := os.Getenv(coreNetReplayEnv)
+	if recordPathText == "" {
+		return ""
 	}
+	recordFile, err := hostpath.NetReplayRecordFileNew(recordPathText)
+	if err != nil {
+		return fmt.Sprintf("%s: %v", coreNetReplayEnv, err)
+	}
+	prgrm.CxRunState.CxRunStateNetSource = networkbatch.NetSource{NetSourceMode: networkbatch.NetModeReplay, NetSourceRecordFile: recordFile}
+	return ""
 }
 
 // coreOpcodeDispatchNet runs an opcode of the net library.

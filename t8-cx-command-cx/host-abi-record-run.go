@@ -27,8 +27,6 @@ func hostAbiRecordStart(prgrm *ast.CXProgram, options cxCmdFlags) (end func() st
 	if err != nil {
 		return nil, fmt.Sprintf("%s: %v", flagName, err)
 	}
-	// os.Exit must return here, so that the record gets its end.
-	prgrm.ProgramExitHaltEnabled = true
 	if options.hostAbiReplay != "" {
 		return hostAbiReplayStart(prgrm, flagName, recordPath)
 	}

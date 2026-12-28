@@ -37,15 +37,16 @@ func TestCxfxTextViewAllocations(t *testing.T) {
 }
 
 func TestCxfxCallbackInputsAllocations(t *testing.T) {
+	prgrm := &ast.CXProgram{}
 	allocations := testing.AllocsPerRun(100, func() {
-		cxfxCallbackInputsI32(0, 3)
-		cxfxCallbackInputsI64(1, -1)
-		cxfxCallbackInputsF64(2, 0.5)
+		cxfxCallbackInputsI32(prgrm, 0, 3)
+		cxfxCallbackInputsI64(prgrm, 1, -1)
+		cxfxCallbackInputsF64(prgrm, 2, 0.5)
 	})
 	if allocations != 0 {
 		t.Fatalf("writing callback inputs allocates %v times", allocations)
 	}
-	if valuetypes.I32Read(cxfxState.CxfxCallbackInputs[0], 0) != 3 || valuetypes.I64Read(cxfxState.CxfxCallbackInputs[1], 0) != -1 || valuetypes.F64Read(cxfxState.CxfxCallbackInputs[2], 0) != 0.5 {
+	if valuetypes.I32Read(runStateOf(prgrm).CxfxCallbackInputs[0], 0) != 3 || valuetypes.I64Read(runStateOf(prgrm).CxfxCallbackInputs[1], 0) != -1 || valuetypes.F64Read(runStateOf(prgrm).CxfxCallbackInputs[2], 0) != 0.5 {
 		t.Fatal("callback inputs read back wrong")
 	}
 }

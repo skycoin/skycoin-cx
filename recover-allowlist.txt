@@ -1,2 +1,4 @@
+t0-cx-core-assert/run-invariant.go:1
+t0-cx-core-assert/run-invariant_test.go:1
 t3-cx-core-ast/runtime-error-record.go:1
 t7-cx-tools-repl/repl-eval.go:1

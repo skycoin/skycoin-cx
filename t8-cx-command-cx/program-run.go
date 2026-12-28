@@ -10,6 +10,7 @@ import (
 	"sync"
 
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
+	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-output"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
@@ -166,8 +167,8 @@ func programRunStopWatch(prgrm *ast.CXProgram, host *ProgramRunOptions) func() b
 	return context.AfterFunc(host.ProgramRunOptionsStopContext, prgrm.ProgramStopRequest)
 }
 
-// programRunHostApply gives prgrm the writers, the osproc runner and the
-// os.Exit of host. A nil host is the cx command, which keeps the defaults.
+// programRunHostApply gives prgrm the writers and the osproc runner of host.
+// A nil host is the cx command, which keeps the defaults.
 func programRunHostApply(prgrm *ast.CXProgram, host *ProgramRunOptions) {
 	if host == nil {
 		return
@@ -175,7 +176,6 @@ func programRunHostApply(prgrm *ast.CXProgram, host *ProgramRunOptions) {
 	prgrm.ProgramStdoutWriter = host.ProgramRunOptionsStdoutWriter
 	prgrm.ProgramStderrWriter = host.ProgramRunOptionsStderrWriter
 	prgrm.ProgramOsprocCommandRun = host.ProgramRunOptionsOsprocCommandRun
-	prgrm.ProgramExitHaltEnabled = true
 }
 
 // programRunStdoutWriterOf and programRunStderrWriterOf return where the
@@ -196,7 +196,11 @@ func programRunStderrWriterOf(host *ProgramRunOptions) io.Writer {
 
 // runMain compiles and runs the source files of args, or starts the REPL,
 // and returns the exit code. host is nil for the cx command.
-func runMain(args []string, host *ProgramRunOptions) int {
+func runMain(args []string, host *ProgramRunOptions) (code int) {
+	// The edge of the compile. runProgramCode is the edge of the run.
+	defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {
+		code = int(programrun.RunInvariantFailurePrint(programRunStderrWriterOf(host), failure))
+	})
 	options, cxArgs, sourceCode, sourceFiles, start, code := runStartCode(args, host)
 	defer func() {
 		for _, file := range sourceCode {
@@ -243,7 +247,12 @@ func runProgram(options cxCmdFlags, cxArgs []string, sourceCode []*os.File) {
 
 // runProgramCode runs the parsed program, or starts the REPL for the cx
 // command, and returns the exit code.
-func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, host *ProgramRunOptions) int {
+func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, host *ProgramRunOptions) (code int) {
+	prgrm := astbuild.AST
+	defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {
+		prgrm.ProgramTerminal.ScreenRawSet(false)
+		code = int(programrun.RunInvariantFailureEnd(prgrm, failure))
+	})
 	stderr := programRunStderrWriterOf(host)
 	if host != nil && host.ProgramRunOptionsFileSystem != nil {
 		astbuild.AST.ProgramFileSystem = host.ProgramRunOptionsFileSystem
@@ -302,7 +311,6 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 		return valuetypes.CXSuccess
 	}
 
-	prgrm := astbuild.AST
 	plan := programrun.ExecutorRunPlanBuild(prgrm, executor)
 	if host != nil && !programRunStateShared(prgrm) {
 		// From here the run reads only prgrm, so other runs may start.
@@ -315,8 +323,10 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 	if !started {
 		return valuetypes.CXRuntimeStopped
 	}
-	code := programrun.ExecutorRunPlanRun(prgrm, &plan, cxArgs)
-	extensionEnd()
+	func() {
+		defer extensionEnd()
+		code = int(programrun.ExecutorRunPlanRun(prgrm, &plan, cxArgs))
+	}()
 	// A program that ends in raw mode leaves its screen as it found it.
 	programTerminal.ScreenRawSet(false)
 	if problem := hostAbiRecordEnd(); problem != "" {
@@ -325,7 +335,7 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 			return valuetypes.CXRuntimeError
 		}
 	}
-	return int(code)
+	return code
 }
 
 // runStart reads the flags and sets up the program state for args as
@@ -513,10 +523,13 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 		return options, nil, sourceCode, nil, false, valuetypes.CXCompilationError
 	}
 	astbuild.AST.ProgramOutputMode = mode
-	if problem := netModeSet(options); problem != "" {
+	netSource, problem := netSourceOf(options)
+	if problem != "" {
 		fmt.Fprintln(stderr, problem)
 		return options, nil, sourceCode, nil, false, valuetypes.CXCompilationError
 	}
+
+	astbuild.AST.CxRunState.CxRunStateNetSource = netSource
 
 	return options, cxArgs, sourceCode, sourceFiles, true, valuetypes.CXSuccess
 }

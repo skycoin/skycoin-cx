@@ -4,7 +4,7 @@ package syspackages
 // order. Read only.
 var PackageClassTable = [...]PackageClass{
 	{"al", PackageKindSystem, nil, []PackageModuleDirectoryName{"t5-cx-library-graphics"}, nil, []PackageImportPathText{"sys/audio"}},
-	{"cipher", PackageKindUtility, []PackageLibraryName{"cipher"}, []PackageModuleDirectoryName{"t4-cx-library-cipher", "t0-cx-core-cipherstate"}, nil, []PackageImportPathText{"cipher"}},
+	{"cipher", PackageKindUtility, []PackageLibraryName{"cipher"}, []PackageModuleDirectoryName{"t4-cx-library-cipher", "t1-cx-core-cipherstate"}, nil, []PackageImportPathText{"cipher"}},
 	{"compiler", PackageKindUtility, []PackageLibraryName{"compiler"}, []PackageModuleDirectoryName{"t4-cx-library-compileropcodes"}, nil, []PackageImportPathText{"compiler"}},
 	{"cx", PackageKindUtility, nil, nil, nil, []PackageImportPathText{"cx"}},
 	{"cx_host_abi", PackageKindSystem, []PackageLibraryName{"cx-host-abi"}, []PackageModuleDirectoryName{"t4-cx-library-hostabiopcodes", "t2-cx-library-hostabilive", "t1-cx-core-hostabi"}, nil, []PackageImportPathText{"sys/host"}},

@@ -2,20 +2,24 @@
 
 package graphics
 
-func cxfxFontGet(fontIndex int32) *Font {
-	if uint32(fontIndex) >= FontCountMax || cxfxState.CxfxFontTable[fontIndex] == nil {
-		cxfxTableIndexAssertFailure(CxfxTableKindFont, fontIndex)
+import "github.com/skycoin/skycoin-cx/t3-cx-core-ast"
+
+func cxfxFontGet(prgrm *ast.CXProgram, fontIndex int32) *Font {
+	state := runStateOf(prgrm)
+	if uint32(fontIndex) >= FontCountMax || state.CxfxFontTable[fontIndex] == nil {
+		cxfxTableIndexAssertFailure(&prgrm.CxIrState.CxIrStateRunInvariant, CxfxTableKindFont, fontIndex)
 	}
-	return cxfxState.CxfxFontTable[fontIndex]
+	return state.CxfxFontTable[fontIndex]
 }
 
-func cxfxFontAdd(font *Font) int32 {
-	for fontIndex := range cxfxState.CxfxFontTable {
-		if cxfxState.CxfxFontTable[fontIndex] == nil {
-			cxfxState.CxfxFontTable[fontIndex] = font
+func cxfxFontAdd(prgrm *ast.CXProgram, font *Font) int32 {
+	state := runStateOf(prgrm)
+	for fontIndex := range state.CxfxFontTable {
+		if state.CxfxFontTable[fontIndex] == nil {
+			state.CxfxFontTable[fontIndex] = font
 			return int32(fontIndex)
 		}
 	}
-	cxfxTableFullAssertFailure(CxfxTableKindFont, FontCountMax)
+	cxfxTableFullAssertFailure(&prgrm.CxIrState.CxIrStateRunInvariant, CxfxTableKindFont, FontCountMax)
 	return -1
 }

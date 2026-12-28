@@ -10,10 +10,11 @@ import (
 )
 
 // executorNetRunStart gives prgrm a net library of its own, started in
-// networkbatch.NetRunMode.
+// the source of its run state.
 func executorNetRunStart(prgrm *ast.CXProgram) error {
+	source := &prgrm.CxRunState.CxRunStateNetSource
 	var err error
-	prgrm.ProgramNet, err = networkbatch.NetRunStart(networkbatch.NetRunMode, networkbatch.NetRunRecordPath)
+	prgrm.ProgramNet, err = networkbatch.NetRunStart(source.NetSourceMode, source.NetSourceRecordFile)
 	return err
 }
 

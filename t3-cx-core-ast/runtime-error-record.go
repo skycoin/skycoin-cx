@@ -3,6 +3,7 @@ package ast
 import (
 	"runtime/debug"
 
+	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 )
@@ -112,6 +113,10 @@ func runtimeErrorRecordSet(prgrm *CXProgram, r interface{}, stackPrint bool, def
 // RuntimeErrorRecordBackstop set, so the host keeps running.
 func RuntimeError(prgrm *CXProgram) {
 	if r := recover(); r != nil {
+		if failure, failed := r.(*assert.RunInvariantFailure); failed {
+			// A failed check of the run goes on to the edge of the run.
+			panic(failure)
+		}
 		if !prgrm.RuntimeError.RuntimeErrorRecordRaised {
 			runtimeErrorRecordSet(prgrm, r, true, valuetypes.CXRuntimeError)
 		}

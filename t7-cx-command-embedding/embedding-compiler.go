@@ -1,6 +1,7 @@
 package embedding
 
 import (
+	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	output "github.com/skycoin/skycoin-cx/t0-cx-core-output"
 	opcodetable "github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	ir "github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
@@ -20,9 +21,14 @@ type Compiler struct{}
 // CompilerSourcesParse compiles sources named by names as cx compiles the
 // files of its command line, with the operations and output mode of the
 // program that runs.
-func (Compiler) CompilerSourcesParse(names [][]byte, sources [][]byte, operations *opcodetable.OpcodeSet, mode output.Mode) compileropcodes.CompilerParse {
+func (Compiler) CompilerSourcesParse(names [][]byte, sources [][]byte, operations *opcodetable.OpcodeSet, mode output.Mode) (parse compileropcodes.CompilerParse) {
 	saved := compilerStateSave()
 	defer saved.compilerStateRestore()
+	// The compiled program is a run of its own, so its failed check is an error
+	// for the program that compiles it.
+	defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {
+		parse = compileropcodes.CompilerParse{CompilerParseErrors: []compileropcodes.CompilerError{{CompilerErrorText: []byte("error: " + failure.Error())}}}
+	})
 	prgrm := ProgramNew()
 	if saved.compilerStateProgram != nil {
 		prgrm.ProgramSourcePath = saved.compilerStateProgram.ProgramSourcePath
@@ -41,7 +47,6 @@ func (Compiler) CompilerSourcesParse(names [][]byte, sources [][]byte, operation
 	err := parsing.SourceStringsParseQuiet(texts, fileNames)
 	prgrm = astbuild.AST
 	syntax := SyntaxErrorsReported(prgrm, err)
-	var parse compileropcodes.CompilerParse
 	if !syntax {
 		if _, missing := prgrm.FunctionGet(prgrm.CxIrState.CxIrStateNameMain, prgrm.CxIrState.CxIrStateNameMain); missing != nil {
 			MainPackageAdd(prgrm)
@@ -71,9 +76,14 @@ func (Compiler) CompilerSourcesParse(names [][]byte, sources [][]byte, operation
 
 // CompilerProgramLower lowers prgrm to the image cx build --target=image
 // writes, byte for byte.
-func (Compiler) CompilerProgramLower(prgrm *ast.CXProgram) ([]byte, []byte) {
+func (Compiler) CompilerProgramLower(prgrm *ast.CXProgram) (imageFile []byte, errorText []byte) {
 	saved := compilerStateSave()
 	defer saved.compilerStateRestore()
+	// The compiled program is a run of its own, so its failed check is an error
+	// for the program that compiles it.
+	defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {
+		imageFile, errorText = nil, []byte("error: "+failure.Error())
+	})
 	image, problem, _ := programrun.ExecutorImageBuild(prgrm)
 	if problem != "" {
 		return nil, []byte("error: " + problem)

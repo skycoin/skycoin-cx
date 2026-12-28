@@ -13,3 +13,8 @@ const coreLibraryNetLinked = false
 func coreOpcodeDispatchNet(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	return false
 }
+
+// coreNetSourceSet does nothing, this core has no net library.
+func coreNetSourceSet(prgrm *ast.CXProgram) string {
+	return ""
+}

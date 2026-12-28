@@ -11,6 +11,7 @@ import (
 	"runtime"
 	"strings"
 
+	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
@@ -60,7 +61,11 @@ func main() {
 
 // coreRun loads the appended program and runs it with args as os.Args. It
 // returns the exit code.
-func coreRun(args []string) int32 {
+func coreRun(args []string) (code int32) {
+	// The core has one run, so this is the edge of its load and of its run.
+	defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {
+		code = programrun.RunInvariantFailurePrint(os.Stderr, failure)
+	})
 	runtime.LockOSThread()
 	runtime.GOMAXPROCS(2)
 	programrun.ExecutorMemoryLimitsClamp()
@@ -101,6 +106,10 @@ func coreRun(args []string) int32 {
 		}
 		defer sandbox.FileSystemClose(fileSystem)
 		prgrm.ProgramFileSystem = fileSystem
+	}
+	if problem := coreNetSourceSet(prgrm); problem != "" {
+		fmt.Fprintln(os.Stderr, "cx-core:", problem)
+		return valuetypes.CXCompilationError
 	}
 	printer.CompileErrorsRegister(prgrm)
 	prgrm.ProgramStdinInit(os.Stdin)

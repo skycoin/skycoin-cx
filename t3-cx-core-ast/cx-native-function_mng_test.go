@@ -5,6 +5,7 @@ package ast
 import (
 	"testing"
 
+	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	gidtag "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 )
@@ -18,10 +19,10 @@ func CXNativeFunctionMngTestCheck(t *testing.T, manager *CXNativeFunctionMng, st
 
 func TestUnreachableAssertCXNativeFunctionMngRetirement(t *testing.T) {
 	var manager CXNativeFunctionMng
-	manager.CXNativeFunctionMngInit(2, false)
+	manager.CXNativeFunctionMngInit(&assert.RunInvariantState{}, 2, false)
 	manager.CXNativeFunctionAlloc()
 	manager.CXNativeFunctionMngGenerations[0] = objmodel.GidGenerationLast - 1
-	manager.CXNativeFunctionRelease(CXNativeFunctionGid(objmodel.GidCompose(CXNativeFunctionGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+	manager.CXNativeFunctionRelease(CXNativeFunctionGid(objmodel.GidCompose(nil, CXNativeFunctionGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 	CXNativeFunctionMngTestCheck(t, &manager, "retire", 0, 2)
 	if manager.CXNativeFunctionMngRetired != 1 || len(manager.CXNativeFunctionMngFree) != 0 {
 		t.Fatalf("retired %d free %d, want 1 and 0", manager.CXNativeFunctionMngRetired, len(manager.CXNativeFunctionMngFree))
@@ -35,8 +36,8 @@ func TestUnreachableAssertCXNativeFunctionMngRetirement(t *testing.T) {
 	CXNativeFunctionMngTestCheck(t, &manager, "teardown", 0, 0)
 }
 
-// CXNativeFunctionMngTestAsserts are the cases that must crash, with the assert kind
-// and a part of the message.
+// CXNativeFunctionMngTestAsserts are the cases that must end the run, with
+// a part of the message.
 var CXNativeFunctionMngTestAsserts = map[string]struct {
 	run  func(manager *CXNativeFunctionMng)
 	want string
@@ -45,11 +46,11 @@ var CXNativeFunctionMngTestAsserts = map[string]struct {
 	"get negative": {func(manager *CXNativeFunctionMng) { manager.CXNativeFunctionGet(-1) }, "is nil or negative"},
 	"get other type": {func(manager *CXNativeFunctionMng) {
 		manager.CXNativeFunctionAlloc()
-		manager.CXNativeFunctionGet(CXNativeFunctionGid(objmodel.GidCompose(gidtag.CXProgram, 1, 0)))
+		manager.CXNativeFunctionGet(CXNativeFunctionGid(objmodel.GidCompose(nil, gidtag.CXProgram, 1, 0)))
 	}, "has type tag"},
 	"get index at cap": {func(manager *CXNativeFunctionMng) {
 		manager.CXNativeFunctionAlloc()
-		manager.CXNativeFunctionGet(CXNativeFunctionGid(objmodel.GidCompose(CXNativeFunctionGidTypeTag, 1, 1)))
+		manager.CXNativeFunctionGet(CXNativeFunctionGid(objmodel.GidCompose(nil, CXNativeFunctionGidTypeTag, 1, 1)))
 	}, "Cap is 1"},
 	"get released": {func(manager *CXNativeFunctionMng) {
 		gid := manager.CXNativeFunctionAlloc()
@@ -80,12 +81,12 @@ var CXNativeFunctionMngTestAsserts = map[string]struct {
 	"alloc retired full": {func(manager *CXNativeFunctionMng) {
 		manager.CXNativeFunctionAlloc()
 		manager.CXNativeFunctionMngGenerations[0] = objmodel.GidGenerationLast - 1
-		manager.CXNativeFunctionRelease(CXNativeFunctionGid(objmodel.GidCompose(CXNativeFunctionGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+		manager.CXNativeFunctionRelease(CXNativeFunctionGid(objmodel.GidCompose(nil, CXNativeFunctionGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 		manager.CXNativeFunctionAlloc()
 	}, "on a full manager"},
 	"init holding objects": {func(manager *CXNativeFunctionMng) {
 		manager.CXNativeFunctionAlloc()
-		manager.CXNativeFunctionMngInit(1, false)
+		manager.CXNativeFunctionMngInit(manager.CXNativeFunctionMngRunInvariant, 1, false)
 	}, "MngInit on a manager holding 1 objects"},
 	"teardown holding objects": {func(manager *CXNativeFunctionMng) {
 		manager.CXNativeFunctionAlloc()
@@ -93,24 +94,15 @@ var CXNativeFunctionMngTestAsserts = map[string]struct {
 	}, "invariant violated"},
 }
 
-// TestUnreachableAssertCXNativeFunctionMngAssertChild is the subprocess body. It
-// does nothing in a normal run.
-func TestUnreachableAssertCXNativeFunctionMngAssertChild(t *testing.T) {
-	name := objmodelTestCaseName()
-	if name == "" {
-		t.Skip("subprocess only")
-	}
-	var manager CXNativeFunctionMng
-	manager.CXNativeFunctionMngInit(1, false)
-	CXNativeFunctionMngTestAsserts[name].run(&manager)
-	t.Fatal("returned after a failed assert")
-}
-
 func TestUnreachableAssertCXNativeFunctionMngAsserts(t *testing.T) {
 	for name, testCase := range CXNativeFunctionMngTestAsserts {
 		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			objmodelTestAssertSubprocess(t, "TestUnreachableAssertCXNativeFunctionMngAssertChild", name, testCase.want)
+			run := &assert.RunInvariantState{}
+			objmodelTestRunInvariant(t, run, testCase.want, func() {
+				var manager CXNativeFunctionMng
+				manager.CXNativeFunctionMngInit(run, 1, false)
+				testCase.run(&manager)
+			})
 		})
 	}
 }

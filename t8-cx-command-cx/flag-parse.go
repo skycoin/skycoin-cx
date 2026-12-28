@@ -208,29 +208,27 @@ func librariesEnabledParse(list string) (enabled [opcodetable.LibraryCount]bool,
 	return enabled, operations, ""
 }
 
-// netModeSet sets where the net library takes its batches from, by
-// --net-record and --net-replay, and returns a problem when both are given
+// netSourceOf returns where the net library takes its batches from, by
+// --net-record and --net-replay, or a problem when both are given
 // or the record is not a valid host path.
-func netModeSet(options cxCmdFlags) string {
-	networkbatch.NetRunMode, networkbatch.NetRunRecordPath = networkbatch.NetModeLive, hostpath.NetReplayRecordFile{}
+func netSourceOf(options cxCmdFlags) (source networkbatch.NetSource, problem string) {
 	var mode networkbatch.NetMode
 	var flagName, recordPathText string
 	switch {
 	case options.netRecord != "" && options.netReplay != "":
-		return "--net-record and --net-replay cannot both be given"
+		return source, "--net-record and --net-replay cannot both be given"
 	case options.netRecord != "":
 		mode, flagName, recordPathText = networkbatch.NetModeRecord, "--net-record", options.netRecord
 	case options.netReplay != "":
 		mode, flagName, recordPathText = networkbatch.NetModeReplay, "--net-replay", options.netReplay
 	default:
-		return ""
+		return source, ""
 	}
 	recordFile, err := hostpath.NetReplayRecordFileNew(recordPathText)
 	if err != nil {
-		return fmt.Sprintf("%s: %v", flagName, err)
+		return source, fmt.Sprintf("%s: %v", flagName, err)
 	}
-	networkbatch.NetRunMode, networkbatch.NetRunRecordPath = mode, recordFile
-	return ""
+	return networkbatch.NetSource{NetSourceMode: mode, NetSourceRecordFile: recordFile}, ""
 }
 
 // librariesDisabledApply takes the libraries and operations the --disable

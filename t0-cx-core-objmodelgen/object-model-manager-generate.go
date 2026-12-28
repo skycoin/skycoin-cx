@@ -157,7 +157,7 @@ func main() {
 	root := flag.String("root", ".", "directory whose Go and grammar files hold the site comments")
 	check := flag.Bool("check", false, "report stale files instead of writing them")
 	flag.Parse()
-	files, err := objmodelgenFiles(*dir)
+	files, err := objmodelgenFilesOf(*dir, *root)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "objmodelgen:", err)
 		os.Exit(1)

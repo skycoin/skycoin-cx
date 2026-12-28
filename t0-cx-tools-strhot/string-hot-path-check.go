@@ -257,7 +257,7 @@ func scanFile(fset *token.FileSet, typeFacts *types.Info, f *ast.File, rel sourc
 // reporterCheck returns why a reporter breaks the rule of
 // docs/StringsHotPath.md, or "". A reporter takes no string, so its callers
 // hand it integers only, and its last statement ends the process or the run: a
-// failed assert of false, assert.Unreachable, panic, os.Exit or
+// failed assert of false, panic, os.Exit or
 // ast.RuntimeFaultRaise.
 func reporterCheck(sig *types.Signature, body *ast.BlockStmt) reporterProblemText {
 	for i := 0; i < sig.Params().Len(); i++ {
@@ -275,10 +275,10 @@ func reporterCheck(sig *types.Signature, body *ast.BlockStmt) reporterProblemTex
 					}
 				case *ast.SelectorExpr:
 					switch f.Sel.Name {
-					case "Exit", "Unreachable", "RuntimeFaultRaise":
+					case "Exit", "RuntimeFaultRaise":
 						return ""
-					case "PreconditionTrue", "InvariantTrue", "PostconditionTrue":
-						if identifierNode, ok := call.Args[0].(*ast.Ident); ok && identifierNode.Name == "false" {
+					case "RunInvariantTrue":
+						if identifierNode, ok := call.Args[1].(*ast.Ident); ok && identifierNode.Name == "false" {
 							return ""
 						}
 					}

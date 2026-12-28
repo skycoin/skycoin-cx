@@ -4,6 +4,7 @@ This is the standard for how the compiler IR in `t3-cx-core-ast` and the package
 around it hold their objects. Every IR object type has a definition, a
 manager that owns every object of that type, and a generational index that
 names one object. One struct, `CxIrState`, owns every manager.
+[RunState.md](RunState.md) gives the same rules for a program that runs.
 
 The IR itself is described in [IR.md](IR.md). The migration to this standard
 is tracked in [#299](https://github.com/skycoin/skycoin-cx/issues/299),
@@ -323,7 +324,7 @@ Len is checked against the slots in O(1) after every Alloc and Release, as
 Counting the live flags would make every Alloc O(Cap).
 
 Every check builds its message only when it fails, `if !ok {
-assert.PreconditionTrue(false, fmt.Sprintf(...)) }`, because Get and
+assert.RunInvariantTrue(run, false, fmt.Sprintf(...)) }`, because Get and
 Alloc are on the compiler's hot path once the sites use them.
 
 ### Capacity trace
@@ -631,18 +632,18 @@ Names follow the verbose, prefixed style of
 ## Errors
 
 Every object model failure is a programming error, class B in
-[ErrorHandling.md](ErrorHandling.md), and crashes through
+[ErrorHandling.md](ErrorHandling.md), and ends the run through
 `t0-cx-core-assert`.
 
 | Failure | Assert |
 | --- | --- |
-| Gid is nil, negative, has another type's tag, or an index at or above Cap | `PreconditionTrue` in Get and Release |
-| Gid's generation is not its slot's generation, a stale Gid | `PreconditionTrue` in Get and Release |
-| Release of a slot that is not live, a double release | `PreconditionTrue` in Release |
-| Alloc on a full fixed manager, or at `GidCapMax` | `PreconditionTrue` in Alloc |
-| Init on a manager that holds objects | `PreconditionTrue` in Init |
-| Len is not 0 at teardown | `InvariantTrue` in `MngTeardown` and the teardown test |
-| Len is not `Next - len(Free) - Retired`, the live slot count | `InvariantTrue` in Alloc and Release |
+| Gid is nil, negative, has another type's tag, or an index at or above Cap | `RunInvariantTrue` in Get and Release |
+| Gid's generation is not its slot's generation, a stale Gid | `RunInvariantTrue` in Get and Release |
+| Release of a slot that is not live, a double release | `RunInvariantTrue` in Release |
+| Alloc on a full fixed manager, or at `GidCapMax` | `RunInvariantTrue` in Alloc |
+| Init on a manager that holds objects | `RunInvariantTrue` in Init |
+| Len is not 0 at teardown | `RunInvariantTrue` in `MngTeardown` and the teardown test |
+| Len is not `Next - len(Free) - Retired`, the live slot count | `RunInvariantTrue` in Alloc and Release |
 
 No object model function returns an error value.
 

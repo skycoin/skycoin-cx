@@ -52,10 +52,12 @@ its started processes. Some of it is kept in one variable for the whole cx
 process, and some of it is kept in the program although it belongs to the host.
 Two programs in one process then share it, and one changes what the other sees.
 
-**Example.** `HOST-121`. The processes that `osproc.RunStart` starts are kept in
-one table of 16 rows. When one program fills it, another can start none.
+**Example.** `HOST-121`. The processes that `osproc.RunStart` starts were kept in
+one table of 16 rows. When one program filled it, another could start none.
+Each run now has a table of its own.
 
-**Repair.** Each run has one state struct that owns everything of the run. What
+**Repair.** Each run has one state struct that owns everything of the run, see
+[RunState.md](RunState.md). What
 belongs to the host moves into the host.
 
 ### Files
@@ -122,7 +124,8 @@ commands of the host ABI.
 whole cx process. When two programs run in one process, an error in one of them
 ends both.
 
-**Example.** `HOST-106`. `os.Exit` of a CX program ends the cx process.
+**Example.** `HOST-106`. `os.Exit` of a CX program ended the process that ran it.
+It now ends only the run.
 
 **Repair.** An error ends the run only. The caller gets the error and the exit
 code. Starting another process becomes a command that the caller has to allow.
@@ -192,11 +195,11 @@ the wrong part.
 
 | layer | places | open | only has to move | stays | removed |
 |---|---|---|---|---|---|
-| core | 52 | 49 | 3 | 0 | 0 |
+| core | 54 | 46 | 3 | 2 | 3 |
 | compiler | 17 | 13 | 0 | 0 | 4 |
 | runtime | 30 | 29 | 0 | 1 | 0 |
-| library | 47 | 25 | 22 | 0 | 0 |
-| all | 146 | 116 | 25 | 1 | 4 |
+| library | 47 | 22 | 22 | 0 | 3 |
+| all | 148 | 110 | 25 | 3 | 10 |
 
 ## All places
 
@@ -207,12 +210,12 @@ The text of a removed place says what was wrong before.
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
 | HOST-009 | `t0-cx-library-driver/t0-cx-core-hostpath/path-base-table.go` `baseTable` | one table of host paths for all programs, it reads the working directory and warns on stderr | equal runs | open |
-| HOST-043 | `t1-cx-core-networkbatch/net-batch-state.go` `NetRunMode` | one record or replay mode for all programs of the process | replay | open |
+| HOST-043 | `t1-cx-core-networkbatch/net-batch-state.go` `NetRunMode` | one record or replay mode for all programs of the process | replay | removed |
 | HOST-070 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramFileSystem` | the program holds the files of the host | replay, limits | open |
 | HOST-071 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramHostProvider` | the program holds the old command layer beside the ABI | replay, limits | open |
 | HOST-072 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramOsprocRun` | the program holds a function that starts a process | equal runs, replay, limits | open |
 | HOST-073 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramStdoutWriter` | the program holds the output streams of the host | replay | open |
-| HOST-074 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramExitHaltEnabled` | a setting of the host decides if os.Exit ends the process, it must always end only the run | limits | open |
+| HOST-074 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramExitHaltEnabled` | a setting of the host decides if os.Exit ends the process, it must always end only the run | limits | removed |
 | HOST-075 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramStopRequested` | another goroutine stops the run at a step that differs by run, needs that step in the record | equal runs | open |
 | HOST-076 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramOsprocTraceSink` | the program holds the trace of the host | none | open |
 | HOST-077 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.programFileProvider` | the program holds the old command layer beside the ABI | replay, limits | open |
@@ -235,9 +238,10 @@ The text of a removed place says what was wrong before.
 | HOST-103 | `t3-cx-runtime-vm/vm-machine.go` `Machine.MachineTerminal` | the machine holds the terminal of the host | equal runs, replay | open |
 | HOST-104 | `t3-cx-runtime-vm/vm-machine.go` `Machine.MachineProgramRun` | the machine holds a function that starts a process | equal runs, replay, limits | open |
 | HOST-105 | `t3-cx-runtime-vm/vm-machine.go` `MachineNew` | makes a terminal state of the host for every machine | none | open |
-| HOST-121 | `t5-cx-library-fileopcodes/osproc-library-state.go` `osprocCommandRunSlots` | one table of processes for all programs of the process | equal runs, limits | open |
+| HOST-121 | `t5-cx-library-fileopcodes/osproc-library-state.go` `osprocCommandRunSlots` | one table of processes for all programs of the process | equal runs, limits | removed |
 | HOST-126 | `t5-cx-library-graphics/cxfx-state.go` `cxfxState` | one set of windows, fonts and textures for all programs of the process | equal runs | open |
-| HOST-127 | `t5-cx-library-graphics/event-queue.go` `events` | one queue of window events for all programs of the process | equal runs, replay | open |
+| HOST-127 | `t5-cx-library-graphics/event-queue.go` `events` | one queue of window events for all programs of the process | equal runs, replay | removed |
+| HOST-147 | `t2-cx-core-runstate/net-source.go` `NetSource` | the state of a run names the record file of the host | replay | open |
 
 ### Places: Files
 
@@ -324,16 +328,16 @@ The text of a removed place says what was wrong before.
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
-| HOST-003 | `t0-cx-core-assert/assert-condition-crash.go` `assertCrash` | a failed assert ends the process and all programs in it, needs an error that stops only the run | limits | open |
+| HOST-003 | `t0-cx-core-assert/shared-invariant.go` `SharedInvariantTrue` | ends the process only for what no run can cause, the check of a run is RunInvariantTrue and ends only that run | limits | stays |
 | HOST-055 | `t1-cx-runtime-profiling/profile-cpu-rate.go` | starts the CPU profile of the process | none | open |
 | HOST-056 | `t1-cx-runtime-profiling/profile-cpu-rate_tinygo.go` | starts the CPU profile of the process | none | open |
 | HOST-057 | `t1-cx-runtime-profiling/profile-descriptor-replace_linux.go` | replaces a file descriptor of the process | none | open |
 | HOST-058 | `t1-cx-runtime-profiling/profile-descriptor-replace_unix.go` | replaces a file descriptor of the process | none | open |
 | HOST-059 | `t1-cx-runtime-profiling/profile-start-stop.go` | reads the clock, writes profiles, ends the process and keeps its state per process | none | open |
 | HOST-060 | `t1-cx-runtime-profiling/profile-stderr-mute_unix.go` | replaces the stderr of the process with a pipe | none | open |
-| HOST-068 | `t3-cx-core-ast/compile-error-list.go` `CXProgram.CXProgramCompileErrorExit` | a compile error ends the process, needs an error that the caller gets | limits | open |
-| HOST-106 | `t4-cx-library-osopcodes/os-exit-opcode.go` `OpOsExit` | os.Exit ends the process, needs the exit code in the result of the run | limits | open |
-| HOST-116 | `t5-cx-library-fileopcodes/command-run-slot.go` | holds a process of the host and its channels | equal runs, replay, limits | open |
+| HOST-068 | `t3-cx-core-ast/compile-error-list.go` `CXProgram.CXProgramCompileErrorExit` | a compile error ends the process, needs an error that the caller gets | limits | removed |
+| HOST-106 | `t4-cx-library-osopcodes/os-exit-opcode.go` `OpOsExit` | os.Exit ends the process, needs the exit code in the result of the run | limits | removed |
+| HOST-116 | `t1-cx-library-osprocstate/command-run_def.go` | holds a process of the host and its channels | equal runs, replay, limits | open |
 | HOST-119 | `t5-cx-library-fileopcodes/osproc-command-run.go` | starts processes of the host, waits in goroutines and measures time | equal runs, replay, limits | open |
 | HOST-122 | `t5-cx-library-fileopcodes/osproc-run-opcode.go` | starts a process of the host and waits for it in goroutines | equal runs, replay, limits | open |
 | HOST-134 | `t5-cx-library-javascript/javascript-library_js.go` | runs JavaScript of the page without a limit once enabled | equal runs, replay, limits | open |
@@ -380,6 +384,7 @@ The text of a removed place says what was wrong before.
 | HOST-118 | `t5-cx-library-fileopcodes/os-file-opcodes.go` `osPathSeparator` | gives the program the path separator of the host, needs always a slash | equal runs | open |
 | HOST-120 | `t5-cx-library-fileopcodes/osproc-command-run.go` `OpOsprocEnvironmentVariableRead` | reads any environment variable of the host once osproc is enabled | equal runs, replay, limits | open |
 | HOST-136 | `t6-cx-compiler-parsing/compile-time-if-reader.go` `compileTimeIfReader.builtinRead` | the system of the host chooses the code that is compiled, needs a target that the caller gives | equal runs | open |
+| HOST-148 | `t0-cx-core-assert/violation-location.go` | names the Go line and stack of a failed check in its error text, no program sees them | none | stays |
 
 ### Places: Float functions
 

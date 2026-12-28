@@ -21,7 +21,7 @@ var coreImportsAllowed = map[string]bool{
 	"t0-cx-core-output":                         true,
 	"t0-cx-core-hostcommand":                    true,
 	"t0-cx-library-driver/t0-cx-core-hostpath":  true,
-	"t0-cx-core-cipherstate":                    true,
+	"t1-cx-core-cipherstate":                    true,
 	"t1-cx-core-opcodetable":                    true,
 	"t1-cx-core-objmodel":                       true,
 	"t1-cx-core-hosttrace":                      true,
@@ -31,6 +31,7 @@ var coreImportsAllowed = map[string]bool{
 	"t0-cx-library-driver/t1-cx-core-sandbox":   true,
 	"t2-cx-core-reflecttable":                   true,
 	"t2-cx-core-stringpool":                     true,
+	"t2-cx-core-runstate":                       true,
 	"t2-cx-core-fileprovider":                   true,
 	"t2-cx-core-gc":                             true,
 	"t2-cx-runtime-ir":                          true,
@@ -61,9 +62,9 @@ var coreStandardDenied = map[string]bool{"net": true, "os/exec": true, "net/http
 // coreLibraryImports are the packages of this module each system library
 // adds to the core, by its build tag.
 var coreLibraryImports = map[string][]string{
-	"cxcorelibraryfile":   {"t1-cx-runtime-profiling", "t5-cx-library-fileopcodes"},
+	"cxcorelibraryfile":   {"t1-cx-library-osprocstate", "t1-cx-runtime-profiling", "t5-cx-library-fileopcodes"},
 	"cxcorelibrarynet":    {"t0-cx-core-textsections", "t1-cx-core-networkbatch", "t4-cx-library-netopcodes"},
-	"cxcorelibraryosproc": {"t1-cx-runtime-profiling", "t5-cx-library-fileopcodes"},
+	"cxcorelibraryosproc": {"t1-cx-library-osprocstate", "t1-cx-runtime-profiling", "t5-cx-library-fileopcodes"},
 }
 
 // TestIntegrationCoreImports fails when the transitive imports of the core, with the

@@ -1,10 +1,6 @@
 package stringpool
 
 import (
-	"errors"
-	"os"
-	"os/exec"
-	"strings"
 	"testing"
 
 	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
@@ -17,61 +13,41 @@ func stringPoolTestNew() *StringPool {
 	return pool
 }
 
-const stringPoolTestCaseEnv = "CX_STRINGPOOL_TEST_CASE"
-
-var stringPoolTestCases = map[string]func(){
-	"intern frozen": func() {
-		pool := stringPoolTestNew()
+var stringPoolTestCases = map[string]func(pool *StringPool){
+	"intern frozen": func(pool *StringPool) {
 		pool.StringPoolFreeze()
 		pool.StringPoolIntern([]byte("x"))
 	},
-	"bytes tag": func() {
-		pool := stringPoolTestNew()
+	"bytes tag": func(pool *StringPool) {
 		pool.StringPoolIntern([]byte("x"))
-		pool.StringPoolBytes(StringGid(objmodel.GidCompose(0x02, 1, 0)))
+		pool.StringPoolBytes(StringGid(objmodel.GidCompose(nil, 0x02, 1, 0)))
 	},
-	"bytes index": func() {
-		pool := stringPoolTestNew()
+	"bytes index": func(pool *StringPool) {
 		pool.StringPoolIntern([]byte("x"))
-		pool.StringPoolBytes(StringGid(objmodel.GidCompose(StringGidTypeTag, 1, 1)))
+		pool.StringPoolBytes(StringGid(objmodel.GidCompose(nil, StringGidTypeTag, 1, 1)))
 	},
-	"bytes generation": func() {
-		pool := stringPoolTestNew()
+	"bytes generation": func(pool *StringPool) {
 		pool.StringPoolIntern([]byte("x"))
-		pool.StringPoolBytes(StringGid(objmodel.GidCompose(StringGidTypeTag, 2, 0)))
+		pool.StringPoolBytes(StringGid(objmodel.GidCompose(nil, StringGidTypeTag, 2, 0)))
 	},
-	"bytes negative": func() {
-		pool := stringPoolTestNew()
+	"bytes negative": func(pool *StringPool) {
 		pool.StringPoolBytes(-1)
 	},
 }
 
 // The compiler interns only before the run freezes the pool and reads only
 // the Gids it interned, so no program reaches these asserts.
-func TestUnreachableAssertStringPoolAssertChild(t *testing.T) {
-	name := os.Getenv(stringPoolTestCaseEnv)
-	if name == "" {
-		t.Skip("subprocess only")
-	}
-	stringPoolTestCases[name]()
-	t.Fatal("returned after a failed assert")
-}
-
-func TestUnreachableAssertStringPoolAssert(t *testing.T) {
-	for name := range stringPoolTestCases {
+func TestUnreachableAssertStringPool(t *testing.T) {
+	for name, poolCall := range stringPoolTestCases {
 		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			cmd := exec.Command(os.Args[0], "-test.run=^TestUnreachableAssertStringPoolAssertChild$")
-			cmd.Env = append(os.Environ(), stringPoolTestCaseEnv+"="+name)
-			var stderr strings.Builder
-			cmd.Stderr = &stderr
-			err := cmd.Run()
-			var exitErr *exec.ExitError
-			if !errors.As(err, &exitErr) || exitErr.ExitCode() != assert.ExitCode {
-				t.Fatalf("exit = %v, want status %d\nstderr:\n%s", err, assert.ExitCode, stderr.String())
-			}
-			if !strings.Contains(stderr.String(), "assert failed: precondition") {
-				t.Errorf("stderr lacks the precondition assert:\n%s", stderr.String())
+			pool, run := stringPoolTestNew(), &assert.RunInvariantState{}
+			pool.StringPoolRunInvariant = run
+			func() {
+				defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {})
+				poolCall(pool)
+			}()
+			if run.RunInvariantStateFailure == nil {
+				t.Error("the failed assert did not end the run")
 			}
 		})
 	}

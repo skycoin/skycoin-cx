@@ -1,9 +1,6 @@
 package ast
 
 import (
-	"errors"
-	"os"
-	"os/exec"
 	"strings"
 	"testing"
 
@@ -11,29 +8,16 @@ import (
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 )
 
-const objmodelTestCaseEnv = "CX_OBJMODEL_TEST_CASE"
-
-// objmodelTestCaseName is the assert case a subprocess runs, empty in a
-// normal run.
-func objmodelTestCaseName() string {
-	return os.Getenv(objmodelTestCaseEnv)
-}
-
-// objmodelTestAssertSubprocess runs childTest with caseName in a subprocess,
-// since an assert exits, and checks that it crashed with want on stderr.
-func objmodelTestAssertSubprocess(t *testing.T, childTest string, caseName string, want string) {
+// objmodelTestRunInvariant runs managerCall, which must end run with a failed
+// check whose text has want.
+func objmodelTestRunInvariant(t *testing.T, run *assert.RunInvariantState, want string, managerCall func()) {
 	t.Helper()
-	cmd := exec.Command(os.Args[0], "-test.run=^"+childTest+"$")
-	cmd.Env = append(os.Environ(), objmodelTestCaseEnv+"="+caseName)
-	var stderr strings.Builder
-	cmd.Stderr = &stderr
-	err := cmd.Run()
-	var exitErr *exec.ExitError
-	if !errors.As(err, &exitErr) || exitErr.ExitCode() != assert.ExitCode {
-		t.Fatalf("exit = %v, want status %d\nstderr:\n%s", err, assert.ExitCode, stderr.String())
-	}
-	if !strings.Contains(stderr.String(), "assert failed: ") || !strings.Contains(stderr.String(), want) {
-		t.Errorf("stderr lacks an assert with %q:\n%s", want, stderr.String())
+	func() {
+		defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {})
+		managerCall()
+	}()
+	if run.RunInvariantStateFailure == nil || !strings.Contains(run.RunInvariantStateFailure.Error(), want) {
+		t.Errorf("the failure is %v, want %q", run.RunInvariantStateFailure, want)
 	}
 }
 
@@ -78,18 +62,10 @@ func TestCxIrState(t *testing.T) {
 	}
 }
 
-func TestUnreachableAssertCxIrStateAssertChild(t *testing.T) {
-	if objmodelTestCaseName() != "teardown2 with a live object" {
-		t.Skip("subprocess only")
-	}
+func TestUnreachableAssertCxIrStateTeardown(t *testing.T) {
 	var state CxIrState
 	state.CxIrStateInit()
 	state.CXLineMng.CXLineAlloc()
 	state.CxIrStateTeardown1()
-	state.CxIrStateTeardown2()
-	t.Fatal("returned after a failed assert")
-}
-
-func TestUnreachableAssertCxIrStateAssert(t *testing.T) {
-	objmodelTestAssertSubprocess(t, "TestUnreachableAssertCxIrStateAssertChild", "teardown2 with a live object", "CXLineMngTeardown with 1 live objects")
+	objmodelTestRunInvariant(t, &state.CxIrStateRunInvariant, "CXLineMngTeardown with 1 live objects", state.CxIrStateTeardown2)
 }

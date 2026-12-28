@@ -541,7 +541,7 @@ int32_t cx_rt_finish(int32_t assertCode) {
 // fail returns 1, and the emitted code stops with the stop of the vm form.
 
 // cipherHashStateTaken marks the taken states of the cipher library, as
-// t0-cx-core-cipherstate does. The digest itself is only read by functions that do
+// t1-cx-core-cipherstate does. The digest itself is only read by functions that do
 // not run on vm.
 #define CX_CIPHER_HASH_STATE_COUNT_MAX 64
 static uint8_t cipherHashStateTaken[CX_CIPHER_HASH_STATE_COUNT_MAX];

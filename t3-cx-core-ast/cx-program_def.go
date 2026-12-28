@@ -16,6 +16,7 @@ import (
 	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-core-hosttrace"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	fileprovider "github.com/skycoin/skycoin-cx/t2-cx-core-fileprovider"
+	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 )
 
@@ -96,13 +97,10 @@ type CXProgram struct {
 	ProgramStdoutWriter io.Writer
 	ProgramStderrWriter io.Writer
 
-	// ProgramExitHaltEnabled makes os.Exit end the program and not the
-	// process, set by a host that embeds the run. os.Exit on the old loop then
-	// sets ProgramExitCalled and ProgramExitCode and halts the program.
-	// VIOLATION HOST-074: H, a setting of the host decides if os.Exit ends the process, it must always end only the run.
-	ProgramExitHaltEnabled bool
-	ProgramExitCalled      bool
-	ProgramExitCode        int32
+	// os.Exit on the old loop sets ProgramExitCalled and ProgramExitCode and
+	// halts the program. It never ends the process.
+	ProgramExitCalled bool
+	ProgramExitCode   int32
 
 	// ProgramStopRequested asks the run to stop, set from any goroutine by
 	// ProgramStopRequest. The old loop reads it at every step and vm at every
@@ -168,6 +166,9 @@ type CXProgram struct {
 	// VIOLATION HOST-079: H, the program holds the terminal of the host. It needs the new command
 	// cx-host-abi.terminal_bytes-write.
 	ProgramTerminal terminal.ProgramState
+
+	// CxRunState owns the managers of the run, see docs/RunState.md.
+	CxRunState runstate.CxRunState
 
 	// ProgramNet is the net library of the run, its sockets, batch and clock,
 	// set by the executor when the program uses the library, nil otherwise.

@@ -5,6 +5,7 @@ package ast
 import (
 	"testing"
 
+	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	gidtag "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 )
@@ -18,10 +19,10 @@ func CXStructMngTestCheck(t *testing.T, manager *CXStructMng, step string, wantL
 
 func TestUnreachableAssertCXStructMngRetirement(t *testing.T) {
 	var manager CXStructMng
-	manager.CXStructMngInit(2, false)
+	manager.CXStructMngInit(&assert.RunInvariantState{}, 2, false)
 	manager.CXStructAlloc()
 	manager.CXStructMngGenerations[0] = objmodel.GidGenerationLast - 1
-	manager.CXStructRelease(CXStructGid(objmodel.GidCompose(CXStructGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+	manager.CXStructRelease(CXStructGid(objmodel.GidCompose(nil, CXStructGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 	CXStructMngTestCheck(t, &manager, "retire", 0, 2)
 	if manager.CXStructMngRetired != 1 || len(manager.CXStructMngFree) != 0 {
 		t.Fatalf("retired %d free %d, want 1 and 0", manager.CXStructMngRetired, len(manager.CXStructMngFree))
@@ -35,8 +36,8 @@ func TestUnreachableAssertCXStructMngRetirement(t *testing.T) {
 	CXStructMngTestCheck(t, &manager, "teardown", 0, 0)
 }
 
-// CXStructMngTestAsserts are the cases that must crash, with the assert kind
-// and a part of the message.
+// CXStructMngTestAsserts are the cases that must end the run, with
+// a part of the message.
 var CXStructMngTestAsserts = map[string]struct {
 	run  func(manager *CXStructMng)
 	want string
@@ -45,11 +46,11 @@ var CXStructMngTestAsserts = map[string]struct {
 	"get negative": {func(manager *CXStructMng) { manager.CXStructGet(-1) }, "is nil or negative"},
 	"get other type": {func(manager *CXStructMng) {
 		manager.CXStructAlloc()
-		manager.CXStructGet(CXStructGid(objmodel.GidCompose(gidtag.CXProgram, 1, 0)))
+		manager.CXStructGet(CXStructGid(objmodel.GidCompose(nil, gidtag.CXProgram, 1, 0)))
 	}, "has type tag"},
 	"get index at cap": {func(manager *CXStructMng) {
 		manager.CXStructAlloc()
-		manager.CXStructGet(CXStructGid(objmodel.GidCompose(CXStructGidTypeTag, 1, 1)))
+		manager.CXStructGet(CXStructGid(objmodel.GidCompose(nil, CXStructGidTypeTag, 1, 1)))
 	}, "Cap is 1"},
 	"get released": {func(manager *CXStructMng) {
 		gid := manager.CXStructAlloc()
@@ -80,12 +81,12 @@ var CXStructMngTestAsserts = map[string]struct {
 	"alloc retired full": {func(manager *CXStructMng) {
 		manager.CXStructAlloc()
 		manager.CXStructMngGenerations[0] = objmodel.GidGenerationLast - 1
-		manager.CXStructRelease(CXStructGid(objmodel.GidCompose(CXStructGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+		manager.CXStructRelease(CXStructGid(objmodel.GidCompose(nil, CXStructGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 		manager.CXStructAlloc()
 	}, "on a full manager"},
 	"init holding objects": {func(manager *CXStructMng) {
 		manager.CXStructAlloc()
-		manager.CXStructMngInit(1, false)
+		manager.CXStructMngInit(manager.CXStructMngRunInvariant, 1, false)
 	}, "MngInit on a manager holding 1 objects"},
 	"teardown holding objects": {func(manager *CXStructMng) {
 		manager.CXStructAlloc()
@@ -93,24 +94,15 @@ var CXStructMngTestAsserts = map[string]struct {
 	}, "invariant violated"},
 }
 
-// TestUnreachableAssertCXStructMngAssertChild is the subprocess body. It
-// does nothing in a normal run.
-func TestUnreachableAssertCXStructMngAssertChild(t *testing.T) {
-	name := objmodelTestCaseName()
-	if name == "" {
-		t.Skip("subprocess only")
-	}
-	var manager CXStructMng
-	manager.CXStructMngInit(1, false)
-	CXStructMngTestAsserts[name].run(&manager)
-	t.Fatal("returned after a failed assert")
-}
-
 func TestUnreachableAssertCXStructMngAsserts(t *testing.T) {
 	for name, testCase := range CXStructMngTestAsserts {
 		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			objmodelTestAssertSubprocess(t, "TestUnreachableAssertCXStructMngAssertChild", name, testCase.want)
+			run := &assert.RunInvariantState{}
+			objmodelTestRunInvariant(t, run, testCase.want, func() {
+				var manager CXStructMng
+				manager.CXStructMngInit(run, 1, false)
+				testCase.run(&manager)
+			})
 		})
 	}
 }

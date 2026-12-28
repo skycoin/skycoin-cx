@@ -3,8 +3,6 @@
 package graphics
 
 import (
-	"sync"
-
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-interpreter" // thin: only Callback; no depth gain
 )
@@ -12,7 +10,7 @@ import (
 // cxfxAppCallbackSet records the CX function the events of eventType call and
 // the window handle they pass. The compiler resolved the function, see #432.
 func cxfxAppCallbackSet(prgrm *ast.CXProgram, eventType EventType, inputs []ast.CXValue) {
-	cxfxState.CxfxAppCallbackTable[eventType] = Callback{
+	runStateOf(prgrm).CxfxAppCallbackTable[eventType] = Callback{
 		CallbackWindow:   inputs[0].I32Get(prgrm),
 		CallbackFunction: ast.CXFunctionGid(inputs[1].I64Get(prgrm)),
 		CallbackSet:      true,
@@ -22,128 +20,87 @@ func cxfxAppCallbackSet(prgrm *ast.CXProgram, eventType EventType, inputs []ast.
 // cxfxAppCallbackCall calls the callback of eventType with the window handle
 // and the count inputs after it that are already written to the scratch.
 func cxfxAppCallbackCall(prgrm *ast.CXProgram, eventType EventType, count int) {
-	callback := &cxfxState.CxfxAppCallbackTable[eventType]
+	callback := &runStateOf(prgrm).CxfxAppCallbackTable[eventType]
 	if !callback.CallbackSet {
 		return
 	}
-	cxfxCallbackInputsI32(0, callback.CallbackWindow)
-	interpreter.Callback(prgrm, callback.CallbackFunction, cxfxState.CxfxCallbackInputs[:count+1])
+	cxfxCallbackInputsI32(prgrm, 0, callback.CallbackWindow)
+	interpreter.Callback(prgrm, callback.CallbackFunction, runStateOf(prgrm).CxfxCallbackInputs[:count+1])
 }
 
-// VIOLATION: state outside State. Owner: t5-cx-library-graphics; moves to EventMng in phase 1.
-var eventCount int
-
-// VIOLATION: state outside State. Owner: t5-cx-library-graphics; moves to EventMng in phase 1.
-// VIOLATION HOST-127: H, one queue of window events for all programs of the process. It needs the new command
-// cx-host-abi.window_event-read.
-var events []Event
-
-// VIOLATION: state outside State. Owner: t5-cx-library-graphics; moves to EventMng in phase 1.
-var polled []Event
-var polledCount int
-
-// VIOLATION: state outside State. Owner: t5-cx-library-graphics; moves to EventMng in phase 1.
-var mutex sync.Mutex
-
-func WindowSizeEventPush(width float64, height float64) {
-	index := eventCount
-	EventPush(AppWindowSize)
-	events[index].horizontal = width
-	events[index].vertical = height
+func WindowSizeEventPush(prgrm *ast.CXProgram, width float64, height float64) {
+	EventPush(prgrm, Event{eventType: AppWindowSize, horizontal: width, vertical: height})
 }
 
-func WindowPositionEventPush(x float64, y float64) {
-	index := eventCount
-	EventPush(AppWindowPosition)
-	events[index].horizontal = x
-	events[index].vertical = y
+func WindowPositionEventPush(prgrm *ast.CXProgram, x float64, y float64) {
+	EventPush(prgrm, Event{eventType: AppWindowPosition, horizontal: x, vertical: y})
 }
 
-func FramebufferSizeEventPush(width float64, height float64) {
-	index := eventCount
-	EventPush(AppFramebufferSize)
-	events[index].horizontal = width
-	events[index].vertical = height
+func FramebufferSizeEventPush(prgrm *ast.CXProgram, width float64, height float64) {
+	EventPush(prgrm, Event{eventType: AppFramebufferSize, horizontal: width, vertical: height})
 }
 
 // ScrollEventPush queues the offsets of a mouse wheel or touchpad scroll.
-func ScrollEventPush(xoff float64, yoff float64) {
-	index := eventCount
-	EventPush(AppScroll)
-	events[index].horizontal = xoff
-	events[index].vertical = yoff
+func ScrollEventPush(prgrm *ast.CXProgram, xoff float64, yoff float64) {
+	EventPush(prgrm, Event{eventType: AppScroll, horizontal: xoff, vertical: yoff})
 }
 
-func KeyboardEventPush(action ActionType, key int32, scancode int64, mods int32) {
-	index := eventCount
-	EventPush(AppKeyboard)
-	events[index].action = action
-	events[index].key = key
-	events[index].scancode = scancode
-	events[index].mods = mods
+func KeyboardEventPush(prgrm *ast.CXProgram, action ActionType, key int32, scancode int64, mods int32) {
+	EventPush(prgrm, Event{eventType: AppKeyboard, action: action, key: key, scancode: scancode, mods: mods})
 }
 
-func MouseEventPush(eventType EventType, action ActionType, button int32, touch int64, mods int32, x float64, y float64) {
-	index := eventCount
-	EventPush(eventType)
-	events[index].action = action
-	events[index].key = button
-	events[index].scancode = touch
-	events[index].mods = mods
-	events[index].horizontal = x
-	events[index].vertical = y
+func MouseEventPush(prgrm *ast.CXProgram, eventType EventType, action ActionType, button int32, touch int64, mods int32, x float64, y float64) {
+	EventPush(prgrm, Event{eventType: eventType, action: action, key: button, scancode: touch, mods: mods, horizontal: x, vertical: y})
 }
 
-func purgeEvents() {
-	mutex.Lock()
-	defer mutex.Unlock()
-
-	if eventCount > 0 {
-		polled = append(polled[0:0], events[0:eventCount]...)
-		eventCount = 0
-	}
+// eventsTake moves the queued events of the run to its polled ones and
+// returns them.
+func (state *RunState) eventsTake() []Event {
+	state.CxfxEventsLock.Lock()
+	defer state.CxfxEventsLock.Unlock()
+	state.CxfxEventsPolled = append(state.CxfxEventsPolled[:0], state.CxfxEvents...)
+	state.CxfxEvents = state.CxfxEvents[:0]
+	return state.CxfxEventsPolled
 }
 
 func PollEvents(prgrm *ast.CXProgram) {
-	purgeEvents()
-	eventCount := len(polled)
-	for i := 0; i < eventCount; i++ {
+	polled := runStateOf(prgrm).eventsTake()
+	for i := range polled {
 		e := &polled[i]
 		switch e.eventType {
 		case AppStart, AppStop:
 			cxfxAppCallbackCall(prgrm, e.eventType, 0)
 		case AppKeyboard:
-			cxfxCallbackInputsI32(1, e.key)
-			cxfxCallbackInputsI32(2, int32(e.scancode))
-			cxfxCallbackInputsI32(3, int32(e.action))
-			cxfxCallbackInputsI32(4, e.mods)
+			cxfxCallbackInputsI32(prgrm, 1, e.key)
+			cxfxCallbackInputsI32(prgrm, 2, int32(e.scancode))
+			cxfxCallbackInputsI32(prgrm, 3, int32(e.action))
+			cxfxCallbackInputsI32(prgrm, 4, e.mods)
 			cxfxAppCallbackCall(prgrm, e.eventType, 4)
 		case AppMouse:
-			cxfxCallbackInputsI32(1, e.key)
-			cxfxCallbackInputsI64(2, e.scancode)
-			cxfxCallbackInputsI32(3, int32(e.action))
-			cxfxCallbackInputsI32(4, e.mods)
-			cxfxCallbackInputsF64(5, e.horizontal)
-			cxfxCallbackInputsF64(6, e.vertical)
+			cxfxCallbackInputsI32(prgrm, 1, e.key)
+			cxfxCallbackInputsI64(prgrm, 2, e.scancode)
+			cxfxCallbackInputsI32(prgrm, 3, int32(e.action))
+			cxfxCallbackInputsI32(prgrm, 4, e.mods)
+			cxfxCallbackInputsF64(prgrm, 5, e.horizontal)
+			cxfxCallbackInputsF64(prgrm, 6, e.vertical)
 			cxfxAppCallbackCall(prgrm, e.eventType, 6)
 		case AppFramebufferSize, AppWindowSize, AppWindowPosition:
-			cxfxCallbackInputsI32(1, int32(e.horizontal)) // TODO : use float64 (deprecate int32)
-			cxfxCallbackInputsI32(2, int32(e.vertical))   // TODO : use float64 (deprecate int32)
+			cxfxCallbackInputsI32(prgrm, 1, int32(e.horizontal)) // TODO : use float64 (deprecate int32)
+			cxfxCallbackInputsI32(prgrm, 2, int32(e.vertical))   // TODO : use float64 (deprecate int32)
 			cxfxAppCallbackCall(prgrm, e.eventType, 2)
 		case AppScroll:
-			cxfxCallbackInputsF64(1, e.horizontal)
-			cxfxCallbackInputsF64(2, e.vertical)
+			cxfxCallbackInputsF64(prgrm, 1, e.horizontal)
+			cxfxCallbackInputsF64(prgrm, 2, e.vertical)
 			cxfxAppCallbackCall(prgrm, e.eventType, 2)
 		case AppCursorPos: // TODO : to deprecate
-			cxfxCallbackInputsF64(1, e.horizontal)
-			cxfxCallbackInputsF64(2, e.vertical)
+			cxfxCallbackInputsF64(prgrm, 1, e.horizontal)
+			cxfxCallbackInputsF64(prgrm, 2, e.vertical)
 			cxfxAppCallbackCall(prgrm, e.eventType, 2)
 		case AppMouseButton: // TODO to deprecate
-			cxfxCallbackInputsI32(1, e.key)
-			cxfxCallbackInputsI32(2, int32(e.action))
-			cxfxCallbackInputsI32(3, e.mods)
+			cxfxCallbackInputsI32(prgrm, 1, e.key)
+			cxfxCallbackInputsI32(prgrm, 2, int32(e.action))
+			cxfxCallbackInputsI32(prgrm, 3, e.mods)
 			cxfxAppCallbackCall(prgrm, e.eventType, 3)
 		}
 	}
-	polled = polled[0:0]
 }

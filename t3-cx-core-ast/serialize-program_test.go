@@ -14,11 +14,11 @@ func TestFunctionalSerializeFieldCounts(t *testing.T) {
 		value  interface{}
 		fields int
 	}{
-		{CXProgram{}, 65}, // ProgramStepLimit, ProgramStepCount, ProgramDebugGoStack, ProgramSourcePath, the host providers, the osproc runners and state, the output writers, the exit and stop fields, the heap sizes and ratios, the assert result, the terminal, net and file state, the host ABI and the registered libraries are not written
+		{CXProgram{}, 65}, // ProgramStepLimit, ProgramStepCount, ProgramDebugGoStack, ProgramSourcePath, the host providers, the osproc runners and state, the output writers, the exit and stop fields, the run state, the heap sizes and ratios, the assert result, the terminal, net and file state, the host ABI and the registered libraries are not written
 		{StackSegmentStruct{}, 3},
 		{DataSegmentStruct{}, 2},
 		{HeapSegmentStruct{}, 10}, // GlobalsOffset is compiler state and not written
-		{CxIrState{}, 27},         // CxIrStateGlobalConstants and CxIrStateCompileTarget are compile state, not written
+		{CxIrState{}, 28},         // CxIrStateRunInvariant is run state and CxIrStateGlobalConstants and CxIrStateCompileTarget are compile state, not written
 		{CXPackage{}, 8},
 		{CXPackageMethodKey{}, 2},
 		{CXStruct{}, 7},
@@ -33,8 +33,8 @@ func TestFunctionalSerializeFieldCounts(t *testing.T) {
 		{CXTypeSignatureArray{}, 3},
 		{CXTypeSignatureStruct{}, 2},
 		{CXCall{}, 3},
-		{CXLineMng{}, 10},
-		{CXFunctionMng{}, 10},
+		{CXLineMng{}, 11},
+		{CXFunctionMng{}, 11},
 	}
 	for _, count := range counts {
 		if got := reflect.TypeOf(count.value).NumField(); got != count.fields {

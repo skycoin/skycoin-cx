@@ -5,6 +5,7 @@ package ast
 import (
 	"testing"
 
+	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	gidtag "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 )
@@ -18,10 +19,10 @@ func CXProgramMngTestCheck(t *testing.T, manager *CXProgramMng, step string, wan
 
 func TestUnreachableAssertCXProgramMngRetirement(t *testing.T) {
 	var manager CXProgramMng
-	manager.CXProgramMngInit(2, false)
+	manager.CXProgramMngInit(&assert.RunInvariantState{}, 2, false)
 	manager.CXProgramAlloc()
 	manager.CXProgramMngGenerations[0] = objmodel.GidGenerationLast - 1
-	manager.CXProgramRelease(CXProgramGid(objmodel.GidCompose(CXProgramGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+	manager.CXProgramRelease(CXProgramGid(objmodel.GidCompose(nil, CXProgramGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 	CXProgramMngTestCheck(t, &manager, "retire", 0, 2)
 	if manager.CXProgramMngRetired != 1 || len(manager.CXProgramMngFree) != 0 {
 		t.Fatalf("retired %d free %d, want 1 and 0", manager.CXProgramMngRetired, len(manager.CXProgramMngFree))
@@ -35,8 +36,8 @@ func TestUnreachableAssertCXProgramMngRetirement(t *testing.T) {
 	CXProgramMngTestCheck(t, &manager, "teardown", 0, 0)
 }
 
-// CXProgramMngTestAsserts are the cases that must crash, with the assert kind
-// and a part of the message.
+// CXProgramMngTestAsserts are the cases that must end the run, with
+// a part of the message.
 var CXProgramMngTestAsserts = map[string]struct {
 	run  func(manager *CXProgramMng)
 	want string
@@ -45,11 +46,11 @@ var CXProgramMngTestAsserts = map[string]struct {
 	"get negative": {func(manager *CXProgramMng) { manager.CXProgramGet(-1) }, "is nil or negative"},
 	"get other type": {func(manager *CXProgramMng) {
 		manager.CXProgramAlloc()
-		manager.CXProgramGet(CXProgramGid(objmodel.GidCompose(gidtag.CXPackage, 1, 0)))
+		manager.CXProgramGet(CXProgramGid(objmodel.GidCompose(nil, gidtag.CXPackage, 1, 0)))
 	}, "has type tag"},
 	"get index at cap": {func(manager *CXProgramMng) {
 		manager.CXProgramAlloc()
-		manager.CXProgramGet(CXProgramGid(objmodel.GidCompose(CXProgramGidTypeTag, 1, 1)))
+		manager.CXProgramGet(CXProgramGid(objmodel.GidCompose(nil, CXProgramGidTypeTag, 1, 1)))
 	}, "Cap is 1"},
 	"get released": {func(manager *CXProgramMng) {
 		gid := manager.CXProgramAlloc()
@@ -80,12 +81,12 @@ var CXProgramMngTestAsserts = map[string]struct {
 	"alloc retired full": {func(manager *CXProgramMng) {
 		manager.CXProgramAlloc()
 		manager.CXProgramMngGenerations[0] = objmodel.GidGenerationLast - 1
-		manager.CXProgramRelease(CXProgramGid(objmodel.GidCompose(CXProgramGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+		manager.CXProgramRelease(CXProgramGid(objmodel.GidCompose(nil, CXProgramGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 		manager.CXProgramAlloc()
 	}, "on a full manager"},
 	"init holding objects": {func(manager *CXProgramMng) {
 		manager.CXProgramAlloc()
-		manager.CXProgramMngInit(1, false)
+		manager.CXProgramMngInit(manager.CXProgramMngRunInvariant, 1, false)
 	}, "MngInit on a manager holding 1 objects"},
 	"teardown holding objects": {func(manager *CXProgramMng) {
 		manager.CXProgramAlloc()
@@ -93,24 +94,15 @@ var CXProgramMngTestAsserts = map[string]struct {
 	}, "invariant violated"},
 }
 
-// TestUnreachableAssertCXProgramMngAssertChild is the subprocess body. It
-// does nothing in a normal run.
-func TestUnreachableAssertCXProgramMngAssertChild(t *testing.T) {
-	name := objmodelTestCaseName()
-	if name == "" {
-		t.Skip("subprocess only")
-	}
-	var manager CXProgramMng
-	manager.CXProgramMngInit(1, false)
-	CXProgramMngTestAsserts[name].run(&manager)
-	t.Fatal("returned after a failed assert")
-}
-
 func TestUnreachableAssertCXProgramMngAsserts(t *testing.T) {
 	for name, testCase := range CXProgramMngTestAsserts {
 		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			objmodelTestAssertSubprocess(t, "TestUnreachableAssertCXProgramMngAssertChild", name, testCase.want)
+			run := &assert.RunInvariantState{}
+			objmodelTestRunInvariant(t, run, testCase.want, func() {
+				var manager CXProgramMng
+				manager.CXProgramMngInit(run, 1, false)
+				testCase.run(&manager)
+			})
 		})
 	}
 }

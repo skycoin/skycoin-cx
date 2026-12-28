@@ -20,7 +20,7 @@
 # moves to the tools, - when no command is needed.
 HOST-001 F open 6 - M host t0-cx-compiler-packagestore/bolt-database.go * the compiler keeps packages in a database file of the host
 HOST-002 F open 7 S M host t0-cx-compiler-sourceargs/source-argument-parse.go * the compiler opens and lists source files itself
-HOST-003 P open 4 S M - t0-cx-core-assert/assert-condition-crash.go assertCrash a failed assert ends the process and all programs in it, needs an error that stops only the run
+HOST-003 P accepted 2 S S - t0-cx-core-assert/shared-invariant.go SharedInvariantTrue ends the process only for what no run can cause, the check of a run is RunInvariantTrue and ends only that run
 HOST-004 F open 17 - S tools t0-cx-core-objmodelgen/object-model-manager-generate.go * a program for developers sits in the core and writes files
 HOST-005 F open 5 - S tools t0-cx-core-objmodelgen/object-model-site-counts.go * a program for developers sits in the core and reads files
 HOST-006 C open 10 - M host t0-cx-core-output/ring-buffer-thread.go * the output buffer of the core starts a goroutine that writes
@@ -60,7 +60,7 @@ HOST-039 F open 7 - S tools t1-cx-core-gidtaggen/gid-tag-generate.go * a program
 HOST-040 T open 2 - S host t1-cx-core-hosttrace/trace-provider.go TraceProvider.ProviderCommandRun reads the clock of the host to time a command
 HOST-041 C open 5 DR M host t1-cx-core-networkbatch/net-arrival.go * takes arrivals from goroutines in the order they come
 HOST-042 T open 13 DR M host t1-cx-core-networkbatch/net-batch-state.go * reads the clock and waits on a timer and a channel
-HOST-043 H open 0 R S host t1-cx-core-networkbatch/net-batch-state.go NetRunMode one record or replay mode for all programs of the process
+HOST-043 H removed 0 R S host t1-cx-core-networkbatch/net-batch-state.go NetRunMode one record or replay mode for all programs of the process
 HOST-044 F open 2 - S host t1-cx-core-networkbatch/net-record-writer.go * creates the record file outside the sandbox
 HOST-045 F open 2 - S host t1-cx-core-networkbatch/net-replay.go * reads the record file outside the sandbox
 HOST-046 N open 4 D S host t1-cx-core-networkbatch/net-socket-errno_js.go * the socket error numbers of the host
@@ -85,13 +85,13 @@ HOST-064 S open 17 DSR L host t3-cx-compiler-llvm/runtime.c.txt * the C runtime 
 HOST-065 E open 0 D S - t3-cx-compiler-llvm/runtime.c.txt stackBudgetDefault the stack limit of the host decides where a program overflows, needs a fixed size in the image
 HOST-066 M open 0 DR M - t3-cx-compiler-llvm/runtime.c.txt CX_FLOAT_MATH sin, pow and others come from the C library and differ in the last bit, needs one own implementation
 HOST-067 E open 0 R S host t3-cx-compiler-llvm/runtime.c.txt netStart an environment variable of the host turns replay on
-HOST-068 P open 1 S S - t3-cx-core-ast/compile-error-list.go CXProgram.CXProgramCompileErrorExit a compile error ends the process, needs an error that the caller gets
+HOST-068 P removed 0 S S - t3-cx-core-ast/compile-error-list.go CXProgram.CXProgramCompileErrorExit a compile error ends the process, needs an error that the caller gets
 HOST-069 S open 1 - S - t3-cx-core-ast/cx-ir-state.go cxIrStateGrowWarn writes a warning to the stderr of the host, needs a writer that the caller gives
 HOST-070 H open 1 SR M host t3-cx-core-ast/cx-program_def.go CXProgram.ProgramFileSystem the program holds the files of the host
 HOST-071 H open 1 SR M host t3-cx-core-ast/cx-program_def.go CXProgram.ProgramHostProvider the program holds the old command layer beside the ABI
 HOST-072 H open 0 DSR M host t3-cx-core-ast/cx-program_def.go CXProgram.ProgramOsprocRun the program holds a function that starts a process
 HOST-073 H open 0 R M host t3-cx-core-ast/cx-program_def.go CXProgram.ProgramStdoutWriter the program holds the output streams of the host
-HOST-074 H open 0 S S - t3-cx-core-ast/cx-program_def.go CXProgram.ProgramExitHaltEnabled a setting of the host decides if os.Exit ends the process, it must always end only the run
+HOST-074 H removed 0 S S - t3-cx-core-ast/cx-program_def.go CXProgram.ProgramExitHaltEnabled a setting of the host decides if os.Exit ends the process, it must always end only the run
 HOST-075 H open 0 D S - t3-cx-core-ast/cx-program_def.go CXProgram.ProgramStopRequested another goroutine stops the run at a step that differs by run, needs that step in the record
 HOST-076 H open 1 - S host t3-cx-core-ast/cx-program_def.go CXProgram.ProgramOsprocTraceSink the program holds the trace of the host
 HOST-077 H open 1 SR S host t3-cx-core-ast/cx-program_def.go CXProgram.programFileProvider the program holds the old command layer beside the ABI
@@ -123,7 +123,7 @@ HOST-102 H open 0 D S - t3-cx-runtime-vm/vm-machine.go Machine.MachineStopReques
 HOST-103 H open 1 DR M host t3-cx-runtime-vm/vm-machine.go Machine.MachineTerminal the machine holds the terminal of the host
 HOST-104 H open 0 DSR M host t3-cx-runtime-vm/vm-machine.go Machine.MachineProgramRun the machine holds a function that starts a process
 HOST-105 H open 1 - S host t3-cx-runtime-vm/vm-machine.go MachineNew makes a terminal state of the host for every machine
-HOST-106 P open 1 S S - t4-cx-library-osopcodes/os-exit-opcode.go OpOsExit os.Exit ends the process, needs the exit code in the result of the run
+HOST-106 P removed 0 S S - t4-cx-library-osopcodes/os-exit-opcode.go OpOsExit os.Exit ends the process, needs the exit code in the result of the run
 HOST-107 T open 1 DR S new:clock-wall_nanoseconds-read t4-cx-library-osopcodes/time-opcodes.go makeTimestamp reads the clock of the host
 HOST-108 T open 1 DR S new:clock-wall_nanoseconds-read t4-cx-library-osopcodes/time-opcodes.go OpTimeUnixNano reads the clock of the host
 HOST-109 T open 1 DR S new:clock-monotonic_nanoseconds-wait t4-cx-library-osopcodes/time-opcodes.go OpTimeSleep sleeps in the process of the host
@@ -133,18 +133,18 @@ HOST-112 R open 1 DR S cx-host-abi.random_i64-generate t4-cx-runtime-opcodes/ran
 HOST-113 R open 1 DR S cx-host-abi.random_i64-generate t4-cx-runtime-opcodes/random-number.go randomUint64 takes the random source of the process
 HOST-114 S open 1 R S new:standard-output_bytes-write t4-cx-runtime-printer/vm-stop-print.go VmTestFailurePrint writes to the stdout of the host and not to the writer of the run
 HOST-115 S open 1 - S - t4-cx-runtime-printer/vm-stop-print.go VmErrorPrint prints the Go stack to the stderr of the host, needs a text in the error record
-HOST-116 P open 2 DSR M new:executable_start t5-cx-library-fileopcodes/command-run-slot.go * holds a process of the host and its channels
+HOST-116 P open 2 DSR M new:executable_start t1-cx-library-osprocstate/command-run_def.go * holds a process of the host and its channels
 HOST-117 E open 1 D S - t5-cx-library-fileopcodes/os-file-opcodes.go OpOsGetWorkingDirectory adds the path separator of the host, needs always a slash
 HOST-118 E open 1 D S - t5-cx-library-fileopcodes/os-file-opcodes.go osPathSeparator gives the program the path separator of the host, needs always a slash
-HOST-119 P open 28 DSR L new:executable_start t5-cx-library-fileopcodes/osproc-command-run.go * starts processes of the host, waits in goroutines and measures time
+HOST-119 P open 26 DSR L new:executable_start t5-cx-library-fileopcodes/osproc-command-run.go * starts processes of the host, waits in goroutines and measures time
 HOST-120 E open 1 DSR S new:environment_variable-read t5-cx-library-fileopcodes/osproc-command-run.go OpOsprocEnvironmentVariableRead reads any environment variable of the host once osproc is enabled
-HOST-121 H open 0 DS M host t5-cx-library-fileopcodes/osproc-library-state.go osprocCommandRunSlots one table of processes for all programs of the process
+HOST-121 H removed 0 DS M host t5-cx-library-fileopcodes/osproc-library-state.go osprocCommandRunSlots one table of processes for all programs of the process
 HOST-122 P open 13 DSR M new:executable_start t5-cx-library-fileopcodes/osproc-run-opcode.go * starts a process of the host and waits for it in goroutines
 HOST-123 M open 72 DR M - t5-cx-library-gostd/gomath-bindings_gen.go * the functions of Go math differ by processor in the last bit, needs one own implementation
 HOST-124 T open 1 D S - t5-cx-library-gostd/gotime-bindings_gen.go * time.Parse compares an offset or a zone name with the time zone of the host, needs time.ParseInLocation with UTC
 HOST-125 G open 87 DR L new:graphics-immediate t5-cx-library-graphics/cxfx-opcode-dispatch_gen.go * calls OpenGL from the switch over the opcodes
 HOST-126 H open 0 D M host t5-cx-library-graphics/cxfx-state.go cxfxState one set of windows, fonts and textures for all programs of the process
-HOST-127 H open 0 DR M new:window_event-read t5-cx-library-graphics/event-queue.go events one queue of window events for all programs of the process
+HOST-127 H removed 0 DR M new:window_event-read t5-cx-library-graphics/event-queue.go events one queue of window events for all programs of the process
 HOST-128 G open 3 - M new:graphics-immediate t5-cx-library-graphics/font-gltext.go * draws text with a library that calls OpenGL
 HOST-129 G open 74 - M new:graphics-immediate t5-cx-library-graphics/gl-desktop-binding.go * names the constants and functions of OpenGL
 HOST-130 T open 1 DR S new:window_event-read t5-cx-library-graphics/graphics-event.go * reads the clock of the host for an event
@@ -164,3 +164,5 @@ HOST-143 D removed 0 D S - t7-cx-compiler-astapi/package-add-list.go PackagesNam
 HOST-144 D removed 0 D S - t7-cx-compiler-astapi/package-function-find.go FunctionFind a Go map decides which of two functions with one name is found, needs the order of the packages
 HOST-145 T host 3 DR S cx-host-abi.clock-monotonic_nanoseconds-read,cx-host-abi.clock-wall_nanoseconds-read t2-cx-library-hostabilive/clock-commands.go * the live host reads the clocks of the real computer
 HOST-146 R host 1 DR S cx-host-abi.random_i64-generate t2-cx-library-hostabilive/random-commands.go * the live host takes the random source of the process
+HOST-147 H open 1 R S host t2-cx-core-runstate/net-source.go NetSource the state of a run names the record file of the host
+HOST-148 E accepted 2 - S - t0-cx-core-assert/violation-location.go * names the Go line and stack of a failed check in its error text, no program sees them

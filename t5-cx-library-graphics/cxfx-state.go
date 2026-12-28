@@ -34,24 +34,24 @@ const (
 // VIOLATION HOST-126: H, one set of windows, fonts and textures for all programs of the process. It moves to cx-host.
 var cxfxState State
 
-// cxfxTableIndexAssertFailure ends the program for an index out of its table's
+// cxfxTableIndexAssertFailure ends the run for an index out of its table's
 // range or naming a freed or never created slot.
 // STRHOT REPORTER: builds the assert text of a bad index from the integers, #412.
-func cxfxTableIndexAssertFailure(kind CxfxTableKind, tableIndex int32) {
+func cxfxTableIndexAssertFailure(run *assert.RunInvariantState, kind CxfxTableKind, tableIndex int32) {
 	var names = [...]string{"window", "font", "texture pixels", "gif", "callback"}
-	assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("cxfx %s handle %d is out of range, freed or never created", names[kind], tableIndex)))
+	assert.RunInvariantTrue(run, false, assert.ViolationText(fmt.Sprintf("cxfx %s handle %d is out of range, freed or never created", names[kind], tableIndex)))
 }
 
-// cxfxTableFullAssertFailure ends the program when a table has no free slot.
+// cxfxTableFullAssertFailure ends the run when a table has no free slot.
 // STRHOT REPORTER: builds the assert text of a full table from the integers, #412.
-func cxfxTableFullAssertFailure(kind CxfxTableKind, count int) {
+func cxfxTableFullAssertFailure(run *assert.RunInvariantState, kind CxfxTableKind, count int) {
 	var names = [...]string{"window", "font", "texture pixels", "gif", "callback"}
-	assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("cxfx %s table is full, it holds %d", names[kind], count)))
+	assert.RunInvariantTrue(run, false, assert.ViolationText(fmt.Sprintf("cxfx %s table is full, it holds %d", names[kind], count)))
 }
 
 func cxfxWindowGet(windowIndex int32) *glfw.Window {
 	if uint32(windowIndex) >= WindowCountMax || cxfxState.CxfxWindowTable[windowIndex] == nil {
-		cxfxTableIndexAssertFailure(CxfxTableKindWindow, windowIndex)
+		cxfxTableIndexAssertFailure(nil, CxfxTableKindWindow, windowIndex)
 	}
 	return cxfxState.CxfxWindowTable[windowIndex]
 }
@@ -63,60 +63,66 @@ func cxfxWindowAdd(window *glfw.Window) int32 {
 			return int32(windowIndex)
 		}
 	}
-	cxfxTableFullAssertFailure(CxfxTableKindWindow, WindowCountMax)
+	cxfxTableFullAssertFailure(nil, CxfxTableKindWindow, WindowCountMax)
 	return -1
 }
 
-func cxfxTexturePixelsGet(texturePixelsIndex int32) *TexturePixels {
-	if uint32(texturePixelsIndex) >= TexturePixelsCountMax || cxfxState.CxfxTexturePixelsTable[texturePixelsIndex].TexturePixelsValues == nil {
-		cxfxTableIndexAssertFailure(CxfxTableKindTexturePixels, texturePixelsIndex)
+func cxfxTexturePixelsGet(prgrm *ast.CXProgram, texturePixelsIndex int32) *TexturePixels {
+	state := runStateOf(prgrm)
+	if uint32(texturePixelsIndex) >= TexturePixelsCountMax || state.CxfxTexturePixelsTable[texturePixelsIndex].TexturePixelsValues == nil {
+		cxfxTableIndexAssertFailure(&prgrm.CxIrState.CxIrStateRunInvariant, CxfxTableKindTexturePixels, texturePixelsIndex)
 	}
-	return &cxfxState.CxfxTexturePixelsTable[texturePixelsIndex]
+	return &state.CxfxTexturePixelsTable[texturePixelsIndex]
 }
 
-func cxfxTexturePixelsAdd(pixels TexturePixels) int32 {
-	for texturePixelsIndex := range cxfxState.CxfxTexturePixelsTable {
-		if cxfxState.CxfxTexturePixelsTable[texturePixelsIndex].TexturePixelsValues == nil {
-			cxfxState.CxfxTexturePixelsTable[texturePixelsIndex] = pixels
+func cxfxTexturePixelsAdd(prgrm *ast.CXProgram, pixels TexturePixels) int32 {
+	state := runStateOf(prgrm)
+	for texturePixelsIndex := range state.CxfxTexturePixelsTable {
+		if state.CxfxTexturePixelsTable[texturePixelsIndex].TexturePixelsValues == nil {
+			state.CxfxTexturePixelsTable[texturePixelsIndex] = pixels
 			return int32(texturePixelsIndex)
 		}
 	}
-	cxfxTableFullAssertFailure(CxfxTableKindTexturePixels, TexturePixelsCountMax)
+	cxfxTableFullAssertFailure(&prgrm.CxIrState.CxIrStateRunInvariant, CxfxTableKindTexturePixels, TexturePixelsCountMax)
 	return -1
 }
 
-func cxfxGifGet(gifIndex int32) *gif.GIF {
-	if uint32(gifIndex) >= GifCountMax || cxfxState.CxfxGifTable[gifIndex] == nil {
-		cxfxTableIndexAssertFailure(CxfxTableKindGif, gifIndex)
+func cxfxGifGet(prgrm *ast.CXProgram, gifIndex int32) *gif.GIF {
+	state := runStateOf(prgrm)
+	if uint32(gifIndex) >= GifCountMax || state.CxfxGifTable[gifIndex] == nil {
+		cxfxTableIndexAssertFailure(&prgrm.CxIrState.CxIrStateRunInvariant, CxfxTableKindGif, gifIndex)
 	}
-	return cxfxState.CxfxGifTable[gifIndex]
+	return state.CxfxGifTable[gifIndex]
 }
 
-func cxfxGifAdd(animation *gif.GIF) int32 {
-	for gifIndex := range cxfxState.CxfxGifTable {
-		if cxfxState.CxfxGifTable[gifIndex] == nil {
-			cxfxState.CxfxGifTable[gifIndex] = animation
+func cxfxGifAdd(prgrm *ast.CXProgram, animation *gif.GIF) int32 {
+	state := runStateOf(prgrm)
+	for gifIndex := range state.CxfxGifTable {
+		if state.CxfxGifTable[gifIndex] == nil {
+			state.CxfxGifTable[gifIndex] = animation
 			return int32(gifIndex)
 		}
 	}
-	cxfxTableFullAssertFailure(CxfxTableKindGif, GifCountMax)
+	cxfxTableFullAssertFailure(&prgrm.CxIrState.CxIrStateRunInvariant, CxfxTableKindGif, GifCountMax)
 	return -1
 }
 
-func cxfxCallbackI32I32Get(callbackIndex int32) ast.CXFunctionGid {
-	if uint32(callbackIndex) >= uint32(cxfxState.CxfxCallbackI32I32Count) {
-		cxfxTableIndexAssertFailure(CxfxTableKindCallbackI32I32, callbackIndex)
+func cxfxCallbackI32I32Get(prgrm *ast.CXProgram, callbackIndex int32) ast.CXFunctionGid {
+	state := runStateOf(prgrm)
+	if uint32(callbackIndex) >= uint32(state.CxfxCallbackI32I32Count) {
+		cxfxTableIndexAssertFailure(&prgrm.CxIrState.CxIrStateRunInvariant, CxfxTableKindCallbackI32I32, callbackIndex)
 	}
-	return cxfxState.CxfxCallbackI32I32Table[callbackIndex]
+	return state.CxfxCallbackI32I32Table[callbackIndex]
 }
 
-func cxfxCallbackI32I32Add(function ast.CXFunctionGid) int32 {
-	callbackIndex := cxfxState.CxfxCallbackI32I32Count
+func cxfxCallbackI32I32Add(prgrm *ast.CXProgram, function ast.CXFunctionGid) int32 {
+	state := runStateOf(prgrm)
+	callbackIndex := state.CxfxCallbackI32I32Count
 	if callbackIndex >= CallbackI32I32CountMax {
-		cxfxTableFullAssertFailure(CxfxTableKindCallbackI32I32, CallbackI32I32CountMax)
+		cxfxTableFullAssertFailure(&prgrm.CxIrState.CxIrStateRunInvariant, CxfxTableKindCallbackI32I32, CallbackI32I32CountMax)
 	}
-	cxfxState.CxfxCallbackI32I32Table[callbackIndex] = function
-	cxfxState.CxfxCallbackI32I32Count++
+	state.CxfxCallbackI32I32Table[callbackIndex] = function
+	state.CxfxCallbackI32I32Count++
 	return callbackIndex
 }
 
@@ -145,26 +151,30 @@ func cxfxTextNulTerminated(text []byte) *uint8 {
 }
 
 // cxfxCallbackInputsI32 writes inputValue as input index of an event callback.
-func cxfxCallbackInputsI32(index int, inputValue int32) {
-	valuetypes.I32Write(cxfxState.CxfxCallbackInputBytes[index][:], 0, inputValue)
-	cxfxState.CxfxCallbackInputs[index] = cxfxState.CxfxCallbackInputBytes[index][:4]
+func cxfxCallbackInputsI32(prgrm *ast.CXProgram, index int, inputValue int32) {
+	state := runStateOf(prgrm)
+	valuetypes.I32Write(state.CxfxCallbackInputBytes[index][:], 0, inputValue)
+	state.CxfxCallbackInputs[index] = state.CxfxCallbackInputBytes[index][:4]
 }
 
 // cxfxCallbackInputsI64 writes inputValue as input index of an event callback.
-func cxfxCallbackInputsI64(index int, inputValue int64) {
-	valuetypes.I64Write(cxfxState.CxfxCallbackInputBytes[index][:], 0, inputValue)
-	cxfxState.CxfxCallbackInputs[index] = cxfxState.CxfxCallbackInputBytes[index][:8]
+func cxfxCallbackInputsI64(prgrm *ast.CXProgram, index int, inputValue int64) {
+	state := runStateOf(prgrm)
+	valuetypes.I64Write(state.CxfxCallbackInputBytes[index][:], 0, inputValue)
+	state.CxfxCallbackInputs[index] = state.CxfxCallbackInputBytes[index][:8]
 }
 
 // cxfxCallbackInputsF64 writes inputValue as input index of an event callback.
-func cxfxCallbackInputsF64(index int, inputValue float64) {
-	valuetypes.F64Write(cxfxState.CxfxCallbackInputBytes[index][:], 0, inputValue)
-	cxfxState.CxfxCallbackInputs[index] = cxfxState.CxfxCallbackInputBytes[index][:8]
+func cxfxCallbackInputsF64(prgrm *ast.CXProgram, index int, inputValue float64) {
+	state := runStateOf(prgrm)
+	valuetypes.F64Write(state.CxfxCallbackInputBytes[index][:], 0, inputValue)
+	state.CxfxCallbackInputs[index] = state.CxfxCallbackInputBytes[index][:8]
 }
 
 // cxfxCallPoolReset empties the call pool for a new opcode call and returns
 // it.
-func cxfxCallPoolReset() *stringpool.StringPool {
-	cxfxState.CxfxCallPool.StringPoolReset()
-	return &cxfxState.CxfxCallPool
+func cxfxCallPoolReset(prgrm *ast.CXProgram) *stringpool.StringPool {
+	state := runStateOf(prgrm)
+	state.CxfxCallPool.StringPoolReset()
+	return &state.CxfxCallPool
 }

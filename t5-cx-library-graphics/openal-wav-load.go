@@ -14,7 +14,7 @@ import (
 // GCREACH: allocates on the heap, which adds to the GC pressure,
 // see docs/GarbageCollector.md.
 func OpAlLoadWav(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	file, fileError := ast.ProgramSandboxFileOpen(prgrm, &inputs[0], cxfxCallPoolReset())
+	file, fileError := ast.ProgramSandboxFileOpen(prgrm, &inputs[0], cxfxCallPoolReset(prgrm))
 	if fileError != nil {
 		cxfxFileFailureReport(cxfxFileFailureWavOpen, ast.ProgramStringBytesRead(prgrm, &inputs[0]), fileError, nil)
 	}

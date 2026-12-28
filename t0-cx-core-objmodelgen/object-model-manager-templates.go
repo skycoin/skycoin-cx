@@ -44,18 +44,20 @@ type {{.Object}}Mng struct {
 	{{.Object}}MngRetired     uint32 // slots retired at objmodel.GidGenerationLast
 	{{.Object}}MngLen         int // live objects
 	{{.Object}}MngGrowable    bool // Alloc may add overflow pages and the grow boundary may grow it
+	{{.Object}}MngRunInvariant *assert.RunInvariantState // the run a failed check ends
 }
 
 // {{.Object}}MngInit sets the Cap and whether the manager may grow.
-func (manager *{{.Object}}Mng) {{.Object}}MngInit(capacity int, growable bool) {
+func (manager *{{.Object}}Mng) {{.Object}}MngInit(run *assert.RunInvariantState, capacity int, growable bool) {
 	if manager.{{.Object}}MngLen != 0 || capacity < 0 || uint64(capacity) > objmodel.GidCapMax {
-		objmodel.GidMngInitFailureReport({{.Object}}GidTypeTag, manager.{{.Object}}MngLen, capacity)
+		objmodel.GidMngInitFailureReport(run, {{.Object}}GidTypeTag, manager.{{.Object}}MngLen, capacity)
 	}
 	*manager = {{.Object}}Mng{
 		{{.Object}}MngObjects:     make([]{{.Object}}, capacity),
 		{{.Object}}MngGenerations: make([]uint32, capacity),
 		{{.Object}}MngLive:        make([]bool, capacity),
 		{{.Object}}MngGrowable:    growable,
+		{{.Object}}MngRunInvariant: run,
 	}
 }
 
@@ -79,9 +81,9 @@ func (manager *{{.Object}}Mng) {{.Object}}Alloc() {{.Object}}Gid {
 	manager.{{.Object}}MngLive[index] = true
 	manager.{{.Object}}MngLen++
 	if manager.{{.Object}}MngLen != int(manager.{{.Object}}MngNext)-len(manager.{{.Object}}MngFree)-int(manager.{{.Object}}MngRetired) {
-		assert.InvariantTrue(false, assert.ViolationText(fmt.Sprintf("{{.Object}}Alloc: Len %d is not the live slot count", manager.{{.Object}}MngLen)))
+		assert.RunInvariantTrue(manager.{{.Object}}MngRunInvariant, false, assert.ViolationText(fmt.Sprintf("{{.Object}}Alloc: Len %d is not the live slot count", manager.{{.Object}}MngLen)))
 	}
-	return {{.Object}}Gid(objmodel.GidCompose({{.Object}}GidTypeTag, manager.{{.Object}}MngGenerations[index], index))
+	return {{.Object}}Gid(objmodel.GidCompose(manager.{{.Object}}MngRunInvariant, {{.Object}}GidTypeTag, manager.{{.Object}}MngGenerations[index], index))
 }
 
 // {{.Object}}MngOverflowAdd adds an overflow page to a full manager. A fixed
@@ -89,7 +91,7 @@ func (manager *{{.Object}}Mng) {{.Object}}Alloc() {{.Object}}Gid {
 func (manager *{{.Object}}Mng) {{.Object}}MngOverflowAdd() {
 	capacity := len(manager.{{.Object}}MngGenerations)
 	if !manager.{{.Object}}MngGrowable || uint64(capacity) >= objmodel.GidCapMax {
-		assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("{{.Object}}Alloc on a full manager, Cap %d", capacity)))
+		assert.RunInvariantTrue(manager.{{.Object}}MngRunInvariant, false, assert.ViolationText(fmt.Sprintf("{{.Object}}Alloc on a full manager, Cap %d", capacity)))
 	}
 	if len(manager.{{.Object}}MngOverflow) == 0 {
 		manager.{{.Object}}MngOverflowPageSize = max(len(manager.{{.Object}}MngObjects)/4, 16)
@@ -124,11 +126,11 @@ func (manager *{{.Object}}Mng) {{.Object}}Release(gid {{.Object}}Gid) {
 	index := objmodel.GidIndex(int64(gid))
 	if objmodel.GidTypeTag(int64(gid)) != {{.Object}}GidTypeTag || uint64(index) >= uint64(len(manager.{{.Object}}MngLive)) ||
 		!manager.{{.Object}}MngLive[index] || manager.{{.Object}}MngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
-		objmodel.GidAssertFailure(int64(gid), {{.Object}}GidTypeTag, len(manager.{{.Object}}MngLive))
+		objmodel.GidAssertFailure(manager.{{.Object}}MngRunInvariant, int64(gid), {{.Object}}GidTypeTag, len(manager.{{.Object}}MngLive))
 		if !manager.{{.Object}}MngLive[index] {
-			assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("{{.Object}}Release of slot %d, which is not live, a double release", index)))
+			assert.RunInvariantTrue(manager.{{.Object}}MngRunInvariant, false, assert.ViolationText(fmt.Sprintf("{{.Object}}Release of slot %d, which is not live, a double release", index)))
 		}
-		assert.PreconditionTrue(false, assert.ViolationText(fmt.Sprintf("{{.Object}}Release of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.{{.Object}}MngGenerations[index])))
+		assert.RunInvariantTrue(manager.{{.Object}}MngRunInvariant, false, assert.ViolationText(fmt.Sprintf("{{.Object}}Release of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.{{.Object}}MngGenerations[index])))
 	}
 	*manager.{{.Object}}MngSlot(index) = {{.Object}}{}
 	manager.{{.Object}}MngLive[index] = false
@@ -140,7 +142,7 @@ func (manager *{{.Object}}Mng) {{.Object}}Release(gid {{.Object}}Gid) {
 	}
 	manager.{{.Object}}MngLen--
 	if manager.{{.Object}}MngLen < 0 || manager.{{.Object}}MngLen != int(manager.{{.Object}}MngNext)-len(manager.{{.Object}}MngFree)-int(manager.{{.Object}}MngRetired) {
-		assert.InvariantTrue(false, assert.ViolationText(fmt.Sprintf("{{.Object}}Release: Len %d is not the live slot count", manager.{{.Object}}MngLen)))
+		assert.RunInvariantTrue(manager.{{.Object}}MngRunInvariant, false, assert.ViolationText(fmt.Sprintf("{{.Object}}Release: Len %d is not the live slot count", manager.{{.Object}}MngLen)))
 	}
 }
 
@@ -150,7 +152,7 @@ func (manager *{{.Object}}Mng) {{.Object}}Get(gid {{.Object}}Gid) *{{.Object}} {
 	index := objmodel.GidIndex(int64(gid))
 	if objmodel.GidTypeTag(int64(gid)) != {{.Object}}GidTypeTag || uint64(index) >= uint64(len(manager.{{.Object}}MngLive)) ||
 		!manager.{{.Object}}MngLive[index] || manager.{{.Object}}MngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
-		objmodel.GidGetFailureReport(int64(gid), {{.Object}}GidTypeTag, len(manager.{{.Object}}MngLive), manager.{{.Object}}MngLive, manager.{{.Object}}MngGenerations)
+		objmodel.GidGetFailureReport(manager.{{.Object}}MngRunInvariant, int64(gid), {{.Object}}GidTypeTag, len(manager.{{.Object}}MngLive), manager.{{.Object}}MngLive, manager.{{.Object}}MngGenerations)
 	}
 	return manager.{{.Object}}MngSlot(index)
 }
@@ -198,7 +200,7 @@ func (manager *{{.Object}}Mng) {{.Object}}MngGrowBoundary() (int, int) {
 // Cap at 0.
 func (manager *{{.Object}}Mng) {{.Object}}MngTeardown() {
 	if manager.{{.Object}}MngLen != 0 {
-		assert.InvariantTrue(false, assert.ViolationText(fmt.Sprintf("{{.Object}}MngTeardown with %d live objects, a leak", manager.{{.Object}}MngLen)))
+		assert.RunInvariantTrue(manager.{{.Object}}MngRunInvariant, false, assert.ViolationText(fmt.Sprintf("{{.Object}}MngTeardown with %d live objects, a leak", manager.{{.Object}}MngLen)))
 	}
 	*manager = {{.Object}}Mng{}
 }
@@ -211,6 +213,7 @@ import (
 	"testing"
 
 	gidtag "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
+	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 )
 
@@ -223,10 +226,10 @@ func {{.Object}}MngTestCheck(t *testing.T, manager *{{.Object}}Mng, step string,
 
 func TestUnreachableAssert{{.Object}}MngRetirement(t *testing.T) {
 	var manager {{.Object}}Mng
-	manager.{{.Object}}MngInit(2, false)
+	manager.{{.Object}}MngInit(&assert.RunInvariantState{}, 2, false)
 	manager.{{.Object}}Alloc()
 	manager.{{.Object}}MngGenerations[0] = objmodel.GidGenerationLast - 1
-	manager.{{.Object}}Release({{.Object}}Gid(objmodel.GidCompose({{.Object}}GidTypeTag, objmodel.GidGenerationLast-1, 0)))
+	manager.{{.Object}}Release({{.Object}}Gid(objmodel.GidCompose(nil, {{.Object}}GidTypeTag, objmodel.GidGenerationLast-1, 0)))
 	{{.Object}}MngTestCheck(t, &manager, "retire", 0, 2)
 	if manager.{{.Object}}MngRetired != 1 || len(manager.{{.Object}}MngFree) != 0 {
 		t.Fatalf("retired %d free %d, want 1 and 0", manager.{{.Object}}MngRetired, len(manager.{{.Object}}MngFree))
@@ -240,8 +243,8 @@ func TestUnreachableAssert{{.Object}}MngRetirement(t *testing.T) {
 	{{.Object}}MngTestCheck(t, &manager, "teardown", 0, 0)
 }
 
-// {{.Object}}MngTestAsserts are the cases that must crash, with the assert kind
-// and a part of the message.
+// {{.Object}}MngTestAsserts are the cases that must end the run, with
+// a part of the message.
 var {{.Object}}MngTestAsserts = map[string]struct {
 	run  func(manager *{{.Object}}Mng)
 	want string
@@ -250,11 +253,11 @@ var {{.Object}}MngTestAsserts = map[string]struct {
 	"get negative": {func(manager *{{.Object}}Mng) { manager.{{.Object}}Get(-1) }, "is nil or negative"},
 	"get other type": {func(manager *{{.Object}}Mng) {
 		manager.{{.Object}}Alloc()
-		manager.{{.Object}}Get({{.Object}}Gid(objmodel.GidCompose({{.OtherTag}}, 1, 0)))
+		manager.{{.Object}}Get({{.Object}}Gid(objmodel.GidCompose(nil, {{.OtherTag}}, 1, 0)))
 	}, "has type tag"},
 	"get index at cap": {func(manager *{{.Object}}Mng) {
 		manager.{{.Object}}Alloc()
-		manager.{{.Object}}Get({{.Object}}Gid(objmodel.GidCompose({{.Object}}GidTypeTag, 1, 1)))
+		manager.{{.Object}}Get({{.Object}}Gid(objmodel.GidCompose(nil, {{.Object}}GidTypeTag, 1, 1)))
 	}, "Cap is 1"},
 	"get released": {func(manager *{{.Object}}Mng) {
 		gid := manager.{{.Object}}Alloc()
@@ -285,12 +288,12 @@ var {{.Object}}MngTestAsserts = map[string]struct {
 	"alloc retired full": {func(manager *{{.Object}}Mng) {
 		manager.{{.Object}}Alloc()
 		manager.{{.Object}}MngGenerations[0] = objmodel.GidGenerationLast - 1
-		manager.{{.Object}}Release({{.Object}}Gid(objmodel.GidCompose({{.Object}}GidTypeTag, objmodel.GidGenerationLast-1, 0)))
+		manager.{{.Object}}Release({{.Object}}Gid(objmodel.GidCompose(nil, {{.Object}}GidTypeTag, objmodel.GidGenerationLast-1, 0)))
 		manager.{{.Object}}Alloc()
 	}, "on a full manager"},
 	"init holding objects": {func(manager *{{.Object}}Mng) {
 		manager.{{.Object}}Alloc()
-		manager.{{.Object}}MngInit(1, false)
+		manager.{{.Object}}MngInit(manager.{{.Object}}MngRunInvariant, 1, false)
 	}, "MngInit on a manager holding 1 objects"},
 	"teardown holding objects": {func(manager *{{.Object}}Mng) {
 		manager.{{.Object}}Alloc()
@@ -298,24 +301,15 @@ var {{.Object}}MngTestAsserts = map[string]struct {
 	}, "invariant violated"},
 }
 
-// TestUnreachableAssert{{.Object}}MngAssertChild is the subprocess body. It
-// does nothing in a normal run.
-func TestUnreachableAssert{{.Object}}MngAssertChild(t *testing.T) {
-	name := objmodelTestCaseName()
-	if name == "" {
-		t.Skip("subprocess only")
-	}
-	var manager {{.Object}}Mng
-	manager.{{.Object}}MngInit(1, false)
-	{{.Object}}MngTestAsserts[name].run(&manager)
-	t.Fatal("returned after a failed assert")
-}
-
 func TestUnreachableAssert{{.Object}}MngAsserts(t *testing.T) {
 	for name, testCase := range {{.Object}}MngTestAsserts {
 		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			objmodelTestAssertSubprocess(t, "TestUnreachableAssert{{.Object}}MngAssertChild", name, testCase.want)
+			run := &assert.RunInvariantState{}
+			objmodelTestRunInvariant(t, run, testCase.want, func() {
+				var manager {{.Object}}Mng
+				manager.{{.Object}}MngInit(run, 1, false)
+				testCase.run(&manager)
+			})
 		})
 	}
 }

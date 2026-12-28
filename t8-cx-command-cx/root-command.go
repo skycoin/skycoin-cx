@@ -12,9 +12,11 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
+	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
+	"github.com/skycoin/skycoin-cx/t6-cx-command-programrun"
 	"github.com/skycoin/skycoin-cx/t7-cx-command-embedding"
 )
 
@@ -163,7 +165,7 @@ func commandExitRun(run func(*cobra.Command, []string) int) func(*cobra.Command,
 	return func(command *cobra.Command, args []string) {
 		commandRootRunning = commandRootOf(command)
 		compileropcodes.LibraryCompilerSet(embedding.Compiler{})
-		os.Exit(run(command, args))
+		os.Exit(commandCodeOf(run, command, args))
 	}
 }
 
@@ -254,4 +256,13 @@ func commandVersionLine() string {
 		}
 	}
 	return line
+}
+
+// commandCodeOf runs run and returns its exit code. It is the edge of the
+// compile that a command such as cx build makes.
+func commandCodeOf(run func(*cobra.Command, []string) int, command *cobra.Command, args []string) (code int) {
+	defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {
+		code = int(programrun.RunInvariantFailurePrint(os.Stderr, failure))
+	})
+	return run(command, args)
 }

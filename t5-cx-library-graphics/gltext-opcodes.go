@@ -17,7 +17,7 @@ func loadTrueType(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVa
 		if font, err := fontTrueTypeLoad(file,
 			inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm), inputs[3].I32Get(prgrm),
 			inputs[4].I32Get(prgrm), fixedPipeline); err == nil {
-			fontIndex = cxfxFontAdd(font)
+			fontIndex = cxfxFontAdd(prgrm, font)
 		}
 	}
 	outputs[0].I32Set(prgrm, fontIndex)
@@ -33,24 +33,24 @@ func OpGltextLoadTrueTypeCore(prgrm *ast.CXProgram, inputs []ast.CXValue, output
 
 // VIOLATION STRHOT-185: B, hands the text to gltext as a view of program memory, #432.
 func OpGltextPrintf(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	if err := cxfxFontGet(inputs[0].I32Get(prgrm)).Printf(inputs[1].F32Get(prgrm), inputs[2].F32Get(prgrm), "%s", stringpool.StringView(ast.ProgramStringBytesRead(prgrm, &inputs[3]))); err != nil {
+	if err := cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)).Printf(inputs[1].F32Get(prgrm), inputs[2].F32Get(prgrm), "%s", stringpool.StringView(ast.ProgramStringBytesRead(prgrm, &inputs[3]))); err != nil {
 		panic(err)
 	}
 }
 
 // VIOLATION STRHOT-186: B, hands the text to gltext as a view of program memory, #432.
 func OpGltextMetrics(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	width, height := cxfxFontGet(inputs[0].I32Get(prgrm)).Metrics(stringpool.StringView(ast.ProgramStringBytesRead(prgrm, &inputs[1])))
+	width, height := cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)).Metrics(stringpool.StringView(ast.ProgramStringBytesRead(prgrm, &inputs[1])))
 	outputs[0].I32Set(prgrm, int32(width))
 	outputs[1].I32Set(prgrm, int32(height))
 }
 
 func OpGltextTexture(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, int32(cxfxFontGet(inputs[0].I32Get(prgrm)).Texture()))
+	outputs[0].I32Set(prgrm, int32(cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)).Texture()))
 }
 
 func OpGltextNextGlyph(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	font := cxfxFontGet(inputs[0].I32Get(prgrm))
+	font := cxfxFontGet(prgrm, inputs[0].I32Get(prgrm))
 	text := ast.ProgramStringBytesRead(prgrm, &inputs[1])
 	index := int(inputs[2].I32Get(prgrm))
 	var runeValue rune = -1
@@ -70,19 +70,19 @@ func OpGltextNextGlyph(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast
 }
 
 func OpGltextGlyphBounds(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	maxGlyphWidth, maxGlyphHeight := cxfxFontGet(inputs[0].I32Get(prgrm)).GlyphBounds()
+	maxGlyphWidth, maxGlyphHeight := cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)).GlyphBounds()
 	outputs[0].I32Set(prgrm, int32(maxGlyphWidth))
 	outputs[1].I32Set(prgrm, int32(maxGlyphHeight))
 }
 
 func OpGltextGlyphMetrics(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	width, height := cxfxFontGet(inputs[0].I32Get(prgrm)).GlyphMetrics(uint32(inputs[1].I32Get(prgrm)))
+	width, height := cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)).GlyphMetrics(uint32(inputs[1].I32Get(prgrm)))
 	outputs[0].I32Set(prgrm, int32(width))
 	outputs[1].I32Set(prgrm, int32(height))
 }
 
 func OpGltextGlyphInfo(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	left, top, width, height, advance := fontGlyphGet(cxfxFontGet(inputs[0].I32Get(prgrm)), int(inputs[1].I32Get(prgrm)))
+	left, top, width, height, advance := fontGlyphGet(cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)), int(inputs[1].I32Get(prgrm)))
 	outputs[0].I32Set(prgrm, int32(left))
 	outputs[1].I32Set(prgrm, int32(top))
 	outputs[2].I32Set(prgrm, int32(width))

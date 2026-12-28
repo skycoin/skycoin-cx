@@ -5,6 +5,7 @@ package ast
 import (
 	"testing"
 
+	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	gidtag "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 )
@@ -18,10 +19,10 @@ func CXArgumentDebugMngTestCheck(t *testing.T, manager *CXArgumentDebugMng, step
 
 func TestUnreachableAssertCXArgumentDebugMngRetirement(t *testing.T) {
 	var manager CXArgumentDebugMng
-	manager.CXArgumentDebugMngInit(2, false)
+	manager.CXArgumentDebugMngInit(&assert.RunInvariantState{}, 2, false)
 	manager.CXArgumentDebugAlloc()
 	manager.CXArgumentDebugMngGenerations[0] = objmodel.GidGenerationLast - 1
-	manager.CXArgumentDebugRelease(CXArgumentDebugGid(objmodel.GidCompose(CXArgumentDebugGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+	manager.CXArgumentDebugRelease(CXArgumentDebugGid(objmodel.GidCompose(nil, CXArgumentDebugGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 	CXArgumentDebugMngTestCheck(t, &manager, "retire", 0, 2)
 	if manager.CXArgumentDebugMngRetired != 1 || len(manager.CXArgumentDebugMngFree) != 0 {
 		t.Fatalf("retired %d free %d, want 1 and 0", manager.CXArgumentDebugMngRetired, len(manager.CXArgumentDebugMngFree))
@@ -35,8 +36,8 @@ func TestUnreachableAssertCXArgumentDebugMngRetirement(t *testing.T) {
 	CXArgumentDebugMngTestCheck(t, &manager, "teardown", 0, 0)
 }
 
-// CXArgumentDebugMngTestAsserts are the cases that must crash, with the assert kind
-// and a part of the message.
+// CXArgumentDebugMngTestAsserts are the cases that must end the run, with
+// a part of the message.
 var CXArgumentDebugMngTestAsserts = map[string]struct {
 	run  func(manager *CXArgumentDebugMng)
 	want string
@@ -45,11 +46,11 @@ var CXArgumentDebugMngTestAsserts = map[string]struct {
 	"get negative": {func(manager *CXArgumentDebugMng) { manager.CXArgumentDebugGet(-1) }, "is nil or negative"},
 	"get other type": {func(manager *CXArgumentDebugMng) {
 		manager.CXArgumentDebugAlloc()
-		manager.CXArgumentDebugGet(CXArgumentDebugGid(objmodel.GidCompose(gidtag.CXProgram, 1, 0)))
+		manager.CXArgumentDebugGet(CXArgumentDebugGid(objmodel.GidCompose(nil, gidtag.CXProgram, 1, 0)))
 	}, "has type tag"},
 	"get index at cap": {func(manager *CXArgumentDebugMng) {
 		manager.CXArgumentDebugAlloc()
-		manager.CXArgumentDebugGet(CXArgumentDebugGid(objmodel.GidCompose(CXArgumentDebugGidTypeTag, 1, 1)))
+		manager.CXArgumentDebugGet(CXArgumentDebugGid(objmodel.GidCompose(nil, CXArgumentDebugGidTypeTag, 1, 1)))
 	}, "Cap is 1"},
 	"get released": {func(manager *CXArgumentDebugMng) {
 		gid := manager.CXArgumentDebugAlloc()
@@ -80,12 +81,12 @@ var CXArgumentDebugMngTestAsserts = map[string]struct {
 	"alloc retired full": {func(manager *CXArgumentDebugMng) {
 		manager.CXArgumentDebugAlloc()
 		manager.CXArgumentDebugMngGenerations[0] = objmodel.GidGenerationLast - 1
-		manager.CXArgumentDebugRelease(CXArgumentDebugGid(objmodel.GidCompose(CXArgumentDebugGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+		manager.CXArgumentDebugRelease(CXArgumentDebugGid(objmodel.GidCompose(nil, CXArgumentDebugGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 		manager.CXArgumentDebugAlloc()
 	}, "on a full manager"},
 	"init holding objects": {func(manager *CXArgumentDebugMng) {
 		manager.CXArgumentDebugAlloc()
-		manager.CXArgumentDebugMngInit(1, false)
+		manager.CXArgumentDebugMngInit(manager.CXArgumentDebugMngRunInvariant, 1, false)
 	}, "MngInit on a manager holding 1 objects"},
 	"teardown holding objects": {func(manager *CXArgumentDebugMng) {
 		manager.CXArgumentDebugAlloc()
@@ -93,24 +94,15 @@ var CXArgumentDebugMngTestAsserts = map[string]struct {
 	}, "invariant violated"},
 }
 
-// TestUnreachableAssertCXArgumentDebugMngAssertChild is the subprocess body. It
-// does nothing in a normal run.
-func TestUnreachableAssertCXArgumentDebugMngAssertChild(t *testing.T) {
-	name := objmodelTestCaseName()
-	if name == "" {
-		t.Skip("subprocess only")
-	}
-	var manager CXArgumentDebugMng
-	manager.CXArgumentDebugMngInit(1, false)
-	CXArgumentDebugMngTestAsserts[name].run(&manager)
-	t.Fatal("returned after a failed assert")
-}
-
 func TestUnreachableAssertCXArgumentDebugMngAsserts(t *testing.T) {
 	for name, testCase := range CXArgumentDebugMngTestAsserts {
 		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			objmodelTestAssertSubprocess(t, "TestUnreachableAssertCXArgumentDebugMngAssertChild", name, testCase.want)
+			run := &assert.RunInvariantState{}
+			objmodelTestRunInvariant(t, run, testCase.want, func() {
+				var manager CXArgumentDebugMng
+				manager.CXArgumentDebugMngInit(run, 1, false)
+				testCase.run(&manager)
+			})
 		})
 	}
 }

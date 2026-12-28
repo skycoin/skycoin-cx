@@ -26,6 +26,7 @@ const (
 	HostAbiString         = 0x21
 	HostAbiBuffer         = 0x22
 	HostAbiFile           = 0x23
+	HashState             = 0x24
 	ReflectType           = 0x40
 	ReflectFunction       = 0x41
 	MetaPackage           = 0x42
@@ -57,6 +58,7 @@ var NameTable = [256]TagConstantName{
 	0x21: "HostAbiString",
 	0x22: "HostAbiBuffer",
 	0x23: "HostAbiFile",
+	0x24: "HashState",
 	0x40: "ReflectType",
 	0x41: "ReflectFunction",
 	0x42: "MetaPackage",

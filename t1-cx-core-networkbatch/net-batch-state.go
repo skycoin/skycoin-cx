@@ -479,13 +479,3 @@ func (s *NetState) netTimeoutFire(socketIndex int32) {
 func (s *NetState) NetArrivalsPending() int {
 	return len(s.netArrivals)
 }
-
-// NetRunMode and NetRunRecordPath say where the batches of the next run come
-// from, set by cx --net-record and --net-replay and by CX_NET_REPLAY in a
-// built program.
-// VIOLATION: state outside State. Owner: t1-cx-core-networkbatch; moves to a per program state with the cxfx and cipher tables, see D45.
-var (
-	// VIOLATION HOST-043: H, one record or replay mode for all programs of the process. It moves to cx-host.
-	NetRunMode       = NetModeLive
-	NetRunRecordPath hostpath.NetReplayRecordFile
-)

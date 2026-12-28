@@ -8,6 +8,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
+	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
@@ -77,6 +78,9 @@ type Machine struct {
 	// VIOLATION HOST-103: H, the machine holds the terminal of the host. It moves to cx-host.
 	MachineTerminal *terminal.ProgramState
 	MachineNet      *MachineNetState
+	// MachineRunState is the run state the machine shares with its program,
+	// never nil. The host sets it.
+	MachineRunState *runstate.CxRunState
 	// MachineHostAbi is the host ABI of the program, nil for a program without
 	// it. The host sets it.
 	MachineHostAbi *hostabi.ProgramState
@@ -117,6 +121,7 @@ func MachineNew(image *ir.Image, outputSizeBytes int) *Machine {
 	machine.MachineHeapFreeRatioMaximum = opcodetable.HeapFreeRatioMaximumDefault
 	machine.MachineStopRequested = &machine.machineStopRequestedNever
 	machine.MachineTerminal = &terminal.ProgramState{}
+	machine.MachineRunState = &runstate.CxRunState{}
 	machine.machineHeapEnd = machine.machineDataEnd + image.ImageHeapSizeBytes
 	machine.MachineMemory = make([]byte, int(ir.ImageScratchStart(image))+int(image.ImageScratchSizeBytes)+ir.ImageCheckTailSizeBytes)
 	machine.MachineOutput = make([]byte, 0, max(outputSizeBytes, MachineOutputMin))

@@ -1,6 +1,7 @@
 package programgenerator_test
 
 import (
+	"github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
 	"strings"
 	"testing"
 
@@ -19,7 +20,7 @@ func TestFunctionalSerializeDamagedReferenceRefused(t *testing.T) {
 		want   string
 	}{
 		{"function name", func(program *ast.CXProgram, fn *ast.CXFunction) {
-			fn.NameGid = stringpool.StringGid(objmodel.GidCompose(stringpool.StringGidTypeTag, objmodel.GidGenerationFirst, uint32(program.CxIrState.StringPool.StringPoolLen())))
+			fn.NameGid = stringpool.StringGid(gidtag.GidOfSlot(uint8(stringpool.StringGidTypeTag), objmodel.GidGenerationFirst, uint32(program.CxIrState.StringPool.StringPoolLen())))
 		}, "string Gid"},
 		{"function slot", func(program *ast.CXProgram, fn *ast.CXFunction) { fn.Index++ }, "function in slot"},
 		{"value type", func(program *ast.CXProgram, fn *ast.CXFunction) {

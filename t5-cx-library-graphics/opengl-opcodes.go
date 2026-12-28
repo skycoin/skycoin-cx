@@ -335,7 +335,7 @@ func decodeHdr(file filetable.File) (pixelBytes []byte, i32Width int32, i32Heigh
 // bound texture. With cpuCopy it keeps the pixels and returns their handle
 // into State.CxfxTexturePixelsTable, otherwise -1.
 func uploadTexture(prgrm *ast.CXProgram, pathBytes []byte, target uint32, level uint32, cpuCopy bool) int32 {
-	programPath, fileError := sandbox.PathClean(cxfxCallPoolReset().StringPoolArenaFree(), pathBytes)
+	programPath, fileError := sandbox.PathClean(cxfxCallPoolReset(prgrm).StringPoolArenaFree(), pathBytes)
 	if fileError != nil {
 		cxfxFileFailureReport(cxfxFileFailureTexturePath, pathBytes, fileError, nil)
 	}
@@ -360,7 +360,7 @@ func uploadTexture(prgrm *ast.CXProgram, pathBytes []byte, target uint32, level 
 		inputType = cxglUnsignedByte
 		pixelBytes, width, height, pixels = decodeImg(file, cpuCopy)
 		if len(pixels) > 0 {
-			texturePixelsIndex = cxfxTexturePixelsAdd(TexturePixels{
+			texturePixelsIndex = cxfxTexturePixelsAdd(prgrm, TexturePixels{
 				TexturePixelsWidth:  width,
 				TexturePixelsHeight: height,
 				TexturePixelsLevel:  level,
@@ -423,11 +423,11 @@ func OpGlNewTextureCube(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 }
 
 func OpCxReleaseTexture(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	*cxfxTexturePixelsGet(inputs[0].I32Get(prgrm)) = TexturePixels{}
+	*cxfxTexturePixelsGet(prgrm, inputs[0].I32Get(prgrm)) = TexturePixels{}
 }
 
 func OpCxTextureGetPixel(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	texture := cxfxTexturePixelsGet(inputs[0].I32Get(prgrm))
+	texture := cxfxTexturePixelsGet(prgrm, inputs[0].I32Get(prgrm))
 	x := inputs[1].I32Get(prgrm)
 	y := inputs[2].I32Get(prgrm)
 	offset := (y*texture.TexturePixelsWidth + x) * 4
@@ -445,7 +445,7 @@ func OpGlUploadImageToTexture(prgrm *ast.CXProgram, inputs []ast.CXValue, output
 // OpGlNewGIF decodes the gif at a program path and returns its handle into
 // State.CxfxGifTable with its frame count, loop count and size.
 func OpGlNewGIF(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	file, fileError := ast.ProgramSandboxFileOpen(prgrm, &inputs[0], cxfxCallPoolReset())
+	file, fileError := ast.ProgramSandboxFileOpen(prgrm, &inputs[0], cxfxCallPoolReset(prgrm))
 	if fileError != nil {
 		cxfxFileFailureReport(cxfxFileFailureGifOpen, ast.ProgramStringBytesRead(prgrm, &inputs[0]), fileError, nil)
 	}
@@ -456,7 +456,7 @@ func OpGlNewGIF(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 		cxfxFileFailureReport(cxfxFileFailureGifDecode, ast.ProgramStringBytesRead(prgrm, &inputs[0]), nil, err)
 	}
 
-	outputs[0].I32Set(prgrm, cxfxGifAdd(animation))
+	outputs[0].I32Set(prgrm, cxfxGifAdd(prgrm, animation))
 	outputs[1].I32Set(prgrm, int32(len(animation.Image)))
 	outputs[2].I32Set(prgrm, int32(animation.LoopCount))
 	outputs[3].I32Set(prgrm, int32(animation.Config.Width))
@@ -465,13 +465,13 @@ func OpGlNewGIF(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 
 func OpGlFreeGIF(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	gifIndex := inputs[0].I32Get(prgrm)
-	cxfxGifGet(gifIndex)
-	cxfxState.CxfxGifTable[gifIndex] = nil
+	cxfxGifGet(prgrm, gifIndex)
+	runStateOf(prgrm).CxfxGifTable[gifIndex] = nil
 }
 
 // GCREACH: draws the frame into a new RGBA image, see docs/GarbageCollector.md.
 func OpGlGIFFrameToTexture(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	animation := cxfxGifGet(inputs[0].I32Get(prgrm))
+	animation := cxfxGifGet(prgrm, inputs[0].I32Get(prgrm))
 	frame := inputs[1].I32Get(prgrm)
 	texture := inputs[2].I32Get(prgrm)
 

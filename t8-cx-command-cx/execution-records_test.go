@@ -449,6 +449,8 @@ func executionRecordsImageChild(args []string) {
 		os.Exit(executionRecordsChildFailed)
 	}
 	printer.CompileErrorsRegister(prgrm)
+	// The flags of the run, such as --net-replay, were set on the compiled program.
+	prgrm.CxRunState.CxRunStateNetSource = astbuild.AST.CxRunState.CxRunStateNetSource
 	astbuild.AST = prgrm
 	runProgram(options, cxArgs, sourceCode)
 	os.Exit(valuetypes.CXSuccess)

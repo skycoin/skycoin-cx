@@ -5,6 +5,7 @@ package ast
 import (
 	"testing"
 
+	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	gidtag "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 )
@@ -18,10 +19,10 @@ func CXTypeSignatureArrayMngTestCheck(t *testing.T, manager *CXTypeSignatureArra
 
 func TestUnreachableAssertCXTypeSignatureArrayMngRetirement(t *testing.T) {
 	var manager CXTypeSignatureArrayMng
-	manager.CXTypeSignatureArrayMngInit(2, false)
+	manager.CXTypeSignatureArrayMngInit(&assert.RunInvariantState{}, 2, false)
 	manager.CXTypeSignatureArrayAlloc()
 	manager.CXTypeSignatureArrayMngGenerations[0] = objmodel.GidGenerationLast - 1
-	manager.CXTypeSignatureArrayRelease(CXTypeSignatureArrayGid(objmodel.GidCompose(CXTypeSignatureArrayGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+	manager.CXTypeSignatureArrayRelease(CXTypeSignatureArrayGid(objmodel.GidCompose(nil, CXTypeSignatureArrayGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 	CXTypeSignatureArrayMngTestCheck(t, &manager, "retire", 0, 2)
 	if manager.CXTypeSignatureArrayMngRetired != 1 || len(manager.CXTypeSignatureArrayMngFree) != 0 {
 		t.Fatalf("retired %d free %d, want 1 and 0", manager.CXTypeSignatureArrayMngRetired, len(manager.CXTypeSignatureArrayMngFree))
@@ -35,8 +36,8 @@ func TestUnreachableAssertCXTypeSignatureArrayMngRetirement(t *testing.T) {
 	CXTypeSignatureArrayMngTestCheck(t, &manager, "teardown", 0, 0)
 }
 
-// CXTypeSignatureArrayMngTestAsserts are the cases that must crash, with the assert kind
-// and a part of the message.
+// CXTypeSignatureArrayMngTestAsserts are the cases that must end the run, with
+// a part of the message.
 var CXTypeSignatureArrayMngTestAsserts = map[string]struct {
 	run  func(manager *CXTypeSignatureArrayMng)
 	want string
@@ -45,11 +46,11 @@ var CXTypeSignatureArrayMngTestAsserts = map[string]struct {
 	"get negative": {func(manager *CXTypeSignatureArrayMng) { manager.CXTypeSignatureArrayGet(-1) }, "is nil or negative"},
 	"get other type": {func(manager *CXTypeSignatureArrayMng) {
 		manager.CXTypeSignatureArrayAlloc()
-		manager.CXTypeSignatureArrayGet(CXTypeSignatureArrayGid(objmodel.GidCompose(gidtag.CXProgram, 1, 0)))
+		manager.CXTypeSignatureArrayGet(CXTypeSignatureArrayGid(objmodel.GidCompose(nil, gidtag.CXProgram, 1, 0)))
 	}, "has type tag"},
 	"get index at cap": {func(manager *CXTypeSignatureArrayMng) {
 		manager.CXTypeSignatureArrayAlloc()
-		manager.CXTypeSignatureArrayGet(CXTypeSignatureArrayGid(objmodel.GidCompose(CXTypeSignatureArrayGidTypeTag, 1, 1)))
+		manager.CXTypeSignatureArrayGet(CXTypeSignatureArrayGid(objmodel.GidCompose(nil, CXTypeSignatureArrayGidTypeTag, 1, 1)))
 	}, "Cap is 1"},
 	"get released": {func(manager *CXTypeSignatureArrayMng) {
 		gid := manager.CXTypeSignatureArrayAlloc()
@@ -80,12 +81,12 @@ var CXTypeSignatureArrayMngTestAsserts = map[string]struct {
 	"alloc retired full": {func(manager *CXTypeSignatureArrayMng) {
 		manager.CXTypeSignatureArrayAlloc()
 		manager.CXTypeSignatureArrayMngGenerations[0] = objmodel.GidGenerationLast - 1
-		manager.CXTypeSignatureArrayRelease(CXTypeSignatureArrayGid(objmodel.GidCompose(CXTypeSignatureArrayGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+		manager.CXTypeSignatureArrayRelease(CXTypeSignatureArrayGid(objmodel.GidCompose(nil, CXTypeSignatureArrayGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 		manager.CXTypeSignatureArrayAlloc()
 	}, "on a full manager"},
 	"init holding objects": {func(manager *CXTypeSignatureArrayMng) {
 		manager.CXTypeSignatureArrayAlloc()
-		manager.CXTypeSignatureArrayMngInit(1, false)
+		manager.CXTypeSignatureArrayMngInit(manager.CXTypeSignatureArrayMngRunInvariant, 1, false)
 	}, "MngInit on a manager holding 1 objects"},
 	"teardown holding objects": {func(manager *CXTypeSignatureArrayMng) {
 		manager.CXTypeSignatureArrayAlloc()
@@ -93,24 +94,15 @@ var CXTypeSignatureArrayMngTestAsserts = map[string]struct {
 	}, "invariant violated"},
 }
 
-// TestUnreachableAssertCXTypeSignatureArrayMngAssertChild is the subprocess body. It
-// does nothing in a normal run.
-func TestUnreachableAssertCXTypeSignatureArrayMngAssertChild(t *testing.T) {
-	name := objmodelTestCaseName()
-	if name == "" {
-		t.Skip("subprocess only")
-	}
-	var manager CXTypeSignatureArrayMng
-	manager.CXTypeSignatureArrayMngInit(1, false)
-	CXTypeSignatureArrayMngTestAsserts[name].run(&manager)
-	t.Fatal("returned after a failed assert")
-}
-
 func TestUnreachableAssertCXTypeSignatureArrayMngAsserts(t *testing.T) {
 	for name, testCase := range CXTypeSignatureArrayMngTestAsserts {
 		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			objmodelTestAssertSubprocess(t, "TestUnreachableAssertCXTypeSignatureArrayMngAssertChild", name, testCase.want)
+			run := &assert.RunInvariantState{}
+			objmodelTestRunInvariant(t, run, testCase.want, func() {
+				var manager CXTypeSignatureArrayMng
+				manager.CXTypeSignatureArrayMngInit(run, 1, false)
+				testCase.run(&manager)
+			})
 		})
 	}
 }

@@ -5,6 +5,7 @@ package ast
 import (
 	"testing"
 
+	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	gidtag "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 )
@@ -18,10 +19,10 @@ func CXLineMngTestCheck(t *testing.T, manager *CXLineMng, step string, wantLen i
 
 func TestUnreachableAssertCXLineMngRetirement(t *testing.T) {
 	var manager CXLineMng
-	manager.CXLineMngInit(2, false)
+	manager.CXLineMngInit(&assert.RunInvariantState{}, 2, false)
 	manager.CXLineAlloc()
 	manager.CXLineMngGenerations[0] = objmodel.GidGenerationLast - 1
-	manager.CXLineRelease(CXLineGid(objmodel.GidCompose(CXLineGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+	manager.CXLineRelease(CXLineGid(objmodel.GidCompose(nil, CXLineGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 	CXLineMngTestCheck(t, &manager, "retire", 0, 2)
 	if manager.CXLineMngRetired != 1 || len(manager.CXLineMngFree) != 0 {
 		t.Fatalf("retired %d free %d, want 1 and 0", manager.CXLineMngRetired, len(manager.CXLineMngFree))
@@ -35,8 +36,8 @@ func TestUnreachableAssertCXLineMngRetirement(t *testing.T) {
 	CXLineMngTestCheck(t, &manager, "teardown", 0, 0)
 }
 
-// CXLineMngTestAsserts are the cases that must crash, with the assert kind
-// and a part of the message.
+// CXLineMngTestAsserts are the cases that must end the run, with
+// a part of the message.
 var CXLineMngTestAsserts = map[string]struct {
 	run  func(manager *CXLineMng)
 	want string
@@ -45,11 +46,11 @@ var CXLineMngTestAsserts = map[string]struct {
 	"get negative": {func(manager *CXLineMng) { manager.CXLineGet(-1) }, "is nil or negative"},
 	"get other type": {func(manager *CXLineMng) {
 		manager.CXLineAlloc()
-		manager.CXLineGet(CXLineGid(objmodel.GidCompose(gidtag.CXProgram, 1, 0)))
+		manager.CXLineGet(CXLineGid(objmodel.GidCompose(nil, gidtag.CXProgram, 1, 0)))
 	}, "has type tag"},
 	"get index at cap": {func(manager *CXLineMng) {
 		manager.CXLineAlloc()
-		manager.CXLineGet(CXLineGid(objmodel.GidCompose(CXLineGidTypeTag, 1, 1)))
+		manager.CXLineGet(CXLineGid(objmodel.GidCompose(nil, CXLineGidTypeTag, 1, 1)))
 	}, "Cap is 1"},
 	"get released": {func(manager *CXLineMng) {
 		gid := manager.CXLineAlloc()
@@ -80,12 +81,12 @@ var CXLineMngTestAsserts = map[string]struct {
 	"alloc retired full": {func(manager *CXLineMng) {
 		manager.CXLineAlloc()
 		manager.CXLineMngGenerations[0] = objmodel.GidGenerationLast - 1
-		manager.CXLineRelease(CXLineGid(objmodel.GidCompose(CXLineGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+		manager.CXLineRelease(CXLineGid(objmodel.GidCompose(nil, CXLineGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 		manager.CXLineAlloc()
 	}, "on a full manager"},
 	"init holding objects": {func(manager *CXLineMng) {
 		manager.CXLineAlloc()
-		manager.CXLineMngInit(1, false)
+		manager.CXLineMngInit(manager.CXLineMngRunInvariant, 1, false)
 	}, "MngInit on a manager holding 1 objects"},
 	"teardown holding objects": {func(manager *CXLineMng) {
 		manager.CXLineAlloc()
@@ -93,24 +94,15 @@ var CXLineMngTestAsserts = map[string]struct {
 	}, "invariant violated"},
 }
 
-// TestUnreachableAssertCXLineMngAssertChild is the subprocess body. It
-// does nothing in a normal run.
-func TestUnreachableAssertCXLineMngAssertChild(t *testing.T) {
-	name := objmodelTestCaseName()
-	if name == "" {
-		t.Skip("subprocess only")
-	}
-	var manager CXLineMng
-	manager.CXLineMngInit(1, false)
-	CXLineMngTestAsserts[name].run(&manager)
-	t.Fatal("returned after a failed assert")
-}
-
 func TestUnreachableAssertCXLineMngAsserts(t *testing.T) {
 	for name, testCase := range CXLineMngTestAsserts {
 		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			objmodelTestAssertSubprocess(t, "TestUnreachableAssertCXLineMngAssertChild", name, testCase.want)
+			run := &assert.RunInvariantState{}
+			objmodelTestRunInvariant(t, run, testCase.want, func() {
+				var manager CXLineMng
+				manager.CXLineMngInit(run, 1, false)
+				testCase.run(&manager)
+			})
 		})
 	}
 }
