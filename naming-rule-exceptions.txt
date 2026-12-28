@@ -21,7 +21,7 @@
 #
 # Root under TinyGo keeps the method set of os.Root, as
 # FileSystemOs.fileSystemOsRoot is an *os.Root on Go and a *Root under
-# TinyGo, and t0-cx-library-driver/t1-cx-core-sandbox/file-system.go calls its Name.
+# TinyGo, and t0-cx-library-driver/t2-cx-host-sandboxfiles/file-system-os.go calls its Name.
 #
 # The graphics Op functions spell the CX function they run, as every row
 # of t1-cx-core-opcodetable/opcode-definitions.go does: gl.BufferData,
@@ -30,7 +30,7 @@
 # The cxgl functions keep the name of the OpenGL function they wrap,
 # glBufferData and so on, as every cxgl wrapper does.
 
-t0-cx-library-driver/t1-cx-core-sandbox/root-directory_tinygo.go|method|Root|Name
+t0-cx-library-driver/t2-cx-host-sandboxfiles/root-directory_tinygo.go|method|Root|Name
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCompilerCxCompilerErrorMessageRead
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCxirCxProgramImageDataRead
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCxirCxProgramImageDataStartGet

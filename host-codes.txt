@@ -28,12 +28,12 @@ HOST-007 S open 1 DSR S new:terminal_bytes-write t0-cx-core-terminal/screen-stdo
 HOST-008 S open 1 DR S new:standard-input_bytes-read t0-cx-core-terminal/terminal-argument-input.go ProgramState.InputLineRead reads the stdin of the host
 HOST-009 H open 2 D M host t0-cx-library-driver/t0-cx-core-hostpath/path-base-table.go baseTable one table of host paths for all programs, it reads the working directory and warns on stderr
 HOST-010 F open 1 D S host t0-cx-library-driver/t0-cx-core-hostpath/workspace-root-resolve.go WorkspaceRootResolve resolves a path from the working directory of the host
-HOST-011 F host 2 - M host t0-cx-library-driver/t1-cx-core-sandbox/file-system-local-storage_js.go * the files of a browser page
+HOST-011 F removed 0 - M host t0-cx-library-driver/t1-cx-core-sandbox/file-system-local-storage_js.go * the files of a browser page
 HOST-012 F open 4 - S cx-host-abi.file_open-write t0-cx-library-driver/t1-cx-core-sandbox/file-system-memory.go FileSystemMemory.FileSystemFileOpen takes the open flags of the host, whose numbers differ by system
-HOST-013 E open 1 DSR S - t0-cx-library-driver/t1-cx-core-sandbox/file-system-os.go FileSystemOs.FileSystemWorkingDirectoryRead gives the program the path of the working directory of the host, needs the fixed path /
+HOST-013 E open 1 DSR S - t0-cx-library-driver/t2-cx-host-sandboxfiles/file-system-os.go FileSystemOs.FileSystemWorkingDirectoryRead gives the program the path of the working directory of the host, needs the fixed path /
 HOST-014 F open 6 - S cx-host-abi.file_open-write t0-cx-library-driver/t1-cx-core-sandbox/path-file-operation.go * passes the open flags of the host, whose numbers differ by system
-HOST-015 F host 5 - M host t0-cx-library-driver/t1-cx-core-sandbox/root-directory.go * the files of the real computer
-HOST-016 F host 17 S M host t0-cx-library-driver/t1-cx-core-sandbox/root-directory_tinygo.go * the files of the real computer without os.Root, D130
+HOST-015 F removed 0 - M host t0-cx-library-driver/t1-cx-core-sandbox/root-directory.go * the files of the real computer
+HOST-016 F removed 0 S M host t0-cx-library-driver/t1-cx-core-sandbox/root-directory_tinygo.go * the files of the real computer without os.Root, D130
 HOST-017 G removed 0 - S host t0-cx-library-glfw/glfw-action-desktop.go * a type of the GLFW library
 HOST-018 G removed 0 DR L host t0-cx-library-glfw/glfw-functions-desktop.go * the windows and the time of the GLFW library
 HOST-019 G removed 0 DR M host t0-cx-library-glfw/glfw-functions_js.go * the time and the events of a browser page

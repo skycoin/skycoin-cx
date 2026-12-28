@@ -34,7 +34,7 @@ var documentClasses = [][2]string{
 }
 
 // documentLayers are the parts of CX that the check reads.
-var documentLayers = []string{"core", "compiler", "runtime", "library"}
+var documentLayers = []string{"core", "compiler", "runtime", "library", "host"}
 
 // documentStatusTexts says what each status of host-codes.txt means on the page.
 var documentStatusTexts = map[string]string{"open": "open", "host": "open, only has to move", "accepted": "stays", "removed": "removed"}

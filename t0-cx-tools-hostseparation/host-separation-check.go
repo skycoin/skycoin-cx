@@ -26,7 +26,7 @@ const modulePath = "github.com/skycoin/skycoin-cx/"
 
 var (
 	codePattern    = regexp.MustCompile(`VIOLATION (HOST-[0-9]{3}): ([A-Z]?)`)
-	folderPattern  = regexp.MustCompile(`^(t0-cx-library-driver/)?t[0-9]+-cx-(core|compiler|runtime|library)-[a-z0-9]+/[^/]+$`)
+	folderPattern  = regexp.MustCompile(`^(t0-cx-library-driver/)?t[0-9]+-cx-(core|host|compiler|runtime|library)-[a-z0-9]+/[^/]+$`)
 	includePattern = regexp.MustCompile(`^\s*#\s*include\s*<([^>]+)>`)
 )
 
@@ -124,6 +124,10 @@ func sourceScan(root string) ([]hostSite, map[string]string, error) {
 			found, err = goFileScan(path, relative, comments)
 		case strings.HasSuffix(relative, ".c.txt"):
 			found, err = cFileScan(path, relative, comments)
+		}
+		if strings.Contains(relative, "-cx-host-") {
+			// The host itself needs no code. One it has marks a defect that is left there.
+			found = slices.DeleteFunc(found, func(site hostSite) bool { return site.siteCode == "" })
 		}
 		sites = append(sites, found...)
 		return err

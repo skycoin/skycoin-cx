@@ -35,9 +35,9 @@ var filePathReasonText = [...]FileErrorReportText{
 	FilePathReasonByteOutsidePrintableAscii: "holds a byte that is not printable ASCII",
 }
 
-// fileSystemPathEscapeText is the text of os.errPathEscapes, which os.Root
+// FileSystemPathEscapeText is the text of os.errPathEscapes, which os.Root
 // returns for a path or symlink that leaves the root (go/src/os/file.go).
-const fileSystemPathEscapeText = "path escapes from parent"
+const FileSystemPathEscapeText = "path escapes from parent"
 
 // fileErrorFromFileSystemError wraps a Go error from the os package.
 // VIOLATION STRHOT-268: B, a failed os call, its class told by the text of an unexported os error, #412.
@@ -46,7 +46,7 @@ func fileErrorFromFileSystemError(operation FileOperationCode, pathText []byte, 
 	code := FileErrorCodeFileSystemCallFailure
 	var pathError *fs.PathError
 	switch {
-	case errors.As(fileSystemError, &pathError) && pathError.Err.Error() == fileSystemPathEscapeText:
+	case errors.As(fileSystemError, &pathError) && pathError.Err.Error() == FileSystemPathEscapeText:
 		code = FileErrorCodePathOutsideSandbox
 	case errors.Is(fileSystemError, fs.ErrNotExist):
 		code = FileErrorCodeNotFound

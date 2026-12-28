@@ -47,8 +47,8 @@ The check has no types. It does not see a field that holds a host object
 behind an interface, a loop over a Go map, or a C function. Such a place has a
 code with 0 uses, and the check only makes sure that its comment is there.
 The commands and the tools are not checked, as they are the caller that picks
-the host. Packages of the system `host` are not checked either, as they are the
-host itself. `make check-tiers` refuses an import of one by the core, the
+the host. Packages of the system `host` need no code, as they are the
+host itself, and a code in one marks a defect. `make check-tiers` refuses an import of one by the core, the
 compiler or the runtime.
 
 The compiler reads no file. Its caller gives it the files of an imported

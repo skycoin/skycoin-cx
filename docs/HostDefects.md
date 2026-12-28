@@ -195,11 +195,12 @@ the wrong part.
 
 | layer | places | open | only has to move | stays | removed |
 |---|---|---|---|---|---|
-| core | 54 | 40 | 3 | 3 | 8 |
+| core | 53 | 39 | 0 | 3 | 11 |
 | compiler | 17 | 3 | 0 | 0 | 14 |
 | runtime | 30 | 24 | 0 | 2 | 4 |
 | library | 47 | 19 | 2 | 0 | 26 |
-| all | 148 | 86 | 5 | 5 | 52 |
+| host | 1 | 1 | 0 | 0 | 0 |
+| all | 148 | 86 | 2 | 5 | 55 |
 
 ## All places
 
@@ -252,11 +253,11 @@ The text of a removed place says what was wrong before.
 | HOST-004 | `t0-cx-core-objmodelgen/object-model-manager-generate.go` | a program for developers sits in the core and writes files | none | removed |
 | HOST-005 | `t0-cx-core-objmodelgen/object-model-site-counts.go` | a program for developers sits in the core and reads files | none | removed |
 | HOST-010 | `t0-cx-library-driver/t0-cx-core-hostpath/workspace-root-resolve.go` `WorkspaceRootResolve` | resolves a path from the working directory of the host | equal runs | open |
-| HOST-011 | `t0-cx-library-driver/t1-cx-core-sandbox/file-system-local-storage_js.go` | the files of a browser page | none | open, only has to move |
+| HOST-011 | `t0-cx-library-driver/t1-cx-core-sandbox/file-system-local-storage_js.go` | the files of a browser page | none | removed |
 | HOST-012 | `t0-cx-library-driver/t1-cx-core-sandbox/file-system-memory.go` `FileSystemMemory.FileSystemFileOpen` | takes the open flags of the host, whose numbers differ by system | none | open |
 | HOST-014 | `t0-cx-library-driver/t1-cx-core-sandbox/path-file-operation.go` | passes the open flags of the host, whose numbers differ by system | none | open |
-| HOST-015 | `t0-cx-library-driver/t1-cx-core-sandbox/root-directory.go` | the files of the real computer | none | open, only has to move |
-| HOST-016 | `t0-cx-library-driver/t1-cx-core-sandbox/root-directory_tinygo.go` | the files of the real computer without os.Root, D130 | limits | open, only has to move |
+| HOST-015 | `t0-cx-library-driver/t1-cx-core-sandbox/root-directory.go` | the files of the real computer | none | removed |
+| HOST-016 | `t0-cx-library-driver/t1-cx-core-sandbox/root-directory_tinygo.go` | the files of the real computer without os.Root, D130 | limits | removed |
 | HOST-037 | `t0-cx-runtime-filelog/file-log-open.go` | opens files outside the sandbox for the cx command and keeps one switch per process | none | open |
 | HOST-038 | `t1-cx-compiler-packageloader/program-load.go` | the compiler reads source files itself | limits | removed |
 | HOST-039 | `t1-cx-core-gidtaggen/gid-tag-generate.go` | a program for developers sits in the core and writes files | none | removed |
@@ -374,7 +375,7 @@ The text of a removed place says what was wrong before.
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
-| HOST-013 | `t0-cx-library-driver/t1-cx-core-sandbox/file-system-os.go` `FileSystemOs.FileSystemWorkingDirectoryRead` | gives the program the path of the working directory of the host, needs the fixed path / | equal runs, replay, limits | open |
+| HOST-013 | `t0-cx-library-driver/t2-cx-host-sandboxfiles/file-system-os.go` `FileSystemOs.FileSystemWorkingDirectoryRead` | gives the program the path of the working directory of the host, needs the fixed path / | equal runs, replay, limits | open |
 | HOST-036 | `t0-cx-runtime-buildversion/build-version-record.go` | reads the version that the Go tool wrote into the binary, no program sees it | none | stays |
 | HOST-065 | `t3-cx-compiler-llvm/runtime.c.txt` `stackBudgetDefault` | the stack limit of the host decides where a program overflows, needs a fixed size in the image | equal runs | removed |
 | HOST-067 | `t3-cx-compiler-llvm/runtime.c.txt` `netStart` | an environment variable of the host turns replay on | replay | open |
