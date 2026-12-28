@@ -4,23 +4,18 @@ package opcodes
 // self-containment. A generator written in CX from a seed argument replays.
 
 import (
-	"math/bits"
-
 	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. This file only
 	// asks the host of the program, see docs/GarbageCollector.md.
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// randomBelow returns a number in [0, n), n above 0. The reduction is Lemire's
-// with rejection on 64 bits, so 32 and 64 bit hosts draw the same numbers from
-// the same bits, which IntN of math/rand/v2 does not promise.
+// randomBelow returns a number in [0, n), n above 0.
 func randomBelow(prgrm *ast.CXProgram, n uint64) uint64 {
-	threshold := -n % n
 	for {
-		high, low := bits.Mul64(randomUint64(prgrm), n)
-		if low >= threshold || prgrm.RuntimeFaultRaised() {
-			return high
+		below, accepted := hostabi.RandomNumberReduce(randomUint64(prgrm), n)
+		if accepted || prgrm.RuntimeFaultRaised() {
+			return below
 		}
 	}
 }

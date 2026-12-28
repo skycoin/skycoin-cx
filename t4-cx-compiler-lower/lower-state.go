@@ -293,6 +293,11 @@ func (s *state) builtIn(code []ir.Instr, line int, cxAtomicOp *ast.CXAtomicOpera
 		return code, noFixup, false, reason, 0
 	}
 	if s.oldLoopOperatorRunnable(opcode) {
+		if opcodetable.OpcodeLibraryOf(opcode) == opcodetable.LibraryCodeRandom {
+			if lowered, direct := s.randomNumber(code, opcode, inputs, outputs); direct {
+				return lowered, noFixup, false, ReasonNone, 0
+			}
+		}
 		return s.oldLoopOperatorRun(code), noFixup, false, ReasonNone, 0
 	}
 	if function := ast.ExtensionFunctionOf(opcode); function != nil {

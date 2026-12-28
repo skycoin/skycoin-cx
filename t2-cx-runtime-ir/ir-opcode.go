@@ -335,6 +335,8 @@ const (
 	// after a command of fixed size copy its fields, an OpcodeCallArg from A to C
 	// of the struct per input, then an OpcodeCallResult from A of the struct to C
 	// per output or error taken. One with bytes has a packed block at sp.
+	// The random command with M set is a rand opcode: M is the type of the
+	// number it writes at C, from the range A to B. An image file refuses it.
 	OpcodeHostAbiTestSumProduct
 	OpcodeHostAbiStringCreate
 	OpcodeHostAbiStringReferenceRemove

@@ -28,6 +28,9 @@ func (machine *Machine) hostAbiOpcodeRun() Stop {
 		machine.machineResumePc = machine.MachinePc
 		return StopOutputFlush
 	}
+	if in.InstrM != 0 {
+		return machine.randomNumberGenerate(state, in)
+	}
 	commandType := ir.OpcodeHostAbiCommandType(op)
 	if !commandType.CommandTypeVariable() {
 		machine.machineResumePc += in.InstrN

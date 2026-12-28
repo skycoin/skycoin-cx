@@ -849,6 +849,10 @@ one loop, and vm fails on a program that does not lower.
   through scratch. `ImageCheck` refuses any other list, and a jump into it. The
   loop hands these commands and the clock opcodes to `hostAbiOpcodeRun`, past
   the slow path. A command with bytes uses the block at sp.
+* The opcodes `i8.rand` to `f64.rand` are the random command with the type of the
+  number in `InstrM`, the range at `A` and `B` and the number at `C`. The vm
+  reduces the bits as the old loop does. Only a run in the process that
+  compiled the program has them, so image files and `--target=llvm` refuse them.
 * A program that uses `reflect`, `serialize` or `meta` gets its type table, built by
   `ast.ReflectTableBuild`, placed before any function lowers. Without a heap
   it ends the data segment as a read only span, and with one it is
@@ -1087,8 +1091,8 @@ with no vm form used to run whole on the old loop. Now a run in the process
 that compiled the program lowers such a call to `OpcodeOldLoopOperatorRun`,
 and the rest of the program runs on vm.
 
-* `lower.ProgramWithOldLoopOperators` lowers an operator of the file, graphics,
-  random or clock library, or a registered function without a vm form, to
+* `lower.ProgramWithOldLoopOperators` lowers an operator of the file, graphics
+  or clock library, or a registered function without a vm form, to
   `OpcodeOldLoopOperatorRun` with `InstrN` the index of its atomic operator,
   followed by `OpcodeHeapCollect`.
   `programrun.ExecutorLowerWithOldLoopOperators` uses it for

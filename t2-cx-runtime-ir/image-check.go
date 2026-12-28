@@ -166,7 +166,7 @@ func imageCheckFunction(image *Image, function uint32, memory uint64, labels []u
 			if !image.ImageOperationsEnabled.OpcodeSetContains(OpcodeLibraryOperation(op)) {
 				return ImageCheckProblemOperation
 			}
-			if uint64(pc)+1+uint64(in.InstrN) > uint64(count) || !imageCheckHostAbiOperands(op, code[pc+1:pc+1+int(in.InstrN)]) {
+			if in.InstrM != 0 || uint64(pc)+1+uint64(in.InstrN) > uint64(count) || !imageCheckHostAbiOperands(op, code[pc+1:pc+1+int(in.InstrN)]) {
 				return ImageCheckProblemCall
 			}
 			commandEnd = pc + 1 + int(in.InstrN)

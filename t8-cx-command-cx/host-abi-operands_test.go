@@ -127,6 +127,10 @@ func TestFunctionalHostAbiOperandsImageCheck(t *testing.T) {
 		{"an output outside the memory", func(_ *ir.Image, code []ir.Instr) { code[5].InstrC, code[5].InstrMode = 1<<32-8, 0 }, ir.ImageCheckProblemOperand},
 		{"a jump to an operand", func(_ *ir.Image, code []ir.Instr) { code[6].InstrM = 3 }, ir.ImageCheckProblemCall},
 		{"an operand without a command", func(_ *ir.Image, code []ir.Instr) { code[0] = ir.Instr{InstrOpcode: ir.OpcodeZero} }, ir.ImageCheckProblemCall},
+		{"a rand opcode", func(_ *ir.Image, code []ir.Instr) {
+			code[0] = ir.Instr{InstrOpcode: ir.OpcodeHostAbiRandomI64Generate, InstrM: uint32(valuetypes.UI64)}
+		}, ir.ImageCheckProblemOperation},
+		{"a command with the type of a rand opcode", func(_ *ir.Image, code []ir.Instr) { code[0].InstrM = uint32(valuetypes.UI64) }, ir.ImageCheckProblemCall},
 		{"a command with bytes without its block", func(image *ir.Image, code []ir.Instr) {
 			code[0].InstrOpcode = ir.OpcodeHostAbiStringCreate
 			image.ImageOperationsEnabled.OpcodeSetAdd(ir.OpcodeLibraryOperation(ir.OpcodeHostAbiStringCreate))
