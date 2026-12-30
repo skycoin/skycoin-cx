@@ -8,16 +8,16 @@ require (
 	github.com/go-gl/glfw/v3.3/glfw v0.0.0-20260823155953-d41da22a9587
 	github.com/golang/freetype v0.0.0-20170609003504-e2365dfdc4a0
 	github.com/ivanpirog/coloredcobra v1.0.2-0.20261108023330-9f19e1d2ab67
-	github.com/klauspost/compress v1.20.5
+	github.com/klauspost/compress v1.21.0
 	github.com/madelynnblue/go-dsp v1.0.0
-	github.com/pierrec/lz4/v4 v4.1.35
+	github.com/pierrec/lz4/v4 v4.2.0
 	github.com/skycoin/gltext v0.0.0-20200425002731-afdd8ff94e14
 	github.com/skycoin/skycoin v0.28.9-0.20261202205804-946a7d56e0a5
 	github.com/skycoin/skycoin-cx/t0-cx-library-driver v0.0.0-20261230033146-e73931b1deff
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
 	golang.org/x/crypto v0.62.0
-	golang.org/x/image v0.48.0
+	golang.org/x/image v0.49.0
 	golang.org/x/mobile v0.0.0-20261117202452-47699113848a
 	golang.org/x/term v0.49.0
 	lukechampine.com/blake3 v1.5.3
@@ -41,7 +41,7 @@ require (
 	github.com/mattn/go-runewidth v0.0.34 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
-	golang.org/x/tools v0.53.0 // indirect
+	golang.org/x/tools v0.54.0 // indirect
 )
 
 tool golang.org/x/tools/cmd/goyacc
